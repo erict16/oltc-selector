@@ -67,7 +67,9 @@ Assumed: step 1.25% · lowest tap at −8 (not stated) · W reversing · ±8 ste
 | Current | `350` | Rated through-current, A |
 | Connection | `Y` | Star point. `D` is delta |
 | Um | `72.5` | Highest voltage for equipment, kV |
-| Tap code | `10193W` | 19 positions, 3 mid positions, reversing (`W`) |
+| Tap code | `10193W` | Contact pitch 10, 19 positions, 3 mid positions, reversing (`W`) |
+
+The Chinese page shows three families by their Chinese catalogue names: `CV2` as `VCV-G`, `CM2` as `VCM`, `SHZVG` as `CHVT`. The CLI and the other languages use the codes above.
 
 <details>
 <summary><b>All families the selector knows</b></summary>
@@ -136,9 +138,9 @@ Send your assistant one line. It runs the CLI for you and asks for the data it d
 |------|--------------|
 | **Transformer** | Kind, where the tap changer sits, tapped winding, rated voltage, insulation to earth |
 | **Duty** | Capacity or through-current, regulation, ± steps, step size, mid positions, phases |
-| **Tap changer** | On-load or off-circuit, interrupter, construction, mounting, impulse and power-frequency levels, safety factor |
+| **Tap changer** | On-load or off-circuit, arc quenching, construction, mounting, selector insulation grade (a letter, or the stated withstand values), Imax safety factor |
 
-The result card shows the type with a copy button, one cell per coded part, the loads as bars (current, step voltage, step capacity), the withstand levels to earth, a winding sketch, the notes you must act on, and the other types that cover the duty. Click another type in that list to put it on the card.
+The result card shows the type with a copy button, one cell per coded part, the loads as bars (current, step voltage, step capacity), the switch data (construction, withstand to earth, mounting, transformer taps), a winding sketch, the notes you must act on, and the other types that cover the duty. Click another type in that list to put it on the card.
 
 <details>
 <summary><b>Good to know</b></summary>
@@ -166,7 +168,7 @@ Then send the transformer data the way you would write it in a chat:
 
 > Pick one for a transformer with both on-load and off-circuit taps: 110 kV, on-load ±8×1.25%, off-circuit 5 positions, 350 A, taps at the HV neutral.
 
-It answers with the type, the reasons and the notes. The [CLI page](https://oltc-selector.vercel.app/agents/) has the line and more examples in six languages.
+It runs the CLI once for each tap changer and answers with two types, on-load and off-circuit, each with its reasons and notes. The [CLI page](https://oltc-selector.vercel.app/agents/) has the line and more examples in six languages.
 
 ## CLI
 
@@ -197,7 +199,7 @@ Find the row that matches what you have.
 
 Output is Chinese by default. `--lang en` (or `OLTC_LANG=en`) prints English. On a Chinese run an error prints in Chinese, then English.
 
-Each run asks npm for a newer version and prints a notice on stderr when there is one. It never installs anything. `--no-update-check`, `OLTC_NO_UPDATE_CHECK=1` or `CI=1` turn the check off.
+Each run asks npm for a newer version and prints a notice on stderr when there is one. It never installs anything. `--no-update-check`, `OLTC_NO_UPDATE_CHECK=1`, `NO_UPDATE_NOTIFIER=1` or `CI=1` turn the check off.
 
 ### Flags
 
@@ -210,7 +212,7 @@ Grouped like the cards of the web page.
 
 | Flag | Meaning | Default |
 |------|---------|---------|
-| `--line "text"` | Tender line: MVA, kV ratio with ±N×x%, vector group. Reads autotransformer from `YNa0` / auto, delta line end from `D`, star neutral from `Y`. Flags given beside it win. `--nameplate` is the same | |
+| `--line "text"` | Tender line: MVA, kV ratio with ±N×x%, vector group. Reads autotransformer from `YNa0` / auto / `OSFPSZ`, delta line end from `D`, star neutral from `Y`, and "OLTC at neutral end" / 中性点调压 on an autotransformer. Flags given beside it win. `--nameplate` is the same | |
 | `--kind two\|auto` | Transformer kind. `--auto` is `--kind auto` | two-winding |
 | `--tap` | Where the tap changer sits: `neutral` / `line` (two-winding), `junction` / `mv-line` / `neutral` (autotransformer). Sets current, Ust and Um | neutral; junction with `--kind auto` |
 | `--regulates hv\|mv` | Autotransformer tapped at the neutral: the voltage the ± range is on. The other one stays constant. Current and Ust are taken at the worst tap (variable flux) | hv |
@@ -255,7 +257,7 @@ Grouped like the cards of the web page.
 |------|---------|---------|
 | `--octc` | Off-circuit (WSL cage; WDG / WLG / WSG drum). `--duty octc` is the same | on-load |
 | `--structure` | `auto` / `combined` / `compound` / `cage` / `drum` | auto |
-| `--series` | Off-circuit wiring `II` `IV` `V` `VI` `VII` `VIII` | auto: linear IV for Y and D |
+| `--series` | Off-circuit wiring `II` `IV` `V` `VI` `VII` `VIII` | auto: linear IV for Y and D; II for WSG on D |
 | `--mount` | `in-tank` / `on-tank` / `dry` / `reactor` (oil HWDK) | in-tank |
 | `--vacuum` / `--oil` | Switching medium | vacuum (on-load) |
 | `--contact` | Off-circuit contact, e.g. `6x5` | |
@@ -263,7 +265,7 @@ Grouped like the cards of the web page.
 | `--b-li` `--b-ac` | Stated withstand between tap windings of different phases, distance b (kV). Three-phase units | |
 | `--c1-li` `--c1-ac` | Stated withstand from the change-over selector to the take-off terminal, distance c1 (kV). W or G regulation | |
 | `--c2-li` `--c2-ac` | Stated withstand between change-over selectors of different phases, distance c2 (kV). Three-phase units, W or G | |
-| `--grade` | Selector grade picked by hand: `B` / `C` / `D` / `DE`. Raised, with a note, when the duty needs more | auto |
+| `--grade` | Selector grade picked by hand: `B` / `C` / `D` / `DE`. Raised, with a note, when the duty needs more. On-load only | auto |
 
 </details>
 
@@ -274,7 +276,7 @@ Grouped like the cards of the web page.
 
 | Flag | Meaning |
 |------|---------|
-| `--json` | One JSON object on stdout, nothing on stderr. Keys below |
+| `--json` | One JSON object on stdout. Keys below. An update notice still goes to stderr |
 | `--lang en\|zh` | Output language. `OLTC_LANG=en` also works. Default zh |
 | `--version` / `-v` | Print the version |
 | `--help` / `-h` | The flag list. Also shown when no flag is given |
@@ -303,7 +305,7 @@ For bad input the object holds only `ok`, `version`, `model` and `errors`.
 | `cautions` | Notes you must act on |
 | `resolved` | What the engine was asked, as numbers: `throughCurrentA`, `umKv`, `stepVoltageV`, `connection`, `phases`, `regulation`, `plusMinusSteps`, `positions`, `dutyKind`, `mounting`, `medium` |
 | `line` | The `--line` read-back: `kind`, `mva`, `voltagesKv`, `vectorGroup`, `warnings` (or `null`) |
-| `basis` | Where current, Ust and Um came from on the capacity path (or `null`) |
+| `basis` | Where current, Ust and Um came from on the capacity path (or `null`). `basis.common` for an autotransformer tapped at the neutral end |
 | `umChoices` | The type at each Um class when the insulation to earth is open |
 | `assumptions` | Every default that was applied, as text. The text output names only those that could change the type |
 | `errors` | Why there is no type. Chinese then English; English alone with `--lang en` |
@@ -337,7 +339,7 @@ The tap point sets the current, the step voltage and Um. A typed Y or D does not
 6. **WSL / WDL existence is 2025-list row keys without prices** (`lib/listIndex.data.json`). Missing rows (no `WSLIV-2000D/126`, no `7x6E` @ 72.5) are not emitted.
 7. **Drum OCTC is the sold WDG / WLG** (single-phase, `3x` per three-phase set, no Y/D in the string). Existence is the distinct sold OS rows (`DRUM_SOLD_ROWS` in `lib/listIndex.ts`). WDG IV is 5x5 up to 5 positions, V is 6x5 up to 6; no WDG on D. **WSG** is catalogue axes only (II/IV/V, 4x5/6x5, up to 6 positions) and stays for the D quote `WSGII-800D/40.5-4x5A`.
 8. **Typing Imax (`--iu`) does not apply a safety factor.** `--k` only applies on the transformer-capacity (`--mva`) path.
-9. **Um is set where the tap changer sits** (`lib/transformer.ts`). Line end: the winding system's class (132 kV → 145, 220 kV → 252). Neutral: the full class up to 72.5; above that 72.5 is assumed and flagged. Autotransformer: the HV system's class, combined types only (no CV / CV2 / SV).
+9. **Um is set where the tap changer sits** (`lib/transformer.ts`). Line end: the winding system's class (132 kV → 145, 220 kV → 252). Neutral: the full class up to 72.5; above that 72.5 is assumed (126 for the 400 kV class) and flagged. Autotransformer, combined types only (no CV / CV2 / SV): series winding at the HV class, MV line at the MV class, neutral end as any neutral.
 10. **Tapped windings on 220 kV class and above take combined types only.** 2025–2026 OS: 67 of 67 were CM / CM2 / SHZV.
 11. **An open Um is shown as a choice.** Star points above 72.5 and autotransformers list the type at each Um class; the tender's insulation picks one (`--earth-um`, or a row on the card).
 
@@ -364,9 +366,11 @@ npm run pack:cli   # the npm package, in pack/
 | `lib/formState.ts`, `lib/formEdits.ts`, `lib/formUrl.ts` | The form: its state, each edit, the link format |
 | `components/SelectorApp.tsx`, `components/selector/` | The selector page and its parts |
 | `components/AgentsGuide.tsx`, `lib/i18nAgents.ts` | The CLI page and its copy |
+| `components/ChangelogView.tsx`, `lib/releaseNotes.ts`, `lib/activity.ts` | The release notes page. Run `npm run gen:activity` before a release |
+| `components/LegalView.tsx`, `lib/legalText.ts` | Terms and Privacy |
 | `app/globals.css` | Styles |
 
-Every push to `master` deploys to Vercel and to GitHub Pages; both run `npm test` before the build. A pull request runs lint, the type check, the tests and the build (`.github/workflows/test.yml`).
+Every push to `master` deploys to Vercel and to GitHub Pages; both run `npm test` before the build. A pull request, or a push to any other branch, runs lint, the type check, the tests and the build (`.github/workflows/test.yml`).
 
 <details>
 <summary><b>OS regression data</b></summary>

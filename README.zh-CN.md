@@ -67,7 +67,7 @@ CV2III-600Y/72.5-10193W
 | 电流 | `350` | 额定通过电流，A |
 | 接法 | `Y` | 星形中性点。`D` 是三角形 |
 | Um | `72.5` | 设备最高电压，kV |
-| 档位码 | `10193W` | 19 个工作位置，3 个中间位，正反调（`W`） |
+| 档位码 | `10193W` | 触头节距 10，19 个工作位置，3 个中间位，正反调（`W`） |
 
 中文网页按国内叫法显示三个系列：`CV2` 显示为 `VCV-G`，`CM2` 显示为 `VCM`，`SHZVG` 显示为 `CHVT`。命令行和其他语言用上表的写法。
 
@@ -138,9 +138,9 @@ CV2III-600Y/72.5-10193W
 |------|------|
 | **变压器** | 类型、开关位置、调压绕组接法、额定电压、开关对地绝缘 |
 | **工况** | 容量或通过电流、调压方式、± 级数、单次调节比例、中间位、相数 |
-| **开关** | 有载或无载、灭弧方式、开关结构、安装方式、雷电冲击和工频耐压、安全系数 |
+| **开关** | 有载或无载、灭弧方式、开关结构、安装方式、选择器绝缘等级（选字母，或填耐压值）、最大通过电流安全系数 |
 
-结果卡上有：型号和复制按钮、型号每一段的含义、负载条（电流、级电压、级容量）、对地耐压、绕组示意图、须处理的提示、其他可选型号。点其他可选里的型号，它就换到卡上。
+结果卡上有：型号和复制按钮、型号每一段的含义、负载条（电流、级电压、级容量）、开关数据（开关结构、对地耐压、安装方式、变压器档位）、绕组示意图、须处理的提示、其他可选型号。点其他可选里的型号，它就换到卡上。
 
 <details>
 <summary><b>还有几点</b></summary>
@@ -168,7 +168,7 @@ CV2III-600Y/72.5-10193W
 
 > 帮我给这个一拖二的变压器选个型：110 kV，有载 ±8×1.25%，无载 5 档，350 A，高压侧中性点调压。
 
-它会回型号、理由和提示。[CLI 页](https://oltc-selector.vercel.app/agents/)有这句话和更多例子，六种语言。
+它会按有载、无载各跑一次，回两个型号，各带理由和提示。[CLI 页](https://oltc-selector.vercel.app/agents/)有这句话和更多例子，六种语言。
 
 ## 命令行
 
@@ -199,7 +199,7 @@ npm i -g oltc-selector
 
 默认输出中文，`--lang en`（或 `OLTC_LANG=en`）输出英文。中文运行出错时，先中文再英文。
 
-每次运行都会查 npm 有没有新版本，有就在 stderr 提示，不会自动安装。`--no-update-check`、`OLTC_NO_UPDATE_CHECK=1` 或 `CI=1` 可以关掉。
+每次运行都会查 npm 有没有新版本，有就在 stderr 提示，不会自动安装。`--no-update-check`、`OLTC_NO_UPDATE_CHECK=1`、`NO_UPDATE_NOTIFIER=1` 或 `CI=1` 可以关掉。
 
 ### 参数
 
@@ -209,8 +209,8 @@ npm i -g oltc-selector
 |------|------|
 | **变压器** | `--line` 招标文字 · `--kind two\|auto` 类型 · `--tap` 开关位置 · `--regulates hv\|mv` 调压侧（自耦变中性点调压）· `--winding star\|delta` 调压绕组接法 · `--kv` 调压侧额定电压 · `--hv` `--mv` 高压 / 中压额定电压 · `--earth-um` 开关对地绝缘 |
 | **工况** | `--mva` 变压器容量 · `--iu` 最大通过电流（不乘安全系数）· `--os-imax` OS 最大通过电流 · `--k` 安全系数（只用于容量路径）· `--reg W\|G\|0` 调压方式 · `--pm` ± 级数 · `--pos` 工作位置数 · `--range` 不对称范围 · `--minus` 负向级数 · `--step-pct` 单次调节比例 · `--mid 1\|3` 中间位 · `--ust` 级电压 · `--um` 设备最高电压 · `--conn Y\|D` 开关连接 · `--phases` 相数 |
-| **开关** | `--octc` 无载 · `--structure` 开关结构（`auto` / `combined` 组合式 / `compound` 复合式 / `cage` 笼式 / `drum` 鼓式）· `--series` 接线方式 · `--mount` 安装方式 · `--vacuum` / `--oil` 灭弧方式 · `--contact` 无载触头 · `--across-li` `--across-ac` 雷电冲击 / 工频耐压 |
-| **输出** | `--json` · `--lang en\|zh` · `--version` · `--help` · `--no-update-check` |
+| **开关** | `--octc` 无载 · `--structure` 开关结构（`auto` / `combined` 组合式 / `compound` 复合式 / `cage` 笼式 / `drum` 鼓式）· `--series` 接线方式 · `--mount` 安装方式 · `--vacuum` / `--oil` 灭弧方式 · `--contact` 无载触头 · `--grade B\|C\|D\|DE` 选择器绝缘等级（只用于有载）· `--across-li` `--across-ac` `--b-li` `--b-ac` `--c1-li` `--c1-ac` `--c2-li` `--c2-ac` 距离 a、b、c1、c2 的雷电 / 工频耐压，由此定等级 |
+| **输出** | `--json`（JSON 在 stdout，新版本提示仍在 stderr）· `--lang en\|zh` · `--version` · `--help` · `--no-update-check` |
 
 带值的参数也可以写成 `--参数=值`。不起作用的参数会报错，不会悄悄忽略：比如没有 `--octc` 时给 `--series`，`--tap neutral` 配 `--conn D`，同一个参数给两次。
 
@@ -238,8 +238,10 @@ flowchart LR
 npm install
 npm run dev        # http://127.0.0.1:3000
 npm test
+npm run lint
 npm run build      # 静态导出到 out/
 npm run oltc -- --help   # 从源码跑命令行
+npm run pack:cli   # 打 npm 包，在 pack/
 ```
 
 目录、CI 和 OS 回归数据见[英文版的 Develop](README.md#develop)。
