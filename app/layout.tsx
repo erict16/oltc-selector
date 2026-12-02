@@ -55,6 +55,14 @@ export const viewport: Viewport = {
  */
 const LANG_WAIT = `(function(){try{var ids=${JSON.stringify(LANG_OPTIONS.map((o) => o.id))},k=${JSON.stringify(LANG_STORAGE_KEY)},v=null;try{v=localStorage.getItem(k)}catch(e){}if(ids.indexOf(v)<0){var c=("; "+document.cookie).split("; "+k+"=")[1];v=c?decodeURIComponent(c.split(";")[0]):null}if(ids.indexOf(v)<0){v="en";var L=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<L.length;i++){var t=String(L[i]).toLowerCase().split(/[-_]/)[0];if(t==="in")t="id";if(ids.indexOf(t)>=0){v=t;break}}}if(v!=="zh"){var d=document.documentElement;d.classList.add("lang-wait");setTimeout(function(){d.classList.remove("lang-wait")},2500)}}catch(e){}})();`;
 
+/**
+ * Microsoft Clarity visit statistics (2026-12-02 Eric). Production builds
+ * only, and never on a local host, so dev runs and `npm start` stay out of
+ * the numbers. The privacy page names it (lib/legalText.ts).
+ */
+const CLARITY_ID = "zmk8jjjkhe";
+const CLARITY = `(function(c,l,a,r,i,t,y){if(/^(localhost|127\\.0\\.0\\.1|\\[::1\\])$/.test(c.location.hostname))return;c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(CLARITY_ID)});`;
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -62,6 +70,9 @@ export default function RootLayout({
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: LANG_WAIT }} />
+        {process.env.NODE_ENV === "production" && (
+          <script dangerouslySetInnerHTML={{ __html: CLARITY }} />
+        )}
       </head>
       <body className="antialiased">
         {/* Document scrolls. main is a column so the selector can fill the viewport. */}

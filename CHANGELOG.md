@@ -1,5 +1,13 @@
 # Changelog
 
+## Page, 2026-12-02
+
+No new version: the CLI pack is unchanged.
+
+- Visit statistics with Microsoft Clarity on the published site (not in dev or on a local host).
+- Privacy page, all six languages: names Clarity, its cookies and what it records, in place of "no analytics".
+- Vercel's content security policy lets the Clarity script and its requests through.
+
 ## 2.7.1 (2026-11-20)
 
 - CLI page redesigned: a numbered timeline (send one line to the AI assistant, send the data, get the type), real selection cases as a list, then examples / flags / install as tabs. Light surfaces; the only dark block is the CLI output in the install tab.
