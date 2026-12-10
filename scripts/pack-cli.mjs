@@ -79,19 +79,15 @@ writeFileSync(
   JSON.stringify(pkg, null, 2) + "\n",
 );
 
-// The npm page gets the CLI part only: no screenshot link that breaks there,
-// no develop notes for a repository the reader has not cloned, no mermaid
-// chart (npm does not draw it).
-const readme = readFileSync(path.join(root, "README.md"), "utf8");
-const from = readme.search(/^## CLI$/m);
-const to = readme.search(/^## How it picks$/m);
-if (from < 0 || to < from) throw new Error("pack: README needs ## CLI before ## How it picks");
+// The npm page is the CLI docs (docs/cli.md). The repository README only
+// links to npm (2026-12-02 Eric: no CLI instructions in the README).
+const cliDocs = readFileSync(path.join(root, "docs", "cli.md"), "utf8");
 const cliReadme =
   "# oltc-selector\n\n" +
   "Tap-changer type selection from the command line. The command is `oltc`. " +
   "No prices. Same engine as the web page: https://oltc-selector.vercel.app/\n\n" +
   "The type is a starting point. Get engineering confirmation before an order.\n\n" +
-  readme.slice(from, to).trimEnd() +
+  cliDocs.trimEnd() +
   "\n";
 writeFileSync(path.join(packDir, "README.md"), cliReadme);
 writeFileSync(path.join(packDir, "LICENSE"), readFileSync(path.join(root, "LICENSE"), "utf8"));
