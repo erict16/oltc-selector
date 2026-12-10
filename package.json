@@ -12,6 +12,7 @@
     "test": "vitest run",
     "lint": "eslint .",
     "oltc": "npx vite-node scripts/oltc.ts",
+    "mcp": "npx vite-node scripts/oltc-mcp.ts",
     "pack:cli": "node scripts/pack-cli.mjs",
     "gen:list-index": "python scripts/gen-list-index.py",
     "gen:activity": "node scripts/gen-activity.mjs",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.2",
@@ -38,7 +40,8 @@
     "tailwindcss": "^4.1.0",
     "typescript": "~5.8.3",
     "vite-node": "^6.0.0",
-    "vitest": "^5.0.5"
+    "vitest": "^5.0.5",
+    "zod": "^4.6.7"
   },
   "overrides": {
     "next": {

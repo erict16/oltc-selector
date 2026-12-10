@@ -1,0 +1,333 @@
+/**
+ * MCP server for agent platforms that cannot run a shell (2026-12-10:
+ * a transformer maker's intranet agent on a self-hosted model).
+ *
+ * Two tools, both on the CLI's own code, so the type is the one the web page
+ * and `oltc` give:
+ *   select_tap_changer  the CLI's --json run, its parameters named after the flags
+ *   explain_type        a type string read part by part, with its existence check
+ *
+ * No network, no prices, no update check: an intranet copy is replaced by hand.
+ */
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+import { APP_VERSION } from "./appVersion";
+import { SERIES } from "./catalog";
+import { runCli } from "./cli";
+import { normalizeType, parseTypeString } from "./parseType";
+import { transformerTapsFromCode } from "./tapCode";
+import { commercialTypeExists } from "./typeExists";
+
+type Lang = "zh" | "en";
+
+const DISCLAIMER: Record<Lang, string> = {
+  zh: "型号仅供参考，下单前须经工程确认。",
+  en: "The type is a starting point. Get engineering confirmation before an order.",
+};
+
+const num = (d: string) => z.number().describe(d);
+
+/** Tool parameters. Each one is a CLI flag (snake_case of the flag name). */
+export const SELECT_SHAPE = {
+  line: z
+    .string()
+    .describe(
+      'Tender or nameplate line, as written, e.g. "125MVA 225±8x1,25%/115/35kV YNa0d11". Fills MVA, kV, range and vector group. Other parameters given beside it win. CLI --line.',
+    )
+    .optional(),
+  mva: num("Transformer capacity (MVA). With kv: Imax from the rated current at the lowest tap. --mva").optional(),
+  kv: num("Rated voltage of the tapped winding (kV). --kv").optional(),
+  iu: num("Max through-current Imax (A). No safety factor. Use instead of mva. --iu").optional(),
+  os_imax: num("Capacity path: the Imax the OS or maker states at the lowest tap (A). --os-imax").optional(),
+  k: num("Safety factor >= 1, capacity path only. --k").optional(),
+  kind: z.enum(["two", "auto"]).describe("Transformer kind: two-winding or autotransformer. --kind").optional(),
+  tap: z
+    .enum(["neutral", "line", "junction", "mv-line"])
+    .describe(
+      "Where the tap changer sits. neutral / line (two-winding); junction / mv-line / neutral (autotransformer). Sets current, step voltage and Um. --tap",
+    )
+    .optional(),
+  regulates: z
+    .enum(["hv", "mv"])
+    .describe("Autotransformer tapped at the neutral: the voltage the range is on. --regulates")
+    .optional(),
+  winding: z.enum(["star", "delta"]).describe("Tapped winding connection (two-winding). --winding").optional(),
+  hv: num("Autotransformer HV rated voltage (kV). --hv").optional(),
+  mv: num("Autotransformer MV rated voltage (kV). --mv").optional(),
+  earth_um: num("Insulation to earth from the OS or maker, as a Um class (kV). Overrides the rule. --earth-um").optional(),
+  um: num("Equipment Um (kV), on the iu path. --um").optional(),
+  ust: num("Step voltage (V), as the OS states it. --ust").optional(),
+  step_pct: num("Step as a percent (1.25 means 1.25 %). Capacity path only. --step-pct").optional(),
+  reg: z.enum(["W", "G", "0"]).describe("Regulation: W reversing, G coarse-fine, 0 linear. --reg").optional(),
+  pm: z.number().int().describe("± steps, a whole number (8 for ±8). --pm").optional(),
+  pos: z.number().int().describe("Operating positions (linear and off-circuit). --pos").optional(),
+  range: z.string().describe('Uneven range, e.g. "+4/-12x1.25%". --range').optional(),
+  minus: z.number().int().describe("Minus steps for the lowest-tap current. --minus").optional(),
+  mid: z.union([z.literal(1), z.literal(3)]).describe("Mid positions of the W/G diagram. --mid").optional(),
+  conn: z.enum(["Y", "D"]).describe("Switch at the star point (Y) or line end (D). iu path only. --conn").optional(),
+  phases: z.enum(["I", "II", "III"]).describe("Phases of one unit. --phases").optional(),
+  octc: z.boolean().describe("Off-circuit (de-energized) tap changer instead of on-load. --octc").optional(),
+  structure: z
+    .enum(["auto", "combined", "compound", "cage", "drum"])
+    .describe("Construction filter. --structure")
+    .optional(),
+  series: z
+    .enum(["II", "IV", "V", "VI", "VII", "VIII"])
+    .describe("Off-circuit wiring scheme. Off-circuit only. --series")
+    .optional(),
+  mount: z.enum(["in-tank", "on-tank", "dry", "reactor"]).describe("Mounting. --mount").optional(),
+  medium: z.enum(["vacuum", "oil"]).describe("Switching medium (on-load). --vacuum / --oil").optional(),
+  contact: z.string().describe('Off-circuit contact, e.g. "6x5". Off-circuit only. --contact').optional(),
+  across_li: num("Stated LI withstand across the tap winding, distance a (kV). --across-li").optional(),
+  across_ac: num("Stated AC withstand across the tap winding, distance a (kV). --across-ac").optional(),
+  b_li: num("Stated LI withstand between tap windings of different phases, distance b (kV). --b-li").optional(),
+  b_ac: num("Stated AC withstand, distance b (kV). --b-ac").optional(),
+  c1_li: num("Stated LI withstand, change-over selector to take-off terminal, distance c1 (kV). --c1-li").optional(),
+  c1_ac: num("Stated AC withstand, distance c1 (kV). --c1-ac").optional(),
+  c2_li: num("Stated LI withstand between change-over selectors of different phases, distance c2 (kV). --c2-li").optional(),
+  c2_ac: num("Stated AC withstand, distance c2 (kV). --c2-ac").optional(),
+  grade: z.enum(["B", "C", "D", "DE"]).describe("Selector grade picked by hand. On-load only. --grade").optional(),
+  lang: z.enum(["zh", "en"]).describe("Language of the reasons and notes. Default zh.").optional(),
+};
+
+export type SelectArgs = { [K in keyof typeof SELECT_SHAPE]?: z.infer<(typeof SELECT_SHAPE)[K]> };
+
+/** Parameters that are a plain `--flag value`. Order is the order on the command line. */
+const VALUE_FLAGS: [keyof SelectArgs, string][] = [
+  ["line", "--line"],
+  ["mva", "--mva"],
+  ["kv", "--kv"],
+  ["iu", "--iu"],
+  ["os_imax", "--os-imax"],
+  ["k", "--k"],
+  ["kind", "--kind"],
+  ["tap", "--tap"],
+  ["regulates", "--regulates"],
+  ["winding", "--winding"],
+  ["hv", "--hv"],
+  ["mv", "--mv"],
+  ["earth_um", "--earth-um"],
+  ["um", "--um"],
+  ["ust", "--ust"],
+  ["step_pct", "--step-pct"],
+  ["reg", "--reg"],
+  ["pm", "--pm"],
+  ["pos", "--pos"],
+  ["range", "--range"],
+  ["minus", "--minus"],
+  ["mid", "--mid"],
+  ["conn", "--conn"],
+  ["phases", "--phases"],
+  ["structure", "--structure"],
+  ["series", "--series"],
+  ["mount", "--mount"],
+  ["contact", "--contact"],
+  ["across_li", "--across-li"],
+  ["across_ac", "--across-ac"],
+  ["b_li", "--b-li"],
+  ["b_ac", "--b-ac"],
+  ["c1_li", "--c1-li"],
+  ["c1_ac", "--c1-ac"],
+  ["c2_li", "--c2-li"],
+  ["c2_ac", "--c2-ac"],
+  ["grade", "--grade"],
+];
+
+/** The command line the tool runs. Shown in the result, so a run can be repeated with `oltc`. */
+export function selectArgv(a: SelectArgs): string[] {
+  const argv: string[] = [];
+  for (const [key, flag] of VALUE_FLAGS) {
+    const v = a[key];
+    if (v === undefined || v === null || v === "") continue;
+    argv.push(flag, String(v));
+  }
+  if (a.octc) argv.push("--octc");
+  if (a.medium === "vacuum") argv.push("--vacuum");
+  if (a.medium === "oil") argv.push("--oil");
+  return argv;
+}
+
+/** A shell-safe echo of the argv, for `cli` in the result. */
+function shellLine(argv: string[]): string {
+  return ["oltc", ...argv]
+    .map((s) => (/^[\w./+:=-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`))
+    .join(" ");
+}
+
+export function runSelect(a: SelectArgs): Record<string, unknown> {
+  const lang: Lang = a.lang === "en" ? "en" : "zh";
+  const argv = selectArgv(a);
+  let out = "";
+  runCli(["--json", "--no-update-check", "--lang", lang, ...argv], {
+    stdout: (s) => {
+      out += s;
+    },
+    stderr: () => {},
+  });
+  const obj = JSON.parse(out) as Record<string, unknown>;
+  return { ...obj, cli: shellLine(argv), disclaimer: DISCLAIMER[lang] };
+}
+
+const STRUCTURE_ZH: Record<string, string> = {
+  combined: "组合式",
+  compound: "复合式",
+  cage: "笼式",
+  drum: "鼓式",
+};
+
+const MOUNT_EN: Record<string, string> = {
+  in_tank: "in tank",
+  on_tank: "on tank",
+  external_compartment: "external compartment",
+  dry_type: "dry-type transformer",
+  reactor: "reactor",
+};
+const MOUNT_ZH: Record<string, string> = {
+  in_tank: "箱内",
+  on_tank: "箱顶",
+  external_compartment: "外置",
+  dry_type: "干式变压器",
+  reactor: "电抗器",
+};
+
+/** The tap code of an on-load type: pitch, positions, mid positions, change-over. */
+function tapCodeParts(code: string, lang: Lang): Record<string, unknown> | null {
+  const wg = /^(\d{2})(\d{2})([013])([WG0]?)$/.exec(code);
+  if (wg) {
+    const co = wg[4] || "0";
+    const regulation =
+      co === "W"
+        ? lang === "zh" ? "正反调" : "reversing"
+        : co === "G"
+          ? lang === "zh" ? "粗细调" : "coarse-fine"
+          : lang === "zh" ? "线性调" : "linear";
+    return {
+      contactPitch: Number(wg[1]),
+      operatingPositions: Number(wg[2]),
+      midPositions: Number(wg[3]),
+      regulation,
+      transformerTaps: transformerTapsFromCode(code),
+    };
+  }
+  if (/^\d{1,2}$/.test(code)) return { operatingPositions: Number(code) };
+  const contact = /^(\d+)x(\d+)([A-E])?$/i.exec(code);
+  if (contact) {
+    return {
+      contact: `${contact[1]}x${contact[2]}`,
+      ...(contact[3] ? { insulationLetter: contact[3].toUpperCase() } : {}),
+    };
+  }
+  return null;
+}
+
+export function explainType(raw: string, langIn?: string): Record<string, unknown> {
+  const lang: Lang = langIn === "en" ? "en" : "zh";
+  const parts = parseTypeString(raw);
+  if (!parts) {
+    return {
+      ok: false,
+      version: APP_VERSION,
+      input: raw,
+      errors: [
+        lang === "zh"
+          ? "读不出这个型号。格式如 CV2III-350Y/72.5-10193W、3xCM2I-500/252D-10193W、WSLII-800D/72.5-6x5A。"
+          : "Cannot read this type. Examples: CV2III-350Y/72.5-10193W, 3xCM2I-500/252D-10193W, WSLII-800D/72.5-6x5A.",
+      ],
+    };
+  }
+  const normalized = normalizeType(raw);
+  const series = SERIES.find((s) => s.code === parts.family);
+  const exists = commercialTypeExists(normalized);
+  const notes: string[] = [];
+  if (!series) {
+    notes.push(lang === "zh" ? `不认识系列 ${parts.family}。` : `Unknown family ${parts.family}.`);
+  } else if (!exists) {
+    notes.push(
+      lang === "zh"
+        ? "目录或 2025 清单里没有这个型号组合；用 select_tap_changer 按工况重新选。"
+        : "This combination is not in the brochure or the 2025 list; select again from the duty with select_tap_changer.",
+    );
+  }
+  return {
+    ok: true,
+    version: APP_VERSION,
+    input: raw,
+    normalized,
+    exists,
+    family: series
+      ? {
+          code: series.code,
+          name: lang === "zh" ? series.nameZh : series.nameEn,
+          structure: lang === "zh" ? STRUCTURE_ZH[series.structure] ?? series.structure : series.structure,
+          dutyKind: series.dutyKind ?? "oltc",
+          vacuum: series.vacuum,
+          mounting: series.mounting.map((m) => (lang === "zh" ? MOUNT_ZH[m] : MOUNT_EN[m]) ?? m),
+        }
+      : null,
+    units: parts.unitCount,
+    phases: parts.phases,
+    currentA: parts.currentA,
+    connection: parts.connection || null,
+    umKv: parts.umKv,
+    selectorGrade: parts.selectorSize || null,
+    tapCode: parts.tapCode,
+    tapCodeParts: tapCodeParts(parts.tapCode, lang),
+    notes,
+  };
+}
+
+const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selector ${APP_VERSION}). No prices.
+Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
+When you answer the user, always give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
+Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
+选型结果必须连同 why、cautions（须注意）、assumptions（假定）一起告诉用户；有 umChoices 时列出各 Um 档型号。不要自己编型号。`;
+
+function asResult(obj: Record<string, unknown>) {
+  return {
+    content: [{ type: "text" as const, text: JSON.stringify(obj, null, 2) }],
+    structuredContent: obj,
+    isError: obj.ok === false,
+  };
+}
+
+export function createOltcServer(): McpServer {
+  const server = new McpServer(
+    { name: "oltc-selector", version: APP_VERSION },
+    { instructions: INSTRUCTIONS },
+  );
+
+  server.registerTool(
+    "select_tap_changer",
+    {
+      title: "Select a tap-changer type",
+      description:
+        "Pick the smallest catalogue on-load (OLTC) or off-circuit (OCTC) tap-changer type that covers a transformer duty. " +
+        "Give either a tender line (line), or capacity and voltage (mva + kv, with tap), or current and Um (iu + um). " +
+        "Returns model, why, alts, cautions, assumptions, umChoices and the equivalent oltc command line (cli). " +
+        "Relay cautions and assumptions to the user with the model. " +
+        "按变压器工况选有载/无载分接开关型号。返回型号、理由、须注意事项和假定，回答时都要转述。",
+      inputSchema: SELECT_SHAPE,
+      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    },
+    async (args) => asResult(runSelect(args as SelectArgs)),
+  );
+
+  server.registerTool(
+    "explain_type",
+    {
+      title: "Explain a tap-changer type",
+      description:
+        "Read a tap-changer type string part by part (family, phases, current, connection, Um, selector grade, tap code) " +
+        "and check that the type exists in the brochure or the 2025 list (exists). " +
+        "解读分接开关型号的每一段，并检查目录里是否有这个型号。",
+      inputSchema: {
+        type: z.string().describe('The type, e.g. "CV2III-350Y/72.5-10193W".'),
+        lang: z.enum(["zh", "en"]).describe("Language. Default zh.").optional(),
+      },
+      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ type, lang }) => asResult(explainType(type, lang)),
+  );
+
+  return server;
+}

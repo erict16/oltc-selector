@@ -148,8 +148,8 @@ const DISTANCE_FLAGS: Record<string, "bLi" | "bAc" | "c1Li" | "c1Ac" | "c2Li" | 
   "--c2-ac": "c2Ac",
 };
 
-/** Every flag the parser reads, for "did you mean". */
-const KNOWN_FLAGS = [
+/** Every flag the parser reads, for "did you mean" (and the MCP parameter check). */
+export const KNOWN_FLAGS = [
   "--help", "--version", "--json", "--lang", "--no-update-check", "--octc", "--oil",
   "--vacuum", "--iu", "--imax", "--os-imax", "--market", "--across-li", "--across-ac",
   "--b-li", "--b-ac", "--c1-li", "--c1-ac", "--c2-li", "--c2-ac", "--grade",

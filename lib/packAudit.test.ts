@@ -1,6 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { describe, expect, it } from "vitest";
 import { APP_VERSION } from "./appVersion";
 import { commercialTypeExists } from "./typeExists";
@@ -21,7 +23,7 @@ describe("selection-only pack", () => {
     );
     expect(packedPkg.name).toBe("oltc-selector");
     expect(packedPkg.version).toBe(APP_VERSION);
-    expect(packedPkg.bin).toEqual({ oltc: "bin/oltc.js" });
+    expect(packedPkg.bin).toEqual({ oltc: "bin/oltc.js", "oltc-mcp": "bin/oltc-mcp.js" });
     const js = readFileSync(bin, "utf8");
     expect(js.includes("listRmb")).toBe(false);
     expect(js.includes('"listRmb"')).toBe(false);
@@ -60,4 +62,24 @@ describe("selection-only pack", () => {
     );
     expect(commercialTypeExists(octcPrimary)).toBe(true);
   });
+
+  // Runs after the test above has packed. The MCP file stands alone: no node_modules beside it.
+  it("bundles oltc-mcp.js, which answers over stdio with the CLI's type", async () => {
+    const mcpBin = path.join(root, "pack", "bin", "oltc-mcp.js");
+    expect(existsSync(mcpBin)).toBe(true);
+    const js = readFileSync(mcpBin, "utf8");
+    expect(js.includes("listRmb")).toBe(false);
+    expect(js.includes("anthonyQs")).toBe(false);
+    const v = spawnSync(process.execPath, [mcpBin, "--version"], { encoding: "utf8" });
+    expect(v.stdout.trim()).toBe(`oltc-mcp ${APP_VERSION}`);
+
+    const client = new Client({ name: "pack-audit", version: "0" });
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: [mcpBin], cwd: path.join(root, "pack") }));
+    const r = await client.callTool({
+      name: "select_tap_changer",
+      arguments: { iu: 350, um: 40.5, conn: "D", reg: "W", pm: 8 },
+    });
+    expect((r.structuredContent as { model: string }).model).toBe("CV2III-350D/40.5-10193W");
+    await client.close();
+  }, 20_000);
 });

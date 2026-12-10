@@ -21,7 +21,7 @@ On-load and off-circuit · 2025 catalogue · six languages · no prices
 > [!NOTE]
 > A private helper, not a manufacturer's site. It gives no prices. The type is a starting point: get engineering confirmation before an order.
 
-**On this page:** [Read the type](#read-the-type) · [Web page](#web-page) · [AI assistant](#ai-assistant) · [CLI](#cli) · [How it picks](#how-it-picks) · [Develop](#develop)
+**On this page:** [Read the type](#read-the-type) · [Web page](#web-page) · [AI assistant](#ai-assistant) · [CLI](#cli) · [MCP server](#mcp-server) · [How it picks](#how-it-picks) · [Develop](#develop)
 
 
 <br>
@@ -110,7 +110,17 @@ The command-line tool is on npm: **[oltc-selector](https://www.npmjs.com/package
 npm i -g oltc-selector
 ```
 
-The web page, the AI assistant and the CLI run the same engine (`selectOltc`), so they give the same type.
+The web page, the AI assistant, the CLI and the MCP server run the same engine (`selectOltc`), so they give the same type.
+
+## MCP server
+
+For an agent platform that cannot run shell commands, such as Dify, Coze or an in-house agent on a self-hosted model. The npm package has a second command, `oltc-mcp`: one file, Node.js 20, no network.
+
+```bash
+oltc-mcp --http --host 0.0.0.0 --port 8787   # endpoint /mcp
+```
+
+Two read-only tools: `select_tap_changer` (the CLI flags as parameters, the CLI's JSON back) and `explain_type` (a type read part by part, with its existence check). Docker, stdio and the token are in [docs/mcp.md](docs/mcp.md).
 
 ## How it picks
 
@@ -156,6 +166,7 @@ npm test
 npm run lint
 npm run build      # static export to out/
 npm run oltc -- --help   # the CLI from source
+npm run mcp -- --http    # the MCP server from source
 npm run pack:cli   # the npm package, in pack/
 ```
 
@@ -163,7 +174,8 @@ npm run pack:cli   # the npm package, in pack/
 |------|-------|
 | `lib/` | The engine (`selectOltc`), catalogue data, tap codes, translations, tests |
 | `lib/cli.ts`, `scripts/oltc.ts` | The CLI and its entry |
-| `docs/cli.md` | The CLI docs. `npm run pack:cli` makes them the npm page |
+| `lib/mcp.ts`, `scripts/oltc-mcp.ts`, `Dockerfile` | The MCP server (on the CLI's code), its entry, its image |
+| `docs/cli.md`, `docs/mcp.md` | The CLI and MCP docs. `npm run pack:cli` makes them the npm page |
 | `lib/formState.ts`, `lib/formEdits.ts`, `lib/formUrl.ts` | The form: its state, each edit, the link format |
 | `components/SelectorApp.tsx`, `components/selector/` | The selector page and its parts |
 | `components/AgentsGuide.tsx`, `lib/i18nAgents.ts` | The CLI page and its copy |

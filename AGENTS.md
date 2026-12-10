@@ -31,6 +31,10 @@ CLI: `npm run oltc -- <args>` in this repo (published pack: `npx -y oltc-selecto
 
 No agent dock on `/` (removed 2026-11-13); the header link "CLI" goes to `/agents/` (the CLI page, **2026-11-20 redesign**: the release notes' narrow column; a numbered timeline — send this line to the AI assistant, send the data, get the type — then real questions as a list, then examples / flags / install as tabs; light surfaces, the only dark block is the CLI output in the install tab; no Node.js line, the pack is on npm). `/agents/` and `/changelog/` share the white `.doc-page` ground (modelled on Linear / Cursor / Vercel): **2026-11-17 Eric: no Notion style**, no toggles or Notion tag colours; release notes are all open with version and month in a sticky left column. `/terms/` and `/privacy/` (**2026-11-18**) use the release-notes column and header bar, one language at a time from `lib/legalText.ts` (all six); pills above the title switch the two. Its examples are real CLI runs: re-run them when the engine changes a type. Agent skill is a separate private repo (not in this tree). Selection only; after `oltc`, check brochure existence and explain why the type is correct.
 
+## MCP
+
+`lib/mcp.ts` (tools) and `scripts/oltc-mcp.ts` (stdio / `--http`) are a layer on `runCli` and `parseTypeString`: no selection logic of their own, so a change to the engine or a CLI flag reaches the MCP without an edit, except a new flag, which needs a parameter in `SELECT_SHAPE` (the test fails without one). Parameters are the flag names in snake_case. Never an update check or any network call in the MCP: it runs on intranets (**2026-12-10**: a transformer maker's self-hosted DeepSeek agent). Customer names, hosts and deployment notes stay out of this repository.
+
 ## Tap codes
 
 Brochure Fig. 3-3: `P = 2 × (±N) + mid`. See `lib/tapCode.ts`. Never invent non-catalogue codes; mid and ±N are paired connection diagrams.

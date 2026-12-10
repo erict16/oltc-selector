@@ -1,0 +1,43 @@
+## MCP server
+
+For an agent platform that cannot run shell commands (Dify, Coze, an in-house agent on a self-hosted model). Same engine as the CLI and the web page: the same input gives the same type. No network, no prices.
+
+### Run it
+
+One file, Node.js 20 or later, no other packages:
+
+```bash
+oltc-mcp --http --host 0.0.0.0 --port 8787
+```
+
+The endpoint is `http://<host>:8787/mcp` (Streamable HTTP, stateless). `GET /healthz` gives the version.
+
+| Way | Command |
+|-----|---------|
+| HTTP, for a platform | `oltc-mcp --http` (`--port`, `--host`, or `PORT`, `HOST`) |
+| stdio, for a local agent | `oltc-mcp` |
+| Docker | `docker build -t oltc-mcp .` after `npm run pack:cli`, then `docker run -p 8787:8787 oltc-mcp` |
+| Token | `OLTC_MCP_TOKEN=<token>`: every request needs `Authorization: Bearer <token>` |
+
+With no internet access, copy `bin/oltc-mcp.js` from the npm package (or `pack/bin/` after `npm run pack:cli`), or hand over the image with `docker save`.
+
+A local agent's config:
+
+```json
+{ "mcpServers": { "oltc": { "command": "npx", "args": ["-y", "-p", "oltc-selector", "oltc-mcp"] } } }
+```
+
+### Tools
+
+| Tool | Does |
+|------|------|
+| `select_tap_changer` | Picks the type from the duty. Parameters are the CLI flags in snake_case (`earth_um` is `--earth-um`); `line` takes a tender line as written. Returns the CLI's `--json` object, plus `cli` (the same run as an `oltc` command) and `disclaimer` |
+| `explain_type` | Reads a type string part by part (family, phases, current, Y/D, Um, grade, tap code) and says whether it `exists` in the brochure or the 2025 list |
+
+Both are read-only. A failed run comes back with `isError` and the reasons in `errors`.
+
+The server tells the agent to relay `why`, every `cautions` item and every `assumptions` item with the type, and to ask when an assumption may be wrong.
+
+### Updates
+
+It never updates itself and never calls npm. Each answer carries `version`; replace the file or the image for a new one.

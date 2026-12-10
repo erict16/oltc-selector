@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- MCP server: a second command in the npm package, `oltc-mcp`, for agent platforms that cannot run shell commands. One file (Node.js 20, no other packages, no network), stdio or Streamable HTTP at `/mcp`, an optional bearer token (`OLTC_MCP_TOKEN`), a Dockerfile.
+- Two read-only tools: `select_tap_changer` (the CLI flags as parameters; the CLI's `--json` answer, plus the same run as an `oltc` command and a disclaimer) and `explain_type` (a type read part by part, and whether it exists).
+- The CLI file is unchanged.
+
 ## Page, 2026-12-02
 
 No new version: the CLI pack is unchanged.
