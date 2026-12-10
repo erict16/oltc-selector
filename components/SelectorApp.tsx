@@ -136,6 +136,7 @@ export function SelectorApp() {
       <footer className="page-foot">
         <nav aria-label={t(lang, "title")}>
           <Link href="/changelog/" className="foot-dup">{t(lang, "changelogTitle")}</Link>
+          <Link href="/mcp/" className="foot-dup">MCP</Link>
           <Link href="/agents/" className="foot-dup">{t(lang, "agentChip")}</Link>
           <Link href="/terms/">{t(lang, "navTerms")}</Link>
           <Link href="/privacy/">{t(lang, "navPrivacy")}</Link>

@@ -2,6 +2,10 @@
 
 For an agent platform that cannot run shell commands (Dify, Coze, an in-house agent on a self-hosted model). Same engine as the CLI and the web page: the same input gives the same type. No network, no prices.
 
+### Get it
+
+The [MCP page](https://oltc-selector.vercel.app/mcp/) and each [GitHub release](https://github.com/erict16/oltc-selector/releases) have `oltc-mcp-<version>.js`, the Docker image for x86 (`-docker-amd64.tar.gz`) and ARM (`-docker-arm64.tar.gz`), and `SHA256SUMS.txt`. With internet on the server: `docker pull ghcr.io/erict16/oltc-mcp:<version>`, or the npm package (`oltc-mcp` is its second command).
+
 ### Run it
 
 One file, Node.js 20 or later, no other packages:
@@ -16,10 +20,10 @@ The endpoint is `http://<host>:8787/mcp` (Streamable HTTP, stateless). `GET /hea
 |-----|---------|
 | HTTP, for a platform | `oltc-mcp --http` (`--port`, `--host`, or `PORT`, `HOST`) |
 | stdio, for a local agent | `oltc-mcp` |
-| Docker | `docker build -t oltc-mcp .` after `npm run pack:cli`, then `docker run -p 8787:8787 oltc-mcp` |
+| Docker | `docker load -i oltc-mcp-<version>-docker-amd64.tar.gz`, then `docker run -d -p 8787:8787 -e OLTC_MCP_TOKEN=<token> oltc-mcp:<version>` |
 | Token | `OLTC_MCP_TOKEN=<token>`: every request needs `Authorization: Bearer <token>` |
 
-With no internet access, copy `bin/oltc-mcp.js` from the npm package (or `pack/bin/` after `npm run pack:cli`), or hand over the image with `docker save`.
+With no internet on the server, download on a PC and copy the file or the image archive across.
 
 A local agent's config:
 

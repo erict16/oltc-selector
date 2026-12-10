@@ -1,0 +1,21 @@
+import { APP_VERSION } from "./appVersion";
+
+/** Where the MCP files of this version are: the GitHub release that
+ *  `.github/workflows/release.yml` makes from the tag v<version>. The
+ *  workflow names the files the same way (lib/mcpRelease.test.ts). */
+export const RELEASE_REPO = "https://github.com/erict16/oltc-selector";
+export const RELEASE_TAG = `v${APP_VERSION}`;
+const base = `${RELEASE_REPO}/releases/download/${RELEASE_TAG}`;
+
+export const MCP_FILES = {
+  js: `oltc-mcp-${APP_VERSION}.js`,
+  amd64: `oltc-mcp-${APP_VERSION}-docker-amd64.tar.gz`,
+  arm64: `oltc-mcp-${APP_VERSION}-docker-arm64.tar.gz`,
+  sums: "SHA256SUMS.txt",
+} as const;
+
+export const mcpFileUrl = (name: string) => `${base}/${name}`;
+export const RELEASES_URL = `${RELEASE_REPO}/releases`;
+export const MCP_DOCS_URL = `${RELEASE_REPO}/blob/master/docs/mcp.md`;
+/** The image name inside both Docker archives. */
+export const MCP_IMAGE = `oltc-mcp:${APP_VERSION}`;
