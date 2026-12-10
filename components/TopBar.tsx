@@ -7,13 +7,13 @@ import { APP_VERSION } from "@/lib/appVersion";
 import { setAppLang, t, type Lang } from "@/lib/i18n";
 
 /** The header of every page: name, version, the
- *  two other pages, the language menu. Away from `/` the name links home. */
+ *  other pages, the language menu. Away from `/` the name links home. */
 export function TopBar({
   lang,
   current,
 }: {
   lang: Lang;
-  current: "home" | "cli" | "changelog" | "legal";
+  current: "home" | "mcp" | "cli" | "changelog" | "legal";
 }) {
   /** A hairline shadow once the page moves under it. */
   const [scrolled, setScrolled] = useState(false);
@@ -50,6 +50,9 @@ export function TopBar({
           </Link>
         </div>
         <nav className="topbar-nav ml-auto" aria-label={t(lang, "title")}>
+          <Link href="/mcp/" aria-current={current === "mcp" ? "page" : undefined}>
+            MCP
+          </Link>
           <Link href="/agents/" aria-current={current === "cli" ? "page" : undefined}>
             {t(lang, "agentChip")}
           </Link>

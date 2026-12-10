@@ -19,3 +19,21 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm test
       - run: npm run build
+
+  # The Docker image an intranet runs: build it, start it with a
+  # token, and ask it for a type.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run pack:cli
+      - run: docker build -t oltc-mcp:ci .
+      - run: docker run -d --name oltc-mcp -p 8787:8787 -e OLTC_MCP_TOKEN=ci oltc-mcp:ci
+      - run: node scripts/mcp-smoke.mjs http://127.0.0.1:8787 ci
+      - if: failure()
+        run: docker logs oltc-mcp

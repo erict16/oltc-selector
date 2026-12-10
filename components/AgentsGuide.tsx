@@ -310,6 +310,9 @@ export function AgentsGuide() {
       <footer className="page-foot">
         <nav aria-label={t(lang, "title")}>
           <Link href="/">{t(lang, "title")}</Link>
+          <Link href="/mcp/" className="foot-dup">
+            MCP
+          </Link>
           <Link href="/changelog/" className="foot-dup">
             {t(lang, "changelogTitle")}
           </Link>
@@ -323,7 +326,7 @@ export function AgentsGuide() {
 
 /** One step of the guide: a numbered dot on the line, the words, then
  *  what to send or what comes back. */
-function GuideStep({
+export function GuideStep({
   n,
   title,
   body,
@@ -346,7 +349,7 @@ function GuideStep({
   );
 }
 
-type CopyProps = {
+export type CopyProps = {
   copied: string | null;
   copyLabel: string;
   copiedLabel: string;
@@ -373,7 +376,7 @@ function Terminal({ lang }: { lang: Lang }) {
   );
 }
 
-function TypeRow({ type, tag }: { type: string; tag: string }) {
+export function TypeRow({ type, tag }: { type: string; tag: string }) {
   return (
     <p className="cli-type-row">
       <span className="cli-tag">{tag}</span>
@@ -428,7 +431,7 @@ function FlagGroup({ title, flags, lang }: { title: string; flags: Flag[]; lang:
   );
 }
 
-function CopyBtn({
+export function CopyBtn({
   id,
   text,
   copied,
@@ -455,7 +458,7 @@ function CopyBtn({
   );
 }
 
-function Cmd({
+export function Cmd({
   id,
   label,
   command,

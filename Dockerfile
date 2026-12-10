@@ -1,8 +1,10 @@
 # oltc-mcp for an intranet: the MCP server over HTTP, nothing else.
-# Build after `npm run pack:cli`:
+# Built by .github/workflows/release.yml for amd64 and arm64 on each tag.
+# By hand, after `npm run pack:cli`:
 #   docker build -t oltc-mcp:$(node -p "require('./pack/package.json').version") .
-# Offline hand-over: docker save oltc-mcp:<version> | gzip > oltc-mcp-<version>.tar.gz
 FROM node:20-alpine
+LABEL org.opencontainers.image.source="https://github.com/erict16/oltc-selector"
+LABEL org.opencontainers.image.description="oltc-mcp: OLTC/OCTC tap-changer selection as an MCP server. No network, no prices."
 WORKDIR /app
 COPY pack/bin/oltc-mcp.js ./oltc-mcp.js
 USER node

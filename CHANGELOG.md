@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## 2.8.0 (2026-12-10)
 
 - MCP server: a second command in the npm package, `oltc-mcp`, for agent platforms that cannot run shell commands. One file (Node.js 20, no other packages, no network), stdio or Streamable HTTP at `/mcp`, an optional bearer token (`OLTC_MCP_TOKEN`), a Dockerfile.
 - Two read-only tools: `select_tap_changer` (the CLI flags as parameters; the CLI's `--json` answer, plus the same run as an `oltc` command and a disclaimer) and `explain_type` (a type read part by part, and whether it exists).
-- The CLI file is unchanged.
+- The `oltc` CLI gives the same answers as 2.7.1.
+- MCP page (`/mcp/`, header link left of CLI, all six languages): download the file or a Docker image, run it on a server, add it to the agent platform, ask. Then the two tools and four facts for an IT review (no network, read-only, token, no self-update).
+- Release workflow: a tag `v<version>` tests, builds and smoke-tests the Docker image for amd64 and arm64, and makes the GitHub release the page links to (the `.js`, both images, `SHA256SUMS.txt`); the image also goes to `ghcr.io/erict16/oltc-mcp`. Pull requests build and test the image too.
 
 ## Page, 2026-12-02
 

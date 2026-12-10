@@ -106,6 +106,9 @@ export function ChangelogView() {
       <footer className="page-foot">
         <nav aria-label={t(lang, "title")}>
           <Link href="/">{t(lang, "title")}</Link>
+          <Link href="/mcp/" className="foot-dup">
+            MCP
+          </Link>
           <Link href="/agents/" className="foot-dup">
             {t(lang, "agentChip")}
           </Link>
