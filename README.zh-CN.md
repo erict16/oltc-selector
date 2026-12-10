@@ -109,7 +109,17 @@
 npm i -g oltc-selector
 ```
 
-网页、AI 助手和命令行用的是同一个选型程序（`selectOltc`），结果一样。
+网页、AI 助手、命令行和 MCP 用的是同一个选型程序（`selectOltc`），结果一样。
+
+## MCP
+
+给不能运行命令的 agent 平台用（Dify、扣子、内网自建模型上的 agent）。npm 包里多一个命令 `oltc-mcp`：一个文件，Node.js 20 就能跑，不联网。
+
+```bash
+oltc-mcp --http --host 0.0.0.0 --port 8787   # 地址 /mcp
+```
+
+两个只读工具：`select_tap_changer`（参数就是命令行的参数，返回命令行的 JSON）和 `explain_type`（逐段解读型号，并检查目录里有没有）。Docker、stdio 和口令见 [docs/mcp.md](docs/mcp.md)（英文）。
 
 ## 怎么选的
 

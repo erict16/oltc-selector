@@ -28,24 +28,37 @@ mkdirSync(binDir, { recursive: true });
 // JS API, not the bin shim: on Unix the postinstall replaces
 // node_modules/esbuild/bin/esbuild with the native binary, so
 // `node .../bin/esbuild` crashes there (ELF is not JS).
-const outFile = path.join(binDir, "oltc.js");
-buildSync({
-  entryPoints: [path.join(root, "scripts", "oltc.ts")],
-  bundle: true,
-  platform: "node",
-  format: "esm",
-  target: "node20",
-  outfile: outFile,
-});
+// Two entries, one engine: `oltc` (CLI) and `oltc-mcp` (MCP server, stdio or
+// HTTP). Each is one file with no dependencies, so an offline intranet copy is
+// the file and Node.js 20.
+for (const [entry, file, needsRequire] of [
+  ["oltc.ts", "oltc.js", false],
+  ["oltc-mcp.ts", "oltc-mcp.js", true],
+]) {
+  const outFile = path.join(binDir, file);
+  buildSync({
+    entryPoints: [path.join(root, "scripts", entry)],
+    bundle: true,
+    platform: "node",
+    format: "esm",
+    target: "node20",
+    outfile: outFile,
+    // Bundled CommonJS (ajv, inside the MCP SDK) calls require().
+    ...(needsRequire && {
+      banner: { js: 'import { createRequire as __cr } from "node:module"; const require = __cr(import.meta.url);' },
+      legalComments: "none",
+    }),
+  });
 
-let bundled = readFileSync(outFile, "utf8");
-if (!bundled.startsWith("#!")) {
-  bundled = "#!/usr/bin/env node\n" + bundled;
-  writeFileSync(outFile, bundled);
-}
-for (const needle of FORBIDDEN) {
-  if (bundled.includes(needle)) {
-    throw new Error(`pack leak: bundled CLI contains ${needle}`);
+  let bundled = readFileSync(outFile, "utf8");
+  if (!bundled.startsWith("#!")) {
+    bundled = "#!/usr/bin/env node\n" + bundled;
+    writeFileSync(outFile, bundled);
+  }
+  for (const needle of FORBIDDEN) {
+    if (bundled.includes(needle)) {
+      throw new Error(`pack leak: bundled ${file} contains ${needle}`);
+    }
   }
 }
 
@@ -61,8 +74,8 @@ const pkg = {
   name: "oltc-selector",
   version: VERSION,
   description:
-    "OLTC/OCTC type selection CLI. No prices. Same engine as the web app.",
-  bin: { oltc: "bin/oltc.js" },
+    "OLTC/OCTC type selection CLI and MCP server. No prices. Same engine as the web app.",
+  bin: { oltc: "bin/oltc.js", "oltc-mcp": "bin/oltc-mcp.js" },
   type: "module",
   files: ["bin", "README.md", "LICENSE"],
   engines: { node: ">=20" },
@@ -71,7 +84,7 @@ const pkg = {
     type: "git",
     url: "git+https://github.com/erict16/oltc-selector.git",
   },
-  keywords: ["OLTC", "OCTC", "tap-changer"],
+  keywords: ["OLTC", "OCTC", "tap-changer", "mcp"],
 };
 
 writeFileSync(
@@ -81,7 +94,10 @@ writeFileSync(
 
 // The npm page is the CLI docs (docs/cli.md). The repository README only
 // links to npm (2026-12-02 Eric: no CLI instructions in the README).
-const cliDocs = readFileSync(path.join(root, "docs", "cli.md"), "utf8");
+const cliDocs =
+  readFileSync(path.join(root, "docs", "cli.md"), "utf8").trimEnd() +
+  "\n\n" +
+  readFileSync(path.join(root, "docs", "mcp.md"), "utf8");
 const cliReadme =
   "# oltc-selector\n\n" +
   "Tap-changer type selection from the command line. The command is `oltc`. " +
