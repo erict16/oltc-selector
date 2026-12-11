@@ -16,6 +16,7 @@ export type Release = {
  *  in that release, for the big redesigns only (not small steps). Screenshots are
  *  real runs of that tag, in public/changelog/. */
 export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
+  "3.0.4": { day: "2026-12-12" },
   "3.0.3": { day: "2026-12-11" },
   "3.0.2": { day: "2026-12-11" },
   "3.0.1": { day: "2026-12-11" },
@@ -48,6 +49,14 @@ export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.0.4",
+      date: "2026-12",
+      title: "其他可选悬停效果",
+      groups: [
+        { kind: "imp", items: ["「其他可选」悬停时改成内缩的圆角浅色高亮，不再是整条灰块；「裕度充足」改成和上方一样的绿色标签。"] },
+      ],
+    },
     {
       version: "3.0.3",
       date: "2026-12",
@@ -368,6 +377,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.0.4",
+      date: "2026-12",
+      title: "Other options hover",
+      groups: [
+        { kind: "imp", items: ["Other options rows highlight as a soft rounded inset on hover instead of a full-width grey band; All-round is the same green tag as above."] },
+      ],
+    },
     {
       version: "3.0.3",
       date: "2026-12",
@@ -693,6 +710,14 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.0.4",
+      date: "2026-12",
+      title: "Hiệu ứng rê chuột Lựa chọn khác",
+      groups: [
+        { kind: "imp", items: ["Hàng trong Lựa chọn khác sáng lên thành khối bo góc nhạt khi rê chuột, không còn dải xám cả chiều ngang; nhãn dư địa dùng thẻ xanh giống phía trên."] },
+      ],
+    },
+    {
       version: "3.0.3",
       date: "2026-12",
       title: "Tinh chỉnh giao diện",
@@ -1014,6 +1039,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.0.4",
+      date: "2026-12",
+      title: "Otras opciones al pasar el ratón",
+      groups: [
+        { kind: "imp", items: ["Las filas de Otras opciones se resaltan con un fondo suave y redondeado en lugar de una banda gris de lado a lado; el margen amplio usa la misma etiqueta verde de arriba."] },
+      ],
+    },
     {
       version: "3.0.3",
       date: "2026-12",
@@ -1339,6 +1372,14 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.0.4",
+      date: "2026-12",
+      title: "Diğer seçenekler vurgusu",
+      groups: [
+        { kind: "imp", items: ["Diğer seçenekler satırları fareyle üzerine gelince tam genişlikte gri şerit yerine yumuşak, yuvarlak bir vurgu alıyor; geniş pay etiketi yukarıdaki yeşil etiketle aynı."] },
+      ],
+    },
+    {
       version: "3.0.3",
       date: "2026-12",
       title: "Arayüz iyileştirmeleri",
@@ -1660,6 +1701,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.0.4",
+      date: "2026-12",
+      title: "Sorotan Opsi lain",
+      groups: [
+        { kind: "imp", items: ["Baris Opsi lain kini tersorot lembut dan membulat saat diarahkan, bukan pita abu-abu selebar kartu; label margin lega memakai tag hijau yang sama seperti di atas."] },
+      ],
+    },
     {
       version: "3.0.3",
       date: "2026-12",

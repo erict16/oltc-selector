@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.4 (2026-12-12)
+
+- 其他可选 hover: an inset rounded row with a faint fill, the type still lined up with the heading, instead of the edge-to-edge grey band (**2026-12-12 Eric**; a button look was tried and dropped). 裕度充足 / 推荐 on a row is the card's own tag, smaller.
+
 ## 3.0.3 (2026-12-11)
 
 UI polish (**2026-12-11 Eric**).
