@@ -200,18 +200,18 @@ export function ResultCard({
         {hasAlts ? (
           <div className="plate-alts">
             <h3 className="alts-head px-5 sm:px-8">{t(lang, "otherOpts", { n: alts.length })}</h3>
-                <ul ref={altsListRef} className="alts-list">
+                <ul ref={altsListRef} className="alts-list px-5 sm:px-8">
                   {alts.map((r) => {
                     const shown = displayModel(r.model, naming);
                     const safe = roomy.has(r.model);
                     return (
                       <li key={r.model}>
-                        <div className="alt-row flex items-center gap-2 pr-3 pl-5 sm:pr-6 sm:pl-8">
+                        <div className="alt-row flex items-center gap-2 rounded-[10px] pr-1 pl-3">
                           <button
                             type="button"
                             onClick={() => onPickModel(r.model)}
                             title={t(lang, "useThisType")}
-                            className="alt-pick flex min-h-[3.25rem] min-w-0 flex-1 items-center gap-3 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                            className="alt-pick flex min-h-11 min-w-0 flex-1 items-center gap-3 py-2 text-left"
                           >
                             <ArrowsRightLeftIcon
                               className="alt-pick-icon h-4 w-4 shrink-0"
@@ -223,12 +223,10 @@ export function ResultCard({
                                 {modelNodes(shown)}
                               </span>
                               {r.model === firstModel || safe ? (
-                                <span
-                                  className={cx(
-                                    "shrink-0 text-[0.75rem] font-medium",
-                                    safe ? "text-[var(--color-ok)]" : "text-[var(--color-muted)]",
-                                  )}
-                                >
+                                <span className={cx("plate-badge plate-badge-sm shrink-0", safe && "is-roomy")}>
+                                  {safe ? (
+                                    <ShieldCheckIcon className="h-[13px] w-[13px]" strokeWidth={2} aria-hidden />
+                                  ) : null}
                                   {t(lang, safe ? "allRound" : "recommended")}
                                 </span>
                               ) : null}

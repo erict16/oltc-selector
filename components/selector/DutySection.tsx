@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  CURRENT_OPTIONS_A,
   STEP_VOLTAGE_MENU,
   STEP_VOLTAGE_OPTIONS_V,
 } from "@/lib/catalog";
@@ -11,12 +10,15 @@ import { parseTypeString } from "@/lib/parseType";
 import { midControl, pmStepOptionsFor } from "@/lib/tapCode";
 import { OCTC_SERIES_ROMANS, type SelectInput } from "@/lib/types";
 import { CardHead, Field, FieldSelect, PickOrType, controlClass } from "./fields";
+import { NumberCombo } from "./NumberCombo";
 import type { FormActions } from "./useFormActions";
 import type { Selection } from "./useSelection";
 
 const MVA_OPTIONS = [
   16, 25, 31.5, 40, 50, 63, 80, 100, 160, 250, 400, 500,
 ] as const;
+/** A short list of round currents; any other is typed (2026-12-12 Eric: "不用太多"). */
+const CURRENT_MENU_A = [100, 200, 300, 400, 500, 600, 800, 1000] as const;
 const STEP_PERCENT_OPTIONS = [
   0.5, 0.625, 0.8, 1, 1.25, 1.5, 1.67, 2, 2.25, 2.5, 2.75, 3, 3.33, 4, 5, 6.25,
   7.5, 10,
@@ -37,11 +39,10 @@ export function DutySection({
   actions: FormActions;
   sel: Selection;
 }) {
-  const { input, pm, tapPlus, tapMinus, stepPercentPct, stepPctCustom, currentMode, transformerMva, mvaCustom } = form;
+  const { input, pm, tapPlus, tapMinus, stepPercentPct, stepPctCustom, currentMode, transformerMva } = form;
   const {
     patch,
     setTransformerMva,
-    setMvaCustom,
     setCurrentEntry,
     setRegulation,
     applyPm,
@@ -67,7 +68,28 @@ export function DutySection({
   const midOpts = midCtrl.options;
   return (
     <section aria-label={t(lang, "cardDuty")} className="sheet-section">
-      <CardHead title={t(lang, "cardDuty")} />
+      <CardHead
+        title={t(lang, "cardDuty")}
+        right={
+          // Two ways in, as tabs (2026-12-12 Eric: "按变压器容量选择和按通过电流选择…把tab拆开").
+          <span className="seg" role="radiogroup" aria-label={t(lang, "cardDuty")}>
+            {(["capacity", "current"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={currentMode === m}
+                className="seg-btn"
+                onClick={() => {
+                  if (currentMode !== m) setCurrentEntry(m);
+                }}
+              >
+                {t(lang, m === "capacity" ? "tabCapacity" : "tabCurrent")}
+              </button>
+            ))}
+          </span>
+        }
+      />
       <div className="rows rows-2">
     <Field
       label={
@@ -77,46 +99,26 @@ export function DutySection({
       }
     >
       {currentMode === "capacity" ? (
-        <PickOrType
+        <NumberCombo
           lang={lang}
           value={transformerMva}
           options={MVA_OPTIONS}
-          optionLabel={(n) => `${n} MVA`}
           unit="MVA"
           placeholder={t(lang, "mvaPlaceholder")}
-          custom={mvaCustom}
-          onCustom={setMvaCustom}
           // 2026-11-07: "12,5" read as 125 in a type=number field.
           onValue={setTransformerMva}
-          extra={[
-            {
-              value: "__current__",
-              label: t(lang, "switchToCurrent"),
-              onPick: () => setCurrentEntry("current"),
-            },
-          ]}
         />
       ) : (
-        <PickOrType
+        <NumberCombo
           lang={lang}
           value={input.throughCurrentA}
-          options={CURRENT_OPTIONS_A}
-          optionLabel={(n) => `${n} A`}
+          options={CURRENT_MENU_A}
           unit="A"
           groupedError={t(lang, "groupedNumber")}
           onValue={(n) => patch("throughCurrentA", n)}
-          extra={[
-            {
-              value: "__capacity__",
-              label: t(lang, "switchToCapacity"),
-              onPick: () => setCurrentEntry("capacity"),
-            },
-          ]}
         />
       )}
     </Field>
-
-
 
     {isOctc ? (
       <Field label={t(lang, "octcSeries")}>

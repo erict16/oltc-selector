@@ -59,6 +59,8 @@ Emit only a commercial type that exists in the brochure / 2025 list. `CM2III-500
 
 Form **开关结构**: OLTC 自动 / 复合式 / 组合式; OCTC 自动 / 笼式 / 鼓式. **选择器绝缘等级** is one row: 自动 / B / C / D / DE / 填耐压值 (rows a, b, c1, c2, each 雷电 + 工频 kV; OCTC has 自动 / 填耐压值 and row a only). A picked letter keeps to the families with `usesSelectorSize`; compound + letter is an error, not a silent drop. b and c2 count on three-phase units, c1 and c2 with a change-over selector (`statedDistances` in `lib/engine.ts`). **接线方式** (II/IV/V…) stays a separate OCTC field (winding scheme, not cage vs drum).
 
+工况 card: **按容量 / 按电流** are tabs in the card head; both values are a `NumberCombo` (typed, unit inside, arrow opens a short list; current 100–1000 A) (**2026-12-12 Eric**). 其他可选 rows are buttons at rest with the card's own tag.
+
 Default form: **单次调节比例** (tap %) plus rated kV → derived Ust caption. The volt dropdown is the Um-mode fallback only (`ustV == null`). Do not changelog `STEP_VOLTAGE_MENU` as a first-paint control.
 
 ## Release notes page
