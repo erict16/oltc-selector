@@ -46,7 +46,7 @@ describe("selection-only pack", () => {
     expect(once.status, once.stderr).toBe(0);
     expect(once.stdout).toBe(twice.stdout);
     const primary = once.stdout.trim().split(/\r?\n/)[0]!;
-    expect(primary).toBe("CV2III-350D/40.5-10193W");
+    expect(primary).toBe("VCV-GIII-350D/40.5-10193W");
     expect(commercialTypeExists(primary)).toBe(true);
     expect(once.stdout).not.toMatch(/RMB|CNY|USD|listRmb|coeff/i);
 
@@ -74,12 +74,12 @@ describe("selection-only pack", () => {
     expect(v.stdout.trim()).toBe(`oltc-mcp ${APP_VERSION}`);
 
     const client = new Client({ name: "pack-audit", version: "0" });
-    await client.connect(new StdioClientTransport({ command: process.execPath, args: [mcpBin], cwd: path.join(root, "pack") }));
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: [mcpBin], cwd: path.join(root, "pack"), env: { ...process.env, OLTC_NO_UPDATE_CHECK: "1" } as Record<string, string> }));
     const r = await client.callTool({
       name: "select_tap_changer",
       arguments: { iu: 350, um: 40.5, conn: "D", reg: "W", pm: 8 },
     });
-    expect((r.structuredContent as { model: string }).model).toBe("CV2III-350D/40.5-10193W");
+    expect((r.structuredContent as { model: string }).model).toBe("VCV-GIII-350D/40.5-10193W");
     await client.close();
   }, 20_000);
 });

@@ -11,7 +11,7 @@ import { truncatedTapCode, unevenTapGeometry } from "../scripts/replayTap";
 function cli(argv: string[]): { code: number; out: string; err: string } {
   let out = "";
   let err = "";
-  const code = runCli([...argv, "--no-update-check"], {
+  const code = runCli([...argv, "--no-update-check", "--naming", "export"], {
     stdout: (s) => {
       out += s;
     },

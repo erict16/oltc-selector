@@ -21,7 +21,7 @@ import {
   type TenderLine,
 } from "./nameplate";
 import { commercialTypeExists } from "./typeExists";
-import { bothNames, displayModel, displayNote, type Naming } from "./domesticModel";
+import { displayModel, displayNote, type Naming } from "./domesticModel";
 import type {
   Connection,
   DutyKind,
@@ -289,6 +289,7 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
       const n = v.toLowerCase();
       if (n !== "export" && n !== "domestic") throw new CliError("--naming must be export or domestic");
       out.naming = n;
+      out.given.add("naming");
       continue;
     }
     // Read by scripts/oltc.ts before the update check; nothing to select on.
@@ -843,13 +844,13 @@ Flags:
   --contact          OCTC contact e.g. 6x5.
   --phases           I|II|III. Default III.
   --json             Machine-readable result (still no prices). Keys: ok, version,
-                     model, naming, modelExport, modelDomestic, why, alts, cautions, resolved (the duty as numbers),
+                     model, naming, why, alts, cautions, resolved (the duty as numbers),
                      line, basis, umChoices, assumptions, errors. Errors are JSON too.
   --lang en|zh       Output language (default zh; OLTC_LANG=en also works).
-  --naming export|domestic
-                     Type names: export (CM2, CV2, SHZVG; default) or domestic, as
-                     the Chinese brochures print them (VCM, VCV-G, CHVT). --json
-                     gives both as modelExport / modelDomestic.
+  --naming domestic|export
+                     Type names: domestic, as the Chinese brochures print them
+                     (VCM, VCV-G, CHVT; default, listed under 假定 until given), or
+                     export (CM2, CV2, SHZVG).
   --version, -v      Print the version.
   --no-update-check  Skip the check for a newer version on each run. The check only
                      prints a notice on stderr; it never installs anything.
@@ -1233,6 +1234,15 @@ const MOUNT_ZH: Record<Mounting, string> = {
  */
 /** `family` is the primary's code, so auto wiring echoes what was emitted (WSG on D is II). */
 export function assumptionsFromArgs(args: CliArgs, family?: string): string[] {
+  // #110 (2026-12-11 Eric): domestic names by default, and always asked, so
+  // the reader or the agent says export when the job is for export.
+  const naming = args.naming
+    ? `型号按${args.naming === "export" ? "出口" : "国内"}`
+    : "型号按国内（未指定）";
+  return [...assumptionsCore(args, family), naming];
+}
+
+function assumptionsCore(args: CliArgs, family?: string): string[] {
   const mark = (key: string) => (args.given.has(key) ? "" : "（默认）");
   const items: string[] = [];
   const tapZh: Record<TapPoint, string> = {
@@ -1423,6 +1433,8 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 /** --lang en: the 假定 items in English (same facts, same order). */
 const ASSUMPTION_EN: Array<[RegExp | string, string]> = [
   [/^最低档按 −(\d+)（未指定）$/, "lowest tap at −$1 (not stated)"],
+  ["型号按国内", "domestic type names"],
+  ["型号按出口", "export type names"],
   ["（默认，招标行未写全）", " (default; the line does not give it all)"],
   ["（默认）", " (default)"],
   ["（未指定）", " (not stated)"],
@@ -1600,23 +1612,16 @@ export function formatCliText(input: SelectInput, args?: CliArgs): string {
     3,
     input,
   );
-  const naming: Naming = args?.naming ?? "export";
+  const naming: Naming = args?.naming ?? "domestic";
   const nm = (m: string) => displayModel(m, naming);
   const nn = (t: string) => displayNote(t, naming);
-  // #110: say which name this is, and give the other one beside it.
-  const names = bothNames(primary.model);
   const lines = [
     nm(primary.model),
-    ...(names.modelDomestic
-      ? [
-          naming === "domestic"
-            ? `${en ? "Export type: " : "出口型号："}${names.modelExport}`
-            : `${en ? "Domestic type: " : "国内型号："}${names.modelDomestic}`,
-        ]
-      : []),
-    en
-      ? primary.reasonsEn[0] || "Lowest type that meets the duty"
-      : primary.reasonsZh[0] || primary.reasonsEn[0] || "最低满足",
+    nn(
+      en
+        ? primary.reasonsEn[0] || "Lowest type that meets the duty"
+        : primary.reasonsZh[0] || primary.reasonsEn[0] || "最低满足",
+    ),
   ];
   const duty = args ? cliDuty(args) : null;
   const note = en ? "Note: " : "注意：";
@@ -1672,7 +1677,7 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
     input,
   ).map((r) => r.model);
   const en = args?.lang === "en";
-  const naming: Naming = args?.naming ?? "export";
+  const naming: Naming = args?.naming ?? "domestic";
   const nm = (m: string) => displayModel(m, naming);
   const nn = (t: string) => displayNote(t, naming);
   const dutyJ = args ? cliDuty(args) : null;
@@ -1682,9 +1687,10 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
     version: APP_VERSION,
     model: primary ? nm(primary.model) : null,
     naming,
-    // Both spellings, whatever --naming says: an agent or a quote need not guess.
-    ...(primary ? bothNames(primary.model) : { modelExport: null, modelDomestic: null }),
-    why: en ? (primary?.reasonsEn[0] ?? null) : (primary?.reasonsZh[0] ?? primary?.reasonsEn[0] ?? null),
+    why: (() => {
+      const w = en ? (primary?.reasonsEn[0] ?? null) : (primary?.reasonsZh[0] ?? primary?.reasonsEn[0] ?? null);
+      return w == null ? null : nn(w);
+    })(),
     alts: alts.map(nm),
     cautions: (en
       ? [...(primary?.cautionsEn ?? []), ...(dutyJ?.cautionsEn ?? []), ...cliNotes(args, input, primary?.umKv ?? null, true, primary?.cautionsEn)]

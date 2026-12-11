@@ -14,7 +14,7 @@ import type { SelectInput } from "./types";
 
 function cli(args: string): { code: number; out: string } {
   let out = "";
-  const code = runCli(args.split(" "), {
+  const code = runCli([...args.split(" "), "--naming", "export"], {
     stdout: (s) => (out += s),
     stderr: (s) => (out += s),
   });

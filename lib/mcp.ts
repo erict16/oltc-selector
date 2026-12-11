@@ -12,6 +12,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { bothNames, toExport } from "./domesticModel";
+import { updateField } from "./mcpUpdate";
 import { APP_VERSION } from "./appVersion";
 import { SERIES } from "./catalog";
 import { runCli } from "./cli";
@@ -173,7 +174,7 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
     stderr: () => {},
   });
   const obj = JSON.parse(out) as Record<string, unknown>;
-  return { ...obj, cli: shellLine(argv), disclaimer: DISCLAIMER[lang] };
+  return { ...obj, cli: shellLine(argv), disclaimer: DISCLAIMER[lang], ...updateField(APP_VERSION) };
 }
 
 const STRUCTURE_ZH: Record<string, string> = {
@@ -285,6 +286,7 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
     tapCode: parts.tapCode,
     tapCodeParts: tapCodeParts(parts.tapCode, lang),
     notes,
+    ...updateField(APP_VERSION),
   };
 }
 
@@ -292,8 +294,8 @@ const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selec
 Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
 When you answer the user, always give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
 Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
-When modelDomestic is not null the family has two names: give both, labelled 出口型号 (modelExport) and 国内型号 (modelDomestic). explain_type reads either name; its inputNaming says which one the user gave.
-modelDomestic 不为空时，两个名字都要给，并标明 出口型号 / 国内型号。
+Type names are domestic by default (VCM, VCV-G, CHVT). If the user has not said domestic or export, ask, and call again with naming = export for an export job. explain_type reads either name; inputNaming says which the user gave.
+型号默认按国内命名。用户没说国内还是出口时要问；出口就用 naming = export 再调一次。
 选型结果必须连同 why、cautions（须注意）、assumptions（假定）一起告诉用户；有 umChoices 时列出各 Um 档型号。不要自己编型号。`;
 
 function asResult(obj: Record<string, unknown>) {

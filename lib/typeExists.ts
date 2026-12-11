@@ -1,6 +1,7 @@
 import { iiiTypeAllowsConnection, SERIES } from "./catalog";
 import { listRowExists, resolveOctcListKey } from "./listIndex";
 import { parseTypeString } from "./parseType";
+import { toExport } from "./domesticModel";
 import type { PhaseCode, SeriesDef } from "./types";
 
 const STAR_ONLY_III = new Set(["cm", "cm2", "cmd", "shzv", "sdzv", "shzvg"]);
@@ -19,7 +20,8 @@ export function commercialTypeExists(
   model: string,
   series?: SeriesDef,
 ): boolean {
-  const parsed = parseTypeString(model);
+  // A domestic name (VCM…, VCV-G…, CHVT…) is the same type as its export one.
+  const parsed = parseTypeString(toExport(model));
   if (!parsed) return false;
   const s =
     series ??

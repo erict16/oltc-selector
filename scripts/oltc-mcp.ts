@@ -7,13 +7,16 @@
  *                                    Streamable HTTP at /mcp, for an intranet agent platform
  *
  * OLTC_MCP_TOKEN set: every /mcp request needs `Authorization: Bearer <token>`.
- * Never calls the network and never updates itself: replace the file for a new version.
+ * Never updates itself. Once at start and then daily it asks GitHub for the latest
+ * release number, so results can say a newer one is out (#114). OLTC_NO_UPDATE_CHECK=1
+ * turns that off; offline it is silent.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { APP_VERSION } from "../lib/appVersion";
 import { createOltcServer } from "../lib/mcp";
+import { startMcpUpdateCheck } from "../lib/mcpUpdate";
 
 const HELP = `oltc-mcp ${APP_VERSION} — OLTC/OCTC type selection as an MCP server (no prices)
 
@@ -22,6 +25,7 @@ const HELP = `oltc-mcp ${APP_VERSION} — OLTC/OCTC type selection as an MCP ser
     --port <n>                 default 8787 (or PORT)
     --host <addr>              default 127.0.0.1 (or HOST); 0.0.0.0 to serve the network
   OLTC_MCP_TOKEN=<token>       require Authorization: Bearer <token> on /mcp
+  OLTC_NO_UPDATE_CHECK=1       do not ask GitHub for a newer release
   --version, --help
 `;
 
@@ -119,6 +123,8 @@ async function main() {
   }
   if (opts === "help") return void process.stdout.write(HELP);
   if (opts === "version") return void process.stdout.write(`oltc-mcp ${APP_VERSION}\n`);
+  // In the background: no tool call waits for it, and offline it is silent.
+  startMcpUpdateCheck({ env: process.env });
   if (opts.http) return serveHttp(opts);
   // stdout carries the protocol; anything for people goes to stderr.
   await createOltcServer().connect(new StdioServerTransport());

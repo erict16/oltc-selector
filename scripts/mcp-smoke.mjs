@@ -62,6 +62,6 @@ const call = await rpc("tools/call", {
   arguments: { iu: 350, um: 40.5, conn: "D" },
 });
 const model = call.body?.result?.structuredContent?.model;
-if (model !== "CV2III-350D/40.5-10193W") fail(`select_tap_changer gave ${model}`);
+if (model !== "VCV-GIII-350D/40.5-10193W") fail(`select_tap_changer gave ${model}`);
 
 console.log(`mcp-smoke: ok (${health.version}, ${model})`);

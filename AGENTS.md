@@ -33,9 +33,13 @@ No agent dock on `/` (removed 2026-11-13); the header link "CLI" goes to `/agent
 
 ## MCP
 
-`lib/mcp.ts` (tools) and `scripts/oltc-mcp.ts` (stdio / `--http`) are a layer on `runCli` and `parseTypeString`: no selection logic of their own, so a change to the engine or a CLI flag reaches the MCP without an edit, except a new flag, which needs a parameter in `SELECT_SHAPE` (the test fails without one). Parameters are the flag names in snake_case. Never an update check or any network call in the MCP: it runs on intranets (**2026-12-10**: a transformer maker's self-hosted DeepSeek agent). Customer names, hosts and deployment notes stay out of this repository.
+`lib/mcp.ts` (tools) and `scripts/oltc-mcp.ts` (stdio / `--http`) are a layer on `runCli` and `parseTypeString`: no selection logic of their own, so a change to the engine or a CLI flag reaches the MCP without an edit, except a new flag, which needs a parameter in `SELECT_SHAPE` (the test fails without one). Parameters are the flag names in snake_case. One network call only: **2026-12-11 Eric (#114)** the MCP asks GitHub for the latest release number at start and once a day (`lib/mcpUpdate.ts`), in the background, and adds `update` to results when a newer one is out. Never installs; offline it is silent; `OLTC_NO_UPDATE_CHECK=1` turns it off for an intranet that must not call out. Customer names, hosts and deployment notes stay out of this repository.
 
 The page `/mcp/` (`components/McpGuide.tsx`, copy in `lib/i18nMcp.ts`; header link left of CLI, **2026-12-10**) downloads from the GitHub release of tag `v<APP_VERSION>` (`lib/mcpRelease.ts`). A release: merge the version commit, then push the tag; `.github/workflows/release.yml` tests, builds the amd64 and arm64 images, smoke-tests each (`scripts/mcp-smoke.mjs`) and uploads the files. Until the tag is pushed the page's download links 404. npm publish stays manual.
+
+## Type names (#110)
+
+The engine works on export codes (CM2, CV2, SHZVG). The CLI and MCP print domestic names by default (VCM, VCV-G, CHVT, from `domesticCode` in `lib/catalog.ts` via `lib/domesticModel.ts`) and always list 型号按国内 under 假定 until `--naming` (MCP `naming`) is given (**2026-12-11 Eric**: "默认设置是国内，但是还是会问"). Only one name is printed. `explain_type` and `commercialTypeExists` read either name. The web page still picks the name by language.
 
 ## Tap codes
 

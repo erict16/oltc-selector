@@ -23,12 +23,12 @@ const EXAMPLES: { label: string; cmd: string; type: string }[] = [
   {
     label: "throughCurrent",
     cmd: "oltc --iu 350 --um 40.5 --conn D",
-    type: "CV2III-350D/40.5-10193W",
+    type: "VCV-GIII-350D/40.5-10193W",
   },
   {
     label: "transformerMva",
     cmd: "oltc --mva 25 --kv 110 --tap neutral",
-    type: "CV2III-350Y/72.5-10193W",
+    type: "VCV-GIII-350Y/72.5-10193W",
   },
   {
     label: "kindAuto",
@@ -48,7 +48,7 @@ const EXAMPLES: { label: string; cmd: string; type: string }[] = [
   {
     label: "specCombined",
     cmd: "oltc --iu 600 --um 72.5 --structure combined",
-    type: "CM2III-600Y/72.5B-10193W",
+    type: "VCMIII-600Y/72.5B-10193W",
   },
 ];
 
@@ -120,22 +120,22 @@ const DEMO_ARGS = "--mva 25 --kv 110 --tap neutral";
 type Line = [kind: "type" | "why" | "dim" | "warn" | "gap" | "head" | "alt", text: string];
 const DEMO: Record<"zh" | "en", Line[]> = {
   zh: [
-    ["type", "CV2III-350Y/72.5-10193W"],
+    ["type", "VCV-GIII-350Y/72.5-10193W"],
     ["why", "最低满足路径：CV2 箱内真空复合式有载开关（选择开关），Ium 350 A ≥ 需求 146 A，Um 72.5 kV。"],
     ["dim", "依据：I = S/(√3×110 kV) = 131.2 A，最低档 145.8 A · Ust 793.9 V · 中性点 Um 72.5"],
     ["warn", "注意：中性点绝缘未给，先按 Um 72.5 kV 选，以订货规范为准。"],
     ["gap", ""],
     ["head", "其他可选"],
-    ["alt", "CV2III-600Y/72.5-10193W"],
+    ["alt", "VCV-GIII-600Y/72.5-10193W"],
   ],
   en: [
-    ["type", "CV2III-350Y/72.5-10193W"],
+    ["type", "VCV-GIII-350Y/72.5-10193W"],
     ["why", "Minimum-adequate path: CV2 in-tank vacuum compound OLTC (selector switch), Ium 350 A ≥ 146 A, Um 72.5 kV."],
     ["dim", "Basis: I = S/(√3×110 kV) = 131.2 A, lowest tap 145.8 A · Ust 793.9 V · neutral Um 72.5"],
     ["warn", "Note: Neutral insulation not given: sized at Um 72.5 kV; the order specification (OS) decides."],
     ["gap", ""],
     ["head", "Other types that cover the duty"],
-    ["alt", "CV2III-600Y/72.5-10193W"],
+    ["alt", "VCV-GIII-600Y/72.5-10193W"],
   ],
 };
 
@@ -209,7 +209,7 @@ export function AgentsGuide() {
           </GuideStep>
           <GuideStep n={3} title={c.s3t} body={c.s3b}>
             <div className="cli-reply">
-              <TypeRow type="CV2III-350Y/72.5-10193W" tag={c.tagOltc} />
+              <TypeRow type="VCV-GIII-350Y/72.5-10193W" tag={c.tagOltc} />
               <TypeRow type="WSLIV-600Y/72.5-6x5A" tag={c.tagOctc} />
               <p className="cli-reply-note">
                 <CheckIcon className="h-4 w-4 shrink-0" aria-hidden />

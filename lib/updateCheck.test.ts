@@ -88,7 +88,7 @@ describe("update check", () => {
 
   it("accepts --no-update-check as a CLI flag", () => {
     let out = "";
-    const code = runCli(["--iu", "350", "--um", "40.5", "--no-update-check"], {
+    const code = runCli(["--iu", "350", "--um", "40.5", "--no-update-check", "--naming", "export"], {
       stdout: (s) => (out += s),
       stderr: () => {},
     });

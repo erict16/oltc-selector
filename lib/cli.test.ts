@@ -10,7 +10,7 @@ import { commercialTypeExists } from "./typeExists";
 function capture(argv: string[]): { code: number; out: string; err: string } {
   let out = "";
   let err = "";
-  const code = runCli(argv, {
+  const code = runCli([...argv, "--naming", "export"], {
     stdout: (s) => {
       out += s;
     },
