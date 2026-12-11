@@ -5,8 +5,7 @@ type Dict = Record<string, string>;
 
 const en: Dict = {
   resultAria: "Result",
-  kpiImax: "Max. through-current",
-  kpiImaxPath: "Rated {r} → lowest tap {m}{k}",
+  kpiImax: "Current at lowest tap",
   kpiUst: "Step voltage",
   kpiUm: "Insulation to earth",
   kpiTap: "Tap changer",
@@ -107,8 +106,7 @@ const en: Dict = {
 
 const zh: Dict = {
   resultAria: "选型结果",
-  kpiImax: "最大通过电流",
-  kpiImaxPath: "额定 {r} → 最负分接 {m}{k}",
+  kpiImax: "最负分接通过电流",
   kpiUst: "级电压",
   kpiUm: "开关对地绝缘",
   kpiTap: "开关位置",
@@ -208,8 +206,7 @@ const zh: Dict = {
 
 const vi: Dict = {
   resultAria: "Kết quả",
-  kpiImax: "Dòng Imax",
-  kpiImaxPath: "Định mức {r} → nấc thấp nhất {m}{k}",
+  kpiImax: "Dòng ở nấc thấp nhất",
   kpiUst: "Điện áp nấc",
   kpiUm: "Cách điện với đất",
   kpiTap: "Vị trí bộ chuyển nấc",
@@ -309,8 +306,7 @@ const vi: Dict = {
 
 const es: Dict = {
   resultAria: "Resultado",
-  kpiImax: "Corriente Imax",
-  kpiImaxPath: "Nominal {r} → toma más baja {m}{k}",
+  kpiImax: "Corriente en toma más baja",
   kpiUst: "Tensión de escalón",
   kpiUm: "Aislamiento a tierra",
   kpiTap: "Ubicación",
@@ -410,8 +406,7 @@ const es: Dict = {
 
 const tr: Dict = {
   resultAria: "Sonuç",
-  kpiImax: "Akım Imax",
-  kpiImaxPath: "Anma {r} → en düşük kademe {m}{k}",
+  kpiImax: "En düşük kademe akımı",
   kpiUst: "Kademe gerilimi",
   kpiUm: "Toprağa yalıtım",
   kpiTap: "Yeri",
@@ -511,8 +506,7 @@ const tr: Dict = {
 
 const id: Dict = {
   resultAria: "Hasil",
-  kpiImax: "Arus lewat maks.",
-  kpiImaxPath: "Nominal {r} → tap terendah {m}{k}",
+  kpiImax: "Arus di tap terendah",
   kpiUst: "Tegangan per tap",
   kpiUm: "Isolasi ke tanah",
   kpiTap: "Letak",

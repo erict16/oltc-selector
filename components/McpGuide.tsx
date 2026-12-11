@@ -150,7 +150,7 @@ export function McpGuide() {
               </div>
               <ul className="demo-meters">
                 {/* The real run: 145.8 A, 793.9 V, 115.7 kVA (2026-12-11, v2.8.1). */}
-                <Meter label={t(lang, "throughCurrent")} value={145.8} max={350} unit="A" />
+                <Meter label={t(lang, "kpiImax")} value={145.8} max={350} unit="A" />
                 <Meter label={t(lang, "ust")} value={793.9} max={2000} unit="V" />
                 <Meter label={t(lang, "specPsin")} value={115.7} max={700} unit="kVA" />
               </ul>
