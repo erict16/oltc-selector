@@ -72,6 +72,7 @@ Grouped like the cards of the web page.
 | Flag | Meaning | Default |
 |------|---------|---------|
 | `--line "text"` | Tender line: MVA, kV ratio with ±N×x%, vector group. Reads autotransformer from `YNa0` / auto / `OSFPSZ`, delta line end from `D`, star neutral from `Y`, and "OLTC at neutral end" / 中性点调压 on an autotransformer. Flags given beside it win. `--nameplate` is the same | |
+| `--basis lowest\|rated` | Current the safety factor multiplies: the lowest-tap current (default) or the rated current. With `rated` the factor defaults to 1.2. Capacity path only |
 | `--kind two\|auto` | Transformer kind. `--auto` is `--kind auto` | two-winding |
 | `--tap` | Where the tap changer sits: `neutral` / `line` (two-winding), `junction` / `mv-line` / `neutral` (autotransformer). Sets current, Ust and Um | neutral; junction with `--kind auto` |
 | `--regulates hv\|mv` | Autotransformer tapped at the neutral: the voltage the ± range is on. The other one stays constant. Current and Ust are taken at the worst tap (variable flux) | hv |

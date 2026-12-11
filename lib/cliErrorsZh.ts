@@ -82,6 +82,8 @@ const ROWS: Array<[RegExp, string | ((m: RegExpMatchArray) => string)]> = [
   [/^--pm (\S+) and --pos (\S+) disagree\. Give one of them\.$/, "--pm $1 和 --pos $2 不一致，请只给一个。"],
   [/^Give --iu or --mva\/--kv, not both /, "--iu 和 --mva/--kv 只能给一种（--mva 旁边的订货规范 Imax 用 --os-imax）"],
   [/^--os-imax needs --mva\/--kv; /, "--os-imax 需要 --mva/--kv；--iu 路径上电流直接用 --iu"],
+  [/^--basis applies only on the --mva path /, "--basis 只用于 --mva 容量路径（--iu 本身就是电流）"],
+  [/^--basis must be lowest or rated$/, "--basis 只能是 lowest（最负分接）或 rated（额定）"],
   [/^--k applies only on the --mva path /, "--k 只用于 --mva 路径（--iu 不乘安全系数）"],
   [/^--k must be ≥ 1$/, "--k 必须不小于 1"],
   [/^--step-pct needs --mva\/--kv; give --ust on the --iu path$/, "--step-pct 需要 --mva/--kv；--iu 路径请给 --ust"],

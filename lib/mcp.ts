@@ -43,7 +43,8 @@ export const SELECT_SHAPE = {
   kv: num("Rated voltage of the tapped winding (kV). --kv").optional(),
   iu: num("Max through-current Imax (A). No safety factor. Use instead of mva. --iu").optional(),
   os_imax: num("Capacity path: the Imax the OS or maker states at the lowest tap (A). --os-imax").optional(),
-  k: num("Safety factor >= 1, capacity path only. --k").optional(),
+  basis: z.enum(["lowest", "rated"]).describe("Current the safety factor multiplies: lowest (lowest-tap current, default) or rated (rated current; k then defaults to 1.2). Capacity path only. Use rated when the user says 按额定 / on rated current. --basis").optional(),
+  k: num("Safety factor >= 1, capacity path only. Default 1.0; 1.2 with basis rated. --k").optional(),
   kind: z.enum(["two", "auto"]).describe("Transformer kind: two-winding or autotransformer. --kind").optional(),
   tap: z
     .enum(["neutral", "line", "junction", "mv-line"])
@@ -110,6 +111,7 @@ const VALUE_FLAGS: [keyof SelectArgs, string][] = [
   ["kv", "--kv"],
   ["iu", "--iu"],
   ["os_imax", "--os-imax"],
+  ["basis", "--basis"],
   ["k", "--k"],
   ["kind", "--kind"],
   ["tap", "--tap"],

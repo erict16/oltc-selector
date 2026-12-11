@@ -103,6 +103,7 @@ const TOP: TopSpec = {
   transformerMva: ["mva", num(100000)],
   mvaCustom: ["mc", bool],
   safetyK: ["k", num(100)],
+  currentBasis: ["cb", oneOf("lowest_tap", "rated")],
   kind: ["kd", oneOf("two_winding", "auto")],
   tapPoint: ["tap", oneOf("neutral", "line_end", "auto_junction", "auto_mv_line")],
   winding: ["w", oneOf("star", "delta")],

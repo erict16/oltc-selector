@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.2 (2026-12-11)
+
+- Size on the lowest-tap or the rated current (**2026-12-11 Eric**: "默认填最负，系数为1. 如果填了额定，系数默认改成1.2"). The form's new 选型电流 field (`cb=rated` in the link) picks what the safety factor multiplies; the lowest-tap current stays the default. Choosing rated moves the factor from ×1 to ×1.2, and back, unless the user set their own. The type is sized on the chosen current × factor alone; the current bar reads 额定电流 ×1.2 on the rated basis.
+- The safety factor is 电流安全系数 (it was 最负分接电流安全系数). On the lowest-tap basis with k above 1 the current bar names the factor too (最负分接通过电流 ×1.2), so the figure is not read as the lowest-tap current itself.
+- CLI `--basis lowest|rated` (`--k` defaults to 1.2 with rated; capacity path only), MCP and DeepSeek Harness `basis`. JSON `basis` adds `currentBasis`, `safetyK` and `dutyA`; the 依据 line says 选型按额定 ×1.2 = … A.
+
 ## 3.0.1 (2026-12-11)
 
 Tested on Eric's DeepSeek Harness desktop app (0.2.2-rc.5).

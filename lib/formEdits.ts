@@ -21,6 +21,7 @@ import {
   type TapPoint,
   type WindingConnection,
 } from "./transformer";
+import type { CurrentBasis } from "./transformer";
 import type { SelectInput } from "./types";
 
 export function mediumFor(
@@ -176,6 +177,19 @@ export function commitSafetyK(f: FormState, n: number): FormState {
     currentMode: nextMode,
     voltageMode: nextMode === "capacity" ? "winding" : f.voltageMode,
   };
+}
+
+/** The safety factor each current basis starts on (2026-12-11 Eric). */
+export const BASIS_DEFAULT_K: Record<CurrentBasis, number> = { lowest_tap: 1, rated: 1.2 };
+
+/**
+ * Size on the lowest-tap or the rated current. The factor moves to the new
+ * basis's default unless the user set one of their own.
+ */
+export function setCurrentBasis(f: FormState, basis: CurrentBasis): FormState {
+  if (basis === f.currentBasis) return f;
+  const ownK = f.safetyK > 0 && f.safetyK !== BASIS_DEFAULT_K[f.currentBasis];
+  return commitSafetyK({ ...f, currentBasis: basis }, ownK ? f.safetyK : BASIS_DEFAULT_K[basis]);
 }
 
 export function setArc(f: FormState, vacuum: boolean): FormState {
