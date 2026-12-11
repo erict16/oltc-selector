@@ -200,7 +200,7 @@ export function ResultCard({
         {hasAlts ? (
           <div className="plate-alts">
             <h3 className="alts-head px-5 sm:px-8">{t(lang, "otherOpts", { n: alts.length })}</h3>
-                <ul ref={altsListRef} className="alts-list px-2 sm:px-5">
+                <ul ref={altsListRef} className="alts-list px-5 sm:px-8">
                   {alts.map((r) => {
                     const shown = displayModel(r.model, naming);
                     const safe = roomy.has(r.model);

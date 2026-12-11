@@ -2,7 +2,10 @@
 
 ## 3.0.4 (2026-12-12)
 
-- 其他可选 hover: an inset rounded row with a faint fill, the type still lined up with the heading, instead of the edge-to-edge grey band (**2026-12-12 Eric**; a button look was tried and dropped). 裕度充足 / 推荐 on a row is the card's own tag, smaller.
+- 工况 has two tabs in its head, 按容量 / 按电流 (**2026-12-12 Eric**), in place of the 按电流选择 / 按变压器容量选择 menu entries.
+- Capacity and current are one control each (`components/selector/NumberCombo.tsx`): typed straight in, the unit inside the box, an arrow that opens a short list (MVA as before; current 100–1000 A, eight values). The list button after the unit is gone.
+- 其他可选 rows are buttons at rest, drawn like 复制型号 and lined up with the caution box (**2026-12-12 Eric**: "还是做成按钮形状吧"). 裕度充足 / 推荐 on a row is the card's own tag, smaller; the row's copy icon is larger and darker.
+- Release-note screenshot of this look.
 
 ## 3.0.3 (2026-12-11)
 

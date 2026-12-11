@@ -16,7 +16,7 @@ export type Release = {
  *  in that release, for the big redesigns only (not small steps). Screenshots are
  *  real runs of that tag, in public/changelog/. */
 export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
-  "3.0.4": { day: "2026-12-12" },
+  "3.0.4": { day: "2026-12-12", image: "/changelog/v3.0.4.webp" },
   "3.0.3": { day: "2026-12-11" },
   "3.0.2": { day: "2026-12-11" },
   "3.0.1": { day: "2026-12-11" },
@@ -52,9 +52,9 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.0.4",
       date: "2026-12",
-      title: "其他可选悬停效果",
+      title: "工况分页签，其他可选做成按钮",
       groups: [
-        { kind: "imp", items: ["「其他可选」悬停时改成内缩的圆角浅色高亮，不再是整条灰块；「裕度充足」改成和上方一样的绿色标签。"] },
+        { kind: "imp", items: ["「工况」右上角加了「按容量 / 按电流」两个页签。容量和电流都可以直接在框里输入，单位在框内，右边的箭头可以展开常用值；原来单位后面的列表按钮去掉了。", "「其他可选」每一行做成按钮，一眼能看出可以点；「裕度充足」改成和上方一样的绿色标签，复制图标也更清楚。"] },
       ],
     },
     {
@@ -380,9 +380,9 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.0.4",
       date: "2026-12",
-      title: "Other options hover",
+      title: "Duty tabs; other options as buttons",
       groups: [
-        { kind: "imp", items: ["Other options rows highlight as a soft rounded inset on hover instead of a full-width grey band; All-round is the same green tag as above."] },
+        { kind: "imp", items: ["The duty card has two tabs, Capacity and Current. Type the value straight into the box with its unit inside; the arrow opens the usual values. The list button after the unit is gone.", "Each row under Other options is a button, so it is clear you can click it; All-round is the same green tag as above, and the copy icon is easier to see."] },
       ],
     },
     {
@@ -712,9 +712,9 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.0.4",
       date: "2026-12",
-      title: "Hiệu ứng rê chuột Lựa chọn khác",
+      title: "Thẻ chế độ và nút Lựa chọn khác",
       groups: [
-        { kind: "imp", items: ["Hàng trong Lựa chọn khác sáng lên thành khối bo góc nhạt khi rê chuột, không còn dải xám cả chiều ngang; nhãn dư địa dùng thẻ xanh giống phía trên."] },
+        { kind: "imp", items: ["Thẻ chế độ có hai thẻ: Dung lượng và Dòng điện. Gõ giá trị thẳng vào ô, đơn vị nằm trong ô; mũi tên mở các giá trị thường dùng. Nút danh sách sau đơn vị đã bỏ.", "Mỗi hàng trong Lựa chọn khác là một nút, nhìn là biết bấm được; nhãn dư địa dùng thẻ xanh như phía trên, biểu tượng sao chép rõ hơn."] },
       ],
     },
     {
@@ -1042,9 +1042,9 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.0.4",
       date: "2026-12",
-      title: "Otras opciones al pasar el ratón",
+      title: "Pestañas de régimen y opciones como botones",
       groups: [
-        { kind: "imp", items: ["Las filas de Otras opciones se resaltan con un fondo suave y redondeado en lugar de una banda gris de lado a lado; el margen amplio usa la misma etiqueta verde de arriba."] },
+        { kind: "imp", items: ["La tarjeta de régimen tiene dos pestañas, Potencia y Corriente. Escriba el valor en la casilla, con la unidad dentro; la flecha abre los valores habituales. Se quitó el botón de lista tras la unidad.", "Cada fila de Otras opciones es un botón, para que se vea que se puede pulsar; el margen amplio usa la misma etiqueta verde de arriba y el icono de copiar se ve mejor."] },
       ],
     },
     {
@@ -1374,9 +1374,9 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.0.4",
       date: "2026-12",
-      title: "Diğer seçenekler vurgusu",
+      title: "Görev sekmeleri, düğme olarak diğer seçenekler",
       groups: [
-        { kind: "imp", items: ["Diğer seçenekler satırları fareyle üzerine gelince tam genişlikte gri şerit yerine yumuşak, yuvarlak bir vurgu alıyor; geniş pay etiketi yukarıdaki yeşil etiketle aynı."] },
+        { kind: "imp", items: ["Görev kartında Güç ve Akım sekmeleri var. Değeri doğrudan kutuya yazın, birim kutunun içinde; ok, sık kullanılan değerleri açar. Birimden sonraki liste düğmesi kaldırıldı.", "Diğer seçeneklerdeki her satır bir düğme, tıklanabildiği belli; geniş pay etiketi yukarıdaki yeşil etiketle aynı, kopyalama simgesi daha belirgin."] },
       ],
     },
     {
@@ -1704,9 +1704,9 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.0.4",
       date: "2026-12",
-      title: "Sorotan Opsi lain",
+      title: "Tab kondisi kerja, opsi lain jadi tombol",
       groups: [
-        { kind: "imp", items: ["Baris Opsi lain kini tersorot lembut dan membulat saat diarahkan, bukan pita abu-abu selebar kartu; label margin lega memakai tag hijau yang sama seperti di atas."] },
+        { kind: "imp", items: ["Kartu kondisi kerja punya dua tab, Kapasitas dan Arus. Ketik nilai langsung di kotak, satuannya di dalam kotak; panah membuka nilai yang umum. Tombol daftar setelah satuan dihapus.", "Setiap baris di Opsi lain berupa tombol, jelas bisa diklik; label margin lega memakai tag hijau yang sama seperti di atas, dan ikon salin lebih jelas."] },
       ],
     },
     {

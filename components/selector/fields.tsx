@@ -38,7 +38,14 @@ export function DecimalInput({
   groupedError,
   autoFocus,
   label,
+  style,
+  onKeyDown,
+  combo,
 }: {
+  style?: React.CSSProperties;
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
+  /** Attributes of a combobox input (NumberCombo). */
+  combo?: React.InputHTMLAttributes<HTMLInputElement>;
   autoFocus?: boolean;
   /** Own name, for a row with two typed fields (the row label names both). */
   label?: string;
@@ -75,6 +82,9 @@ export function DecimalInput({
         // Opened from the menu: typing replaces the old value.
         onFocus={autoFocus ? (e) => e.currentTarget.select() : undefined}
         className={className}
+        style={style}
+        onKeyDown={onKeyDown}
+        {...combo}
         aria-label={label}
         aria-labelledby={label ? undefined : labelledBy}
         aria-invalid={grouped || undefined}
