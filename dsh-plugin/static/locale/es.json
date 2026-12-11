@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Selector OLTC",
+    "description": "Elige el tipo de cambiador de tomas bajo carga o sin tensión a partir de los datos del transformador, sin red. El agente lo llama; el resultado se abre en un panel lateral que es la página web del selector, con todos los parámetros y el esquema de conexión. Cambie un valor allí y envíelo al chat. Sin precios.",
+    "detail": "docs/DETAIL.md"
+  }
+}

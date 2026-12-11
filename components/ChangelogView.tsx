@@ -7,6 +7,7 @@ import { useAppLang } from "@/components/LangProvider";
 import { ACTIVITY_FROM, ACTIVITY_TO, COMMITS_PER_DAY, COMMIT_TOTAL } from "@/lib/activity";
 import { APP_VERSION } from "@/lib/appVersion";
 import { t, type Lang } from "@/lib/i18n";
+import { dshGuide } from "@/lib/i18nDsh";
 import { RELEASES, RELEASE_META, type NoteKind, type Release } from "@/lib/releaseNotes";
 
 const KIND_KEY = {
@@ -111,6 +112,9 @@ export function ChangelogView() {
           </Link>
           <Link href="/agents/" className="foot-dup">
             {t(lang, "agentChip")}
+          </Link>
+          <Link href="/dsh/" className="foot-dup">
+            {dshGuide(lang).tab}
           </Link>
           <Link href="/terms/">{t(lang, "navTerms")}</Link>
           <Link href="/privacy/">{t(lang, "navPrivacy")}</Link>

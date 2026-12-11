@@ -4,6 +4,7 @@ import Link from "next/link";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { t, type Lang } from "@/lib/i18n";
+import { dshGuide } from "@/lib/i18nDsh";
 import {
   LEGAL_MAIL,
   LEGAL_UPDATED,
@@ -87,6 +88,9 @@ export function LegalView({ page }: { page: "terms" | "privacy" }) {
           </Link>
           <Link href="/agents/" className="foot-dup">
             {t(lang, "agentChip")}
+          </Link>
+          <Link href="/dsh/" className="foot-dup">
+            {dshGuide(lang).tab}
           </Link>
           <Link href="/changelog/" className="foot-dup">
             {t(lang, "changelogTitle")}

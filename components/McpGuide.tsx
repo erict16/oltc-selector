@@ -21,6 +21,7 @@ import { useAppLang } from "@/components/LangProvider";
 import { APP_VERSION } from "@/lib/appVersion";
 import { copyText } from "@/lib/clipboard";
 import { t } from "@/lib/i18n";
+import { dshGuide } from "@/lib/i18nDsh";
 import { agentGuide } from "@/lib/i18nAgents";
 import { mcpGuide } from "@/lib/i18nMcp";
 import { MCP_DOCS_URL, MCP_FILES, MCP_IMAGE, mcpFileUrl, RELEASES_URL } from "@/lib/mcpRelease";
@@ -48,10 +49,11 @@ type Run = keyof typeof RUN;
 const RUNS: Run[] = ["node", "docker"];
 const RUN_NAME: Record<Run, string> = { node: "Node.js", docker: "Docker" };
 
-/** A real run (2026-12-10, v2.7.1): `--line "25MVA 110±8x1.25%/10.5kV YNd11"`. */
+/** A real run (2026-12-11, v2.8.1, domestic names by default):
+ *  `select_tap_changer({ line: "25MVA 110±8x1.25%/10.5kV YNd11" })`. */
 const ASK_ARGS = 'line: "25MVA 110±8x1.25%/10.5kV YNd11"';
-const ASK_TYPE = "CV2III-350Y/72.5-10193W";
-const ASK_TYPE_126 = "CV2III-350Y/126-10193W";
+const ASK_TYPE = "VCV-GIII-350Y/72.5-10193W";
+const ASK_TYPE_126 = "VCV-GIII-350Y/126-10193W";
 
 /** The MCP page (2026-12-10 Eric: "MCP 的页面做好看点"). For the IT person
  *  who puts the selector into an intranet agent: download, run, add to the
@@ -243,7 +245,7 @@ export function McpGuide() {
             <Tool
               name="explain_type"
               desc={c.expDesc}
-              input={'{ "type": "CM2III-500D/72.5-10193W" }'}
+              input={'{ "type": "VCMIII-500D/72.5-10193W" }'}
               output='"exists": false'
             />
           </ul>
@@ -278,6 +280,9 @@ export function McpGuide() {
           <Link href="/">{t(lang, "title")}</Link>
           <Link href="/agents/" className="foot-dup">
             {t(lang, "agentChip")}
+          </Link>
+          <Link href="/dsh/" className="foot-dup">
+            {dshGuide(lang).tab}
           </Link>
           <Link href="/changelog/" className="foot-dup">
             {t(lang, "changelogTitle")}

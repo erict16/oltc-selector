@@ -13,6 +13,7 @@ import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { copyText } from "@/lib/clipboard";
 import { t, type Lang } from "@/lib/i18n";
+import { dshGuide } from "@/lib/i18nDsh";
 import { agentGuide } from "@/lib/i18nAgents";
 
 const NPM_PAGE = "https://www.npmjs.com/package/oltc-selector";
@@ -312,6 +313,9 @@ export function AgentsGuide() {
           <Link href="/">{t(lang, "title")}</Link>
           <Link href="/mcp/" className="foot-dup">
             MCP
+          </Link>
+          <Link href="/dsh/" className="foot-dup">
+            {dshGuide(lang).tab}
           </Link>
           <Link href="/changelog/" className="foot-dup">
             {t(lang, "changelogTitle")}

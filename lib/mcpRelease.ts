@@ -19,3 +19,7 @@ export const RELEASES_URL = `${RELEASE_REPO}/releases`;
 export const MCP_DOCS_URL = `${RELEASE_REPO}/blob/master/docs/mcp.md`;
 /** The image name inside both Docker archives. */
 export const MCP_IMAGE = `oltc-mcp:${APP_VERSION}`;
+/** The DeepSeek Harness plugin of this version (#113), made by
+ *  `scripts/pack-dsh.mjs` and uploaded by the same release workflow. */
+export const DSH_FILE = `oltc-selector-dsh-${APP_VERSION}.zip`;
+export const DSH_DOCS_URL = `${RELEASE_REPO}/blob/master/docs/dsh.md`;

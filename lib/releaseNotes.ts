@@ -16,6 +16,7 @@ export type Release = {
  *  in that release, for the big redesigns only (not small steps). Screenshots are
  *  real runs of that tag, in public/changelog/. */
 export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
+  "2.8.1": { day: "2026-12-11" },
   "2.8.0": { day: "2026-12-10" },
   "2.7.1": { day: "2026-11-20" },
   "2.7.0": { day: "2026-11-20" },
@@ -44,6 +45,16 @@ export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "2.8.1",
+      date: "2026-12",
+      title: "装进 DeepSeek Harness，AI 选完右边就能改",
+      groups: [
+        { kind: "new", items: ["新增 DeepSeek Harness 插件：AI 在对话里选好型号，点「在面板打开」，右边就是网页版，参数和接线图都在。改完点「发回对话」，AI 读面板，告诉你新的型号。离线可用，不含价格。下载页在顶部导航「CLI」右边。"] },
+        { kind: "imp", items: ["命令行和 MCP 默认给国内型号（VCM、VCV-G、CHVT），并在「假定」里问一句要国内还是出口；--naming export 换成出口型号。", "MCP 和插件每天检查一次有没有新版，有就提示，不会自己更新。内网不能联网时设 OLTC_NO_UPDATE_CHECK=1。", "变压器部分新增「绕组绝缘水平」；安全系数改叫「最负分接电流安全系数」，下面写出额定电流和最负分接电流；类型写成「双绕组 / 三绕组」。"] },
+        { kind: "fix", items: ["手动选的选择器等级低于 Um 默认等级时，会提示一句，不再看起来像程序选的。"] },
+      ],
+    },
     {
       version: "2.8.0",
       date: "2026-12",
@@ -328,6 +339,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "2.8.1",
+      date: "2026-12",
+      title: "A DeepSeek Harness plugin: the agent picks, you change it beside the chat",
+      groups: [
+        { kind: "new", items: ["New DeepSeek Harness plugin: the agent picks the type in the chat, and Open in panel shows the web page beside it with every parameter and the wiring sketch. Change it, press Send to chat, and the agent reads the panel and gives the new type. Works offline, no prices. Download page in the header, right of CLI."] },
+        { kind: "imp", items: ["The CLI and the MCP give domestic type names by default (VCM, VCV-G, CHVT) and ask under the assumptions whether you want domestic or export; --naming export switches.", "The MCP and the plugin check once a day for a newer release and only say so; they never update themselves. Set OLTC_NO_UPDATE_CHECK=1 on an intranet with no outside access.", "The transformer card has the winding insulation; the safety factor now says it is on the lowest-tap current, with the rated and lowest-tap currents under it; the type reads two-winding / three-winding."] },
+        { kind: "fix", items: ["A selector grade picked by hand below the Um default now gets a caution, so it no longer looks like the program chose it."] },
+      ],
+    },
     {
       version: "2.8.0",
       date: "2026-12",
@@ -617,6 +638,16 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "2.8.1",
+      date: "2026-12",
+      title: "Plugin DeepSeek Harness: agent chọn, bạn sửa ngay bên cạnh",
+      groups: [
+        { kind: "new", items: ["Plugin DeepSeek Harness mới: agent chọn kiểu trong chat, Open in panel mở trang web bên cạnh với đủ thông số và sơ đồ đấu nối. Sửa xong bấm Send to chat, agent đọc bảng và cho kiểu mới. Chạy không cần mạng, không có giá. Trang tải về ở đầu trang, bên phải CLI."] },
+        { kind: "imp", items: ["CLI và MCP mặc định dùng tên kiểu trong nước (VCM, VCV-G, CHVT) và hỏi trong phần giả định là dùng tên trong nước hay xuất khẩu; --naming export để đổi.", "MCP và plugin mỗi ngày kiểm tra bản mới một lần và chỉ báo, không tự cập nhật. Mạng nội bộ không ra ngoài thì đặt OLTC_NO_UPDATE_CHECK=1.", "Phần máy biến áp có thêm cách điện cuộn dây; hệ số an toàn ghi rõ là trên dòng nấc thấp nhất, kèm dòng định mức và dòng nấc thấp nhất; kiểu ghi là hai cuộn / ba cuộn dây."] },
+        { kind: "fix", items: ["Cấp bộ chọn chọn tay thấp hơn mặc định theo Um giờ có cảnh báo, không còn trông như chương trình tự chọn."] },
+      ],
+    },
+    {
       version: "2.8.0",
       date: "2026-12",
       title: "Kết nối nền tảng agent nội bộ (MCP)",
@@ -902,6 +933,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "2.8.1",
+      date: "2026-12",
+      title: "Plugin para DeepSeek Harness: el agente elige y usted lo cambia al lado",
+      groups: [
+        { kind: "new", items: ["Nuevo plugin para DeepSeek Harness: el agente elige el tipo en el chat y Abrir en el panel muestra la página web al lado, con todos los parámetros y el esquema. Cámbielo, pulse Enviar al chat y el agente lee el panel y da el tipo nuevo. Sin red, sin precios. La página de descarga está en la cabecera, a la derecha de CLI."] },
+        { kind: "imp", items: ["La CLI y el MCP dan por defecto nombres nacionales (VCM, VCV-G, CHVT) y preguntan en los supuestos si los quiere nacionales o de exportación; --naming export cambia.", "El MCP y el plugin miran una vez al día si hay versión nueva y solo avisan; nunca se actualizan solos. En una intranet sin salida, ponga OLTC_NO_UPDATE_CHECK=1.", "El transformador tiene el aislamiento del devanado; el factor de seguridad indica que va sobre la corriente de la toma más baja, con la nominal y la de esa toma debajo; el tipo dice dos devanados / tres devanados."] },
+        { kind: "fix", items: ["Un grado de selector elegido a mano por debajo del de Um ahora lleva un aviso, para que no parezca elegido por el programa."] },
+      ],
+    },
     {
       version: "2.8.0",
       date: "2026-12",
@@ -1191,6 +1232,16 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "2.8.1",
+      date: "2026-12",
+      title: "DeepSeek Harness eklentisi: agent seçer, siz yanında değiştirirsiniz",
+      groups: [
+        { kind: "new", items: ["Yeni DeepSeek Harness eklentisi: agent tipi sohbette seçer, Open in panel web sayfasını yanında tüm parametreler ve bağlantı şemasıyla açar. Değiştirip Send to chat deyin; agent paneli okur ve yeni tipi verir. Ağsız çalışır, fiyat yok. İndirme sayfası başlıkta, CLI'nin sağında."] },
+        { kind: "imp", items: ["CLI ve MCP varsayılan olarak yerli tip adlarını verir (VCM, VCV-G, CHVT) ve varsayımlarda yerli mi ihracat mı istendiğini sorar; --naming export ile değişir.", "MCP ve eklenti günde bir kez yeni sürüm olup olmadığına bakar ve yalnızca haber verir, kendini güncellemez. Dışarıya kapalı bir iç ağda OLTC_NO_UPDATE_CHECK=1 yapın.", "Transformatör kartında sargı yalıtım seviyesi var; güvenlik katsayısı en düşük kademe akımına uygulandığını, altında anma ve en düşük kademe akımlarıyla yazar; tip iki sargılı / üç sargılı olarak geçer."] },
+        { kind: "fix", items: ["Um varsayılanının altında elle seçilen seçici sınıfı artık uyarı verir; programın seçimi gibi görünmez."] },
+      ],
+    },
+    {
       version: "2.8.0",
       date: "2026-12",
       title: "İç ağdaki agent platformunu bağlayın (MCP)",
@@ -1476,6 +1527,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "2.8.1",
+      date: "2026-12",
+      title: "Plugin DeepSeek Harness: agent memilih, Anda mengubahnya di samping",
+      groups: [
+        { kind: "new", items: ["Plugin DeepSeek Harness baru: agent memilih tipe di chat, dan Open in panel membuka halaman web di sampingnya dengan semua parameter dan skema sambungan. Ubah, tekan Send to chat, lalu agent membaca panel dan memberi tipe baru. Tanpa jaringan, tanpa harga. Halaman unduhan ada di header, di kanan CLI."] },
+        { kind: "imp", items: ["CLI dan MCP memakai nama tipe domestik secara default (VCM, VCV-G, CHVT) dan bertanya di asumsi apakah ingin nama domestik atau ekspor; --naming export untuk mengganti.", "MCP dan plugin memeriksa rilis baru sekali sehari dan hanya memberi tahu, tidak memperbarui sendiri. Di intranet tanpa akses keluar, setel OLTC_NO_UPDATE_CHECK=1.", "Kartu trafo kini punya isolasi belitan; faktor keamanan menyebut bahwa ia berlaku pada arus tap terendah, dengan arus pengenal dan arus tap terendah di bawahnya; tipe tertulis dua belitan / tiga belitan."] },
+        { kind: "fix", items: ["Kelas selektor yang dipilih manual di bawah default Um kini diberi peringatan, jadi tidak terlihat seperti pilihan program."] },
+      ],
+    },
     {
       version: "2.8.0",
       date: "2026-12",

@@ -78,7 +78,7 @@ const zh: AgentGuideCopy = {
 
 const en: AgentGuideCopy = {
   title: "Pick the type from the command line",
-  lead: "Send the transformer data to your AI assistant. It runs this command line and gives you the type.",
+  lead: "Give your AI assistant the transformer data. It runs this and returns the type.",
   secAi: "AI assistant",
   secEx: "Examples",
   secFlags: "Flags",
@@ -115,7 +115,7 @@ const en: AgentGuideCopy = {
 
 const vi: AgentGuideCopy = {
   title: "Chọn kiểu bằng dòng lệnh",
-  lead: "Gửi thông số máy biến áp cho trợ lý AI. Trợ lý chạy dòng lệnh này và trả về kiểu.",
+  lead: "Gửi thông số máy biến áp cho trợ lý AI, trợ lý chạy lệnh này và trả về kiểu.",
   secAi: "Trợ lý AI",
   secEx: "Ví dụ",
   secFlags: "Tham số",
@@ -152,7 +152,7 @@ const vi: AgentGuideCopy = {
 
 const es: AgentGuideCopy = {
   title: "Elija el tipo desde la línea de comandos",
-  lead: "Envíe los datos del transformador a su asistente de IA. Él ejecuta esta línea de comandos y le da el tipo.",
+  lead: "Envíe los datos del transformador a su asistente de IA y él le da el tipo.",
   secAi: "Asistente de IA",
   secEx: "Ejemplos",
   secFlags: "Opciones",
@@ -189,7 +189,7 @@ const es: AgentGuideCopy = {
 
 const tr: AgentGuideCopy = {
   title: "Tipi komut satırından seçin",
-  lead: "Transformatör bilgilerini AI asistanınıza gönderin. Asistan bu komut satırını çalıştırır ve tipi verir.",
+  lead: "Transformatör bilgilerini AI asistanınıza verin, tipi o bulsun.",
   secAi: "AI asistan",
   secEx: "Örnekler",
   secFlags: "Parametreler",
@@ -226,7 +226,7 @@ const tr: AgentGuideCopy = {
 
 const idn: AgentGuideCopy = {
   title: "Pilih tipe dari command line",
-  lead: "Kirim data trafo ke asisten AI Anda. Asisten menjalankan command line ini dan memberi tipenya.",
+  lead: "Kirim data trafo ke asisten AI Anda, lalu ia memberi tipenya.",
   secAi: "Asisten AI",
   secEx: "Contoh",
   secFlags: "Parameter",

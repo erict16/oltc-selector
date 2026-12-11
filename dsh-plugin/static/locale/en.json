@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "OLTC selector",
+    "description": "Picks the on-load or off-circuit tap-changer type from the transformer data, offline. The agent calls it; the result opens in a side panel that is the selector's web page, with every parameter and the wiring sketch. Change a value there and send it back to the chat. No prices.",
+    "detail": "docs/DETAIL.md"
+  }
+}

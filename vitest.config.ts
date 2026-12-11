@@ -7,7 +7,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   test: {
     environment: "node",
-    include: ["lib/**/*.test.ts"],
+    include: ["lib/**/*.test.ts", "dsh-plugin/**/*.test.ts"],
     // Spawned CLI runs in tests must not call the npm registry.
     env: { OLTC_NO_UPDATE_CHECK: "1" },
   },

@@ -1,0 +1,144 @@
+/**
+ * #113: the web form for a CLI or MCP call, so the page the DeepSeek plugin
+ * opens shows the duty the agent sized, with the same type. The form is built
+ * through the page's own edit functions, the way a person would fill it.
+ * `lib/cliToForm.test.ts` holds the CLI and the page to the same type.
+ */
+import { cliTapPoint, parseCliArgs, type CliArgs } from "./cli";
+import {
+  applyMid,
+  commitSafetyK,
+  patchInput,
+  pickSelectorGrade,
+  pickTap,
+  pickWinding,
+  setArc,
+  setCurrentEntry,
+  setField,
+  setMounting,
+  setVoltageEntry,
+  setVoltageKv,
+} from "./formEdits";
+import {
+  commitRange,
+  editStepPct,
+  INITIAL_FORM,
+  pickKind,
+  pickPhases,
+  pickPm,
+  pickRegulation,
+  readLine,
+  toOctc,
+  type FormState,
+} from "./formState";
+import { encodeForm } from "./formUrl";
+
+/** Usual rated voltage (kV) of each Um class, for a CLI call that gave only Um. */
+const RATED_FOR_UM: Record<number, number> = {
+  12: 10, 17.5: 15, 40.5: 35, 72.5: 66, 126: 110, 145: 132, 170: 150, 252: 220, 300: 275, 363: 330,
+};
+
+/** The value after a flag, as typed (`--line x` or `--line=x`). */
+function rawValue(argv: readonly string[], ...flags: string[]): string | undefined {
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]!;
+    for (const f of flags) {
+      if (a === f) return argv[i + 1];
+      if (a.startsWith(`${f}=`)) return a.slice(f.length + 1);
+    }
+  }
+  return undefined;
+}
+
+export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState {
+  let f: FormState = INITIAL_FORM;
+  const line = rawValue(argv, "--line", "--nameplate");
+  if (line) f = readLine(f, line);
+  const given = (k: string) => args.given.has(k);
+
+  if (args.kind === "auto") {
+    f = pickKind(f, "auto");
+    if (args.hv != null) f = setField(f, "hvKv", args.hv);
+    if (args.mv != null) f = setField(f, "mvKv", args.mv);
+    if (args.regulates) f = setField(f, "autoReg", args.regulates);
+  }
+
+  if (args.mva != null) {
+    f = setCurrentEntry(f, "capacity");
+    f = setField(setField(f, "transformerMva", args.mva), "mvaCustom", true);
+    if (args.kind !== "auto" && args.kv != null) f = setVoltageKv(setVoltageEntry(f, "winding"), args.kv);
+    if (given("tap") || given("winding") || args.kind === "auto") f = pickTap(f, cliTapPoint(args));
+    if (args.kind !== "auto" && args.winding) f = pickWinding(f, args.winding);
+  } else if (args.iu != null) {
+    // The page has no bare Um entry: a typed Um becomes the usual rated
+    // voltage of that class, with the Um itself as the insulation to earth.
+    f = setCurrentEntry(f, "current");
+    f = patchInput(f, "throughCurrentA", args.iu);
+    const kv = args.kv ?? (args.um != null ? RATED_FOR_UM[args.um] : undefined);
+    if (kv != null) f = setVoltageKv(setVoltageEntry(f, "winding"), kv);
+    if (args.um != null && args.kv == null) f = setField(f, "earthUm", args.um);
+    if (args.kind !== "auto") {
+      f = args.conn === "D" ? pickTap(pickWinding(f, "delta"), "line_end") : pickTap(pickWinding(f, "star"), "neutral");
+    }
+  }
+
+  // Off-circuit last among the duty fields: tap and winding edits re-lay the range.
+  if (args.octc) f = toOctc(f);
+  if (!args.octc && given("reg")) f = pickRegulation(f, args.reg);
+  if (args.pm != null) f = pickPm(f, String(args.pm));
+  if (args.positions != null) f = patchInput(f, "positions", args.positions);
+  if (args.mid != null) f = applyMid(f, String(args.mid));
+  if (args.stepPct != null) f = editStepPct(f, args.stepPct, true);
+  if (args.range) f = commitRange(f, args.range.plus, args.range.minus, args.stepPct ?? f.stepPercentPct);
+  else if (args.minus != null) f = commitRange(f, f.tapPlus, args.minus, args.stepPct ?? f.stepPercentPct);
+  if (args.ust != null) {
+    if (args.mva != null) f = setField(f, "osUstV", args.ust);
+    else if (f.windingRatedKv > 0) {
+      // Current entry: the page derives Ust from the rated kV and the step %.
+      const base = f.winding === "delta" ? f.windingRatedKv * 1000 : (f.windingRatedKv * 1000) / Math.sqrt(3);
+      f = editStepPct(f, Math.round((args.ust / base) * 1e6) / 1e4, true);
+    }
+  }
+  if (args.osImax != null) f = setField(f, "osImaxA", args.osImax);
+  if (args.k != null) f = commitSafetyK(f, args.k);
+  if (args.earthUm != null) f = setField(f, "earthUm", args.earthUm);
+  if (given("phases")) f = pickPhases(f, args.phases);
+  if (given("mount")) f = setMounting(f, args.mount);
+  if (args.oil) f = setArc(f, false);
+  else if (args.vacuum) f = setArc(f, true);
+  if (args.structure !== "auto") f = patchInput(f, "preferStructure", args.structure);
+  if (args.series) f = patchInput(f, "octcSeries", args.series);
+  // The page has no contact field: it follows the ± range (6x5 = five positions, ±2).
+  const contact = args.contact?.match(/^\d+x(\d+)/);
+  if (args.octc && contact) {
+    const half = Math.floor((Number(contact[1]) - 1) / 2);
+    if (half > 0) f = commitRange(f, half, half, args.stepPct ?? f.stepPercentPct);
+  }
+  if (args.grade) f = pickSelectorGrade(f, args.grade);
+  const insul: Array<[keyof CliArgs, Parameters<typeof patchInput>[1]]> = [
+    ["acrossLi", "acrossTapBilKv"],
+    ["acrossAc", "acrossTapPfKv"],
+    ["bLi", "insulBBilKv"],
+    ["bAc", "insulBPfKv"],
+    ["c1Li", "insulC1BilKv"],
+    ["c1Ac", "insulC1PfKv"],
+    ["c2Li", "insulC2BilKv"],
+    ["c2Ac", "insulC2PfKv"],
+  ];
+  for (const [from, to] of insul) {
+    const v = args[from];
+    if (typeof v === "number") f = patchInput(f, to, v as never);
+  }
+  return f;
+}
+
+/** The page's hash (no "#") for a CLI argv. Empty when the argv does not parse. */
+export function webHashFromArgv(argv: readonly string[]): string {
+  try {
+    const args = parseCliArgs([...argv]);
+    const line = rawValue(argv, "--line", "--nameplate") ?? "";
+    return encodeForm(formFromArgs(args, argv), line);
+  } catch {
+    return "";
+  }
+}

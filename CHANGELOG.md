@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.8.1 (2026-12-11)
+
+- DeepSeek Harness plugin (#113): the MCP's two tools plus `read_selector_panel`. `select_tap_changer` also returns `web`, the web page's form for that duty (`lib/cliToForm.ts`, checked against the page for 16 argv cases). The chat row has Open in panel: the right sidebar shows the selector's own page, served offline from the plugin, with every parameter and the wiring sketch. Send to chat hands the changed form back and the agent reads it. `npm run pack:dsh` makes `oltc-selector-dsh-<v>.zip`; the release uploads it. Plugin page `/dsh/`, header link right of CLI, six languages.
+- CLI and MCP type names (#110): domestic by default (VCM, VCV-G, CHVT), one name only, and 型号按国内 listed under 假定 until `--naming domestic|export` (MCP `naming`) is given. `explain_type` reads either name.
+- Update check (#114): the MCP and the plugin ask GitHub for the latest release at start and once a day and add `update` to results when a newer one is out. Never installs. `OLTC_NO_UPDATE_CHECK=1` turns it off.
+- Web form (#111): winding insulation in the transformer card; the safety factor names the lowest-tap current, with the rated and lowest-tap currents under it; the type reads two-winding / three-winding.
+- A selector grade picked by hand below the Um default is kept but gets a caution (#109).
+- Page subtitles on the MCP, CLI and plugin pages fit on one line in all six languages; header tabs no longer wrap.
+
 ## 2.8.0 (2026-12-10)
 
 - MCP server: a second command in the npm package, `oltc-mcp`, for agent platforms that cannot run shell commands. One file (Node.js 20, no other packages, no network), stdio or Streamable HTTP at `/mcp`, an optional bearer token (`OLTC_MCP_TOKEN`), a Dockerfile.

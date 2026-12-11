@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { LangSwitcher } from "@/components/LangSwitcher";
 import { APP_VERSION } from "@/lib/appVersion";
 import { setAppLang, t, type Lang } from "@/lib/i18n";
+import { dshGuide } from "@/lib/i18nDsh";
 
 /** The header of every page: name, version, the
  *  other pages, the language menu. Away from `/` the name links home. */
@@ -13,7 +14,7 @@ export function TopBar({
   current,
 }: {
   lang: Lang;
-  current: "home" | "mcp" | "cli" | "changelog" | "legal";
+  current: "home" | "mcp" | "cli" | "dsh" | "changelog" | "legal";
 }) {
   /** A hairline shadow once the page moves under it. */
   const [scrolled, setScrolled] = useState(false);
@@ -55,6 +56,9 @@ export function TopBar({
           </Link>
           <Link href="/agents/" aria-current={current === "cli" ? "page" : undefined}>
             {t(lang, "agentChip")}
+          </Link>
+          <Link href="/dsh/" aria-current={current === "dsh" ? "page" : undefined}>
+            {dshGuide(lang).tab}
           </Link>
           <Link href="/changelog/" aria-current={current === "changelog" ? "page" : undefined}>
             {t(lang, "changelogTitle")}
