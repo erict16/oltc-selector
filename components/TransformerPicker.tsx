@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyboardEvent, ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { t, type Lang } from "@/lib/i18n";
 import {
   TAP_POINTS_FOR,
@@ -356,12 +356,51 @@ export function TransformerSketch({
     };
   }
 
+  // The drawing sits in a 240 × 236 box but fills only part of it, off to
+  // the left, so it looked small and off-centre (2026-12-11 Eric). Fit the
+  // view box to what is drawn: the ink, its labels and the tap dots, not the
+  // invisible 44-unit tap targets.
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [box, setBox] = useState("0 0 240 236");
+  useLayoutEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const fit = () => {
+      const m = svg.getScreenCTM();
+      if (!m) return;
+      const inv = m.inverse();
+      const at = (px: number, py: number) => new DOMPoint(px, py).matrixTransform(inv);
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      svg.querySelectorAll<SVGGraphicsElement>("path, line, circle, polygon, text, rect:not(.tap-spot-ring)").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (!r.width && !r.height) return;
+        const a = at(r.left, r.top);
+        const b = at(r.right, r.bottom);
+        x0 = Math.min(x0, a.x); y0 = Math.min(y0, a.y);
+        x1 = Math.max(x1, b.x); y1 = Math.max(y1, b.y);
+      });
+      if (!Number.isFinite(x0)) return;
+      const pad = 8;
+      // A star winding is one spine with a short lead beside it: the spine
+      // itself goes in the middle (2026-12-11 Eric, "视觉上还是没居中").
+      // Delta and auto have a second column: equal margins both sides.
+      const spine = kind !== "auto" && winding !== "delta";
+      const cxm = spine ? X : (x0 + x1) / 2;
+      const half = Math.max(cxm - x0, x1 - cxm) + pad;
+      const next = [cxm - half, y0 - pad, 2 * half, y1 - y0 + 2 * pad].map((v) => Math.round(v * 10) / 10).join(" ");
+      setBox((prev) => (prev === next ? prev : next));
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+  }, [kind, tapPoint, winding, tapKv, hvKv, mvKv, lang, octc]);
+
   return (
     <svg
-      viewBox="0 0 240 236"
+      ref={svgRef}
+      viewBox={box}
       role="radiogroup"
       aria-label={t(lang, "diagramAria")}
-      className="block h-auto w-full max-w-[176px] select-none sm:max-w-[272px]"
+      className="block h-auto w-full max-w-[208px] select-none sm:max-w-[272px]"
     >
       {body}
       {points.map((p) => {
