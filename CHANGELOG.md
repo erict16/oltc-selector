@@ -1,6 +1,8 @@
 # Changelog
 
-## 2.8.1 (2026-12-11)
+## 3.0.0 (2026-12-11)
+
+The DeepSeek Harness plugin and the MCP made the release big enough for a new major number (Eric, 2026-12-11). The v2.8.1 tag was built the same day from the same work, without the current-bar change below.
 
 - DeepSeek Harness plugin (#113): the MCP's two tools plus `read_selector_panel`. `select_tap_changer` also returns `web`, the web page's form for that duty (`lib/cliToForm.ts`, checked against the page for 16 argv cases). The chat row has Open in panel: the right sidebar shows the selector's own page, served offline from the plugin, with every parameter and the wiring sketch. Send to chat hands the changed form back and the agent reads it. Published to npm as `oltc-selector-dsh`: added by name in Plugins, and DeepSeek Harness offers its updates. `npm run pack:dsh` also makes `oltc-selector-dsh-<v>.zip` for a computer with no internet; the release uploads it. Plugin page `/dsh/` in six languages.
 - CLI and MCP type names (#110): domestic by default (VCM, VCV-G, CHVT), one name only, and 型号按国内 listed under 假定 until `--naming domestic|export` (MCP `naming`) is given. `explain_type` reads either name.
