@@ -106,7 +106,7 @@ describe("order-replay: shipped selectOltc on real QS/OS", () => {
   });
 
   it("in-tank vacuum 350 A / 40.5 D ±8 is the commercial CV2 type, not merely ok", () => {
-    const c = ORDER_REPLAY.find((x) => x.id === "Qu-ET260002")!;
+    const c = ORDER_REPLAY.find((x) => x.id === "O02")!;
     const fromOrder = selectOltc(c.input);
     expect(fromOrder.results[0].model).toBe("CV2III-350D/40.5-10193W");
 

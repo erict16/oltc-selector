@@ -5,9 +5,12 @@
  *  - A right-sidebar tab, "OLTC selector": the web page itself, opened on the
  *    form the agent sized. The user changes it there and sends it back.
  *  - The select_tap_changer row in the chat: the type, and a button that
- *    opens that form in the panel.
+ *    opens that form in the panel. A row that finishes while the user watches
+ *    opens the panel by itself, and a later one moves the open panel to its
+ *    form without reloading it, so the panel follows the chat.
  */
 import { createElement as h, useEffect, useRef, useState, type ReactNode } from "react";
+import { FORM_MESSAGE } from "../../lib/frameMessage";
 
 export const ID = "oltc-selector-dsh";
 export const KIND = "oltc-selector";
@@ -45,7 +48,7 @@ export const COPY: Record<"zh" | "en" | "es", Copy> = {
     sendFailed: "Not sent. Try again",
     open: "Open in panel",
     selecting: "Selecting",
-    message: "I changed the parameters in the selector panel. Read the panel and tell me the type now and what changed.",
+    message: "I changed the parameters in the selector panel. Read the panel and tell me the type now and what changed, in the language I have been writing in.",
   },
   es: {
     title: "Selector OLTC",
@@ -55,7 +58,7 @@ export const COPY: Record<"zh" | "en" | "es", Copy> = {
     sendFailed: "No se envió. Inténtelo otra vez",
     open: "Abrir en el panel",
     selecting: "Seleccionando",
-    message: "Cambié los parámetros en el panel del selector. Lea el panel y dígame el tipo ahora y qué cambió.",
+    message: "Cambié los parámetros en el panel del selector. Lea el panel y dígame el tipo ahora y qué cambió, en el idioma en que he estado escribiendo.",
   },
 };
 
@@ -64,7 +67,7 @@ type T = (key: keyof Copy) => string;
 interface TabInfo {
   tab: {
     id: string;
-    navigation: { params?: { web?: string }; revision: number };
+    navigation: { params?: { web?: string; naming?: string; lang?: string }; revision: number };
   };
 }
 interface PanelProps {
@@ -74,7 +77,7 @@ interface PanelProps {
 }
 interface ToolProps {
   phase: "preparing" | "start" | "result";
-  block: { meta?: { web?: string; model?: string | null }; isError?: boolean };
+  block: { meta?: { web?: string; model?: string | null; naming?: string; lang?: string }; isError?: boolean };
   t: T;
 }
 interface SessionFace {
@@ -94,9 +97,13 @@ interface ClientContext {
   effect(fn: () => unknown, label?: string): void;
 }
 
-/** Where the page is: the Host's copy, or the public page where there is none (Desktop). */
+/**
+ * Where the page is: the plugin's own copy, which the Host serves at WEB_PATH
+ * (the Web app over http, Desktop through its dsh-app: scheme, which forwards
+ * to the Host), or the public page where neither answers.
+ */
 async function pageBase(): Promise<{ base: string }> {
-  if (!/^https?:$/.test(location.protocol)) return { base: PUBLIC_PAGE };
+  if (location.protocol === "file:" || location.protocol === "about:") return { base: PUBLIC_PAGE };
   try {
     const r = await fetch(`${WEB_PATH}/__plugin`, { cache: "no-store" });
     if (!r.ok) throw new Error(String(r.status));
@@ -104,6 +111,11 @@ async function pageBase(): Promise<{ base: string }> {
   } catch {
     return { base: PUBLIC_PAGE };
   }
+}
+
+/** The page on a form, with the type names it should use. */
+function pageUrl(base: string, naming: string, lang: string | null, web: string): string {
+  return `${base}?${lang ? `lang=${lang}&` : ""}naming=${naming}#${web}`;
 }
 
 const css = `
@@ -146,9 +158,42 @@ function makePanel(ctx: ClientContext) {
     const { tab } = props.useTabInfo();
     const { t } = props;
     const web = tab.navigation.params?.web ?? "";
+    // Domestic names (VCV, VCM, CHVT) whatever the panel's language, unless
+    // the agent sized an export job (2026-12-11 Eric).
+    const naming = tab.navigation.params?.naming === "export" ? "export" : "domestic";
+    // The page in the chat's language, not the app's (2026-12-11 Eric). A
+    // panel opened by hand has none: the page keeps its own.
+    const given = tab.navigation.params?.lang;
+    const lang = given === "en" || given === "zh" ? given : null;
     const frame = useRef<HTMLIFrameElement | null>(null);
     const [where, setWhere] = useState<{ base: string } | null>(null);
     const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+    // The form the page last reported; null until it reports one.
+    const latest = useRef<string | null>(null);
+    // The page loads once, on the first form; later forms move it in place.
+    const [first, setFirst] = useState<string | null>(null);
+
+    useEffect(() => {
+      const onMessage = (e: MessageEvent) => {
+        if (e.source !== frame.current?.contentWindow) return;
+        const d = e.data as { source?: unknown; hash?: unknown } | null;
+        if (d?.source === FORM_MESSAGE && typeof d.hash === "string") latest.current = d.hash;
+      };
+      window.addEventListener("message", onMessage);
+      return () => window.removeEventListener("message", onMessage);
+    }, []);
+
+    useEffect(() => {
+      if (!where) return;
+      if (first == null) {
+        setFirst(web);
+        return;
+      }
+      // Only the fragment changes, so the page stays and reads the new form.
+      latest.current = null;
+      if (frame.current) frame.current.src = pageUrl(where.base, naming, lang, web);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [where, web, naming, lang, tab.navigation.revision]);
 
     useEffect(() => {
       let live = true;
@@ -160,18 +205,21 @@ function makePanel(ctx: ClientContext) {
 
     const send = async () => {
       const sessionId = props.sessionId;
-      let hash = web;
-      try {
-        hash = frame.current?.contentWindow?.location.hash.replace(/^#/, "") ?? web;
-      } catch {
-        // The public page is another origin: send what the panel opened.
+      let hash = latest.current ?? web;
+      if (latest.current == null) {
+        try {
+          hash = frame.current?.contentWindow?.location.hash.replace(/^#/, "") ?? web;
+        } catch {
+          // An older public page on another origin: send what the panel opened.
+        }
       }
       if (!sessionId) return setState("failed");
       setState("sending");
       try {
         await ctx.sessions.using(sessionId, { source: "controllerOperation" }, async (ref) => {
           const { session } = await ref.ready;
-          return session.prompt([{ type: "text", text: `${t("message")}\nweb=${hash || "default"}` }], "queue");
+          // In the chat's language, so the answer comes back in it.
+          return session.prompt([{ type: "text", text: `${lang ? COPY[lang].message : t("message")}\nweb=${hash || "default"}` }], "queue");
         });
         setState("sent");
         setTimeout(() => setState("idle"), 2000);
@@ -180,7 +228,7 @@ function makePanel(ctx: ClientContext) {
       }
     };
 
-    const src = where ? `${where.base}#${web}` : null;
+    const src = where && first != null ? pageUrl(where.base, naming, lang, first) : null;
     return h(
       "div",
       { className: "oltc-panel" },
@@ -197,7 +245,6 @@ function makePanel(ctx: ClientContext) {
       ),
       src
         ? h("iframe", {
-            key: `${tab.navigation.revision}`,
             ref: frame,
             className: "oltc-frame",
             src,
@@ -211,11 +258,21 @@ function makePanel(ctx: ClientContext) {
 function makeToolCard(ctx: ClientContext) {
   return function ToolCard(props: ToolProps): ReactNode {
     const { t, phase, block } = props;
+    // A row first drawn before its result is a call happening now; one drawn
+    // with its result is history, which must not take over the panel.
+    const live = useRef(phase !== "result");
+    const web = phase === "result" ? (block.meta?.web ?? "") : "";
+    const naming = block.meta?.naming ?? "domestic";
+    const lang = block.meta?.lang ?? "zh";
+    useEffect(() => {
+      if (!live.current || !web || block.isError) return;
+      live.current = false;
+      ctx.sidebarRight.openTab(KIND, { params: { web, naming, lang } });
+    }, [web, naming, lang, block.isError]);
     if (phase !== "result") {
       return h("div", { className: "oltc-card" }, h(Style), h(Icon, { size: 16 }), h("span", { className: "oltc-card-dim" }, `${t("selecting")}…`));
     }
     const model = block.meta?.model ?? null;
-    const web = block.meta?.web ?? "";
     return h(
       "div",
       { className: "oltc-card" },
@@ -228,7 +285,7 @@ function makeToolCard(ctx: ClientContext) {
             {
               type: "button",
               className: "oltc-send",
-              onClick: () => ctx.sidebarRight.openTab(KIND, { params: { web } }),
+              onClick: () => ctx.sidebarRight.openTab(KIND, { params: { web, naming, lang } }),
             },
             t("open"),
           )

@@ -14,7 +14,7 @@ On-load and off-circuit · 2025 catalogue · six languages · no prices
 [![build](https://github.com/erict16/oltc-selector/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/erict16/oltc-selector/actions/workflows/deploy-pages.yml)
 [![license](https://img.shields.io/badge/license-MIT-0f172a)](LICENSE)
 
-### [Open the web page](https://oltc-selector.vercel.app/) · [Mirror](https://erict16.github.io/oltc-selector/) · [CLI page](https://oltc-selector.vercel.app/agents/) · [npm](https://www.npmjs.com/package/oltc-selector) · [Release notes](CHANGELOG.md)
+### [Open the web page](https://oltc-selector.vercel.app/) · [Mirror](https://erict16.github.io/oltc-selector/) · [CLI page](https://oltc-selector.vercel.app/agents/) · [DeepSeek Harness plugin](https://oltc-selector.vercel.app/dsh/) · [npm](https://www.npmjs.com/package/oltc-selector) · [Release notes](CHANGELOG.md)
 
 </div>
 
@@ -124,7 +124,7 @@ Two read-only tools: `select_tap_changer` (the CLI flags as parameters, the CLI'
 
 ## DeepSeek Harness plugin
 
-The agent picks the type; **Open in panel** shows the selector's web page beside the chat, with every parameter and the wiring sketch. Change it there and **Send to chat** for the new type. Offline, no prices. Add it by name in Plugins: `oltc-selector-dsh` ([plugin page](https://oltc-selector.vercel.app/dsh/), [docs/dsh.md](docs/dsh.md)).
+The agent picks the type and the selector's web page opens beside the chat by itself, with every parameter and the wiring sketch, in the chat's language; it follows as the chat changes things. Change it there and **Send to chat** for the new type. Offline, no prices. Add it by name in Plugins: `oltc-selector-dsh` ([plugin page](https://oltc-selector.vercel.app/dsh/), [docs/dsh.md](docs/dsh.md)).
 
 ## How it picks
 

@@ -2,10 +2,10 @@
 
 `lib/catalog.ts` current axes are **not invented**. They come from:
 
-1. **Technical brochures** (OneDrive `Attachments/Techincal Brochure/`)
-2. **Commercial model headers** in `QS/a. Base Price List 2025.xlsx`
+1. **Technical brochures** (the public technical brochures)
+2. **Commercial model headers** in the 2025 commercial type list (type keys only)
 
-Text extracts of brochures live in `docs/brochure-extracts/` for offline grep.
+Brochure text extracts are kept off the repository.
 
 ## Critical correction (2026-07)
 
@@ -40,7 +40,7 @@ Commercial string: `WSLIV-800Y/170-6x5B` (family + roman series + Iᵤ + Y/D + U
 
 ## Ranking (training cases)
 
-Minimum adequate — see `选型案例-答案.docx` in `docs/training/`:
+Minimum adequate:
 
 | Case | Answer |
 |------|--------|

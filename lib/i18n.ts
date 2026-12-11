@@ -48,8 +48,18 @@ export function detectLang(languages: readonly string[] | null | undefined): Lan
   return "en";
 }
 
-/** Stored choice, else the browser's language, else English. */
+/**
+ * The address's ?lang= (the DeepSeek Harness panel sets it to the chat's
+ * language), else the stored choice, else the browser's language, else
+ * English. The address is not stored: it is for that one page.
+ */
 export function firstLang(): Lang {
+  try {
+    const q = new URLSearchParams(window.location.search).get("lang");
+    if (isLang(q)) return q;
+  } catch {
+    /* ignore */
+  }
   try {
     const v = localStorage.getItem(LANG_STORAGE_KEY);
     if (isLang(v)) return v;

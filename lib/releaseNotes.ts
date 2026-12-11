@@ -16,6 +16,7 @@ export type Release = {
  *  in that release, for the big redesigns only (not small steps). Screenshots are
  *  real runs of that tag, in public/changelog/. */
 export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
+  "3.0.1": { day: "2026-12-11" },
   "3.0.0": { day: "2026-12-11", image: "/changelog/v3.0.0.webp" },
   "2.8.0": { day: "2026-12-10" },
   "2.7.1": { day: "2026-11-20" },
@@ -45,6 +46,15 @@ export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.0.1",
+      date: "2026-12",
+      title: "DeepSeek Harness 插件：面板跟着对话变",
+      groups: [
+        { kind: "imp", items: ["在 DeepSeek Harness 里和 AI 聊选型时，右侧面板会自己打开；AI 每选一次，面板就换成新的参数和型号，不用再点「在面板打开」。面板跟着对话的语言走，用中文聊就是中文。插件页的截图换成了真实操作的视频。"] },
+        { kind: "fix", items: ["在面板里改了参数再点「发回对话」，改动现在都会带回给 AI，之前可能丢失。", "型号两个名字都给：国内型号在前，出口型号放括号里，不再问是国内还是出口项目。命令行也多一行出口型号。"] },
+      ],
+    },
     {
       version: "3.0.0",
       date: "2026-12",
@@ -302,7 +312,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         {
           kind: "fix",
           items: [
-            "不会再选出样本册或 2025 价格表里不存在的型号，比如三相角接的 CM2。",
+            "不会再选出样本册或 2025 型号表里不存在的型号，比如三相角接的 CM2。",
             "组合式三相有载开关只用于中性点；角接或线端工况会自动改用三台单相。",
           ],
         },
@@ -339,6 +349,15 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.0.1",
+      date: "2026-12",
+      title: "DeepSeek Harness plugin: the panel follows the chat",
+      groups: [
+        { kind: "imp", items: ["In DeepSeek Harness the panel opens by itself when the AI picks a type, and changes to the new parameters and type each time it picks again. No need to click Open in panel. The panel speaks the chat's language. The plugin page shows a video of a real run."] },
+        { kind: "fix", items: ["Send to chat now carries every change made in the panel back to the AI; some could be lost before.", "Types come with both names: the domestic one first and the export one in brackets, and the AI no longer asks whether the job is for export. The CLI prints the export name on the next line."] },
+      ],
+    },
     {
       version: "3.0.0",
       date: "2026-12",
@@ -638,6 +657,15 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.0.1",
+      date: "2026-12",
+      title: "Plugin DeepSeek Harness: bảng thay đổi theo cuộc trò chuyện",
+      groups: [
+        { kind: "imp", items: ["Trong DeepSeek Harness, bảng tự mở khi AI chọn kiểu, và chuyển sang thông số và kiểu mới mỗi lần AI chọn lại. Không cần bấm Mở trong bảng."] },
+        { kind: "fix", items: ["Gửi vào chat giờ mang mọi thay đổi trong bảng về cho AI; trước đây có thể bị mất.", "Kiểu có cả hai tên: tên trong nước trước, tên xuất khẩu trong ngoặc; AI không còn hỏi dự án có xuất khẩu không. CLI in tên xuất khẩu ở dòng tiếp theo."] },
+      ],
+    },
+    {
       version: "3.0.0",
       date: "2026-12",
       title: "Plugin DeepSeek Harness: xem và sửa kiểu ngay bên cạnh chat",
@@ -933,6 +961,15 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.0.1",
+      date: "2026-12",
+      title: "Plugin para DeepSeek Harness: el panel sigue el chat",
+      groups: [
+        { kind: "imp", items: ["En DeepSeek Harness el panel se abre solo cuando la IA elige un tipo, y cambia a los nuevos parámetros y tipo cada vez que vuelve a elegir. Ya no hace falta pulsar Abrir en el panel."] },
+        { kind: "fix", items: ["Enviar al chat ahora lleva a la IA todos los cambios hechos en el panel; antes algunos podían perderse.", "El tipo trae ambos nombres: primero el nacional y entre paréntesis el de exportación; la IA ya no pregunta si el proyecto es de exportación. La CLI muestra el nombre de exportación en la línea siguiente."] },
+      ],
+    },
     {
       version: "3.0.0",
       date: "2026-12",
@@ -1232,6 +1269,15 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.0.1",
+      date: "2026-12",
+      title: "DeepSeek Harness eklentisi: panel sohbeti izler",
+      groups: [
+        { kind: "imp", items: ["DeepSeek Harness'ta yapay zekâ bir tip seçtiğinde panel kendiliğinden açılır ve her yeni seçimde yeni parametrelere ve tipe geçer. Panelde aç'a tıklamak gerekmez."] },
+        { kind: "fix", items: ["Sohbete gönder artık panelde yapılan her değişikliği yapay zekâya taşır; önceden bazıları kaybolabiliyordu.", "Tipler iki adla gelir: önce yurt içi adı, parantez içinde ihracat adı; yapay zekâ artık projenin ihracat olup olmadığını sormaz. CLI ihracat adını bir sonraki satırda yazar."] },
+      ],
+    },
+    {
       version: "3.0.0",
       date: "2026-12",
       title: "DeepSeek Harness eklentisi: tipi sohbetin yanında görün ve değiştirin",
@@ -1527,6 +1573,15 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.0.1",
+      date: "2026-12",
+      title: "Plugin DeepSeek Harness: panel mengikuti chat",
+      groups: [
+        { kind: "imp", items: ["Di DeepSeek Harness panel terbuka sendiri saat AI memilih tipe, dan berganti ke parameter dan tipe baru setiap kali AI memilih lagi. Tidak perlu klik Buka di panel."] },
+        { kind: "fix", items: ["Kirim ke chat kini membawa semua perubahan di panel kembali ke AI; sebelumnya sebagian bisa hilang.", "Tipe diberi dua nama: nama domestik dulu, nama ekspor di dalam kurung; AI tidak lagi bertanya apakah proyeknya ekspor. CLI menulis nama ekspor di baris berikutnya."] },
+      ],
+    },
     {
       version: "3.0.0",
       date: "2026-12",

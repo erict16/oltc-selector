@@ -64,7 +64,7 @@ describe("agent guide copy", () => {
       Object.values(agentGuide(id)).join("\n"),
     ).join("\n");
     expect(blob).not.toMatch(
-      /悉尼|Sydney|Sídney|Sidney|铁路|railway|ferrocarril|demiryolu|железн|Wilson|周晓冬/i,
+      /悉尼|Sydney|Sídney|Sidney|铁路|railway|ferrocarril|demiryolu|железн/i,
     );
     expect(blob).not.toMatch(/CZIII|三相真空上限|vacuum ceiling/);
   });

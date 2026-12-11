@@ -17,7 +17,7 @@ describe("DeepSeek Harness plugin tools (#113)", () => {
     // The form is for the panel, not the model.
     const text = selectTool.output.render({}, r)[0]!.text;
     expect(text).not.toContain('"web"');
-    expect(selectTool.output.presentationMeta!({}, r)).toEqual({ web: r.web, model: r.model });
+    expect(selectTool.output.presentationMeta!({}, r)).toEqual({ web: r.web, model: r.model, naming: "domestic", lang: "zh" });
   });
 
   it("the panel's form gives the same type back", async () => {

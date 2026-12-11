@@ -11,8 +11,8 @@ export function apply(ctx: HostContext): void {
   for (const tool of [selectTool, explainTool, panelTool]) {
     ctx.effect(() => ctx.tools.register(tool), `oltc-selector: ${tool.name}`);
   }
-  // The Web app has an HTTP server; Desktop has none, and its panel opens
-  // the public page instead.
+  // The Web app serves this over http; Desktop forwards its dsh-app://app/
+  // paths to the same Host server, so both panels open this copy, offline.
   ctx.inject(["webServer"], (scoped) => {
     scoped.effect(
       () => scoped.webServer!.register({ kind: "prefix", path: WEB_PATH, resource: serveWeb }),

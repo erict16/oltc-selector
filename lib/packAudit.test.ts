@@ -28,7 +28,7 @@ describe("selection-only pack", () => {
     expect(js.includes("listRmb")).toBe(false);
     expect(js.includes('"listRmb"')).toBe(false);
     expect(js.includes("basePrices.data.json")).toBe(false);
-    expect(js.includes("anthonyQs")).toBe(false);
+    expect(js.includes("quoteCases")).toBe(false);
     expect(existsSync(path.join(root, "lib", "basePrices.data.json"))).toBe(
       false,
     );
@@ -69,7 +69,7 @@ describe("selection-only pack", () => {
     expect(existsSync(mcpBin)).toBe(true);
     const js = readFileSync(mcpBin, "utf8");
     expect(js.includes("listRmb")).toBe(false);
-    expect(js.includes("anthonyQs")).toBe(false);
+    expect(js.includes("quoteCases")).toBe(false);
     const v = spawnSync(process.execPath, [mcpBin, "--version"], { encoding: "utf8" });
     expect(v.stdout.trim()).toBe(`oltc-mcp ${APP_VERSION}`);
 

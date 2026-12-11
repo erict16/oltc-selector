@@ -1,6 +1,6 @@
 /**
- * Real-order replay corpus: Qu-ET260001–013 (skip MDU/OCTC) plus signed
- * Vietnam OS types that already carry duty (EEMC / HAVEC / MBT).
+ * Real-order replay corpus: quoted orders (skip MDU/OCTC) plus signed
+ * Order-spec types that already carry duty.
  *
  * Each case is a duty input taken from the QS/OS, the commercially chosen
  * type string, and an optional named backup. Incomplete-duty sources are
@@ -10,9 +10,9 @@ import { selectOltc } from "./engine";
 import type { SelectInput } from "./types";
 import { normalizeType, parseTypeString } from "./parseType";
 import {
-  ANTHONY_REPLAY,
-  ANTHONY_REPLAY_SKIPPED,
-} from "./anthonyQs.fixtures";
+  QUOTE_REPLAY,
+  QUOTE_REPLAY_SKIPPED,
+} from "./quoteCases.fixtures";
 
 export type ReplayTag = "min-adequate" | "customer-specified";
 
@@ -52,9 +52,8 @@ const inTankOil = {
 export const ORDER_REPLAY: ReplayCase[] = [
   // ── Qu-ET 260001–013 ──────────────────────────────────────────
   {
-    id: "Qu-ET260001",
-    source:
-      "QS/Qu-ET260001 Fortune 170 MVA / 275 kV Y +5/−17.5% → CMIII-600Y/252D-10193W",
+    id: "O01",
+    source: "quote",
     tag: "customer-specified",
     note:
       "I=357 A, Ust≈1986 V (1.25% of 275 kV Y). Min-adequate is CM2-500; buyer locked oil CM-600.",
@@ -70,9 +69,8 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "CMIII-600Y/252D-10193W",
   },
   {
-    id: "Qu-ET260002",
-    source:
-      "QS/Qu-ET260002 Ampcontrol 15 MVA / 33 kV Δ ±8×1.25% → CV2III-350D/40.5-10193W",
+    id: "O02",
+    source: "quote",
     tag: "min-adequate",
     note: "I=262 A, Ust=412.5 V (Δ×1.25%). CV2-350 covers.",
     input: {
@@ -86,9 +84,8 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "CV2III-350D/40.5-10193W",
   },
   {
-    id: "Qu-ET260003",
-    source:
-      "QS/Qu-ET260003 Wilson 180 MVA / 132 kV Y 20×1.25% → SHZVIII-1000Y/72.5C-12233W",
+    id: "O03",
+    source: "quote",
     tag: "min-adequate",
     note:
       "I=787 A > CM2 III 600; Ust=953 V. Um 72.5 and grade C as quoted (not 145).",
@@ -104,9 +101,8 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "SHZVIII-1000Y/72.5C-12233W",
   },
   {
-    id: "Qu-ET260004",
-    source:
-      "QS/Qu-ET260004 Shihlin 80/100/120 MVA / 118.25 kV, QS phase=1 → SHZVI-1000/126D-10193W",
+    id: "O04",
+    source: "quote",
     tag: "customer-specified",
     note:
       "1000 A / 126 kV / 853 V: min-adequate is CM2I-1200. Buyer locked SHZV I 1000 (3× singles on the QS).",
@@ -123,9 +119,8 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "SHZVI-1000/126D-10193W",
   },
   {
-    id: "Qu-ET260005",
-    source:
-      "QS/Qu-ET260005 Wilson 240 MVA / 220 kV Y ±10×1.25% → SHZVIII-1000Y/170D-12233W",
+    id: "O05",
+    source: "quote",
     tag: "min-adequate",
     note:
       "I=630 A > CM2 600; Ust=1588 V. Table phase/Um are template noise; model 170D stands.",
@@ -141,9 +136,8 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "SHZVIII-1000Y/170D-12233W",
   },
   {
-    id: "Qu-ET260006",
-    source:
-      "QS/Qu-ET260006 Wilson 370 MVA / 275 kV Y → SHZVIII-1000Y/72.5C-12233W",
+    id: "O06",
+    source: "quote",
     tag: "min-adequate",
     note: "I=777 A > CM2 600; Ust=1986 V; Um 72.5 C as quoted.",
     input: {
@@ -158,12 +152,11 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "SHZVIII-1000Y/72.5C-12233W",
   },
   {
-    id: "Qu-ET260007",
-    source:
-      "QS/Qu-ET260007 Wilson 185 MVA / 275 kV Y → SHZVIII-600Y/72.5C-12233W",
+    id: "O07",
+    source: "quote",
     tag: "customer-specified",
     note:
-      "I=388 A, Ust=1986 V (pitch 12). CV2 max 1500 V @ 12 contacts → CM2-500 is min-adequate. Wilson locked SHZV-600.",
+      "I=388 A, Ust=1986 V (pitch 12). CV2 max 1500 V @ 12 contacts → CM2-500 is min-adequate. The buyer locked SHZV-600.",
     input: {
       ...inTankVac,
       connection: "Y",
@@ -176,9 +169,8 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "SHZVIII-600Y/72.5C-12233W",
   },
   {
-    id: "Qu-ET260011",
-    source:
-      "QS/Qu-ET260011 Wilson 240 MVA / 220 kV +10/−10×1.25% → SHZVIII-1000Y/170D-12233W",
+    id: "O08",
+    source: "quote",
     tag: "min-adequate",
     note: "Same transformer duty as 005 (later sheet).",
     input: {
@@ -193,9 +185,8 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "SHZVIII-1000Y/170D-12233W",
   },
   {
-    id: "Qu-ET260012",
-    source:
-      "QS/Qu-ET260012 United Energy ≈20 MVA / 66 kV Ferranti retrofit → HWVIII-400Y/72.5-10193W",
+    id: "O09",
+    source: "quote",
     tag: "min-adequate",
     note: "On-tank lock. I=175 A, Ust=476 V. HWV III floor is 400 A.",
     input: {
@@ -214,9 +205,8 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "HWVIII-400Y/72.5-10193W",
   },
   {
-    id: "Qu-ET260013",
-    source:
-      "QS/Qu-ET260013 + pricing-worksheet Wilson 70 MVA / 33 kV, Imax 1360 A → SHZVGIII-1500Y/72.5C-10193W",
+    id: "O10",
+    source: "quote",
     tag: "min-adequate",
     note:
       "Worksheet: 1360 A → Iᵤ 1500 (1360 > 1300×0.97). Ust=238 V. Grade C as quoted.",
@@ -234,9 +224,8 @@ export const ORDER_REPLAY: ReplayCase[] = [
 
   // ── Signed OS (duty present) ──────────────────────────────────
   {
-    id: "OS-EEMC-CM2-500",
-    source:
-      "OS/Vietnam/EEMC/PO25-572 OS-OLTC CM2-Quỳnh (CM2III-500Y/72.5B-10193W)",
+    id: "S01",
+    source: "quote",
     tag: "customer-specified",
     note:
       "Imax 179.62 A / Ust 1624 V / Um 72.5 / ±8. Min-adequate is CV2-350; buyer locked CM2-500.",
@@ -252,9 +241,8 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "CM2III-500Y/72.5B-10193W",
   },
   {
-    id: "OS-EEMC-CV2-600",
-    source:
-      "OS/Vietnam/EEMC/PO25-586 586.2 OLTC Order Spec 2025-12-27 (CV2III-600Y/72.5-10191W)",
+    id: "S02",
+    source: "quote",
     tag: "min-adequate",
     note:
       "Imax 376.6 A sits above 350×0.97 → CV2-600. ±9 mid1 → 10191W.",
@@ -270,9 +258,8 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "CV2III-600Y/72.5-10191W",
   },
   {
-    id: "OS-EEMC-SHZV-1000",
-    source:
-      "OS/Vietnam/EEMC/PO26-667 contract 1096-EEMC/SHM-2026 (SHZV III 1000Y-72.5/C-10193W)",
+    id: "S03",
+    source: "quote",
     tag: "customer-specified",
     note:
       "Signed appendix is 72.5C (drawing filename 126C is not the contract). Imax 571 A fits CV2-600; buyer locked SHZV-1000.",
@@ -288,9 +275,8 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "SHZVIII-1000Y/72.5C-10193W",
   },
   {
-    id: "OS-HAVEC-CV-350",
-    source:
-      "OS/Vietnam/HLG/2307 HAVEC Cambodia CV OS 31.07.2026 (CVIII-350D/40.5-14271W)",
+    id: "S04",
+    source: "quote",
     tag: "min-adequate",
     note:
       "27 positions exclude CV2 (max 23). 300 A / 40.5 / 202 V → oil CV-350, ±13 → 14271W.",
@@ -306,9 +292,8 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "CVIII-350D/40.5-14271W",
   },
   {
-    id: "OS-HAVEC-SV-500",
-    source:
-      "OS/Vietnam/HLG/0708 HAVEC Cambodia SV contract + OS 400 A SVR (SVIII-500D/40.5-12231W)",
+    id: "S05",
+    source: "quote",
     tag: "customer-specified",
     note:
       "400 A / 23 pos / 260 V. Vacuum min-adequate is CV2-600; buyer locked oil SV-500.",
@@ -324,9 +309,8 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "SVIII-500D/40.5-12231W",
   },
   {
-    id: "OS-MBT-CV-350",
-    source:
-      "OS/Vietnam/HLG/1811.HLG-SHM-2025-MBT OLTC Order Specs (CVIII-350D/40.5-10193W)",
+    id: "S06",
+    source: "quote",
     tag: "customer-specified",
     note:
       "Imax 227 A / 257 V / 40.5 / ±8. Vacuum min-adequate is CV2-350; buyer locked oil CV.",
@@ -341,7 +325,7 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "CVIII-350D/40.5-10193W",
   },
 
-  ...ANTHONY_REPLAY,
+  ...QUOTE_REPLAY,
 ];
 
 /** Skipped Qu-ET / OS rows — recorded so inventory does not invent duty. */
@@ -351,24 +335,23 @@ export const ORDER_REPLAY_SKIPPED: Array<{
   reason: string;
 }> = [
   {
-    id: "Qu-ET260008",
-    source:
-      "QS/Qu-ET260008 + OS/Australia/Wilson/153626 PO (3×SHZVI-2400 Y-72.5/D-10193W)",
+    id: "O11",
+    source: "quote",
     reason:
       "QS table is catalogue max (2400 A / 4000 V) with no transformer MVA/kV/Ust. Signed OS 851-2533P01 is a scan; duty not recoverable without inventing Ust.",
   },
   {
-    id: "Qu-ET260009",
-    source: "QS/Qu-ET260009 SHM-D HLG.docx",
+    id: "O12",
+    source: "quote",
     reason: "MDU-only (SHM-D for an existing CM). Selector does not pick drives.",
   },
   {
-    id: "Qu-ET260010",
-    source: "QS/Qu-ET260010-WDLVIII-2000-145-5_2B-TBA.docx",
+    id: "O13",
+    source: "quote",
     reason:
       "WDLVIII-2000-145; no recoverable transformer Ust. Do not invent OCTC duty.",
   },
-  ...ANTHONY_REPLAY_SKIPPED,
+  ...QUOTE_REPLAY_SKIPPED,
 ];
 
 export type { TypeParts } from "./parseType";

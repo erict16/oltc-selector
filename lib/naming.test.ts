@@ -10,28 +10,31 @@ const run = (argv: string[]) => {
 const DUTY = ["--mva", "50", "--kv", "220", "--tap", "neutral", "--reg", "W", "--pm", "8", "--step-pct", "1.5"];
 
 describe("export and domestic names (#110)", () => {
-  it("CLI gives the domestic type by default and asks under 假定", () => {
+  it("CLI gives the domestic type first and the export name under it, and never asks", () => {
     const { out } = run(DUTY);
-    expect(out.split("\n")[0]).toBe("VCMIII-500Y/72.5B-10193W");
-    expect(out).not.toMatch(/CM2/);
-    expect(out).toMatch(/假定：.*型号按国内（未指定）/);
+    const lines = out.split("\n");
+    expect(lines[0]).toBe("VCMIII-500Y/72.5B-10193W");
+    expect(lines[1]).toBe("出口型号：CM2III-500Y/72.5B-10193W");
+    expect(out).not.toMatch(/型号按/);
   });
-  it("--naming export gives the export type and no longer asks", () => {
+  it("--naming export turns the order round", () => {
     const { out } = run([...DUTY, "--naming", "export"]);
-    expect(out.split("\n")[0]).toBe("CM2III-500Y/72.5B-10193W");
-    expect(out).not.toMatch(/VCM|型号按/);
+    const lines = out.split("\n");
+    expect(lines[0]).toBe("CM2III-500Y/72.5B-10193W");
+    expect(lines[1]).toBe("国内型号：VCMIII-500Y/72.5B-10193W");
     const j = JSON.parse(run([...DUTY, "--naming", "export", "--json"]).out);
     expect(j.assumptions).toContain("型号按出口");
   });
-  it("English output asks too", () => {
-    expect(run([...DUTY, "--lang", "en"]).out).toMatch(/Assumed: .*domestic type names \(not stated\)/);
+  it("English output names the export type too", () => {
+    expect(run([...DUTY, "--lang", "en"]).out.split("\n")[1]).toBe("Export name: CM2III-500Y/72.5B-10193W");
   });
-  it("JSON gives one name and the naming", () => {
+  it("JSON gives both names", () => {
     const j = JSON.parse(run([...DUTY, "--json"]).out);
     expect(j.model).toBe("VCMIII-500Y/72.5B-10193W");
     expect(j.naming).toBe("domestic");
-    expect(j.modelExport).toBeUndefined();
-    expect(j.assumptions).toContain("型号按国内（未指定）");
+    expect(j.modelDomestic).toBe("VCMIII-500Y/72.5B-10193W");
+    expect(j.modelExport).toBe("CM2III-500Y/72.5B-10193W");
+    expect(j.assumptions.join(" ")).not.toMatch(/型号按/);
   });
   it("rejects an unknown naming", () => {
     expect(run([...DUTY, "--naming", "china"]).code).toBe(1);

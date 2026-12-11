@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { formatUmKv } from "@/lib/deriveUm";
-import { displayModel, displayNote } from "@/lib/domesticModel";
+import { displayModel, displayNote, type Naming } from "@/lib/domesticModel";
+import { useTypeNaming } from "@/lib/typeNaming";
 import {
   insuranceModel,
   optionsWithInsurance,
@@ -98,6 +99,8 @@ export function selectionFor(
   /** A type picked from 其他可选 while `first` led. It lapses once the
       inputs give another first type, or when it is no longer offered. */
   chosen: Choice | null = null,
+  /** Type names; the language's unless the page address says otherwise. */
+  naming: Naming | string = lang,
 ): Selection {
   let calcFailed = false;
   let sized: SelectInput | null = null;
@@ -174,7 +177,7 @@ export function selectionFor(
         ]
       : []
   )
-    .map((c) => displayNote(c, lang))
+    .map((c) => displayNote(c, naming))
     .filter((c, i, all) => all.indexOf(c) === i);
 
   const emptyKey = calcFailed ? "calcFailed" : sized ? "noMatch" : "needInput";
@@ -182,12 +185,12 @@ export function selectionFor(
     ? []
     : notesFor(lang, result.errorsZh, result.errorsEn)
         .filter(Boolean)
-        .map((e) => displayNote(e, lang));
+        .map((e) => displayNote(e, naming));
   // With no type the reader hears why, never the type that was there before.
   const stop = lang === "zh" ? "。" : ". ";
   const liveText = primary
     ? [
-        displayModel(primary.model, lang),
+        displayModel(primary.model, naming),
         ...(cautions.length > 0 ? [t(lang, "cautionCount", { n: cautions.length })] : []),
       ].join(stop)
     : [t(lang, emptyKey), ...emptyNotes].join(stop);
@@ -220,5 +223,6 @@ export function useSelection(
   lang: Lang,
   chosen: Choice | null = null,
 ): Selection {
-  return useMemo(() => selectionFor(form, lang, chosen), [form, lang, chosen]);
+  const naming = useTypeNaming(lang);
+  return useMemo(() => selectionFor(form, lang, chosen, naming), [form, lang, chosen, naming]);
 }

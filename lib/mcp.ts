@@ -91,11 +91,11 @@ export const SELECT_SHAPE = {
   c2_li: num("Stated LI withstand between change-over selectors of different phases, distance c2 (kV). --c2-li").optional(),
   c2_ac: num("Stated AC withstand, distance c2 (kV). --c2-ac").optional(),
   grade: z.enum(["B", "C", "D", "DE"]).describe("Selector grade picked by hand. On-load only. --grade").optional(),
-  lang: z.enum(["zh", "en"]).describe("Language of the reasons and notes. Default zh.").optional(),
+  lang: z.enum(["zh", "en"]).describe("Language of the reasons and notes: the language the user writes in. Default zh.").optional(),
   naming: z
     .enum(["export", "domestic"])
     .describe(
-      "Type names in model / alts: export (CM2, CV2, SHZVG; default) or domestic, as the Chinese brochures print them (VCM, VCV-G, CHVT). modelExport and modelDomestic are always given. --naming",
+      "Which name model / alts use: domestic (VCM, VCV-G, CHVT; default), as the Chinese brochures print them, or export (CM2, CV2, SHZVG). modelDomestic and modelExport always give both. Use export only when the user asks for export names first. --naming",
     )
     .optional(),
 };
@@ -296,8 +296,8 @@ export const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package olt
 Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
 When you answer the user, always give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
 Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
-Type names are domestic by default (VCM, VCV-G, CHVT). If the user has not said domestic or export, ask, and call again with naming = export for an export job. explain_type reads either name; inputNaming says which the user gave.
-型号默认按国内命名。用户没说国内还是出口时要问；出口就用 naming = export 再调一次。
+Give the type with both names, domestic first and the export name in brackets, e.g. VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）, from modelDomestic and modelExport. A type with no domestic name (modelDomestic null) has one name. Never ask whether the job is domestic or export: an indirect export job also uses the domestic name, so the user picks. Alternatives need only the domestic name. Use naming = export only when the user asks for export names first.
+型号两个名字都给：国内型号在前，出口型号放括号里，例如 VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）。只有一个名字的型号就给一个。不要问是国内还是出口项目（间接出口也用国内型号），由用户自己选。备选型号只给国内名字。用户要求出口型号在前时才用 naming = export。
 选型结果必须连同 why、cautions（须注意）、assumptions（假定）一起告诉用户；有 umChoices 时列出各 Um 档型号。不要自己编型号。`;
 
 export const SELECT_DESCRIPTION =

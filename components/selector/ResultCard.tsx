@@ -10,6 +10,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { TransformerSketch } from "@/components/TransformerPicker";
 import { displayModel } from "@/lib/domesticModel";
+import { useTypeNaming } from "@/lib/typeNaming";
 import { showsMinimumLabel } from "@/lib/engine";
 import { isOctc as formIsOctc, type FormState } from "@/lib/formState";
 import { t, type Lang } from "@/lib/i18n";
@@ -44,6 +45,7 @@ export function ResultCard({
   copyModel: (text: string) => void;
 }) {
   const { input, kind, tapPoint, winding, windingRatedKv, hvKv, mvKv, currentMode } = form;
+  const naming = useTypeNaming(lang);
   const {
     sized,
     calcFailed,
@@ -133,8 +135,8 @@ export function ResultCard({
                   <CopyButton
                     lang={lang}
                     labelled
-                    copied={copiedModel === displayModel(primary.model, lang)}
-                    onCopy={() => copyModel(displayModel(primary.model, lang))}
+                    copied={copiedModel === displayModel(primary.model, naming)}
+                    onCopy={() => copyModel(displayModel(primary.model, naming))}
                   />
                 </span>
               </div>
@@ -143,9 +145,9 @@ export function ResultCard({
                 translate="no"
                 className="plate-type plate-in mt-4 text-[clamp(1.375rem,6vw,1.875rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--color-ink)] lg:text-[clamp(1.625rem,2.6vw,2.375rem)]"
               >
-                {modelNodes(displayModel(primary.model, lang))}
+                {modelNodes(displayModel(primary.model, naming))}
               </p>
-              <TypeSegments lang={lang} r={primary} shown={displayModel(primary.model, lang)} />
+              <TypeSegments lang={lang} r={primary} shown={displayModel(primary.model, naming)} />
             </>
           )}
         </div>
@@ -229,7 +231,7 @@ export function ResultCard({
                   className="divide-y divide-[var(--color-rule)] border-t border-[var(--color-rule)]"
                 >
                   {alts.map((r) => {
-                    const shown = displayModel(r.model, lang);
+                    const shown = displayModel(r.model, naming);
                     const safe = roomy.has(r.model);
                     return (
                       <li key={r.model}>

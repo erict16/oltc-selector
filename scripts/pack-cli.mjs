@@ -16,7 +16,7 @@ const FORBIDDEN = [
   "listRmb",
   "basePrices.data.json",
   "coefficients.ts",
-  "anthonyQs",
+  "quoteCases",
   "FOB Shanghai",
   "vietnam\": 1.1",
 ];

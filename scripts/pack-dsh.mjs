@@ -28,7 +28,7 @@ const version = /APP_VERSION = "([^"]+)"/.exec(readFileSync(path.join(root, "lib
 /** Oldest Harness the plugin was tried on (2026-12-11). */
 const DSH_RANGE = "^0.2.2-rc.5";
 
-const FORBIDDEN = ["listRmb", "basePrices.data.json", "coefficients.ts", "anthonyQs", "FOB Shanghai", 'vietnam": 1.1'];
+const FORBIDDEN = ["listRmb", "basePrices.data.json", "coefficients.ts", "quoteCases", "FOB Shanghai", 'vietnam": 1.1'];
 
 const web = path.join(root, "out");
 const embedded = existsSync(path.join(web, "index.html")) &&
@@ -88,7 +88,10 @@ for (const f of ["index.js", "client.js"]) {
 }
 
 cpSync(path.join(src, "static"), dir, { recursive: true });
-cpSync(web, path.join(dir, "web"), { recursive: true });
+// The plugin page's demo video is for the public site; nobody plays it inside
+// DeepSeek Harness, and it would double the zip. Its poster still shows.
+const LEAVE_OUT = new Set([path.join(web, "dsh", "demo.mp4")]);
+cpSync(web, path.join(dir, "web"), { recursive: true, filter: (f) => !LEAVE_OUT.has(f) });
 // The npm page: the same text the Plugins page shows.
 cpSync(path.join(src, "static/docs/DETAIL.md"), path.join(dir, "README.md"));
 

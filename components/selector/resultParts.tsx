@@ -166,7 +166,7 @@ export function TypeSegments({ lang, r, shown }: { lang: Lang; r: ModelResult; s
   // The withstand levels belong to the Um class, so they sit under it,
   // spelled as the form's own insulation menu spells them (2026-11-14).
   const withstand =
-    r.earthPfKv != null && r.earthBilKv != null ? ` · ${r.earthPfKv} / ${r.earthBilKv}` : "";
+    r.earthPfKv != null && r.earthBilKv != null ? ` · ${r.earthPfKv}\u00a0/\u00a0${r.earthBilKv}` : ""; // one piece on a phone
   cells.push({ code: m[2], says: `Um kV${withstand}` });
   // A type that ends in a bare count (reactor HWDK …-17, dry CZ) states its
   // own positions; the caption must not print another number under it.

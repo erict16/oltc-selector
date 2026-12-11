@@ -163,7 +163,7 @@ export function normalizeTenderText(raw: string): string {
       .replace(/(?<![\d./])([1-9])\s*\/\s*([2-9]|1[0-6])\s*%/g, (_m: string, a: string, b: string) =>
         `${Math.round((Number(a) / Number(b)) * 10000) / 10000}%`,
       )
-      // 2026-11-04 R3: Rosseti "16 МВА", "11 кВ", "кВА" were refused (Latin units only).
+      // 2026-11-04 R3: Russian "16 МВА", "11 кВ", "кВА" were refused (Latin units only).
       .replace(/(?<![А-Яа-яЁё])[мМ][вВ][аА](?![А-Яа-яЁё])/g, "MVA")
       .replace(/(?<![А-Яа-яЁё])[кК][вВ][аА](?![А-Яа-яЁё])/g, "kVA")
       .replace(/(?<![А-Яа-яЁё])[кК][вВ](?![А-Яа-яЁё])/g, "kV")
@@ -349,7 +349,7 @@ type MvaRead = {
   misread?: boolean;
 };
 
-/** Rosseti model: ТДН-16000/110, ТРДН-40000/110, ТМН-6300/35 (kVA / HV kV). */
+/** Russian model: ТДН-16000/110, ТРДН-40000/110, ТМН-6300/35 (kVA / HV kV). */
 const RU_MODEL = /(?<![А-Яа-яЁёA-Za-z])(А?[ОТ][А-ЯЁ]*)-(\d{3,6})\/(\d{2,3})(?!\d)/u;
 
 /** "3 x N MVA" with nothing else saying single-phase: three three-phase units, or one of a bank. */
@@ -997,7 +997,7 @@ function findVoltages(
     );
     return { kv: chains[0]!.c, tapIndex: null, extra: [] };
   }
-  // Chinese model SFZ11-25000/110 or Rosseti ТДН-16000/110: HV only.
+  // Chinese model SFZ11-25000/110 or Russian ТДН-16000/110: HV only.
   const cn = text.match(CN_MODEL) ?? text.match(RU_MODEL);
   if (cn) return { kv: [Number(cn[3])], tapIndex: null, extra: [] };
   if (!lone) return { kv: [], tapIndex: null, extra: [] };
@@ -1047,7 +1047,7 @@ function autoText(text: string): "word" | "at" | null {
     // 2026-11-04 R3: Spanish, French, German, Russian, Vietnamese and Turkish words.
     /\bautotransforma(?:dor|teur|tor)\w*|автотрансформатор|\btự\s*ngẫu|\boto[\s-]?(?:trafo|transformat)\w*/i.test(text) ||
     /\bauto\b(?!\s*[/)]|[\s-]*(?:control|mode|operation|start|reclos|tap|voltage|changeover|transfer|reset|cooling|fan|pump|manual|AVR))(?<!(?:manual|hand|\(|AVR)\s*\/?\s*auto)/i.test(text) ||
-    // 2026-11-04 R2: PLN "IBT" and the Rosseti АТДЦТН / АОДЦТН models were two-winding.
+    // 2026-11-04 R2: IBT and the Russian АТДЦТН / АОДЦТН models were two-winding.
     /\bIBT\b|\b[Ii]nter[\s-]?bus\s+transformer/.test(text) ||
     /(?<![А-ЯЁа-яё])А[ОТ]Д[А-ЯЁ]*-\d/u.test(text) ||
     /\bA[OT]D[A-Z]*-\d|\bO[SD][A-Z]*Z[A-Z0-9]*-\d/.test(text)

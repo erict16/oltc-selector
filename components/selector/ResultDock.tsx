@@ -2,6 +2,7 @@
 
 import { ArrowDownIcon } from "@heroicons/react/24/outline";
 import { displayModel } from "@/lib/domesticModel";
+import { useTypeNaming } from "@/lib/typeNaming";
 import { showsMinimumLabel } from "@/lib/engine";
 import { t, type Lang } from "@/lib/i18n";
 import { CopyButton } from "./CopyButton";
@@ -27,6 +28,7 @@ export function ResultDock({
   onJump: () => void;
 }) {
   const { primary, loose, sized, calcFailed, emptyKey } = sel;
+  const naming = useTypeNaming(lang);
   return (
     <div className={cx("result-dock", hidden && "is-hidden")} {...(hidden ? { inert: true } : {})}>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -46,15 +48,15 @@ export function ResultDock({
                 : "text-[var(--color-caption)]",
           )}
         >
-          {primary ? modelNodes(displayModel(primary.model, lang)) : "—"}
+          {primary ? modelNodes(displayModel(primary.model, naming)) : "—"}
         </span>
       </div>
       {primary ? (
         <CopyButton
           lang={lang}
           touch
-          copied={copiedModel === displayModel(primary.model, lang)}
-          onCopy={() => copyModel(displayModel(primary.model, lang))}
+          copied={copiedModel === displayModel(primary.model, naming)}
+          onCopy={() => copyModel(displayModel(primary.model, naming))}
         />
       ) : null}
       <button

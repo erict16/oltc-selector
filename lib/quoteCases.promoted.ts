@@ -16,10 +16,10 @@ const oil = {
   mdu: "none" as const,
 };
 
-export const ANTHONY_PROMOTED: ReplayCase[] = [
+export const QUOTE_PROMOTED: ReplayCase[] = [
   {
-    id: "QS2602101",
-    source: "Anthony CZ 3xCZI-500/40.5-17",
+    id: "Q064",
+    source: "quote",
     tag: "customer-specified",
     note: "Dry 3×CZI. Engine #1 is 3xCZI (no CZIII list row).",
     input: {
@@ -38,8 +38,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "3xCZI-500/40.5-17",
   },
   {
-    id: "QS2604133",
-    source: "Anthony CZ 3xCZI-500/40.5-9",
+    id: "Q065",
+    source: "quote",
     tag: "customer-specified",
     note: "Dry 3×CZI 9-pos.",
     input: {
@@ -58,8 +58,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "3xCZI-500/40.5-9",
   },
   {
-    id: "QS2607203",
-    source: "Anthony WSG II-800D/40.5-4x5A",
+    id: "Q066",
+    source: "quote",
     tag: "min-adequate",
     note: "No WSL row at 40.5 for 800D. WSG at the duty Um is #1; WSL @72.5 is not a Um twin on OCTC.",
     input: {
@@ -75,8 +75,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "WSGII-800D/40.5-4x5A",
   },
   {
-    id: "QS2603130",
-    source: "Anthony 3xSHZVI-1000/170C",
+    id: "Q067",
+    source: "quote",
     tag: "customer-specified",
     note: "3× locked; III SHZV-1000 is min-adequate #1.",
     input: {
@@ -92,8 +92,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "3xSHZVI-1000/170C-10193W",
   },
   {
-    id: "QS2607195",
-    source: "Anthony 3xSHZVI-1000/170C-10193W",
+    id: "Q068",
+    source: "quote",
     tag: "customer-specified",
     note: "Same 3× lock as 3130.",
     input: {
@@ -109,8 +109,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "3xSHZVI-1000/170C-10193W",
   },
   {
-    id: "QS2604139",
-    source: "Anthony SVIII-500Y/40.5-10193W Haiphong 35kV",
+    id: "Q069",
+    source: "quote",
     tag: "customer-specified",
     note: "Printed I=500. Oil SV lock; vacuum min-adequate is CV2-600.",
     input: {
@@ -125,8 +125,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "SVIII-500Y/40.5-10193W",
   },
   {
-    id: "QS2605156",
-    source: "Anthony SHZVIII-600Y/72.5C-18353W TBA",
+    id: "Q070",
+    source: "quote",
     tag: "customer-specified",
     note: "Printed I=600. Buyer locked SHZV; CV2-600 is min-adequate.",
     input: {
@@ -142,8 +142,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "SHZVIII-600Y/72.5C-18353W",
   },
   {
-    id: "QS2605161",
-    source: "Anthony SHZVIII-600Y/72.5C-10193W Soc Trang",
+    id: "Q071",
+    source: "quote",
     tag: "customer-specified",
     note: "Printed I=600. Buyer locked SHZV; CV2-600 is min-adequate.",
     input: {
@@ -159,8 +159,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "SHZVIII-600Y/72.5C-10193W",
   },
   {
-    id: "QS2605166",
-    source: "Anthony SVIII-500D/40.5-10193W TBA",
+    id: "Q072",
+    source: "quote",
     tag: "customer-specified",
     note: "Printed I=500 oil SV.",
     input: {
@@ -175,8 +175,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "SVIII-500D/40.5-10193W",
   },
   {
-    id: "QS2606168",
-    source: "Anthony CVIII-350D/40.5-10091W TBA",
+    id: "Q073",
+    source: "quote",
     tag: "customer-specified",
     note: "Printed I=350 oil CV; vacuum would pick CV2.",
     input: {
@@ -191,8 +191,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "CVIII-350D/40.5-10091W",
   },
   {
-    id: "QS2606171",
-    source: "Anthony SHZVIII-1000Y/72.5C-10091W TBA",
+    id: "Q074",
+    source: "quote",
     tag: "min-adequate",
     note: "Printed I=1000, Ust=4000, 9 pos linear-ish 10091W ±4.",
     input: {
@@ -208,8 +208,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "SHZVIII-1000Y/72.5C-10091W",
   },
   {
-    id: "QS2607198",
-    source: "Anthony SHZVIII-1000Y/72.5C-10191W 145MVA kV TBA",
+    id: "Q075",
+    source: "quote",
     tag: "min-adequate",
     note: "Printed I=1000. Do not invent kV; table Um=72.5.",
     input: {
@@ -225,8 +225,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "SHZVIII-1000Y/72.5C-10191W",
   },
   {
-    id: "QS2607210",
-    source: "Anthony CV2III-350Y/72.5-10193W EEMC PO",
+    id: "Q076",
+    source: "quote",
     tag: "min-adequate",
     note: "Printed I=350.",
     input: {
@@ -241,8 +241,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "CV2III-350Y/72.5-10193W",
   },
   {
-    id: "QS2608215",
-    source: "Anthony CM2III-500Y/126C-10191W EVNNPC retrofit",
+    id: "Q077",
+    source: "quote",
     tag: "customer-specified",
     note: "Printed I=500 / 126. Buyer locked CM2; CV2-600 is min-adequate.",
     input: {
@@ -258,8 +258,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "CM2III-500Y/126C-10191W",
   },
   {
-    id: "QS2608219",
-    source: "Anthony CV2III-600Y/72.5-10191W biomass TBA",
+    id: "Q078",
+    source: "quote",
     tag: "min-adequate",
     note: "Printed I=600.",
     input: {
@@ -274,8 +274,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "CV2III-600Y/72.5-10191W",
   },
   {
-    id: "QS260192",
-    source: "Anthony SHZVIII-1000Y/72.5C-10181W",
+    id: "Q079",
+    source: "quote",
     tag: "customer-specified",
     match: "family-i-um",
     note: "10181W not a brochure code. Family/I/Um must still be eligible.",
@@ -292,8 +292,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "SHZVIII-1000Y/72.5C-10193W",
   },
   {
-    id: "QS260187",
-    source: "Anthony CM2III-600Y/170D-10192G GAIA2",
+    id: "Q080",
+    source: "quote",
     tag: "customer-specified",
     match: "family-i-um",
     note: "10192G not a brochure code.",
@@ -310,8 +310,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "CM2III-600Y/170D-10193G",
   },
   {
-    id: "QS2604134",
-    source: "Anthony SHZV 10213G",
+    id: "Q081",
+    source: "quote",
     tag: "customer-specified",
     match: "family-i-um",
     note: "10213G not a brochure code.",
@@ -328,8 +328,8 @@ export const ANTHONY_PROMOTED: ReplayCase[] = [
     expectPrimary: "SHZVIII-1000Y/72.5B-10193G",
   },
   {
-    id: "QS2605160",
-    source: "Anthony CM2 10181W",
+    id: "Q082",
+    source: "quote",
     tag: "customer-specified",
     match: "family-i-um",
     note: "10181W not a brochure code.",

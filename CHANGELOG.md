@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.0.1 (2026-12-11)
+
+Tested on Eric's DeepSeek Harness desktop app (0.2.2-rc.5).
+
+- DeepSeek Harness plugin, the panel follows the chat (**2026-12-11 Eric**): a `select_tap_changer` or `read_selector_panel` row that finishes while the user watches opens the panel on its form; a later one moves the open panel to the new form by changing only the page's fragment, so it does not reload. Rows drawn from history leave the panel alone.
+- Send to chat carries the panel's changes: the page tells the panel its form with `postMessage` (`lib/frameMessage.ts`) on load and on every change, so it works when the page is on another origin. Before, a changed capacity could be lost and the panel sent the form it opened with.
+- Type names, both always (**2026-12-11 Eric**: an indirect export job also uses the domestic name, so the user picks): the CLI prints 出口型号：… under the type, JSON has `modelDomestic` and `modelExport`, and the agent writes the domestic name with the export one in brackets and never asks domestic or export. 型号按国内（未指定） is gone from 假定; `--naming export` only puts the export name first.
+- The panel speaks the chat's language (`?lang=` from the tool's `lang`) and shows domestic names whatever the app's language (`?naming=`). Send to chat words its message in that language, so the answer comes back in it.
+- Desktop opens the plugin's own page through `dsh-app://app/oltc-selector/` instead of the public site, so it works offline and matches the plugin's version.
+- Plugin page: the screenshots are replaced by a video of a real run (`public/dsh/demo.mp4`), DeepSeek Harness's window only.
+- The v3.0.0 release-note image, which the 3.0.0 plugin pack was missing, is in the pack.
+
 ## 3.0.0 (2026-12-11)
 
 The DeepSeek Harness plugin and the MCP made the release big enough for a new major number (Eric, 2026-12-11). The v2.8.1 tag was built the same day from the same work, without the current-bar change below.
@@ -278,13 +290,13 @@ Stress review 2026-10-21 (40k random duties + replay). Each item has a regressio
 - Chinese shows the domestic type prefix: CV2→VCV, CM2→VCM, SHZVG→CHVT. Copy uses that string. English and the other languages stay on the export code. The engine and the CLI do not change. SHZV stays SHZV.
 - Selector uses the split workbench: navy result on the left, duty form on the right. Chinese title is 有载开关选型. The selection-assistant bubble is off the home page. The result pane has no version mark.
 - The page, the changelog notes, and the CLI help no longer name the manufacturer. The Chinese title is 有载开关选型.
-- Other options walk the price ladder only as far as a row that lowers the tight axis. A same-amp neighbour is not 综合保险: CV2-600 past 95% current tags SHZV-1000, not CM2-600. CM2 still wears the tag when step voltage, step capacity, or across-tap is what is tight. CM2 does not offer SHZVG. With no relieving row, the card itself is 综合保险.
+- Other options walk the size ladder only as far as a row that lowers the tight axis. A same-amp neighbour is not 综合保险: CV2-600 past 95% current tags SHZV-1000, not CM2-600. CM2 still wears the tag when step voltage, step capacity, or across-tap is what is tight. CM2 does not offer SHZVG. With no relieving row, the card itself is 综合保险.
 - A current inside the nameplate stays on that rating. 342 A is CV2-350, and CV2-600 is the 综合保险 step. The old top-3% bump to the next current is gone.
 - Phone language chips match the desktop size. On a phone the type sits on its own row at 24px, and Copy sits under it on the left so long labels (Kopyala / Копировать) no longer squeeze the model. Duty title wraps beside the chips instead of shoving them onto a second row. Field labels wrap instead of overflowing.
 - Off-circuit has no vacuum type. Choosing 无载 locks 灭弧方式 on oil and greys the control.
 - The rated-voltage field has no Um caption. Selection is unchanged: 110/132/150 kV star is 72.5, 220 kV star is 252. Un/√3 is not sent into the engine.
 - Capacity menu starts at 16 MVA. 6.3 and 10 stay available by typing a custom value. Switch to current from inside that menu. Imax stays on the capacity field; Um stays on the rated-voltage field; Ust stays on the step-percent field.
-- Drop list prices, market coefficients, FX conversion, and the internal login. The selector is type-only; no RMB in the repo.
+- The selector is type-only: no prices and no login.
 - Changelog popover: 「当前」sits on the version midline; kind chips line up with the version, not the note body.
 - Agent dock satellite: DeepSeek whale in place of 智谱.
 - `/agents` SkillHub page and zip links both go to `https://skillhub.cn/skills/indiv-erict16/huaming-oltc-selector` (the old `@indiv-erict16` URL and GitHub zip were wrong).
@@ -335,7 +347,7 @@ Stress review 2026-10-21 (40k random duties + replay). Each item has a regressio
 - Skill pack covers 一拖二 (无载带有载) duties: split into an on-load run and an `--octc` run, brochure-check both type strings. Zip is rebuilt with `npm run pack:skill` and a test keeps it in sync with the source.
 - Home dock: hand selection to an AI assistant (scheme A). Closed state is WorkBuddy + 选型助手. Tutorial at `/agents/` with a downloadable WorkBuddy skill zip (CLI + brochure check, no prices).
 - CLI package `oltc-selector` (`npm i -g oltc-selector`), command `oltc`. Same `selectOltc` engine, no prices. `--octc`, `--structure`, `--series`.
-- WSL/WDL existence uses priceless 2025-list keys, not list RMB.
+- WSL/WDL existence uses the 2025 type keys only.
 - 2025 and 2026 OS Excel replay: emitted models must exist; legal sold types stay in the ranked list.
 - Engine drops commercial strings the brochure / 2025 list does not have (combined III-D, CV2-500, compound grade letters, WSL rows missing from the list). CV2/HWV/CV/SV III-D still emit.
 
@@ -354,7 +366,7 @@ Stress review 2026-10-21 (40k random duties + replay). Each item has a regressio
 - Drop the 高一档 badge on alternates (it only appeared on some rows).
 - Custom position count picks a brochure mid; ±N still snaps to Fig. 3-3 preferred mid.
 - Um menu is just `72.5 kV` — no transformer-class parentheses.
-- Guest selector has no prices. Viewport-corner avatar for internal login; admin sees list RMB, a market coefficient, then FX.
+- The selector shows types only.
 - Laptop/wide: form and result sit side by side from 768px; vertical padding is tighter so a 13–14\" screen does not need to scroll before Select.
 - Tap-side rated voltage defaults to 110 kV (star still Um 72.5). Rated tab still does not submit Um.
 - Copy type always shows Copied / 已复制, including on narrow phones; clipboard falls back when the API rejects.
@@ -381,18 +393,13 @@ Stress review 2026-10-21 (40k random duties + replay). Each item has a regressio
 
 ## 1.1.0 — 2026-08-20
 
-Workbench after 1.0.0: oil vs vacuum, estimated list prices, a spec plate, and the layout Eric actually uses.
+Workbench after 1.0.0: oil vs vacuum, a spec plate, and the layout Eric actually uses.
 
 ### Type
 
 - Interrupter is a choice (vacuum or oil). Oil ranking keeps CM / CV / SV ahead of CV2 when oil families exist.
 - Presets 66 / 110 / 220 kV. Click the same chip again to restore the previous inputs.
 - Other options stay open independently. Spec plate: interrupter, max step voltage, step capacity, positions, earth PF/LI, mounting. Rated current, Um, and selector letter stay in the type string.
-
-### Price
-
-- Catalogue rows with no list price get a neighbour estimate (`~`). Still FOB Shanghai, no country coefficient.
-- Amounts used `RMB` plus grouped digits, not 人民币.
 
 ### Replay
 
@@ -403,7 +410,7 @@ Workbench after 1.0.0: oil vs vacuum, estimated list prices, a spec plate, and t
 - Last language is stored locally.
 - Footer is a quiet line (disclaimer + Privacy / Terms). Hidden on the legal pages.
 - Privacy / Terms: English and Chinese in two columns, wider page.
-- Default layout: left and right the same height. Spare space sits empty inside the result card, under Other options. The quote block is not stretched to fill it.
+- Default layout: left and right the same height. Spare space sits empty inside the result card, under Other options. 
 - More options: phases III / II / I (II noted as common on OCTC D). Interrupter above mounting. BIL and PF on one row.
 - Connection labels: Y 中性点 / 星接, D 角接 / 线端.
 - Native `<select>` lists are no longer clipped inside More options.
@@ -411,7 +418,7 @@ Workbench after 1.0.0: oil vs vacuum, estimated list prices, a spec plate, and t
 
 ## 1.0.0 — 2026-08-19
 
-Shipped the selector people can actually use for a first type and a first list number.
+Shipped the selector people can actually use for a first type.
 
 ### Type
 
@@ -421,16 +428,9 @@ Shipped the selector people can actually use for a first type and a first list n
 - Dry CZ (`3xCZI-…`).
 - 97% current headroom keeps 349.9 A on CV2-350. 489.7 A still steps to 600.
 
-### Price
-
-- After Select: 2025 Base Price List, RMB FOB Shanghai.
-- 15 currencies. One amount on screen (the currency you picked).
-- Other options show a list figure too.
-- No country coefficient. One line: base quotation price, no regional sales coefficient.
-
 ### Replay
 
-- Qu-ET260001–013 plus Anthony latest-R QS.
+- Replayed against past quoted orders.
 - 84 replay rows, 0 fail. 17 closed skips (MDU-only, CV2-500, under-duty, multi-QS).
 
 ### UI
