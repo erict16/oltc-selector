@@ -64,3 +64,7 @@ Default form: **单次调节比例** (tap %) plus rated kV → derived Ust capti
 ## Release notes page
 
 `/changelog/` shows the work (**2026-11-17 Eric**: "we update the app extremely frequently, I want to demonstrate the efforts"; narrow column, not Linear's layout). Top: totals (releases, commits, changes, days) and a bar per day of commits with release days marked. Below: a timeline; every release has a one-line `title` in all six languages, and `RELEASE_META` in `lib/releaseNotes.ts` holds its exact day and, for a big redesign only (**2026-11-18 Eric**: "only big change"), a screenshot of that tag (`public/changelog/`). Before a release: add the notes and title, then `npm run gen:activity` (rewrites `lib/activity.ts` from git). For a new look, take the screenshot with `scripts/changelog-shot.mjs`; never show a price in one.
+
+## Caution wording
+
+Chinese cautions (`cautionsZh` in `lib/transformer.ts`, `lib/engine.ts`) are one line on the result card (about 45 characters) and say who decided: a value the program picked reads 「已自动按 … 选，请以订货规范为准」, never 「先按」 or 「暂按」 (**2026-12-11 Eric**: "要说明清楚是自动选的。另外行数不要超"). The English text feeds `lib/noteI18n.ts` for vi / es / tr / id: change it only together with those patterns.

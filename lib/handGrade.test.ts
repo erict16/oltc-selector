@@ -20,7 +20,7 @@ const base: SelectInput = {
   preferStructure: "auto",
   mdu: "none",
 };
-const handNote = (c: string[]) => c.some((n) => /手选/.test(n));
+const handNote = (c: string[]) => c.some((n) => /手动指定/.test(n));
 
 describe("hand-picked grade below the Um default (#109)", () => {
   it("keeps 252C and says it is below D", () => {

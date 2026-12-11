@@ -1358,21 +1358,21 @@ export function selectOltc(input: SelectInput): SelectOutput {
           cautionsEn.push(
             "Step voltage not given: step-voltage and step-capacity limits were not checked.",
           );
-          cautionsZh.push("未给级电压：级电压和级容量都没有校验。");
+          cautionsZh.push("未给级电压，级电压和级容量没有校验。");
         }
         if (!octc && !tap.standard) {
           cautionsEn.push(
             `Tap code ${tap.tapCode} is not a brochure Fig. 3-3 diagram. Engineering must confirm the connection.`,
           );
           cautionsZh.push(
-            `分接代码 ${tap.tapCode} 不在样本图 3-3 标准接线内，须工程确认接线。`,
+            `分接代码 ${tap.tapCode} 不在样本标准接线内，接线须工程确认。`,
           );
         }
         // 2026-11-13: the CVT brochure is linear only (…-0909). A ± range on a
         // dry transformer still gets it, as sold, but says so.
         if (s.id === "cvt" && input.regulation !== "linear") {
           cautionsEn.push("CVT is a linear-regulation type (brochure). Engineering must confirm it for this range.");
-          cautionsZh.push("CVT 样本只有线性调，此调压范围请工程确认。");
+          cautionsZh.push("CVT 样本只有线性调，这种调压方式须工程确认。");
         }
         if (!octc) {
           // 厂家选型培训 (JL 2024-05): these go to technical special review.
@@ -1408,14 +1408,14 @@ export function selectOltc(input: SelectInput): SelectOutput {
             cautionsEn.push(
               "Change-over selector above 110 kV: check the recovery voltage and quote the tie-in resistor as an option (maker's Cw/Ce needed).",
             );
-            cautionsZh.push("110 kV 以上的正反调/粗细调：要核恢复电压，可能要加电位电阻。请变压器厂提供 Cw、Ce，报价时把电位电阻列为可选项。");
+            cautionsZh.push("110 kV 以上正反调或粗细调须核恢复电压，请厂家提供 Cw、Ce，报价时电位电阻列为可选。");
           }
         }
         if (wide) {
           const from = nearestUm(input.umKv, s.umKv);
           if (from != null && att.um > from + 0.1) {
             cautionsEn.push(`No ${from} kV list row covers this duty: next class ${att.um} kV.`);
-            cautionsZh.push(`${from} kV 价目表没有满足此工况的型号：上靠至 ${att.um} kV。`);
+            cautionsZh.push(`${from} kV 级没有满足此工况的型号，已自动上靠到 ${att.um} kV。`);
           }
         }
         if (gradePick?.raisedFrom) {
@@ -1423,7 +1423,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
             `Selector grade raised from ${gradePick.raisedFrom} to ${selectorSize} (Um ${att.um} kV / stated insulation).`,
           );
           cautionsZh.push(
-            `选择器等级已由 ${gradePick.raisedFrom} 升为 ${selectorSize}（Um ${att.um} kV 或给定的绝缘要求）。`,
+            `选择器等级已按绝缘要求自动由 ${gradePick.raisedFrom} 升为 ${selectorSize}。`,
           );
         }
         // 2026-11-04 r3 ENGINE-10: the class caution only for the class step; a
@@ -1434,7 +1434,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           cautionsEn.push(
             `Selector grade raised one step to ${selectorSize}: winding of 330 kV class or above.`,
           );
-          cautionsZh.push(`选择器等级上调一级为 ${selectorSize}：330 kV 级及以上绕组。`);
+          cautionsZh.push(`330 kV 级及以上绕组，选择器等级已自动上调为 ${selectorSize}。`);
         } else if (
           gradeAuto &&
           classBump &&
@@ -1449,7 +1449,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           cautionsEn.push(
             `Selector grade ${selectorSize} from the stated across-tap ${en} kV (330 kV-class step gives ${classBump}).`,
           );
-          cautionsZh.push(`选择器等级 ${selectorSize} 依据给定的调压绕组间 ${zh} kV（330 kV 级上调为 ${classBump}）。`);
+          cautionsZh.push(`选择器等级 ${selectorSize} 按给定的调压绕组间 ${zh} kV 选（330 kV 级已上调为 ${classBump}）。`);
         }
         const trRaise = gradeAuto && trBump != null && selectorSize === trBump;
         if (trRaise) {
@@ -1457,7 +1457,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
             `Selector grade raised to ${selectorSize}: ${selectorSize} is usual on Turkish 110 kV-class neutrals (${umDefault} also fits).`,
           );
           cautionsZh.push(
-            `选择器等级上调为 ${selectorSize}：土耳其 110 kV 级中性点通常取 ${selectorSize}（${umDefault} 也满足）。`,
+            `按土耳其 110 kV 级惯例，选择器等级已自动取 ${selectorSize}（${umDefault} 也满足）。`,
           );
         }
         // 2026-11-04 r2 ENGINE-1: a grade below the Um default rests on the stated values.
@@ -1466,7 +1466,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
             `Selector grade ${selectorSize} is below the Um ${att.um} kV default ${gradePick.loweredFrom}, from the stated across-tap LI ${input.acrossTapBilKv} / AC ${input.acrossTapPfKv} kV.`,
           );
           cautionsZh.push(
-            `选择器等级 ${selectorSize} 低于 Um ${att.um} kV 的默认 ${gradePick.loweredFrom}，依据给定的调压绕组间 雷电 ${input.acrossTapBilKv} / 工频 ${input.acrossTapPfKv} kV。`,
+            `选择器等级按给定的调压绕组间绝缘取 ${selectorSize}，低于 Um ${att.um} kV 默认的 ${gradePick.loweredFrom}。`,
           );
         }
         // #109: a grade picked by hand below the Um default is kept, but said.
@@ -1484,7 +1484,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
             `Selector grade ${selectorSize} was picked by hand and is below the usual ${umDefault} for Um ${att.um} kV. Keep it only if the order spec asks for ${selectorSize}.`,
           );
           cautionsZh.push(
-            `选择器等级 ${selectorSize} 是手选的，低于 Um ${att.um} kV 常规的 ${umDefault}。只有订货规范指定 ${selectorSize} 时才保留。`,
+            `选择器等级 ${selectorSize} 为手动指定，低于 Um ${att.um} kV 常规的 ${umDefault}，请以订货规范为准。`,
           );
         }
         if (
@@ -1497,7 +1497,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
             `${s.code} across-tap withstand is not in the catalogue data: across-tap stress not checked.`,
           );
           cautionsZh.push(
-            `${s.code} 调压绕组间耐受不在目录数据里：调压绕组间绝缘未校验。`,
+            `${s.code} 缺少调压绕组间耐受数据，这项绝缘没有校验。`,
           );
         }
 
@@ -1506,7 +1506,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           cautionsEn.push(
             `${s.code} carries no selector grade: stated ${names} insulation not checked.`,
           );
-          cautionsZh.push(`${s.code} 没有选择器等级：给定的 ${names} 绝缘未校验。`);
+          cautionsZh.push(`${s.code} 没有选择器等级，给定的 ${names} 绝缘没有校验。`);
         }
 
         // 需求电流取整展示：174.954… 这种长小数没有工程意义

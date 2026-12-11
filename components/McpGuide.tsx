@@ -3,20 +3,25 @@
 import {
   ArrowDownTrayIcon,
   ArrowLongRightIcon,
+  ArrowPathIcon,
   ArrowTopRightOnSquareIcon,
+  ChatBubbleLeftIcon,
   CheckIcon,
   ChevronDownIcon,
   CubeIcon,
   DocumentIcon,
   ExclamationTriangleIcon,
+  EyeIcon,
+  LanguageIcon,
   ServerStackIcon,
+  ShieldCheckIcon,
   Square2StackIcon,
   WrenchScrewdriverIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Cmd, CopyBtn, GuideStep, TypeRow } from "@/components/AgentsGuide";
-import { LandHero, useReveal } from "@/components/Landing";
+import { LandFact, LandHero, Meter, useReveal } from "@/components/Landing";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { APP_VERSION } from "@/lib/appVersion";
@@ -72,6 +77,7 @@ export function McpGuide() {
   const lang = useAppLang();
   const c = mcpGuide(lang);
   const a = agentGuide(lang);
+  const d = dshGuide(lang);
   const [copied, setCopied] = useState<string | null>(null);
   const [run, setRun] = useState<Run>("node");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -133,9 +139,25 @@ export function McpGuide() {
               <code>select_tap_changer</code>
               <CheckIcon className="demo-ok h-4 w-4 shrink-0" aria-hidden />
             </p>
-            <div className="cli-reply demo-reply">
-              <TypeRow type={ASK_TYPE} tag={a.tagOltc} />
-              <p className="mcp-reply-why">{c.replyWhy}</p>
+            <p className="demo-text">{c.replyWhy}</p>
+            <div className="demo-card">
+              <div className="demo-card-head">
+                <TypeRow type={ASK_TYPE} tag={a.tagOltc} />
+                <span className="demo-ok-badge">
+                  <ShieldCheckIcon className="h-3.5 w-3.5" aria-hidden />
+                  {t(lang, "allRound")}
+                </span>
+              </div>
+              <ul className="demo-meters">
+                {/* The real run: 145.8 A, 793.9 V, 115.7 kVA (2026-12-11, v2.8.1). */}
+                <Meter label={t(lang, "throughCurrent")} value={145.8} max={350} unit="A" />
+                <Meter label={t(lang, "ust")} value={793.9} max={2000} unit="V" />
+                <Meter label={t(lang, "specPsin")} value={115.7} max={700} unit="kVA" />
+              </ul>
+              <p className="demo-assume">
+                <ExclamationTriangleIcon className="h-4 w-4 shrink-0" aria-hidden />
+                <span>{c.assume}</span>
+              </p>
             </div>
           </div>
         </figure>
@@ -153,9 +175,28 @@ export function McpGuide() {
             </div>
           </GuideStep>
           <GuideStep n={2} title={c.s2t} body={c.s2b}>
-            {null}
+            <ul className="land-asks">
+              {c.examples.map((q, i) => (
+                <li key={q}>
+                  <ChatBubbleLeftIcon className="land-asks-icon h-4 w-4 shrink-0" aria-hidden />
+                  <span>{q}</span>
+                  <CopyBtn id={`ask-${i}`} text={q} small {...copyProps} />
+                </li>
+              ))}
+            </ul>
           </GuideStep>
         </ol>
+
+        <section className="cli-sec land-sec" aria-labelledby="mcp-safe-h">
+          <h2 id="mcp-safe-h" className="cli-sec-h">
+            {d.safeT}
+          </h2>
+          <ul className="land-facts">
+            <LandFact icon={<ArrowPathIcon />} title={c.freshT} body={c.freshB} />
+            <LandFact icon={<EyeIcon />} title={c.readT} body={c.readB} />
+            <LandFact icon={<LanguageIcon />} title={d.namingT} body={d.namingB} />
+          </ul>
+        </section>
 
         <details ref={server} id="server" className="land-more">
           <summary>

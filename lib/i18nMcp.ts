@@ -14,6 +14,13 @@ export type McpGuideCopy = {
   s2b: string;
   ask: string;
   replyWhy: string;
+  assume: string;
+  /** Questions to try, step 2. */
+  examples: string[];
+  freshT: string;
+  freshB: string;
+  readT: string;
+  readB: string;
   serverT: string;
   serverB: string;
   download: string;
@@ -41,6 +48,12 @@ const zh: McpGuideCopy = {
   s2b: "像平时聊天一样发参数，AI 会给出型号和理由。",
   ask: "帮我选个有载开关：25MVA 110±8x1.25%/10.5kV YNd11，高压侧中性点调压。",
   replyWhy: "VCV-G 箱内真空复合式开关，额定 350 A，大于所需的 146 A。",
+  assume: "中性点绝缘未给，已自动按 Um 72.5 kV 选，请以订货规范为准。",
+  freshT: "始终最新",
+  freshB: "每次启动都运行最新版本，不用手动更新。",
+  readT: "只读",
+  readB: "只做计算，不写入数据，也不含价格。",
+  examples: ["220kV 180MVA，±8×1.25%，中性点调压，出口项目，选个有载开关。", "帮我解读这个型号：VCMIII-500D/72.5-10193W", "35kV 无励磁，±2×2.5%，5 档，选个开关。"],
   serverT: "部署到内网服务器",
   serverB: "给 IT 管理员：在一台服务器上运行，内网的 agent 都能连，不需要联网。",
   download: "下载",
@@ -67,6 +80,12 @@ const en: McpGuideCopy = {
   s2b: "Send the transformer data as in any chat. You get the type and why.",
   ask: "Pick an on-load tap changer: 25MVA 110±8x1.25%/10.5kV YNd11, taps at the HV neutral.",
   replyWhy: "VCV-G in-tank vacuum compound, 350 A against the 146 A needed.",
+  assume: "Neutral insulation not given: Um 72.5 kV chosen automatically. The order spec decides.",
+  freshT: "Always current",
+  freshB: "Each start runs the newest release. Nothing to update.",
+  readT: "Read-only",
+  readB: "It only computes: nothing is written, and no prices.",
+  examples: ["220 kV 180 MVA, ±8×1.25%, neutral end, export project: pick an OLTC.", "Explain this type: VCMIII-500D/72.5-10193W", "35 kV off-circuit, ±2×2.5%, 5 positions: pick a switch."],
   serverT: "Run it on an intranet server",
   serverB: "For IT: one server, and every agent on the intranet can use it, offline.",
   download: "Download",
@@ -93,6 +112,12 @@ const vi: McpGuideCopy = {
   s2b: "Gửi thông số như khi chat bình thường. AI trả về mã và lý do.",
   ask: "Chọn giúp bộ OLTC: 25MVA 110±8x1.25%/10.5kV YNd11, đổi nấc ở trung tính phía cao áp.",
   replyWhy: "VCV-G chân không kiểu hỗn hợp, đặt trong thùng, 350 A so với 146 A cần thiết.",
+  assume: "Chưa có cách điện trung tính: tự động chọn Um 72,5 kV. Theo đặc tả đặt hàng là chính.",
+  freshT: "Luôn mới nhất",
+  freshB: "Mỗi lần khởi động đều chạy bản mới nhất, không cần cập nhật.",
+  readT: "Chỉ đọc",
+  readB: "Chỉ tính toán: không ghi dữ liệu, không có giá.",
+  examples: ["MBA 220 kV 180 MVA, ±8×1,25%, điều áp trung tính, dự án xuất khẩu: chọn OLTC.", "Giải thích mã này: VCMIII-500D/72.5-10193W", "35 kV không tải, ±2×2,5%, 5 nấc: chọn bộ chuyển nấc."],
   serverT: "Chạy trên máy chủ nội bộ",
   serverB: "Dành cho IT: một máy chủ, mọi agent trong mạng nội bộ đều dùng được, không cần Internet.",
   download: "Tải về",
@@ -119,6 +144,12 @@ const es: McpGuideCopy = {
   s2b: "Envíe los datos como en cualquier chat. Recibe el tipo y el porqué.",
   ask: "Elija un cambiador bajo carga: 25MVA 110±8x1.25%/10.5kV YNd11, tomas en el neutro de AT.",
   replyWhy: "VCV-G en cuba, al vacío, compuesto: 350 A frente a los 146 A necesarios.",
+  assume: "Sin aislamiento del neutro: se eligió Um 72,5 kV automáticamente. Manda la especificación del pedido.",
+  freshT: "Siempre al día",
+  freshB: "Cada arranque usa la última versión. No hay nada que actualizar.",
+  readT: "Solo lectura",
+  readB: "Solo calcula: no escribe datos ni tiene precios.",
+  examples: ["220 kV 180 MVA, ±8×1,25 %, en el neutro, proyecto de exportación: elija un OLTC.", "Explique este tipo: VCMIII-500D/72.5-10193W", "35 kV sin carga, ±2×2,5 %, 5 posiciones: elija un conmutador."],
   serverT: "En un servidor de la intranet",
   serverB: "Para TI: un servidor y todos los agentes de la intranet lo usan, sin internet.",
   download: "Descargar",
@@ -145,6 +176,12 @@ const tr: McpGuideCopy = {
   s2b: "Verileri her sohbette olduğu gibi gönderin. Tipi ve gerekçesini alırsınız.",
   ask: "Bir yük altında kademe değiştirici seç: 25MVA 110±8x1.25%/10.5kV YNd11, kademeler YG nötründe.",
   replyWhy: "VCV-G, tank içi, vakumlu, kompakt: 350 A, gereken 146 A'nın üzerinde.",
+  assume: "Nötr yalıtımı verilmedi: Um 72,5 kV otomatik seçildi. Sipariş şartnamesi esastır.",
+  freshT: "Hep güncel",
+  freshB: "Her açılışta en yeni sürüm çalışır, güncelleme gerekmez.",
+  readT: "Salt okunur",
+  readB: "Yalnızca hesaplar: veri yazmaz, fiyat içermez.",
+  examples: ["220 kV 180 MVA, ±8×%1,25, nötr uçta, ihracat projesi: bir OLTC seçin.", "Bu tipi açıklayın: VCMIII-500D/72.5-10193W", "35 kV yüksüz, ±2×%2,5, 5 kademe: bir anahtar seçin."],
   serverT: "Kurum içi sunucuda çalıştırın",
   serverB: "BT için: tek sunucu, kurum içindeki her agent kullanır, internet gerekmez.",
   download: "İndir",
@@ -171,6 +208,12 @@ const idn: McpGuideCopy = {
   s2b: "Kirim data seperti chat biasa. Anda mendapat tipe dan alasannya.",
   ask: "Pilihkan OLTC: 25MVA 110±8x1.25%/10.5kV YNd11, tap di netral sisi TT.",
   replyWhy: "VCV-G di dalam tangki, vakum, tipe compound: 350 A terhadap 146 A yang diperlukan.",
+  assume: "Isolasi netral tidak diberikan: Um 72,5 kV dipilih otomatis. Spesifikasi pesanan yang menentukan.",
+  freshT: "Selalu terbaru",
+  freshB: "Setiap mulai menjalankan versi terbaru, tak perlu diperbarui.",
+  readT: "Hanya baca",
+  readB: "Hanya menghitung: tidak menulis data, tanpa harga.",
+  examples: ["Trafo 220 kV 180 MVA, ±8×1,25%, ujung netral, proyek ekspor: pilihkan OLTC.", "Jelaskan tipe ini: VCMIII-500D/72.5-10193W", "35 kV tanpa beban, ±2×2,5%, 5 posisi: pilihkan sakelar."],
   serverT: "Jalankan di server intranet",
   serverB: "Untuk TI: satu server, semua agent di intranet bisa memakainya, tanpa internet.",
   download: "Unduh",

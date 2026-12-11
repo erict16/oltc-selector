@@ -172,7 +172,7 @@ describe("CLI matches the form", () => {
     expect(first(`${duty} --grade C`)).toMatch(/\/72\.5C-/);
     const raised = cli(`${duty} --grade B --b-li 300`);
     expect(raised.out.split(/\r?\n/)[0]).toMatch(/\/72\.5C-/);
-    expect(raised.out).toContain("选择器等级已由 B 升为 C（Um 72.5 kV 或给定的绝缘要求）。");
+    expect(raised.out).toContain("选择器等级已按绝缘要求自动由 B 升为 C。");
   });
 
   it("refuses the on-load flags with --octc and a letter that is no grade", () => {

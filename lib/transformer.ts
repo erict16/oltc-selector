@@ -344,7 +344,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       : ratedA;
   if (minusDrop > 0.45 && Number.isFinite(derivedMaxA)) {
     const pct = String(Math.round(minusDrop * 1000) / 10);
-    cautionsZh.push(`负分接范围 ${pct}% 异常大：最低档电流 ${fmtA(derivedMaxA)} A，请核对 OS。`);
+    cautionsZh.push(`负分接范围 ${pct}% 偏大，最低档电流达 ${fmtA(derivedMaxA)} A，请核对 OS。`);
     cautionsEn.push(`Minus range ${pct}% is unusually large: lowest-tap current ${fmtA(derivedMaxA)} A, check the OS.`);
   }
   let maxA = derivedMaxA;
@@ -360,15 +360,15 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       // 1.2 A), not a maker's cap. Keep the full-range current, not rated.
       maxA = derivedMaxA;
       maxRule = "full_range";
-      cautionsZh.push(`OS Imax ${fmtA(statedMaxA)} A 低于额定 ${fmtA(ratedA)} A：不采用，按全范围 ${fmtA(derivedMaxA)} A 选，请核对 OS。`);
+      cautionsZh.push(`OS 最大电流 ${fmtA(statedMaxA)} A 低于额定电流，已改按计算值 ${fmtA(derivedMaxA)} A 选，请核对 OS。`);
       cautionsEn.push(`OS Imax ${fmtA(statedMaxA)} A is below the rated ${fmtA(ratedA)} A: not used, sized on the full-range ${fmtA(derivedMaxA)} A. Check the OS.`);
     } else if (Number.isFinite(derivedMaxA) && statedMaxA < 0.97 * derivedMaxA) {
       const capPct = ((1 - ratedA / statedMaxA) * 100).toFixed(1);
-      cautionsZh.push(`OS Imax ${fmtA(statedMaxA)} A 低于全范围 ${fmtA(derivedMaxA)} A：厂家在 −${capPct}% 以下限电流（最大电流分接）。按 OS 值选。`);
+      cautionsZh.push(`OS 最大电流 ${fmtA(statedMaxA)} A 低于计算值 ${fmtA(derivedMaxA)} A，视为 −${capPct}% 以下限流，已按 OS 值选。`);
       cautionsEn.push(`OS Imax ${fmtA(statedMaxA)} A is below the full-range ${fmtA(derivedMaxA)} A: the maker caps the current below −${capPct}% (maximum-current tapping). Sized on the OS figure.`);
     } else if (Number.isFinite(derivedMaxA) && statedMaxA > 1.25 * derivedMaxA) {
       // E-M250148: OS Imax 577 A = 2.0× rated; delta rows give the line current.
-      cautionsZh.push(`OS Imax ${fmtA(statedMaxA)} A 远高于全范围 ${fmtA(derivedMaxA)} A：是线电流还是数据错误？按 OS 值选。`);
+      cautionsZh.push(`OS 最大电流 ${fmtA(statedMaxA)} A 远高于计算值 ${fmtA(derivedMaxA)} A，已按 OS 值选，请确认是否填错。`);
       cautionsEn.push(`OS Imax ${fmtA(statedMaxA)} A is far above the full-range ${fmtA(derivedMaxA)} A: line current or a data error? Sized on the OS figure.`);
     }
   }
@@ -387,11 +387,11 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     const ratio = derivedStepV != null && derivedStepV > 0 ? statedStepV / derivedStepV : 0;
     // 60 OS rows write a star winding's Ust as √3 × the phase step.
     if ((auto || spec.winding === "star") && ratio >= 1.7 && ratio <= 1.76) {
-      cautionsZh.push(`OS Ust ${Math.round(statedStepV)} V 像线电压值；实际级电压 ${Math.round(derivedStepV!)} V。按 OS 值选。`);
+      cautionsZh.push(`OS 级电压 ${Math.round(statedStepV)} V 像是线电压，计算值为 ${Math.round(derivedStepV!)} V，已按 OS 值选。`);
       cautionsEn.push(`OS Ust ${Math.round(statedStepV)} V looks like a line value; the physical step is ${Math.round(derivedStepV!)} V. Sized on the OS figure.`);
     } else if (derivedStepV != null && statedStepV < derivedStepV * 0.97) {
       // A lower stated Ust was dropped with no word (checker, track B).
-      cautionsZh.push(`OS Ust ${Math.round(statedStepV)} V 低于按容量和档距算的 ${Math.round(derivedStepV)} V，按 ${Math.round(derivedStepV)} V 选。`);
+      cautionsZh.push(`OS 级电压 ${Math.round(statedStepV)} V 低于计算值，已改按 ${Math.round(derivedStepV)} V 选。`);
       cautionsEn.push(`OS Ust ${Math.round(statedStepV)} V is below the ${Math.round(derivedStepV)} V from the rating and step. Sized on ${Math.round(derivedStepV)} V.`);
     } else if (
       // 2026-11-04 final ENGINE-12: --ust 1588 on 110 kV with no step % is
@@ -411,10 +411,10 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       const ust = Math.round(statedStepV);
       if (!spec.stepFractionStated && spec.minusSteps * implied < 1) {
         maxA = Math.max(maxA, maxThroughCurrent(ratedA, spec.minusSteps, implied));
-        cautionsZh.push(`OS Ust ${ust} V 即每级 ${pct(implied)}%，不是默认的 ${pct(spec.stepFraction!)}%：最低档电流按 ${pct(implied)}% 算。`);
+        cautionsZh.push(`OS 级电压 ${ust} V 对应每级 ${pct(implied)}%，最低档电流已按 ${pct(implied)}% 算。`);
         cautionsEn.push(`OS Ust ${ust} V is ${pct(implied)} % per step, not the ${pct(spec.stepFraction!)} % default; lowest tap sized on ${pct(implied)} %.`);
       } else if (spec.stepFractionStated) {
-        cautionsZh.push(`OS Ust ${ust} V 即每级 ${pct(implied)}%，与给定的 ${pct(spec.stepFraction!)}% 不符：最低档电流按 ${pct(spec.stepFraction!)}% 算，请核对 OS。`);
+        cautionsZh.push(`OS 级电压 ${ust} V 对应每级 ${pct(implied)}%，与给定的 ${pct(spec.stepFraction!)}% 不符，请核对 OS。`);
         cautionsEn.push(`OS Ust ${ust} V is ${pct(implied)} % per step, not the stated ${pct(spec.stepFraction!)} %; lowest tap sized on ${pct(spec.stepFraction!)} %. Check the OS.`);
       }
     }
@@ -485,7 +485,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
           ? catalogueUmFromRatedKv(spec.mvKv)
           : 0;
     if (spec.earthUmKv < floor - 0.01) {
-      cautionsZh.push(`指定 Um ${spec.earthUmKv} kV 低于该点系统 Um ${floor} kV，请核对 OS。`);
+      cautionsZh.push(`填写的对地绝缘 Um ${spec.earthUmKv} kV 低于该处系统 Um ${floor} kV，请核对 OS。`);
       cautionsEn.push(`Stated Um ${spec.earthUmKv} kV is below the system class Um ${floor} kV at this point. Check the OS.`);
     }
     ruleUmKv = umKv;
@@ -520,21 +520,21 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
   if (umRule === "neutral_full" && umAssumed) {
     // 2026-11-04 audit UM-5: Turkey's 72.5 orders were CM/CM2/SHZV, whose
     // lowest class is 72.5. Where a 40.5 type existed, Russia split 19/17.
-    cautionsZh.push("35 kV 级中性点先按 Um 40.5 kV 选；不少项目要求 72.5，以订货规范为准。CM/CM2/SHZV 最低就是 72.5。");
+    cautionsZh.push("中性点绝缘未给，已自动按 Um 40.5 kV 选；不少项目要求 72.5，请以订货规范为准。");
     cautionsEn.push("35 kV-class neutral sized at Um 40.5 kV; many projects specify 72.5; the order specification (OS) decides. CM/CM2/SHZV start at 72.5.");
   }
   if (umRule === "neutral_assumed") {
     if (neutralMarket === "IT") {
-      cautionsZh.push(`意大利中性点先按线端等级 Um ${umKv} kV 选（部分项目用 72.5），以订货规范为准。`);
+      cautionsZh.push(`中性点绝缘未给，已按意大利惯例自动取 Um ${umKv} kV；部分项目用 72.5，请以订货规范为准。`);
       cautionsEn.push(`Italy: neutral sized at the line class, Um ${umKv} kV (some projects use 72.5); the order specification (OS) decides.`);
     } else if (neutralMarket === "TR") {
-      cautionsZh.push(`土耳其 220 kV 级及以上中性点先按 Um ${umKv} kV 选（通常 126 或 170，不用 72.5），以订货规范为准。`);
+      cautionsZh.push(`中性点绝缘未给，已按土耳其惯例自动取 Um ${umKv} kV，请以订货规范为准。`);
       cautionsEn.push(`Turkey: 220 kV-class and above neutral sized at Um ${umKv} kV (126 or 170 is usual, not 72.5); the order specification (OS) decides.`);
     } else if (umKv === NEUTRAL_400KV_UM) {
-      cautionsZh.push(`400 kV 级绕组中性点先按 Um ${umKv} kV 选（土耳其、葡萄牙常用 126；巴西 440/500 kV 常用 72.5），以订货规范为准。`);
+      cautionsZh.push(`中性点绝缘未给，已自动按 Um ${umKv} kV 选（巴西常用 72.5），请以订货规范为准。`);
       cautionsEn.push(`Neutral of a 400 kV-class winding sized at Um ${umKv} kV (126 is usual in Turkey and Portugal; 72.5 in Brazil at 440/500 kV); the order specification (OS) decides.`);
     } else {
-      cautionsZh.push(`中性点绝缘未给，先按 Um ${umKv} kV 选，以订货规范为准。`);
+      cautionsZh.push(`中性点绝缘未给，已自动按 Um ${umKv} kV 选，请以订货规范为准。`);
       cautionsEn.push(`Neutral insulation not given: sized at Um ${umKv} kV; the order specification (OS) decides.`);
     }
   }
@@ -547,28 +547,28 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
   if (neutralEnd) {
     // The figures are already the worst tap; say what the buyer must expect.
     const flux = Math.round(neutralEnd.common.fluxFactor * 100);
-    cautionsZh.push(`中性点调压是变磁通：电流和级电压按最不利档算（磁通为额定的 ${flux}%），第三绕组电压随档位变。请按变压器厂的分接表核对。`);
+    cautionsZh.push(`中性点调压为变磁通，电流和级电压已按最不利档算，请用厂家分接表核对。`);
     cautionsEn.push(`Neutral-end regulation is variable flux: current and Ust are taken at the worst tap (flux ${flux} % of rated), and the tertiary voltage moves with the tap. Check the maker's per-tap table.`);
   } else if (auto) {
     if (spec.tapPoint === "auto_mv_line" && umRule === "auto_hv") {
       // 2026-11-04 audit UM-4: the HMR note printed on 400/220 at Um 252.
       if (umKv === 170) {
-        cautionsZh.push("230/121 kV 自耦变中压出线通常用 Um 170 kV，请按厂家数据核对。");
+        cautionsZh.push("中压出线对地绝缘未给，已按惯例自动取 Um 170 kV，请按厂家数据核对。");
         cautionsEn.push("230/121 kV autotransformer MV line: Um 170 kV is usual; check the maker's data.");
       } else {
-        cautionsZh.push(`开关对地绝缘暂按 ${umKv} kV 选，订货前请按订货规范确认。`);
+        cautionsZh.push(`开关对地绝缘未给，已自动按 Um ${umKv} kV 选，请以订货规范为准。`);
         cautionsEn.push(`MV line sized at the MV class, Um ${umKv} kV; the order specification (OS) decides.`);
       }
     } else if (spec.tapPoint === "auto_junction" && umRule === "auto_hv") {
       // 2026-11-04 (r3 UI-11): 132/33 at Um 145 is assumed, but the card
       // said so nowhere since the basis-row flag went (8b4bc64).
-      cautionsZh.push(`开关对地绝缘暂按 ${umKv} kV 选，订货前请按订货规范确认。`);
+      cautionsZh.push(`开关对地绝缘未给，已自动按 Um ${umKv} kV 选，请以订货规范为准。`);
       cautionsEn.push(`Series winding MV end sized at the HV class, Um ${umKv} kV; the order specification (OS) decides.`);
     }
     // 2026-11-04 audit D5 (IEC 60214-2 §7.2.1.4.2): HMR MV-line OS Ust ran
     // −3.6…+5.7% around nominal. A stated Ust is the floor; else say so.
     if (!(statedStepV > 0 && statedStepV >= (derivedStepV ?? 0) - 0.5)) {
-      cautionsZh.push("各档的级电压和电流不一样，这里只按额定档算。请向变压器厂要分接表再核对。");
+      cautionsZh.push("各档级电压和电流不同，这里按额定档算，请用厂家分接表核对。");
       cautionsEn.push("Variable flux: Ust and current differ per tap; Ust at the extreme tap is not checked. Get the maker's per-tap table.");
     }
   }

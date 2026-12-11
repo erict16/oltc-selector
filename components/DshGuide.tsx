@@ -12,9 +12,9 @@ import {
   Square2StackIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CopyBtn, GuideStep, TypeRow } from "@/components/AgentsGuide";
-import { LandHero, useReveal } from "@/components/Landing";
+import { LandFact, LandHero, useReveal } from "@/components/Landing";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { copyText } from "@/lib/clipboard";
@@ -142,14 +142,14 @@ export function DshGuide() {
           </GuideStep>
         </ol>
 
-        <section className="cli-sec" aria-labelledby="dsh-safe-h">
+        <section className="cli-sec land-sec" aria-labelledby="dsh-safe-h">
           <h2 id="dsh-safe-h" className="cli-sec-h">
             {c.safeT}
           </h2>
-          <ul className="mcp-facts">
-            <Fact icon={<ShieldCheckIcon />} title={c.offlineT} body={c.offlineB} />
-            <Fact icon={<LanguageIcon />} title={c.namingT} body={c.namingB} />
-            <Fact icon={<ArrowPathIcon />} title={c.updateT} body={c.updateB} />
+          <ul className="land-facts">
+            <LandFact icon={<ShieldCheckIcon />} title={c.offlineT} body={c.offlineB} />
+            <LandFact icon={<LanguageIcon />} title={c.namingT} body={c.namingB} />
+            <LandFact icon={<ArrowPathIcon />} title={c.updateT} body={c.updateB} />
           </ul>
         </section>
 
@@ -201,19 +201,5 @@ function Bolt() {
         strokeLinejoin="round"
       />
     </svg>
-  );
-}
-
-function Fact({ icon, title, body }: { icon: ReactElement; title: string; body: string }) {
-  return (
-    <li className="mcp-fact">
-      <span className="mcp-fact-icon" aria-hidden>
-        {icon}
-      </span>
-      <div>
-        <p className="mcp-fact-t">{title}</p>
-        <p className="mcp-fact-b">{body}</p>
-      </div>
-    </li>
   );
 }

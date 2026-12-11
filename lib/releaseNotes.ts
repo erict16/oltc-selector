@@ -48,19 +48,19 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.8.1",
       date: "2026-12",
-      title: "新增 DeepSeek Harness 插件，选型结果可在面板中修改",
+      title: "新增 DeepSeek Harness 插件，选型结果可在面板里修改",
       groups: [
-        { kind: "new", items: ["新增 DeepSeek Harness 插件：AI 在对话里选好型号后，点「在面板打开」，右侧显示网页版，参数和接线图都在。修改后点「发回对话」，AI 读取面板并给出新型号。离线可用，不含价格。在插件页输入 oltc-selector-dsh 即可安装，新版本也在插件页更新。"] },
-        { kind: "imp", items: ["命令行和 MCP 默认给国内型号（VCM、VCV-G、CHVT），并在「假定」中提示；加 --naming export 输出出口型号。", "MCP 页面改版：在 Claude Code、WorkBuddy、Codex 里粘贴一段配置就能选型，用的始终是最新版本；内网服务器部署收进页面下方。", "变压器部分新增「绕组绝缘水平」；安全系数改名为「最负分接电流安全系数」，并显示额定电流和最负分接电流；类型改为「双绕组 / 三绕组」。", "去掉「选择器绝缘等级」手选项，等级由 Um 或绕组绝缘水平决定。顶部导航去掉 CLI，命令行页面从 MCP 页进入。"] },
-        { kind: "fix", items: ["命令行手动指定的选择器等级低于 Um 默认等级时，会给出提示。"] },
+        { kind: "new", items: ["新增 DeepSeek Harness 插件：AI 选好型号后，点「在面板打开」，右侧会显示网页版的参数和接线图。改完点「发回对话」，AI 会给出新型号。不用联网，不含价格。在插件页输入 oltc-selector-dsh 就能安装，以后也在插件页更新。"] },
+        { kind: "imp", items: ["命令行和 MCP 默认给国内型号（VCM、VCV-G、CHVT），并会提醒；要出口型号，告诉 AI 或加 --naming export。", "MCP 页面重做：在 Claude Code、WorkBuddy、Codex 里贴一段配置就能用，始终是最新版本。内网服务器的部署方法放在页面下方。", "变压器部分新增「绕组绝缘水平」；安全系数改叫「最负分接电流安全系数」，并显示额定电流和最负分接电流；类型改为「双绕组 / 三绕组」。", "去掉「选择器绝缘等级」，改由 Um 或绕组绝缘水平自动决定。顶部导航不再有 CLI，命令行页面从 MCP 页进入。"] },
+        { kind: "fix", items: ["选型提醒改得更清楚：自动选的会写明，每条一行。命令行手动指定的选择器等级低于常规等级时，也会提醒。"] },
       ],
     },
     {
       version: "2.8.0",
       date: "2026-12",
-      title: "接入内网 agent 平台（MCP）",
+      title: "提供可接入内网的 MCP 接口",
       groups: [
-        { kind: "new", items: ["新增 MCP 服务器 oltc-mcp：ChatGPT、Claude Code、WorkBuddy 或内网自建的 agent 都可以直接调用选型，不联网、不含价格。一个文件或一个 Docker 镜像（x86 和 ARM），结果和网页、命令行一样。", "新增 MCP 页面：下载文件或镜像、在服务器上跑起来、填进平台、直接问，四步讲清楚。入口在顶部导航「CLI」左边。"] },
+        { kind: "new", items: ["新增 MCP 接口：内网里的 AI 助手可以直接调用选型，不用联网，不含价格，结果和网页一致。", "新增 MCP 页面，讲清楚怎么下载、在服务器上运行、接到 AI 助手里。程序是一个文件，也有 Docker 镜像。"] },
       ],
     },
     {
@@ -125,7 +125,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.3.1",
       date: "2026-11",
-      title: "命令行会提醒有新版本",
+      title: "更新提醒更及时，表单更简洁",
       groups: [
         { kind: "imp", items: ["命令行每次运行都会检查有没有新版本，有就在最后提醒一句。", "去掉了表单上方的粘贴框和「复制链接」。", "自耦变的提示换成了更直白的说法。"] },
       ],
@@ -143,9 +143,9 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.2.0",
       date: "2026-10",
-      title: "每天检查一次新版本",
+      title: "CLI 添加自动更新提醒功能",
       groups: [
-        { kind: "new", items: ["命令行每天最多检查一次新版本，有就提醒你更新，不会自己更新。"] },
+        { kind: "new", items: ["命令行每天最多检查一次新版本，有新版本时提醒你，不会自动更新。"] },
       ],
     },
     {
@@ -352,9 +352,9 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.8.0",
       date: "2026-12",
-      title: "Connect an intranet agent platform (MCP)",
+      title: "An MCP interface for your intranet",
       groups: [
-        { kind: "new", items: ["New MCP server, oltc-mcp: any agent (ChatGPT, Claude Code, WorkBuddy or one of your own) calls the selector directly, with no network and no prices. One file or a Docker image (x86 and ARM); the same types as the web page and the CLI.", "New MCP page: download the file or the image, run it on a server, add it to the platform, ask. In the header, left of CLI."] },
+        { kind: "new", items: ["New MCP interface: AI assistants on your intranet can run the selection directly. No internet, no prices, the same results as the web page.", "New MCP page: how to download it, run it on a server and connect your AI assistant. One file, or a Docker image."] },
       ],
     },
     {
@@ -419,7 +419,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.3.1",
       date: "2026-11",
-      title: "The CLI tells you about new versions",
+      title: "Faster update notices, a simpler form",
       groups: [
         { kind: "imp", items: ["Each CLI run checks for a new version and adds a one-line note when there is one.", "The paste box and Copy link above the form are gone.", "The autotransformer notes use plainer words."] },
       ],
@@ -437,7 +437,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.2.0",
       date: "2026-10",
-      title: "A daily check for new versions",
+      title: "The CLI tells you when an update is out",
       groups: [
         { kind: "new", items: ["The CLI checks for a new version at most once a day and tells you to update. It never updates itself."] },
       ],
@@ -650,9 +650,9 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.8.0",
       date: "2026-12",
-      title: "Kết nối nền tảng agent nội bộ (MCP)",
+      title: "Giao diện MCP cho mạng nội bộ",
       groups: [
-        { kind: "new", items: ["Máy chủ MCP mới, oltc-mcp: agent bất kỳ (ChatGPT, Claude Code, WorkBuddy hoặc agent tự viết) gọi thẳng bộ chọn, không cần mạng, không có giá. Một tệp hoặc một Docker image (x86 và ARM); kết quả giống trang web và CLI.", "Trang MCP mới: tải tệp hoặc image, chạy trên máy chủ, thêm vào nền tảng, rồi hỏi. Ở thanh trên cùng, bên trái CLI."] },
+        { kind: "new", items: ["Giao diện MCP mới: trợ lý AI trong mạng nội bộ chọn trực tiếp được. Không cần Internet, không có giá, kết quả như trang web.", "Trang MCP mới: cách tải, chạy trên máy chủ và kết nối trợ lý AI. Một tệp, hoặc ảnh Docker."] },
       ],
     },
     {
@@ -717,7 +717,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.3.1",
       date: "2026-11",
-      title: "CLI báo khi có phiên bản mới",
+      title: "Nhắc cập nhật kịp thời hơn, biểu mẫu gọn hơn",
       groups: [
         { kind: "imp", items: ["Mỗi lần chạy, CLI kiểm tra phiên bản mới và nhắc một dòng nếu có.", "Đã bỏ ô dán và nút Sao chép liên kết phía trên biểu mẫu.", "Ghi chú về máy biến áp tự ngẫu dùng lời dễ hiểu hơn."] },
       ],
@@ -735,7 +735,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.2.0",
       date: "2026-10",
-      title: "Kiểm tra phiên bản mới mỗi ngày",
+      title: "CLI có thêm nhắc cập nhật tự động",
       groups: [
         { kind: "new", items: ["CLI kiểm tra phiên bản mới tối đa một lần mỗi ngày và nhắc bạn cập nhật. Nó không bao giờ tự cập nhật."] },
       ],
@@ -946,9 +946,9 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.8.0",
       date: "2026-12",
-      title: "Conecte una plataforma de agentes de la intranet (MCP)",
+      title: "Una interfaz MCP para su intranet",
       groups: [
-        { kind: "new", items: ["Nuevo servidor MCP, oltc-mcp: cualquier agente (ChatGPT, Claude Code, WorkBuddy o uno propio) llama directamente al selector, sin red y sin precios. Un archivo o una imagen Docker (x86 y ARM); los mismos tipos que la página web y la CLI.", "Nueva página MCP: descargue el archivo o la imagen, ejecútelo en un servidor, añádalo a la plataforma y pregunte. En la cabecera, a la izquierda de CLI."] },
+        { kind: "new", items: ["Nueva interfaz MCP: los asistentes de IA de su intranet eligen directamente. Sin internet, sin precios, los mismos resultados que la web.", "Nueva página del MCP: cómo descargarlo, ejecutarlo en un servidor y conectar su asistente. Un archivo o una imagen Docker."] },
       ],
     },
     {
@@ -1013,7 +1013,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.3.1",
       date: "2026-11",
-      title: "La CLI avisa de nuevas versiones",
+      title: "Avisos de actualización más rápidos, formulario más simple",
       groups: [
         { kind: "imp", items: ["Cada ejecución de la CLI busca una versión nueva y añade un aviso de una línea si la hay.", "Se quitan la caja para pegar y Copiar enlace sobre el formulario.", "Las notas de autotransformador usan palabras más sencillas."] },
       ],
@@ -1031,7 +1031,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.2.0",
       date: "2026-10",
-      title: "Comprobación diaria de versiones nuevas",
+      title: "La CLI avisa cuando hay una actualización",
       groups: [
         { kind: "new", items: ["La CLI busca una versión nueva como mucho una vez al día y le avisa para actualizar. Nunca se actualiza sola."] },
       ],
@@ -1244,9 +1244,9 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.8.0",
       date: "2026-12",
-      title: "İç ağdaki agent platformunu bağlayın (MCP)",
+      title: "Kurum içi ağ için MCP arayüzü",
       groups: [
-        { kind: "new", items: ["Yeni MCP sunucusu oltc-mcp: herhangi bir agent (ChatGPT, Claude Code, WorkBuddy ya da kendi agent'ınız) seçiciyi doğrudan çağırır; ağ yok, fiyat yok. Tek dosya ya da bir Docker imajı (x86 ve ARM); web sayfası ve CLI ile aynı tipler.", "Yeni MCP sayfası: dosyayı ya da imajı indirin, sunucuda çalıştırın, platforma ekleyin, sorun. Üst çubukta, CLI'ın solunda."] },
+        { kind: "new", items: ["Yeni MCP arayüzü: kurum içi ağdaki yapay zekâ asistanları seçimi doğrudan yapar. İnternet gerekmez, fiyat yok, sonuçlar web sayfasıyla aynı.", "Yeni MCP sayfası: indirme, sunucuda çalıştırma ve asistanı bağlama adımları. Tek dosya ya da Docker imajı."] },
       ],
     },
     {
@@ -1311,7 +1311,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.3.1",
       date: "2026-11",
-      title: "CLI yeni sürümleri bildirir",
+      title: "Daha hızlı güncelleme uyarısı, daha sade form",
       groups: [
         { kind: "imp", items: ["CLI her çalıştırmada yeni sürüm olup olmadığına bakar ve varsa tek satırlık bir not ekler.", "Formun üstündeki yapıştırma kutusu ve Bağlantıyı kopyala kaldırıldı.", "Ototransformatör notları daha sade bir dille yazıldı."] },
       ],
@@ -1329,7 +1329,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.2.0",
       date: "2026-10",
-      title: "Yeni sürüm için günlük kontrol",
+      title: "CLI güncelleme olduğunda haber verir",
       groups: [
         { kind: "new", items: ["CLI yeni sürümü günde en fazla bir kez kontrol eder ve güncellemenizi hatırlatır. Kendini asla güncellemez."] },
       ],
@@ -1540,9 +1540,9 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.8.0",
       date: "2026-12",
-      title: "Hubungkan platform agent intranet (MCP)",
+      title: "Antarmuka MCP untuk intranet",
       groups: [
-        { kind: "new", items: ["Server MCP baru, oltc-mcp: agent apa pun (ChatGPT, Claude Code, WorkBuddy, atau buatan sendiri) memanggil pemilih secara langsung, tanpa jaringan dan tanpa harga. Satu berkas atau satu image Docker (x86 dan ARM); tipe yang sama dengan halaman web dan CLI.", "Halaman MCP baru: unduh berkas atau image, jalankan di server, tambahkan ke platform, lalu tanyakan. Di bilah atas, di kiri CLI."] },
+        { kind: "new", items: ["Antarmuka MCP baru: asisten AI di intranet bisa langsung memilih. Tanpa internet, tanpa harga, hasilnya sama dengan halaman web.", "Halaman MCP baru: cara mengunduh, menjalankan di server, dan menghubungkan asisten AI. Satu file atau image Docker."] },
       ],
     },
     {
@@ -1607,7 +1607,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.3.1",
       date: "2026-11",
-      title: "CLI memberi tahu jika ada versi baru",
+      title: "Pengingat pembaruan lebih cepat, formulir lebih ringkas",
       groups: [
         { kind: "imp", items: ["Setiap run, CLI memeriksa versi baru dan menambahkan catatan satu baris bila ada.", "Kotak tempel dan Salin tautan di atas formulir dihapus.", "Catatan autotrafo memakai kata yang lebih sederhana."] },
       ],
@@ -1625,7 +1625,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "2.2.0",
       date: "2026-10",
-      title: "Cek versi baru setiap hari",
+      title: "CLI kini mengingatkan saat ada pembaruan",
       groups: [
         { kind: "new", items: ["CLI memeriksa versi baru paling banyak sekali sehari dan mengingatkan Anda untuk memperbarui. CLI tidak pernah memperbarui dirinya sendiri."] },
       ],

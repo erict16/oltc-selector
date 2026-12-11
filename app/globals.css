@@ -3297,6 +3297,7 @@ html.lang-wait body {
 .land {
   position: relative;
   isolation: isolate;
+  max-width: 58.5rem;
 }
 .land::before {
   content: "";
@@ -3373,8 +3374,7 @@ html.lang-wait body {
 /* The showcase: wider than the text column, in a quiet frame. */
 .land-show {
   position: relative;
-  width: min(56rem, calc(100vw - 2.5rem));
-  margin: 0 0 4rem calc(50% - min(28rem, 50vw - 1.25rem));
+  margin: 0 0 4.5rem;
   padding: 0.5rem;
   border: 1px solid rgb(15 27 51 / 0.08);
   border-radius: 20px;
@@ -3391,7 +3391,7 @@ html.lang-wait body {
 
 /* MCP: the conversation plays once: the question, the tool call, the answer. */
 .mcp-demo {
-  padding: 2.5rem 1.25rem;
+  padding: 3rem 1.25rem 2.5rem;
   border-radius: 20px;
   background:
     radial-gradient(70% 90% at 0% 0%, rgb(56 132 255 / 0.07), transparent 60%),
@@ -3400,12 +3400,23 @@ html.lang-wait body {
 }
 @media (min-width: 640px) {
   .mcp-demo {
-    padding: 3.25rem 3rem;
+    padding: 3.5rem 3rem 3rem;
   }
+}
+.mcp-demo::before {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  left: 1.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: rgb(15 27 51 / 0.12);
+  box-shadow: 0.875rem 0 0 rgb(15 27 51 / 0.12), 1.75rem 0 0 rgb(15 27 51 / 0.12);
 }
 .demo-chat {
   display: flex;
-  max-width: 38rem;
+  max-width: 42rem;
   flex-direction: column;
   gap: 1rem;
   margin: 0 auto;
@@ -3445,15 +3456,200 @@ html.lang-wait body {
 }
 .demo-ok {
   color: oklch(60% 0.14 152);
-  animation: land-pop 400ms 3300ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation: land-pop 400ms 3000ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
-.demo-reply {
+.demo-text {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--color-ink-2);
+  animation: land-up 600ms 3300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.demo-card {
+  overflow: hidden;
+  border: 1px solid var(--color-line-2);
+  border-radius: 14px;
   background: #fff;
-  box-shadow: 0 12px 28px -20px rgb(15 27 51 / 0.3);
-  animation: land-up 700ms 3500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  box-shadow: 0 16px 36px -24px rgb(15 27 51 / 0.35);
+  animation: land-up 700ms 3600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.demo-reply .cli-type-row code {
-  animation: land-type 900ms 3800ms steps(26, end) both;
+.demo-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.125rem 1.5rem;
+  border-bottom: 1px solid var(--color-line);
+}
+.demo-card-head .cli-type-row {
+  padding: 0;
+}
+.demo-card-head .cli-type-row code {
+  animation: land-type 900ms 3900ms steps(26, end) both;
+}
+.demo-ok-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  height: 1.625rem;
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  background: oklch(96% 0.04 152);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: oklch(45% 0.12 152);
+}
+.demo-meters {
+  display: grid;
+  gap: 1.125rem;
+  margin: 0;
+  padding: 1.375rem 1.5rem 1.5rem;
+  list-style: none;
+}
+.demo-meter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 2.75rem;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+}
+.demo-meter-k {
+  color: var(--color-ink-2);
+}
+.demo-meter-v {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--color-caption);
+}
+.demo-meter-v b {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.demo-meter-pct {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--color-caption);
+}
+.demo-meter-bar {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: oklch(95% 0.01 255);
+}
+.demo-meter-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--p);
+  border-radius: inherit;
+  background: linear-gradient(90deg, oklch(70% 0.12 250), oklch(55% 0.16 258));
+  transform-origin: 0 50%;
+  animation: land-bar 1100ms 4300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.demo-meter:nth-child(2) .demo-meter-bar::after {
+  animation-delay: 4450ms;
+}
+.demo-meter:nth-child(3) .demo-meter-bar::after {
+  animation-delay: 4600ms;
+}
+.demo-assume {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.875rem 1.5rem;
+  border-top: 1px solid oklch(93% 0.04 85);
+  background: var(--color-warn-bg);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--color-warn);
+}
+.demo-assume svg {
+  margin-top: 0.15rem;
+}
+
+/* MCP step 2: questions to try. */
+.land-asks {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  border: 1px solid var(--color-line-2);
+  border-radius: 12px;
+  background: #fff;
+}
+.land-asks li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+.land-asks li + li {
+  border-top: 1px solid var(--color-line);
+}
+.land-asks li > span {
+  flex: 1;
+  min-width: 0;
+}
+.land-asks-icon {
+  color: var(--color-caption);
+}
+
+/* Three facts side by side, no boxes. */
+.land-sec {
+  margin-top: 1rem;
+}
+.land-facts {
+  display: grid;
+  gap: 1.75rem 2.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .land-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.land-fact-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--color-line-2);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-ink-2);
+}
+.land-fact-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.land-fact-t {
+  margin: 0.875rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.land-fact-b {
+  margin: 0.375rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--color-muted);
+}
+
+/* The plugin's step 1 table: one size for every value. */
+.dsh .mcp-form dd {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-ink);
 }
 
 /* Plugin: the real window, and the chat card that opens it floats over it. */
@@ -3484,17 +3680,15 @@ html.lang-wait body {
 
 /* The intranet server, folded away for IT. */
 .land-more {
-  margin-top: 1rem;
-  border: 1px solid var(--color-line-2);
-  border-radius: 14px;
-  background: #fff;
+  margin-top: 3rem;
+  border-top: 1px solid var(--color-line);
 }
 .land-more > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.125rem 1.5rem;
+  padding: 1.5rem 0;
   cursor: pointer;
   list-style: none;
 }
@@ -3510,7 +3704,7 @@ html.lang-wait body {
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
-  font-size: 0.9375rem;
+  font-size: 1.125rem;
   font-weight: 600;
   color: var(--color-ink);
 }
@@ -3525,7 +3719,7 @@ html.lang-wait body {
   transform: rotate(180deg);
 }
 .land-more-body {
-  padding: 0 1.5rem 1.75rem;
+  padding: 0 0 1rem;
 }
 .land-more-lead {
   margin: 0;
@@ -3589,6 +3783,11 @@ html.lang-wait body {
     transform: translateY(16px) scale(0.96);
   }
 }
+@keyframes land-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
 @keyframes land-sweep {
   to {
     transform: translateX(100%);
@@ -3615,8 +3814,10 @@ html.lang-wait body {
   .demo-call,
   .demo-call::after,
   .demo-ok,
-  .demo-reply,
-  .demo-reply .cli-type-row code,
+  .demo-text,
+  .demo-card,
+  .demo-card-head .cli-type-row code,
+  .demo-meter-bar::after,
   .dsh-float {
     animation: none;
   }
@@ -3651,4 +3852,10 @@ html.lang-wait body {
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--color-ink-2);
+}
+.land-more + .cli-end {
+  margin-top: 0.5rem;
+}
+.land-more[open] + .cli-end {
+  margin-top: 2.5rem;
 }

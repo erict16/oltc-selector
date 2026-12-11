@@ -7,6 +7,7 @@
 - Update check (#114): the HTTP MCP server asks GitHub for the latest release at start and once a day and adds `update` to results when a newer one is out. Never installs. `OLTC_NO_UPDATE_CHECK=1` or `NO_UPDATE_NOTIFIER` turns it off. The MCP page's config runs `oltc-selector@latest` through npx, and the plugin is updated by DeepSeek Harness, so neither needs it.
 - Web form (#111): winding insulation in the transformer card; the safety factor names the lowest-tap current, with the rated and lowest-tap currents under it; the type reads two-winding / three-winding.
 - No hand-picked selector grade on the web page: the grade comes from Um or the typed winding insulation (an old link's letter is dropped). The CLI keeps `--grade`; a grade below the Um default gets a caution (#109).
+- Chinese cautions rewritten (**2026-12-11 Eric**): a value the program chose says so (已自动按 Um 72.5 kV 选), each fits one line on the card; the English ones and their translations are unchanged.
 - Header: MCP, DSH plugin, release notes. The CLI page is linked from the MCP page.
 - MCP and plugin pages redone as landings: the hero and a showcase come in on load (the MCP page plays a short conversation, the plugin page shows a real DeepSeek Harness window), steps rise in on scroll; reduced motion turns it off. The MCP page is two steps (paste one config, ask) for Claude Code, WorkBuddy or Codex; the intranet server is folded away for IT. Every subtitle fits on one line in all six languages.
 

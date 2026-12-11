@@ -43,3 +43,31 @@ export function useReveal(root: RefObject<HTMLElement | null>) {
     return () => io.disconnect();
   }, [root]);
 }
+
+/** One of three quiet facts under the steps, side by side on a wide screen. */
+export function LandFact({ icon, title, body }: { icon: ReactNode; title: string; body: string }) {
+  return (
+    <li className="land-fact">
+      <span className="land-fact-icon" aria-hidden>
+        {icon}
+      </span>
+      <p className="land-fact-t">{title}</p>
+      <p className="land-fact-b">{body}</p>
+    </li>
+  );
+}
+
+/** A bar for the demo answer: how much of the switch's rating the duty uses. */
+export function Meter({ label, value, max, unit }: { label: string; value: number; max: number; unit: string }) {
+  const pct = Math.round((value / max) * 100);
+  return (
+    <li className="demo-meter" style={{ ["--p" as string]: `${pct}%` }}>
+      <span className="demo-meter-k">{label}</span>
+      <span className="demo-meter-v">
+        <b>{value}</b> / {max} {unit}
+      </span>
+      <span className="demo-meter-pct">{pct}%</span>
+      <i className="demo-meter-bar" aria-hidden />
+    </li>
+  );
+}
