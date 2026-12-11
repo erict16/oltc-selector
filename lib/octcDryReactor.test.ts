@@ -97,7 +97,7 @@ describe("F1 drum OCTC is the sold WDG/WLG", () => {
     );
   });
 
-  it("D keeps the WSG quote QS2607203 first; no WDG on D", () => {
+  it("D keeps the quoted WSG first; no WDG on D", () => {
     const m = models({ preferStructure: "drum", connection: "D", throughCurrentA: 800, positions: 5 });
     expect(m[0]).toBe("WSGII-800D/40.5-4x5A");
     expect(m.some((x) => /W[DL]G/.test(x))).toBe(false);

@@ -8,7 +8,7 @@ import type {
 /**
  * Catalogue axes grounded in:
  *  - Technical brochures
- *  - QS/a. Base Price List 2025.xlsx
+ *  - 2025 commercial type list (type keys only)
  *  - **2025** sales reference (year filter = 2025) — not 2024
  *
  * Ranking: minimum adequate (not SHZV-by-default).
@@ -326,7 +326,7 @@ export const FAMILY_MIN_RANK: Record<string, number> = {
   cvt: 12,
   cz: 14,
   // 2026-11-04: WDG/WLG are the drum OCTC sold (45 OS rows, none WSG), so
-  // they rank before WSG; WSG stays for the D quote QS2607203.
+  // they rank before WSG; WSG stays for a quoted D case.
   wsg: 7,
   wdg: 5.9,
   wlg: 5.9,
@@ -825,7 +825,7 @@ export const SERIES: SeriesDef[] = [
     maxPositionsWithChangeOver: 6,
     defaultMdu: "CMA7",
     notesEn:
-      "Drum OCTC (WG sheet). dutyKind=octc only. Wiring roman follows octcSeries (form default IV). Auto D → WSGII (Anthony WSG II-800D/40.5-4x5A).",
+      "Drum OCTC (WG sheet). dutyKind=octc only. Wiring roman follows octcSeries (form default IV). Auto D → WSGII (quoted WSG II-800D/40.5-4x5A).",
     notesZh:
       "鼓式无载（WG 价目表）。仅 dutyKind=octc。接线方式跟 octcSeries（页面默认 IV）。未指定时 D → WSGII。",
     rank: 7,
@@ -970,7 +970,7 @@ export type SelectorSizePick = {
  * `seriesId` picks that family's own withstand table (CM2 C is 350, not 365).
  * `statedFloor`: a star point or single-phase unit with a stated across-tap
  * stress starts from the weakest grade on the Um row, not the Um default.
- * 2026-11-04 audit GRADE-2: A01 (PLN, OS "across tap winding AC82/LI350",
+ * 2026-11-04 audit GRADE-2: A01 (OS "across tap winding AC82/LI350",
  * Um 170) was sold 3xCM2I-600/170C; the Um map alone gave D. Only distance
  * a is checked, so three-phase line-end / delta units keep the Um default.
  * 2026-11-04 r2 ENGINE-1: both LI and AC must be stated to go below the Um

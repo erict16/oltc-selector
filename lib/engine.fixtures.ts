@@ -18,7 +18,7 @@ export const FIXTURES = {
     },
     expectModel: "HWVIII-400Y/72.5-10193W",
   },
-  wilsonShzv: {
+  bigShzv: {
     input: {
       mounting: "in_tank" as const,
       medium: "oil_vacuum" as const,

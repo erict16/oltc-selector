@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FormState } from "@/lib/formState";
+import { postFormToParent } from "@/lib/frameMessage";
 import { decodeForm, encodeForm, type DecodedForm } from "@/lib/formUrl";
 
 /**
@@ -34,6 +35,7 @@ export function useFormUrl(
   useEffect(() => {
     if (!ready) return;
     const id = setTimeout(() => {
+      postFormToParent(hash);
       if (window.location.hash.replace(/^#/, "") === hash) return;
       const { pathname, search } = window.location;
       try {

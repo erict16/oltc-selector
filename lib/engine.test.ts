@@ -555,8 +555,8 @@ describe("selectOltc fixtures", () => {
     expect(out.results[0].selectorSize).toBe("");
   });
 
-  it("Wilson-style SHZV includes selector size D", () => {
-    const out = selectOltc(FIXTURES.wilsonShzv.input);
+  it("Large SHZV case includes selector size D", () => {
+    const out = selectOltc(FIXTURES.bigShzv.input);
     expect(out.ok).toBe(true);
     expect(out.results[0].model).toContain("SHZV");
     expect(out.results[0].model).toContain("170D");

@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { APP_VERSION } from "../../lib/appVersion";
 import { webHashFromArgv } from "../../lib/cliToForm";
-import { displayModel, isNaming, type Naming } from "../../lib/domesticModel";
+import { bothNames, displayModel, isNaming, type Naming } from "../../lib/domesticModel";
 import { selectOltc } from "../../lib/engine";
 import { formSelectInput } from "../../lib/formState";
 import { decodeForm } from "../../lib/formUrl";
@@ -60,7 +60,8 @@ export const WEB_PATH = "/oltc-selector";
 const WEB_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "web");
 
 const NAMING_LINE =
-  "Type names are domestic by default (VCM, VCV-G, CHVT); if the user has not said domestic or export, ask, and call again with naming = export for an export job. " +
+  "Give the type with both names, domestic first and the export name in brackets (modelDomestic, modelExport); never ask whether the job is domestic or export. " +
+  "Set lang to the language the user writes in (zh or en): the panel opens in it. " +
   "The user sees the result in the OLTC selector panel, with every parameter and the wiring sketch, and can change it there.";
 
 function jsonSchema(shape: z.ZodRawShape): Json {
@@ -90,7 +91,12 @@ export const selectTool: ToolDef = {
   output: {
     schema: { type: "object" },
     render: (_args, value) => asText(forModel(value)),
-    presentationMeta: (_args, value) => ({ web: value.web ?? "", model: value.model ?? null }),
+    presentationMeta: (args, value) => ({
+      web: value.web ?? "",
+      model: value.model ?? null,
+      naming: value.naming ?? "domestic",
+      lang: (args as { lang?: string } | null)?.lang === "en" ? "en" : "zh",
+    }),
   },
   timeoutMs: 30_000,
   isConcurrencySafe: () => true,
@@ -115,7 +121,8 @@ export const explainTool: ToolDef = {
 
 const PANEL_SHAPE = {
   web: z.string().describe("The form the panel sent, as given in the user's message (web=…)."),
-  naming: z.enum(["export", "domestic"]).describe("Type names. Default domestic.").optional(),
+  naming: z.enum(["export", "domestic"]).describe("Which name comes first. Default domestic.").optional(),
+  lang: z.enum(["zh", "en"]).describe("The language the user writes in; the panel shows it. Default zh.").optional(),
 };
 
 /** The type for the form the user left in the panel. */
@@ -135,6 +142,7 @@ export function readPanel(web: string, naming: Naming = "domestic"): Json {
     version: APP_VERSION,
     naming,
     model: best ? name(best.model) : null,
+    ...(best ? bothNames(best.model) : { modelExport: null, modelDomestic: null }),
     alts: out.results.slice(1, 4).map((r) => name(r.model)),
     throughCurrentA: sized.input.throughCurrentA,
     umKv: sized.input.umKv,
@@ -150,13 +158,20 @@ export const panelTool: ToolDef = {
   name: "read_selector_panel",
   description:
     "The user changed parameters in the OLTC selector panel and sent the form back (web=…). " +
-    "Read it, give the type it now picks, what changed, and the cautions. " +
-    "用户在选型面板里改了参数并发回（web=…）：读出面板现在选的型号、变化和须注意事项。",
+    "Read it, give the type it now picks, what changed, and the cautions, in the language the user has been writing in. " +
+    "web is the page's own link: do not explain its keys or ask about them. " +
+    "Give the type with both names, domestic first and the export name in brackets (modelDomestic, modelExport). " +
+    "用户在选型面板里改了参数并发回（web=…）：用用户一直在用的语言，读出面板现在选的型号、变化和须注意事项。web 是网页自己的链接，不要解释或追问里面的参数代码。",
   parameters: jsonSchema(PANEL_SHAPE),
   output: {
     schema: { type: "object" },
     render: (_args, value) => asText(forModel(value)),
-    presentationMeta: (_args, value) => ({ web: value.web ?? "", model: value.model ?? null }),
+    presentationMeta: (args, value) => ({
+      web: value.web ?? "",
+      model: value.model ?? null,
+      naming: value.naming ?? "domestic",
+      lang: (args as { lang?: string } | null)?.lang === "en" ? "en" : "zh",
+    }),
   },
   timeoutMs: 10_000,
   isConcurrencySafe: () => true,

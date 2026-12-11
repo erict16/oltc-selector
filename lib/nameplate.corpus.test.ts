@@ -180,7 +180,7 @@ const ROWS: Row[] = [
   ["R18", "83.3 MVA single-phase, 275/sqrt3±9x1.25%/132/sqrt3/13 kV, YNa0d11", { kind: "auto", hv: 275, mv: 132, tap: "auto_junction", phases: "I" }],
   ["R18", "Autotransformer 3 x 167 MVA single-phase, 500/√3 / 230/√3 / 33 kV, ±8x1.25%", { kind: "auto", mva: 167, hv: 500, mv: 230, phases: "I" }],
   ["R18", "ODFPSZ-250000/500 525/√3±8×1.25%/230/√3/36 kV", { kind: "auto", mva: 250, hv: 525, mv: 230, phases: "I" }],
-  // READER-20: IBT and Rosseti autotransformer models.
+  // READER-20: IBT and Russian autotransformer models.
   ["R20", "АТДЦТН-200000/220/110 200 MVA 230±6х2%/121/11 kV", { kind: "auto", mva: 200, hv: 230, mv: 121, tap: "auto_junction", plus: 6, step: 2 }],
   ["R20", "IBT 500 MVA 500/150/66 kV ±8x1.25%", { kind: "auto", hv: 500, mv: 150, notAssumed: ["kind"] }],
   ["R20", "Interbus transformer 500 MVA 500/150/66 kV, YNa0d1, ±8x1.25%", { kind: "auto", hv: 500, mv: 150 }],
@@ -312,7 +312,7 @@ const ROWS: Row[] = [
   ["R3-14", "100 MVA 220±8x1.25%/33 kV YNd11, OLTC insulation to earth LI 550 kV", { nbil: null, notes: ["earth_li"] }],
   ["R3-14", "65 MVA, 150 kV, +7/-10 x 1.5%, I 254 / Imax 294.34 A, Ust 1299 V; OS insulation to ground AC275/LI650", { nbil: null, plus: 7, minus: 10, notes: ["earth_li"] }],
   ["R3-14", "40 MVA 132±8x1.25%/33 kV YNyn0, LV neutral 75 kV", { nbil: null }],
-  // R3-15: Rosseti Cyrillic units, models and vector groups.
+  // R3-15: Russian Cyrillic units, models and vector groups.
   ["R3-15", "ТДН-16000/110, 16 МВА, 115±9х1,78%/11 кВ", { mva: 16, voltages: [115, 11], kv: 115, plus: 9, step: 1.78 }],
   ["R3-15", "ТРДН-40000/110 115±9х1,78%/10,5-10,5 кВ YН/Д-Д-11-11", { mva: 40, voltages: [115, 10.5], kv: 115, conn: "star", tap: "neutral", plus: 9, step: 1.78 }],
   ["R3-15", "ТДТН-25000/110 115±9х1,78%/38,5±2х2,5%/11 кВ", { mva: 25, voltages: [115, 38.5, 11], kv: 115, plus: 9, step: 1.78 }],

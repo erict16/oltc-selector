@@ -232,7 +232,7 @@ describe("FAM-2 / FAM-3 SHZV on high tapped windings", () => {
 
   // deriveDuty marks a 220 kV-class winding combined-only.
   const w225: Partial<SelectInput> = { umKv: 72.5, stepVoltageV: 1624, tapWindingKv: 225, combinedOnly: true };
-  it("225 kV, one III unit at 571 A: SHZV (EEMC A03)", () => {
+  it("225 kV, one III unit at 571 A: SHZV (sold case)", () => {
     expect(run({ ...w225, throughCurrentA: 571 }).results[0]!.seriesCode).toBe("SHZV");
   });
 
@@ -258,7 +258,7 @@ describe("FAM-4 single-phase vacuum takes CM2I, not CV2I", () => {
     expect(out.results.some((r) => r.model.startsWith("CV2I-600"))).toBe(true);
   });
 
-  it("oil single-phase CVI stays (Sanaky R0 CVI-350/72.5-10070)", () => {
+  it("oil single-phase CVI stays (quoted CVI-350/72.5-10070)", () => {
     const r = run({
       ...oil,
       phases: "I",

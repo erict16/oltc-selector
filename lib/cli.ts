@@ -21,7 +21,7 @@ import {
   type TenderLine,
 } from "./nameplate";
 import { commercialTypeExists } from "./typeExists";
-import { displayModel, displayNote, type Naming } from "./domesticModel";
+import { bothNames, displayModel, displayNote, type Naming } from "./domesticModel";
 import type {
   Connection,
   DutyKind,
@@ -844,13 +844,14 @@ Flags:
   --contact          OCTC contact e.g. 6x5.
   --phases           I|II|III. Default III.
   --json             Machine-readable result (still no prices). Keys: ok, version,
-                     model, naming, why, alts, cautions, resolved (the duty as numbers),
+                     model, naming, modelDomestic, modelExport, why, alts, cautions,
+                     resolved (the duty as numbers),
                      line, basis, umChoices, assumptions, errors. Errors are JSON too.
   --lang en|zh       Output language (default zh; OLTC_LANG=en also works).
   --naming domestic|export
-                     Type names: domestic, as the Chinese brochures print them
-                     (VCM, VCV-G, CHVT; default, listed under 假定 until given), or
-                     export (CM2, CV2, SHZVG).
+                     Which name comes first: domestic, as the Chinese brochures
+                     print them (VCM, VCV-G, CHVT; default), or export (CM2, CV2,
+                     SHZVG). The other name is on the next line.
   --version, -v      Print the version.
   --no-update-check  Skip the check for a newer version on each run. The check only
                      prints a notice on stderr; it never installs anything.
@@ -1234,12 +1235,10 @@ const MOUNT_ZH: Record<Mounting, string> = {
  */
 /** `family` is the primary's code, so auto wiring echoes what was emitted (WSG on D is II). */
 export function assumptionsFromArgs(args: CliArgs, family?: string): string[] {
-  // #110 (2026-12-11 Eric): domestic names by default, and always asked, so
-  // the reader or the agent says export when the job is for export.
-  const naming = args.naming
-    ? `型号按${args.naming === "export" ? "出口" : "国内"}`
-    : "型号按国内（未指定）";
-  return [...assumptionsCore(args, family), naming];
+  // #110 (2026-12-11 Eric): domestic names (VCM, VCV-G, CHVT) are the norm
+  // and go unsaid; only an export job is named, as the user asked for it.
+  const core = assumptionsCore(args, family);
+  return args.naming === "export" ? [...core, "型号按出口"] : core;
 }
 
 function assumptionsCore(args: CliArgs, family?: string): string[] {
@@ -1617,6 +1616,7 @@ export function formatCliText(input: SelectInput, args?: CliArgs): string {
   const nn = (t: string) => displayNote(t, naming);
   const lines = [
     nm(primary.model),
+    ...otherNameLine(primary.model, naming, en),
     nn(
       en
         ? primary.reasonsEn[0] || "Lowest type that meets the duty"
@@ -1662,6 +1662,18 @@ export function formatCliText(input: SelectInput, args?: CliArgs): string {
   return lines.join("\n") + "\n";
 }
 
+/**
+ * The type's other name under it, when it has one: domestic is shown first by
+ * default and the export name follows, never asked (2026-12-11 Eric).
+ */
+function otherNameLine(model: string, naming: Naming, en: boolean): string[] {
+  const { modelExport, modelDomestic } = bothNames(model);
+  if (modelDomestic == null) return [];
+  return naming === "export"
+    ? [en ? `Domestic name: ${modelDomestic}` : `国内型号：${modelDomestic}`]
+    : [en ? `Export name: ${modelExport}` : `出口型号：${modelExport}`];
+}
+
 export function formatCliJson(input: SelectInput, args?: CliArgs): string {
   const out = selectOltc(input);
   const primary = out.results[0] ?? null;
@@ -1687,6 +1699,10 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
     version: APP_VERSION,
     model: primary ? nm(primary.model) : null,
     naming,
+    // Both names, always: an indirect export job still uses the domestic one,
+    // so the reader picks (2026-12-11 Eric). modelDomestic is null for a
+    // family with one name.
+    ...(primary ? bothNames(primary.model) : { modelExport: null, modelDomestic: null }),
     why: (() => {
       const w = en ? (primary?.reasonsEn[0] ?? null) : (primary?.reasonsZh[0] ?? primary?.reasonsEn[0] ?? null);
       return w == null ? null : nn(w);

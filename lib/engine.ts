@@ -434,7 +434,7 @@ function adequacyScore(
     score -= 3500;
   }
   // FAM-4: single-phase duty takes combined CM2I, not compound CV2I
-  // (E-CM2250006, E-CM2250242, E-CM2260142-143). Oil CVI stays: Sanaky.
+  // Oil single-phase CVI stays.
   if (input.phases === "I" && s.id === "cv2") score -= 3500;
   // FAM-2: tapped winding of 400 kV class: SHZV on 15 of 17 orders (HMT,
   // TAMINI, Brazil); EFACEC bought CM2 twice.
@@ -507,7 +507,7 @@ function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false): Atte
   if (!covering.length) return out;
   const um0 = covering[0];
   // 126 twin only on the min-adequate families (CV2/CM2/…). SHZV extra Ums
-  // crowd the ranked list and hide customer-locked oil CM rows (QS2607197).
+  // crowd the ranked list and hide customer-locked oil CM rows.
   // OCTC never takes the twin: WSL @72.5 used to beat WSG @40.5 by 4 points.
   // 2026-11-04: except a cage lock. The list has 5 WSL rows at 40.5; the 35 kV
   // class cage sales are all WSL @72.5. The Um overshoot keeps 40.5 first.

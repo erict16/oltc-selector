@@ -35,7 +35,7 @@ A local agent's config:
 
 | Tool | Does |
 |------|------|
-| `select_tap_changer` | Picks the type from the duty. Parameters are the CLI flags in snake_case (`earth_um` is `--earth-um`); `line` takes a tender line as written. Returns the CLI's `--json` object, plus `cli` (the same run as an `oltc` command) and `disclaimer`. Type names are domestic (VCV-G, VCM, CHVT) unless `naming: "export"` is passed (CV2, CM2, SHZVG); the agent asks which the user wants |
+| `select_tap_changer` | Picks the type from the duty. Parameters are the CLI flags in snake_case (`earth_um` is `--earth-um`); `line` takes a tender line as written. Returns the CLI's `--json` object, plus `cli` (the same run as an `oltc` command) and `disclaimer`. Both names come back (`modelDomestic`, `modelExport`); the agent gives the domestic one first and the export one in brackets, and does not ask which. `naming: "export"` puts the export name in `model` |
 | `explain_type` | Reads a type string part by part (family, phases, current, Y/D, Um, grade, tap code) and says whether it `exists` in the brochure or the 2025 list. Takes either name and returns both (`modelExport`, `modelDomestic`) |
 
 Both are read-only. A failed run comes back with `isError` and the reasons in `errors`.

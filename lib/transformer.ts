@@ -433,7 +433,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     umKv = catalogueUmFromRatedKv(spec.hvKv);
     umRule = "auto_hv";
     // Orders split: junction taps 252 (Vietnam 2026-10-27, HMR 230 kV) and
-    // 170 (EEMC 250 MVA 225 kV, training 230/115 kV). MV-lead taps were 170
+    // 170 (buyer 250 MVA 225 kV, training 230/115 kV). MV-lead taps were 170
     // on all four HMR autotransformers (121 and 158 kV MV), never the HV
     // class. The maker's tap-point insulation decides, so it stays assumed.
     if (spec.tapPoint === "auto_mv_line") {

@@ -31,6 +31,9 @@ const PANEL_TYPE = "VCV-GIII-600Y/72.5-10193W";
 /** A real DeepSeek Harness 0.2.2 window with the plugin's panel open
  *  (2026-12-11, v2.8.1), one in Chinese and one in English. */
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+/** public/dsh/demo.mp4, cut from a recording of the real app (2026-12-11). */
+const DEMO_W = 1600;
+const DEMO_H = 1026;
 
 /** The DeepSeek Harness plugin page (#113), a landing like the MCP page:
  *  the real window up top, then add by name, ask, change it in the panel.
@@ -43,6 +46,14 @@ export function DshGuide() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const main = useRef<HTMLElement>(null);
   useReveal(main);
+  // Reduced motion: the first frame stands still, with its controls.
+  const demo = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = demo.current;
+    if (!v || !window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    v.pause();
+    v.controls = true;
+  }, []);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -77,18 +88,21 @@ export function DshGuide() {
         </LandHero>
 
         <figure className="land-show dsh-show">
-          <img
-            src={`${BASE}/dsh/panel-${lang === "zh" ? "zh" : "en"}.webp`}
-            alt={c.shotAlt}
-            width={2000}
-            height={1378}
-            decoding="async"
+          {/* A real run in DeepSeek Harness: ask, the panel opens, a change in
+              the chat moves it, a change in the panel goes back (3.0.1). */}
+          <video
+            ref={demo}
+            src={`${BASE}/dsh/demo.mp4`}
+            poster={`${BASE}/dsh/demo.webp`}
+            aria-label={c.shotAlt}
+            width={DEMO_W}
+            height={DEMO_H}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
           />
-          <div className="dsh-card dsh-float" aria-hidden>
-            <Bolt />
-            <code className="dsh-card-model">{ASK_TYPE}</code>
-            <span className="dsh-card-btn">{c.openPanel}</span>
-          </div>
         </figure>
 
         <ol className="cli-steps">

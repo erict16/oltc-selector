@@ -1,6 +1,6 @@
 # DeepSeek Harness plugin
 
-The selector as a [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh) plugin. The agent picks the type in the chat; **Open in panel** on its row shows the selector's web page in the right sidebar, on that duty, with every parameter and the wiring sketch. Change anything there and press **Send to chat**: the agent reads the panel and tells you the new type and what changed.
+The selector as a [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh) plugin. The agent picks the type in the chat, and the selector's web page opens in the right sidebar by itself, on that duty, with every parameter and the wiring sketch, in the chat's language. Each new pick in the chat moves the panel to it; **Open in panel** on a row opens that one again. Change anything there and press **Send to chat**: the agent reads the panel and tells you the new type and what changed.
 
 Works offline: the engine and the page are inside the plugin. No prices.
 
@@ -24,7 +24,7 @@ Needs DeepSeek Harness 0.2.2-rc.5 or later. Tested with the web app (`dsh web`),
 | `explain_type` | A type read part by part, with its existence check. Takes domestic or export names. |
 | `read_selector_panel` | `{ web, naming? }`: the type for the form the user changed in the panel. **Send to chat** gives the agent `web`. |
 
-Type names are domestic by default (VCM, VCV-G, CHVT), and the agent says so under the assumptions. Ask for export names (CM2, CV2, SHZVG) and it passes `naming: "export"`. The page in the panel picks names by its language, as the website does.
+The agent gives both names, domestic first (VCM, VCV-G, CHVT) and the export name (CM2, CV2, SHZVG) in brackets, and never asks which. The panel shows the domestic name whatever the app's language (`?naming=domestic`), and the export one only when the agent passed `naming: "export"`.
 
 ## Updates
 

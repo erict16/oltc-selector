@@ -14,7 +14,7 @@
 [![build](https://github.com/erict16/oltc-selector/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/erict16/oltc-selector/actions/workflows/deploy-pages.yml)
 [![license](https://img.shields.io/badge/license-MIT-0f172a)](LICENSE)
 
-### [打开网页版](https://oltc-selector.vercel.app/) · [镜像](https://erict16.github.io/oltc-selector/) · [CLI 页](https://oltc-selector.vercel.app/agents/) · [npm](https://www.npmjs.com/package/oltc-selector) · [更新记录](CHANGELOG.md)
+### [打开网页版](https://oltc-selector.vercel.app/) · [镜像](https://erict16.github.io/oltc-selector/) · [CLI 页](https://oltc-selector.vercel.app/agents/) · [DeepSeek Harness 插件](https://oltc-selector.vercel.app/dsh/) · [npm](https://www.npmjs.com/package/oltc-selector) · [更新记录](CHANGELOG.md)
 
 </div>
 

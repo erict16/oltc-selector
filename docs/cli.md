@@ -137,7 +137,7 @@ Grouped like the cards of the web page.
 |------|---------|
 | `--json` | One JSON object on stdout. Keys below. An update notice still goes to stderr |
 | `--lang en\|zh` | Output language. `OLTC_LANG=en` also works. Default zh |
-| `--naming domestic\|export` | Type names: domestic as the Chinese brochures print them (VCM, VCV-G, CHVT), or export (CM2, CV2, SHZVG). Default domestic, listed under Assumed until given |
+| `--naming domestic\|export` | Which name comes first: domestic as the Chinese brochures print them (VCM, VCV-G, CHVT; default), or export (CM2, CV2, SHZVG). The other name is on the next line (出口型号：… / 国内型号：…) and in JSON as `modelDomestic` and `modelExport` |
 | `--version` / `-v` | Print the version |
 | `--help` / `-h` | The flag list. Also shown when no flag is given |
 | `--no-update-check` | Skip the npm version check |

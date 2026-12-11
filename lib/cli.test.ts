@@ -421,7 +421,7 @@ describe("oltc CLI uneven ranges and tender lines", () => {
     expect(first(["--line", "15 MVA, 33/11 kV, ±8x1.25%, D connection"])).toBe("CV2III-350D/40.5-10193W");
     expect(first(["--line", "10 MVA, 33/11.5 kV, Dyn11, ±8x1.25% coarse/fine"])).toBe("CV2III-350D/40.5-10193G");
     expect(first(["--line", "130 MVA 132/33 kV, +15%/-10%, 11 positions (2.5% steps), linear"])).toMatch(/-12110$/);
-    // 571 A on a 225 kV class III unit: SHZV first (FAM-3; EEMC PO26-667 sold SHZVIII-1000Y).
+    // 571 A on a 225 kV class III unit: SHZV first (FAM-3; buyer PO26-667 sold SHZVIII-1000Y).
     expect(first(["--line", "200 MVA, 225/115 kV; Auto-transformer, vector group YNd11d11; ±8x1.25%"])).toBe(
       "SHZVIII-600Y/72.5B-10193W",
     );

@@ -151,7 +151,7 @@ describe("winding Un → winding Um", () => {
 });
 
 describe("star vs line-end → OLTC Um", () => {
-  it("132 / 138 kV star → 72.5 (Wilson / WEG)", () => {
+  it("132 / 138 kV star → 72.5 ", () => {
     expect(oltcUmFromRatedKv(132, "Y")).toBe(72.5);
     expect(oltcUmFromRatedKv(138, "Y")).toBe(72.5);
   });
@@ -198,7 +198,7 @@ describe("star vs line-end → OLTC Um", () => {
 });
 
 describe("tap-side check I = S / U", () => {
-  it("Wilson 350 MVA 132 kV star −12.5% → 1750 A is tap-side", () => {
+  it("350 MVA 132 kV star −12.5% → 1750 A is tap-side", () => {
     const iRated = throughCurrentFromRated(350, 132, "Y");
     expect(iRated).toBeCloseTo(1531, 0);
     expect(
@@ -294,7 +294,7 @@ describe("same model as filling Um", () => {
   });
 });
 
-describe("Wilson Q30136 via 132 kV tap-side", () => {
+describe("350 MVA case via 132 kV tap-side", () => {
   it("132 kV + Y + 1750 A → 3xSHZVI-2400/72.5B-12233W", () => {
     const umKv = oltcUmFromRatedKv(132, "Y");
     const input: SelectInput = {
