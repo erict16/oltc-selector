@@ -4,7 +4,7 @@
  * and zip it as pack-dsh/oltc-selector-dsh-<version>.zip.
  * Published to npm as oltc-selector-dsh (2026-12-11 Eric), so DeepSeek Harness
  * installs it by name and offers its updates:
- *   npm run pack:dsh && npm publish pack-dsh/oltc-selector-dsh
+ *   npm run pack:dsh && npm publish ./pack-dsh/oltc-selector-dsh
  * The zip is for a computer with no internet.
  *
  * Needs the page built for it first: `OLTC_EMBED=1 npm run build` (out/,
