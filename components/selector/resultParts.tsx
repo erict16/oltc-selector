@@ -34,23 +34,9 @@ export function BasisTable({
   const a = dutyA != null && dutyA > 0 ? dutyA : null;
   const u = ok && stepV > 0 ? stepV : null;
   const kva = a != null && u != null ? (a * u) / 1000 : null;
-  // #111: say which current the safety factor multiplies. Shown only when
-  // the duty came from the capacity and the lowest tap or k changed it.
-  const k = ok && duty.maxA > 0 && duty.dutyA > 0 ? duty.dutyA / duty.maxA : 1;
-  const iPath =
-    ok &&
-    a != null &&
-    duty.maxRule === "full_range" &&
-    Number.isFinite(duty.ratedA) &&
-    duty.ratedA > 0 &&
-    Math.abs(a - duty.dutyA) < 0.05 &&
-    (duty.maxA - duty.ratedA > 0.05 || k > 1.0001)
-      ? t(lang, "kpiImaxPath", {
-          r: `${round1(duty.ratedA)} A`,
-          m: `${round1(duty.maxA)} A`,
-          k: k > 1.0001 ? ` × ${round1(Math.round(k * 100) / 100)}` : "",
-        })
-      : null;
+  // #111 had a line under the current bar, 额定 → 最负分接; it went on
+  // 2026-12-11 (Eric: "这个去掉啊 ui好丑"). The safety factor's label says
+  // which current it multiplies.
   // Every row is one line: name, duty, rating, use. Insulation is not here:
   // it is a class, not a load, so its bar always read 97–100 % (145 / 145)
   // and looked like a limit reached (2026-11-14 Eric). The class and its
@@ -71,7 +57,6 @@ export function BasisTable({
       unit: "A",
       rating: model ? `${model.currentA}` : null,
       use: useOf(a, model?.currentA),
-      path: iPath,
     },
     {
       key: "u",
