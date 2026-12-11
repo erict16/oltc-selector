@@ -11,6 +11,7 @@
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { bothNames, toExport } from "./domesticModel";
 import { APP_VERSION } from "./appVersion";
 import { SERIES } from "./catalog";
 import { runCli } from "./cli";
@@ -88,6 +89,12 @@ export const SELECT_SHAPE = {
   c2_ac: num("Stated AC withstand, distance c2 (kV). --c2-ac").optional(),
   grade: z.enum(["B", "C", "D", "DE"]).describe("Selector grade picked by hand. On-load only. --grade").optional(),
   lang: z.enum(["zh", "en"]).describe("Language of the reasons and notes. Default zh.").optional(),
+  naming: z
+    .enum(["export", "domestic"])
+    .describe(
+      "Type names in model / alts: export (CM2, CV2, SHZVG; default) or domestic, as the Chinese brochures print them (VCM, VCV-G, CHVT). modelExport and modelDomestic are always given. --naming",
+    )
+    .optional(),
 };
 
 export type SelectArgs = { [K in keyof typeof SELECT_SHAPE]?: z.infer<(typeof SELECT_SHAPE)[K]> };
@@ -95,6 +102,7 @@ export type SelectArgs = { [K in keyof typeof SELECT_SHAPE]?: z.infer<(typeof SE
 /** Parameters that are a plain `--flag value`. Order is the order on the command line. */
 const VALUE_FLAGS: [keyof SelectArgs, string][] = [
   ["line", "--line"],
+  ["naming", "--naming"],
   ["mva", "--mva"],
   ["kv", "--kv"],
   ["iu", "--iu"],
@@ -222,7 +230,9 @@ function tapCodeParts(code: string, lang: Lang): Record<string, unknown> | null 
 
 export function explainType(raw: string, langIn?: string): Record<string, unknown> {
   const lang: Lang = langIn === "en" ? "en" : "zh";
-  const parts = parseTypeString(raw);
+  // A domestic name (VCM…, VCV-G…, CHVT…) reads as its export type (#110).
+  const exportRaw = toExport(raw.trim());
+  const parts = parseTypeString(exportRaw);
   if (!parts) {
     return {
       ok: false,
@@ -235,7 +245,7 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
       ],
     };
   }
-  const normalized = normalizeType(raw);
+  const normalized = normalizeType(exportRaw);
   const series = SERIES.find((s) => s.code === parts.family);
   const exists = commercialTypeExists(normalized);
   const notes: string[] = [];
@@ -253,6 +263,8 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
     version: APP_VERSION,
     input: raw,
     normalized,
+    ...bothNames(normalized),
+    inputNaming: exportRaw === raw.trim() ? "export" : "domestic",
     exists,
     family: series
       ? {
@@ -280,6 +292,8 @@ const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selec
 Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
 When you answer the user, always give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
 Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
+When modelDomestic is not null the family has two names: give both, labelled 出口型号 (modelExport) and 国内型号 (modelDomestic). explain_type reads either name; its inputNaming says which one the user gave.
+modelDomestic 不为空时，两个名字都要给，并标明 出口型号 / 国内型号。
 选型结果必须连同 why、cautions（须注意）、assumptions（假定）一起告诉用户；有 umChoices 时列出各 Um 档型号。不要自己编型号。`;
 
 function asResult(obj: Record<string, unknown>) {

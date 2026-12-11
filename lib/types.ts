@@ -117,6 +117,8 @@ export interface SelectInput {
 
 export interface SeriesDef {
   id: string;
+  /** Prefix in the Chinese (domestic) brochures, when it differs: CM2 → VCM. */
+  domesticCode?: string;
   code: string;
   nameEn: string;
   nameZh: string;

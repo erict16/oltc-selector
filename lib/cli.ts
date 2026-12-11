@@ -21,6 +21,7 @@ import {
   type TenderLine,
 } from "./nameplate";
 import { commercialTypeExists } from "./typeExists";
+import { bothNames, displayModel, displayNote, type Naming } from "./domesticModel";
 import type {
   Connection,
   DutyKind,
@@ -36,6 +37,8 @@ import type {
 export type CliArgs = {
   /** Output language: zh (default) or en (2026-11-07: overseas engineers). */
   lang?: "zh" | "en";
+  /** Type names: export (default) or domestic, the Chinese brochures' (#110). */
+  naming?: Naming;
   iu?: number;
   mva?: number;
   kv?: number;
@@ -150,7 +153,7 @@ const DISTANCE_FLAGS: Record<string, "bLi" | "bAc" | "c1Li" | "c1Ac" | "c2Li" | 
 
 /** Every flag the parser reads, for "did you mean" (and the MCP parameter check). */
 export const KNOWN_FLAGS = [
-  "--help", "--version", "--json", "--lang", "--no-update-check", "--octc", "--oil",
+  "--help", "--version", "--json", "--lang", "--naming", "--no-update-check", "--octc", "--oil",
   "--vacuum", "--iu", "--imax", "--os-imax", "--market", "--across-li", "--across-ac",
   "--b-li", "--b-ac", "--c1-li", "--c1-ac", "--c2-li", "--c2-ac", "--grade",
   "--mva", "--kv", "--um", "--ust", "--step-pct", "--k", "--conn", "--connection",
@@ -279,6 +282,13 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
       const l = (v ?? "").toLowerCase();
       if (l !== "en" && l !== "zh") throw new CliError("--lang must be en or zh");
       out.lang = l;
+      continue;
+    }
+    if (a === "--naming" || a.startsWith("--naming=")) {
+      const v = (a.includes("=") ? a.slice(9) : argv[++i]) ?? "";
+      const n = v.toLowerCase();
+      if (n !== "export" && n !== "domestic") throw new CliError("--naming must be export or domestic");
+      out.naming = n;
       continue;
     }
     // Read by scripts/oltc.ts before the update check; nothing to select on.
@@ -833,9 +843,13 @@ Flags:
   --contact          OCTC contact e.g. 6x5.
   --phases           I|II|III. Default III.
   --json             Machine-readable result (still no prices). Keys: ok, version,
-                     model, why, alts, cautions, resolved (the duty as numbers),
+                     model, naming, modelExport, modelDomestic, why, alts, cautions, resolved (the duty as numbers),
                      line, basis, umChoices, assumptions, errors. Errors are JSON too.
   --lang en|zh       Output language (default zh; OLTC_LANG=en also works).
+  --naming export|domestic
+                     Type names: export (CM2, CV2, SHZVG; default) or domestic, as
+                     the Chinese brochures print them (VCM, VCV-G, CHVT). --json
+                     gives both as modelExport / modelDomestic.
   --version, -v      Print the version.
   --no-update-check  Skip the check for a newer version on each run. The check only
                      prints a notice on stderr; it never installs anything.
@@ -1586,8 +1600,20 @@ export function formatCliText(input: SelectInput, args?: CliArgs): string {
     3,
     input,
   );
+  const naming: Naming = args?.naming ?? "export";
+  const nm = (m: string) => displayModel(m, naming);
+  const nn = (t: string) => displayNote(t, naming);
+  // #110: say which name this is, and give the other one beside it.
+  const names = bothNames(primary.model);
   const lines = [
-    primary.model,
+    nm(primary.model),
+    ...(names.modelDomestic
+      ? [
+          naming === "domestic"
+            ? `${en ? "Export type: " : "出口型号："}${names.modelExport}`
+            : `${en ? "Domestic type: " : "国内型号："}${names.modelDomestic}`,
+        ]
+      : []),
     en
       ? primary.reasonsEn[0] || "Lowest type that meets the duty"
       : primary.reasonsZh[0] || primary.reasonsEn[0] || "最低满足",
@@ -1595,14 +1621,14 @@ export function formatCliText(input: SelectInput, args?: CliArgs): string {
   const duty = args ? cliDuty(args) : null;
   const note = en ? "Note: " : "注意：";
   if (duty?.ok) lines.push(en ? `Basis: ${basisLineEn(duty)}` : `依据：${basisLineZh(duty)}`);
-  for (const c of en ? primary.cautionsEn : primary.cautionsZh) lines.push(`${note}${c}`);
-  for (const c of (en ? duty?.cautionsEn : duty?.cautionsZh) ?? []) lines.push(`${note}${c}`);
+  for (const c of en ? primary.cautionsEn : primary.cautionsZh) lines.push(`${note}${nn(c)}`);
+  for (const c of (en ? duty?.cautionsEn : duty?.cautionsZh) ?? []) lines.push(`${note}${nn(c)}`);
   for (const c of cliNotes(args, input, primary.umKv, en, [...primary.cautionsEn, ...primary.cautionsZh])) {
     lines.push(`${note}${c}`);
   }
   const choices = args && duty?.ok ? umChoicesFor(args, input) : [];
   if (choices.length > 1) {
-    const list = choices.map((c) => `Um ${c.um} → ${c.model ?? (en ? "none" : "无")}`).join(" · ");
+    const list = choices.map((c) => `Um ${c.um} → ${c.model ? nm(c.model) : en ? "none" : "无"}`).join(" · ");
     lines.push(
       en
         ? `By insulation class: ${list} (set it with --earth-um)`
@@ -1619,7 +1645,7 @@ export function formatCliText(input: SelectInput, args?: CliArgs): string {
   if (alts.length) {
     lines.push("");
     lines.push(en ? "Other types that cover the duty" : "其他可选");
-    for (const a of alts) lines.push(a.model);
+    for (const a of alts) lines.push(nm(a.model));
   }
   if (args) {
     const shown = assumptionsShown(args, primary.seriesCode);
@@ -1646,17 +1672,24 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
     input,
   ).map((r) => r.model);
   const en = args?.lang === "en";
+  const naming: Naming = args?.naming ?? "export";
+  const nm = (m: string) => displayModel(m, naming);
+  const nn = (t: string) => displayNote(t, naming);
   const dutyJ = args ? cliDuty(args) : null;
   const hint = out.ok ? null : noTypeHint(args, en);
   const payload = {
     ok: out.ok && primary != null,
     version: APP_VERSION,
-    model: primary?.model ?? null,
+    model: primary ? nm(primary.model) : null,
+    naming,
+    // Both spellings, whatever --naming says: an agent or a quote need not guess.
+    ...(primary ? bothNames(primary.model) : { modelExport: null, modelDomestic: null }),
     why: en ? (primary?.reasonsEn[0] ?? null) : (primary?.reasonsZh[0] ?? primary?.reasonsEn[0] ?? null),
-    alts,
-    cautions: en
+    alts: alts.map(nm),
+    cautions: (en
       ? [...(primary?.cautionsEn ?? []), ...(dutyJ?.cautionsEn ?? []), ...cliNotes(args, input, primary?.umKv ?? null, true, primary?.cautionsEn)]
-      : [...(primary?.cautionsZh ?? []), ...(dutyJ?.cautionsZh ?? []), ...cliNotes(args, input, primary?.umKv ?? null, false, primary?.cautionsZh)],
+      : [...(primary?.cautionsZh ?? []), ...(dutyJ?.cautionsZh ?? []), ...cliNotes(args, input, primary?.umKv ?? null, false, primary?.cautionsZh)]
+    ).map(nn),
     // What the engine was asked, as numbers: no prose to parse.
     resolved: {
       dutyKind: input.dutyKind,
@@ -1708,7 +1741,7 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
           }
         : null;
     })(),
-    umChoices: args ? umChoicesFor(args, input) : [],
+    umChoices: args ? umChoicesFor(args, input).map((c) => ({ ...c, model: c.model ? nm(c.model) : null })) : [],
     assumptions: args
       ? assumptionsFromArgs(args, primary?.seriesCode).map((a) => (en ? assumptionEn(a) : a))
       : [],
