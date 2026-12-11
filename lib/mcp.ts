@@ -7,10 +7,14 @@
  *   select_tap_changer  the CLI's --json run, its parameters named after the flags
  *   explain_type        a type string read part by part, with its existence check
  *
- * No network, no prices, no update check: an intranet copy is replaced by hand.
+ * No prices. The one outside call is the update check (#114, lib/mcpUpdate.ts):
+ * it asks GitHub for the latest release once a day, sends nothing about the
+ * selection, and only says so. OLTC_NO_UPDATE_CHECK=1 turns it off.
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { bothNames, toExport } from "./domesticModel";
+import { updateField } from "./mcpUpdate";
 import { APP_VERSION } from "./appVersion";
 import { SERIES } from "./catalog";
 import { runCli } from "./cli";
@@ -88,6 +92,12 @@ export const SELECT_SHAPE = {
   c2_ac: num("Stated AC withstand, distance c2 (kV). --c2-ac").optional(),
   grade: z.enum(["B", "C", "D", "DE"]).describe("Selector grade picked by hand. On-load only. --grade").optional(),
   lang: z.enum(["zh", "en"]).describe("Language of the reasons and notes. Default zh.").optional(),
+  naming: z
+    .enum(["export", "domestic"])
+    .describe(
+      "Type names in model / alts: export (CM2, CV2, SHZVG; default) or domestic, as the Chinese brochures print them (VCM, VCV-G, CHVT). modelExport and modelDomestic are always given. --naming",
+    )
+    .optional(),
 };
 
 export type SelectArgs = { [K in keyof typeof SELECT_SHAPE]?: z.infer<(typeof SELECT_SHAPE)[K]> };
@@ -95,6 +105,7 @@ export type SelectArgs = { [K in keyof typeof SELECT_SHAPE]?: z.infer<(typeof SE
 /** Parameters that are a plain `--flag value`. Order is the order on the command line. */
 const VALUE_FLAGS: [keyof SelectArgs, string][] = [
   ["line", "--line"],
+  ["naming", "--naming"],
   ["mva", "--mva"],
   ["kv", "--kv"],
   ["iu", "--iu"],
@@ -165,7 +176,7 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
     stderr: () => {},
   });
   const obj = JSON.parse(out) as Record<string, unknown>;
-  return { ...obj, cli: shellLine(argv), disclaimer: DISCLAIMER[lang] };
+  return { ...obj, cli: shellLine(argv), disclaimer: DISCLAIMER[lang], ...updateField(APP_VERSION) };
 }
 
 const STRUCTURE_ZH: Record<string, string> = {
@@ -222,7 +233,9 @@ function tapCodeParts(code: string, lang: Lang): Record<string, unknown> | null 
 
 export function explainType(raw: string, langIn?: string): Record<string, unknown> {
   const lang: Lang = langIn === "en" ? "en" : "zh";
-  const parts = parseTypeString(raw);
+  // A domestic name (VCM…, VCV-G…, CHVT…) reads as its export type (#110).
+  const exportRaw = toExport(raw.trim());
+  const parts = parseTypeString(exportRaw);
   if (!parts) {
     return {
       ok: false,
@@ -235,7 +248,7 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
       ],
     };
   }
-  const normalized = normalizeType(raw);
+  const normalized = normalizeType(exportRaw);
   const series = SERIES.find((s) => s.code === parts.family);
   const exists = commercialTypeExists(normalized);
   const notes: string[] = [];
@@ -253,6 +266,8 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
     version: APP_VERSION,
     input: raw,
     normalized,
+    ...bothNames(normalized),
+    inputNaming: exportRaw === raw.trim() ? "export" : "domestic",
     exists,
     family: series
       ? {
@@ -273,14 +288,34 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
     tapCode: parts.tapCode,
     tapCodeParts: tapCodeParts(parts.tapCode, lang),
     notes,
+    ...updateField(APP_VERSION),
   };
 }
 
-const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selector ${APP_VERSION}). No prices.
+export const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selector ${APP_VERSION}). No prices.
 Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
 When you answer the user, always give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
 Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
+Type names are domestic by default (VCM, VCV-G, CHVT). If the user has not said domestic or export, ask, and call again with naming = export for an export job. explain_type reads either name; inputNaming says which the user gave.
+型号默认按国内命名。用户没说国内还是出口时要问；出口就用 naming = export 再调一次。
 选型结果必须连同 why、cautions（须注意）、assumptions（假定）一起告诉用户；有 umChoices 时列出各 Um 档型号。不要自己编型号。`;
+
+export const SELECT_DESCRIPTION =
+  "Pick the smallest catalogue on-load (OLTC) or off-circuit (OCTC) tap-changer type that covers a transformer duty. " +
+  "Give either a tender line (line), or capacity and voltage (mva + kv, with tap), or current and Um (iu + um). " +
+  "Returns model, why, alts, cautions, assumptions, umChoices and the equivalent oltc command line (cli). " +
+  "Relay cautions and assumptions to the user with the model. " +
+  "按变压器工况选有载/无载分接开关型号。返回型号、理由、须注意事项和假定，回答时都要转述。";
+
+export const EXPLAIN_DESCRIPTION =
+  "Read a tap-changer type string part by part (family, phases, current, connection, Um, selector grade, tap code) " +
+  "and check that the type exists in the brochure or the 2025 list (exists). " +
+  "解读分接开关型号的每一段，并检查目录里是否有这个型号。";
+
+export const EXPLAIN_SHAPE = {
+  type: z.string().describe('The type, e.g. "VCV-GIII-350Y/72.5-10193W" or "CV2III-350Y/72.5-10193W".'),
+  lang: z.enum(["zh", "en"]).describe("Language. Default zh.").optional(),
+};
 
 function asResult(obj: Record<string, unknown>) {
   return {
@@ -300,12 +335,7 @@ export function createOltcServer(): McpServer {
     "select_tap_changer",
     {
       title: "Select a tap-changer type",
-      description:
-        "Pick the smallest catalogue on-load (OLTC) or off-circuit (OCTC) tap-changer type that covers a transformer duty. " +
-        "Give either a tender line (line), or capacity and voltage (mva + kv, with tap), or current and Um (iu + um). " +
-        "Returns model, why, alts, cautions, assumptions, umChoices and the equivalent oltc command line (cli). " +
-        "Relay cautions and assumptions to the user with the model. " +
-        "按变压器工况选有载/无载分接开关型号。返回型号、理由、须注意事项和假定，回答时都要转述。",
+      description: SELECT_DESCRIPTION,
       inputSchema: SELECT_SHAPE,
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     },
@@ -316,14 +346,8 @@ export function createOltcServer(): McpServer {
     "explain_type",
     {
       title: "Explain a tap-changer type",
-      description:
-        "Read a tap-changer type string part by part (family, phases, current, connection, Um, selector grade, tap code) " +
-        "and check that the type exists in the brochure or the 2025 list (exists). " +
-        "解读分接开关型号的每一段，并检查目录里是否有这个型号。",
-      inputSchema: {
-        type: z.string().describe('The type, e.g. "CV2III-350Y/72.5-10193W".'),
-        lang: z.enum(["zh", "en"]).describe("Language. Default zh.").optional(),
-      },
+      description: EXPLAIN_DESCRIPTION,
+      inputSchema: EXPLAIN_SHAPE,
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     },
     async ({ type, lang }) => asResult(explainType(type, lang)),

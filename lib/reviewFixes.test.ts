@@ -10,7 +10,7 @@ import type { SelectInput } from "./types";
 function cli(...argv: string[]): { code: number; out: string; err: string } {
   let out = "";
   let err = "";
-  const code = runCli(["--lang", "en", ...argv], {
+  const code = runCli(["--lang", "en", "--naming", "export", ...argv], {
     stdout: (s) => (out += s),
     stderr: (s) => (err += s),
   });

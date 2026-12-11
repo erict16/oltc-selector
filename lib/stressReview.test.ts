@@ -59,7 +59,7 @@ describe("across-tap above every grade", () => {
     const out = run({ mounting: "on_tank", acrossTapBilKv: 285 });
     const r = out.results[0]!;
     expect(r.seriesCode).toBe("HWV");
-    expect(r.cautionsZh.join()).toContain("调压绕组间绝缘未校验");
+    expect(r.cautionsZh.join()).toContain("这项绝缘没有校验");
   });
 });
 
@@ -95,7 +95,7 @@ describe("tap codes outside Fig. 3-3", () => {
       { plusMinusSteps: undefined, positions: 20, midPositions: undefined }, // 12201W
     ]) {
       const r = run(p).results[0]!;
-      expect(r.cautionsZh.join(), r.model).toContain("不在样本图 3-3");
+      expect(r.cautionsZh.join(), r.model).toContain("不在样本标准接线内");
     }
   });
 });

@@ -14,7 +14,7 @@ import type { SelectInput } from "./types";
 
 function cli(args: string): { code: number; out: string } {
   let out = "";
-  const code = runCli(args.split(" "), {
+  const code = runCli([...args.split(" "), "--naming", "export"], {
     stdout: (s) => (out += s),
     stderr: (s) => (out += s),
   });
@@ -75,7 +75,7 @@ describe("D1 OS Imax on the capacity path", () => {
     expect(j.model).toBe("CVIII-350Y/72.5-10191W");
     expect(j.basis?.maxA).toBe(334);
     expect(j.basis?.maxRule).toBe("stated");
-    expect(j.cautions.join()).toContain("最大电流分接");
+    expect(j.cautions.join()).toContain("限流");
   });
 
   it("without a stated Imax the full range stays (376.6 A, CMIII-500Y)", () => {
@@ -99,7 +99,7 @@ describe("D1 OS Imax on the capacity path", () => {
     const full = deriveDuty(spec({ mva: 63, tapKv: 115, minusSteps: 9, stepFraction: 0.0178 })).maxA;
     expect(j.basis?.maxA).toBeCloseTo(full, 1);
     expect(full).toBeGreaterThan(316.3);
-    expect(j.cautions.join()).toContain("低于额定 316.3 A：不采用");
+    expect(j.cautions.join()).toContain("低于额定电流，已改按计算值");
   });
 
   it("a stated Imax far above the full range is used, with a data caution", () => {
@@ -145,13 +145,13 @@ describe("D3 OS Ust is a floor and the basis shows it", () => {
     const j = cliJson("--mva 40 --kv 115 --tap neutral --pm 9 --step-pct 1.78 --ust 2047");
     expect(j.model).toBe("CM2III-500Y/72.5B-10191W");
     expect(j.basis?.stepV).toBe(2047);
-    expect(j.cautions.join()).toContain("像线电压值");
+    expect(j.cautions.join()).toContain("像是线电压");
   });
 
   it("69 kV line value 862.5 V: caution, primary unchanged (E-CV2250254)", () => {
     const j = cliJson("--mva 20 --kv 69 --tap neutral --pm 8 --step-pct 1.25 --ust 862.5");
     expect(j.model).toBe("CV2III-350Y/72.5-10193W");
-    expect(j.cautions.join()).toContain("像线电压值");
+    expect(j.cautions.join()).toContain("像是线电压");
   });
 
   it("--ust below the derived step never lowers it", () => {
@@ -168,13 +168,13 @@ describe("D3 OS Ust is a floor and the basis shows it", () => {
 describe("D5 variable flux on autotransformers", () => {
   const AUTO = "--mva 250 --kind auto --hv 230 --mv 121 --tap mv-line --pm 6 --step-pct 2 --oil";
   it("caution present when Ust is derived", () => {
-    expect(cliJson(AUTO).cautions.join()).toContain("要分接表");
+    expect(cliJson(AUTO).cautions.join()).toContain("分接表");
   });
 
   it("--ust 1477 is the maker's Ust_max (E-M250131-132): used, caution gone", () => {
     const j = cliJson(`${AUTO} --ust 1477`);
     expect(j.basis?.stepV).toBe(1477);
-    expect(j.cautions.join()).not.toContain("要分接表");
+    expect(j.cautions.join()).not.toContain("分接表");
   });
 
   it("two-winding neutral has no variable-flux caution", () => {

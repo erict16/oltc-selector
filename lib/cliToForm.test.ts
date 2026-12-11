@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { runCli } from "./cli";
+import { formFromArgs, webHashFromArgv } from "./cliToForm";
+import { parseCliArgs } from "./cli";
+import { selectOltc } from "./engine";
+import { formSelectInput } from "./formState";
+import { decodeForm } from "./formUrl";
+
+const cliModel = (argv: string[]) => {
+  let out = "";
+  runCli([...argv, "--json", "--naming", "export", "--no-update-check"], { stdout: (s) => (out += s), stderr: () => {} });
+  return JSON.parse(out).model as string | null;
+};
+const pageModel = (hash: string) => {
+  const { form } = decodeForm(hash);
+  const s = formSelectInput(form);
+  return s.ok ? (selectOltc(s.input).results[0]?.model ?? null) : null;
+};
+
+// The CLI page's examples and the cases agents send most.
+const CASES: string[][] = [
+  ["--mva", "25", "--kv", "110", "--tap", "neutral"],
+  ["--mva", "50", "--kv", "220", "--tap", "neutral", "--reg", "W", "--pm", "8", "--step-pct", "1.5"],
+  ["--mva", "50", "--kv", "220", "--tap", "neutral", "--reg", "W", "--pm", "8", "--step-pct", "1.5", "--earth-um", "252"],
+  ["--mva", "50", "--kv", "220", "--tap", "neutral", "--reg", "W", "--pm", "8", "--step-pct", "1.5", "--k", "1.2"],
+  ["--mva", "16", "--kv", "22", "--tap", "line", "--winding", "star"],
+  ["--mva", "40", "--kv", "110", "--range", "+4/-12x1.25%"],
+  ["--mva", "25", "--kv", "110", "--tap", "neutral", "--earth-um", "126"],
+  ["--mva", "125", "--kind", "auto", "--tap", "junction", "--hv", "225", "--mv", "115"],
+  ["--mva", "125", "--kind", "auto", "--tap", "neutral", "--hv", "225", "--mv", "115"],
+  ["--mva", "63", "--kv", "110", "--tap", "neutral", "--reg", "G", "--pm", "8"],
+  ["--iu", "350", "--um", "40.5", "--conn", "D"],
+  ["--iu", "600", "--um", "72.5", "--conn", "Y", "--structure", "combined"],
+  ["--iu", "600", "--um", "126", "--conn", "Y", "--reg", "W", "--pm", "8", "--ust", "1500"],
+  ["--line", "125MVA 225±8x1,25%/115/35kV YNa0d11"],
+  ["--line", "180MVA 220±8x1.25%/115/37kV YNyn0d11"],
+  ["--octc", "--iu", "800", "--um", "72.5", "--conn", "D", "--series", "II", "--contact", "6x5"],
+];
+
+describe("CLI argv → web form (#113)", () => {
+  for (const argv of CASES) {
+    it(`same type on the page: ${argv.join(" ")}`, () => {
+      const hash = webHashFromArgv(argv);
+      expect(hash).not.toBe("");
+      expect(pageModel(hash)).toBe(cliModel(argv));
+    });
+  }
+  it("keeps the capacity and the factor on the form", () => {
+    const argv = ["--mva", "50", "--kv", "220", "--k", "1.2"];
+    const f = formFromArgs(parseCliArgs(argv), argv);
+    expect(f.transformerMva).toBe(50);
+    expect(f.windingRatedKv).toBe(220);
+    expect(f.safetyK).toBe(1.2);
+  });
+  it("a bad argv gives no link", () => {
+    expect(webHashFromArgv(["--iu", "abc"])).toBe("");
+  });
+  it("the page drops a hand-picked grade from an old link (2026-12-11)", () => {
+    const hash = webHashFromArgv(["--mva", "50", "--kv", "220", "--tap", "neutral", "--earth-um", "252"]);
+    expect(pageModel(`${hash}&sz=C`)).toBe(pageModel(hash));
+  });
+});

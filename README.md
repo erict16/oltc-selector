@@ -114,13 +114,17 @@ The web page, the AI assistant, the CLI and the MCP server run the same engine (
 
 ## MCP server
 
-For an agent platform that cannot run shell commands, such as Dify, Coze or an in-house agent on a self-hosted model. The npm package has a second command, `oltc-mcp`: one file, Node.js 20, no network.
+For any agent that speaks MCP: ChatGPT, Claude Code, WorkBuddy or an in-house agent on a self-hosted model. The npm package has a second command, `oltc-mcp`: one file, Node.js 20, works offline. Its one outside call is a daily check for a newer release (`OLTC_NO_UPDATE_CHECK=1` turns it off).
 
 ```bash
 oltc-mcp --http --host 0.0.0.0 --port 8787   # endpoint /mcp
 ```
 
 Two read-only tools: `select_tap_changer` (the CLI flags as parameters, the CLI's JSON back) and `explain_type` (a type read part by part, with its existence check). Docker, stdio and the token are in [docs/mcp.md](docs/mcp.md).
+
+## DeepSeek Harness plugin
+
+The agent picks the type; **Open in panel** shows the selector's web page beside the chat, with every parameter and the wiring sketch. Change it there and **Send to chat** for the new type. Offline, no prices. Add it by name in Plugins: `oltc-selector-dsh` ([plugin page](https://oltc-selector.vercel.app/dsh/), [docs/dsh.md](docs/dsh.md)).
 
 ## How it picks
 

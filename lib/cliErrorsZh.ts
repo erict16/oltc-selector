@@ -24,6 +24,7 @@ const ROWS: Array<[RegExp, string | ((m: RegExpMatchArray) => string)]> = [
   [/^Missing value for (\S+)$/, "$1 缺少值"],
   [/^(\S+) is given twice$/, "$1 给了两次"],
   [/^--lang must be en or zh$/, "--lang 只能是 en 或 zh"],
+  [/^--naming must be export or domestic$/, "--naming 只能是 export（出口）或 domestic（国内）"],
   [/^--octc conflicts with --duty oltc\. Drop one\.$/, "--octc 和 --duty oltc 矛盾，请去掉一个。"],
   [/^Give --oil or --vacuum, not both$/, "--oil 和 --vacuum 只能给一个"],
   [/^Give --iu or --imax, not both$/, "--iu 和 --imax 只能给一个"],

@@ -413,6 +413,7 @@ export const SERIES: SeriesDef[] = [
   {
     id: "shzvg",
     code: "SHZVG",
+    domesticCode: "CHVT",
     nameEn: "SHZVG in-tank vacuum OLTC (high current)",
     nameZh: "SHZVG 箱内真空有载开关（大电流）",
     mounting: ["in_tank"],
@@ -478,6 +479,7 @@ export const SERIES: SeriesDef[] = [
   {
     id: "cm2",
     code: "CM2",
+    domesticCode: "VCM",
     nameEn: "CM2 in-tank vacuum OLTC (combined)",
     nameZh: "CM2 箱内真空有载开关（组合式）",
     mounting: ["in_tank"],
@@ -587,6 +589,7 @@ export const SERIES: SeriesDef[] = [
   {
     id: "cv2",
     code: "CV2",
+    domesticCode: "VCV-G",
     nameEn: "CV2 in-tank vacuum compound OLTC (selector switch)",
     nameZh: "CV2 箱内真空复合式有载开关（选择开关）",
     mounting: ["in_tank"],

@@ -32,6 +32,7 @@ function collectNotes(): Set<string> {
     { plusMinusSteps: 11, midPositions: 1 },
     { umKv: 126, acrossTapBilKv: 400 },
     { selectorSize: "A", umKv: 170 },
+    { selectorSize: "C", umKv: 252 },
     { throughCurrentA: 0 },
     { umKv: 0 },
     { stepVoltageV: Number.NaN },

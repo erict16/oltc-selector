@@ -11,7 +11,7 @@ import { truncatedTapCode, unevenTapGeometry } from "../scripts/replayTap";
 function cli(argv: string[]): { code: number; out: string; err: string } {
   let out = "";
   let err = "";
-  const code = runCli([...argv, "--no-update-check"], {
+  const code = runCli([...argv, "--no-update-check", "--naming", "export"], {
     stdout: (s) => {
       out += s;
     },
@@ -65,7 +65,7 @@ describe("ENGINE-1 half-given across-tap stress keeps the Um default", () => {
     expect(first(["--iu", "550", "--um", "170", "--phases", "I"])).toBe("CM2I-600/170D-10193W");
     const both = cli([...one, "--across-ac", "82"]);
     expect(both.out.split(/\r?\n/)[0]).toBe("CM2I-600/170C-10193W");
-    expect(both.out).toContain("低于 Um 170 kV 的默认 D");
+    expect(both.out).toContain("低于 Um 170 kV 默认的 D");
   });
 
   it("CLI: AC 50 alone on a 220 kV neutral stays 252D", () => {

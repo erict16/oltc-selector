@@ -16,3 +16,4 @@ lib/basePrices.data.json
 .icon-work/
 # Sold-order data (buyer names, serials): local only.
 docs/replay/
+pack-dsh

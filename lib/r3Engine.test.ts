@@ -14,7 +14,7 @@ import { osLowestTapCurrent, osMarket } from "../scripts/replayTap";
 function cli(argv: string[]): { code: number; out: string; err: string } {
   let out = "";
   let err = "";
-  const code = runCli([...argv, "--no-update-check"], {
+  const code = runCli([...argv, "--no-update-check", "--naming", "export"], {
     stdout: (s) => {
       out += s;
     },
@@ -76,7 +76,7 @@ describe("ENGINE-5 a contact written with its grade letter is read", () => {
 });
 
 describe("ENGINE-6 OCTC auto falls back to the covering Ums when the duty Um has no row", () => {
-  const caution = "40.5 kV 价目表没有满足此工况的型号：上靠至 72.5 kV。";
+  const caution = "40.5 kV 级没有满足此工况的型号，已自动上靠到 72.5 kV。";
   it.each([
     ["--mva 6.3 --kv 36.75 --tap neutral --winding star --octc --pm 4 --step-pct 2.5", "WSLIV-600Y/72.5-9x8B"],
     ["--mva 16 --kv 35 --tap line --winding delta --octc --pm 4 --step-pct 1.25", "WSLIV-600D/72.5-9x8B"],
@@ -161,7 +161,7 @@ describe("ENGINE-8 the lowest-tap current is not capped at −45%", () => {
     const cur = Number(top.match(/-(\d+)\//)?.[1]);
     expect(cur).toBeGreaterThanOrEqual(600);
     expect(r.out).toContain("最低档 519.2 A");
-    expect(r.out).toContain("负分接范围 48% 异常大：最低档电流 519.2 A，请核对 OS。");
+    expect(r.out).toContain("负分接范围 48% 偏大，最低档电流达 519.2 A，请核对 OS。");
   });
 
   const spec = (o: Partial<TransformerSpec>): TransformerSpec => ({
@@ -231,7 +231,7 @@ describe("ENGINE-10 a stress step above the 330 kV-class step is named", () => {
     const r = cli(args(`${argv} --across-li 500`));
     expect(r.out.split(/\r?\n/)[0]).toBe("SHZVIII-400Y/126DE-14273G");
     expect(r.out).not.toContain("选择器等级上调一级为 DE");
-    expect(r.out).toContain("选择器等级 DE 依据给定的调压绕组间 雷电 500 kV（330 kV 级上调为 D）。");
+    expect(r.out).toContain("选择器等级 DE 按给定的调压绕组间 雷电 500 kV 选（330 kV 级已上调为 D）。");
   });
 
   it("without the stress the class caution stays", () => {
@@ -251,7 +251,7 @@ describe("ORDERS-11 Turkish 110 kV-class star neutrals take 72.5C (buyer practic
     const input = cliToSelectInput(parseCliArgs([...args(tr154), "--no-update-check"]));
     const top = selectOltc({ ...input, market: "TR" }).results[0]!;
     expect(top.model).toBe("CM2III-500Y/72.5C-14273G");
-    expect(top.cautionsZh.join("\n")).toContain("选择器等级上调为 C：土耳其 110 kV 级中性点通常取 C（B 也满足）。");
+    expect(top.cautionsZh.join("\n")).toContain("按土耳其 110 kV 级惯例，选择器等级已自动取 C（B 也满足）。");
   });
 
   it("no market stays 72.5B", () => {

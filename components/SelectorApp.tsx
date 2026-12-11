@@ -16,6 +16,7 @@ import { useStickyBoth } from "@/components/selector/useStickyBoth";
 import { copyText } from "@/lib/clipboard";
 import { INITIAL_FORM, type FormState } from "@/lib/formState";
 import { t } from "@/lib/i18n";
+import { dshGuide } from "@/lib/i18nDsh";
 
 export function SelectorApp() {
   const lang = useAppLang();
@@ -137,7 +138,7 @@ export function SelectorApp() {
         <nav aria-label={t(lang, "title")}>
           <Link href="/changelog/" className="foot-dup">{t(lang, "changelogTitle")}</Link>
           <Link href="/mcp/" className="foot-dup">MCP</Link>
-          <Link href="/agents/" className="foot-dup">{t(lang, "agentChip")}</Link>
+          <Link href="/dsh/" className="foot-dup">{dshGuide(lang).tab}</Link>
           <Link href="/terms/">{t(lang, "navTerms")}</Link>
           <Link href="/privacy/">{t(lang, "navPrivacy")}</Link>
         </nav>

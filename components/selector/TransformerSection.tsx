@@ -14,6 +14,7 @@ import {
 import { CardHead, Field, FieldSelect, KvField, controlClass } from "./fields";
 import type { FormActions } from "./useFormActions";
 import type { Selection } from "./useSelection";
+import { WithstandRows } from "./WithstandRows";
 
 /** Catalogue Um classes offered when the OS states the switch insulation. */
 const EARTH_UM_OPTIONS = [40.5, 72.5, 126, 145, 170, 252, 300, 363] as const;
@@ -162,6 +163,7 @@ export function TransformerSection({
               ))}
             </FieldSelect>
           </Field>
+          <WithstandRows lang={lang} form={form} actions={actions} />
       </div>
     </section>
   );

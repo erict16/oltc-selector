@@ -5,15 +5,17 @@ import { useEffect, useState } from "react";
 import { LangSwitcher } from "@/components/LangSwitcher";
 import { APP_VERSION } from "@/lib/appVersion";
 import { setAppLang, t, type Lang } from "@/lib/i18n";
+import { dshGuide } from "@/lib/i18nDsh";
 
 /** The header of every page: name, version, the
- *  other pages, the language menu. Away from `/` the name links home. */
+ *  other pages, the language menu. No CLI tab (2026-12-11 Eric): the CLI page
+ *  hangs under MCP, which links to it. Away from `/` the name links home. */
 export function TopBar({
   lang,
   current,
 }: {
   lang: Lang;
-  current: "home" | "mcp" | "cli" | "changelog" | "legal";
+  current: "home" | "mcp" | "cli" | "dsh" | "changelog" | "legal";
 }) {
   /** A hairline shadow once the page moves under it. */
   const [scrolled, setScrolled] = useState(false);
@@ -50,11 +52,11 @@ export function TopBar({
           </Link>
         </div>
         <nav className="topbar-nav ml-auto" aria-label={t(lang, "title")}>
-          <Link href="/mcp/" aria-current={current === "mcp" ? "page" : undefined}>
+          <Link href="/mcp/" aria-current={current === "mcp" || current === "cli" ? "page" : undefined}>
             MCP
           </Link>
-          <Link href="/agents/" aria-current={current === "cli" ? "page" : undefined}>
-            {t(lang, "agentChip")}
+          <Link href="/dsh/" aria-current={current === "dsh" ? "page" : undefined}>
+            {dshGuide(lang).tab}
           </Link>
           <Link href="/changelog/" aria-current={current === "changelog" ? "page" : undefined}>
             {t(lang, "changelogTitle")}

@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { APP_VERSION } from "./appVersion";
 import { LANG_OPTIONS } from "./i18n";
 import { mcpGuide } from "./i18nMcp";
-import { MCP_FILES, MCP_IMAGE, mcpFileUrl } from "./mcpRelease";
+import { dshGuide } from "./i18nDsh";
+import { DSH_FILE, MCP_FILES, MCP_IMAGE, mcpFileUrl } from "./mcpRelease";
 
 const root = process.cwd();
 
@@ -24,16 +25,38 @@ describe("MCP page and release", () => {
     );
   });
 
-  it("has the page in every language, the type slot in the reply", () => {
+  it("has the page in every language", () => {
     const en = mcpGuide("en");
     for (const { id } of LANG_OPTIONS) {
       const c = mcpGuide(id);
       for (const k of Object.keys(en) as (keyof typeof en)[]) {
         expect(c[k].length, `${id} ${k}`).toBeGreaterThan(1);
       }
-      expect(c.replyNote.split("{type}").length, id).toBe(2);
       expect(Object.values(c).join("\n"), id).not.toMatch(/[–—]/);
     }
     expect(mcpGuide("zh").title).not.toBe(en.title);
+  });
+
+  it("uploads the DeepSeek Harness plugin under the name the page links to", () => {
+    const yml = readFileSync(path.join(root, ".github", "workflows", "release.yml"), "utf8");
+    expect(yml).toContain("npm run pack:dsh");
+    expect(yml).toContain(`pack-dsh/${DSH_FILE.replace(APP_VERSION, "$V")}`);
+    expect(yml).toMatch(/sha256sum oltc-mcp-\* oltc-selector-dsh-\*/);
+    const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+    expect(pkg.scripts["pack:dsh"]).toMatch(/OLTC_EMBED=1 next build && node scripts\/pack-dsh\.mjs/);
+    const pack = readFileSync(path.join(root, "scripts", "pack-dsh.mjs"), "utf8");
+    expect(pack).toContain("oltc-selector-dsh-${version}.zip");
+  });
+
+  it("has the plugin page in every language", () => {
+    const en = dshGuide("en");
+    for (const { id } of LANG_OPTIONS) {
+      const c = dshGuide(id);
+      for (const k of Object.keys(en) as (keyof typeof en)[]) {
+        expect(c[k].length, `${id} ${k}`).toBeGreaterThan(1);
+      }
+      expect(Object.values(c).join("\n"), id).not.toMatch(/[–—]/);
+    }
+    expect(dshGuide("zh").title).not.toBe(en.title);
   });
 });

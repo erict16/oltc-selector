@@ -1,6 +1,6 @@
 ## MCP server
 
-For an agent platform that cannot run shell commands (Dify, Coze, an in-house agent on a self-hosted model). Same engine as the CLI and the web page: the same input gives the same type. No network, no prices.
+For any agent that speaks MCP (ChatGPT, Claude Code, WorkBuddy, an in-house agent on a self-hosted model). Same engine as the CLI and the web page: the same input gives the same type. Works offline, no prices.
 
 ### Get it
 
@@ -35,8 +35,8 @@ A local agent's config:
 
 | Tool | Does |
 |------|------|
-| `select_tap_changer` | Picks the type from the duty. Parameters are the CLI flags in snake_case (`earth_um` is `--earth-um`); `line` takes a tender line as written. Returns the CLI's `--json` object, plus `cli` (the same run as an `oltc` command) and `disclaimer` |
-| `explain_type` | Reads a type string part by part (family, phases, current, Y/D, Um, grade, tap code) and says whether it `exists` in the brochure or the 2025 list |
+| `select_tap_changer` | Picks the type from the duty. Parameters are the CLI flags in snake_case (`earth_um` is `--earth-um`); `line` takes a tender line as written. Returns the CLI's `--json` object, plus `cli` (the same run as an `oltc` command) and `disclaimer`. Type names are domestic (VCV-G, VCM, CHVT) unless `naming: "export"` is passed (CV2, CM2, SHZVG); the agent asks which the user wants |
+| `explain_type` | Reads a type string part by part (family, phases, current, Y/D, Um, grade, tap code) and says whether it `exists` in the brochure or the 2025 list. Takes either name and returns both (`modelExport`, `modelDomestic`) |
 
 Both are read-only. A failed run comes back with `isError` and the reasons in `errors`.
 
@@ -44,4 +44,4 @@ The server tells the agent to relay `why`, every `cautions` item and every `assu
 
 ### Updates
 
-It never updates itself and never calls npm. Each answer carries `version`; replace the file or the image for a new one.
+It never updates itself. Each answer carries `version`. Once a day it asks GitHub for the latest release (nothing about your selection is sent); when a newer one is out, the answer carries `update: { current, latest, url }` and the agent tells the user once. Replace the file or the image for the new one. Set `OLTC_NO_UPDATE_CHECK=1` on a server with no internet, or to keep the server from calling out.

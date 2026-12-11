@@ -248,6 +248,10 @@ export function formSelectInput(f: FormState): FormSizing {
   const ust = d.stepV != null && d.stepV > 0 ? d.stepV : null;
   const sized: SelectInput = {
     ...f.input,
+    // 2026-12-11 Eric: no hand-picked grade on the page (it gave 252C, #109).
+    // The grade comes from Um or from the typed 绕组绝缘水平; an old link's
+    // letter is dropped. The CLI keeps --grade.
+    selectorSize: "auto",
     connection: d.connection,
     transformerKind: f.kind,
     combinedOnly: d.combinedOnly,

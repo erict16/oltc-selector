@@ -7,16 +7,16 @@ npx -y oltc-selector@latest --lang en --mva 25 --kv 110 --tap neutral
 ```
 
 ```text
-CV2III-350Y/72.5-10193W
-Minimum-adequate path: CV2 in-tank vacuum compound OLTC (selector switch), Ium 350 A ≥ 146 A, Um 72.5 kV.
+VCV-GIII-350Y/72.5-10193W
+Minimum-adequate path: VCV-G in-tank vacuum compound OLTC (selector switch), Ium 350 A ≥ 146 A, Um 72.5 kV.
 Basis: I = S/(√3×110 kV) = 131.2 A, lowest tap 145.8 A · Ust 793.9 V · neutral Um 72.5
 Note: Neutral insulation not given: sized at Um 72.5 kV; the order specification (OS) decides.
-By insulation class: Um 72.5 → CV2III-350Y/72.5-10193W · Um 126 → CV2III-350Y/126-10193W (set it with --earth-um)
+By insulation class: Um 72.5 → VCV-GIII-350Y/72.5-10193W · Um 126 → VCV-GIII-350Y/126-10193W (set it with --earth-um)
 
 Other types that cover the duty
-CV2III-600Y/72.5-10193W
+VCV-GIII-600Y/72.5-10193W
 
-Assumed: step 1.25% · lowest tap at −8 (not stated) · W reversing · ±8 steps
+Assumed: step 1.25% · lowest tap at −8 (not stated) · W reversing · ±8 steps · domestic type names (not stated)
 ```
 
 | Line | Tells you |
@@ -43,17 +43,17 @@ Find the row that matches what you have.
 
 | You have | Run | You get |
 |----------|-----|---------|
-| Max current and Um | `oltc --iu 350 --um 40.5 --conn D` | `CV2III-350D/40.5-10193W` |
-| Capacity and voltage, tapped at the star point | `oltc --mva 25 --kv 110 --tap neutral` | `CV2III-350Y/72.5-10193W` |
-| The same, tapped at the line end | `oltc --mva 16 --kv 22 --tap line --winding star` | `CV2III-600D/40.5-10193W` |
+| Max current and Um | `oltc --iu 350 --um 40.5 --conn D` | `VCV-GIII-350D/40.5-10193W` |
+| Capacity and voltage, tapped at the star point | `oltc --mva 25 --kv 110 --tap neutral` | `VCV-GIII-350Y/72.5-10193W` |
+| The same, tapped at the line end | `oltc --mva 16 --kv 22 --tap line --winding star` | `VCV-GIII-600D/40.5-10193W` |
 | An autotransformer | `oltc --mva 125 --kind auto --hv 225 --mv 115` | `3xCM2I-500/252D-10193W` |
-| An autotransformer tapped at the neutral end | `oltc --mva 125 --kind auto --tap neutral --hv 225 --mv 115` | `CM2III-500Y/72.5B-10193W` |
+| An autotransformer tapped at the neutral end | `oltc --mva 125 --kind auto --tap neutral --hv 225 --mv 115` | `VCMIII-500Y/72.5B-10193W` |
 | A line from the tender | `oltc --line "125MVA 225±8x1,25%/115/35kV YNa0d11"` | `3xCM2I-500/252D-10193W` |
-| An uneven range | `oltc --mva 40 --kv 110 --range +4/-12x1.25%` | `CV2III-350Y/72.5-10193W` |
-| Insulation to earth from the OS | `oltc --mva 25 --kv 110 --tap neutral --earth-um 126` | `CV2III-350Y/126-10193W` |
+| An uneven range | `oltc --mva 40 --kv 110 --range +4/-12x1.25%` | `VCV-GIII-350Y/72.5-10193W` |
+| Insulation to earth from the OS | `oltc --mva 25 --kv 110 --tap neutral --earth-um 126` | `VCV-GIII-350Y/126-10193W` |
 | An off-circuit duty | `oltc --octc --iu 800 --um 72.5 --conn D --series II --contact 6x5` | `WSLII-800D/72.5-6x5A` |
 | A dry-type transformer | `oltc --mva 1.6 --kv 33 --tap line --mount dry --reg 0 --pm 4` | `3xCZI-500/40.5-9` |
-| A combined type wanted | `oltc --iu 600 --um 72.5 --structure combined` | `CM2III-600Y/72.5B-10193W` |
+| A combined type wanted | `oltc --iu 600 --um 72.5 --structure combined` | `VCMIII-600Y/72.5B-10193W` |
 | A script to feed | `oltc --json --iu 350 --um 40.5 --conn D` | One JSON object |
 
 Output is Chinese by default. `--lang en` (or `OLTC_LANG=en`) prints English. On a Chinese run an error prints in Chinese, then English.
@@ -137,6 +137,7 @@ Grouped like the cards of the web page.
 |------|---------|
 | `--json` | One JSON object on stdout. Keys below. An update notice still goes to stderr |
 | `--lang en\|zh` | Output language. `OLTC_LANG=en` also works. Default zh |
+| `--naming domestic\|export` | Type names: domestic as the Chinese brochures print them (VCM, VCV-G, CHVT), or export (CM2, CV2, SHZVG). Default domestic, listed under Assumed until given |
 | `--version` / `-v` | Print the version |
 | `--help` / `-h` | The flag list. Also shown when no flag is given |
 | `--no-update-check` | Skip the npm version check |

@@ -58,7 +58,7 @@ const LANG_WAIT = `(function(){try{var ids=${JSON.stringify(LANG_OPTIONS.map((o)
 /**
  * Microsoft Clarity visit statistics (2026-12-02 Eric). Production builds
  * only, and never on a local host, so dev runs and `npm start` stay out of
- * the numbers. The privacy page names it (lib/legalText.ts).
+ * the numbers. Never in the plugin's offline copy (OLTC_EMBED). The privacy page names it (lib/legalText.ts).
  */
 const CLARITY_ID = "zmk8jjjkhe";
 const CLARITY = `(function(c,l,a,r,i,t,y){if(/^(localhost|127\\.0\\.0\\.1|\\[::1\\])$/.test(c.location.hostname))return;c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(CLARITY_ID)});`;
@@ -70,7 +70,7 @@ export default function RootLayout({
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: LANG_WAIT }} />
-        {process.env.NODE_ENV === "production" && (
+        {process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_EMBED && (
           <script dangerouslySetInnerHTML={{ __html: CLARITY }} />
         )}
       </head>

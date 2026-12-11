@@ -1,0 +1,71 @@
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { explainTool, panelTool, selectTool, webFile, WEB_PATH } from "./src/tools";
+import { COPY } from "./src/client";
+import { decodeForm } from "../lib/formUrl";
+
+describe("DeepSeek Harness plugin tools (#113)", () => {
+  it("select_tap_changer gives the MCP's result and the panel's form", async () => {
+    const r = await selectTool.execute({ line: "25MVA 110±8x1.25%/10.5kV YNd11" });
+    expect(r.model).toBe("VCV-GIII-350Y/72.5-10193W");
+    expect(typeof r.web).toBe("string");
+    const { form } = decodeForm(r.web as string);
+    expect(form.transformerMva).toBe(25);
+    expect(form.windingRatedKv).toBe(110);
+    // The form is for the panel, not the model.
+    const text = selectTool.output.render({}, r)[0]!.text;
+    expect(text).not.toContain('"web"');
+    expect(selectTool.output.presentationMeta!({}, r)).toEqual({ web: r.web, model: r.model });
+  });
+
+  it("the panel's form gives the same type back", async () => {
+    const r = await selectTool.execute({ mva: 50, kv: 220, tap: "neutral", reg: "W", pm: 8, step_pct: 1.5 });
+    const p = await panelTool.execute({ web: r.web as string });
+    expect(p.model).toBe(r.model);
+    const exp = await panelTool.execute({ web: r.web as string, naming: "export" });
+    expect(exp.model).not.toBe(r.model);
+  });
+
+  it("the untouched panel reads as the default form", async () => {
+    const p = await panelTool.execute({ web: "default" });
+    expect(p.ok).toBe(true);
+    expect(p.model).toBe("VCV-GIII-350Y/72.5-10193W");
+  });
+
+  it("a bad argument is an error, not a crash", async () => {
+    await expect(selectTool.execute({ mva: "big" })).rejects.toThrow(/mva/);
+  });
+
+  it("explain_type reads a domestic name", async () => {
+    const r = await explainTool.execute({ type: "VCV-GIII-350Y/72.5-10193W" });
+    expect(r.ok).not.toBe(false);
+  });
+
+  it("parameters are plain JSON Schema objects", () => {
+    for (const t of [selectTool, explainTool, panelTool]) {
+      expect(t.parameters.type).toBe("object");
+      expect(t.parameters.$schema).toBeUndefined();
+    }
+  });
+
+  it("serves only files inside the page folder", async () => {
+    const root = mkdtempSync(path.join(tmpdir(), "oltc-web-"));
+    mkdirSync(path.join(root, "mcp"));
+    writeFileSync(path.join(root, "index.html"), "<html>");
+    writeFileSync(path.join(root, "mcp", "index.html"), "<html>");
+    writeFileSync(path.join(root, "secret.env"), "x");
+    expect((await webFile(root, `${WEB_PATH}/`))?.type).toMatch(/html/);
+    expect((await webFile(root, `${WEB_PATH}/mcp`))?.file).toBe(path.join(root, "mcp", "index.html"));
+    expect(await webFile(root, `${WEB_PATH}/../package.json`)).toBeNull();
+    expect(await webFile(root, `${WEB_PATH}/%2e%2e/package.json`)).toBeNull();
+    expect(await webFile(root, `${WEB_PATH}/secret.env`)).toBeNull();
+    expect(await webFile(root, `${WEB_PATH}/%E0%A4%A`)).toBeNull();
+  });
+
+  it("the panel has its words in every language it ships", () => {
+    const keys = Object.keys(COPY.en).sort();
+    for (const c of Object.values(COPY)) expect(Object.keys(c).sort()).toEqual(keys);
+  });
+});
