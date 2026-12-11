@@ -21,7 +21,7 @@ const pageModel = (hash: string) => {
 const CASES: string[][] = [
   ["--mva", "25", "--kv", "110", "--tap", "neutral"],
   ["--mva", "50", "--kv", "220", "--tap", "neutral", "--reg", "W", "--pm", "8", "--step-pct", "1.5"],
-  ["--mva", "50", "--kv", "220", "--tap", "neutral", "--reg", "W", "--pm", "8", "--step-pct", "1.5", "--earth-um", "252", "--grade", "C"],
+  ["--mva", "50", "--kv", "220", "--tap", "neutral", "--reg", "W", "--pm", "8", "--step-pct", "1.5", "--earth-um", "252"],
   ["--mva", "50", "--kv", "220", "--tap", "neutral", "--reg", "W", "--pm", "8", "--step-pct", "1.5", "--k", "1.2"],
   ["--mva", "16", "--kv", "22", "--tap", "line", "--winding", "star"],
   ["--mva", "40", "--kv", "110", "--range", "+4/-12x1.25%"],
@@ -54,5 +54,9 @@ describe("CLI argv → web form (#113)", () => {
   });
   it("a bad argv gives no link", () => {
     expect(webHashFromArgv(["--iu", "abc"])).toBe("");
+  });
+  it("the page drops a hand-picked grade from an old link (2026-12-11)", () => {
+    const hash = webHashFromArgv(["--mva", "50", "--kv", "220", "--tap", "neutral", "--earth-um", "252"]);
+    expect(pageModel(`${hash}&sz=C`)).toBe(pageModel(hash));
   });
 });

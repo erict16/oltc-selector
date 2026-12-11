@@ -41,24 +41,24 @@ export type AgentGuideCopy = {
 
 const zh: AgentGuideCopy = {
   title: "命令行选型",
-  lead: "把变压器参数发给 AI 助手，它用这个命令行帮你选型。",
+  lead: "把变压器参数发给 AI 助手，它会用这个命令行工具帮你选型。",
   secAi: "AI 助手",
   secEx: "例子",
   secFlags: "参数",
   runT: "试一下",
-  readOut: "第一行是型号。后面几行是理由、要核对的事和其他可选型号。",
+  readOut: "第一行是型号，后面依次是理由、需要核对的事项和其他可选型号。",
   moreT: "更多",
   s1t: "把这句话发给 AI 助手",
-  s1b: "Claude、ChatGPT、Codex 等能运行命令的助手都可以。它会用 npm 上的 oltc-selector，不用你自己装。",
+  s1b: "Claude、ChatGPT、Codex 等能运行命令的 AI 助手都可以，无需安装。",
   s1prompt:
     "请用 npm 上的 oltc-selector 帮我选分接开关型号。先运行 npx -y oltc-selector@latest --help 看用法，缺的参数来问我。",
   npm: "在 npm 上查看",
   s2t: "把参数发给它",
-  s2b: "像聊天一样，有什么发什么。参数不确定，它会来问你。",
+  s2b: "像平时聊天一样发参数就行，缺什么它会问你。",
   s2q: "帮我给这个一拖二的变压器选个型：110 kV，有载 ±8×1.25%，无载 5 档，350 A，高压侧中性点调压。",
   s3t: "拿到型号和理由",
-  s3b: "型号都来自样本册，不编。一拖二会出有载、无载两个型号。",
-  s3note: "两台都过了样本册检查，可以拿去询价。",
+  s3b: "型号都取自样本，不会凭空编造。一拖二会分别给出有载和无载型号。",
+  s3note: "两个型号都通过了样本核对，可以用来询价。",
   tagOltc: "有载",
   tagOctc: "无载",
   tagDry: "干式",
@@ -73,7 +73,7 @@ const zh: AgentGuideCopy = {
   outT: "输出",
   copy: "复制",
   copied: "已复制",
-  limit: "出 OS 或采购前，需要工程确认。",
+  limit: "出 OS 或采购前，请先经工程确认。",
 };
 
 const en: AgentGuideCopy = {
@@ -86,7 +86,7 @@ const en: AgentGuideCopy = {
   readOut: "The first line is the type. The lines after it give the reason, what to check, and other types that fit.",
   moreT: "More",
   s1t: "Send this line to your AI assistant",
-  s1b: "Any assistant that can run commands works: Claude, ChatGPT, Codex. It uses oltc-selector from npm; you install nothing.",
+  s1b: "Any assistant that runs commands will do: Claude, ChatGPT, Codex. No install.",
   s1prompt:
     "Use oltc-selector from npm to pick a tap-changer type for me. Run npx -y oltc-selector@latest --help first, then ask me for any missing data.",
   npm: "View on npm",
@@ -123,7 +123,7 @@ const vi: AgentGuideCopy = {
   readOut: "Dòng đầu là kiểu. Các dòng sau là lý do, điều cần kiểm tra và các kiểu khác cũng phù hợp.",
   moreT: "Thêm",
   s1t: "Gửi câu này cho trợ lý AI",
-  s1b: "Trợ lý nào chạy được lệnh đều dùng được: Claude, ChatGPT, Codex. Nó dùng oltc-selector trên npm; bạn không phải cài gì.",
+  s1b: "Trợ lý nào chạy được lệnh cũng dùng được: Claude, ChatGPT, Codex. Không cần cài.",
   s1prompt:
     "Hãy dùng oltc-selector trên npm để chọn kiểu bộ điều áp cho tôi. Chạy npx -y oltc-selector@latest --help trước, thiếu thông số nào thì hỏi tôi.",
   npm: "Xem trên npm",
@@ -160,7 +160,7 @@ const es: AgentGuideCopy = {
   readOut: "La primera línea es el tipo. Las siguientes dan la razón, lo que debe revisar y otros tipos que sirven.",
   moreT: "Más",
   s1t: "Envíe esta línea a su asistente de IA",
-  s1b: "Sirve cualquier asistente que ejecute comandos: Claude, ChatGPT, Codex. Usa oltc-selector desde npm; usted no instala nada.",
+  s1b: "Vale cualquier asistente que ejecute comandos: Claude, ChatGPT, Codex.",
   s1prompt:
     "Use oltc-selector de npm para elegir un tipo de cambiador de tomas. Ejecute primero npx -y oltc-selector@latest --help y pídame los datos que falten.",
   npm: "Ver en npm",
@@ -197,7 +197,7 @@ const tr: AgentGuideCopy = {
   readOut: "İlk satır tiptir. Sonraki satırlar gerekçeyi, kontrol edilecekleri ve uyan diğer tipleri verir.",
   moreT: "Daha fazla",
   s1t: "Bu satırı AI asistanınıza gönderin",
-  s1b: "Komut çalıştırabilen her asistan olur: Claude, ChatGPT, Codex. npm'deki oltc-selector'ı kullanır; siz bir şey kurmazsınız.",
+  s1b: "Komut çalıştıran her asistan olur: Claude, ChatGPT, Codex. Kurulum yok.",
   s1prompt:
     "npm'deki oltc-selector ile benim için kademe değiştirici tipi seçin. Önce npx -y oltc-selector@latest --help çalıştırın, eksik veriyi bana sorun.",
   npm: "npm'de görüntüle",
@@ -234,7 +234,7 @@ const idn: AgentGuideCopy = {
   readOut: "Baris pertama adalah tipenya. Baris berikutnya memberi alasan, hal yang perlu dicek, dan tipe lain yang cocok.",
   moreT: "Lainnya",
   s1t: "Kirim kalimat ini ke asisten AI Anda",
-  s1b: "Asisten apa pun yang bisa menjalankan perintah bisa dipakai: Claude, ChatGPT, Codex. Asisten memakai oltc-selector dari npm; Anda tidak perlu memasang apa pun.",
+  s1b: "Bisa dengan asisten yang menjalankan perintah: Claude, ChatGPT, Codex.",
   s1prompt:
     "Pakai oltc-selector dari npm untuk memilih tipe tap changer bagi saya. Jalankan npx -y oltc-selector@latest --help dulu, lalu tanyakan data yang kurang.",
   npm: "Lihat di npm",
@@ -242,7 +242,7 @@ const idn: AgentGuideCopy = {
   s2b: "Cukup seperti chat. Bila ada parameter yang kurang jelas, asisten akan bertanya.",
   s2q: "Pilihkan untuk trafo dengan tap berbeban dan tanpa beban: 110 kV, berbeban ±8×1.25%, tanpa beban 5 posisi, 350 A, pengaturan di titik netral sisi TT.",
   s3t: "Dapatkan tipe dan alasannya",
-  s3b: "Semua tipe berasal dari katalog, tidak ada yang dikarang. Trafo dengan dua jenis tap mendapat dua kode tipe.",
+  s3b: "Semua tipe dari katalog. Trafo dengan dua jenis tap mendapat dua tipe.",
   s3note: "Keduanya lolos pemeriksaan katalog dan siap untuk permintaan harga.",
   tagOltc: "berbeban",
   tagOctc: "tanpa beban",

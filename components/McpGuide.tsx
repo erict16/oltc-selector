@@ -268,19 +268,21 @@ export function McpGuide() {
             <ExclamationTriangleIcon className="h-4 w-4 shrink-0" aria-hidden />
             {a.limit}
           </p>
-          <a className="cli-link" href={MCP_DOCS_URL} target="_blank" rel="noreferrer">
-            {c.docs}
-            <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" aria-hidden />
-          </a>
+          <span className="mcp-end-links">
+            <Link className="cli-link" href="/agents/">
+              {c.cliLink}
+            </Link>
+            <a className="cli-link" href={MCP_DOCS_URL} target="_blank" rel="noreferrer">
+              {c.docs}
+              <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          </span>
         </div>
       </main>
 
       <footer className="page-foot">
         <nav aria-label={t(lang, "title")}>
           <Link href="/">{t(lang, "title")}</Link>
-          <Link href="/agents/" className="foot-dup">
-            {t(lang, "agentChip")}
-          </Link>
           <Link href="/dsh/" className="foot-dup">
             {dshGuide(lang).tab}
           </Link>

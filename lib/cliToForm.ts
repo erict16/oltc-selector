@@ -9,7 +9,6 @@ import {
   applyMid,
   commitSafetyK,
   patchInput,
-  pickSelectorGrade,
   pickTap,
   pickWinding,
   setArc,
@@ -114,7 +113,7 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     const half = Math.floor((Number(contact[1]) - 1) / 2);
     if (half > 0) f = commitRange(f, half, half, args.stepPct ?? f.stepPercentPct);
   }
-  if (args.grade) f = pickSelectorGrade(f, args.grade);
+  // --grade has no field on the page (2026-12-11): the panel shows the Um grade.
   const insul: Array<[keyof CliArgs, Parameters<typeof patchInput>[1]]> = [
     ["acrossLi", "acrossTapBilKv"],
     ["acrossAc", "acrossTapPfKv"],

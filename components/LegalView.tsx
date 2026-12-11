@@ -86,9 +86,6 @@ export function LegalView({ page }: { page: "terms" | "privacy" }) {
           <Link href="/mcp/" className="foot-dup">
             MCP
           </Link>
-          <Link href="/agents/" className="foot-dup">
-            {t(lang, "agentChip")}
-          </Link>
           <Link href="/dsh/" className="foot-dup">
             {dshGuide(lang).tab}
           </Link>

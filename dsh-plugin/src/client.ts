@@ -30,14 +30,14 @@ type Copy = {
 export const COPY: Record<"zh" | "en" | "es", Copy> = {
   zh: {
     title: "开关选型",
-    guide: "参数、接线和型号，和网页版一样",
+    guide: "与网页版相同：参数、接线图和型号",
     send: "发回对话",
     sent: "已发回",
-    sendFailed: "没发出去，再试一次",
+    sendFailed: "发送失败，请重试",
     open: "在面板打开",
     selecting: "选型中",
     update: "有新版本",
-    message: "我在选型面板里改了参数，请读一下面板，告诉我现在的型号和变化。",
+    message: "我在选型面板里修改了参数，请读取面板，告诉我现在的型号和变化。",
   },
   en: {
     title: "OLTC selector",

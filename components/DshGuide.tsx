@@ -3,15 +3,12 @@
 import {
   ArchiveBoxIcon,
   ArrowDownTrayIcon,
-  ArrowLongRightIcon,
   ArrowPathIcon,
   ArrowTopRightOnSquareIcon,
   ExclamationTriangleIcon,
   InformationCircleIcon,
   LanguageIcon,
-  PaperAirplaneIcon,
   ShieldCheckIcon,
-  WrenchScrewdriverIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactElement } from "react";
@@ -29,10 +26,11 @@ const FOLDER = "~/oltc-selector-dsh";
 /** Real runs of the plugin's tools (2026-12-11, v2.8.1):
  *  `select_tap_changer({ line: "25MVA 110±8x1.25%/10.5kV YNd11" })`, then
  *  the same transformer at 63 MVA through `read_selector_panel`. */
-const ASK_ARGS = 'line: "25MVA 110±8x1.25%/10.5kV YNd11"';
 const ASK_TYPE = "VCV-GIII-350Y/72.5-10193W";
-const PANEL_ARGS = 'web: "…&mva=63&…"';
 const PANEL_TYPE = "VCV-GIII-600Y/72.5-10193W";
+/** A real DeepSeek Harness 0.2.2 window with the plugin's panel open
+ *  (2026-12-11, v2.8.1), one in Chinese and one in English. */
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 /** The DeepSeek Harness plugin page (#113): download, add, ask, change it
  *  in the panel. Same column and timeline as the MCP page. */
@@ -64,6 +62,16 @@ export function DshGuide() {
           <h1 className="cli-title">{c.title}</h1>
           <p className="cli-lead">{c.lead}</p>
         </header>
+
+        <figure className="dsh-shot">
+          <img
+            src={`${BASE}/dsh/panel-${lang === "zh" ? "zh" : "en"}.webp`}
+            alt={c.shotAlt}
+            width={2000}
+            height={1378}
+            decoding="async"
+          />
+        </figure>
 
         <ol className="cli-steps">
           <GuideStep n={1} title={c.s1t} body={c.s1b}>
@@ -117,12 +125,6 @@ export function DshGuide() {
           <GuideStep n={3} title={c.s3t} body={c.s3b}>
             <div className="mcp-chat">
               <p className="cli-bubble">{c.ask}</p>
-              <p className="mcp-call">
-                <WrenchScrewdriverIcon className="h-4 w-4 shrink-0" aria-hidden />
-                <code>
-                  select_tap_changer<span>({ASK_ARGS})</span>
-                </code>
-              </p>
               <div className="dsh-card">
                 <Bolt />
                 <code className="dsh-card-model">{ASK_TYPE}</code>
@@ -133,18 +135,6 @@ export function DshGuide() {
 
           <GuideStep n={4} title={c.s4t} body={c.s4b}>
             <div className="mcp-chat">
-              <p className="dsh-send">
-                <span className="dsh-card-btn">
-                  <PaperAirplaneIcon className="h-3.5 w-3.5" aria-hidden />
-                  {c.sendBack}
-                </span>
-              </p>
-              <p className="mcp-call">
-                <WrenchScrewdriverIcon className="h-4 w-4 shrink-0" aria-hidden />
-                <code>
-                  read_selector_panel<span>({PANEL_ARGS})</span>
-                </code>
-              </p>
               <div className="cli-reply">
                 <TypeRow type={PANEL_TYPE} tag={a.tagOltc} />
                 <p className="mcp-reply-why">{c.change}</p>
@@ -152,17 +142,6 @@ export function DshGuide() {
             </div>
           </GuideStep>
         </ol>
-
-        <section className="cli-sec" aria-labelledby="dsh-tools-h">
-          <h2 id="dsh-tools-h" className="cli-sec-h">
-            {c.toolsT}
-          </h2>
-          <ul className="cli-cases">
-            <Tool name="select_tap_changer" desc={c.selDesc} input={'{ "mva": 25, "kv": 110, "tap": "neutral" }'} output={ASK_TYPE} />
-            <Tool name="explain_type" desc={c.expDesc} input={'{ "type": "VCMIII-500D/72.5-10193W" }'} output='"exists": false' />
-            <Tool name="read_selector_panel" desc={c.panelDesc} input={`{ ${PANEL_ARGS.replace("web:", '"web":')} }`} output={PANEL_TYPE} />
-          </ul>
-        </section>
 
         <section className="cli-sec" aria-labelledby="dsh-safe-h">
           <h2 id="dsh-safe-h" className="cli-sec-h">
@@ -192,9 +171,6 @@ export function DshGuide() {
           <Link href="/">{t(lang, "title")}</Link>
           <Link href="/mcp/" className="foot-dup">
             MCP
-          </Link>
-          <Link href="/agents/" className="foot-dup">
-            {t(lang, "agentChip")}
           </Link>
           <Link href="/changelog/" className="foot-dup">
             {t(lang, "changelogTitle")}
@@ -226,26 +202,6 @@ function Bolt() {
         strokeLinejoin="round"
       />
     </svg>
-  );
-}
-
-function Tool({ name, desc, input, output }: { name: string; desc: string; input: string; output: string }) {
-  return (
-    <li className="cli-case">
-      <p className="cli-row-k">
-        <code className="mcp-tool-name">{name}</code>
-      </p>
-      <div className="cli-case-body">
-        <p className="cli-q">{desc}</p>
-        <p className="mcp-io">
-          <code className="mcp-io-in">{input}</code>
-          <span className="mcp-io-res">
-            <ArrowLongRightIcon className="h-4 w-4 shrink-0" aria-hidden />
-            <code className="mcp-io-out">{output}</code>
-          </span>
-        </p>
-      </div>
-    </li>
   );
 }
 

@@ -11,7 +11,6 @@ const SAFETY_K_OPTIONS = [
   1, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6, 1.7, 1.8,
 ] as const;
 
-const GRADES = ["B", "C", "D", "DE"] as const;
 
 
 /** Card 3: on-load or off-circuit, interrupter, construction, mounting, insulation, safety factor. */
@@ -25,11 +24,9 @@ export function SwitchSection({
   actions: FormActions;
 }) {
   const { input, safetyK } = form;
-  const { patch, pickSelectorGrade, setOffCircuit, setArc, setMounting, commitSafetyK } = actions;
+  const { patch, setOffCircuit, setArc, setMounting, commitSafetyK } = actions;
   const isOctc = formIsOctc(form);
   const [safetyKCustom, setSafetyKCustom] = useState(false);
-  const typed = input.selectorSize;
-  const grade = !isOctc && GRADES.some((g) => g === typed) ? typed : "auto";
   return (
     <section aria-label={t(lang, "cardSwitch")} className="sheet-section">
       <CardHead title={t(lang, "cardSwitch")} />
@@ -106,23 +103,6 @@ export function SwitchSection({
             </FieldSelect>
           </Field>
 
-          {isOctc ? null : (
-            <Field label={t(lang, "selectorSize")}>
-              <FieldSelect
-                className={controlClass}
-                value={grade}
-                // A letter or Auto drops the typed 绕组绝缘水平: the two never disagree.
-                onChange={(e) => pickSelectorGrade(e.target.value as SelectInput["selectorSize"])}
-              >
-                <option value="auto">{t(lang, "auto")}</option>
-                {GRADES.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </FieldSelect>
-            </Field>
-          )}
           <Field label={t(lang, "safetyK")}>
             <PickOrType
               lang={lang}
