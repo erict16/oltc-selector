@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.3 (2026-12-11)
+
+UI polish (**2026-12-11 Eric**).
+
+- The type's Um cell says Um kV only; the withstand levels are in the spec list under the loads. The 开关对地绝缘 menu's automatic option reads 自动, without the Um it resolves to.
+- 其他可选 is always open (no toggle). Each row lights up edge to edge on hover, its type lined up with the heading.
+- MCP page step one: send the config to the AI assistant and ask it to install the MCP; the Node.js line is gone.
+
 ## 3.0.2 (2026-12-11)
 
 - Size on the lowest-tap or the rated current (**2026-12-11 Eric**: "默认填最负，系数为1. 如果填了额定，系数默认改成1.2"). The form's new 选型电流 field (`cb=rated` in the link) picks what the safety factor multiplies; the lowest-tap current stays the default. Choosing rated moves the factor from ×1 to ×1.2, and back, unless the user set their own. The type is sized on the chosen current × factor alone; the current bar reads 额定电流 ×1.2 on the rated basis.

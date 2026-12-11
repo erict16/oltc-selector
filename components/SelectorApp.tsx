@@ -105,12 +105,7 @@ export function SelectorApp() {
           <div className="w-full">
 
           <div className="sheet">
-            <TransformerSection
-              lang={lang}
-              form={form}
-              actions={actions}
-              sel={sel}
-            />
+            <TransformerSection lang={lang} form={form} actions={actions} />
             <DutySection lang={lang} form={form} actions={actions} sel={sel} />
             <SwitchSection lang={lang} form={form} actions={actions} />
           </div>

@@ -169,11 +169,9 @@ export function TypeSegments({ lang, r, shown }: { lang: Lang; r: ModelResult; s
   if (m[1]) {
     cells.push({ code: m[1], says: t(lang, m[1] === "Y" ? "windingStar" : "windingDelta") });
   }
-  // The withstand levels belong to the Um class, so they sit under it,
-  // spelled as the form's own insulation menu spells them (2026-11-14).
-  const withstand =
-    r.earthPfKv != null && r.earthBilKv != null ? ` · ${r.earthPfKv}\u00a0/\u00a0${r.earthBilKv}` : ""; // one piece on a phone
-  cells.push({ code: m[2], says: `Um kV${withstand}` });
+  // The withstand levels are in the spec list below (2026-12-11 Eric), so
+  // the Um cell says Um only.
+  cells.push({ code: m[2], says: "Um kV" });
   // A type that ends in a bare count (reactor HWDK …-17, dry CZ) states its
   // own positions; the caption must not print another number under it.
   const count = /^\d+$/.test(m[3]) ? Number(m[3]) : r.positions;

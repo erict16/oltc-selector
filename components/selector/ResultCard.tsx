@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import {
   ArrowsRightLeftIcon,
-  ChevronDownIcon,
   ExclamationTriangleIcon,
   ShieldCheckIcon,
 } from "@heroicons/react/24/outline";
@@ -52,7 +51,6 @@ export function ResultCard({
     primary,
     loose,
     alts,
-    insuranceId,
     roomy,
     firstModel,
     duty,
@@ -65,17 +63,15 @@ export function ResultCard({
     liveText,
   } = sel;
   const isOctc = formIsOctc(form);
-  /** null: follow the default (open when a roomier type is offered). */
-  const [altsPick, setAltsPick] = useState<boolean | null>(null);
-  const altsOpen = altsPick ?? insuranceId != null;
-  // On a wide screen spare window height goes to the sketch. The open list
-  // adds its own height to the card, so it grows downward and its title
-  // stays under the pointer instead of taking the sketch's room.
+  // 其他可选 is always open (2026-12-11 Eric). On a wide screen spare
+  // window height goes to the sketch; the list adds its own height to the
+  // card, so it grows downward instead of taking the sketch's room.
   const altsListRef = useRef<HTMLUListElement | null>(null);
   const [altsExtra, setAltsExtra] = useState(0);
+  const hasAlts = primary != null && alts.length > 0;
   useLayoutEffect(() => {
     const el = altsListRef.current;
-    if (!altsOpen || !el) {
+    if (!hasAlts || !el) {
       setAltsExtra(0);
       return;
     }
@@ -85,8 +81,7 @@ export function ResultCard({
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [altsOpen, alts.length]);
-  const setAltsOpen = (next: (open: boolean) => boolean) => setAltsPick(next(altsOpen));
+  }, [hasAlts, alts.length]);
   // Screen readers hear the type once typing settles, not on every keystroke.
   const [announced, setAnnounced] = useState("");
   useEffect(() => {
@@ -202,45 +197,21 @@ export function ResultCard({
         {/* At the card's foot (2026-11-17 Eric). The card now moves with the
             page as one piece, so opening it adds height below and takes no
             room from the sketch. */}
-        {primary && alts.length > 0 ? (
+        {hasAlts ? (
           <div className="plate-alts">
-            <button
-              type="button"
-              onClick={() => setAltsOpen((o) => !o)}
-              className="flex h-12 w-full items-center justify-between px-5 text-left text-[0.8125rem] font-medium text-[var(--color-ink-2)] hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-accent)] sm:px-8"
-              aria-expanded={altsOpen}
-            >
-              <span>{t(lang, "otherOpts", { n: alts.length })}</span>
-              <ChevronDownIcon
-                className={cx(
-                  "h-4 w-4 shrink-0 text-[var(--color-muted)] transition-transform duration-200",
-                  altsOpen && "rotate-180",
-                )}
-                aria-hidden
-              />
-            </button>
-            <div
-              className={cx(
-                "alts-drop grid transition-[grid-template-rows,opacity] duration-200 ease-out",
-                altsOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
-              )}
-            >
-              <div className="min-h-0 overflow-hidden" {...(altsOpen ? {} : { inert: true })}>
-                <ul
-                  ref={altsListRef}
-                  className="divide-y divide-[var(--color-rule)] border-t border-[var(--color-rule)]"
-                >
+            <h3 className="alts-head px-5 sm:px-8">{t(lang, "otherOpts", { n: alts.length })}</h3>
+                <ul ref={altsListRef} className="alts-list">
                   {alts.map((r) => {
                     const shown = displayModel(r.model, naming);
                     const safe = roomy.has(r.model);
                     return (
                       <li key={r.model}>
-                        <div className="alt-row flex items-center gap-1 pr-1.5 pl-3 sm:pr-[1.125rem] sm:pl-6 lg:pr-6">
+                        <div className="alt-row flex items-center gap-2 pr-3 pl-5 sm:pr-6 sm:pl-8">
                           <button
                             type="button"
                             onClick={() => onPickModel(r.model)}
                             title={t(lang, "useThisType")}
-                            className="alt-pick flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+                            className="alt-pick flex min-h-[3.25rem] min-w-0 flex-1 items-center gap-3 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
                           >
                             <ArrowsRightLeftIcon
                               className="alt-pick-icon h-4 w-4 shrink-0"
@@ -274,8 +245,6 @@ export function ResultCard({
                     );
                   })}
                 </ul>
-              </div>
-            </div>
           </div>
         ) : null}
         </div>

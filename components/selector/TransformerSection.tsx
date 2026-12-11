@@ -13,7 +13,6 @@ import {
 } from "@/lib/transformer";
 import { CardHead, Field, FieldSelect, KvField, controlClass } from "./fields";
 import type { FormActions } from "./useFormActions";
-import type { Selection } from "./useSelection";
 import { WithstandRows } from "./WithstandRows";
 
 /** Catalogue Um classes offered when the OS states the switch insulation. */
@@ -34,16 +33,13 @@ export function TransformerSection({
   lang,
   form,
   actions,
-  sel,
 }: {
   lang: Lang;
   form: FormState;
   actions: FormActions;
-  sel: Selection;
 }) {
   const { kind, tapPoint, winding, hvKv, mvKv, autoReg, windingRatedKv, earthUm } = form;
   const { pickKind, pickTap, pickWinding, setHvKv, setMvKv, setAutoReg, setVoltageKv, setEarthUm } = actions;
-  const { ruleDuty } = sel;
   const isOctc = formIsOctc(form);
   return (
     <section aria-label={t(lang, "transformer")} className="sheet-section">
@@ -151,11 +147,9 @@ export function TransformerSection({
                 setEarthUm(Number(e.target.value));
               }}
             >
-              <option value="0">
-                {ruleDuty.ok
-                  ? t(lang, "earthRule", { um: `${formatUmKv(ruleDuty.umKv)} kV` })
-                  : t(lang, "earthRuleNone")}
-              </option>
+              {/* Plain 自动 (2026-12-11 Eric): the Um it resolves to is on the
+                  result card. */}
+              <option value="0">{t(lang, "earthRuleNone")}</option>
               {EARTH_UM_OPTIONS.map((u) => (
                 <option key={u} value={String(u)}>
                   {earthUmLabel(u)}
