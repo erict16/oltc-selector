@@ -1,27 +1,27 @@
 "use client";
 
 import {
-  ArchiveBoxIcon,
   ArrowDownTrayIcon,
   ArrowPathIcon,
   ArrowTopRightOnSquareIcon,
+  CheckIcon,
   ExclamationTriangleIcon,
   InformationCircleIcon,
   LanguageIcon,
   ShieldCheckIcon,
+  Square2StackIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { CopyBtn, GuideStep, TypeRow } from "@/components/AgentsGuide";
+import { LandHero, useReveal } from "@/components/Landing";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { copyText } from "@/lib/clipboard";
 import { t } from "@/lib/i18n";
 import { agentGuide } from "@/lib/i18nAgents";
 import { dshGuide } from "@/lib/i18nDsh";
-import { DSH_DOCS_URL, DSH_FILE, mcpFileUrl, RELEASES_URL } from "@/lib/mcpRelease";
-
-const FOLDER = "~/oltc-selector-dsh";
+import { DSH_DOCS_URL, DSH_FILE, DSH_PACKAGE, mcpFileUrl } from "@/lib/mcpRelease";
 
 /** Real runs of the plugin's tools (2026-12-11, v2.8.1):
  *  `select_tap_changer({ line: "25MVA 110±8x1.25%/10.5kV YNd11" })`, then
@@ -32,14 +32,17 @@ const PANEL_TYPE = "VCV-GIII-600Y/72.5-10193W";
  *  (2026-12-11, v2.8.1), one in Chinese and one in English. */
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-/** The DeepSeek Harness plugin page (#113): download, add, ask, change it
- *  in the panel. Same column and timeline as the MCP page. */
+/** The DeepSeek Harness plugin page (#113), a landing like the MCP page:
+ *  the real window up top, then add by name, ask, change it in the panel.
+ *  Installed from npm, so DeepSeek Harness offers the updates itself. */
 export function DshGuide() {
   const lang = useAppLang();
   const c = dshGuide(lang);
   const a = agentGuide(lang);
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const main = useRef<HTMLElement>(null);
+  useReveal(main);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -57,13 +60,23 @@ export function DshGuide() {
     <div className="page doc-page flex w-full min-w-0 flex-1 flex-col">
       <TopBar lang={lang} current="dsh" />
 
-      <main lang={lang} className="cli mcp dsh mx-auto w-full">
-        <header className="cli-hero">
-          <h1 className="cli-title">{c.title}</h1>
-          <p className="cli-lead">{c.lead}</p>
-        </header>
+      <main ref={main} lang={lang} className="cli mcp dsh land mx-auto w-full">
+        <LandHero title={c.title} lead={c.lead}>
+          <button type="button" className="mcp-btn" onClick={() => onCopy("hero", DSH_PACKAGE)}>
+            {copied === "hero" ? (
+              <CheckIcon className="h-4 w-4" aria-hidden />
+            ) : (
+              <Square2StackIcon className="h-4 w-4" aria-hidden />
+            )}
+            <span aria-live="polite">{copied === "hero" ? a.copied : c.copyName}</span>
+          </button>
+          <a className="mcp-btn-ghost" href={mcpFileUrl(DSH_FILE)} download>
+            <ArrowDownTrayIcon className="h-4 w-4" aria-hidden />
+            {c.zipLink}
+          </a>
+        </LandHero>
 
-        <figure className="dsh-shot">
+        <figure className="land-show dsh-show">
           <img
             src={`${BASE}/dsh/panel-${lang === "zh" ? "zh" : "en"}.webp`}
             alt={c.shotAlt}
@@ -71,44 +84,25 @@ export function DshGuide() {
             height={1378}
             decoding="async"
           />
+          <div className="dsh-card dsh-float" aria-hidden>
+            <Bolt />
+            <code className="dsh-card-model">{ASK_TYPE}</code>
+            <span className="dsh-card-btn">{c.openPanel}</span>
+          </div>
         </figure>
 
         <ol className="cli-steps">
           <GuideStep n={1} title={c.s1t} body={c.s1b}>
-            <div className="mcp-dl">
-              <div className="mcp-dl-main">
-                <span className="mcp-dl-icon" aria-hidden>
-                  <ArchiveBoxIcon className="h-5 w-5" />
-                </span>
-                <div className="mcp-dl-text">
-                  <p className="mcp-dl-name">{DSH_FILE}</p>
-                  <p className="mcp-dl-meta">DeepSeek Harness 0.2.2+ · 1.5 MB</p>
-                </div>
-                <a className="mcp-btn" href={mcpFileUrl(DSH_FILE)} download>
-                  <ArrowDownTrayIcon className="h-4 w-4" aria-hidden />
-                  {c.download}
-                </a>
-              </div>
-              <div className="mcp-dl-foot">
-                <a href={RELEASES_URL} target="_blank" rel="noreferrer">
-                  {c.releases}
-                  <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" aria-hidden />
-                </a>
-              </div>
-            </div>
-          </GuideStep>
-
-          <GuideStep n={2} title={c.s2t} body={c.s2b}>
             <dl className="mcp-form">
               <div className="mcp-form-row">
                 <dt>{c.fWhere}</dt>
                 <dd>{c.fWhereV}</dd>
               </div>
               <div className="mcp-form-row">
-                <dt>{c.fPath}</dt>
+                <dt>{c.fName}</dt>
                 <dd className="dsh-form-copy">
-                  <code>{FOLDER}</code>
-                  <CopyBtn id="folder" text={FOLDER} small {...copyProps} />
+                  <code>{DSH_PACKAGE}</code>
+                  <CopyBtn id="name" text={DSH_PACKAGE} small {...copyProps} />
                 </dd>
               </div>
               <div className="mcp-form-row">
@@ -118,11 +112,16 @@ export function DshGuide() {
             </dl>
             <p className="dsh-note">
               <InformationCircleIcon className="h-4 w-4 shrink-0" aria-hidden />
-              <span>{c.pnpmNote}</span>
+              <span>
+                {c.zipB}{" "}
+                <a className="cli-link" href={mcpFileUrl(DSH_FILE)} download>
+                  {c.zipLink}
+                </a>
+              </span>
             </p>
           </GuideStep>
 
-          <GuideStep n={3} title={c.s3t} body={c.s3b}>
+          <GuideStep n={2} title={c.s2t} body={c.s2b}>
             <div className="mcp-chat">
               <p className="cli-bubble">{c.ask}</p>
               <div className="dsh-card">
@@ -133,7 +132,7 @@ export function DshGuide() {
             </div>
           </GuideStep>
 
-          <GuideStep n={4} title={c.s4t} body={c.s4b}>
+          <GuideStep n={3} title={c.s3t} body={c.s3b}>
             <div className="mcp-chat">
               <div className="cli-reply">
                 <TypeRow type={PANEL_TYPE} tag={a.tagOltc} />

@@ -3,19 +3,20 @@
 import {
   ArrowDownTrayIcon,
   ArrowLongRightIcon,
-  ArrowPathIcon,
   ArrowTopRightOnSquareIcon,
+  CheckIcon,
+  ChevronDownIcon,
   CubeIcon,
   DocumentIcon,
   ExclamationTriangleIcon,
-  EyeIcon,
-  KeyIcon,
-  ShieldCheckIcon,
+  ServerStackIcon,
+  Square2StackIcon,
   WrenchScrewdriverIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Cmd, CopyBtn, GuideStep, TypeRow } from "@/components/AgentsGuide";
+import { LandHero, useReveal } from "@/components/Landing";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { APP_VERSION } from "@/lib/appVersion";
@@ -37,6 +38,17 @@ const JSON_CONFIG = `{
   }
 }`;
 
+/** 2026-12-11: what most people need. The agent starts the MCP itself
+ *  through npx, always the newest release, so there is nothing to update. */
+const LOCAL_JSON = `{
+  "mcpServers": {
+    "oltc-selector": {
+      "command": "npx",
+      "args": ["-y", "-p", "oltc-selector@latest", "oltc-mcp"]
+    }
+  }
+}`;
+
 const RUN: Record<"node" | "docker", string[]> = {
   node: [`OLTC_MCP_TOKEN=${TOKEN} node ${MCP_FILES.js} --http --host 0.0.0.0 --port 8787`],
   docker: [
@@ -51,13 +63,11 @@ const RUN_NAME: Record<Run, string> = { node: "Node.js", docker: "Docker" };
 
 /** A real run (2026-12-11, v2.8.1, domestic names by default):
  *  `select_tap_changer({ line: "25MVA 110±8x1.25%/10.5kV YNd11" })`. */
-const ASK_ARGS = 'line: "25MVA 110±8x1.25%/10.5kV YNd11"';
 const ASK_TYPE = "VCV-GIII-350Y/72.5-10193W";
-const ASK_TYPE_126 = "VCV-GIII-350Y/126-10193W";
 
-/** The MCP page (2026-12-10 Eric: "MCP 的页面做好看点"). For the IT person
- *  who puts the selector into an intranet agent: download, run, add to the
- *  platform, ask. Same column and timeline as the CLI page. */
+/** The MCP page. 2026-12-11 Eric: too much for an ordinary user. Now a
+ *  landing: one config to paste and a question, with a live-looking demo;
+ *  the intranet server (download, run, connect) is folded away for IT. */
 export function McpGuide() {
   const lang = useAppLang();
   const c = mcpGuide(lang);
@@ -66,6 +76,9 @@ export function McpGuide() {
   const [run, setRun] = useState<Run>("node");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const runRefs = useRef<Record<Run, HTMLButtonElement | null>>({ node: null, docker: null });
+  const main = useRef<HTMLElement>(null);
+  const server = useRef<HTMLDetailsElement>(null);
+  useReveal(main);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -88,18 +101,74 @@ export function McpGuide() {
     runRefs.current[next]?.focus();
   };
 
+  const openServer = () => {
+    if (server.current) server.current.open = true;
+  };
+
   return (
     <div className="page doc-page flex w-full min-w-0 flex-1 flex-col">
       <TopBar lang={lang} current="mcp" />
 
-      <main lang={lang} className="cli mcp mx-auto w-full">
-        <header className="cli-hero">
-          <h1 className="cli-title">{c.title}</h1>
-          <p className="cli-lead">{c.lead}</p>
-        </header>
+      <main ref={main} lang={lang} className="cli mcp land mx-auto w-full">
+        <LandHero title={c.title} lead={c.lead}>
+          <button type="button" className="mcp-btn" onClick={() => onCopy("hero", LOCAL_JSON)}>
+            {copied === "hero" ? (
+              <CheckIcon className="h-4 w-4" aria-hidden />
+            ) : (
+              <Square2StackIcon className="h-4 w-4" aria-hidden />
+            )}
+            <span aria-live="polite">{copied === "hero" ? a.copied : c.copyConfig}</span>
+          </button>
+          <a className="mcp-btn-ghost" href="#server" onClick={openServer}>
+            <ServerStackIcon className="h-4 w-4" aria-hidden />
+            {c.serverT}
+          </a>
+        </LandHero>
+
+        <figure className="land-show mcp-demo" aria-label={c.s2t}>
+          <div className="demo-chat">
+            <p className="cli-bubble demo-ask">{c.ask}</p>
+            <p className="demo-call">
+              <WrenchScrewdriverIcon className="h-4 w-4 shrink-0" aria-hidden />
+              <code>select_tap_changer</code>
+              <CheckIcon className="demo-ok h-4 w-4 shrink-0" aria-hidden />
+            </p>
+            <div className="cli-reply demo-reply">
+              <TypeRow type={ASK_TYPE} tag={a.tagOltc} />
+              <p className="mcp-reply-why">{c.replyWhy}</p>
+            </div>
+          </div>
+        </figure>
 
         <ol className="cli-steps">
           <GuideStep n={1} title={c.s1t} body={c.s1b}>
+            <div className="mcp-code">
+              <div className="mcp-code-head">
+                <span>mcp.json</span>
+                <CopyBtn id="local" text={LOCAL_JSON} small {...copyProps} />
+              </div>
+              <pre>
+                <code>{LOCAL_JSON}</code>
+              </pre>
+            </div>
+          </GuideStep>
+          <GuideStep n={2} title={c.s2t} body={c.s2b}>
+            {null}
+          </GuideStep>
+        </ol>
+
+        <details ref={server} id="server" className="land-more">
+          <summary>
+            <span className="land-more-t">
+              <ServerStackIcon className="h-5 w-5 shrink-0" aria-hidden />
+              {c.serverT}
+            </span>
+            <ChevronDownIcon className="land-more-chev h-4 w-4 shrink-0" aria-hidden />
+          </summary>
+          <div className="land-more-body">
+            <p className="land-more-lead">{c.serverB}</p>
+
+            <h3 className="land-more-h">{c.download}</h3>
             <div className="mcp-dl">
               <div className="mcp-dl-main">
                 <span className="mcp-dl-icon" aria-hidden>
@@ -142,10 +211,9 @@ export function McpGuide() {
                 </a>
               </div>
             </div>
-          </GuideStep>
 
-          <GuideStep n={2} title={c.s2t} body={c.s2b}>
-            <div className="cli-tabs mcp-run-tabs" role="tablist" aria-label={c.s2t} onKeyDown={onRunKey}>
+            <h3 className="land-more-h">{c.runT}</h3>
+            <div className="cli-tabs mcp-run-tabs" role="tablist" aria-label={c.runT} onKeyDown={onRunKey}>
               {RUNS.map((k) => (
                 <button
                   key={k}
@@ -175,9 +243,9 @@ export function McpGuide() {
                 <code>{`{"ok":true,"version":"${APP_VERSION}"}`}</code>
               </p>
             </div>
-          </GuideStep>
 
-          <GuideStep n={3} title={c.s3t} body={c.s3b}>
+            <h3 className="land-more-h">{c.addT}</h3>
+            <p className="land-more-p">{c.addB}</p>
             <dl className="mcp-form">
               {(
                 [
@@ -197,71 +265,15 @@ export function McpGuide() {
             </dl>
             <div className="mcp-code">
               <div className="mcp-code-head">
-                <span>{c.jsonT}</span>
+                <span>mcp.json</span>
                 <CopyBtn id="json" text={JSON_CONFIG} small {...copyProps} />
               </div>
               <pre>
                 <code>{JSON_CONFIG}</code>
               </pre>
             </div>
-          </GuideStep>
-
-          <GuideStep n={4} title={c.s4t} body={c.s4b}>
-            <div className="mcp-chat">
-              <p className="cli-bubble">{c.ask}</p>
-              <p className="mcp-call">
-                <WrenchScrewdriverIcon className="h-4 w-4 shrink-0" aria-hidden />
-                <code>
-                  select_tap_changer<span>({ASK_ARGS})</span>
-                </code>
-              </p>
-              <div className="cli-reply">
-                <TypeRow type={ASK_TYPE} tag={a.tagOltc} />
-                <p className="mcp-reply-why">{c.replyWhy}</p>
-                <p className="mcp-reply-note">
-                  <ExclamationTriangleIcon className="h-4 w-4 shrink-0" aria-hidden />
-                  <span>
-                    {c.replyNote.split("{type}")[0]}
-                    <code className="mcp-nowrap">{ASK_TYPE_126}</code>
-                    {c.replyNote.split("{type}")[1]}
-                  </span>
-                </p>
-              </div>
-            </div>
-          </GuideStep>
-        </ol>
-
-        <section className="cli-sec" aria-labelledby="mcp-tools-h">
-          <h2 id="mcp-tools-h" className="cli-sec-h">
-            {c.toolsT}
-          </h2>
-          <ul className="cli-cases">
-            <Tool
-              name="select_tap_changer"
-              desc={c.selDesc}
-              input={'{ "mva": 25, "kv": 110, "tap": "neutral" }'}
-              output={ASK_TYPE}
-            />
-            <Tool
-              name="explain_type"
-              desc={c.expDesc}
-              input={'{ "type": "VCMIII-500D/72.5-10193W" }'}
-              output='"exists": false'
-            />
-          </ul>
-        </section>
-
-        <section className="cli-sec" aria-labelledby="mcp-safe-h">
-          <h2 id="mcp-safe-h" className="cli-sec-h">
-            {c.safeT}
-          </h2>
-          <ul className="mcp-facts">
-            <Fact icon={<ShieldCheckIcon />} title={c.noNetT} body={c.noNetB} />
-            <Fact icon={<EyeIcon />} title={c.readOnlyT} body={c.readOnlyB} />
-            <Fact icon={<KeyIcon />} title={c.tokenT} body={c.tokenB} />
-            <Fact icon={<ArrowPathIcon />} title={c.updateT} body={c.updateB} />
-          </ul>
-        </section>
+          </div>
+        </details>
 
         <div className="cli-end">
           <p className="cli-limit">
@@ -294,39 +306,5 @@ export function McpGuide() {
         </nav>
       </footer>
     </div>
-  );
-}
-
-function Tool({ name, desc, input, output }: { name: string; desc: string; input: string; output: string }) {
-  return (
-    <li className="cli-case">
-      <p className="cli-row-k">
-        <code className="mcp-tool-name">{name}</code>
-      </p>
-      <div className="cli-case-body">
-        <p className="cli-q">{desc}</p>
-        <p className="mcp-io">
-          <code className="mcp-io-in">{input}</code>
-          <span className="mcp-io-res">
-            <ArrowLongRightIcon className="h-4 w-4 shrink-0" aria-hidden />
-            <code className="mcp-io-out">{output}</code>
-          </span>
-        </p>
-      </div>
-    </li>
-  );
-}
-
-function Fact({ icon, title, body }: { icon: ReactElement; title: string; body: string }) {
-  return (
-    <li className="mcp-fact">
-      <span className="mcp-fact-icon" aria-hidden>
-        {icon}
-      </span>
-      <div>
-        <p className="mcp-fact-t">{title}</p>
-        <p className="mcp-fact-b">{body}</p>
-      </div>
-    </li>
   );
 }

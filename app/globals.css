@@ -3290,19 +3290,344 @@ html.lang-wait body {
 .mcp .cli-sec + .cli-sec {
   margin-top: 3.5rem;
 }
-/* The plugin page's screenshot, under the title. */
-.dsh-shot {
-  margin: 0 0 3.5rem;
-  overflow: hidden;
-  border: 1px solid var(--color-line-2);
-  border-radius: 14px;
-  background: #f8fafc;
-  box-shadow: 0 1px 2px rgb(15 27 51 / 0.04), 0 12px 32px -16px rgb(15 27 51 / 0.18);
+/* Landing look for the MCP and plugin pages (2026-12-11 Eric: "landing 炫技的
+   感觉，但是不 overwhelming"). A soft light behind the hero, the title and
+   buttons rise in, the showcase card tilts up into place, then the steps rise
+   in as they scroll into view (components/Landing.tsx). */
+.land {
+  position: relative;
+  isolation: isolate;
 }
-.dsh-shot img {
+.land::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -4rem;
+  left: 50%;
+  width: min(72rem, 100vw);
+  height: 46rem;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(40% 45% at 30% 30%, rgb(56 132 255 / 0.10), transparent 70%),
+    radial-gradient(35% 40% at 72% 42%, rgb(124 92 255 / 0.07), transparent 70%),
+    radial-gradient(rgb(15 27 51 / 0.07) 1px, transparent 1.2px) 0 0 / 22px 22px;
+  -webkit-mask-image: radial-gradient(60% 60% at 50% 35%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(60% 60% at 50% 35%, #000 30%, transparent 75%);
+  pointer-events: none;
+}
+.land-hero {
+  padding: 3.5rem 0 2.25rem;
+  text-align: center;
+}
+@media (min-width: 640px) {
+  .land-hero {
+    padding: 5.5rem 0 2.75rem;
+  }
+}
+.land-title {
+  background: linear-gradient(180deg, var(--color-ink) 30%, oklch(38% 0.05 258));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (min-width: 640px) {
+  .land-title {
+    font-size: 2.75rem;
+    letter-spacing: -0.04em;
+  }
+}
+.land-lead {
+  margin-top: 1rem;
+}
+.land-cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.625rem;
+  margin-top: 1.75rem;
+}
+.land-cta .mcp-btn,
+.land-cta .mcp-btn-ghost {
+  height: 2.5rem;
+  padding: 0 1.125rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+}
+@media (max-width: 479px) {
+  .land-cta .mcp-btn,
+  .land-cta .mcp-btn-ghost {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+}
+.land-hero > * {
+  animation: land-up 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.land-hero > :nth-child(2) {
+  animation-delay: 80ms;
+}
+.land-hero > :nth-child(3) {
+  animation-delay: 160ms;
+}
+
+/* The showcase: wider than the text column, in a quiet frame. */
+.land-show {
+  position: relative;
+  width: min(56rem, calc(100vw - 2.5rem));
+  margin: 0 0 4rem calc(50% - min(28rem, 50vw - 1.25rem));
+  padding: 0.5rem;
+  border: 1px solid rgb(15 27 51 / 0.08);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.6);
+  box-shadow:
+    0 1px 2px rgb(15 27 51 / 0.04),
+    0 30px 60px -30px rgb(15 27 51 / 0.28),
+    0 0 0 6px rgb(255 255 255 / 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transform-origin: 50% 0;
+  animation: land-tilt 1100ms 250ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* MCP: the conversation plays once: the question, the tool call, the answer. */
+.mcp-demo {
+  padding: 2.5rem 1.25rem;
+  border-radius: 20px;
+  background:
+    radial-gradient(70% 90% at 0% 0%, rgb(56 132 255 / 0.07), transparent 60%),
+    radial-gradient(60% 80% at 100% 100%, rgb(124 92 255 / 0.06), transparent 60%),
+    #fbfcfe;
+}
+@media (min-width: 640px) {
+  .mcp-demo {
+    padding: 3.25rem 3rem;
+  }
+}
+.demo-chat {
+  display: flex;
+  max-width: 38rem;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0 auto;
+}
+.demo-ask {
+  align-self: flex-end;
+  border-radius: 16px 16px 4px 16px;
+  animation: land-up 600ms 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.demo-call {
+  position: relative;
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  overflow: hidden;
+  padding: 0.4375rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  animation: land-up 500ms 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.demo-call code {
+  font-family: var(--font-mono);
+  color: var(--color-ink-2);
+}
+.demo-call::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(56 132 255 / 0.14) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: land-sweep 900ms 1600ms ease-in-out 2 both;
+}
+.demo-ok {
+  color: oklch(60% 0.14 152);
+  animation: land-pop 400ms 3300ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.demo-reply {
+  background: #fff;
+  box-shadow: 0 12px 28px -20px rgb(15 27 51 / 0.3);
+  animation: land-up 700ms 3500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.demo-reply .cli-type-row code {
+  animation: land-type 900ms 3800ms steps(26, end) both;
+}
+
+/* Plugin: the real window, and the chat card that opens it floats over it. */
+.dsh-show img {
   display: block;
   width: 100%;
   height: auto;
+  border-radius: 13px;
+}
+.dsh-float {
+  position: absolute;
+  bottom: 14%;
+  left: 5%;
+  flex-wrap: nowrap;
+  border-color: rgb(15 27 51 / 0.08);
+  box-shadow: 0 18px 40px -18px rgb(15 27 51 / 0.35), 0 2px 6px rgb(15 27 51 / 0.06);
+  animation: land-float-in 800ms 1200ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.dsh-float .dsh-card-model {
+  flex: none;
+  white-space: nowrap;
+}
+@media (max-width: 899px) {
+  .dsh-float {
+    display: none;
+  }
+}
+
+/* The intranet server, folded away for IT. */
+.land-more {
+  margin-top: 1rem;
+  border: 1px solid var(--color-line-2);
+  border-radius: 14px;
+  background: #fff;
+}
+.land-more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.125rem 1.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+.land-more > summary::-webkit-details-marker {
+  display: none;
+}
+.land-more > summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+.land-more-t {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.land-more-t svg {
+  color: var(--color-caption);
+}
+.land-more-chev {
+  color: var(--color-caption);
+  transition: transform 200ms ease;
+}
+.land-more[open] .land-more-chev {
+  transform: rotate(180deg);
+}
+.land-more-body {
+  padding: 0 1.5rem 1.75rem;
+}
+.land-more-lead {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--color-muted);
+}
+.land-more-h {
+  margin: 2rem 0 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.land-more-p {
+  margin: -0.375rem 0 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+.land-more .mcp-form,
+.land-more .mcp-run {
+  margin-bottom: 0.875rem;
+}
+.land .cli-steps {
+  padding-top: 0;
+  border-top: 0;
+}
+.land .cli-step-show:empty {
+  display: none;
+}
+.land .cli-end {
+  margin-top: 3rem;
+}
+
+/* Below the fold: rise in once, on view. */
+.rv {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.rv.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes land-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes land-tilt {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) translateY(36px) rotateX(14deg) scale(0.97);
+  }
+}
+@keyframes land-float-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+@keyframes land-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes land-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes land-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .land-hero > *,
+  .land-show,
+  .demo-ask,
+  .demo-call,
+  .demo-call::after,
+  .demo-ok,
+  .demo-reply,
+  .demo-reply .cli-type-row code,
+  .dsh-float {
+    animation: none;
+  }
+  .demo-call::after {
+    display: none;
+  }
+  .rv {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 .mcp-end-links {
   display: inline-flex;

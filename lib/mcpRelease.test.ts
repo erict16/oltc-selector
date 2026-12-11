@@ -25,14 +25,13 @@ describe("MCP page and release", () => {
     );
   });
 
-  it("has the page in every language, the type slot in the reply", () => {
+  it("has the page in every language", () => {
     const en = mcpGuide("en");
     for (const { id } of LANG_OPTIONS) {
       const c = mcpGuide(id);
       for (const k of Object.keys(en) as (keyof typeof en)[]) {
         expect(c[k].length, `${id} ${k}`).toBeGreaterThan(1);
       }
-      expect(c.replyNote.split("{type}").length, id).toBe(2);
       expect(Object.values(c).join("\n"), id).not.toMatch(/[–—]/);
     }
     expect(mcpGuide("zh").title).not.toBe(en.title);

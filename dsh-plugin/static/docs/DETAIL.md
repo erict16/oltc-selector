@@ -10,5 +10,5 @@ Type names are domestic by default (VCM, VCV-G, CHVT). Say "export" for CM2, CV2
 
 - Works offline. The engine and the page are inside the plugin.
 - No prices.
-- Once a day it asks GitHub whether a newer version is out and only says so; it never updates itself. Set `OLTC_NO_UPDATE_CHECK=1` to turn that off.
+- Updates come through the Plugins page of DeepSeek Harness; the plugin itself never goes online.
 - The type is a starting point. Get engineering confirmation before an order.

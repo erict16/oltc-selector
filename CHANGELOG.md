@@ -2,13 +2,13 @@
 
 ## 2.8.1 (2026-12-11)
 
-- DeepSeek Harness plugin (#113): the MCP's two tools plus `read_selector_panel`. `select_tap_changer` also returns `web`, the web page's form for that duty (`lib/cliToForm.ts`, checked against the page for 16 argv cases). The chat row has Open in panel: the right sidebar shows the selector's own page, served offline from the plugin, with every parameter and the wiring sketch. Send to chat hands the changed form back and the agent reads it. `npm run pack:dsh` makes `oltc-selector-dsh-<v>.zip`; the release uploads it. Plugin page `/dsh/` in six languages.
+- DeepSeek Harness plugin (#113): the MCP's two tools plus `read_selector_panel`. `select_tap_changer` also returns `web`, the web page's form for that duty (`lib/cliToForm.ts`, checked against the page for 16 argv cases). The chat row has Open in panel: the right sidebar shows the selector's own page, served offline from the plugin, with every parameter and the wiring sketch. Send to chat hands the changed form back and the agent reads it. Published to npm as `oltc-selector-dsh`: added by name in Plugins, and DeepSeek Harness offers its updates. `npm run pack:dsh` also makes `oltc-selector-dsh-<v>.zip` for a computer with no internet; the release uploads it. Plugin page `/dsh/` in six languages.
 - CLI and MCP type names (#110): domestic by default (VCM, VCV-G, CHVT), one name only, and 型号按国内 listed under 假定 until `--naming domestic|export` (MCP `naming`) is given. `explain_type` reads either name.
-- Update check (#114): the MCP and the plugin ask GitHub for the latest release at start and once a day and add `update` to results when a newer one is out. Never installs. `OLTC_NO_UPDATE_CHECK=1` turns it off.
+- Update check (#114): the HTTP MCP server asks GitHub for the latest release at start and once a day and adds `update` to results when a newer one is out. Never installs. `OLTC_NO_UPDATE_CHECK=1` or `NO_UPDATE_NOTIFIER` turns it off. The MCP page's config runs `oltc-selector@latest` through npx, and the plugin is updated by DeepSeek Harness, so neither needs it.
 - Web form (#111): winding insulation in the transformer card; the safety factor names the lowest-tap current, with the rated and lowest-tap currents under it; the type reads two-winding / three-winding.
 - No hand-picked selector grade on the web page: the grade comes from Um or the typed winding insulation (an old link's letter is dropped). The CLI keeps `--grade`; a grade below the Um default gets a caution (#109).
 - Header: MCP, DSH plugin, release notes. The CLI page is linked from the MCP page.
-- MCP and plugin pages: one button size, more room, quieter; every page and step subtitle fits on one line in all six languages; the plugin page shows a real DeepSeek Harness screenshot.
+- MCP and plugin pages redone as landings: the hero and a showcase come in on load (the MCP page plays a short conversation, the plugin page shows a real DeepSeek Harness window), steps rise in on scroll; reduced motion turns it off. The MCP page is two steps (paste one config, ask) for Claude Code, WorkBuddy or Codex; the intranet server is folded away for IT. Every subtitle fits on one line in all six languages.
 
 ## 2.8.0 (2026-12-10)
 

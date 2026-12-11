@@ -2,6 +2,10 @@
 /**
  * Build the DeepSeek Harness plugin (#113) into pack-dsh/oltc-selector-dsh/
  * and zip it as pack-dsh/oltc-selector-dsh-<version>.zip.
+ * Published to npm as oltc-selector-dsh (2026-12-11 Eric), so DeepSeek Harness
+ * installs it by name and offers its updates:
+ *   npm run pack:dsh && npm publish pack-dsh/oltc-selector-dsh
+ * The zip is for a computer with no internet.
  *
  * Needs the page built for it first: `OLTC_EMBED=1 npm run build` (out/,
  * served at /oltc-selector, no visit statistics). The plugin is that page,
@@ -85,6 +89,8 @@ for (const f of ["index.js", "client.js"]) {
 
 cpSync(path.join(src, "static"), dir, { recursive: true });
 cpSync(web, path.join(dir, "web"), { recursive: true });
+// The npm page: the same text the Plugins page shows.
+cpSync(path.join(src, "static/docs/DETAIL.md"), path.join(dir, "README.md"));
 
 const files = ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg", "web"];
 writeFileSync(
@@ -94,10 +100,11 @@ writeFileSync(
       name: "oltc-selector-dsh",
       version,
       description: "OLTC / OCTC tap-changer type selection for DeepSeek Harness, offline.",
-      private: true,
       type: "module",
-      license: "UNLICENSED",
+      license: "MIT",
       homepage: "https://erict16.github.io/oltc-selector/dsh/",
+      repository: { type: "git", url: "git+https://github.com/erict16/oltc-selector.git" },
+      keywords: ["deepseek-harness", "dsh-plugin", "OLTC", "OCTC", "tap-changer"],
       exports: {
         ".": "./index.js",
         "./client": "./client.js",

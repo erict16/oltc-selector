@@ -3,7 +3,6 @@
  * into the plugin's index.js, engine included, so it runs offline with no
  * dependencies. Exports only what the Harness reads: inject and apply.
  */
-import { startMcpUpdateCheck } from "../../lib/mcpUpdate";
 import { explainTool, panelTool, selectTool, serveWeb, WEB_PATH, type HostContext } from "./tools";
 
 export const inject = ["tools"];
@@ -20,8 +19,6 @@ export function apply(ctx: HostContext): void {
       "oltc-selector: web page",
     );
   });
-  ctx.effect(() => {
-    const stop = startMcpUpdateCheck({ env: process.env });
-    return () => stop?.();
-  }, "oltc-selector: update check");
+  // No update check of its own: installed from npm, DeepSeek Harness checks
+  // for and installs new versions on its Plugins page (2026-12-11 Eric).
 }

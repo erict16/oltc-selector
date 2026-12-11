@@ -1,0 +1,45 @@
+"use client";
+
+import { useEffect, type ReactNode, type RefObject } from "react";
+
+/** 2026-12-11 Eric: the MCP and plugin pages read like a product landing
+ *  ("landing 炫技的感觉，但是不 overwhelming"): the hero and its showcase come
+ *  in on load (CSS only, so the static page never flashes), and each step
+ *  rises in as it scrolls into view. Reduced motion: no movement at all. */
+export function LandHero({ title, lead, children }: { title: string; lead: string; children?: ReactNode }) {
+  return (
+    <header className="land-hero">
+      <h1 className="cli-title land-title">{title}</h1>
+      <p className="cli-lead land-lead">{lead}</p>
+      {children ? <div className="land-cta">{children}</div> : null}
+    </header>
+  );
+}
+
+const TARGETS = ".cli-step, .cli-sec, .land-more, .cli-end";
+
+/** Steps and sections below the fold rise in once when they come into view.
+ *  What is already on screen at load is left alone. */
+export function useReveal(root: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const below = [...el.querySelectorAll<HTMLElement>(TARGETS)].filter(
+      (n) => n.getBoundingClientRect().top > window.innerHeight * 0.92,
+    );
+    for (const n of below) n.classList.add("rv");
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add("is-in");
+          io.unobserve(e.target);
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+    );
+    for (const n of below) io.observe(n);
+    return () => io.disconnect();
+  }, [root]);
+}

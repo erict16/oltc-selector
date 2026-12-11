@@ -23,7 +23,6 @@ type Copy = {
   sendFailed: string;
   open: string;
   selecting: string;
-  update: string;
   message: string;
 };
 
@@ -36,7 +35,6 @@ export const COPY: Record<"zh" | "en" | "es", Copy> = {
     sendFailed: "发送失败，请重试",
     open: "在面板打开",
     selecting: "选型中",
-    update: "有新版本",
     message: "我在选型面板里修改了参数，请读取面板，告诉我现在的型号和变化。",
   },
   en: {
@@ -47,7 +45,6 @@ export const COPY: Record<"zh" | "en" | "es", Copy> = {
     sendFailed: "Not sent. Try again",
     open: "Open in panel",
     selecting: "Selecting",
-    update: "New version",
     message: "I changed the parameters in the selector panel. Read the panel and tell me the type now and what changed.",
   },
   es: {
@@ -58,7 +55,6 @@ export const COPY: Record<"zh" | "en" | "es", Copy> = {
     sendFailed: "No se envió. Inténtelo otra vez",
     open: "Abrir en el panel",
     selecting: "Seleccionando",
-    update: "Versión nueva",
     message: "Cambié los parámetros en el panel del selector. Lea el panel y dígame el tipo ahora y qué cambió.",
   },
 };
@@ -99,15 +95,14 @@ interface ClientContext {
 }
 
 /** Where the page is: the Host's copy, or the public page where there is none (Desktop). */
-async function pageBase(): Promise<{ base: string; latest: string | null }> {
-  if (!/^https?:$/.test(location.protocol)) return { base: PUBLIC_PAGE, latest: null };
+async function pageBase(): Promise<{ base: string }> {
+  if (!/^https?:$/.test(location.protocol)) return { base: PUBLIC_PAGE };
   try {
     const r = await fetch(`${WEB_PATH}/__plugin`, { cache: "no-store" });
     if (!r.ok) throw new Error(String(r.status));
-    const meta = (await r.json()) as { update?: { latest?: string } };
-    return { base: `${WEB_PATH}/`, latest: meta.update?.latest ?? null };
+    return { base: `${WEB_PATH}/` };
   } catch {
-    return { base: PUBLIC_PAGE, latest: null };
+    return { base: PUBLIC_PAGE };
   }
 }
 
@@ -152,7 +147,7 @@ function makePanel(ctx: ClientContext) {
     const { t } = props;
     const web = tab.navigation.params?.web ?? "";
     const frame = useRef<HTMLIFrameElement | null>(null);
-    const [where, setWhere] = useState<{ base: string; latest: string | null } | null>(null);
+    const [where, setWhere] = useState<{ base: string } | null>(null);
     const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
 
     useEffect(() => {
@@ -193,15 +188,7 @@ function makePanel(ctx: ClientContext) {
       h(
         "div",
         { className: "oltc-bar" },
-        where?.latest
-          ? h(
-              "span",
-              { className: "oltc-bar-note" },
-              h("a", { href: `${PUBLIC_PAGE}dsh/`, target: "_blank", rel: "noreferrer" }, `${t("update")} ${where.latest}`),
-            )
-          : state === "failed"
-            ? h("span", { className: "oltc-bar-note", role: "status" }, t("sendFailed"))
-            : null,
+        state === "failed" ? h("span", { className: "oltc-bar-note", role: "status" }, t("sendFailed")) : null,
         h(
           "button",
           { type: "button", className: "oltc-send", onClick: send, disabled: state === "sending" || !src },

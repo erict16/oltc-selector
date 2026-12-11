@@ -124,7 +124,7 @@ Two read-only tools: `select_tap_changer` (the CLI flags as parameters, the CLI'
 
 ## DeepSeek Harness plugin
 
-The agent picks the type; **Open in panel** shows the selector's web page beside the chat, with every parameter and the wiring sketch. Change it there and **Send to chat** for the new type. Offline, no prices. Download it from the [plugin page](https://oltc-selector.vercel.app/dsh/); install steps in [docs/dsh.md](docs/dsh.md).
+The agent picks the type; **Open in panel** shows the selector's web page beside the chat, with every parameter and the wiring sketch. Change it there and **Send to chat** for the new type. Offline, no prices. Add it by name in Plugins: `oltc-selector-dsh` ([plugin page](https://oltc-selector.vercel.app/dsh/), [docs/dsh.md](docs/dsh.md)).
 
 ## How it picks
 

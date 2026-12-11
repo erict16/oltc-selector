@@ -26,7 +26,6 @@ import {
   selectArgv,
   type SelectArgs,
 } from "../../lib/mcp";
-import { updateField } from "../../lib/mcpUpdate";
 
 /* Only what this plugin uses of the Harness. */
 type Json = Record<string, unknown>;
@@ -144,7 +143,6 @@ export function readPanel(web: string, naming: Naming = "domestic"): Json {
     cautions: best?.cautionsZh ?? [],
     errors: out.errorsZh,
     web,
-    ...updateField(APP_VERSION),
   };
 }
 
@@ -207,7 +205,7 @@ export async function webFile(root: string, pathname: string): Promise<{ file: s
 export async function serveWeb(request: Request): Promise<Response> {
   const { pathname } = new URL(request.url, "http://x");
   if (pathname === `${WEB_PATH}/__plugin`) {
-    return new Response(JSON.stringify({ version: APP_VERSION, ...updateField(APP_VERSION) }), {
+    return new Response(JSON.stringify({ version: APP_VERSION }), {
       headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
     });
   }
