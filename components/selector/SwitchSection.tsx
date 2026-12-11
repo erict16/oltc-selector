@@ -24,7 +24,7 @@ export function SwitchSection({
   actions: FormActions;
 }) {
   const { input, safetyK } = form;
-  const { patch, setOffCircuit, setArc, setMounting, commitSafetyK } = actions;
+  const { patch, setOffCircuit, setArc, setMounting, commitSafetyK, setCurrentBasis } = actions;
   const isOctc = formIsOctc(form);
   const [safetyKCustom, setSafetyKCustom] = useState(false);
   return (
@@ -103,6 +103,18 @@ export function SwitchSection({
             </FieldSelect>
           </Field>
 
+          {form.currentMode === "capacity" ? (
+            <Field label={t(lang, "currentBasis")}>
+              <FieldSelect
+                className={controlClass}
+                value={form.currentBasis}
+                onChange={(e) => setCurrentBasis(e.target.value === "rated" ? "rated" : "lowest_tap")}
+              >
+                <option value="lowest_tap">{t(lang, "basisLowest")}</option>
+                <option value="rated">{t(lang, "basisRated")}</option>
+              </FieldSelect>
+            </Field>
+          ) : null}
           <Field label={t(lang, "safetyK")}>
             <PickOrType
               lang={lang}

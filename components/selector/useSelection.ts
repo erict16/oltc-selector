@@ -28,6 +28,8 @@ const NO_DUTY: DutyBasis = {
   ratedA: NaN,
   maxA: NaN,
   maxRule: "full_range",
+  currentBasis: "lowest_tap",
+  safetyK: 1,
   dutyA: NaN,
   currentKv: NaN,
   currentDivisor: "sqrt3",

@@ -76,6 +76,7 @@ const FLAG_GROUPS: { title: string; flags: Flag[] }[] = [
       ["--mva", "transformerMva", "MVA"],
       ["--iu", "throughCurrent", "A"],
       ["--os-imax", "osImax", "A"],
+      ["--basis", "currentBasis", "lowest | rated"],
       ["--k", "safetyK", "1.0"],
       ["--reg", "regulation", "W | G | 0"],
       ["--pm", "pmSteps", "8"],

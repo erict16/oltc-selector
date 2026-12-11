@@ -46,6 +46,8 @@ export type CliArgs = {
   ust?: number;
   stepPct?: number;
   k?: number;
+  /** Current the factor multiplies: lowest-tap (default) or rated. */
+  basis?: "lowest" | "rated";
   conn: Connection;
   /** Transformer kind. Default two-winding. */
   kind: TransformerKind;
@@ -156,7 +158,7 @@ export const KNOWN_FLAGS = [
   "--help", "--version", "--json", "--lang", "--naming", "--no-update-check", "--octc", "--oil",
   "--vacuum", "--iu", "--imax", "--os-imax", "--market", "--across-li", "--across-ac",
   "--b-li", "--b-ac", "--c1-li", "--c1-ac", "--c2-li", "--c2-ac", "--grade",
-  "--mva", "--kv", "--um", "--ust", "--step-pct", "--k", "--conn", "--connection",
+  "--mva", "--kv", "--um", "--ust", "--step-pct", "--k", "--basis", "--conn", "--connection",
   "--kind", "--auto", "--tap", "--winding", "--hv", "--mv", "--earth-um", "--reg",
   "--regulates",
   "--pm", "--positions", "--pos", "--structure", "--series", "--mount", "--contact",
@@ -385,6 +387,16 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
       out.given.add("stepPct");
       const [v, n] = take(i, a);
       out.stepPct = num(v, a);
+      i = n;
+      continue;
+    }
+    if (a === "--basis") {
+      out.given.add("basis");
+      const [v, n] = take(i, a);
+      const b = v.trim().toLowerCase();
+      if (b === "rated" || b === "额定") out.basis = "rated";
+      else if (b === "lowest" || b === "最负" || b === "lowest-tap") out.basis = "lowest";
+      else throw new CliError("--basis must be lowest or rated");
       i = n;
       continue;
     }
@@ -826,7 +838,11 @@ Flags:
   --grade B|C|D|DE   Selector grade picked by hand. Raised, with a note, when it
                      does not cover the stated values. On-load only.
   --step-pct %       Step as percent (1.25 means 1.25%). Capacity path only.
-  --k n              Safety factor on capacity path only (default 1.0, same as the web app).
+  --basis lowest|rated
+                     Current the safety factor multiplies: the lowest-tap current
+                     (default) or the rated current. Capacity path only.
+  --k n              Safety factor on capacity path only (default 1.0; 1.2 with
+                     --basis rated, same as the web app).
   --conn Y|D         Switch connection (star point / line end). Default Y.
                      --iu path only. With --mva or --line it is an error: use --tap.
   --reg W|G|0        Reversing / coarse-fine / linear. Default W.
@@ -1011,7 +1027,9 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     // 2026-11-04 final ENGINE-12: a defaulted 1.25 % yields to the step --ust implies.
     stepFractionStated: args.given.has("stepPct"),
     // 与网页版首屏一致：容量路径默认不额外加安全系数
-    safetyK: args.k != null && args.k > 0 ? args.k : 1.0,
+    // 2026-12-11 Eric: rated × factor starts at 1.2, the lowest tap at 1.0.
+    safetyK: args.k != null && args.k > 0 ? args.k : args.basis === "rated" ? 1.2 : 1.0,
+    currentBasis: args.basis === "rated" ? "rated" : "lowest_tap",
     ...(earth != null ? { earthUmKv: earth } : {}),
     ...(args.osImax != null && args.osImax > 0 ? { statedMaxA: args.osImax } : {}),
     // --ust used to replace Ust after deriveDuty: basis.stepV disagreed (D3).
@@ -1126,6 +1144,9 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
   }
   if (args.k != null && args.mva == null) {
     throw new CliError("--k applies only on the --mva path (--iu has no safety factor)");
+  }
+  if (args.basis != null && args.mva == null) {
+    throw new CliError("--basis applies only on the --mva path (--iu is the current itself)");
   }
   if (args.k != null && args.k < 1) {
     throw new CliError("--k must be ≥ 1");
@@ -1288,7 +1309,10 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
   }
   // 容量路径上 k 和 step-pct 也会静默生效，必须喊出来
   if (args.mva != null) {
-    items.push(args.given.has("k") ? `k=${args.k}` : "k=1.0（默认）");
+    if (args.basis === "rated") items.push("选型电流按额定");
+    items.push(
+      args.given.has("k") ? `k=${args.k}` : args.basis === "rated" ? "k=1.2（默认）" : "k=1.0（默认）",
+    );
     items.push(
       args.given.has("stepPct") ? `每级 ${args.stepPct}%` : "每级 1.25%（默认）",
     );
@@ -1433,6 +1457,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const ASSUMPTION_EN: Array<[RegExp | string, string]> = [
   [/^最低档按 −(\d+)（未指定）$/, "lowest tap at −$1 (not stated)"],
   ["型号按国内", "domestic type names"],
+  ["选型电流按额定", "sized on rated current"],
   ["型号按出口", "export type names"],
   ["（默认，招标行未写全）", " (default; the line does not give it all)"],
   ["（默认）", " (default)"],
@@ -1506,14 +1531,20 @@ export function basisLineEn(d: DutyBasis): string {
         : `${d.umSystemKv} kV system Um ${d.actualUmKv} → class ${d.umKv}`;
   const ust = d.stepV == null ? "" : ` · Ust ${round1(d.stepV)} V`;
   const max = d.maxRule === "stated" ? "OS Imax" : "lowest tap";
+  const sized =
+    d.currentBasis === "rated"
+      ? `, sized on rated ×${d.safetyK} = ${round1(d.dutyA)} A`
+      : d.safetyK !== 1
+        ? `, ×${d.safetyK} = ${round1(d.dutyA)} A`
+        : "";
   // --iu with --kv: the current is typed, only the voltage basis is derived.
   if (!(d.ratedA > 0)) return `Imax as given · ${um}`;
   if (d.common) {
     const c = d.common;
     const at = d.maxRule === "stated" ? "OS Imax" : `at the ${signedPct(c.worstTap)} tap`;
-    return `I = I_MV − I_HV = ${round1(c.mvA)} − ${round1(c.hvA)} = ${round1(d.ratedA)} A, ${at} ${round1(d.maxA)} A${ust} · ${um}`;
+    return `I = I_MV − I_HV = ${round1(c.mvA)} − ${round1(c.hvA)} = ${round1(d.ratedA)} A, ${at} ${round1(d.maxA)} A${sized}${ust} · ${um}`;
   }
-  return `I = S/(${div}×${d.currentKv} kV) = ${round1(d.ratedA)} A, ${max} ${round1(d.maxA)} A${ust} · ${um}`;
+  return `I = S/(${div}×${d.currentKv} kV) = ${round1(d.ratedA)} A, ${max} ${round1(d.maxA)} A${sized}${ust} · ${um}`;
 }
 
 /** One line: where the current, Ust and Um came from. */
@@ -1527,13 +1558,19 @@ export function basisLineZh(d: DutyBasis): string {
         : `${d.umSystemKv} kV 系统 Um ${d.actualUmKv} → ${d.umKv} 级`;
   const ust = d.stepV == null ? "" : ` · Ust ${round1(d.stepV)} V`;
   const max = d.maxRule === "stated" ? "OS Imax" : "最低档";
+  const sized =
+    d.currentBasis === "rated"
+      ? `，选型按额定 ×${d.safetyK} = ${round1(d.dutyA)} A`
+      : d.safetyK !== 1
+        ? `，×${d.safetyK} = ${round1(d.dutyA)} A`
+        : "";
   if (!(d.ratedA > 0)) return `Imax 按给定值 · ${um}`;
   if (d.common) {
     const c = d.common;
     const at = d.maxRule === "stated" ? "OS Imax" : `${signedPct(c.worstTap)} 档`;
-    return `I = I中压 − I高压 = ${round1(c.mvA)} − ${round1(c.hvA)} = ${round1(d.ratedA)} A，${at} ${round1(d.maxA)} A${ust} · ${um}`;
+    return `I = I中压 − I高压 = ${round1(c.mvA)} − ${round1(c.hvA)} = ${round1(d.ratedA)} A，${at} ${round1(d.maxA)} A${sized}${ust} · ${um}`;
   }
-  return `I = S/(${div}×${d.currentKv} kV) = ${round1(d.ratedA)} A，${max} ${round1(d.maxA)} A${ust} · ${um}`;
+  return `I = S/(${div}×${d.currentKv} kV) = ${round1(d.ratedA)} A，${max} ${round1(d.maxA)} A${sized}${ust} · ${um}`;
 }
 
 /**
@@ -1743,6 +1780,9 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
             ratedA: d.ratedA > 0 ? round1(d.ratedA) : null,
             maxA: d.maxA > 0 ? round1(d.maxA) : null,
             maxRule: d.maxRule,
+            currentBasis: d.currentBasis,
+            safetyK: d.safetyK,
+            dutyA: d.dutyA > 0 ? round1(d.dutyA) : null,
             stepV: d.stepV == null ? null : round1(d.stepV),
             umSystemKv: d.umSystemKv,
             actualUmKv: d.actualUmKv,

@@ -1,9 +1,11 @@
 "use client";
 
+import type { CurrentBasis } from "@/lib/transformer";
 import { useMemo, type Dispatch, type SetStateAction } from "react";
 import {
   applyMid,
   commitSafetyK,
+  setCurrentBasis,
   patchInput,
   pickSelectorGrade,
   pickTap,
@@ -82,6 +84,7 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       setArc: (vacuum: boolean) => run((f) => setArc(f, vacuum)),
       setMounting: (m: SelectInput["mounting"]) => run((f) => setMounting(f, m)),
       commitSafetyK: (n: number) => run((f) => commitSafetyK(f, n)),
+      setCurrentBasis: (b: CurrentBasis) => run((f) => setCurrentBasis(f, b)),
     };
   }, [setForm]);
 }

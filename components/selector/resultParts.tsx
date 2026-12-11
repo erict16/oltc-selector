@@ -52,7 +52,13 @@ export function BasisTable({
   }> = [
     {
       key: "i",
-      label: t(lang, "kpiImax"),
+      // Sized on rated × factor: the bar says so, with the factor.
+      label:
+        ok && duty.currentBasis === "rated"
+          ? t(lang, "kpiRatedK").replace("{k}", String(duty.safetyK))
+          : ok && duty.safetyK !== 1
+            ? `${t(lang, "kpiImax")} ×${duty.safetyK}`
+            : t(lang, "kpiImax"),
       need: a != null ? round1(a) : "—",
       unit: "A",
       rating: model ? `${model.currentA}` : null,

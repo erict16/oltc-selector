@@ -36,6 +36,7 @@ import {
   type TransformerSpec,
   type WindingConnection,
 } from "./transformer";
+import type { CurrentBasis } from "./transformer";
 import type { Regulation, SelectInput } from "./types";
 
 /**
@@ -72,6 +73,8 @@ export interface FormState {
   transformerMva: number;
   mvaCustom: boolean;
   safetyK: number;
+  /** What the safety factor multiplies: lowest-tap current (default) or rated. */
+  currentBasis: CurrentBasis;
   kind: TransformerKind;
   tapPoint: TapPoint;
   winding: WindingConnection;
@@ -132,6 +135,7 @@ export const INITIAL_FORM: FormState = {
   transformerMva: 25,
   mvaCustom: false,
   safetyK: 1,
+  currentBasis: "lowest_tap",
   kind: "two_winding",
   tapPoint: "neutral",
   winding: "star",
@@ -208,6 +212,7 @@ export function formSpec(f: FormState): TransformerSpec {
     stepFraction: formStepFraction(f),
     stepFractionStated: f.stepStated === true,
     safetyK: f.safetyK,
+    currentBasis: f.currentBasis,
     ...(f.earthUm > 0 ? { earthUmKv: f.earthUm } : {}),
     ...(f.currentMode === "capacity" && f.osImaxA > 0 ? { statedMaxA: f.osImaxA } : {}),
     ...(f.currentMode === "capacity" && f.osUstV > 0 ? { statedStepV: f.osUstV } : {}),

@@ -16,6 +16,7 @@ export type Release = {
  *  in that release, for the big redesigns only (not small steps). Screenshots are
  *  real runs of that tag, in public/changelog/. */
 export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
+  "3.0.2": { day: "2026-12-11" },
   "3.0.1": { day: "2026-12-11" },
   "3.0.0": { day: "2026-12-11", image: "/changelog/v3.0.0.webp" },
   "2.8.0": { day: "2026-12-10" },
@@ -46,6 +47,15 @@ export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.0.2",
+      date: "2026-12",
+      title: "选型电流可选按额定",
+      groups: [
+        { kind: "new", items: ["「开关」里新增「选型电流」：默认按最负分接电流选型，跟以前一样；也可以改成按额定电流选型。选额定时，安全系数自动变成 ×1.2，可以再改。右侧电流一栏会写明「额定电流 ×1.2」。"] },
+        { kind: "imp", items: ["安全系数改名为「电流安全系数」，两种选法共用。按最负分接选、系数不是 ×1 时，电流一栏也写明系数，例如「最负分接通过电流 ×1.2」。", "命令行加 --basis rated，MCP 和 DSH 插件加 basis，用法同网页。"] },
+      ],
+    },
     {
       version: "3.0.1",
       date: "2026-12",
@@ -349,6 +359,15 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.0.2",
+      date: "2026-12",
+      title: "Size on the rated current if you choose",
+      groups: [
+        { kind: "new", items: ["New \"Size on\" field in the tap changer card: the lowest-tap current by default, as before, or the rated current. On rated the safety factor starts at ×1.2 and can be changed. The current bar then reads \"Rated current ×1.2\"."] },
+        { kind: "imp", items: ["The safety factor is now \"Current safety factor\", shared by both. On the lowest tap with a factor above ×1, the current bar shows it too, e.g. \"Current at lowest tap ×1.2\".", "CLI --basis rated; basis in the MCP and the DeepSeek Harness plugin, the same as the web page."] },
+      ],
+    },
     {
       version: "3.0.1",
       date: "2026-12",
@@ -657,6 +676,15 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.0.2",
+      date: "2026-12",
+      title: "Có thể chọn theo dòng định mức",
+      groups: [
+        { kind: "new", items: ["Ô mới \"Chọn theo\" trong thẻ bộ chuyển nấc: mặc định là dòng nấc thấp nhất như trước, hoặc dòng định mức. Khi chọn định mức, hệ số an toàn bắt đầu ở ×1.2 và có thể sửa. Thanh dòng điện ghi \"Dòng định mức ×1.2\"."] },
+        { kind: "imp", items: ["Hệ số an toàn nay là \"Hệ số an toàn dòng điện\", dùng chung cho cả hai. Khi chọn theo nấc thấp nhất với hệ số trên ×1, thanh dòng điện cũng ghi hệ số, ví dụ \"Dòng ở nấc thấp nhất ×1.2\".", "Dòng lệnh --basis rated; basis trong MCP và plugin DeepSeek Harness, giống trang web."] },
+      ],
+    },
+    {
       version: "3.0.1",
       date: "2026-12",
       title: "Plugin DeepSeek Harness: bảng thay đổi theo cuộc trò chuyện",
@@ -961,6 +989,15 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.0.2",
+      date: "2026-12",
+      title: "Dimensionar con la corriente nominal si lo elige",
+      groups: [
+        { kind: "new", items: ["Nuevo campo \"Dimensionar con\" en la tarjeta del cambiador: por defecto la corriente en la toma más baja, como antes, o la corriente nominal. Con la nominal el factor de seguridad empieza en ×1.2 y se puede cambiar. La barra de corriente dice \"Corriente nominal ×1.2\"."] },
+        { kind: "imp", items: ["El factor de seguridad ahora es \"Factor de seguridad de corriente\", común a ambos. En la toma más baja con un factor mayor que ×1, la barra de corriente también lo muestra, p. ej. \"Corriente en toma más baja ×1.2\".", "CLI --basis rated; basis en el MCP y en el plugin de DeepSeek Harness, igual que la web."] },
+      ],
+    },
     {
       version: "3.0.1",
       date: "2026-12",
@@ -1269,6 +1306,15 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.0.2",
+      date: "2026-12",
+      title: "İsterseniz anma akımına göre seçim",
+      groups: [
+        { kind: "new", items: ["Kademe değiştirici kartında yeni \"Seçim akımı\" alanı: varsayılan, eskisi gibi en düşük kademe akımı; ya da anma akımı. Anma akımında güvenlik katsayısı ×1.2 ile başlar ve değiştirilebilir. Akım çubuğu \"Anma akımı ×1.2\" yazar."] },
+        { kind: "imp", items: ["Güvenlik katsayısının adı artık \"Akım güvenlik katsayısı\"; ikisi için ortak. En düşük kademede katsayı ×1'den büyükse akım çubuğu da gösterir, örn. \"En düşük kademe akımı ×1.2\".", "Komut satırında --basis rated; MCP ve DeepSeek Harness eklentisinde basis, web sayfasıyla aynı."] },
+      ],
+    },
+    {
       version: "3.0.1",
       date: "2026-12",
       title: "DeepSeek Harness eklentisi: panel sohbeti izler",
@@ -1573,6 +1619,15 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.0.2",
+      date: "2026-12",
+      title: "Bisa memilih berdasarkan arus pengenal",
+      groups: [
+        { kind: "new", items: ["Kolom baru \"Pilih berdasarkan\" di kartu tap changer: bawaannya arus tap terendah seperti sebelumnya, atau arus pengenal. Dengan arus pengenal, faktor keamanan mulai dari ×1.2 dan bisa diubah. Bar arus menulis \"Arus pengenal ×1.2\"."] },
+        { kind: "imp", items: ["Faktor keamanan sekarang bernama \"Faktor keamanan arus\", dipakai keduanya. Pada tap terendah dengan faktor di atas ×1, bar arus juga menuliskannya, mis. \"Arus di tap terendah ×1.2\".", "CLI --basis rated; basis di MCP dan plugin DeepSeek Harness, sama dengan halaman web."] },
+      ],
+    },
     {
       version: "3.0.1",
       date: "2026-12",

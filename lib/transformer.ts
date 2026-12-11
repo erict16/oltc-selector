@@ -91,6 +91,12 @@ export interface TransformerSpec {
   /** Current safety factor ≥ 1. */
   safetyK: number;
   /**
+   * Which current the safety factor multiplies: the lowest-tap through
+   * current (default) or the rated current (2026-12-11 Eric: "按额定 ×
+   * 安全系数" as an option, sized on that alone).
+   */
+  currentBasis?: CurrentBasis;
+  /**
    * OLTC insulation to earth as a catalogue Um class, when the OS or the
    * transformer maker states it. Undefined = rule below.
    */
@@ -115,6 +121,8 @@ export interface TransformerSpec {
    */
   market?: string;
 }
+
+export type CurrentBasis = "lowest_tap" | "rated";
 
 export type UmRule =
   | "explicit"
@@ -146,7 +154,11 @@ export interface DutyBasis {
   maxA: number;
   /** full_range: I/(1−n·s) over the whole minus range. stated: OS Imax. */
   maxRule: "full_range" | "stated";
-  /** maxA × safety factor: what the engine sizes against. */
+  /** The current the factor multiplies. */
+  currentBasis: CurrentBasis;
+  /** Safety factor used. */
+  safetyK: number;
+  /** (maxA, or ratedA on the rated basis) × safety factor: what the engine sizes against. */
   dutyA: number;
   /** Voltage (kV, line) the current formula uses. */
   currentKv: number;
@@ -187,6 +199,8 @@ const fail = (zh: string, en: string): DutyBasis => ({
   ratedA: NaN,
   maxA: NaN,
   maxRule: "full_range",
+  currentBasis: "lowest_tap",
+  safetyK: 1,
   dutyA: NaN,
   currentKv: NaN,
   currentDivisor: "sqrt3",
@@ -373,6 +387,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     }
   }
   const k = spec.safetyK > 0 ? spec.safetyK : 1;
+  const basis: CurrentBasis = spec.currentBasis === "rated" ? "rated" : "lowest_tap";
   const derivedStepV = neutralEnd
     ? neutralEnd.stepV
     : spec.stepFraction != null && spec.stepFraction > 0
@@ -585,7 +600,9 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     ratedA,
     maxA,
     maxRule,
-    dutyA: maxA * k,
+    currentBasis: basis,
+    safetyK: k,
+    dutyA: (basis === "rated" ? ratedA : maxA) * k,
     currentKv,
     currentDivisor,
     ...(neutralEnd ? { common: neutralEnd.common } : {}),

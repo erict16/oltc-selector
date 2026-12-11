@@ -8,6 +8,7 @@ import { cliTapPoint, parseCliArgs, type CliArgs } from "./cli";
 import {
   applyMid,
   commitSafetyK,
+  setCurrentBasis,
   patchInput,
   pickTap,
   pickWinding,
@@ -99,6 +100,7 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     }
   }
   if (args.osImax != null) f = setField(f, "osImaxA", args.osImax);
+  if (args.basis === "rated") f = setCurrentBasis(f, "rated");
   if (args.k != null) f = commitSafetyK(f, args.k);
   if (args.earthUm != null) f = setField(f, "earthUm", args.earthUm);
   if (given("phases")) f = pickPhases(f, args.phases);
