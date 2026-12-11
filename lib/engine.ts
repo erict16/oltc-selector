@@ -1469,6 +1469,24 @@ export function selectOltc(input: SelectInput): SelectOutput {
             `选择器等级 ${selectorSize} 低于 Um ${att.um} kV 的默认 ${gradePick.loweredFrom}，依据给定的调压绕组间 雷电 ${input.acrossTapBilKv} / 工频 ${input.acrossTapPfKv} kV。`,
           );
         }
+        // #109: a grade picked by hand below the Um default is kept, but said.
+        // The screen shows only the type, so 252C read as the program's choice.
+        const typedGrade = input.selectorSize && input.selectorSize !== "auto" ? input.selectorSize : null;
+        if (
+          !octc &&
+          s.usesSelectorSize &&
+          typedGrade &&
+          !gradePick?.raisedFrom &&
+          SIZE_ORDER.indexOf(selectorSize) < SIZE_ORDER.indexOf(umDefault) &&
+          !((input.acrossTapBilKv ?? 0) > 0 && (input.acrossTapPfKv ?? 0) > 0)
+        ) {
+          cautionsEn.push(
+            `Selector grade ${selectorSize} was picked by hand and is below the usual ${umDefault} for Um ${att.um} kV. Keep it only if the order spec asks for ${selectorSize}.`,
+          );
+          cautionsZh.push(
+            `选择器等级 ${selectorSize} 是手选的，低于 Um ${att.um} kV 常规的 ${umDefault}。只有订货规范指定 ${selectorSize} 时才保留。`,
+          );
+        }
         if (
           !octc &&
           !s.usesSelectorSize &&

@@ -796,6 +796,11 @@ select.row-control,
   height: 0.375rem;
   background: #edf0f4;
 }
+.basis-row .basis-path {
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
 .basis-row.is-tight .basis-bar i {
   background: #d08a1c;
 }

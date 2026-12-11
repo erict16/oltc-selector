@@ -102,6 +102,15 @@ const RULES: Rule[] = [
     }),
   ],
   [
+    /^Selector grade (\S+) was picked by hand and is below the usual (\S+) for Um ([\d.]+) kV\. Keep it only if the order spec asks for \S+\.$/,
+    (m) => ({
+      vi: `Cấp bộ chọn nấc ${m[1]} được chọn tay, thấp hơn cấp thông thường ${m[2]} của Um ${m[3]} kV. Chỉ giữ nếu đặc tính đặt hàng yêu cầu ${m[1]}.`,
+      es: `El grado del selector ${m[1]} se eligió a mano y está por debajo del habitual ${m[2]} para Um ${m[3]} kV. Manténgalo solo si la especificación del pedido pide ${m[1]}.`,
+      tr: `Seçici sınıfı ${m[1]} elle seçildi ve Um ${m[3]} kV için olağan ${m[2]} sınıfının altında. Yalnızca sipariş şartnamesi ${m[1]} istiyorsa koruyun.`,
+      id: `Kelas selektor ${m[1]} dipilih manual dan di bawah kelas biasa ${m[2]} untuk Um ${m[3]} kV. Pertahankan hanya jika spesifikasi pesanan meminta ${m[1]}.`,
+    }),
+  ],
+  [
     /^Selector grade raised one step to (\S+): winding of 330 kV class or above\.$/,
     (m) => ({
       vi: `Cấp bộ chọn nấc nâng một bậc lên ${m[1]}: cuộn dây cấp 330 kV trở lên.`,
