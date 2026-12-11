@@ -1118,7 +1118,6 @@ select.row-control,
     overflow: visible;
   }
   /* Alternatives print opened. */
-  .alts-drop,
   .more-drop {
     grid-template-rows: 1fr !important;
     opacity: 1 !important;
@@ -1542,18 +1541,35 @@ select.row-control,
   padding-bottom: 1.25rem;
 }
 
-/* 其他可选: a row puts its type on the card (2026-11-17 Eric). */
-.alt-pick {
-  transition: background-color 150ms ease;
+/* 其他可选: always open (2026-12-11 Eric). A row puts its type on the
+   card; the whole row lights up edge to edge, its type lined up with the
+   heading. */
+.alts-head {
+  padding-top: 1rem;
+  padding-bottom: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-ink-2);
 }
-.alt-pick:hover {
-  background: #f1f4f8;
+.alts-list {
+  padding-bottom: 0.5rem;
+}
+.alt-row {
+  transition: background-color 120ms ease;
+}
+.alt-row:hover,
+.alt-row:focus-within {
+  background: #f5f7fa;
+}
+.alt-row + .alt-row,
+li + li > .alt-row {
+  box-shadow: inset 0 1px 0 var(--color-rule);
 }
 .alt-pick-icon {
   color: var(--color-caption);
-  transition: color 150ms ease;
+  transition: color 120ms ease, transform 120ms ease;
 }
-.alt-pick:hover .alt-pick-icon,
+.alt-row:hover .alt-pick-icon,
 .alt-pick:focus-visible .alt-pick-icon {
   color: var(--color-accent);
 }

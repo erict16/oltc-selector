@@ -16,6 +16,7 @@ export type Release = {
  *  in that release, for the big redesigns only (not small steps). Screenshots are
  *  real runs of that tag, in public/changelog/. */
 export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
+  "3.0.3": { day: "2026-12-11" },
   "3.0.2": { day: "2026-12-11" },
   "3.0.1": { day: "2026-12-11" },
   "3.0.0": { day: "2026-12-11", image: "/changelog/v3.0.0.webp" },
@@ -47,6 +48,14 @@ export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.0.3",
+      date: "2026-12",
+      title: "界面细节打磨",
+      groups: [
+        { kind: "imp", items: ["型号栏的 Um 下面不再重复耐压值，下方参数里已经有了。「开关对地绝缘」选自动时只写「自动」。", "「其他可选」直接展开，不用再点；鼠标移上去整行高亮。", "MCP 页第一步改成：把配置发给 AI 助手，让它帮你装上。"] },
+      ],
+    },
     {
       version: "3.0.2",
       date: "2026-12",
@@ -359,6 +368,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.0.3",
+      date: "2026-12",
+      title: "Interface polish",
+      groups: [
+        { kind: "imp", items: ["The Um cell no longer repeats the withstand levels; they are in the details below. Switch insulation to earth reads just Auto.", "Other options are always open, and the whole row highlights on hover.", "MCP page, step one: send the config to your assistant and let it install it."] },
+      ],
+    },
     {
       version: "3.0.2",
       date: "2026-12",
@@ -676,6 +693,14 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.0.3",
+      date: "2026-12",
+      title: "Tinh chỉnh giao diện",
+      groups: [
+        { kind: "imp", items: ["Ô Um không còn lặp lại mức chịu điện áp; chúng có ở phần chi tiết bên dưới. Cách điện với đất chỉ ghi Tự động.", "Lựa chọn khác luôn mở sẵn, cả hàng sáng lên khi rê chuột.", "Trang MCP, bước một: gửi cấu hình cho trợ lý AI để nó tự cài."] },
+      ],
+    },
+    {
       version: "3.0.2",
       date: "2026-12",
       title: "Có thể chọn theo dòng định mức",
@@ -989,6 +1014,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.0.3",
+      date: "2026-12",
+      title: "Pulido de la interfaz",
+      groups: [
+        { kind: "imp", items: ["La celda Um ya no repite los niveles de aislamiento; están en los detalles de abajo. El aislamiento a tierra dice solo Automático.", "Otras opciones siempre abiertas; toda la fila se resalta al pasar el ratón.", "Página MCP, paso uno: envíe la configuración al asistente y que él la instale."] },
+      ],
+    },
     {
       version: "3.0.2",
       date: "2026-12",
@@ -1306,6 +1339,14 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.0.3",
+      date: "2026-12",
+      title: "Arayüz iyileştirmeleri",
+      groups: [
+        { kind: "imp", items: ["Um hücresi dayanım değerlerini artık tekrarlamıyor; aşağıdaki ayrıntılarda var. Toprağa yalıtım yalnızca Otomatik yazıyor.", "Diğer seçenekler hep açık; fareyle üzerine gelince tüm satır vurgulanıyor.", "MCP sayfası, ilk adım: yapılandırmayı asistana gönderin, o kursun."] },
+      ],
+    },
+    {
       version: "3.0.2",
       date: "2026-12",
       title: "İsterseniz anma akımına göre seçim",
@@ -1619,6 +1660,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.0.3",
+      date: "2026-12",
+      title: "Penyempurnaan tampilan",
+      groups: [
+        { kind: "imp", items: ["Sel Um tidak lagi mengulang nilai ketahanan; nilainya ada di rincian di bawah. Isolasi ke tanah cukup tertulis Otomatis.", "Opsi lain selalu terbuka, dan seluruh baris menyala saat disorot.", "Halaman MCP, langkah pertama: kirim konfigurasi ke asisten dan biarkan ia memasangnya."] },
+      ],
+    },
     {
       version: "3.0.2",
       date: "2026-12",
