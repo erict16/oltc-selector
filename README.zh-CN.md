@@ -113,7 +113,7 @@ npm i -g oltc-selector
 
 ## MCP
 
-给不能运行命令的 agent 平台用（Dify、扣子、内网自建模型上的 agent）。npm 包里多一个命令 `oltc-mcp`：一个文件，Node.js 20 就能跑，不联网。
+ChatGPT、Claude Code、WorkBuddy 或内网自建模型上的 agent，凡是支持 MCP 的都能用。npm 包里多一个命令 `oltc-mcp`：一个文件，Node.js 20 就能跑，不联网。
 
 ```bash
 oltc-mcp --http --host 0.0.0.0 --port 8787   # 地址 /mcp

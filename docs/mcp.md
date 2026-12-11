@@ -1,6 +1,6 @@
 ## MCP server
 
-For an agent platform that cannot run shell commands (Dify, Coze, an in-house agent on a self-hosted model). Same engine as the CLI and the web page: the same input gives the same type. Works offline, no prices.
+For any agent that speaks MCP (ChatGPT, Claude Code, WorkBuddy, an in-house agent on a self-hosted model). Same engine as the CLI and the web page: the same input gives the same type. Works offline, no prices.
 
 ### Get it
 

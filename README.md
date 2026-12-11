@@ -114,7 +114,7 @@ The web page, the AI assistant, the CLI and the MCP server run the same engine (
 
 ## MCP server
 
-For an agent platform that cannot run shell commands, such as Dify, Coze or an in-house agent on a self-hosted model. The npm package has a second command, `oltc-mcp`: one file, Node.js 20, works offline. Its one outside call is a daily check for a newer release (`OLTC_NO_UPDATE_CHECK=1` turns it off).
+For any agent that speaks MCP: ChatGPT, Claude Code, WorkBuddy or an in-house agent on a self-hosted model. The npm package has a second command, `oltc-mcp`: one file, Node.js 20, works offline. Its one outside call is a daily check for a newer release (`OLTC_NO_UPDATE_CHECK=1` turns it off).
 
 ```bash
 oltc-mcp --http --host 0.0.0.0 --port 8787   # endpoint /mcp

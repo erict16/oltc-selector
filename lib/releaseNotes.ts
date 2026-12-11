@@ -60,7 +60,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "接入内网 agent 平台（MCP）",
       groups: [
-        { kind: "new", items: ["新增 MCP 服务器 oltc-mcp：内网自建的 agent 平台（Dify、扣子或自己写的 agent）可以直接调用选型，不联网、不含价格。一个文件或一个 Docker 镜像（x86 和 ARM），结果和网页、命令行一样。", "新增 MCP 页面：下载文件或镜像、在服务器上跑起来、填进平台、直接问，四步讲清楚。入口在顶部导航「CLI」左边。"] },
+        { kind: "new", items: ["新增 MCP 服务器 oltc-mcp：ChatGPT、Claude Code、WorkBuddy 或内网自建的 agent 都可以直接调用选型，不联网、不含价格。一个文件或一个 Docker 镜像（x86 和 ARM），结果和网页、命令行一样。", "新增 MCP 页面：下载文件或镜像、在服务器上跑起来、填进平台、直接问，四步讲清楚。入口在顶部导航「CLI」左边。"] },
       ],
     },
     {
@@ -354,7 +354,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Connect an intranet agent platform (MCP)",
       groups: [
-        { kind: "new", items: ["New MCP server, oltc-mcp: an in-house agent platform (Dify, Coze, or an agent of your own) calls the selector directly, with no network and no prices. One file or a Docker image (x86 and ARM); the same types as the web page and the CLI.", "New MCP page: download the file or the image, run it on a server, add it to the platform, ask. In the header, left of CLI."] },
+        { kind: "new", items: ["New MCP server, oltc-mcp: any agent (ChatGPT, Claude Code, WorkBuddy or one of your own) calls the selector directly, with no network and no prices. One file or a Docker image (x86 and ARM); the same types as the web page and the CLI.", "New MCP page: download the file or the image, run it on a server, add it to the platform, ask. In the header, left of CLI."] },
       ],
     },
     {
@@ -652,7 +652,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Kết nối nền tảng agent nội bộ (MCP)",
       groups: [
-        { kind: "new", items: ["Máy chủ MCP mới, oltc-mcp: nền tảng agent nội bộ (Dify, Coze hoặc agent tự viết) gọi thẳng bộ chọn, không cần mạng, không có giá. Một tệp hoặc một Docker image (x86 và ARM); kết quả giống trang web và CLI.", "Trang MCP mới: tải tệp hoặc image, chạy trên máy chủ, thêm vào nền tảng, rồi hỏi. Ở thanh trên cùng, bên trái CLI."] },
+        { kind: "new", items: ["Máy chủ MCP mới, oltc-mcp: agent bất kỳ (ChatGPT, Claude Code, WorkBuddy hoặc agent tự viết) gọi thẳng bộ chọn, không cần mạng, không có giá. Một tệp hoặc một Docker image (x86 và ARM); kết quả giống trang web và CLI.", "Trang MCP mới: tải tệp hoặc image, chạy trên máy chủ, thêm vào nền tảng, rồi hỏi. Ở thanh trên cùng, bên trái CLI."] },
       ],
     },
     {
@@ -948,7 +948,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Conecte una plataforma de agentes de la intranet (MCP)",
       groups: [
-        { kind: "new", items: ["Nuevo servidor MCP, oltc-mcp: una plataforma de agentes interna (Dify, Coze o un agente propio) llama directamente al selector, sin red y sin precios. Un archivo o una imagen Docker (x86 y ARM); los mismos tipos que la página web y la CLI.", "Nueva página MCP: descargue el archivo o la imagen, ejecútelo en un servidor, añádalo a la plataforma y pregunte. En la cabecera, a la izquierda de CLI."] },
+        { kind: "new", items: ["Nuevo servidor MCP, oltc-mcp: cualquier agente (ChatGPT, Claude Code, WorkBuddy o uno propio) llama directamente al selector, sin red y sin precios. Un archivo o una imagen Docker (x86 y ARM); los mismos tipos que la página web y la CLI.", "Nueva página MCP: descargue el archivo o la imagen, ejecútelo en un servidor, añádalo a la plataforma y pregunte. En la cabecera, a la izquierda de CLI."] },
       ],
     },
     {
@@ -1246,7 +1246,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "İç ağdaki agent platformunu bağlayın (MCP)",
       groups: [
-        { kind: "new", items: ["Yeni MCP sunucusu oltc-mcp: kurum içi agent platformu (Dify, Coze ya da kendi agent'ınız) seçiciyi doğrudan çağırır; ağ yok, fiyat yok. Tek dosya ya da bir Docker imajı (x86 ve ARM); web sayfası ve CLI ile aynı tipler.", "Yeni MCP sayfası: dosyayı ya da imajı indirin, sunucuda çalıştırın, platforma ekleyin, sorun. Üst çubukta, CLI'ın solunda."] },
+        { kind: "new", items: ["Yeni MCP sunucusu oltc-mcp: herhangi bir agent (ChatGPT, Claude Code, WorkBuddy ya da kendi agent'ınız) seçiciyi doğrudan çağırır; ağ yok, fiyat yok. Tek dosya ya da bir Docker imajı (x86 ve ARM); web sayfası ve CLI ile aynı tipler.", "Yeni MCP sayfası: dosyayı ya da imajı indirin, sunucuda çalıştırın, platforma ekleyin, sorun. Üst çubukta, CLI'ın solunda."] },
       ],
     },
     {
@@ -1542,7 +1542,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Hubungkan platform agent intranet (MCP)",
       groups: [
-        { kind: "new", items: ["Server MCP baru, oltc-mcp: platform agent internal (Dify, Coze, atau agent buatan sendiri) memanggil pemilih secara langsung, tanpa jaringan dan tanpa harga. Satu berkas atau satu image Docker (x86 dan ARM); tipe yang sama dengan halaman web dan CLI.", "Halaman MCP baru: unduh berkas atau image, jalankan di server, tambahkan ke platform, lalu tanyakan. Di bilah atas, di kiri CLI."] },
+        { kind: "new", items: ["Server MCP baru, oltc-mcp: agent apa pun (ChatGPT, Claude Code, WorkBuddy, atau buatan sendiri) memanggil pemilih secara langsung, tanpa jaringan dan tanpa harga. Satu berkas atau satu image Docker (x86 dan ARM); tipe yang sama dengan halaman web dan CLI.", "Halaman MCP baru: unduh berkas atau image, jalankan di server, tambahkan ke platform, lalu tanyakan. Di bilah atas, di kiri CLI."] },
       ],
     },
     {
