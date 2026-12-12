@@ -4804,7 +4804,17 @@ html[data-theme="dark"] .dsh-show video {
   /* Screenshots are light pictures: a quiet frame keeps them from glaring. */
   border-color: var(--color-line);
 }
-html[data-theme="dark"] .log-shot img,
+/* A release with a dark picture shows the one matching the page. */
+.log-shot-dark {
+  display: none;
+}
+html[data-theme="dark"] .log-shot-light {
+  display: none;
+}
+html[data-theme="dark"] .log-shot-dark {
+  display: block;
+}
+html[data-theme="dark"] .log-shot a:not(.log-shot-dark) img,
 html[data-theme="dark"] .dsh-show video {
   filter: brightness(0.92);
 }
