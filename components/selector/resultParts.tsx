@@ -208,14 +208,14 @@ export function TypeSegments({
     });
   }
   // The withstand levels are in the spec list below (2026-12-11 Eric), so
-  // the Um cell says Um only.
+  // the Um cell says Um only (设备电压 in Chinese, 2026-12-12 Eric).
   // A combined type ends its Um in the selector grade (72.5B): its own cell,
   // so the letter is not read as part of Um (2026-12-12 Eric).
   const um = m[2].match(/^([\d.]+)([A-Z]+)$/);
   if (um) {
-    cells.push({ code: um[1], unit: "kV", says: "Um" });
+    cells.push({ code: um[1], unit: "kV", says: t(lang, "segUm") });
     cells.push({ code: um[2], says: t(lang, "selectorGradeShort") });
-  } else cells.push({ code: m[2], unit: "kV", says: "Um" });
+  } else cells.push({ code: m[2], unit: "kV", says: t(lang, "segUm") });
   // A type that ends in a bare count (reactor HWDK …-17, dry CZ) states its
   // own positions; the caption must not print another number under it.
   const count = /^\d+$/.test(m[3]) ? Number(m[3]) : r.positions;

@@ -106,7 +106,7 @@ export function ResultCard({
         <p className="sr-only" aria-live="polite" aria-atomic="true">
           {announced}
         </p>
-        <div className={cx("px-5 pt-5 sm:px-8 sm:pt-8", primary ? "plate-hero" : waiting ? "pb-8 sm:pb-10" : "pb-5")}>
+        <div className={cx("plate-top px-5 pt-5 sm:px-8 sm:pt-8", primary ? "plate-hero" : waiting ? "pb-8 sm:pb-10" : "pb-5")}>
           {waiting ? (
             <WaitList lang={lang} form={form} />
           ) : !primary ? (

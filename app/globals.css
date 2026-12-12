@@ -4445,3 +4445,54 @@ html.lang-wait body {
   right: 0.25rem;
   border-top: 1px solid var(--color-line);
 }
+
+/* Phones, tighter (2026-12-12 Eric: "有点宽了"). Narrower side gutters, a
+   16 px inset in the card and shorter gaps between the type, its parts,
+   the loads and the type's data. Desktop is unchanged. */
+@media (max-width: 639px) {
+  .page .sheet {
+    padding: 0 0.5rem;
+  }
+  .page .plate {
+    margin: 0 0.5rem;
+  }
+  .plate-top {
+    padding: 1rem 1rem 0.25rem;
+  }
+  .plate-top:not(.plate-hero) {
+    padding-bottom: 1rem;
+  }
+  .page .plate-type.plate-fit {
+    margin-top: 0.875rem;
+    font-size: min(1.875rem, calc((100cqi - 2rem) / (var(--chars) * 0.6)));
+  }
+  .type-segs {
+    margin-top: 0.75rem;
+    padding-block: 0.125rem;
+  }
+  .type-segs > div {
+    padding: 0.5rem 0;
+  }
+  .plate-mid {
+    padding: 1rem;
+    gap: 1rem;
+  }
+  .basis-row {
+    padding: 0.5rem 0;
+    row-gap: 0.25rem;
+  }
+  .basis-row:last-child {
+    padding-bottom: 0.875rem;
+  }
+  .spec-inline {
+    padding-top: 0.875rem;
+    row-gap: 0.625rem;
+  }
+  .page .caution-list {
+    margin: 0 1rem 1rem;
+  }
+  .alts-head,
+  .alts-list {
+    padding-inline: 1rem;
+  }
+}
