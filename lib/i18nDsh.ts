@@ -97,9 +97,9 @@ const en: DshGuideCopy = {
   offlineT: "Works offline",
   offlineB: "No internet needed.",
   privT: "No data sent",
-  privB: "Your duty data stays with you.",
+  privB: "Your data stays with you.",
   readT: "Read-only",
-  readB: "It never changes files or data.",
+  readB: "Never changes your data.",
   docs: "Full guide",
 };
 
@@ -127,11 +127,11 @@ const vi: DshGuideCopy = {
   change: "Ở 63 MVA, dòng qua là 367 A nên chuyển lên cỡ 600 A.",
   safeT: "Đặc điểm",
   offlineT: "Không cần mạng",
-  offlineB: "Dùng được khi không có mạng.",
+  offlineB: "Không cần Internet.",
   privT: "Không gửi dữ liệu",
-  privB: "Thông số không gửi ra ngoài.",
+  privB: "Dữ liệu không ra ngoài.",
   readT: "Chỉ đọc",
-  readB: "Không sửa tệp hay dữ liệu.",
+  readB: "Không sửa dữ liệu.",
   docs: "Hướng dẫn đầy đủ",
 };
 
@@ -161,9 +161,9 @@ const es: DshGuideCopy = {
   offlineT: "Funciona sin red",
   offlineB: "No necesita internet.",
   privT: "Sin envío de datos",
-  privB: "Sus datos no salen de su red.",
+  privB: "Sus datos no salen.",
   readT: "Solo lectura",
-  readB: "No cambia archivos ni datos.",
+  readB: "No cambia sus datos.",
   docs: "Guía completa",
 };
 
@@ -191,11 +191,11 @@ const tr: DshGuideCopy = {
   change: "63 MVA'da geçiş akımı 367 A, bu yüzden 600 A boyutuna çıkar.",
   safeT: "Özellikler",
   offlineT: "Ağ gerekmez",
-  offlineB: "İnternet olmadan çalışır.",
+  offlineB: "İnternet gerekmez.",
   privT: "Veri gönderilmez",
-  privB: "Verileriniz dışarı çıkmaz.",
+  privB: "Veriniz dışarı çıkmaz.",
   readT: "Salt okunur",
-  readB: "Dosya ya da veri değiştirmez.",
+  readB: "Veri değiştirmez.",
   docs: "Tam kılavuz",
 };
 
@@ -223,11 +223,11 @@ const id: DshGuideCopy = {
   change: "Pada 63 MVA arus lewatnya 367 A, jadi naik ke ukuran 600 A.",
   safeT: "Fitur",
   offlineT: "Tanpa jaringan",
-  offlineB: "Bisa dipakai tanpa internet.",
+  offlineB: "Tanpa internet.",
   privT: "Data tak dikirim",
   privB: "Data Anda tidak keluar.",
   readT: "Hanya baca",
-  readB: "Tak mengubah file atau data.",
+  readB: "Tidak mengubah data.",
   docs: "Panduan lengkap",
 };
 const COPY: Record<Lang, DshGuideCopy> = { zh, en, vi, es, tr, id };

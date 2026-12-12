@@ -16,7 +16,7 @@ export type Release = {
  *  in that release, for the big redesigns only (not small steps). Screenshots are
  *  real runs of that tag, in public/changelog/. */
 export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
-  "3.1.1": { day: "2026-12-12" },
+  "3.1.1": { day: "2026-12-13" },
   "3.1.0": { day: "2026-12-12", image: "/changelog/v3.1.0.webp" },
   "3.0.4": { day: "2026-12-12" },
   "3.0.3": { day: "2026-12-11" },
@@ -57,7 +57,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "修复了工作位置数算错的问题",
       groups: [
-        { kind: "fix", items: ["修复了干式变压器（CVT）和无励磁开关工作位置数算错的问题（±2 应为 5 个位置），并让 AI 能认出电抗器、选电抗器用开关。"] },
+        { kind: "fix", items: ["修复了干式变压器（CVT）和无励磁开关工作位置数算错的问题（±2 应为 5 个），以及 AI 把电抗器当成变压器来选型的问题。"] },
       ],
     },
     {
@@ -401,7 +401,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Fixed wrong position counts",
       groups: [
-        { kind: "fix", items: ["Fixed the position count for dry-type (CVT) and off-circuit tap changers (±2 is 5 positions), and the AI now recognises a reactor and picks a reactor tap changer."] },
+        { kind: "fix", items: ["Fixed the position count for dry-type (CVT) and off-circuit tap changers (±2 is 5 positions), and the AI sizing a reactor as if it were a transformer."] },
       ],
     },
     {
@@ -749,7 +749,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Sửa số vị trí làm việc bị sai",
       groups: [
-        { kind: "fix", items: ["Sửa số vị trí làm việc của bộ chuyển nấc máy biến áp khô (CVT) và bộ không tải (±2 là 5 vị trí); AI giờ nhận ra kháng điện và chọn bộ chuyển nấc cho kháng điện."] },
+        { kind: "fix", items: ["Sửa số vị trí làm việc của bộ chuyển nấc máy biến áp khô (CVT) và bộ không tải (±2 là 5 vị trí), và lỗi AI chọn cho kháng điện như cho máy biến áp."] },
       ],
     },
     {
@@ -1095,7 +1095,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Se corrigió el número de posiciones",
       groups: [
-        { kind: "fix", items: ["Se corrigió el número de posiciones de los conmutadores para transformador seco (CVT) y sin carga (±2 son 5 posiciones), y la IA ya reconoce un reactor y elige un conmutador para reactor."] },
+        { kind: "fix", items: ["Se corrigió el número de posiciones de los conmutadores para transformador seco (CVT) y sin carga (±2 son 5 posiciones), y que la IA dimensionara un reactor como si fuera un transformador."] },
       ],
     },
     {
@@ -1443,7 +1443,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Yanlış kademe sayısı düzeltildi",
       groups: [
-        { kind: "fix", items: ["Kuru tip (CVT) ve yüksüz kademe değiştiricilerin kademe sayısı düzeltildi (±2, 5 kademedir); yapay zekâ artık reaktörü tanıyor ve reaktör için kademe değiştirici seçiyor."] },
+        { kind: "fix", items: ["Kuru tip (CVT) ve yüksüz kademe değiştiricilerin kademe sayısı (±2, 5 kademedir) ile yapay zekânın reaktörü transformatör gibi seçmesi düzeltildi."] },
       ],
     },
     {
@@ -1789,7 +1789,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Jumlah posisi yang salah diperbaiki",
       groups: [
-        { kind: "fix", items: ["Jumlah posisi untuk pengubah sadapan trafo kering (CVT) dan tanpa beban diperbaiki (±2 berarti 5 posisi), dan AI kini mengenali reaktor serta memilih pengubah sadapan untuk reaktor."] },
+        { kind: "fix", items: ["Jumlah posisi untuk pengubah sadapan trafo kering (CVT) dan tanpa beban diperbaiki (±2 berarti 5 posisi), begitu pula AI yang memilih untuk reaktor seolah-olah trafo."] },
       ],
     },
     {

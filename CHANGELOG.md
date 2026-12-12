@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.1.1 (2026-12-12)
+## 3.1.1 (2026-12-13)
 
 DeepSeek Harness runs of real cases (**2026-12-12 Eric**), phone and landing polish.
 
