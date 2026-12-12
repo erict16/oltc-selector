@@ -1226,7 +1226,7 @@ select.row-control,
   /* A little more room at the sides than the cards (2026-12-12 Eric). */
   /* Room for the bottom bar (its two lines, 2026-12-12) and the same gap
      again above it. */
-  padding: 0.25rem 2.5rem calc(4.75rem + max(1rem, env(safe-area-inset-bottom)));
+  padding: 0.25rem 2.5rem calc(4.3125rem + max(1rem, env(safe-area-inset-bottom)));
 }
 .page-foot nav {
   display: flex;
