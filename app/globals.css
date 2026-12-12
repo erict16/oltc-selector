@@ -3898,10 +3898,11 @@ html.lang-wait body {
   color: var(--color-caption);
 }
 
-/* MCP: edge cases it also sizes, one quiet line each (name, then type). */
+/* MCP: special cases it also sizes. Small cards like the facts panel:
+   the case on top, the type it really gives below. */
 .land-edges {
   display: grid;
-  gap: 0.625rem 2.5rem;
+  gap: 0.75rem;
   margin: 1.25rem 0 0;
 }
 @media (min-width: 640px) {
@@ -3911,29 +3912,34 @@ html.lang-wait body {
 }
 .land-edges > div {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.125rem 1rem;
-  padding-bottom: 0.625rem;
-  border-bottom: 1px solid var(--color-line);
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fff, var(--color-soft));
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
 }
-@media (max-width: 639px) {
-  .land-edges > div {
-    flex-direction: column;
+@media (hover: hover) {
+  .land-edges > div:hover {
+    border-color: var(--color-line-2);
+    box-shadow: 0 10px 24px -18px rgb(15 27 51 / 0.35);
   }
 }
 .land-edges dt {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   color: var(--color-muted);
 }
 .land-edges dd {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--color-ink);
+  overflow-wrap: anywhere;
 }
 
 /* Three facts side by side, no boxes. */
