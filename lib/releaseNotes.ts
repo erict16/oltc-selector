@@ -16,6 +16,7 @@ export type Release = {
  *  in that release, for the big redesigns only (not small steps). Screenshots are
  *  real runs of that tag, in public/changelog/. */
 export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
+  "3.1.1": { day: "2026-12-12" },
   "3.1.0": { day: "2026-12-12", image: "/changelog/v3.1.0.webp" },
   "3.0.4": { day: "2026-12-12" },
   "3.0.3": { day: "2026-12-11" },
@@ -51,6 +52,14 @@ export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.1.1",
+      date: "2026-12",
+      title: "修复了工作位置数算错的问题",
+      groups: [
+        { kind: "fix", items: ["修复了干式变压器（CVT）和无励磁开关工作位置数算错的问题（±2 应为 5 个位置），并让 AI 能认出电抗器、选电抗器用开关。"] },
+      ],
+    },
     {
       version: "3.1.0",
       date: "2026-12",
@@ -387,6 +396,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.1.1",
+      date: "2026-12",
+      title: "Fixed wrong position counts",
+      groups: [
+        { kind: "fix", items: ["Fixed the position count for dry-type (CVT) and off-circuit tap changers (±2 is 5 positions), and the AI now recognises a reactor and picks a reactor tap changer."] },
+      ],
+    },
     {
       version: "3.1.0",
       date: "2026-12",
@@ -728,6 +745,14 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.1.1",
+      date: "2026-12",
+      title: "Sửa số vị trí làm việc bị sai",
+      groups: [
+        { kind: "fix", items: ["Sửa số vị trí làm việc của bộ chuyển nấc máy biến áp khô (CVT) và bộ không tải (±2 là 5 vị trí); AI giờ nhận ra kháng điện và chọn bộ chuyển nấc cho kháng điện."] },
+      ],
+    },
+    {
       version: "3.1.0",
       date: "2026-12",
       title: "Nâng cấp giao diện trên điện thoại, plugin DSH và MCP",
@@ -1065,6 +1090,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.1.1",
+      date: "2026-12",
+      title: "Se corrigió el número de posiciones",
+      groups: [
+        { kind: "fix", items: ["Se corrigió el número de posiciones de los conmutadores para transformador seco (CVT) y sin carga (±2 son 5 posiciones), y la IA ya reconoce un reactor y elige un conmutador para reactor."] },
+      ],
+    },
     {
       version: "3.1.0",
       date: "2026-12",
@@ -1406,6 +1439,14 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.1.1",
+      date: "2026-12",
+      title: "Yanlış kademe sayısı düzeltildi",
+      groups: [
+        { kind: "fix", items: ["Kuru tip (CVT) ve yüksüz kademe değiştiricilerin kademe sayısı düzeltildi (±2, 5 kademedir); yapay zekâ artık reaktörü tanıyor ve reaktör için kademe değiştirici seçiyor."] },
+      ],
+    },
+    {
       version: "3.1.0",
       date: "2026-12",
       title: "Telefon, DSH eklentisi ve MCP arayüzü güçlendirildi",
@@ -1743,6 +1784,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.1.1",
+      date: "2026-12",
+      title: "Jumlah posisi yang salah diperbaiki",
+      groups: [
+        { kind: "fix", items: ["Jumlah posisi untuk pengubah sadapan trafo kering (CVT) dan tanpa beban diperbaiki (±2 berarti 5 posisi), dan AI kini mengenali reaktor serta memilih pengubah sadapan untuk reaktor."] },
+      ],
+    },
     {
       version: "3.1.0",
       date: "2026-12",

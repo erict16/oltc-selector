@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1.1 (2026-12-12)
+
+DeepSeek Harness runs of real cases (**2026-12-12 Eric**), phone and landing polish.
+
+- CVT is linear only: ±N is 2N+1 positions (±2 is `…-0905`, was 0907); the type check refuses a CVT above nine positions, the explainer reads 0909 as pitch 9 + 9 positions, and the Fig. 3-3 caution no longer shows for CVT, CZ and HWDK. The result caption reads 9 under 0909, not 909.
+- Off-circuit ±N on the page is N+N+1 positions (±2 showed 7 beside 6x5A).
+- DSH plugin panel: the same type as the tool for line ranges, Um, linear ±N and positions; an off-circuit call without a range shows the CLI's ±2 type; no panel for a call the tool refused.
+- MCP: `mount=reactor` says it is the shunt reactor (电抗器), so an agent sizes a reactor with HWDK.
+- Narrow card: seven type parts on two lines; the bottom bar watches the result card itself.
+- MCP and DSH pages: three privacy facts on a dark band (no heading, plain icons); the MCP page lists four special cases with their real types; the explain example is a type that exists (`VCMIII-500Y/72.5B-10193W`). DSH page video remade (40 s).
+
 ## 3.1.0 (2026-12-12)
 
 Phone and DSH plugin UI (**2026-12-12 Eric**), and the current basis on 按电流 (#124).
