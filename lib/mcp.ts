@@ -228,6 +228,15 @@ function tapCodeParts(code: string, lang: Lang): Record<string, unknown> | null 
     };
   }
   if (/^\d{1,2}$/.test(code)) return { operatingPositions: Number(code) };
+  // CVT: contact pitch 09 + operating positions (brochure CVTIII-160D/12-0909).
+  const cvt = /^(09)(0[1-9])$/.exec(code);
+  if (cvt) {
+    return {
+      contactPitch: 9,
+      operatingPositions: Number(cvt[2]),
+      regulation: lang === "zh" ? "线性调" : "linear",
+    };
+  }
   const contact = /^(\d+)x(\d+)([A-E])?$/i.exec(code);
   if (contact) {
     return {
