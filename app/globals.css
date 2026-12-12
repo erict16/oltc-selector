@@ -1231,9 +1231,10 @@ select.row-control,
 .page-foot nav {
   display: flex;
   flex-wrap: wrap;
-  /* On a phone the five links spread across the width (2026-12-12 Eric). */
-  justify-content: space-between;
-  gap: 0.25rem 0.75rem;
+  /* Right-aligned under the cards on narrow screens (2026-12-12 Eric; they
+     were spread across the width before). */
+  justify-content: flex-end;
+  gap: 0.25rem 1.25rem;
   font-size: 0.75rem;
 }
 @media (min-width: 1024px) {
@@ -4494,5 +4495,9 @@ html.lang-wait body {
   .alts-head,
   .alts-list {
     padding-inline: 1rem;
+  }
+  /* The links end where the card's text ends. */
+  .page-foot {
+    padding-inline: 1.5rem;
   }
 }
