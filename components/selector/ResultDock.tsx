@@ -32,31 +32,24 @@ export function ResultDock({
   const naming = useTypeNaming(lang);
   return (
     <div className={cx("result-dock", hidden && "is-hidden")} {...(hidden ? { inert: true } : {})}>
-      {/* One line (2026-12-12 Eric: the spacing read wrong on two): the type,
-          its tag right after it, then the two icons. The whole type area
-          goes up to the result, like the arrow. */}
-      <button type="button" onClick={onJump} className="dock-fit flex min-w-0 flex-1 items-center text-left">
+      {/* The whole type area goes up to the result, like the arrow. */}
+      <button type="button" onClick={onJump} className="dock-fit flex min-w-0 flex-1 flex-col items-start text-left">
         {primary ? (
           <>
+            {/* Two lines (2026-12-12 Eric: "这个卡还是做大一点"): the tag with
+                its words on top, as on the card, the type larger under it. */}
+            <span className={cx("plate-badge plate-badge-sm shrink-0", !showsMinimumLabel(loose) && "is-roomy")}>
+              {showsMinimumLabel(loose) ? null : (
+                <ShieldCheckIcon className="h-[13px] w-[13px]" strokeWidth={2} aria-hidden />
+              )}
+              {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
+            </span>
             <span
               translate="no"
               style={{ "--chars": displayModel(primary.model, naming).length } as CSSProperties}
               className="dock-type plate-type leading-snug font-semibold text-[var(--color-ink)]"
             >
               {modelNodes(displayModel(primary.model, naming))}
-            </span>
-            <span
-              className={cx("plate-badge plate-badge-sm shrink-0", !showsMinimumLabel(loose) && "is-roomy dock-shield")}
-              title={t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
-            >
-              {showsMinimumLabel(loose) ? (
-                t(lang, "recommended")
-              ) : (
-                <>
-                  <ShieldCheckIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
-                  <span className="sr-only">{t(lang, "allRound")}</span>
-                </>
-              )}
             </span>
           </>
         ) : (

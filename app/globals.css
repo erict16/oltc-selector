@@ -407,8 +407,7 @@ select:open {
     transform 280ms cubic-bezier(0.4, 0, 0.9, 0.6),
     box-shadow 200ms ease;
 }
-/* The tag as on the result card, the type on one line as large as fits up to
-   18 px, two plain icons: copy, and the blue arrow back to the result
+/* The tag as on the result card, the type on one line, two plain icons: copy, and the blue arrow back to the result
    (2026-12-12 Eric). */
 .dock-fit {
   container-type: inline-size;
@@ -422,9 +421,6 @@ select:open {
   overflow: hidden;
   /* Room for the shield (about 2.6rem) after the type. */
   font-size: clamp(0.875rem, calc((100cqi - 2.75rem) / (var(--chars, 20) * 0.6)), 1.125rem);
-}
-.dock-shield {
-  padding: 0 0.625rem;
 }
 .dock-btn,
 .dock-jump {
@@ -4500,4 +4496,35 @@ html.lang-wait body {
   .page-foot {
     padding-inline: 1.5rem;
   }
+}
+
+/* The bottom bar, larger (2026-12-12 Eric: "这个卡还是做大一点"): two
+   lines, the tag with its words on top, the type under it as large as the
+   width allows up to 22 px, 44 px buttons with 20 px icons. */
+.result-dock {
+  gap: 0.375rem;
+  padding-top: 0.75rem;
+  padding-bottom: max(0.875rem, env(safe-area-inset-bottom));
+}
+.dock-fit {
+  row-gap: 0.3125rem;
+  min-height: 2.75rem;
+}
+.dock-fit .dock-type {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-size: clamp(0.875rem, calc(100cqi / (var(--chars, 20) * 0.62)), 1.375rem);
+  line-height: 1.2;
+}
+.dock-btn,
+.dock-jump {
+  height: 2.75rem;
+  width: 2.75rem;
+  min-width: 2.75rem;
+}
+.dock-btn svg,
+.dock-jump svg {
+  width: 20px;
+  height: 20px;
 }
