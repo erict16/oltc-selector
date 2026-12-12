@@ -85,7 +85,9 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   // Off-circuit last among the duty fields: tap and winding edits re-lay the range.
   if (args.octc) f = toOctc(f);
   if (!args.octc && given("reg")) f = pickRegulation(f, args.reg);
-  if (args.pm != null) f = pickPm(f, String(args.pm));
+  // Only a typed ±N: the CLI fills ±8 by default, which would undo the ±2
+  // off-circuit default toOctc just laid (panel showed 18x17E, 2026-12-12).
+  if (args.pm != null && (given("pm") || !args.octc)) f = pickPm(f, String(args.pm));
   if (args.positions != null) f = patchInput(f, "positions", args.positions);
   if (args.mid != null) f = applyMid(f, String(args.mid));
   if (args.stepPct != null) f = editStepPct(f, args.stepPct, true);
