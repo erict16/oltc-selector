@@ -4770,12 +4770,17 @@ html[data-theme="dark"] .cli {
   --cli-accent-line: rgb(107 155 242 / 0.35);
 }
 /* The header sits on the page ground; cards stand on it. */
+/* The header is one step above the ground with a hairline under it at
+   all times: in dark the two grounds are too close to part by tone alone
+   (2026-12-13 Eric). Scrolled, the line firms up and a shadow comes in. */
 html[data-theme="dark"] .topbar,
 html[data-theme="dark"] .page .topbar {
-  background: rgb(14 17 22 / 0.92);
+  background: #12161c;
+  border-bottom-color: #232a33;
 }
-html[data-theme="dark"] .page:not(.doc-page) .topbar {
-  background: #0e1116;
+html[data-theme="dark"] .page .topbar[data-scrolled] {
+  border-bottom-color: #2c343f;
+  box-shadow: 0 1px 16px rgb(0 0 0 / 0.45);
 }
 /* Shadows read as smudges on near-black: a hairline carries the edge. */
 html[data-theme="dark"] .plate,

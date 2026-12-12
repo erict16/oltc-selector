@@ -15,7 +15,7 @@ export const THEME_PREFS: readonly ThemePref[] = ["system", "light", "dark"];
 export const THEME_STORAGE_KEY = "oltc-selector-theme";
 export const THEME_MESSAGE = "oltc-selector:theme";
 /** The browser bar's colour per theme: the header's background. */
-export const THEME_BAR: Record<Theme, string> = { light: "#ffffff", dark: "#0e1116" };
+export const THEME_BAR: Record<Theme, string> = { light: "#ffffff", dark: "#12161c" };
 
 export function isThemePref(v: unknown): v is ThemePref {
   return v === "system" || v === "light" || v === "dark";
