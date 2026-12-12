@@ -23,7 +23,6 @@ export function ThemeSwitcher({ lang }: { lang: Lang }) {
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const menuId = useId();
   const aria = t(lang, "themeAria");
-  const Current = ICON[pref];
 
   const focusItem = (i: number) => {
     const n = THEME_PREFS.length;
@@ -87,7 +86,11 @@ export function ThemeSwitcher({ lang }: { lang: Lang }) {
           }
         }}
       >
-        <Current className="h-5 w-5" strokeWidth={1.6} aria-hidden />
+        {/* The theme on screen, also when it follows the system (2026-12-13
+            Eric); the menu ticks the choice. Both are drawn and CSS keeps the
+            one html[data-theme] names, so the first paint is already right. */}
+        <SunIcon className="theme-on-light h-5 w-5" strokeWidth={1.6} aria-hidden />
+        <MoonIcon className="theme-on-dark h-5 w-5" strokeWidth={1.6} aria-hidden />
       </button>
       {open ? (
         <div id={menuId} role="menu" aria-label={aria} className="lang-menu theme-menu" onKeyDown={onMenuKey}>

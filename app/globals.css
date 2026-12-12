@@ -4857,3 +4857,13 @@ html[data-theme="dark"] ::selection {
     transition: none;
   }
 }
+
+.theme-btn .theme-on-dark {
+  display: none;
+}
+html[data-theme="dark"] .theme-btn .theme-on-light {
+  display: none;
+}
+html[data-theme="dark"] .theme-btn .theme-on-dark {
+  display: block;
+}
