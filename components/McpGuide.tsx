@@ -72,7 +72,7 @@ const ASK_EXPORT = "CV2III-350Y/72.5-10193W";
 const ASK_ALSO = "VCV-GIII-600Y/72.5-10193W";
 
 /** Edge cases it also sizes (2026-12-12 Eric: a small section of its own,
- *  "边角型号也能选，一笔带过"). Real CLI runs, `npm run oltc --` with, in order:
+ *  "…也能选，一笔带过"). Real CLI runs, `npm run oltc --` with, in order:
  *  `--kind auto --tap junction --hv 220 --mv 115 --mva 180 --pm 8 --step-pct 1.25`;
  *  `--mva 8 --kv 35 --tap neutral --reg linear --positions 7 --mount reactor`;
  *  `--line "2.5MVA 10±4x2.5%/0.4kV Dyn11" --tap line --mount dry`;

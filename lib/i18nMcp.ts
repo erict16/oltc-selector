@@ -73,7 +73,7 @@ const zh: McpGuideCopy = {
   docs: "完整说明",
   namingT: "型号名称",
   namingB: "和网页版一样：中文给国内型号，英文给出口型号，另一个写在括号里。",
-  edgeT: "边角工况也能选",
+  edgeT: "特殊工况也能选",
   edges: ["自耦变，中压线端调压", "35kV 并联电抗器", "干式变压器", "35kV 角形线端"],
   cliLink: "命令行版",
 };
@@ -106,7 +106,7 @@ const en: McpGuideCopy = {
   docs: "Full docs",
   namingT: "Type names",
   namingB: "As on the web page: export names (CM2, CV2, SHZVG) in English, domestic names in Chinese, with the other name in brackets.",
-  edgeT: "Unusual duties too",
+  edgeT: "Special duties too",
   edges: ["Autotransformer, MV line end", "35 kV shunt reactor", "Dry-type transformer", "35 kV delta line end"],
   cliLink: "Command-line version",
 };
@@ -139,7 +139,7 @@ const vi: McpGuideCopy = {
   docs: "Tài liệu đầy đủ",
   namingT: "Tên kiểu",
   namingB: "Như trên trang web: hỏi bằng tiếng Anh thì tên xuất khẩu (CM2, CV2, SHZVG), tiếng Trung thì tên trong nước; tên kia trong ngoặc.",
-  edgeT: "Cả trường hợp đặc biệt",
+  edgeT: "Cả các trường hợp đặc biệt",
   edges: ["MBA tự ngẫu, đầu trung áp", "Kháng bù ngang 35 kV", "MBA khô", "Đầu dây tam giác 35 kV"],
   cliLink: "Bản dòng lệnh",
 };
@@ -172,7 +172,7 @@ const es: McpGuideCopy = {
   docs: "Documentación completa",
   namingT: "Nombres de tipo",
   namingB: "Como en la web: en inglés el nombre de exportación (CM2, CV2, SHZVG), en chino el nacional; el otro, entre paréntesis.",
-  edgeT: "También casos poco comunes",
+  edgeT: "También casos especiales",
   edges: ["Autotransformador, extremo de MT", "Reactor en derivación 35 kV", "Transformador seco", "Extremo de línea en triángulo 35 kV"],
   cliLink: "Versión de línea de comandos",
 };
@@ -205,7 +205,7 @@ const tr: McpGuideCopy = {
   docs: "Tüm belgeler",
   namingT: "Tip adları",
   namingB: "Web sayfasındaki gibi: İngilizcede ihracat adı (CM2, CV2, SHZVG), Çincede yerli ad; diğeri parantez içinde.",
-  edgeT: "Sıra dışı durumlar da",
+  edgeT: "Özel durumlar da",
   edges: ["Ototransformatör, OG hat ucu", "35 kV şönt reaktör", "Kuru tip transformatör", "35 kV üçgen hat ucu"],
   cliLink: "Komut satırı sürümü",
 };
@@ -238,7 +238,7 @@ const idn: McpGuideCopy = {
   docs: "Dokumentasi lengkap",
   namingT: "Nama tipe",
   namingB: "Seperti di web: dalam bahasa Inggris nama ekspor (CM2, CV2, SHZVG), dalam bahasa Tionghoa nama domestik; nama lainnya di dalam kurung.",
-  edgeT: "Kasus tak biasa juga bisa",
+  edgeT: "Kasus khusus juga bisa",
   edges: ["Autotrafo, ujung MV", "Reaktor shunt 35 kV", "Trafo kering", "Ujung saluran delta 35 kV"],
   cliLink: "Versi baris perintah",
 };
