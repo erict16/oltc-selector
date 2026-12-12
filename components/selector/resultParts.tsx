@@ -217,8 +217,9 @@ export function TypeSegments({
     cells.push({ code: um[2], says: t(lang, "selectorGradeShort") });
   } else cells.push({ code: m[2], unit: "kV", says: t(lang, "segUm") });
   // A type that ends in a bare count (reactor HWDK …-17, dry CZ) states its
-  // own positions; the caption must not print another number under it.
-  const count = /^\d+$/.test(m[3]) ? Number(m[3]) : r.positions;
+  // own positions; the caption must not print another number under it. Four
+  // digits are a code, not a count: CVT 0909 is nine positions, not 909.
+  const count = /^\d{1,2}$/.test(m[3]) ? Number(m[3]) : r.positions;
   cells.push({ code: m[3], says: `${t(lang, "positions")} ${count}` });
   return (
     // Two lines on a narrow card: seven parts (a grade letter) take four
