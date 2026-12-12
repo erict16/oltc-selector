@@ -41,33 +41,36 @@ export function ResultDock({
     const vv = window.visualViewport;
     const bar = barRef.current;
     if (!vv || !bar) return;
+    // Only when the visible viewport changes (the toolbar, the keyboard),
+    // never on every scroll, and only a changed lift is written: the slide
+    // stays a pure transform (2026-12-12 Eric: "动画又非常卡").
     let frame = 0;
+    let lift = 0;
+    const setLift = (px: number) => {
+      if (px === lift) return;
+      lift = px;
+      bar.style.setProperty("--dock-lift", `${px}px`);
+    };
     const fit = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         // Pinch zoom shrinks the visible viewport too: leave it alone then.
         if (vv.scale > 1.01) {
           setTyping(false);
-          bar.style.setProperty("--dock-lift", "0px");
+          setLift(0);
           return;
         }
         const keyboard = window.innerHeight - vv.height > 150;
         setTyping(keyboard);
         if (keyboard) return;
-        const seen = vv.offsetTop + vv.height;
-        const below = Math.round(window.innerHeight - seen);
-        bar.style.setProperty("--dock-lift", `${Math.max(0, below)}px`);
+        setLift(Math.max(0, Math.round(window.innerHeight - (vv.offsetTop + vv.height))));
       });
     };
     fit();
     vv.addEventListener("resize", fit);
-    vv.addEventListener("scroll", fit);
-    window.addEventListener("scroll", fit, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       vv.removeEventListener("resize", fit);
-      vv.removeEventListener("scroll", fit);
-      window.removeEventListener("scroll", fit);
     };
   }, []);
   const away = hidden || typing;
