@@ -87,12 +87,13 @@ describe("oltc CLI", () => {
     expect(input.umKv).toBe(72.5);
   });
 
-  it("--iu is Imax: --k on the --iu path is refused, not silently dropped", () => {
-    expect(() =>
-      cliToSelectInput(
-        parseCliArgs(["--iu", "350", "--k", "2", "--um", "40.5", "--conn", "D"]),
-      ),
-    ).toThrow(/--k applies only on the --mva path/);
+  it("--iu takes the safety factor as the page does (#124)", () => {
+    const k2 = cliToSelectInput(
+      parseCliArgs(["--iu", "350", "--k", "2", "--um", "40.5", "--conn", "D"]),
+    );
+    expect(k2.throughCurrentA).toBe(700);
+    const rated = cliToSelectInput(parseCliArgs(["--iu", "300", "--um", "72.5", "--basis", "rated"]));
+    expect(rated.throughCurrentA).toBeCloseTo(360);
     const iu = cliToSelectInput(
       parseCliArgs(["--iu", "350", "--um", "40.5", "--conn", "D"]),
     );

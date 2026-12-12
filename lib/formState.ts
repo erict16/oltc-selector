@@ -36,6 +36,7 @@ import {
   type TransformerSpec,
   type WindingConnection,
 } from "./transformer";
+import { typedDutyA } from "./safetyK";
 import type { CurrentBasis } from "./transformer";
 import type { Regulation, SelectInput } from "./types";
 
@@ -244,10 +245,8 @@ export type FormSizing =
 
 /** What the page sends to the engine, or why it sends nothing. */
 export function formSelectInput(f: FormState): FormSizing {
-  if (f.currentMode === "capacity") {
-    if (f.safetyK > 0 && f.safetyK < 1) return { ok: false, msgKey: "kBelowOne" };
-    if (!(f.transformerMva > 0)) return { ok: false, msgKey: "needMva" };
-  }
+  if (f.safetyK > 0 && f.safetyK < 1) return { ok: false, msgKey: "kBelowOne" };
+  if (f.currentMode === "capacity" && !(f.transformerMva > 0)) return { ok: false, msgKey: "needMva" };
   const d = deriveDuty(formSpec(f));
   if (!d.ok) return { ok: false, duty: d };
   const ust = d.stepV != null && d.stepV > 0 ? d.stepV : null;
@@ -270,7 +269,9 @@ export function formSelectInput(f: FormState): FormSizing {
     if (!(d.dutyA > 0)) return { ok: false, msgKey: "needMva" };
     return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: d.dutyA }), duty: d };
   }
-  return { ok: true, input: withOctcSeries(sized), duty: d };
+  // A typed current is rated or lowest-tap, times the factor (#124).
+  const a = typedDutyA(f.input.throughCurrentA, f.currentBasis, f.safetyK);
+  return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: a }), duty: d };
 }
 
 /** One range as the form holds it: the selects, the live range and the geometry. */

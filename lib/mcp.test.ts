@@ -34,7 +34,7 @@ describe("oltc MCP server", () => {
   // The MCP answer is the CLI's --json answer, plus the command line and the disclaimer.
   const cases: [string, SelectArgs, string[]][] = [
     ["tender line, autotransformer", { line: "125MVA 225±8x1,25%/115/35kV YNa0d11", lang: "en" },
-      ["--lang", "en", "--line", "125MVA 225±8x1,25%/115/35kV YNa0d11"]],
+      ["--lang", "en", "--line", "125MVA 225±8x1,25%/115/35kV YNa0d11", "--naming", "export"]],
     ["capacity at the neutral", { mva: 25, kv: 110, tap: "neutral" }, ["--mva", "25", "--kv", "110", "--tap", "neutral"]],
     ["current and Um, delta", { iu: 350, um: 40.5, conn: "D" }, ["--iu", "350", "--um", "40.5", "--conn", "D"]],
     ["off-circuit", { octc: true, iu: 800, um: 72.5, conn: "D", series: "II", contact: "6x5" },

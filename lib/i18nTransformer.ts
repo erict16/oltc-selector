@@ -5,8 +5,7 @@ type Dict = Record<string, string>;
 
 const en: Dict = {
   resultAria: "Result",
-  kpiImax: "Current at lowest tap",
-  kpiRatedK: "Rated current ×{k}",
+  kpiImax: "Lowest-tap current",
   kpiUst: "Step voltage",
   kpiUm: "Insulation to earth",
   kpiTap: "Tap changer",
@@ -19,7 +18,7 @@ const en: Dict = {
   cardDuty: "Duty",
   cardSwitch: "Tap changer",
   transformer: "Transformer",
-  kindTwo: "Two- / three-winding",
+  kindTwo: "Two-/three-winding",
   kindAuto: "Autotransformer",
   tapPoint: "Tap changer at",
   tap_neutral: "Neutral",
@@ -106,8 +105,7 @@ const en: Dict = {
 
 const zh: Dict = {
   resultAria: "选型结果",
-  kpiImax: "最负分接通过电流",
-  kpiRatedK: "额定电流 ×{k}",
+  kpiImax: "最负分接电流",
   kpiUst: "级电压",
   kpiUm: "开关对地绝缘",
   kpiTap: "开关位置",
@@ -206,8 +204,7 @@ const zh: Dict = {
 
 const vi: Dict = {
   resultAria: "Kết quả",
-  kpiImax: "Dòng ở nấc thấp nhất",
-  kpiRatedK: "Dòng định mức ×{k}",
+  kpiImax: "Dòng nấc thấp nhất",
   kpiUst: "Điện áp nấc",
   kpiUm: "Cách điện với đất",
   kpiTap: "Vị trí bộ chuyển nấc",
@@ -220,7 +217,7 @@ const vi: Dict = {
   cardDuty: "Chế độ làm việc",
   cardSwitch: "Bộ điều áp",
   transformer: "Máy biến áp",
-  kindTwo: "Hai / ba cuộn dây",
+  kindTwo: "Hai/ba cuộn dây",
   kindAuto: "Tự ngẫu",
   tapPoint: "Vị trí bộ chuyển nấc",
   tap_neutral: "Trung tính",
@@ -306,8 +303,7 @@ const vi: Dict = {
 
 const es: Dict = {
   resultAria: "Resultado",
-  kpiImax: "Corriente en toma más baja",
-  kpiRatedK: "Corriente nominal ×{k}",
+  kpiImax: "Corriente en la toma más baja",
   kpiUst: "Tensión de escalón",
   kpiUm: "Aislamiento a tierra",
   kpiTap: "Ubicación",
@@ -320,7 +316,7 @@ const es: Dict = {
   cardDuty: "Servicio",
   cardSwitch: "Cambiador",
   transformer: "Transformador",
-  kindTwo: "Dos / tres devanados",
+  kindTwo: "Dos/tres devanados",
   kindAuto: "Autotransformador",
   tapPoint: "Cambiador en",
   tap_neutral: "Neutro",
@@ -407,7 +403,6 @@ const es: Dict = {
 const tr: Dict = {
   resultAria: "Sonuç",
   kpiImax: "En düşük kademe akımı",
-  kpiRatedK: "Anma akımı ×{k}",
   kpiUst: "Kademe gerilimi",
   kpiUm: "Toprağa yalıtım",
   kpiTap: "Yeri",
@@ -420,7 +415,7 @@ const tr: Dict = {
   cardDuty: "Görev",
   cardSwitch: "Kademe değiştirici",
   transformer: "Transformatör",
-  kindTwo: "İki / üç sargılı",
+  kindTwo: "İki/üç sargılı",
   kindAuto: "Ototransformatör",
   tapPoint: "Kademe değiştirici",
   tap_neutral: "Nötr",
@@ -506,8 +501,7 @@ const tr: Dict = {
 
 const id: Dict = {
   resultAria: "Hasil",
-  kpiImax: "Arus di tap terendah",
-  kpiRatedK: "Arus pengenal ×{k}",
+  kpiImax: "Arus tap terendah",
   kpiUst: "Tegangan per tap",
   kpiUm: "Isolasi ke tanah",
   kpiTap: "Letak",
@@ -520,7 +514,7 @@ const id: Dict = {
   cardDuty: "Kondisi kerja",
   cardSwitch: "Pengubah tap",
   transformer: "Transformator",
-  kindTwo: "Dua / tiga belitan",
+  kindTwo: "Dua/tiga belitan",
   kindAuto: "Autotransformator",
   tapPoint: "Posisi OLTC",
   tap_neutral: "Netral",

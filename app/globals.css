@@ -212,6 +212,14 @@ select:open {
 .plate-in {
   animation: plate-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+/* A type picked from 其他可选 rises up from the list into place. */
+@keyframes plate-picked {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.plate-picked {
+  animation: plate-picked 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
 
 .num {
   font-family: var(--font-mono);
@@ -227,7 +235,7 @@ select:open {
 }
 @media (prefers-reduced-motion: reduce) {
   
-  .plate-in { animation: none; }
+  .plate-in, .plate-picked { animation: none; }
 }
 
 /* Result column scrolls with the wheel when it is taller than the window,
@@ -311,21 +319,77 @@ select:open {
   z-index: 25;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.25rem;
   border-top: 1px solid var(--color-card-rule);
   background: rgb(255 255 255 / 0.97);
   padding: 0.5rem max(0.75rem, env(safe-area-inset-right))
     max(0.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
   box-shadow: 0 -6px 20px rgb(21 33 46 / 0.07);
   backdrop-filter: blur(8px);
+  /* Coming in (2026-12-12 Eric: slower, polished). The bar rises like a
+     sheet (fast start, long soft landing) and stays opaque, so no grey
+     ghost of the page shows through. Its shadow comes in with it. Then the
+     type, its shield and the two icons rise in one after another. */
   transition:
-    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 200ms ease;
+    transform 560ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 560ms ease;
+}
+.dock-fit .dock-type,
+.dock-fit .plate-badge,
+.result-dock > .dock-btn,
+.result-dock > .dock-jump {
+  transition-property: transform, opacity;
+  transition-duration: 480ms, 360ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease;
+}
+.dock-fit .dock-type { transition-delay: 90ms; }
+.dock-fit .plate-badge { transition-delay: 140ms; }
+.result-dock > .dock-btn { transition-delay: 210ms; }
+.result-dock > .dock-jump { transition-delay: 260ms; }
+/* The tag rises with its type, a beat behind; no pop of its own. */
+.result-dock.is-hidden .dock-type,
+.result-dock.is-hidden .plate-badge,
+.result-dock.is-hidden > .dock-btn,
+.result-dock.is-hidden > .dock-jump {
+  transform: translateY(10px);
+  opacity: 0;
+}
+.result-dock.is-hidden .dock-type,
+.result-dock.is-hidden .plate-badge,
+.result-dock.is-hidden > .dock-btn,
+.result-dock.is-hidden > .dock-jump {
+  transition-duration: 160ms;
+  transition-delay: 0ms;
 }
 /* Focused fields are not scrolled in behind the dock. */
 @media (max-width: 1023px) {
   html {
     scroll-padding-bottom: 6rem;
+  }
+}
+/* Narrow screens and the plugin panel (2026-12-12 Eric): the result comes
+   first, the type on one line, a smaller sketch, tighter rows. */
+@media (max-width: 1023px) {
+  .result-pane {
+    order: -1;
+  }
+  .page .plate-type.plate-fit {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    font-size: min(1.875rem, calc((100cqi - 4rem) / (var(--chars) * 0.6)));
+  }
+  .page .stage-sketch svg {
+    max-height: 15rem;
+  }
+  .row {
+    min-height: 2.875rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+}
+@media (max-width: 639px) {
+  .page .plate-type.plate-fit {
+    font-size: min(1.875rem, calc((100cqi - 2.5rem) / (var(--chars) * 0.6)));
   }
 }
 /* Unlayered display beats Tailwind's lg:hidden, so the breakpoint lives here. */
@@ -335,21 +399,82 @@ select:open {
   }
 }
 .result-dock.is-hidden {
-  transform: translateY(110%);
-  opacity: 0;
+  transform: translateY(calc(100% + 12px));
+  box-shadow: none;
   pointer-events: none;
+  /* Going away is quicker than coming in. */
+  transition:
+    transform 280ms cubic-bezier(0.4, 0, 0.9, 0.6),
+    box-shadow 200ms ease;
 }
+/* The tag as on the result card, the type on one line as large as fits up to
+   18 px, two plain icons: copy, and the blue arrow back to the result
+   (2026-12-12 Eric). */
+.dock-fit {
+  container-type: inline-size;
+}
+.dock-fit {
+  column-gap: 0.375rem;
+}
+.dock-type {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  /* Room for the shield (about 2.6rem) after the type. */
+  font-size: clamp(0.875rem, calc((100cqi - 2.75rem) / (var(--chars, 20) * 0.6)), 1.125rem);
+}
+.dock-shield {
+  padding: 0 0.625rem;
+}
+.dock-btn,
 .dock-jump {
   display: inline-flex;
-  height: 2.75rem;
-  width: 2.75rem;
+  height: 2.5rem;
+  width: 2.5rem;
+  min-width: 2.5rem;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-md);
-  background: var(--color-accent);
-  color: #fff;
+  padding: 0;
+  border-radius: 10px;
   touch-action: manipulation;
+}
+/* Hover: the copy icon tips and grows a touch, the arrow lifts toward the
+   result; a press sinks both (2026-12-12 Eric). Eased, once, not a loop. */
+.dock-btn .copy-swap-icon,
+.dock-jump svg {
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (hover: hover) {
+  .dock-btn:hover .copy-swap-icon {
+    transform: rotate(-8deg) scale(1.1);
+  }
+  .dock-jump:hover svg {
+    transform: translateY(-3px);
+  }
+}
+.dock-btn:active .copy-swap-icon,
+.dock-jump:active svg {
+  transform: scale(0.88);
+  transition-duration: 90ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-btn .copy-swap-icon,
+  .dock-jump svg {
+    transition: none;
+    transform: none !important;
+  }
+}
+.dock-btn {
+  background: transparent;
+  color: var(--color-ink-2);
+}
+.dock-btn[data-on] {
+  color: var(--color-accent);
+}
+.dock-jump {
+  background: transparent;
+  color: var(--color-accent);
 }
 .dock-jump:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -357,6 +482,8 @@ select:open {
 }
 @media (prefers-reduced-motion: reduce) {
   .result-dock,
+  .result-dock *,
+  .result-dock.is-hidden,
   .basis-bar i {
     transition: none;
   }
@@ -549,6 +676,18 @@ select.row-control,
     animation: none;
   }
 }
+/* The capacity / current field opens a list on a click like the menus, so
+   it shows the hand too; once in it, the text cursor for typing (2026-12-12 Eric). */
+.combo-input {
+  cursor: pointer;
+}
+.combo[data-editing] .combo-input:focus {
+  cursor: text;
+}
+/* No caret unless typing: a click is a menu (2026-12-12 Eric). */
+.combo:not([data-editing]) .combo-input {
+  caret-color: transparent;
+}
 .row-control:focus-visible,
 .row-control.menu-btn[data-open] {
   outline: none;
@@ -679,6 +818,30 @@ select.row-control,
 .plate-badge-sm:not(:has(svg)) {
   padding-left: 0.5rem;
 }
+/* Phones show the shield alone on a 其他可选 row: a little wider than square
+   (2026-12-12 Eric). */
+@media (max-width: 639px) {
+  .alt-row .plate-badge-sm.is-roomy {
+    padding: 0 0.4375rem;
+  }
+  .alt-row .plate-badge-sm.is-roomy svg {
+    width: 15px;
+    height: 15px;
+  }
+  /* One line on phones: the type shrinks from 15 px only as far as its
+     length needs, next to the shield (2026-12-12 Eric). */
+  .alt-fit {
+    container-type: inline-size;
+    column-gap: 0.375rem; /* the shield sits close to its type */
+  }
+  /* Never below 12 px, so a domestic type and its shield share one line on
+     a 390 px phone; past that the shield goes under the type instead. */
+  .alt-fit > .plate-type {
+    white-space: nowrap;
+    font-size: clamp(0.75rem, calc((100cqi - 2.25rem) / (var(--chars) * 0.6)), 0.9375rem);
+  }
+
+}
 .copy-btn {
   display: inline-flex;
   height: 2.25rem;
@@ -711,19 +874,29 @@ select.row-control,
 }
 .type-segs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Three equal columns from the left; the first widens only when its
+     words need it (vi 真空复合式), 2026-12-12 Eric. */
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 0.75rem;
+  /* A little more room above the first row and under the last. */
+  padding-block: 0.375rem;
   margin-top: 1.125rem;
   border-top: 1px solid var(--color-line);
 }
 .type-segs > div {
   min-width: 0;
-  padding: 0.75rem 0.75rem 0.75rem 0;
+  padding: 0.75rem 0;
 }
 .type-segs dt {
   font-family: var(--font-mono);
   font-size: 1rem;
   font-weight: 600;
   color: var(--color-ink);
+}
+/* The unit after the current, in the same ink, lighter (350 A). */
+.type-segs .seg-unit {
+  margin-left: 0.25em;
+  font-weight: 500;
 }
 .type-segs dd {
   margin-top: 0.125rem;
@@ -733,6 +906,8 @@ select.row-control,
 }
 @media (min-width: 640px) {
   .type-segs {
+    column-gap: 0;
+    padding-block: 0;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     grid-template-columns: none;
@@ -740,6 +915,11 @@ select.row-control,
   .type-segs > div {
     padding: 0.75rem 0.875rem;
     border-left: 1px solid var(--color-line);
+  }
+  .type-segs > div:nth-child(n + 2) {
+    border-top: 0;
+    border-left: 1px solid var(--color-line);
+    padding-left: 0.875rem;
   }
   .type-segs > div:first-child {
     border-left: 0;
@@ -862,6 +1042,23 @@ select.row-control,
 .lang-btn[data-open] {
   background-color: #eef1f5;
   color: var(--color-ink);
+}
+/* Language button, as GitHub, Vercel and Linear do it (2026-12-12 Eric):
+   the icon stays still; hover only tints the ground, a press gives the
+   whole button a small, quick give. */
+.lang-btn {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 120ms ease;
+}
+.lang-btn:active {
+  transform: scale(0.94);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lang-btn:active {
+    transform: none;
+  }
 }
 .lang-btn:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -1025,17 +1222,29 @@ select.row-control,
   margin: 0 auto;
   width: 100%;
   max-width: 1280px;
-  padding: 0.5rem 1rem calc(5.5rem + env(safe-area-inset-bottom));
+  /* The same gap above the links (to the last card) as below them (to the
+     bottom bar), about 22px each on a phone (2026-12-12 Eric). */
+  margin-top: -1rem;
+  /* A little more room at the sides than the cards (2026-12-12 Eric). */
+  padding: 0.25rem 2.5rem calc(4.25rem + env(safe-area-inset-bottom));
 }
 .page-foot nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
+  /* On a phone the five links spread across the width (2026-12-12 Eric). */
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
   font-size: 0.75rem;
+}
+@media (min-width: 1024px) {
+  .page-foot nav {
+    justify-content: flex-start;
+    column-gap: 1.25rem;
+  }
 }
 .page-foot a {
   display: inline-flex;
-  min-height: 2.75rem;
+  min-height: 2.25rem;
   align-items: center;
   color: var(--color-muted);
 }
@@ -1055,6 +1264,7 @@ select.row-control,
 }
 @media (min-width: 1024px) {
   .page-foot {
+    margin-top: 0;
     padding-bottom: 1.25rem;
   }
   .page-foot a {
@@ -1513,20 +1723,21 @@ select.row-control,
   }
 }
 
-/* Form cards: 24 px at the sides, 20 px above the title and under the
-   last control. */
+/* Form cards: 24 px at the sides, 20 px above the title, and 23 px under
+   the last control so it reads as far from the edge as the title's letters
+   (2026-12-12 Eric: the last row sat tight). */
 .card-head {
   padding-top: 1.25rem;
   padding-bottom: 0.25rem;
 }
 .rows {
-  padding-bottom: 0.75rem;
+  padding-bottom: 1rem;
 }
 
 /* Result card, on a 4 px grid: 18 -> 20 above the coded parts, 14 -> 16
    inside them and inside a note, 13 -> 12 around a load. */
 .type-segs {
-  margin-top: 1.25rem;
+  margin-top: 1.625rem; /* a little more room under the type (2026-12-12 Eric) */
 }
 @media (min-width: 640px) {
   .type-segs > div {
@@ -1535,6 +1746,16 @@ select.row-control,
 }
 .page .caution-list {
   padding: 0.75rem 1rem;
+}
+/* Phones: a little less inside, so a one-line caution stays one line on a
+   375 px screen (2026-12-12 Eric). */
+@media (max-width: 639px) {
+  .page .caution-list {
+    padding: 0.75rem 0.625rem 0.75rem 0.75rem;
+  }
+  .page .caution-list li {
+    gap: 0.375rem;
+  }
 }
 .basis-row {
   padding-block: 0.75rem;
@@ -1567,14 +1788,15 @@ select.row-control,
   gap: 0.5rem;
   padding-bottom: 1.25rem;
 }
+/* The same light line as the card's own dividers (2026-12-12 Eric). */
 .alt-row {
-  border: 1px solid var(--color-control-line);
+  border: 1px solid var(--color-line);
   background: #fff;
-  box-shadow: var(--shadow-control);
   transition: border-color 150ms ease, background-color 150ms ease;
 }
+/* Same hover as the form's selects (2026-12-12 Eric). */
 .alt-row:hover {
-  border-color: var(--color-muted);
+  border-color: var(--color-control-line);
 }
 .alt-row:has(.alt-pick:active) {
   background: #f8fafc;
@@ -1587,12 +1809,30 @@ select.row-control,
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 22%, transparent);
 }
 .alt-pick-icon {
-  color: var(--color-caption);
+  color: #7d8898;
   transition: color 120ms ease;
 }
 .alt-row:hover .alt-pick-icon,
 .alt-pick:focus-visible .alt-pick-icon {
   color: var(--color-accent);
+}
+/* On hover each swap arrow reaches out a little, the top one right and
+   the bottom one left, and goes back on leave (2026-12-12 Eric). */
+.alt-pick-icon .swap-r,
+.alt-pick-icon .swap-l {
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.alt-row:hover .alt-pick-icon .swap-r,
+.alt-pick:focus-visible .alt-pick-icon .swap-r {
+  transform: translateX(2.5px);
+}
+.alt-row:hover .alt-pick-icon .swap-l,
+.alt-pick:focus-visible .alt-pick-icon .swap-l {
+  transform: translateX(-2.5px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .alt-pick-icon .swap-r,
+  .alt-pick-icon .swap-l { transition: none; transform: none !important; }
 }
 
 /* Header (2026-11-17, Eric was not happy with the bare title row): the
@@ -3495,111 +3735,87 @@ html.lang-wait body {
   color: oklch(60% 0.14 152);
   animation: land-pop 400ms 3000ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
-.demo-text {
-  margin: 0.25rem 0 0;
+/* The answer streams in line by line, as an assistant writes: text only,
+   the numbers of the real run (2026-12-12 Eric: the card with meters was
+   not what an MCP client shows). Each line rises and unblurs at its own
+   --d; the type types itself out; a caret blinks at the end, then rests. */
+.demo-answer {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 0.125rem;
   font-size: 0.9375rem;
   line-height: 1.65;
   color: var(--color-ink-2);
-  animation: land-up 600ms 3300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.demo-card {
-  overflow: hidden;
-  border: 1px solid var(--color-line-2);
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 16px 36px -24px rgb(15 27 51 / 0.35);
-  animation: land-up 700ms 3600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+.demo-line {
+  margin: 0;
+  animation: demo-line 620ms var(--d, 0ms) cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.demo-card-head {
+@keyframes demo-line {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.demo-type {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 1.125rem 1.5rem;
-  border-bottom: 1px solid var(--color-line);
-}
-.demo-card-head .cli-type-row {
-  padding: 0;
-}
-.demo-card-head .cli-type-row code {
-  animation: land-type 900ms 3900ms steps(26, end) both;
-}
-.demo-ok-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3125rem;
-  height: 1.625rem;
-  padding: 0 0.625rem;
-  border-radius: 999px;
-  background: oklch(96% 0.04 152);
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: oklch(45% 0.12 152);
-}
-.demo-meters {
-  display: grid;
-  gap: 1.125rem;
-  margin: 0;
-  padding: 1.375rem 1.5rem 1.5rem;
-  list-style: none;
-}
-.demo-meter {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 2.75rem;
   align-items: baseline;
-  gap: 0.25rem 0.75rem;
+  gap: 0.25rem 0.375rem;
+  color: var(--color-muted);
   font-size: 0.875rem;
 }
-.demo-meter-k {
+.demo-type > code {
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  animation: land-type 900ms calc(var(--d, 0ms) + 150ms) steps(26, end) both;
+}
+/* The export name comes in once the type has typed out. */
+.demo-type > span {
+  animation: demo-line 500ms calc(var(--d, 0ms) + 1050ms) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.demo-type span code,
+.demo-also code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
   color: var(--color-ink-2);
 }
-.demo-meter-v {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  color: var(--color-caption);
+.demo-facts {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.demo-meter-v b {
-  font-weight: 600;
-  color: var(--color-ink);
-}
-.demo-meter-pct {
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  color: var(--color-caption);
-}
-.demo-meter-bar {
+.demo-facts li {
   position: relative;
-  grid-column: 1 / -1;
-  height: 6px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: oklch(95% 0.01 255);
+  padding-left: 1rem;
 }
-.demo-meter-bar::after {
+.demo-facts li::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--p);
-  border-radius: inherit;
-  background: linear-gradient(90deg, oklch(70% 0.12 250), oklch(55% 0.16 258));
-  transform-origin: 0 50%;
-  animation: land-bar 1100ms 4300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.demo-meter:nth-child(2) .demo-meter-bar::after {
-  animation-delay: 4450ms;
-}
-.demo-meter:nth-child(3) .demo-meter-bar::after {
-  animation-delay: 4600ms;
+  top: 0.72em;
+  left: 0.125rem;
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 50%;
+  background: var(--color-caption);
 }
 .demo-assume {
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  margin: 0;
-  padding: 0.875rem 1.5rem;
-  border-top: 1px solid oklch(93% 0.04 85);
+  padding: 0.625rem 0.875rem;
+  border-radius: 10px;
   background: var(--color-warn-bg);
   font-size: 0.8125rem;
   line-height: 1.6;
@@ -3607,6 +3823,29 @@ html.lang-wait body {
 }
 .demo-assume svg {
   margin-top: 0.15rem;
+}
+.demo-also {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+.demo-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 0.25rem;
+  vertical-align: -0.15em;
+  border-radius: 1px;
+  background: var(--color-accent);
+  animation:
+    demo-caret 1s calc(var(--d, 0ms) + 400ms) steps(1, end) 4 both,
+    demo-caret-off 300ms calc(var(--d, 0ms) + 4400ms) ease forwards;
+}
+@keyframes demo-caret {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@keyframes demo-caret-off {
+  to { opacity: 0; }
 }
 
 /* MCP step 2: questions to try. */
@@ -3698,9 +3937,10 @@ html.lang-wait body {
   background: #f6f7f9;
 }
 
-/* The intranet server, folded away for IT. */
+/* The intranet server, for IT; shown, not folded (2026-12-12 Eric). */
 .land-more {
   margin-top: 3rem;
+  scroll-margin-top: 4.5rem; /* the header bar sits over a #server jump */
   border-top: 1px solid var(--color-line);
 }
 .land-more > summary {
@@ -3711,6 +3951,10 @@ html.lang-wait body {
   padding: 1.5rem 0;
   cursor: pointer;
   list-style: none;
+}
+.land-more-head {
+  margin: 0;
+  padding: 1.5rem 0 0.75rem;
 }
 .land-more > summary::-webkit-details-marker {
   display: none;
@@ -3766,6 +4010,13 @@ html.lang-wait body {
 .land .cli-steps {
   padding-top: 0;
   border-top: 0;
+}
+/* MCP: a narrower column reads calmer (2026-12-12 Eric). */
+.land.mcp {
+  max-width: 50rem;
+}
+.mcp-server-steps {
+  margin-top: 2rem;
 }
 .land .cli-step-show:empty {
   display: none;
@@ -3834,11 +4085,14 @@ html.lang-wait body {
   .demo-call,
   .demo-call::after,
   .demo-ok,
-  .demo-text,
-  .demo-card,
-  .demo-card-head .cli-type-row code,
-  .demo-meter-bar::after {
+  .demo-line,
+  .demo-type > code,
+  .demo-type > span,
+  .demo-caret {
     animation: none;
+  }
+  .demo-caret {
+    display: none;
   }
   .demo-call::after {
     display: none;
@@ -3879,59 +4133,67 @@ html.lang-wait body {
   margin-top: 2.5rem;
 }
 
-/* 工况: 按容量 / 按电流 as tabs in the card head (2026-12-12 Eric). */
-.seg {
-  display: inline-flex;
-  flex-shrink: 0;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 9px;
-  background: #eef1f5;
-}
-.seg-btn {
-  height: 1.75rem;
-  padding: 0 0.75rem;
-  border-radius: 7px;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-caption);
-  transition: color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
-}
-.seg-btn:hover {
-  color: var(--color-ink);
-}
-.seg-btn[aria-checked="true"] {
-  background: #fff;
-  color: var(--color-ink);
-  box-shadow: 0 1px 2px rgb(15 27 51 / 0.08), 0 0 0 1px rgb(15 27 51 / 0.04);
-}
-.seg-btn:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
-}
-
 /* A typed number with its unit and list arrow inside the box (NumberCombo). */
 .combo {
+  --combo-h: 2.25rem;
   position: relative;
   display: block;
   width: 100%;
   min-width: 0;
   flex: 1 1 4rem;
 }
+@media (max-width: 639px) {
+  .combo {
+    --combo-h: 2.75rem;
+  }
+}
 .combo-end {
   position: absolute;
   top: 0;
   right: 0;
   display: flex;
-  height: 2.375rem;
+  height: var(--combo-h);
   align-items: center;
   gap: 0.125rem;
   padding-right: 0.25rem;
 }
-.combo-unit {
+.combo-input {
+  padding-right: 2.5rem;
+}
+/* The unit drawn right after the number: a copy of the text, unseen, then the unit. */
+.combo-mirror {
   pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 2.5rem;
+  display: flex;
+  height: var(--combo-h);
+  align-items: center;
+  overflow: hidden;
+  padding-left: calc(0.75rem + 1px);
   font-size: 0.875rem;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+.combo-ghost {
+  visibility: hidden;
+}
+/* The unit and the room after it: the menu part of the box. */
+.combo-unit,
+.combo-rest {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.combo-rest {
+  align-self: stretch;
+  flex: 1;
+}
+.combo-unit {
+  color: var(--color-ink);
+}
+.combo-unit.is-empty {
   color: var(--color-caption);
 }
 .combo-btn {
@@ -3941,18 +4203,245 @@ html.lang-wait body {
   align-items: center;
   justify-content: center;
   border-radius: 6px;
-  color: #5d6b82;
+  /* Same size and grey as the other boxes' arrow (2026-12-12 review). */
+  color: #8793a6;
   cursor: pointer;
 }
-.combo-btn:hover {
-  background: rgb(15 23 42 / 0.05);
-  color: var(--color-ink);
-}
 .combo:hover .combo-input {
-  border-color: var(--color-muted);
+  border-color: #aab3c1;
+}
+.combo[data-quiet]:not([data-open]) .combo-input:focus-visible {
+  border-color: var(--color-control-line);
+  box-shadow: var(--shadow-control);
+}
+.combo[data-quiet]:not([data-open]):hover .combo-input:focus-visible {
+  border-color: #aab3c1;
+}
+.combo:not([data-quiet]) .combo-input:focus-visible {
+  border-color: var(--color-accent);
 }
 .combo[data-open] .combo-input {
   outline: none;
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+/* Copy ⇄ 已复制 (2026-12-12 Eric): both states sit in the button and cross
+   over. Icons are stacked; the copy icon shrinks out while the tick grows in.
+   The icon-only button widens to make room for 已复制, which fades in. */
+.copy-swap {
+  transition: color 200ms ease, background-color 150ms ease;
+}
+.copy-swap-icon {
+  position: relative;
+  display: inline-grid;
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+.copy-btn .copy-swap-icon,
+.copy-swap-icon.is-small {
+  width: 1rem;
+  height: 1rem;
+}
+.copy-swap-icon > svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  transition: opacity 180ms ease, transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.copy-swap-done {
+  opacity: 0;
+  transform: scale(0.4) rotate(-20deg);
+}
+.copy-swap-icon[data-on] .copy-swap-idle {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.copy-swap-icon[data-on] .copy-swap-done {
+  opacity: 1;
+  transform: none;
+  transition-delay: 60ms;
+}
+.copy-swap-icon > .copy-swap-done {
+  width: 88%;
+  height: 88%;
+  place-self: center;
+}
+.copy-swap-tail {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition: max-width 280ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease, margin 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.copy-swap[data-on] .copy-swap-tail {
+  max-width: 6em;
+  margin-left: 0.25rem;
+  opacity: 1;
+  transition-delay: 0ms, 80ms, 0ms;
+}
+/* Phones: the tick alone says it is copied (2026-12-12 Eric). */
+@media (max-width: 639px) {
+  .copy-swap-tail,
+  .copy-swap[data-on] .copy-swap-tail {
+    display: none;
+  }
+}
+.copy-swap-words {
+  display: inline-grid;
+}
+.copy-swap-words > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 180ms ease, transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.copy-swap-words > span[data-on] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-swap-icon > svg,
+  .copy-swap-tail,
+  .copy-swap-words > span { transition: none; }
+}
+
+/* Anything you can click shows the hand (2026-12-12 Eric); Tailwind's reset
+   leaves buttons on the arrow. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+}
+
+/* Duty not filled in yet: what a type needs, done or to do (2026-12-12 Eric). */
+.plate-wait {
+  display: flex;
+  max-width: 26rem;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 auto;
+  padding: 1.5rem 0 0.5rem;
+  text-align: center;
+}
+@media (min-width: 1024px) {
+  .plate-wait {
+    padding-top: 4.5rem;
+  }
+}
+.plate-wait-icon {
+  display: grid;
+  height: 2.75rem;
+  width: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--shadow-control);
+  color: var(--color-muted);
+}
+.plate-wait-title {
+  margin: 0.875rem 0 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.plate-wait-list {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  list-style: none;
+  text-align: left;
+}
+.plate-wait-list > li + li {
+  border-top: 1px solid var(--color-line);
+}
+.plate-wait-row {
+  display: flex;
+  width: 100%;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  font-size: 0.875rem;
+}
+.plate-wait-k {
+  min-width: 0;
+  flex: 1;
+}
+.plate-wait-row.is-done .plate-wait-k {
+  color: var(--color-muted);
+}
+.plate-wait-mark {
+  flex: none;
+  color: oklch(60% 0.14 152);
+}
+.plate-wait-v {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-2);
+}
+.plate-wait-row.is-todo {
+  color: var(--color-ink);
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 150ms ease;
+}
+.plate-wait-row.is-todo:hover {
+  background: #f6f8fb;
+}
+.plate-wait-row.is-todo:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.plate-wait-dot {
+  height: 1.25rem;
+  width: 1.25rem;
+  flex: none;
+  margin: 0 0.0625rem;
+  border: 1.5px dashed var(--color-accent);
+  border-radius: 50%;
+}
+.plate-wait-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--color-accent);
+}
+.plate-wait-go svg {
+  transition: transform 150ms ease;
+}
+.plate-wait-row.is-todo:hover .plate-wait-go svg {
+  transform: translateX(2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate-wait-go svg {
+    transition: none;
+  }
+}
+
+/* 自定义 closes the number lists, set off by a line like the kV menu's. */
+.menu-item-custom {
+  position: relative;
+  margin-top: 0.5rem;
+}
+.menu-item-custom::before {
+  content: "";
+  position: absolute;
+  top: -0.25rem;
+  left: 0.25rem;
+  right: 0.25rem;
+  border-top: 1px solid var(--color-line);
 }

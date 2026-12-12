@@ -18,6 +18,9 @@ import { INITIAL_FORM, type FormState } from "@/lib/formState";
 import { t } from "@/lib/i18n";
 import { dshGuide } from "@/lib/i18nDsh";
 
+/** The DeepSeek Harness plugin's own copy of the page (OLTC_EMBED build). */
+const EMBED = process.env.NEXT_PUBLIC_EMBED === "1";
+
 export function SelectorApp() {
   const lang = useAppLang();
   // First paint is lib/formState INITIAL_FORM, so the tests start where the page does.
@@ -96,7 +99,8 @@ export function SelectorApp() {
 
   return (
     <div className="page flex w-full min-w-0 flex-1 flex-col">
-      <TopBar lang={lang} current="home" />
+      {/* The plugin panel has the chat's language and its own title (2026-12-12 Eric). */}
+      {EMBED ? null : <TopBar lang={lang} current="home" />}
       <div className="page-grid mx-auto grid w-full max-w-[1280px] flex-1 items-start gap-4 px-0 pt-4 pb-6 sm:gap-6 sm:px-8 sm:pt-8 lg:grid-cols-[minmax(25rem,2fr)_minmax(0,3fr)] lg:gap-8 lg:pb-10">
         <form
           className="flex min-w-0 flex-col"
@@ -131,11 +135,15 @@ export function SelectorApp() {
 
       <footer className="page-foot">
         <nav aria-label={t(lang, "title")}>
-          <Link href="/changelog/" className="foot-dup">{t(lang, "changelogTitle")}</Link>
-          <Link href="/mcp/" className="foot-dup">MCP</Link>
-          <Link href="/dsh/" className="foot-dup">{dshGuide(lang).tab}</Link>
+          {EMBED ? null : (
+            <>
+              <Link href="/changelog/" className="foot-dup">{t(lang, "footChangelog")}</Link>
+              <Link href="/mcp/" className="foot-dup">MCP</Link>
+              <Link href="/dsh/" className="foot-dup">{dshGuide(lang).tab}</Link>
+            </>
+          )}
           <Link href="/terms/">{t(lang, "navTerms")}</Link>
-          <Link href="/privacy/">{t(lang, "navPrivacy")}</Link>
+          <Link href="/privacy/">{t(lang, "footPrivacy")}</Link>
         </nav>
       </footer>
 

@@ -11,7 +11,6 @@ export const MCP_FILES = {
   js: `oltc-mcp-${APP_VERSION}.js`,
   amd64: `oltc-mcp-${APP_VERSION}-docker-amd64.tar.gz`,
   arm64: `oltc-mcp-${APP_VERSION}-docker-arm64.tar.gz`,
-  sums: "SHA256SUMS.txt",
 } as const;
 
 export const mcpFileUrl = (name: string) => `${base}/${name}`;

@@ -1,6 +1,7 @@
 import { cliErrorLines } from "./cliErrorsZh";
 import { APP_VERSION } from "./appVersion";
 import { parseDecimal } from "./decimal";
+import { typedDutyA } from "./safetyK";
 import { octcRoman, optionsWithInsurance, selectOltc } from "./engine";
 import {
   deriveDuty,
@@ -840,9 +841,9 @@ Flags:
   --step-pct %       Step as percent (1.25 means 1.25%). Capacity path only.
   --basis lowest|rated
                      Current the safety factor multiplies: the lowest-tap current
-                     (default) or the rated current. Capacity path only.
-  --k n              Safety factor on capacity path only (default 1.0; 1.2 with
-                     --basis rated, same as the web app).
+                     (default) or the rated current. With --iu: what --iu is.
+  --k n              Safety factor (default 1.0; 1.2 with --basis rated, same as
+                     the web app). With --iu it multiplies --iu.
   --conn Y|D         Switch connection (star point / line end). Default Y.
                      --iu path only. With --mva or --line it is an error: use --tap.
   --reg W|G|0        Reversing / coarse-fine / linear. Default W.
@@ -1142,12 +1143,6 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
   if (args.osImax != null && args.mva == null) {
     throw new CliError("--os-imax needs --mva/--kv; on the --iu path give the current as --iu");
   }
-  if (args.k != null && args.mva == null) {
-    throw new CliError("--k applies only on the --mva path (--iu has no safety factor)");
-  }
-  if (args.basis != null && args.mva == null) {
-    throw new CliError("--basis applies only on the --mva path (--iu is the current itself)");
-  }
   if (args.k != null && args.k < 1) {
     throw new CliError("--k must be ≥ 1");
   }
@@ -1182,6 +1177,9 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
   if (iu == null || !(iu > 0)) {
     throw new CliError("Need --iu (Imax) or --mva plus --kv");
   }
+  // 2026-12-12 Eric (#124): a typed current is rated or lowest-tap, and the
+  // safety factor works on it as on the capacity path (same as the page).
+  if (args.mva == null) iu = typedDutyA(iu, args.basis === "rated" ? "rated" : "lowest_tap", args.k);
   if (um == null || !(um > 0)) {
     throw new CliError("Need --um, or --mva/--kv so Um can be derived");
   }
@@ -1305,6 +1303,13 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
       items.push(
         `开关在${tapZh[cliTapPoint(args)]}${tapGiven ? "" : "（默认）"}`,
       );
+    }
+  }
+  // --iu 路径：只在给了 --basis / --k 时说一声
+  if (args.mva == null && (args.basis != null || args.given.has("k"))) {
+    if (args.basis === "rated") items.push("选型电流按额定");
+    if (args.given.has("k") || args.basis === "rated") {
+      items.push(args.given.has("k") ? `k=${args.k}` : "k=1.2（默认）");
     }
   }
   // 容量路径上 k 和 step-pct 也会静默生效，必须喊出来

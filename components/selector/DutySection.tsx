@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   STEP_VOLTAGE_MENU,
   STEP_VOLTAGE_OPTIONS_V,
@@ -14,11 +15,13 @@ import { NumberCombo } from "./NumberCombo";
 import type { FormActions } from "./useFormActions";
 import type { Selection } from "./useSelection";
 
-const MVA_OPTIONS = [
-  16, 25, 31.5, 40, 50, 63, 80, 100, 160, 250, 400, 500,
-] as const;
+/** Usual ratings, a third fewer (2026-12-12 Eric); any other is 自定义. */
+const MVA_OPTIONS = [25, 31.5, 50, 63, 100, 180, 240, 360] as const;
 /** A short list of round currents; any other is typed (2026-12-12 Eric: "不用太多"). */
-const CURRENT_MENU_A = [100, 200, 300, 400, 500, 600, 800, 1000] as const;
+const CURRENT_MENU_A = [200, 400, 600, 800, 1000] as const;
+const SAFETY_K_OPTIONS = [
+  1, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6, 1.7, 1.8,
+] as const;
 const STEP_PERCENT_OPTIONS = [
   0.5, 0.625, 0.8, 1, 1.25, 1.5, 1.67, 2, 2.25, 2.5, 2.75, 3, 3.33, 4, 5, 6.25,
   7.5, 10,
@@ -44,6 +47,8 @@ export function DutySection({
     patch,
     setTransformerMva,
     setCurrentEntry,
+    setCurrentBasis,
+    commitSafetyK,
     setRegulation,
     applyPm,
     setStepPct,
@@ -54,6 +59,7 @@ export function DutySection({
   } = actions;
   const { primary, ustV } = sel;
   const isOctc = formIsOctc(form);
+  const [safetyKCustom, setSafetyKCustom] = useState(false);
   const isLinear = isOctc || input.regulation === "linear";
   const pmOptions = pmStepOptionsFor(input.regulation);
   const pmN =
@@ -68,34 +74,37 @@ export function DutySection({
   const midOpts = midCtrl.options;
   return (
     <section aria-label={t(lang, "cardDuty")} className="sheet-section">
-      <CardHead
-        title={t(lang, "cardDuty")}
-        right={
-          // Two ways in, as tabs (2026-12-12 Eric: "按变压器容量选择和按通过电流选择…把tab拆开").
-          <span className="seg" role="radiogroup" aria-label={t(lang, "cardDuty")}>
-            {(["capacity", "current"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={currentMode === m}
-                className="seg-btn"
-                onClick={() => {
-                  if (currentMode !== m) setCurrentEntry(m);
-                }}
-              >
-                {t(lang, m === "capacity" ? "tabCapacity" : "tabCurrent")}
-              </button>
-            ))}
-          </span>
-        }
-      />
+      <CardHead title={t(lang, "cardDuty")} />
       <div className="rows rows-2">
+    {/* A plain select, like every other row (2026-12-12 Eric: "不喜欢这个pill"). */}
+    <Field label={t(lang, "entryMode")}>
+      <FieldSelect
+        className={controlClass}
+        value={currentMode}
+        onChange={(e) => setCurrentEntry(e.target.value === "current" ? "current" : "capacity")}
+      >
+        <option value="capacity">{t(lang, "tabCapacity")}</option>
+        <option value="current">{t(lang, "tabCurrent")}</option>
+      </FieldSelect>
+    </Field>
+
+    {/* Basis above the value it names (2026-12-12 Eric), on both entries (#124). */}
+    <Field label={t(lang, "currentBasis")}>
+      <FieldSelect
+        className={controlClass}
+        value={form.currentBasis}
+        onChange={(e) => setCurrentBasis(e.target.value === "rated" ? "rated" : "lowest_tap")}
+      >
+        <option value="lowest_tap">{t(lang, "basisLowest")}</option>
+        <option value="rated">{t(lang, "basisRated")}</option>
+      </FieldSelect>
+    </Field>
+
     <Field
       label={
         currentMode === "capacity"
           ? t(lang, "transformerMva")
-          : t(lang, "throughCurrent")
+          : t(lang, form.currentBasis === "rated" ? "basisRated" : "basisLowest")
       }
     >
       {currentMode === "capacity" ? (
@@ -104,7 +113,6 @@ export function DutySection({
           value={transformerMva}
           options={MVA_OPTIONS}
           unit="MVA"
-          placeholder={t(lang, "mvaPlaceholder")}
           // 2026-11-07: "12,5" read as 125 in a type=number field.
           onValue={setTransformerMva}
         />
@@ -119,6 +127,7 @@ export function DutySection({
         />
       )}
     </Field>
+
 
     {isOctc ? (
       <Field label={t(lang, "octcSeries")}>
@@ -299,6 +308,20 @@ export function DutySection({
         <option value="II">{t(lang, "phaseII")}</option>
         <option value="I">I</option>
       </FieldSelect>
+    </Field>
+
+    {/* Last in the card (2026-12-12 Eric). */}
+    <Field label={t(lang, "safetyK")}>
+      <PickOrType
+        lang={lang}
+        value={form.safetyK > 0 ? form.safetyK : 1}
+        options={SAFETY_K_OPTIONS}
+        optionLabel={(n) => `×${n}`}
+        prefix="×"
+        custom={safetyKCustom}
+        onCustom={setSafetyKCustom}
+        onValue={commitSafetyK}
+      />
     </Field>
       </div>
     </section>

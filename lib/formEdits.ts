@@ -12,7 +12,7 @@ import {
   geometryForPm,
   type FormState,
 } from "./formState";
-import { safetyKKeepsCapacity } from "./safetyK";
+import { BASIS_DEFAULT_K } from "./safetyK";
 import { lookupByPositions } from "./tapCode";
 import {
   TAP_POINTS_FOR,
@@ -81,11 +81,13 @@ export function setVoltageEntry(f: FormState, mode: FormState["voltageMode"]): F
   };
 }
 
-/** Through-current the capacity path gives, or null. Never throws. */
-export function capacityThroughA(f: FormState): number | null {
+/** The rated or lowest-tap current the capacity gives, without the factor. */
+function capacityBasisA(f: FormState): number | null {
   try {
     const d = deriveDuty(formSpec(f));
-    return d.ok && Number.isFinite(d.dutyA) && d.dutyA > 0 ? d.dutyA : null;
+    if (!d.ok) return null;
+    const a = d.currentBasis === "rated" ? d.ratedA : d.maxA;
+    return Number.isFinite(a) && a > 0 ? a : null;
   } catch {
     return null;
   }
@@ -95,8 +97,9 @@ export function setCurrentEntry(f: FormState, mode: FormState["currentMode"]): F
   if (mode === f.currentMode) return f;
   let next = f;
   if (mode === "current") {
-    // Carry the current the capacity gave, not the last menu pick.
-    const a = capacityThroughA(f);
+    // Carry the current the capacity gave, before the factor: the factor
+    // stays in its own field on both entries (#124).
+    const a = capacityBasisA(f);
     if (a != null) next = patchInput(next, "throughCurrentA", Math.round(a * 10) / 10);
   }
   next = { ...next, currentMode: mode };
@@ -164,23 +167,15 @@ export function setTapSide(f: FormState, side: "plus" | "minus", n: number): For
   return commitRange({ ...f, tapPlus: plus, tapMinus: minus }, plus, minus, f.stepPercentPct);
 }
 
+/**
+ * The factor works on both entries. It used to send 按电流 back to 按容量
+ * when an MVA was still in the form (2026-12-12 Eric, #124).
+ */
 export function commitSafetyK(f: FormState, n: number): FormState {
-  const nextMode = safetyKKeepsCapacity({
-    currentMode: f.currentMode,
-    transformerMva: f.transformerMva,
-    windingRatedKv: f.windingRatedKv,
-  });
-  const out: FormState = { ...f, safetyK: n };
-  if (nextMode === f.currentMode) return out;
-  return {
-    ...out,
-    currentMode: nextMode,
-    voltageMode: nextMode === "capacity" ? "winding" : f.voltageMode,
-  };
+  return { ...f, safetyK: n };
 }
 
-/** The safety factor each current basis starts on (2026-12-11 Eric). */
-export const BASIS_DEFAULT_K: Record<CurrentBasis, number> = { lowest_tap: 1, rated: 1.2 };
+export { BASIS_DEFAULT_K };
 
 /**
  * Size on the lowest-tap or the rated current. The factor moves to the new

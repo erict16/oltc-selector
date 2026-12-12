@@ -99,7 +99,7 @@ function Terminal({
         x={lx}
         y={ly}
         textAnchor={anchor}
-        className="fill-[var(--color-ink)] text-[11px] font-medium tabular-nums"
+        className="fill-[var(--color-ink)] text-[11px] font-semibold tabular-nums"
       >
         {label}
       </text>
@@ -219,8 +219,10 @@ function Spot({
         y={labelAt.y}
         textAnchor={anchor}
         className={cx(
-          "text-[11px] transition-colors duration-150",
-          selected ? "fill-[var(--color-accent)] font-semibold" : "fill-[var(--color-muted)]",
+          // Bold either way, like the sketch's other labels; picking only
+          // changes the colour (2026-12-12 Eric).
+          "text-[11px] font-semibold transition-colors duration-150",
+          selected ? "fill-[var(--color-accent)]" : "fill-[var(--color-muted)]",
         )}
       >
         {label}
@@ -304,7 +306,7 @@ export function TransformerSketch({
           <Wire d={`M${X} 200 V224`} />
         )}
         <Node x={X} y={224} />
-        <text x={X - 10} y={228} textAnchor="end" className="fill-[var(--color-ink)] text-[11px] font-medium">
+        <text x={X - 10} y={228} textAnchor="end" className="fill-[var(--color-ink)] text-[11px] font-semibold">
           N
         </text>
       </>
@@ -343,7 +345,7 @@ export function TransformerSketch({
               <Wire d={`M${X} 200 V224`} />
             )}
             <Node x={X} y={224} />
-            <text x={X - 10} y={228} textAnchor="end" className="fill-[var(--color-ink)] text-[11px] font-medium">
+            <text x={X - 10} y={228} textAnchor="end" className="fill-[var(--color-ink)] text-[11px] font-semibold">
               N
             </text>
           </>
@@ -427,7 +429,7 @@ export function TransformerSketch({
             x={at.x}
             y={at.y}
             textAnchor={at.anchor}
-            className="pointer-events-none fill-[var(--color-accent)] text-[10px] font-semibold tracking-[0.04em]"
+            className="pointer-events-none fill-[var(--color-accent)] text-[11px] font-semibold"
           >
             {octc ? "OCTC" : "OLTC"}
           </text>

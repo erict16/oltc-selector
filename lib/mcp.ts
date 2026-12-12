@@ -41,10 +41,10 @@ export const SELECT_SHAPE = {
     .optional(),
   mva: num("Transformer capacity (MVA). With kv: Imax from the rated current at the lowest tap. --mva").optional(),
   kv: num("Rated voltage of the tapped winding (kV). --kv").optional(),
-  iu: num("Max through-current Imax (A). No safety factor. Use instead of mva. --iu").optional(),
+  iu: num("Typed current (A): the lowest-tap current, or the rated current with basis rated; k multiplies it. Use instead of mva. --iu").optional(),
   os_imax: num("Capacity path: the Imax the OS or maker states at the lowest tap (A). --os-imax").optional(),
-  basis: z.enum(["lowest", "rated"]).describe("Current the safety factor multiplies: lowest (lowest-tap current, default) or rated (rated current; k then defaults to 1.2). Capacity path only. Use rated when the user says 按额定 / on rated current. --basis").optional(),
-  k: num("Safety factor >= 1, capacity path only. Default 1.0; 1.2 with basis rated. --k").optional(),
+  basis: z.enum(["lowest", "rated"]).describe("Current the safety factor multiplies: lowest (lowest-tap current, default) or rated (rated current; k then defaults to 1.2). With iu: what iu is. Use rated when the user says 按额定 / on rated current. --basis").optional(),
+  k: num("Safety factor >= 1, on mva or iu. Default 1.0; 1.2 with basis rated. --k").optional(),
   kind: z.enum(["two", "auto"]).describe("Transformer kind: two-winding or autotransformer. --kind").optional(),
   tap: z
     .enum(["neutral", "line", "junction", "mv-line"])
@@ -96,7 +96,7 @@ export const SELECT_SHAPE = {
   naming: z
     .enum(["export", "domestic"])
     .describe(
-      "Which name model / alts use: domestic (VCM, VCV-G, CHVT; default), as the Chinese brochures print them, or export (CM2, CV2, SHZVG). modelDomestic and modelExport always give both. Use export only when the user asks for export names first. --naming",
+      "Which name model / alts use. Default follows lang, as on the web page: zh domestic (VCM, VCV-G, CHVT), en export (CM2, CV2, SHZVG). modelDomestic and modelExport always give both. Set it only when the user asks for the other name first. --naming",
     )
     .optional(),
 };
@@ -169,7 +169,9 @@ function shellLine(argv: string[]): string {
 
 export function runSelect(a: SelectArgs): Record<string, unknown> {
   const lang: Lang = a.lang === "en" ? "en" : "zh";
-  const argv = selectArgv(a);
+  // Names follow the language, as on the web page (2026-12-12 Eric):
+  // Chinese gives the domestic name first, English the export name.
+  const argv = selectArgv({ ...a, naming: a.naming ?? (lang === "en" ? "export" : undefined) });
   let out = "";
   runCli(["--json", "--no-update-check", "--lang", lang, ...argv], {
     stdout: (s) => {
@@ -298,8 +300,8 @@ export const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package olt
 Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
 When you answer the user, always give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
 Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
-Give the type with both names, domestic first and the export name in brackets, e.g. VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）, from modelDomestic and modelExport. A type with no domestic name (modelDomestic null) has one name. Never ask whether the job is domestic or export: an indirect export job also uses the domestic name, so the user picks. Alternatives need only the domestic name. Use naming = export only when the user asks for export names first.
-型号两个名字都给：国内型号在前，出口型号放括号里，例如 VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）。只有一个名字的型号就给一个。不要问是国内还是出口项目（间接出口也用国内型号），由用户自己选。备选型号只给国内名字。用户要求出口型号在前时才用 naming = export。
+Names follow the language, as on the web page: in Chinese (lang zh) the domestic name first with the export name in brackets, e.g. VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）; in English (lang en) the export name first with the domestic name in brackets, e.g. CV2III-350Y/72.5-10193W (domestic VCV-GIII-350Y/72.5-10193W). model is the first name; modelDomestic and modelExport give both. A type with only one name has one name. Never ask whether the job is domestic or export. Alternatives need only the first name. Set naming only when the user asks for the other name first.
+型号名字和网页版一致：中文对话国内型号在前、出口型号放括号里，例如 VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）；英文对话出口型号在前。只有一个名字的型号就给一个。不要问是国内还是出口项目。备选型号只给第一个名字。用户要求另一个名字在前时才设 naming。
 选型结果必须连同 why、cautions（须注意）、assumptions（假定）一起告诉用户；有 umChoices 时列出各 Um 档型号。不要自己编型号。`;
 
 export const SELECT_DESCRIPTION =

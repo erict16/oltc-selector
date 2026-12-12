@@ -1,24 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { safetyKKeepsCapacity } from "./safetyK";
+import { typedDutyA } from "./safetyK";
 
-describe("safetyKKeepsCapacity", () => {
-  it("does not leave the capacity path after select or a voltage preset", () => {
-    expect(
-      safetyKKeepsCapacity({
-        currentMode: "current",
-        transformerMva: 25,
-        windingRatedKv: 110,
-      }),
-    ).toBe("capacity");
+describe("typedDutyA", () => {
+  it("is the typed current on the lowest tap with no factor", () => {
+    expect(typedDutyA(145.8, "lowest_tap")).toBe(145.8);
   });
 
-  it("stays on typed current only when there is no MVA to go back to", () => {
-    expect(
-      safetyKKeepsCapacity({
-        currentMode: "current",
-        transformerMva: 0,
-        windingRatedKv: 110,
-      }),
-    ).toBe("current");
+  it("takes 1.2 on rated when no factor is given", () => {
+    expect(typedDutyA(100, "rated")).toBeCloseTo(120);
+  });
+
+  it("uses a stated factor on either basis", () => {
+    expect(typedDutyA(100, "lowest_tap", 1.3)).toBeCloseTo(130);
+    expect(typedDutyA(100, "rated", 1)).toBe(100);
   });
 });

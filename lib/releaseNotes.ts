@@ -16,7 +16,8 @@ export type Release = {
  *  in that release, for the big redesigns only (not small steps). Screenshots are
  *  real runs of that tag, in public/changelog/. */
 export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
-  "3.0.4": { day: "2026-12-12", image: "/changelog/v3.0.4.webp" },
+  "3.1.0": { day: "2026-12-12", image: "/changelog/v3.1.0.webp" },
+  "3.0.4": { day: "2026-12-12" },
   "3.0.3": { day: "2026-12-11" },
   "3.0.2": { day: "2026-12-11" },
   "3.0.1": { day: "2026-12-11" },
@@ -45,52 +46,61 @@ export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
  * releases; /changelog shows all of them, with the sidebar collapsed to
  * minor lines (v1.2, v1.1, …). Versions, dates, group kinds, and item
  * counts must stay identical across languages — only the item text is
- * translated. Keep sentences complete, concrete, and public-facing.
+ * translated. Each line a complete sentence that starts with what was done
+ * (新增 / 修改了 / 修复了 / 去掉了), in plain words: AGENTS.md, Words for users.
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
     {
+      version: "3.1.0",
+      date: "2026-12",
+      title: "强化了手机端、DSH 插件和 MCP 的界面",
+      groups: [
+        { kind: "new", items: ["新增「选型电流」：按电流选型时，可以选择填的是额定电流还是最负分接电流。"] },
+        { kind: "imp", items: ["修改了手机和 DSH 插件的布局：结果放到最上面，往下翻时底部一直显示型号，可以直接复制。", "修改了「选型方式」（按容量还是按电流选）的选法，改成下拉选择。", "修改了型号下方的说明：组合式型号的选择器等级（如 72.5B 里的 B）单独列出。", "修改了 110 kV 以上正反调、粗细调的提醒：请与工程师核对要不要加电位电阻。", "修改了 MCP 给出的型号名称：中文对话先给国内型号，英文对话先给出口型号，和网页版一样。"] },
+        { kind: "fix", items: ["修复了打开分享链接时，变压器容量的数字和单位 MVA 重叠的问题。"] },
+      ],
+    },
+    {
       version: "3.0.4",
       date: "2026-12",
-      title: "工况分页签，其他可选做成按钮",
+      title: "修改了容量和电流的填写方式",
       groups: [
-        { kind: "imp", items: ["「工况」右上角加了「按容量 / 按电流」两个页签。容量和电流都可以直接在框里输入，单位在框内，右边的箭头可以展开常用值；原来单位后面的列表按钮去掉了。", "「其他可选」每一行做成按钮，一眼能看出可以点；「裕度充足」改成和上方一样的绿色标签，复制图标也更清楚。"] },
+        { kind: "imp", items: ["修改了变压器容量和电流的填写方式：可以直接输入，也可以从常用值里选。"] },
       ],
     },
     {
       version: "3.0.3",
       date: "2026-12",
-      title: "界面细节打磨",
+      title: "修改了一些细节",
       groups: [
-        { kind: "imp", items: ["型号栏的 Um 下面不再重复耐压值，下方参数里已经有了。「开关对地绝缘」选自动时只写「自动」。", "「其他可选」直接展开，不用再点；鼠标移上去整行高亮。", "MCP 页第一步改成：把配置发给 AI 助手，让它帮你装上。"] },
+        { kind: "imp", items: ["修改了结果显示的一些细节，并简化了 MCP 的安装步骤。"] },
       ],
     },
     {
       version: "3.0.2",
       date: "2026-12",
-      title: "选型电流可选按额定",
+      title: "新增按额定电流选型",
       groups: [
-        { kind: "new", items: ["「开关」里新增「选型电流」：默认按最负分接电流选型，跟以前一样；也可以改成按额定电流选型。选额定时，安全系数自动变成 ×1.2，可以再改。右侧电流一栏会写明「额定电流 ×1.2」。"] },
-        { kind: "imp", items: ["安全系数改名为「电流安全系数」，两种选法共用。按最负分接选、系数不是 ×1 时，电流一栏也写明系数，例如「最负分接通过电流 ×1.2」。", "命令行加 --basis rated，MCP 和 DSH 插件加 basis，用法同网页。"] },
+        { kind: "new", items: ["新增选项「选型电流」：可以按最负分接电流，也可以按额定电流来选开关。"] },
       ],
     },
     {
       version: "3.0.1",
       date: "2026-12",
-      title: "DeepSeek Harness 插件：面板跟着对话变",
+      title: "修改了 DeepSeek 插件：选型页面跟着对话变",
       groups: [
-        { kind: "imp", items: ["在 DeepSeek Harness 里和 AI 聊选型时，右侧面板会自己打开；AI 每选一次，面板就换成新的参数和型号，不用再点「在面板打开」。面板跟着对话的语言走，用中文聊就是中文。插件页的截图换成了真实操作的视频。"] },
-        { kind: "fix", items: ["在面板里改了参数再点「发回对话」，改动现在都会带回给 AI，之前可能丢失。", "型号两个名字都给：国内型号在前，出口型号放括号里，不再问是国内还是出口项目。命令行也多一行出口型号。"] },
+        { kind: "imp", items: ["修改了 DeepSeek 插件：和 AI 聊选型时，选型页面会自动打开，并跟着 AI 的每次选型更新。"] },
       ],
     },
     {
       version: "3.0.0",
       date: "2026-12",
-      title: "新增 DeepSeek Harness 插件，选型结果可在面板里修改",
+      title: "上线了 DeepSeek Harness 插件",
       groups: [
-        { kind: "new", items: ["新增 DeepSeek Harness 插件：AI 选好型号后，点「在面板打开」，右侧会显示网页版的参数和接线图。改完点「发回对话」，AI 会给出新型号。不用联网，不含价格。在插件页输入 oltc-selector-dsh 就能安装，以后也在插件页更新。"] },
-        { kind: "imp", items: ["命令行和 MCP 默认给国内型号（VCM、VCV-G、CHVT），并会提醒；要出口型号，告诉 AI 或加 --naming export。", "MCP 页面重做：在 Claude Code、WorkBuddy、Codex 里贴一段配置就能用，始终是最新版本。内网服务器的部署方法放在页面下方。", "变压器部分新增「绕组绝缘水平」；安全系数改叫「最负分接电流安全系数」，电流一栏改叫「最负分接通过电流」；类型改为「双绕组 / 三绕组」。", "去掉「选择器绝缘等级」，改由 Um 或绕组绝缘水平自动决定。顶部导航不再有 CLI，命令行页面从 MCP 页进入。"] },
-        { kind: "fix", items: ["选型提醒改得更清楚：自动选的会写明，每条一行。命令行手动指定的选择器等级低于常规等级时，也会提醒。结果卡里的接线图放大了，并居中显示。"] },
+        { kind: "new", items: ["上线了 DeepSeek Harness 插件：AI 选好型号后，可以在旁边打开选型页面修改参数，再发回给 AI 重新选型。不用联网，不含价格。"] },
+        { kind: "imp", items: ["修改了命令行和 MCP 的型号写法，默认给国内型号；需要出口型号时告诉 AI 即可。", "重新设计了 MCP 页面：在 Claude Code、WorkBuddy、Codex 里贴一段配置就能用。", "新增输入项「绕组绝缘水平」：填变压器调压绕组的绝缘水平，开关的绝缘就按它来确定。", "去掉了选项「选择器绝缘等级」（选择器的 B、C、D、DE 级），改为根据 Um 或绕组绝缘水平自动确定。"] },
+        { kind: "fix", items: ["修改了选型提醒：程序自动选择的内容，提醒里会写明是自动选的，每条一行。"] },
       ],
     },
     {
@@ -378,47 +388,55 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   en: [
     {
+      version: "3.1.0",
+      date: "2026-12",
+      title: "Stronger phone, DSH plugin and MCP layout",
+      groups: [
+        { kind: "new", items: ["Added Size on: when sizing by current, choose whether you enter the rated or the lowest-tap current."] },
+        { kind: "imp", items: ["Changed the phone and DSH plugin layout: the result comes first, and while you scroll the bottom bar keeps the type, ready to copy.", "Changed how you pick Input (by capacity or by current): it is now a dropdown.", "Changed the breakdown under the type: the selector grade of a combined type (the B in 72.5B) is listed on its own.", "Changed the note for reversing or coarse-fine regulation above 110 kV: check with an engineer whether a tie-in resistor is needed.", "Changed type names in the MCP: Chinese chats give the domestic name first, English chats the export name, as on the web page."] },
+        { kind: "fix", items: ["Fixed the capacity number and its unit MVA overlapping when you open a shared link."] },
+      ],
+    },
+    {
       version: "3.0.4",
       date: "2026-12",
-      title: "Duty tabs; other options as buttons",
+      title: "Changed how capacity and current are entered",
       groups: [
-        { kind: "imp", items: ["The duty card has two tabs, Capacity and Current. Type the value straight into the box with its unit inside; the arrow opens the usual values. The list button after the unit is gone.", "Each row under Other options is a button, so it is clear you can click it; All-round is the same green tag as above, and the copy icon is easier to see."] },
+        { kind: "imp", items: ["Changed how the transformer capacity and current are entered: type the number, or pick a usual value."] },
       ],
     },
     {
       version: "3.0.3",
       date: "2026-12",
-      title: "Interface polish",
+      title: "Small changes",
       groups: [
-        { kind: "imp", items: ["The Um cell no longer repeats the withstand levels; they are in the details below. Switch insulation to earth reads just Auto.", "Other options are always open, and the whole row highlights on hover.", "MCP page, step one: send the config to your assistant and let it install it."] },
+        { kind: "imp", items: ["Changed a few details of the result and made the MCP easier to install."] },
       ],
     },
     {
       version: "3.0.2",
       date: "2026-12",
-      title: "Size on the rated current if you choose",
+      title: "Added sizing on the rated current",
       groups: [
-        { kind: "new", items: ["New \"Size on\" field in the tap changer card: the lowest-tap current by default, as before, or the rated current. On rated the safety factor starts at ×1.2 and can be changed. The current bar then reads \"Rated current ×1.2\"."] },
-        { kind: "imp", items: ["The safety factor is now \"Current safety factor\", shared by both. On the lowest tap with a factor above ×1, the current bar shows it too, e.g. \"Current at lowest tap ×1.2\".", "CLI --basis rated; basis in the MCP and the DeepSeek Harness plugin, the same as the web page."] },
+        { kind: "new", items: ["Added the Size on option: size the switch on the lowest-tap current or on the rated current."] },
       ],
     },
     {
       version: "3.0.1",
       date: "2026-12",
-      title: "DeepSeek Harness plugin: the panel follows the chat",
+      title: "Changed the DeepSeek plugin: the selector follows the chat",
       groups: [
-        { kind: "imp", items: ["In DeepSeek Harness the panel opens by itself when the AI picks a type, and changes to the new parameters and type each time it picks again. No need to click Open in panel. The panel speaks the chat's language. The plugin page shows a video of a real run."] },
-        { kind: "fix", items: ["Send to chat now carries every change made in the panel back to the AI; some could be lost before.", "Types come with both names: the domestic one first and the export one in brackets, and the AI no longer asks whether the job is for export. The CLI prints the export name on the next line."] },
+        { kind: "imp", items: ["Changed the DeepSeek plugin: while you talk to the AI the selector opens by itself and follows each type the AI picks."] },
       ],
     },
     {
       version: "3.0.0",
       date: "2026-12",
-      title: "A DeepSeek Harness plugin: check and change the type beside the chat",
+      title: "Launched the DeepSeek Harness plugin",
       groups: [
-        { kind: "new", items: ["New DeepSeek Harness plugin: when the agent has picked the type, Open in panel shows the web page beside the chat with every parameter and the wiring sketch. Change it, press Send to chat, and the agent reads the panel and gives the new type. Works offline, no prices. Add it by name in Plugins (oltc-selector-dsh); updates come through the same page."] },
-        { kind: "imp", items: ["The CLI and the MCP give domestic type names by default (VCM, VCV-G, CHVT) and say so under the assumptions; --naming export gives export names.", "New MCP page: paste one config into Claude Code, WorkBuddy or Codex and ask, always on the newest version; the intranet server setup is folded away below.", "The transformer card has the winding insulation; the safety factor now says it is on the lowest-tap current, and the current bar is named current at lowest tap; the type reads two-winding / three-winding.", "The hand-picked selector grade is gone: the grade comes from Um or the winding insulation. The header has no CLI tab; the CLI page is linked from the MCP page."] },
-        { kind: "fix", items: ["A selector grade given to the CLI below the Um default now gets a caution. The wiring sketch on the result card is bigger and centred."] },
+        { kind: "new", items: ["Launched the DeepSeek Harness plugin: once the AI has picked a type, open the selector beside the chat, change the data, and send it back for the AI to pick again. Works offline, no prices."] },
+        { kind: "imp", items: ["Changed the command line and the MCP to give domestic type names by default; ask the AI when you need export names.", "Redesigned the MCP page: paste one config into Claude Code, WorkBuddy or Codex and it works.", "Added Winding insulation, where you enter the insulation level of the tapped winding; the switch insulation follows it.", "Removed the hand-picked selector grade (B, C, D or DE); it now follows Um or the winding insulation."] },
+        { kind: "fix", items: ["Changed the notes: anything the program chose for you says it was chosen automatically, one line each."] },
       ],
     },
     {
@@ -710,47 +728,55 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.1.0",
+      date: "2026-12",
+      title: "Nâng cấp giao diện trên điện thoại, plugin DSH và MCP",
+      groups: [
+        { kind: "new", items: ["Thêm Chọn theo: khi chọn theo dòng điện, chọn dòng bạn nhập là dòng định mức hay dòng ở nấc thấp nhất."] },
+        { kind: "imp", items: ["Đổi bố cục trên điện thoại và plugin DSH: kết quả lên đầu, khi cuộn thanh dưới luôn hiện mã để sao chép.", "Đổi cách chọn Nhập theo (theo dung lượng hay dòng điện) thành danh sách chọn.", "Đổi phần giải thích dưới mã: cấp bộ chọn của kiểu tổ hợp (chữ B trong 72.5B) được ghi riêng.", "Đổi ghi chú cho điều chỉnh đảo chiều, thô-tinh trên 110 kV: hỏi kỹ sư xem có cần điện trở ghim thế không.", "Đổi tên kiểu trong MCP: trò chuyện tiếng Trung cho tên trong nước trước, tiếng Anh cho tên xuất khẩu trước, như trên web."] },
+        { kind: "fix", items: ["Sửa lỗi số dung lượng và đơn vị MVA đè lên nhau khi mở liên kết chia sẻ."] },
+      ],
+    },
+    {
       version: "3.0.4",
       date: "2026-12",
-      title: "Thẻ chế độ và nút Lựa chọn khác",
+      title: "Đổi cách nhập dung lượng và dòng điện",
       groups: [
-        { kind: "imp", items: ["Thẻ chế độ có hai thẻ: Dung lượng và Dòng điện. Gõ giá trị thẳng vào ô, đơn vị nằm trong ô; mũi tên mở các giá trị thường dùng. Nút danh sách sau đơn vị đã bỏ.", "Mỗi hàng trong Lựa chọn khác là một nút, nhìn là biết bấm được; nhãn dư địa dùng thẻ xanh như phía trên, biểu tượng sao chép rõ hơn."] },
+        { kind: "imp", items: ["Đổi cách nhập dung lượng máy biến áp và dòng điện: gõ thẳng số, hoặc chọn một giá trị thường dùng."] },
       ],
     },
     {
       version: "3.0.3",
       date: "2026-12",
-      title: "Tinh chỉnh giao diện",
+      title: "Một số thay đổi nhỏ",
       groups: [
-        { kind: "imp", items: ["Ô Um không còn lặp lại mức chịu điện áp; chúng có ở phần chi tiết bên dưới. Cách điện với đất chỉ ghi Tự động.", "Lựa chọn khác luôn mở sẵn, cả hàng sáng lên khi rê chuột.", "Trang MCP, bước một: gửi cấu hình cho trợ lý AI để nó tự cài."] },
+        { kind: "imp", items: ["Đổi vài chi tiết ở phần kết quả và làm việc cài MCP đơn giản hơn."] },
       ],
     },
     {
       version: "3.0.2",
       date: "2026-12",
-      title: "Có thể chọn theo dòng định mức",
+      title: "Thêm chọn theo dòng định mức",
       groups: [
-        { kind: "new", items: ["Ô mới \"Chọn theo\" trong thẻ bộ chuyển nấc: mặc định là dòng nấc thấp nhất như trước, hoặc dòng định mức. Khi chọn định mức, hệ số an toàn bắt đầu ở ×1.2 và có thể sửa. Thanh dòng điện ghi \"Dòng định mức ×1.2\"."] },
-        { kind: "imp", items: ["Hệ số an toàn nay là \"Hệ số an toàn dòng điện\", dùng chung cho cả hai. Khi chọn theo nấc thấp nhất với hệ số trên ×1, thanh dòng điện cũng ghi hệ số, ví dụ \"Dòng ở nấc thấp nhất ×1.2\".", "Dòng lệnh --basis rated; basis trong MCP và plugin DeepSeek Harness, giống trang web."] },
+        { kind: "new", items: ["Thêm tùy chọn Chọn theo: chọn bộ chuyển nấc theo dòng ở nấc thấp nhất hoặc theo dòng định mức."] },
       ],
     },
     {
       version: "3.0.1",
       date: "2026-12",
-      title: "Plugin DeepSeek Harness: bảng thay đổi theo cuộc trò chuyện",
+      title: "Đổi plugin DeepSeek: trang chọn đi theo cuộc trò chuyện",
       groups: [
-        { kind: "imp", items: ["Trong DeepSeek Harness, bảng tự mở khi AI chọn kiểu, và chuyển sang thông số và kiểu mới mỗi lần AI chọn lại. Không cần bấm Mở trong bảng."] },
-        { kind: "fix", items: ["Gửi vào chat giờ mang mọi thay đổi trong bảng về cho AI; trước đây có thể bị mất.", "Kiểu có cả hai tên: tên trong nước trước, tên xuất khẩu trong ngoặc; AI không còn hỏi dự án có xuất khẩu không. CLI in tên xuất khẩu ở dòng tiếp theo."] },
+        { kind: "imp", items: ["Đổi plugin DeepSeek: khi trò chuyện với AI, trang chọn tự mở và cập nhật theo mỗi lần AI chọn."] },
       ],
     },
     {
       version: "3.0.0",
       date: "2026-12",
-      title: "Plugin DeepSeek Harness: xem và sửa kiểu ngay bên cạnh chat",
+      title: "Ra mắt plugin DeepSeek Harness",
       groups: [
-        { kind: "new", items: ["Plugin DeepSeek Harness mới: khi agent đã chọn kiểu, Open in panel mở trang web bên cạnh chat với đủ thông số và sơ đồ đấu nối. Sửa xong bấm Send to chat, agent đọc bảng và cho kiểu mới. Không cần mạng, không có giá. Thêm theo tên trong Plugins (oltc-selector-dsh); bản mới cũng cập nhật tại đó."] },
-        { kind: "imp", items: ["CLI và MCP mặc định dùng tên kiểu trong nước (VCM, VCV-G, CHVT) và ghi rõ trong phần giả định; --naming export cho tên xuất khẩu.", "Trang MCP mới: dán một đoạn cấu hình vào Claude Code, WorkBuddy hay Codex rồi hỏi, luôn dùng bản mới nhất; phần máy chủ nội bộ thu gọn bên dưới.", "Phần máy biến áp có thêm cách điện cuộn dây; hệ số an toàn ghi rõ là trên dòng nấc thấp nhất, thanh dòng điện đổi tên thành dòng ở nấc thấp nhất; kiểu ghi là hai cuộn / ba cuộn dây.", "Bỏ ô chọn tay cấp bộ chọn: cấp lấy theo Um hoặc cách điện cuộn dây. Đầu trang bỏ mục CLI; trang CLI mở từ trang MCP."] },
-        { kind: "fix", items: ["Cấp bộ chọn nhập cho CLI thấp hơn mặc định theo Um giờ có cảnh báo. Sơ đồ đấu dây trên thẻ kết quả to hơn và nằm giữa."] },
+        { kind: "new", items: ["Ra mắt plugin DeepSeek Harness: khi AI đã chọn mã, mở trang chọn bên cạnh, sửa thông số rồi gửi lại để AI chọn lại. Không cần mạng, không có giá."] },
+        { kind: "imp", items: ["Đổi dòng lệnh và MCP sang mặc định dùng tên trong nước; cần tên xuất khẩu thì bảo AI.", "Thiết kế lại trang MCP: dán một đoạn cấu hình vào Claude Code, WorkBuddy hoặc Codex là dùng được.", "Thêm Cách điện cuộn dây, nơi nhập mức cách điện của cuộn điều áp; cách điện bộ chuyển nấc theo đó.", "Bỏ việc tự chọn cấp bộ chọn (B, C, D hoặc DE); giờ nó theo Um hoặc cách điện cuộn dây."] },
+        { kind: "fix", items: ["Đổi các ghi chú: điều gì chương trình tự chọn sẽ ghi rõ là tự chọn, mỗi ý một dòng."] },
       ],
     },
     {
@@ -1040,47 +1066,55 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   es: [
     {
+      version: "3.1.0",
+      date: "2026-12",
+      title: "Mejor diseño en el móvil, el plugin DSH y el MCP",
+      groups: [
+        { kind: "new", items: ["Se añadió Dimensionar con: al elegir por corriente, indique si introduce la corriente nominal o la de la toma más baja."] },
+        { kind: "imp", items: ["Se cambió el diseño en el móvil y en el plugin DSH: el resultado va primero y, al desplazarse, la barra inferior mantiene el tipo para copiarlo.", "Se cambió cómo se elige Entrada (por potencia o por corriente): ahora es una lista desplegable.", "Se cambió el desglose bajo el tipo: la clase del selector de un tipo combinado (la B de 72.5B) aparece aparte.", "Se cambió la nota para regulación inversora o gruesa-fina por encima de 110 kV: consulte con un ingeniero si hace falta la resistencia de fijación de potencial.", "Se cambiaron los nombres de tipo en el MCP: en chino va primero el nombre nacional y en inglés el de exportación, como en la web."] },
+        { kind: "fix", items: ["Se corrigió que el número de potencia y la unidad MVA se superpusieran al abrir un enlace compartido."] },
+      ],
+    },
+    {
       version: "3.0.4",
       date: "2026-12",
-      title: "Pestañas de régimen y opciones como botones",
+      title: "Cambió la forma de introducir potencia y corriente",
       groups: [
-        { kind: "imp", items: ["La tarjeta de régimen tiene dos pestañas, Potencia y Corriente. Escriba el valor en la casilla, con la unidad dentro; la flecha abre los valores habituales. Se quitó el botón de lista tras la unidad.", "Cada fila de Otras opciones es un botón, para que se vea que se puede pulsar; el margen amplio usa la misma etiqueta verde de arriba y el icono de copiar se ve mejor."] },
+        { kind: "imp", items: ["Cambió la forma de introducir la potencia y la corriente: escriba el número o elija un valor habitual."] },
       ],
     },
     {
       version: "3.0.3",
       date: "2026-12",
-      title: "Pulido de la interfaz",
+      title: "Cambios menores",
       groups: [
-        { kind: "imp", items: ["La celda Um ya no repite los niveles de aislamiento; están en los detalles de abajo. El aislamiento a tierra dice solo Automático.", "Otras opciones siempre abiertas; toda la fila se resalta al pasar el ratón.", "Página MCP, paso uno: envíe la configuración al asistente y que él la instale."] },
+        { kind: "imp", items: ["Se cambiaron algunos detalles del resultado y la instalación del MCP es más sencilla."] },
       ],
     },
     {
       version: "3.0.2",
       date: "2026-12",
-      title: "Dimensionar con la corriente nominal si lo elige",
+      title: "Se añadió dimensionar con la corriente nominal",
       groups: [
-        { kind: "new", items: ["Nuevo campo \"Dimensionar con\" en la tarjeta del cambiador: por defecto la corriente en la toma más baja, como antes, o la corriente nominal. Con la nominal el factor de seguridad empieza en ×1.2 y se puede cambiar. La barra de corriente dice \"Corriente nominal ×1.2\"."] },
-        { kind: "imp", items: ["El factor de seguridad ahora es \"Factor de seguridad de corriente\", común a ambos. En la toma más baja con un factor mayor que ×1, la barra de corriente también lo muestra, p. ej. \"Corriente en toma más baja ×1.2\".", "CLI --basis rated; basis en el MCP y en el plugin de DeepSeek Harness, igual que la web."] },
+        { kind: "new", items: ["Se añadió la opción Dimensionar con: elija el cambiador con la corriente de la toma más baja o con la nominal."] },
       ],
     },
     {
       version: "3.0.1",
       date: "2026-12",
-      title: "Plugin para DeepSeek Harness: el panel sigue el chat",
+      title: "Cambió el plugin de DeepSeek: el selector sigue la conversación",
       groups: [
-        { kind: "imp", items: ["En DeepSeek Harness el panel se abre solo cuando la IA elige un tipo, y cambia a los nuevos parámetros y tipo cada vez que vuelve a elegir. Ya no hace falta pulsar Abrir en el panel."] },
-        { kind: "fix", items: ["Enviar al chat ahora lleva a la IA todos los cambios hechos en el panel; antes algunos podían perderse.", "El tipo trae ambos nombres: primero el nacional y entre paréntesis el de exportación; la IA ya no pregunta si el proyecto es de exportación. La CLI muestra el nombre de exportación en la línea siguiente."] },
+        { kind: "imp", items: ["Cambió el plugin de DeepSeek: mientras habla con la IA el selector se abre solo y sigue cada tipo que elige la IA."] },
       ],
     },
     {
       version: "3.0.0",
       date: "2026-12",
-      title: "Plugin para DeepSeek Harness: revise y cambie el tipo junto al chat",
+      title: "Llega el plugin para DeepSeek Harness",
       groups: [
-        { kind: "new", items: ["Nuevo plugin para DeepSeek Harness: cuando el agente ha elegido el tipo, Abrir en el panel muestra la página web junto al chat, con todos los parámetros y el esquema. Cámbielo, pulse Enviar al chat y el agente lee el panel y da el tipo nuevo. Sin red, sin precios. Se añade por su nombre en Plugins (oltc-selector-dsh) y se actualiza desde ahí."] },
-        { kind: "imp", items: ["La CLI y el MCP dan por defecto nombres nacionales (VCM, VCV-G, CHVT) y lo indican en los supuestos; --naming export da los de exportación.", "Nueva página del MCP: pegue una configuración en Claude Code, WorkBuddy o Codex y pregunte, siempre con la última versión; el servidor de intranet queda plegado abajo.", "El transformador tiene el aislamiento del devanado; el factor de seguridad indica que va sobre la corriente de la toma más baja, y la barra de corriente se llama corriente en toma más baja; el tipo dice dos devanados / tres devanados.", "Ya no se elige a mano el grado del selector: sale de Um o del aislamiento del devanado. La cabecera ya no tiene CLI; la página de la CLI se enlaza desde la del MCP."] },
-        { kind: "fix", items: ["Un grado del selector dado a la CLI por debajo del de Um ahora lleva un aviso. El esquema de conexión de la tarjeta de resultado es más grande y está centrado."] },
+        { kind: "new", items: ["Llega el plugin para DeepSeek Harness: cuando la IA ha elegido un tipo, abra el selector junto al chat, cambie los datos y envíelos para que la IA elija de nuevo. Sin conexión y sin precios."] },
+        { kind: "imp", items: ["La línea de comandos y el MCP dan ahora nombres nacionales por defecto; pida a la IA los de exportación cuando los necesite.", "Se rediseñó la página MCP: pegue una configuración en Claude Code, WorkBuddy o Codex y funciona.", "Se añadió Aislamiento del devanado, donde se indica el nivel de aislamiento del devanado de regulación; el del cambiador lo sigue.", "Se quitó el grado del selector elegido a mano (B, C, D o DE); ahora sigue a Um o al aislamiento del devanado."] },
+        { kind: "fix", items: ["Cambiaron las notas: lo que el programa elige por usted dice que se eligió automáticamente, una línea cada una."] },
       ],
     },
     {
@@ -1372,47 +1406,55 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.1.0",
+      date: "2026-12",
+      title: "Telefon, DSH eklentisi ve MCP arayüzü güçlendirildi",
+      groups: [
+        { kind: "new", items: ["Seçim akımı eklendi: akıma göre seçerken girdiğiniz akımın anma akımı mı en düşük kademe akımı mı olduğunu seçin."] },
+        { kind: "imp", items: ["Telefon ve DSH eklentisi düzeni değiştirildi: sonuç en üstte; kaydırırken alttaki çubuk tipi gösterir, kopyalayabilirsiniz.", "Giriş (güce veya akıma göre) seçimi değiştirildi: artık açılır liste.", "Tipin altındaki açıklama değiştirildi: birleşik tipteki seçici sınıfı (72.5B'deki B) ayrı gösterilir.", "110 kV üzeri ters veya kaba-ince ayar notu değiştirildi: potansiyel bağlama direnci gerekip gerekmediğini bir mühendise sorun.", "MCP'deki tip adları değiştirildi: web sayfasındaki gibi Çince sohbette önce yerli ad, İngilizce sohbette önce ihracat adı verilir."] },
+        { kind: "fix", items: ["Paylaşılan bir bağlantı açıldığında güç sayısı ile MVA biriminin üst üste binmesi düzeltildi."] },
+      ],
+    },
+    {
       version: "3.0.4",
       date: "2026-12",
-      title: "Görev sekmeleri, düğme olarak diğer seçenekler",
+      title: "Güç ve akım girişi değiştirildi",
       groups: [
-        { kind: "imp", items: ["Görev kartında Güç ve Akım sekmeleri var. Değeri doğrudan kutuya yazın, birim kutunun içinde; ok, sık kullanılan değerleri açar. Birimden sonraki liste düğmesi kaldırıldı.", "Diğer seçeneklerdeki her satır bir düğme, tıklanabildiği belli; geniş pay etiketi yukarıdaki yeşil etiketle aynı, kopyalama simgesi daha belirgin."] },
+        { kind: "imp", items: ["Trafo gücü ve akım girişi değiştirildi: sayıyı yazın ya da sık kullanılan bir değeri seçin."] },
       ],
     },
     {
       version: "3.0.3",
       date: "2026-12",
-      title: "Arayüz iyileştirmeleri",
+      title: "Küçük değişiklikler",
       groups: [
-        { kind: "imp", items: ["Um hücresi dayanım değerlerini artık tekrarlamıyor; aşağıdaki ayrıntılarda var. Toprağa yalıtım yalnızca Otomatik yazıyor.", "Diğer seçenekler hep açık; fareyle üzerine gelince tüm satır vurgulanıyor.", "MCP sayfası, ilk adım: yapılandırmayı asistana gönderin, o kursun."] },
+        { kind: "imp", items: ["Sonuçta birkaç ayrıntı değiştirildi ve MCP kurulumu kolaylaştırıldı."] },
       ],
     },
     {
       version: "3.0.2",
       date: "2026-12",
-      title: "İsterseniz anma akımına göre seçim",
+      title: "Anma akımına göre seçim eklendi",
       groups: [
-        { kind: "new", items: ["Kademe değiştirici kartında yeni \"Seçim akımı\" alanı: varsayılan, eskisi gibi en düşük kademe akımı; ya da anma akımı. Anma akımında güvenlik katsayısı ×1.2 ile başlar ve değiştirilebilir. Akım çubuğu \"Anma akımı ×1.2\" yazar."] },
-        { kind: "imp", items: ["Güvenlik katsayısının adı artık \"Akım güvenlik katsayısı\"; ikisi için ortak. En düşük kademede katsayı ×1'den büyükse akım çubuğu da gösterir, örn. \"En düşük kademe akımı ×1.2\".", "Komut satırında --basis rated; MCP ve DeepSeek Harness eklentisinde basis, web sayfasıyla aynı."] },
+        { kind: "new", items: ["Seçim akımı seçeneği eklendi: değiştiriciyi en düşük kademe akımına veya anma akımına göre seçin."] },
       ],
     },
     {
       version: "3.0.1",
       date: "2026-12",
-      title: "DeepSeek Harness eklentisi: panel sohbeti izler",
+      title: "DeepSeek eklentisi değiştirildi: seçici sohbeti takip eder",
       groups: [
-        { kind: "imp", items: ["DeepSeek Harness'ta yapay zekâ bir tip seçtiğinde panel kendiliğinden açılır ve her yeni seçimde yeni parametrelere ve tipe geçer. Panelde aç'a tıklamak gerekmez."] },
-        { kind: "fix", items: ["Sohbete gönder artık panelde yapılan her değişikliği yapay zekâya taşır; önceden bazıları kaybolabiliyordu.", "Tipler iki adla gelir: önce yurt içi adı, parantez içinde ihracat adı; yapay zekâ artık projenin ihracat olup olmadığını sormaz. CLI ihracat adını bir sonraki satırda yazar."] },
+        { kind: "imp", items: ["DeepSeek eklentisi değiştirildi: yapay zekâyla konuşurken seçici kendiliğinden açılır ve yapay zekânın her seçimini izler."] },
       ],
     },
     {
       version: "3.0.0",
       date: "2026-12",
-      title: "DeepSeek Harness eklentisi: tipi sohbetin yanında görün ve değiştirin",
+      title: "DeepSeek Harness eklentisi yayında",
       groups: [
-        { kind: "new", items: ["Yeni DeepSeek Harness eklentisi: agent tipi seçince Open in panel web sayfasını sohbetin yanında tüm parametreler ve bağlantı şemasıyla açar. Değiştirip Send to chat deyin; agent paneli okur ve yeni tipi verir. Ağsız çalışır, fiyat yok. Plugins sayfasında adıyla eklenir (oltc-selector-dsh) ve oradan güncellenir."] },
-        { kind: "imp", items: ["CLI ve MCP varsayılan olarak yerli tip adlarını verir (VCM, VCV-G, CHVT) ve bunu varsayımlarda belirtir; --naming export ihracat adlarını verir.", "Yeni MCP sayfası: Claude Code, WorkBuddy ya da Codex'e bir yapılandırma yapıştırıp sorun, hep en yeni sürümle; iç ağ sunucusu kurulumu aşağıda katlı.", "Transformatör kartında sargı yalıtımı var; güvenlik katsayısı en düşük kademe akımına uygulandığını yazar, akım çubuğunun adı en düşük kademe akımı oldu; tip iki sargılı / üç sargılı olarak geçer.", "Seçici sınıfı artık elle seçilmiyor: Um veya sargı yalıtımından gelir. Başlıkta CLI sekmesi yok; CLI sayfasına MCP sayfasından gidilir."] },
-        { kind: "fix", items: ["CLI'ye Um varsayılanının altında verilen seçici sınıfı artık uyarı verir. Sonuç kartındaki bağlantı şeması daha büyük ve ortalı."] },
+        { kind: "new", items: ["DeepSeek Harness eklentisi yayında: yapay zekâ tipi seçince seçiciyi sohbetin yanında açın, verileri değiştirin ve yeniden seçmesi için geri gönderin. İnternet gerekmez, fiyat yok."] },
+        { kind: "imp", items: ["Komut satırı ve MCP artık varsayılan olarak yurt içi adları veriyor; ihracat adları gerektiğinde yapay zekâya söyleyin.", "MCP sayfası yeniden tasarlandı: Claude Code, WorkBuddy veya Codex'e tek bir yapılandırma yapıştırın, çalışır.", "Ayar sargısının yalıtım seviyesinin girildiği Sargı yalıtımı eklendi; değiştiricinin yalıtımı ona göre belirlenir.", "Elle seçilen seçici sınıfı (B, C, D veya DE) kaldırıldı; artık Um'ye veya sargı yalıtımına göre belirlenir."] },
+        { kind: "fix", items: ["Notlar değiştirildi: programın sizin yerinize seçtiği her şey otomatik seçildiğini söyler, her biri tek satır."] },
       ],
     },
     {
@@ -1702,47 +1744,55 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   id: [
     {
+      version: "3.1.0",
+      date: "2026-12",
+      title: "Tampilan ponsel, plugin DSH, dan MCP diperkuat",
+      groups: [
+        { kind: "new", items: ["Ditambahkan Pilih berdasarkan: saat memilih dari arus, tentukan apakah yang diisi arus pengenal atau arus tap terendah."] },
+        { kind: "imp", items: ["Tata letak ponsel dan plugin DSH diubah: hasil di paling atas, dan saat menggulir bilah bawah tetap menampilkan tipe untuk disalin.", "Cara memilih Masukan (berdasarkan kapasitas atau arus) diubah menjadi daftar pilihan.", "Rincian di bawah tipe diubah: kelas selektor tipe gabungan (huruf B di 72.5B) dicantumkan tersendiri.", "Catatan pengaturan pembalik atau kasar-halus di atas 110 kV diubah: tanyakan ke insinyur apakah perlu resistor pengikat potensial.", "Nama tipe di MCP diubah: percakapan bahasa Tionghoa memberi nama domestik lebih dulu, bahasa Inggris nama ekspor, seperti di web."] },
+        { kind: "fix", items: ["Diperbaiki: angka kapasitas dan satuan MVA bertumpuk saat membuka tautan yang dibagikan."] },
+      ],
+    },
+    {
       version: "3.0.4",
       date: "2026-12",
-      title: "Tab kondisi kerja, opsi lain jadi tombol",
+      title: "Cara mengisi kapasitas dan arus diubah",
       groups: [
-        { kind: "imp", items: ["Kartu kondisi kerja punya dua tab, Kapasitas dan Arus. Ketik nilai langsung di kotak, satuannya di dalam kotak; panah membuka nilai yang umum. Tombol daftar setelah satuan dihapus.", "Setiap baris di Opsi lain berupa tombol, jelas bisa diklik; label margin lega memakai tag hijau yang sama seperti di atas, dan ikon salin lebih jelas."] },
+        { kind: "imp", items: ["Cara mengisi kapasitas trafo dan arus diubah: ketik angkanya, atau pilih nilai yang umum."] },
       ],
     },
     {
       version: "3.0.3",
       date: "2026-12",
-      title: "Penyempurnaan tampilan",
+      title: "Perubahan kecil",
       groups: [
-        { kind: "imp", items: ["Sel Um tidak lagi mengulang nilai ketahanan; nilainya ada di rincian di bawah. Isolasi ke tanah cukup tertulis Otomatis.", "Opsi lain selalu terbuka, dan seluruh baris menyala saat disorot.", "Halaman MCP, langkah pertama: kirim konfigurasi ke asisten dan biarkan ia memasangnya."] },
+        { kind: "imp", items: ["Beberapa rincian hasil diubah dan pemasangan MCP dibuat lebih mudah."] },
       ],
     },
     {
       version: "3.0.2",
       date: "2026-12",
-      title: "Bisa memilih berdasarkan arus pengenal",
+      title: "Ditambahkan pemilihan berdasarkan arus pengenal",
       groups: [
-        { kind: "new", items: ["Kolom baru \"Pilih berdasarkan\" di kartu tap changer: bawaannya arus tap terendah seperti sebelumnya, atau arus pengenal. Dengan arus pengenal, faktor keamanan mulai dari ×1.2 dan bisa diubah. Bar arus menulis \"Arus pengenal ×1.2\"."] },
-        { kind: "imp", items: ["Faktor keamanan sekarang bernama \"Faktor keamanan arus\", dipakai keduanya. Pada tap terendah dengan faktor di atas ×1, bar arus juga menuliskannya, mis. \"Arus di tap terendah ×1.2\".", "CLI --basis rated; basis di MCP dan plugin DeepSeek Harness, sama dengan halaman web."] },
+        { kind: "new", items: ["Ditambahkan opsi Pilih berdasarkan: pilih pengubah tap dari arus tap terendah atau arus pengenal."] },
       ],
     },
     {
       version: "3.0.1",
       date: "2026-12",
-      title: "Plugin DeepSeek Harness: panel mengikuti chat",
+      title: "Plugin DeepSeek diubah: pemilih mengikuti obrolan",
       groups: [
-        { kind: "imp", items: ["Di DeepSeek Harness panel terbuka sendiri saat AI memilih tipe, dan berganti ke parameter dan tipe baru setiap kali AI memilih lagi. Tidak perlu klik Buka di panel."] },
-        { kind: "fix", items: ["Kirim ke chat kini membawa semua perubahan di panel kembali ke AI; sebelumnya sebagian bisa hilang.", "Tipe diberi dua nama: nama domestik dulu, nama ekspor di dalam kurung; AI tidak lagi bertanya apakah proyeknya ekspor. CLI menulis nama ekspor di baris berikutnya."] },
+        { kind: "imp", items: ["Plugin DeepSeek diubah: saat mengobrol dengan AI, pemilih terbuka sendiri dan mengikuti setiap pilihan AI."] },
       ],
     },
     {
       version: "3.0.0",
       date: "2026-12",
-      title: "Plugin DeepSeek Harness: periksa dan ubah tipe di samping chat",
+      title: "Plugin DeepSeek Harness hadir",
       groups: [
-        { kind: "new", items: ["Plugin DeepSeek Harness baru: setelah agent memilih tipe, Open in panel membuka halaman web di samping chat dengan semua parameter dan skema sambungan. Ubah, tekan Send to chat, lalu agent membaca panel dan memberi tipe baru. Tanpa jaringan, tanpa harga. Ditambahkan lewat nama di Plugins (oltc-selector-dsh) dan diperbarui dari sana."] },
-        { kind: "imp", items: ["CLI dan MCP memakai nama tipe domestik secara default (VCM, VCV-G, CHVT) dan menyebutkannya di asumsi; --naming export memberi nama ekspor.", "Halaman MCP baru: tempel satu konfigurasi di Claude Code, WorkBuddy atau Codex lalu bertanya, selalu versi terbaru; penyiapan server intranet dilipat di bawah.", "Kartu trafo kini punya isolasi belitan; faktor keamanan menyebut bahwa ia berlaku pada arus tap terendah, dan bilah arus kini bernama arus di tap terendah; tipe tertulis dua belitan / tiga belitan.", "Kelas selektor tidak lagi dipilih manual: kelas diambil dari Um atau isolasi belitan. Header tidak lagi memuat CLI; halaman CLI ditautkan dari halaman MCP."] },
-        { kind: "fix", items: ["Kelas selektor yang diberikan ke CLI di bawah default Um kini diberi peringatan. Skema sambungan di kartu hasil lebih besar dan berada di tengah."] },
+        { kind: "new", items: ["Plugin DeepSeek Harness hadir: setelah AI memilih tipe, buka pemilih di samping obrolan, ubah datanya, lalu kirim balik agar AI memilih ulang. Tanpa internet, tanpa harga."] },
+        { kind: "imp", items: ["Baris perintah dan MCP kini memberi nama domestik secara bawaan; minta AI jika perlu nama ekspor.", "Halaman MCP didesain ulang: tempel satu konfigurasi di Claude Code, WorkBuddy, atau Codex dan langsung bisa dipakai.", "Ditambahkan Isolasi belitan, tempat mengisi tingkat isolasi belitan tap; isolasi pengubah tap mengikutinya.", "Kelas selektor yang dipilih manual (B, C, D, atau DE) dihapus; kini mengikuti Um atau isolasi belitan."] },
+        { kind: "fix", items: ["Catatan diubah: apa pun yang dipilih program untuk Anda disebut dipilih otomatis, satu baris masing-masing."] },
       ],
     },
     {

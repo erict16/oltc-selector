@@ -1,14 +1,14 @@
+import type { CurrentBasis } from "./transformer";
+
+/** The safety factor each current basis starts on (2026-12-11 Eric). */
+export const BASIS_DEFAULT_K: Record<CurrentBasis, number> = { lowest_tap: 1, rated: 1.2 };
+
 /**
- * Safety factor k is a form value, not a mode lock.
- * Presets, select, and switching to typed Imax must not disable it.
- * If MVA + rated kV are still filled, changing k stays on the capacity path
- * so the next run actually uses the new factor.
+ * A typed current (page 按电流, CLI --iu) is the rated or the lowest-tap
+ * current; the switch is sized on it times the factor, as on the capacity
+ * path (2026-12-12 Eric, #124).
  */
-export function safetyKKeepsCapacity(args: {
-  currentMode: "current" | "capacity";
-  transformerMva: number;
-  windingRatedKv: number;
-}): "current" | "capacity" {
-  if (args.transformerMva > 0 && args.windingRatedKv > 0) return "capacity";
-  return args.currentMode;
+export function typedDutyA(a: number, basis: CurrentBasis, k?: number | null): number {
+  const f = k != null && k > 0 ? k : BASIS_DEFAULT_K[basis];
+  return a * f;
 }

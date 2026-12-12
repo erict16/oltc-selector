@@ -4,7 +4,7 @@ For any agent that speaks MCP (ChatGPT, Claude Code, WorkBuddy, an in-house agen
 
 ### Get it
 
-The [MCP page](https://oltc-selector.vercel.app/mcp/) and each [GitHub release](https://github.com/erict16/oltc-selector/releases) have `oltc-mcp-<version>.js`, the Docker image for x86 (`-docker-amd64.tar.gz`) and ARM (`-docker-arm64.tar.gz`), and `SHA256SUMS.txt`. With internet on the server: `docker pull ghcr.io/erict16/oltc-mcp:<version>`, or the npm package (`oltc-mcp` is its second command).
+The [MCP page](https://oltc-selector.vercel.app/mcp/) and each [GitHub release](https://github.com/erict16/oltc-selector/releases) have `oltc-mcp-<version>.js` and the Docker image for x86 (`-docker-amd64.tar.gz`) and ARM (`-docker-arm64.tar.gz`). With internet on the server: `docker pull ghcr.io/erict16/oltc-mcp:<version>`, or the npm package (`oltc-mcp` is its second command).
 
 ### Run it
 
@@ -35,7 +35,7 @@ A local agent's config:
 
 | Tool | Does |
 |------|------|
-| `select_tap_changer` | Picks the type from the duty. Parameters are the CLI flags in snake_case (`earth_um` is `--earth-um`); `line` takes a tender line as written. Returns the CLI's `--json` object, plus `cli` (the same run as an `oltc` command) and `disclaimer`. Both names come back (`modelDomestic`, `modelExport`); the agent gives the domestic one first and the export one in brackets, and does not ask which. `naming: "export"` puts the export name in `model` |
+| `select_tap_changer` | Picks the type from the duty. Parameters are the CLI flags in snake_case (`earth_um` is `--earth-um`); `line` takes a tender line as written. Returns the CLI's `--json` object, plus `cli` (the same run as an `oltc` command) and `disclaimer`. Both names come back (`modelDomestic`, `modelExport`); as on the web page, `lang: "zh"` puts the domestic name in `model` and `lang: "en"` the export name, the other one in brackets; the agent does not ask which. `naming` overrides it |
 | `explain_type` | Reads a type string part by part (family, phases, current, Y/D, Um, grade, tap code) and says whether it `exists` in the brochure or the 2025 list. Takes either name and returns both (`modelExport`, `modelDomestic`) |
 
 Both are read-only. A failed run comes back with `isError` and the reasons in `errors`.

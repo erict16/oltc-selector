@@ -7,7 +7,7 @@ import {
   CheckIcon,
   ExclamationTriangleIcon,
   InformationCircleIcon,
-  LanguageIcon,
+  ComputerDesktopIcon,
   ShieldCheckIcon,
   Square2StackIcon,
 } from "@heroicons/react/24/outline";
@@ -93,6 +93,8 @@ export function DshGuide() {
           <video
             ref={demo}
             src={`${BASE}/dsh/demo.mp4`}
+            // The video's own first frame (2026-12-12): a later frame here
+            // jumped back to the empty window when playing began.
             poster={`${BASE}/dsh/demo.webp`}
             aria-label={c.shotAlt}
             width={DEMO_W}
@@ -162,7 +164,7 @@ export function DshGuide() {
           </h2>
           <ul className="land-facts">
             <LandFact icon={<ShieldCheckIcon />} title={c.offlineT} body={c.offlineB} />
-            <LandFact icon={<LanguageIcon />} title={c.namingT} body={c.namingB} />
+            <LandFact icon={<ComputerDesktopIcon />} title={c.sameT} body={c.sameB} />
             <LandFact icon={<ArrowPathIcon />} title={c.updateT} body={c.updateB} />
           </ul>
         </section>
