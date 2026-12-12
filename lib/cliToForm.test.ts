@@ -39,6 +39,12 @@ const CASES: string[][] = [
   ["--octc", "--mva", "50", "--kv", "110", "--tap", "neutral", "--pm", "2", "--step-pct", "2.5"],
   ["--octc", "--line", "SZ-50000/110 110±2x2.5%/10.5kV YNd11", "--tap", "neutral"],
   ["--octc", "--mva", "50", "--kv", "110", "--tap", "neutral"],
+  // Found by the 2026-12-12 sweep: each sent the panel a different type.
+  ["--line", "16MVA 35±3x2.5%/10.5kV Dyn11", "--tap", "line", "--winding", "delta"],
+  ["--line", "8MVA 35±3x2.5%/6.3kV YNd11", "--tap", "neutral", "--mount", "reactor"],
+  ["--line", "63MVA 110±8x1.25%/10.5kV YNd11", "--tap", "neutral", "--um", "126"],
+  ["--mva", "25", "--kv", "66", "--tap", "neutral", "--reg", "linear", "--pm", "9", "--step-pct", "1.5"],
+  ["--mva", "25", "--kv", "66", "--tap", "neutral", "--positions", "27", "--reg", "G"],
 ];
 
 describe("CLI argv → web form (#113)", () => {

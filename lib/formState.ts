@@ -742,10 +742,10 @@ export function pickPm(f: FormState, raw: string): FormState {
     return commitRange({ ...f, pm: "", tapPlus: n, tapMinus: n, stepPercentPct: pct }, n, n, pct);
   }
   const n = Number(raw);
-  // Off-circuit has no mid positions: ±2 is five positions, not the on-load
-  // table's seven (panel showed 6x5A with 工作位置数 7, 2026-12-12).
-  if (isOctc(f) && Number.isFinite(n) && n > 0) {
-    const pct = f.stepPercentPct > 0 ? f.stepPercentPct : 2.5;
+  // Off-circuit and linear have no mid positions: ±2 is five positions, not
+  // the on-load table's seven (panel showed 6x5A with 工作位置数 7, 2026-12-12).
+  if (isLinear(f) && Number.isFinite(n) && n > 0) {
+    const pct = f.stepPercentPct > 0 ? f.stepPercentPct : isOctc(f) ? 2.5 : 1.25;
     return commitRange({ ...f, pm: "" }, n, n, pct);
   }
   const next: FormState = { ...f, pm: raw, tapRange: null };

@@ -22,7 +22,9 @@ import {
 import {
   commitRange,
   editStepPct,
+  geometryForPm,
   INITIAL_FORM,
+  isOctc,
   pickKind,
   pickPhases,
   pickPm,
@@ -55,6 +57,10 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   const line = rawValue(argv, "--line", "--nameplate");
   if (line) f = readLine(f, line);
   const given = (k: string) => args.given.has(k);
+  // A range the CLI read out of --line is already on the form from readLine:
+  // laying it again went through the +a/−b path (±3 → the ±4 row) and the
+  // page dropped the whole link as inconsistent (2026-12-12).
+  const own = (flag: string) => !line || (args.typed?.has(flag) ?? true);
 
   if (args.kind === "auto") {
     f = pickKind(f, "auto");
@@ -68,6 +74,8 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     f = setField(setField(f, "transformerMva", args.mva), "mvaCustom", true);
     if (args.kind !== "auto" && args.kv != null) f = setVoltageKv(setVoltageEntry(f, "winding"), args.kv);
     if (given("tap") || given("winding") || args.kind === "auto") f = pickTap(f, cliTapPoint(args));
+    // --um beside a capacity: the switch's Um to earth (dropped before 2026-12-12).
+    if (args.um != null && own("--um") && given("um")) f = setField(f, "earthUm", args.um);
     if (args.kind !== "auto" && args.winding) f = pickWinding(f, args.winding);
   } else if (args.iu != null) {
     // The page has no bare Um entry: a typed Um becomes the usual rated
@@ -87,12 +95,25 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   if (!args.octc && given("reg")) f = pickRegulation(f, args.reg);
   // Only a typed ±N: the CLI fills ±8 by default, which would undo the ±2
   // off-circuit default toOctc just laid (panel showed 18x17E, 2026-12-12).
-  if (args.pm != null && (given("pm") || !args.octc)) f = pickPm(f, String(args.pm));
-  if (args.positions != null) f = patchInput(f, "positions", args.positions);
-  if (args.mid != null) f = applyMid(f, String(args.mid));
-  if (args.stepPct != null) f = editStepPct(f, args.stepPct, true);
-  if (args.range) f = commitRange(f, args.range.plus, args.range.minus, args.stepPct ?? f.stepPercentPct);
-  else if (args.minus != null) f = commitRange(f, f.tapPlus, args.minus, args.stepPct ?? f.stepPercentPct);
+  if (args.pm != null && own("--pm") && (given("pm") || !args.octc)) f = pickPm(f, String(args.pm));
+  if (args.positions != null && own("--positions")) {
+    // The ±N whose brochure row has these positions (27 on G is ±13), as the
+    // CLI reads --positions; a bare count left the ±8 row (10193G, 2026-12-12).
+    const pos = args.positions;
+    const reg = f.input.regulation;
+    const straight = isOctc(f) || reg === "linear";
+    const n = given("pm")
+      ? undefined
+      : straight
+        ? (pos - 1) / 2
+        : [...Array(40).keys()].find((k) => k > 0 && geometryForPm(k, reg).positions === pos);
+    if (n != null && Number.isInteger(n) && n > 0) f = pickPm(f, String(n));
+    f = patchInput(f, "positions", pos);
+  }
+  if (args.mid != null && own("--mid")) f = applyMid(f, String(args.mid));
+  if (args.stepPct != null && own("--step-pct")) f = editStepPct(f, args.stepPct, true);
+  if (args.range && own("--range")) f = commitRange(f, args.range.plus, args.range.minus, args.stepPct ?? f.stepPercentPct);
+  else if (args.minus != null && own("--minus")) f = commitRange(f, f.tapPlus, args.minus, args.stepPct ?? f.stepPercentPct);
   if (args.ust != null) {
     if (args.mva != null) f = setField(f, "osUstV", args.ust);
     else if (f.windingRatedKv > 0) {
