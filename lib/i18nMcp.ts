@@ -38,6 +38,9 @@ export type McpGuideCopy = {
   /** Names follow the language, as on the web page (2026-12-12 Eric). */
   namingT: string;
   namingB: string;
+  /** Edge cases, in the order of EDGE_TYPES in McpGuide. */
+  edgeT: string;
+  edges: string[];
   /** The CLI page, no longer in the header (2026-12-11). */
   cliLink: string;
 };
@@ -60,7 +63,7 @@ const zh: McpGuideCopy = {
   freshB: "每次启动都运行最新版本，不用手动更新。",
   readT: "只读",
   readB: "只做计算，不写入数据。",
-  examples: ["220kV 180MVA，±8×1.25%，中性点调压，出口项目，选个有载开关。", "帮我解读这个型号：VCMIII-500D/72.5-10193W", "35kV 无励磁，±2×2.5%，5 档，选个开关。"],
+  examples: ["220kV 180MVA，±8×1.25%，中性点调压，出口项目，选个有载开关。", "帮我解读这个型号：VCMIII-500Y/72.5B-10193W", "35kV 无励磁，±2×2.5%，5 档，选个开关。"],
   serverT: "部署到内网服务器",
   serverB: "给 IT 管理员：在一台服务器上运行，内网 agent 都能连，无需联网，也可批量跑选型、测试结果稳定性。",
   download: "下载",
@@ -70,6 +73,8 @@ const zh: McpGuideCopy = {
   docs: "完整说明",
   namingT: "型号名称",
   namingB: "和网页版一样：中文给国内型号，英文给出口型号，另一个写在括号里。",
+  edgeT: "边角工况也能选",
+  edges: ["自耦变，中压线端调压", "35kV 并联电抗器", "干式变压器", "35kV 角形线端"],
   cliLink: "命令行版",
 };
 
@@ -91,7 +96,7 @@ const en: McpGuideCopy = {
   freshB: "Each start runs the newest release. Nothing to update.",
   readT: "Read-only",
   readB: "It only computes; nothing is written.",
-  examples: ["220 kV 180 MVA, ±8×1.25%, neutral end, export project: pick an OLTC.", "Explain this type: VCMIII-500D/72.5-10193W", "35 kV off-circuit, ±2×2.5%, 5 positions: pick a switch."],
+  examples: ["220 kV 180 MVA, ±8×1.25%, neutral end, export project: pick an OLTC.", "Explain this type: VCMIII-500Y/72.5B-10193W", "35 kV off-circuit, ±2×2.5%, 5 positions: pick a switch."],
   serverT: "Run it on an intranet server",
   serverB: "For IT: one server, and every agent on the intranet can use it, offline. It can also run selections in bulk, to test that the results stay stable.",
   download: "Download",
@@ -101,6 +106,8 @@ const en: McpGuideCopy = {
   docs: "Full docs",
   namingT: "Type names",
   namingB: "As on the web page: export names (CM2, CV2, SHZVG) in English, domestic names in Chinese, with the other name in brackets.",
+  edgeT: "Unusual duties too",
+  edges: ["Autotransformer, MV line end", "35 kV shunt reactor", "Dry-type transformer", "35 kV delta line end"],
   cliLink: "Command-line version",
 };
 
@@ -122,7 +129,7 @@ const vi: McpGuideCopy = {
   freshB: "Mỗi lần khởi động đều chạy bản mới nhất, không cần cập nhật.",
   readT: "Chỉ đọc",
   readB: "Chỉ tính toán, không ghi dữ liệu.",
-  examples: ["MBA 220 kV 180 MVA, ±8×1,25%, điều áp trung tính, dự án xuất khẩu: chọn OLTC.", "Giải thích mã này: VCMIII-500D/72.5-10193W", "35 kV không tải, ±2×2,5%, 5 nấc: chọn bộ chuyển nấc."],
+  examples: ["MBA 220 kV 180 MVA, ±8×1,25%, điều áp trung tính, dự án xuất khẩu: chọn OLTC.", "Giải thích mã này: VCMIII-500Y/72.5B-10193W", "35 kV không tải, ±2×2,5%, 5 nấc: chọn bộ chuyển nấc."],
   serverT: "Chạy trên máy chủ nội bộ",
   serverB: "Dành cho IT: một máy chủ, mọi agent trong mạng nội bộ đều dùng được, không cần Internet. Cũng có thể dùng nó để chạy chọn hàng loạt, kiểm tra kết quả có ổn định không.",
   download: "Tải về",
@@ -132,6 +139,8 @@ const vi: McpGuideCopy = {
   docs: "Tài liệu đầy đủ",
   namingT: "Tên kiểu",
   namingB: "Như trên trang web: hỏi bằng tiếng Anh thì tên xuất khẩu (CM2, CV2, SHZVG), tiếng Trung thì tên trong nước; tên kia trong ngoặc.",
+  edgeT: "Cả trường hợp đặc biệt",
+  edges: ["MBA tự ngẫu, đầu trung áp", "Kháng bù ngang 35 kV", "MBA khô", "Đầu dây tam giác 35 kV"],
   cliLink: "Bản dòng lệnh",
 };
 
@@ -153,7 +162,7 @@ const es: McpGuideCopy = {
   freshB: "Cada arranque usa la última versión. No hay nada que actualizar.",
   readT: "Solo lectura",
   readB: "Solo calcula: no escribe datos.",
-  examples: ["220 kV 180 MVA, ±8×1,25 %, en el neutro, proyecto de exportación: elija un OLTC.", "Explique este tipo: VCMIII-500D/72.5-10193W", "35 kV sin carga, ±2×2,5 %, 5 posiciones: elija un conmutador."],
+  examples: ["220 kV 180 MVA, ±8×1,25 %, en el neutro, proyecto de exportación: elija un OLTC.", "Explique este tipo: VCMIII-500Y/72.5B-10193W", "35 kV sin carga, ±2×2,5 %, 5 posiciones: elija un conmutador."],
   serverT: "En un servidor de la intranet",
   serverB: "Para TI: un servidor y todos los agentes de la intranet lo usan, sin internet. También sirve para lanzar selecciones en lote y comprobar que los resultados son estables.",
   download: "Descargar",
@@ -163,6 +172,8 @@ const es: McpGuideCopy = {
   docs: "Documentación completa",
   namingT: "Nombres de tipo",
   namingB: "Como en la web: en inglés el nombre de exportación (CM2, CV2, SHZVG), en chino el nacional; el otro, entre paréntesis.",
+  edgeT: "También casos poco comunes",
+  edges: ["Autotransformador, extremo de MT", "Reactor en derivación 35 kV", "Transformador seco", "Extremo de línea en triángulo 35 kV"],
   cliLink: "Versión de línea de comandos",
 };
 
@@ -184,7 +195,7 @@ const tr: McpGuideCopy = {
   freshB: "Her açılışta en yeni sürüm çalışır, güncelleme gerekmez.",
   readT: "Salt okunur",
   readB: "Yalnızca hesaplar, veri yazmaz.",
-  examples: ["220 kV 180 MVA, ±8×%1,25, nötr uçta, ihracat projesi: bir OLTC seçin.", "Bu tipi açıklayın: VCMIII-500D/72.5-10193W", "35 kV yüksüz, ±2×%2,5, 5 kademe: bir anahtar seçin."],
+  examples: ["220 kV 180 MVA, ±8×%1,25, nötr uçta, ihracat projesi: bir OLTC seçin.", "Bu tipi açıklayın: VCMIII-500Y/72.5B-10193W", "35 kV yüksüz, ±2×%2,5, 5 kademe: bir anahtar seçin."],
   serverT: "Kurum içi sunucuda çalıştırın",
   serverB: "BT için: tek sunucu, kurum içindeki her agent kullanır, internet gerekmez. Toplu seçim çalıştırıp sonuçların tutarlı olup olmadığını test etmek için de kullanılabilir.",
   download: "İndir",
@@ -194,6 +205,8 @@ const tr: McpGuideCopy = {
   docs: "Tüm belgeler",
   namingT: "Tip adları",
   namingB: "Web sayfasındaki gibi: İngilizcede ihracat adı (CM2, CV2, SHZVG), Çincede yerli ad; diğeri parantez içinde.",
+  edgeT: "Sıra dışı durumlar da",
+  edges: ["Ototransformatör, OG hat ucu", "35 kV şönt reaktör", "Kuru tip transformatör", "35 kV üçgen hat ucu"],
   cliLink: "Komut satırı sürümü",
 };
 
@@ -215,7 +228,7 @@ const idn: McpGuideCopy = {
   freshB: "Setiap mulai menjalankan versi terbaru, tak perlu diperbarui.",
   readT: "Hanya baca",
   readB: "Hanya menghitung, tidak menulis data.",
-  examples: ["Trafo 220 kV 180 MVA, ±8×1,25%, ujung netral, proyek ekspor: pilihkan OLTC.", "Jelaskan tipe ini: VCMIII-500D/72.5-10193W", "35 kV tanpa beban, ±2×2,5%, 5 posisi: pilihkan sakelar."],
+  examples: ["Trafo 220 kV 180 MVA, ±8×1,25%, ujung netral, proyek ekspor: pilihkan OLTC.", "Jelaskan tipe ini: VCMIII-500Y/72.5B-10193W", "35 kV tanpa beban, ±2×2,5%, 5 posisi: pilihkan sakelar."],
   serverT: "Jalankan di server intranet",
   serverB: "Untuk TI: satu server, semua agent di intranet bisa memakainya, tanpa internet. Juga bisa dipakai untuk menjalankan pemilihan secara massal, menguji apakah hasilnya stabil.",
   download: "Unduh",
@@ -225,6 +238,8 @@ const idn: McpGuideCopy = {
   docs: "Dokumentasi lengkap",
   namingT: "Nama tipe",
   namingB: "Seperti di web: dalam bahasa Inggris nama ekspor (CM2, CV2, SHZVG), dalam bahasa Tionghoa nama domestik; nama lainnya di dalam kurung.",
+  edgeT: "Kasus tak biasa juga bisa",
+  edges: ["Autotrafo, ujung MV", "Reaktor shunt 35 kV", "Trafo kering", "Ujung saluran delta 35 kV"],
   cliLink: "Versi baris perintah",
 };
 const ALL: Record<Lang, McpGuideCopy> = { zh, en, vi, es, tr, id: idn };

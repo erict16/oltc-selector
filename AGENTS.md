@@ -49,7 +49,7 @@ Release: merge the version commit, then push tag `v<APP_VERSION>`; `.github/work
 
 ## Other pages
 
-- `/mcp/` and `/dsh/` are landings (`components/Landing.tsx`): CSS-only motion, off with reduced motion, 36px buttons, nothing extra. Subtitles and step lines stay on one line at desktop width (about 40 Chinese or 80 Latin characters). `/mcp/` is for ordinary users: one npx config; the intranet HTTP server sits in a closed `<details>`. The `/dsh/` video is window-only; its poster `public/dsh/demo.webp` is the video's first frame — re-make it with the video.
+- `/mcp/` and `/dsh/` are landings (`components/Landing.tsx`): CSS-only motion, off with reduced motion, 36px buttons, nothing extra. Subtitles and step lines stay on one line at desktop width (about 40 Chinese or 80 Latin characters). `/mcp/` is for ordinary users: one npx config; the intranet HTTP server sits in a closed `<details>`. Its 边角工况也能选 list (`EDGE_TYPES` in `components/McpGuide.tsx`) is real CLI runs: re-run them when the engine changes a type. The `/dsh/` video is window-only; its poster `public/dsh/demo.webp` is the video's first frame — re-make it with the video.
 - `/agents/` (CLI page) has no header tab; the MCP page links to it. Its examples are real CLI runs: re-run them when the engine changes a type.
 - `/agents/`, `/changelog/`, `/terms/`, `/privacy/` share the white `.doc-page` column; no Notion style.
 - `/changelog/`: totals and a commits-per-day bar on top, then every release open, with a one-line `title` in all six languages. `RELEASE_META` in `lib/releaseNotes.ts` holds the day and, for a big redesign only, a screenshot (`scripts/changelog-shot.mjs`). Before a release: notes and title, then `npm run gen:activity`.
