@@ -54,7 +54,7 @@ const zh: McpGuideCopy = {
   replyWhy: "选 VCV-G 箱内真空复合式开关：",
   exportLabel: "出口型号",
   facts: ["最负分接电流 145.8 A，开关额定 350 A。", "级电压 793.9 V，开关上限 2000 V。", "按正反调（W）、±8 级，共 19 个工作位置。"],
-  assume: "未填中性点绝缘，自动按 Um 72.5 kV 填入。",
+  assume: "未填中性点绝缘强度，自动按 Um 72.5 kV 填入。",
   alsoLabel: "其他可选",
   freshT: "始终最新",
   freshB: "每次启动都运行最新版本，不用手动更新。",

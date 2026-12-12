@@ -369,7 +369,8 @@ select:open {
   }
 }
 .result-dock.is-hidden {
-  transform: translateY(100%);
+  /* Fully out of sight, the white run below it too. */
+  transform: translateY(calc(100% + 3rem));
   pointer-events: none;
   /* Going away: the same path down, a little quicker. */
   transition: transform 300ms cubic-bezier(0.4, 0, 1, 1);
@@ -386,7 +387,12 @@ select:open {
   border-top: 1px solid var(--color-line);
   background: rgb(255 255 255 / 0.94);
   backdrop-filter: blur(14px);
-  box-shadow: none;
+  /* iOS 26 Safari (2026-12-12 Eric's iPhone: the bar cut off at the bottom):
+     lifted by the part Safari draws below the visible screen (ResultDock
+     measures it), and its white runs on below its edge, so a bar drawn a
+     little high shows no strip of page under it. */
+  bottom: var(--dock-lift, 0px);
+  box-shadow: 0 3rem 0 0 rgb(255 255 255 / 0.94);
 }
 .dock-fit {
   display: flex;

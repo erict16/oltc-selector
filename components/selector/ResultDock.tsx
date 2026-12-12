@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowUpIcon, ShieldCheckIcon } from "@heroicons/react/24/outline";
 import { displayModel } from "@/lib/domesticModel";
 import { useTypeNaming } from "@/lib/typeNaming";
@@ -31,8 +31,48 @@ export function ResultDock({
   const { primary, loose, sized, calcFailed, emptyKey } = sel;
   const naming = useTypeNaming(lang);
   const minimum = primary ? showsMinimumLabel(loose) : false;
+  const barRef = useRef<HTMLDivElement>(null);
+  const [typing, setTyping] = useState(false);
+  // iOS 26 Safari sometimes draws a bottom-fixed bar below the visible
+  // screen after the toolbar shrinks and grows (WebKit bug 312149), so it
+  // looks cut off. Measure against the visible viewport and lift it by the
+  // difference. While the keyboard is up the bar steps away instead.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const bar = barRef.current;
+    if (!vv || !bar) return;
+    let frame = 0;
+    const fit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        // Pinch zoom shrinks the visible viewport too: leave it alone then.
+        if (vv.scale > 1.01) {
+          setTyping(false);
+          bar.style.setProperty("--dock-lift", "0px");
+          return;
+        }
+        const keyboard = window.innerHeight - vv.height > 150;
+        setTyping(keyboard);
+        if (keyboard) return;
+        const seen = vv.offsetTop + vv.height;
+        const below = Math.round(window.innerHeight - seen);
+        bar.style.setProperty("--dock-lift", `${Math.max(0, below)}px`);
+      });
+    };
+    fit();
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    window.addEventListener("scroll", fit, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      vv.removeEventListener("resize", fit);
+      vv.removeEventListener("scroll", fit);
+      window.removeEventListener("scroll", fit);
+    };
+  }, []);
+  const away = hidden || typing;
   return (
-    <div className={cx("result-dock", hidden && "is-hidden")} {...(hidden ? { inert: true } : {})}>
+    <div ref={barRef} className={cx("result-dock", away && "is-hidden")} {...(away ? { inert: true } : {})}>
       <button type="button" onClick={onJump} className="dock-fit">
         {primary ? (
           <>

@@ -13,7 +13,7 @@ Rules from Eric. Each holds until he says otherwise.
   - Not: 「工况」右上角加了两个页签，右边的箭头可以展开常用值。 Yes: 修改了变压器容量和电流的填写方式：可以直接输入，也可以从常用值里选。
   - A big new feature may open with a livelier word: 上线了 DeepSeek Harness 插件 (Launched …), not 新增.
   - A small release gets one line. Only a big one (new feature, redesign) lists details and gets a screenshot, so attention goes to it. Notes before 3.0.0 stay as written.
-- **Cautions** (`cautionsZh` in `lib/transformer.ts`, `lib/engine.ts`): one line on the result card (about 45 characters). A value the program picked reads 「已自动按 … 选，请以订货规范为准」, never 「先按」/「暂按」; the plain neutral one is just 「未填中性点绝缘，自动按 Um 72.5 kV 填入。」 (one line on a phone). The English text feeds `lib/noteI18n.ts` for vi / es / tr / id: change them together.
+- **Cautions** (`cautionsZh` in `lib/transformer.ts`, `lib/engine.ts`): one line on the result card (about 45 characters). A value the program picked reads 「已自动按 … 选，请以订货规范为准」, never 「先按」/「暂按」; the plain neutral one is just 「未填中性点绝缘强度，自动按 Um 72.5 kV 填入。」 (one line on a phone). The English text feeds `lib/noteI18n.ts` for vi / es / tr / id: change them together.
 
 ## Selector form
 
