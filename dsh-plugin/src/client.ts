@@ -11,6 +11,7 @@
  */
 import { createElement as h, useEffect, useRef, useState, type ReactNode } from "react";
 import { FORM_MESSAGE } from "../../lib/frameMessage";
+import { THEME_MESSAGE } from "../../lib/theme";
 
 export const ID = "oltc-selector-dsh";
 export const KIND = "oltc-selector";
@@ -113,9 +114,29 @@ async function pageBase(): Promise<{ base: string }> {
   }
 }
 
-/** The page on a form, with the type names it should use. */
-function pageUrl(base: string, naming: string, lang: string | null, web: string): string {
-  return `${base}?${lang ? `lang=${lang}&` : ""}naming=${naming}#${web}`;
+/** The page on a form, with the type names and the scheme it should use. */
+function pageUrl(base: string, naming: string, lang: string | null, theme: HostTheme, web: string): string {
+  return `${base}?${lang ? `lang=${lang}&` : ""}naming=${naming}&theme=${theme}#${web}`;
+}
+
+type HostTheme = "light" | "dark";
+
+/** The Harness marks its dark palette on body (its ThemePresenter). */
+function hostTheme(): HostTheme {
+  return document.body?.hasAttribute("data-ds-dark-theme") ? "dark" : "light";
+}
+
+/** The Harness's light / dark, live: the panel follows it (2026-12-13 Eric). */
+function useHostTheme(): HostTheme {
+  const [theme, setTheme] = useState<HostTheme>(hostTheme);
+  useEffect(() => {
+    const on = () => setTheme(hostTheme());
+    const mo = new MutationObserver(on);
+    mo.observe(document.body, { attributes: true, attributeFilter: ["data-ds-dark-theme"] });
+    on();
+    return () => mo.disconnect();
+  }, []);
+  return theme;
 }
 
 const css = `
@@ -126,7 +147,7 @@ const css = `
 .oltc-send{margin-left:auto;font:inherit;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);cursor:pointer}
 .oltc-send:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .oltc-send:disabled{opacity:.6;cursor:default}
-.oltc-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
+.oltc-frame{flex:1;min-height:0;width:100%;border:0;background:var(--dsw-alias-bg-base)}
 .oltc-card{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-1);font-size:13px}
 .oltc-card-model{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}
 .oltc-card-dim{color:var(--dsw-alias-label-tertiary)}
@@ -166,6 +187,10 @@ function makePanel(ctx: ClientContext) {
     const given = tab.navigation.params?.lang;
     const lang = given === "en" || given === "zh" ? given : null;
     const frame = useRef<HTMLIFrameElement | null>(null);
+    const theme = useHostTheme();
+    // The scheme the page was loaded with: later changes go by message, so
+    // the address (and the page) stays put.
+    const loadTheme = useRef<HostTheme>(theme);
     const [where, setWhere] = useState<{ base: string } | null>(null);
     const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
     // The form the page last reported; null until it reports one.
@@ -191,7 +216,7 @@ function makePanel(ctx: ClientContext) {
       }
       // Only the fragment changes, so the page stays and reads the new form.
       latest.current = null;
-      if (frame.current) frame.current.src = pageUrl(where.base, naming, lang, web);
+      if (frame.current) frame.current.src = pageUrl(where.base, naming, lang, loadTheme.current, web);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [where, web, naming, lang, tab.navigation.revision]);
 
@@ -202,6 +227,14 @@ function makePanel(ctx: ClientContext) {
         live = false;
       };
     }, []);
+
+    useEffect(() => {
+      try {
+        frame.current?.contentWindow?.postMessage({ source: THEME_MESSAGE, theme }, "*");
+      } catch {
+        /* no page yet */
+      }
+    }, [theme]);
 
     const send = async () => {
       const sessionId = props.sessionId;
@@ -228,7 +261,7 @@ function makePanel(ctx: ClientContext) {
       }
     };
 
-    const src = where && first != null ? pageUrl(where.base, naming, lang, first) : null;
+    const src = where && first != null ? pageUrl(where.base, naming, lang, loadTheme.current, first) : null;
     return h(
       "div",
       { className: "oltc-panel" },
@@ -249,6 +282,12 @@ function makePanel(ctx: ClientContext) {
             className: "oltc-frame",
             src,
             title: t("title"),
+            // A page loaded in one scheme that the Harness switched since.
+            onLoad: () => {
+              if (theme !== loadTheme.current) {
+                frame.current?.contentWindow?.postMessage({ source: THEME_MESSAGE, theme }, "*");
+              }
+            },
           })
         : null,
     );

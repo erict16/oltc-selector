@@ -4,6 +4,7 @@
 
 DeepSeek Harness runs of real cases (**2026-12-12 Eric**), phone and landing polish.
 
+- Dark mode (**2026-12-13 Eric**): a theme switch after the language button (follow the system, light, dark), on every page and on phones. Colours go through a few roles (`--surface`, `--surface-2`, `--surface-3`, `--ink-rgb`, `--shadow-rgb`, `--on-ink`) with dark values in `html[data-theme="dark"]`; `THEME_INIT` sets the theme before paint. The DSH plugin passes the Harness's light / dark as `?theme=` and follows a switch by message, without reloading the panel. Print stays light. The release picture has a dark twin (`imageDark` in `RELEASE_META`), shown when the page is dark.
 - CVT is linear only: ±N is 2N+1 positions (±2 is `…-0905`, was 0907); the type check refuses a CVT above nine positions, the explainer reads 0909 as pitch 9 + 9 positions, and the Fig. 3-3 caution no longer shows for CVT, CZ and HWDK. The result caption reads 9 under 0909, not 909.
 - Off-circuit ±N on the page is N+N+1 positions (±2 showed 7 beside 6x5A).
 - DSH plugin panel: the same type as the tool for line ranges, Um, linear ±N and positions; an off-circuit call without a range shows the CLI's ±2 type; no panel for a call the tool refused.
