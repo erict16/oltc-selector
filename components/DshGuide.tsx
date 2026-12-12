@@ -31,7 +31,8 @@ const PANEL_TYPE = "VCV-GIII-600Y/72.5-10193W";
 /** A real DeepSeek Harness 0.2.2 window with the plugin's panel open
  *  (2026-12-11, v2.8.1), one in Chinese and one in English. */
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-/** public/dsh/demo.mp4, cut from a recording of the real app (2026-12-11). */
+/** public/dsh/demo.mp4, cut from one window-only recording of the real app
+ *  (2026-12-12): SHZV coarse-fine, a 3×CMI autotransformer, a WSL OCTC. */
 const DEMO_W = 1600;
 const DEMO_H = 1026;
 
