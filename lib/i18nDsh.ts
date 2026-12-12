@@ -63,11 +63,11 @@ const zh: DshGuideCopy = {
   change: "容量改为 63 MVA 后，通过电流 367 A，换用 600 A 的开关。",
   safeT: "放心使用",
   offlineT: "离线可用",
-  offlineB: "不联网也能用，参数不会发到外部。",
-  sameT: "和网页版一致",
-  sameB: "同一套选型程序，结果和网页版相同。",
+  offlineB: "不联网，参数不外传。",
+  sameT: "结果一致",
+  sameB: "和网页版同一套程序。",
   updateT: "一键更新",
-  updateB: "在插件页刷新，就能安装新版本。",
+  updateB: "插件页刷新就能更新。",
   docs: "完整说明",
 };
 
