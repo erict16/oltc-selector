@@ -326,31 +326,10 @@ select:open {
     max(0.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
   box-shadow: 0 -6px 20px rgb(21 33 46 / 0.07);
   backdrop-filter: blur(8px);
-  /* Coming in (2026-12-12 Eric: slower, polished). The bar rises like a
-     sheet (fast start, long soft landing) and stays opaque, so no grey
-     ghost of the page shows through. Its shadow comes in with it. Then the
-     type, its shield and the two icons rise in one after another. */
-  transition:
-    transform 560ms cubic-bezier(0.32, 0.72, 0, 1),
-    box-shadow 560ms ease;
-}
-.dock-fit .dock-tag,
-.dock-fit .dock-type,
-.result-dock > .dock-jump {
-  transition-property: transform, opacity;
-  transition-duration: 480ms, 360ms;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease;
-}
-.dock-fit .dock-tag { transition-delay: 90ms; }
-.dock-fit .dock-type { transition-delay: 140ms; }
-.result-dock > .dock-jump { transition-delay: 220ms; }
-.result-dock.is-hidden .dock-tag,
-.result-dock.is-hidden .dock-type,
-.result-dock.is-hidden > .dock-jump {
-  transform: translateY(10px);
-  opacity: 0;
-  transition-duration: 160ms;
-  transition-delay: 0ms;
+  /* Coming in (2026-12-12 Eric: "很自然的上移出来，不要 fade"): only the
+     bar moves, up from below the edge like a sheet, with a soft landing.
+     Nothing in it fades or moves on its own. */
+  transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 /* Focused fields are not scrolled in behind the dock. */
 @media (max-width: 1023px) {
@@ -390,23 +369,20 @@ select:open {
   }
 }
 .result-dock.is-hidden {
-  transform: translateY(calc(100% + 12px));
-  box-shadow: none;
+  transform: translateY(100%);
   pointer-events: none;
-  /* Going away is quicker than coming in. */
-  transition:
-    transform 280ms cubic-bezier(0.4, 0, 0.9, 0.6),
-    box-shadow 200ms ease;
+  /* Going away: the same path down, a little quicker. */
+  transition: transform 300ms cubic-bezier(0.4, 0, 1, 1);
 }
 /* The bar along the bottom edge (2026-12-12 Eric picked C of four, no copy
    button): the tag in words over the type, a round blue arrow on the
    right. Its text starts where the cards' text starts (25 px). */
 .result-dock {
   gap: 0.75rem;
-  /* Even to the eye: 16 px over the tag's letters and under the type's
-     (their lines add 3 and 6 px of their own). */
+  /* 16 px over the tag's letters; a little more under the type (2026-12-12
+     Eric: "下方再增加一点padding"), so the bar does not sit on the edge. */
   padding: 0.75rem max(1.5625rem, env(safe-area-inset-right))
-    max(0.625rem, env(safe-area-inset-bottom)) max(1.5625rem, env(safe-area-inset-left));
+    max(1rem, env(safe-area-inset-bottom)) max(1.5625rem, env(safe-area-inset-left));
   border-top: 1px solid var(--color-line);
   background: rgb(255 255 255 / 0.94);
   backdrop-filter: blur(14px);
@@ -1233,7 +1209,7 @@ select.row-control,
   /* A little more room at the sides than the cards (2026-12-12 Eric). */
   /* Room for the bottom bar (its two lines, 2026-12-12) and the same gap
      again above it. */
-  padding: 0.25rem 2.5rem calc(4.75rem + max(0.625rem, env(safe-area-inset-bottom)));
+  padding: 0.25rem 2.5rem calc(4.75rem + max(1rem, env(safe-area-inset-bottom)));
 }
 .page-foot nav {
   display: flex;

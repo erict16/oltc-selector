@@ -74,8 +74,10 @@ export function SelectorApp() {
   const resultCardRef = useRef<HTMLElement | null>(null);
   // 72 px: under the 56 px header with 16 px air; 24 px under the card's foot.
   useStickyBoth(resultCardRef, { head: 72, foot: 24, media: "(min-width: 1024px)" });
-  /** Phones: the dock hides while the full result card is on screen. */
-  const [resultInView, setResultInView] = useState(false);
+  /** Phones: the dock hides while the full result card is on screen. The
+   *  result comes first, so it starts hidden: no bar rising and falling as
+   *  the page opens. */
+  const [resultInView, setResultInView] = useState(true);
   useEffect(() => {
     const el = resultPaneRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
