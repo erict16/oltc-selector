@@ -56,6 +56,13 @@ describe("CLI argv → web form (#113)", () => {
     expect(f.windingRatedKv).toBe(220);
     expect(f.safetyK).toBe(1.2);
   });
+  it("off-circuit ±2 is five positions on the page (2026-12-12)", () => {
+    const argv = ["--octc", "--mva", "50", "--kv", "110", "--tap", "neutral", "--pm", "2", "--step-pct", "2.5"];
+    const f = formFromArgs(parseCliArgs(argv), argv);
+    expect(f.input.positions).toBe(5);
+    expect(f.tapPlus).toBe(2);
+    expect(f.tapMinus).toBe(2);
+  });
   it("a bad argv gives no link", () => {
     expect(webHashFromArgv(["--iu", "abc"])).toBe("");
   });
