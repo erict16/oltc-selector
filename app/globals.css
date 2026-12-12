@@ -1222,7 +1222,9 @@ select.row-control,
      bottom bar), about 22px each on a phone (2026-12-12 Eric). */
   margin-top: -1rem;
   /* A little more room at the sides than the cards (2026-12-12 Eric). */
-  padding: 0.25rem 2.5rem calc(4.25rem + env(safe-area-inset-bottom));
+  /* Room for the bottom bar (its two lines, 2026-12-12) and the same gap
+     again above it. */
+  padding: 0.25rem 2.5rem calc(6rem + max(0.5rem, env(safe-area-inset-bottom)));
 }
 .page-foot nav {
   display: flex;
@@ -4503,8 +4505,16 @@ html.lang-wait body {
    width allows up to 22 px, 44 px buttons with 20 px icons. */
 .result-dock {
   gap: 0.375rem;
-  padding-top: 0.75rem;
-  padding-bottom: max(0.875rem, env(safe-area-inset-bottom));
+  /* A card of its own, like the result card it stands for, floating a
+     little above the edges (2026-12-12 Eric: "底部还是很丑"). */
+  inset: auto 0.5rem max(0.5rem, env(safe-area-inset-bottom)) 0.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  padding: 0.625rem 0.375rem 0.625rem 1rem;
+  box-shadow: 0 1px 2px rgb(15 27 51 / 0.06), 0 12px 32px -8px rgb(15 27 51 / 0.22);
+}
+.result-dock.is-hidden {
+  transform: translateY(calc(100% + 0.5rem + env(safe-area-inset-bottom) + 12px));
 }
 .dock-fit {
   row-gap: 0.3125rem;
