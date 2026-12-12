@@ -86,6 +86,11 @@ const EDGE_TYPES: { domestic: string; export: string }[] = [
   { domestic: "VCV-GIII-350D/40.5-10071W", export: "CV2III-350D/40.5-10071W" },
 ];
 
+/** The family code at the front of a type (3xVCMI-… → VCM, VCV-GIII-… → VCV-G). */
+function familyOf(type: string): string {
+  return /^(?:\d+x)?(.+?)I{1,3}-/.exec(type)?.[1] ?? "";
+}
+
 /** The MCP page. 2026-12-11 Eric: too much for an ordinary user. Now a
  *  landing: one config to paste and a question, with a live-looking demo;
  *  the intranet server (download, run, connect) follows for IT, shown in full. */
@@ -229,6 +234,9 @@ export function McpGuide() {
                 <div key={name}>
                   <dt>{name}</dt>
                   <dd translate="no">{lang === "zh" ? type.domestic : type.export}</dd>
+                  <span className="land-edge-mark" aria-hidden translate="no">
+                    {familyOf(lang === "zh" ? type.domestic : type.export)}
+                  </span>
                 </div>
               ) : null;
             })}
