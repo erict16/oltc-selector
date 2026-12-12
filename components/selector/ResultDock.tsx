@@ -36,8 +36,8 @@ export function ResultDock({
       <button type="button" onClick={onJump} className="dock-fit flex min-w-0 flex-1 flex-col items-start text-left">
         {primary ? (
           <>
-            {/* Two lines (2026-12-12 Eric: "这个卡还是做大一点"): the tag with
-                its words on top, as on the card, the type larger under it. */}
+            {/* Two lines, as the result card's top: the tag (copy and the
+                arrow sit to its right, globals.css), then the type. */}
             <span className={cx("plate-badge plate-badge-sm shrink-0", !showsMinimumLabel(loose) && "is-roomy")}>
               {showsMinimumLabel(loose) ? null : (
                 <ShieldCheckIcon className="h-[13px] w-[13px]" strokeWidth={2} aria-hidden />
