@@ -16,7 +16,7 @@ export type Release = {
  *  in that release, for the big redesigns only (not small steps). Screenshots are
  *  real runs of that tag, in public/changelog/. */
 export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
-  "3.1.1": { day: "2026-12-13", image: "/changelog/v3.1.1.webp" },
+  "3.2.0": { day: "2026-12-13", image: "/changelog/v3.2.0.webp" },
   "3.1.0": { day: "2026-12-12", image: "/changelog/v3.1.0.webp" },
   "3.0.4": { day: "2026-12-12" },
   "3.0.3": { day: "2026-12-11" },
@@ -53,7 +53,7 @@ export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
     {
-      version: "3.1.1",
+      version: "3.2.0",
       date: "2026-12",
       title: "用 DSH 插件实测了大量案例，手机和插件的结果更紧凑",
       groups: [
@@ -398,7 +398,7 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   en: [
     {
-      version: "3.1.1",
+      version: "3.2.0",
       date: "2026-12",
       title: "Many real cases run through the DSH plugin; a tighter result on phones and in the plugin",
       groups: [
@@ -747,7 +747,7 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
-      version: "3.1.1",
+      version: "3.2.0",
       date: "2026-12",
       title: "Chạy thử nhiều trường hợp thực tế qua plugin DSH; kết quả gọn hơn trên điện thoại và plugin",
       groups: [
@@ -1094,7 +1094,7 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   es: [
     {
-      version: "3.1.1",
+      version: "3.2.0",
       date: "2026-12",
       title: "Muchos casos reales probados con el plugin DSH; resultado más compacto en el móvil y en el plugin",
       groups: [
@@ -1443,7 +1443,7 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
-      version: "3.1.1",
+      version: "3.2.0",
       date: "2026-12",
       title: "DSH eklentisiyle çok sayıda gerçek durum denendi; telefonda ve eklentide daha sıkı sonuç",
       groups: [
@@ -1790,7 +1790,7 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   id: [
     {
-      version: "3.1.1",
+      version: "3.2.0",
       date: "2026-12",
       title: "Banyak kasus nyata diuji lewat plugin DSH; hasil lebih ringkas di ponsel dan plugin",
       groups: [
