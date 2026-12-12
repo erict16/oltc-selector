@@ -10,7 +10,7 @@ npx -y oltc-selector@latest --lang en --mva 25 --kv 110 --tap neutral
 VCV-GIII-350Y/72.5-10193W
 Minimum-adequate path: VCV-G in-tank vacuum compound OLTC (selector switch), Ium 350 A ≥ 146 A, Um 72.5 kV.
 Basis: I = S/(√3×110 kV) = 131.2 A, lowest tap 145.8 A · Ust 793.9 V · neutral Um 72.5
-Note: Neutral insulation not given: sized at Um 72.5 kV; the order specification (OS) decides.
+Note: No neutral insulation: Um 72.5 kV auto-filled.
 By insulation class: Um 72.5 → VCV-GIII-350Y/72.5-10193W · Um 126 → VCV-GIII-350Y/126-10193W (set it with --earth-um)
 
 Other types that cover the duty

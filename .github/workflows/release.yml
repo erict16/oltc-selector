@@ -2,8 +2,8 @@ name: Release
 
 # Push a tag v<version> (the version in lib/appVersion.ts) after the release
 # commit is on master. Makes the GitHub release the MCP page links to:
-#   oltc-mcp-<v>.js, oltc-mcp-<v>-docker-amd64.tar.gz,
-#   oltc-mcp-<v>-docker-arm64.tar.gz, SHA256SUMS.txt
+#   oltc-mcp-<v>.js, oltc-mcp-<v>-docker-amd64.tar.gz and
+#   oltc-mcp-<v>-docker-arm64.tar.gz (2026-12-12 Eric: no checksum file)
 # and the plugin page's oltc-selector-dsh-<v>.zip (DeepSeek Harness, #113),
 # and pushes the image to ghcr.io/erict16/oltc-mcp (<v> and latest).
 # npm publish stays a manual step (the maintainer's login).
@@ -56,7 +56,6 @@ jobs:
           done
           cp pack/bin/oltc-mcp.js "dist/oltc-mcp-$V.js"
           cp "pack-dsh/oltc-selector-dsh-$V.zip" dist/
-          (cd dist && sha256sum oltc-mcp-* oltc-selector-dsh-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
           ls -la dist
 
       - uses: docker/login-action@v3

@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.1.0 (2026-12-12)
+
+Phone and DSH plugin UI (**2026-12-12 Eric**), and the current basis on 按电流 (#124).
+
+- 工况: 选型方式 is a plain select; 选型电流 and 电流安全系数 sit in 工况 on both entries; a typed current is the picked basis × k (`typedDutyA`); the CLI's `--iu` takes `--basis` / `--k`.
+- Narrow screens and the plugin: result first, type on one line, smaller sketch, tighter rows; the bottom bar is one line (type, shield, copy, arrow) and rises in; the embed build drops the header and foot links.
+- Result: 真空复合式 under the family; a combined type's grade letter has its own cell (选择器等级); 其他可选 uses the swap arrows that part on hover, phones show the shield only and fit the type on one line; copy ⇄ 已复制 crosses over.
+- Caution: the change-over tie-in resistor line asks to check with an engineer (the technical data set it by recovery voltage, 35 kV combined / 15 kV VCV, not by 110 kV).
+- Fixed: a NumberCombo opened from a link drew its unit over the number.
+- Release notes: 3.0.x lines rewritten as complete sentences; small releases one line; release screenshot of the phone.
+- MCP: names follow `lang` as on the web page (zh domestic first, en export first; `naming` overrides). The DSH plugin stays domestic.
+- MCP page: the demo is the real text answer; the intranet server is shown as steps 1–3 (no field table, no checksum file in the release); narrower column.
+- Language button: tint on hover, small press, icon still.
+
 ## 3.0.4 (2026-12-12)
 
 - 工况 has two tabs in its head, 按容量 / 按电流 (**2026-12-12 Eric**), in place of the 按电流选择 / 按变压器容量选择 menu entries.

@@ -98,12 +98,13 @@ describe("single-control form edits", () => {
     expect(applyMid(m, "3").input.midPositions).toBe(3);
   });
 
-  it("the safety factor stays on the capacity path while MVA and kV are filled", () => {
+  it("the safety factor never changes the entry (#124)", () => {
     const c = setCurrentEntry(F, "current");
     const k = commitSafetyK(c, 1.2);
     expect(k.safetyK).toBe(1.2);
-    expect(k.currentMode).toBe("capacity");
-    expect(k.voltageMode).toBe("winding");
+    expect(k.currentMode).toBe("current");
+    const sized = formSelectInput({ ...k, input: { ...k.input, throughCurrentA: 100 } });
+    expect(sized.ok && sized.input.throughCurrentA).toBeCloseTo(120);
   });
 
   it("the medium follows mounting and interrupter", () => {

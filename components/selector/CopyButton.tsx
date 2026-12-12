@@ -4,7 +4,28 @@ import { CheckIcon, Square2StackIcon } from "@heroicons/react/24/outline";
 import { t, type Lang } from "@/lib/i18n";
 import { cx } from "./fields";
 
-/** Icon-only copy; says 已复制 for a moment after a click. */
+/**
+ * Copy, then 已复制 for a moment. Both states stay in the button and cross
+ * over (2026-12-12 Eric: "复制icon变成已复制要加过度动画"): the copy icon
+ * shrinks out as the tick grows in, and the words widen in or swap with a
+ * fade (`.copy-swap` in globals.css).
+ */
+function SwapIcon({ copied, small }: { copied: boolean; small?: boolean }) {
+  return (
+    <span
+      className={small ? "copy-swap-icon is-small" : "copy-swap-icon"}
+      data-on={copied ? "" : undefined}
+      aria-hidden
+    >
+      <Square2StackIcon
+        className="copy-swap-idle"
+        strokeWidth={small ? 1.75 : 1.6}
+      />
+      <CheckIcon className="copy-swap-done" strokeWidth={2} />
+    </span>
+  );
+}
+
 export function CopyButton({
   lang,
   copied,
@@ -23,15 +44,17 @@ export function CopyButton({
   touch?: boolean;
 }) {
   if (labelled) {
-    const Idle = Square2StackIcon;
     return (
-      <button type="button" onClick={onCopy} className={cx("copy-btn", copied && "is-done")}>
-        {copied ? (
-          <CheckIcon className="h-4 w-4" strokeWidth={2} aria-hidden />
-        ) : (
-          <Idle className="h-4 w-4" strokeWidth={1.7} aria-hidden />
-        )}
-        <span aria-live="polite">{t(lang, copied ? "copied" : "copyType")}</span>
+      <button
+        type="button"
+        onClick={onCopy}
+        className={cx("copy-btn", copied && "is-done")}
+      >
+        <SwapIcon copied={copied} />
+        <span className="copy-swap-words" aria-live="polite">
+          <span data-on={copied ? undefined : ""}>{t(lang, "copyType")}</span>
+          <span data-on={copied ? "" : undefined}>{t(lang, "copied")}</span>
+        </span>
       </button>
     );
   }
@@ -42,25 +65,31 @@ export function CopyButton({
       title={t(lang, "copyType")}
       aria-label={copied ? t(lang, "copied") : t(lang, "copyType")}
       className={cx(
-        "inline-flex shrink-0 items-center justify-center gap-1 rounded-[6px] transition-colors duration-150",
+        "copy-swap inline-flex shrink-0 items-center justify-center rounded-[6px] px-2",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)]",
         // The small one on a 其他可选 row reads at a glance (2026-12-12 Eric: "复制icon也加强一下").
-        small ? "h-11 min-w-11 rounded-[8px] lg:h-9 lg:min-w-9" : touch ? "h-11 min-w-11" : "h-9 min-w-9",
+        small
+          ? "h-11 min-w-11 rounded-[8px] lg:h-9 lg:min-w-9"
+          : touch
+            ? "dock-btn"
+            : "h-9 min-w-9",
         copied
-          ? "px-2 text-[0.75rem] font-medium text-[var(--color-accent)]"
-          : small
-            ? "text-[var(--color-ink-2)] hover:bg-[rgb(15_23_42/0.06)] hover:text-[var(--color-ink)]"
-            : "text-[var(--color-caption)] hover:bg-[var(--color-field)] hover:text-[var(--color-ink)]",
+          ? "text-[var(--color-accent)]"
+          : touch
+            ? undefined
+            : small
+              ? // No grey block on a 其他可选 row: it ran into the row's edge. Same
+                // ink, line and size as the row's swap arrows (2026-12-12 Eric).
+                "text-[#7d8898] hover:text-[var(--color-ink)]"
+              : "text-[var(--color-caption)] hover:bg-[var(--color-field)] hover:text-[var(--color-ink)]",
       )}
+      data-on={copied ? "" : undefined}
     >
-      {copied ? (
-        <>
-          <CheckIcon className="h-4 w-4" strokeWidth={2} aria-hidden />
-          <span aria-live="polite">{t(lang, "copied")}</span>
-        </>
-      ) : (
-        <Square2StackIcon className="h-[18px] w-[18px]" strokeWidth={small ? 1.8 : 1.6} aria-hidden />
-      )}
+      <SwapIcon copied={copied} small={small} />
+      {/* Always there so it can fade out too; the label says the state. */}
+      <span className="copy-swap-tail" aria-hidden>
+        {t(lang, "copied")}
+      </span>
     </button>
   );
 }

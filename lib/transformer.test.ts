@@ -171,7 +171,7 @@ describe("two-winding", () => {
     expect(d.connection).toBe("Y");
     expect(d.umKv).toBe(72.5);
     expect(d.umAssumed).toBe(true);
-    expect(d.cautionsZh[0]).toContain("中性点绝缘未给");
+    expect(d.cautionsZh[0]).toContain("未填中性点绝缘");
   });
 
   it("neutral insulation from the OS wins", () => {

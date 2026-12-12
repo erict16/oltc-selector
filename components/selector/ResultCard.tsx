@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import {
-  ArrowsRightLeftIcon,
+  ArrowRightIcon,
+  CheckCircleIcon,
   ExclamationTriangleIcon,
+  PencilSquareIcon,
   ShieldCheckIcon,
 } from "@heroicons/react/24/outline";
 import { TransformerSketch } from "@/components/TransformerPicker";
@@ -14,6 +16,7 @@ import { showsMinimumLabel } from "@/lib/engine";
 import { isOctc as formIsOctc, type FormState } from "@/lib/formState";
 import { t, type Lang } from "@/lib/i18n";
 import type { TapPoint } from "@/lib/transformer";
+import { SwapArrows } from "./SwapArrows";
 import { CopyButton } from "./CopyButton";
 import { cx } from "./fields";
 import { BasisTable, ModelSpec, TypeSegments, modelNodes } from "./resultParts";
@@ -67,6 +70,8 @@ export function ResultCard({
   // window height goes to the sketch; the list adds its own height to the
   // card, so it grows downward instead of taking the sketch's room.
   const altsListRef = useRef<HTMLUListElement | null>(null);
+  // A type picked from 其他可选 rises into place (2026-12-12 Eric: "点击之后也有个动画").
+  const [pickedModel, setPickedModel] = useState<string | null>(null);
   const [altsExtra, setAltsExtra] = useState(0);
   const hasAlts = primary != null && alts.length > 0;
   useLayoutEffect(() => {
@@ -88,6 +93,7 @@ export function ResultCard({
     const id = setTimeout(() => setAnnounced(liveText), 700);
     return () => clearTimeout(id);
   }, [liveText]);
+  const waiting = !primary && emptyKey === "needInput";
   return (
     <>
       <section
@@ -100,8 +106,10 @@ export function ResultCard({
         <p className="sr-only" aria-live="polite" aria-atomic="true">
           {announced}
         </p>
-        <div className={cx("px-5 pt-5 sm:px-8 sm:pt-8", primary ? "plate-hero" : "pb-5")}>
-          {!primary ? (
+        <div className={cx("px-5 pt-5 sm:px-8 sm:pt-8", primary ? "plate-hero" : waiting ? "pb-8 sm:pb-10" : "pb-5")}>
+          {waiting ? (
+            <WaitList lang={lang} form={form} />
+          ) : !primary ? (
             <div>
               <p
                 className={cx(
@@ -138,7 +146,11 @@ export function ResultCard({
               <p
                 key={primary.model}
                 translate="no"
-                className="plate-type plate-in mt-4 text-[clamp(1.375rem,6vw,1.875rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--color-ink)] lg:text-[clamp(1.625rem,2.6vw,2.375rem)]"
+                style={{ "--chars": displayModel(primary.model, naming).length } as CSSProperties}
+                className={cx(
+                  "plate-type plate-fit mt-[1.375rem] text-[clamp(1.375rem,6vw,1.875rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--color-ink)] lg:text-[clamp(1.625rem,2.6vw,2.375rem)]",
+                  pickedModel === primary.model ? "plate-picked" : "plate-in",
+                )}
               >
                 {modelNodes(displayModel(primary.model, naming))}
               </p>
@@ -147,6 +159,9 @@ export function ResultCard({
           )}
         </div>
 
+        {/* Nothing to show until the duty is filled in: no empty loads, no
+            sketch (2026-12-12 Eric: "没填的时候为什么有接线方式图纸"). */}
+        {waiting ? null : (
         <div className="plate-body">
         <div className="plate-mid px-5 py-6 sm:px-8">
           <div className="plate-facts">
@@ -206,28 +221,37 @@ export function ResultCard({
                     const safe = roomy.has(r.model);
                     return (
                       <li key={r.model}>
-                        <div className="alt-row flex items-center gap-2 rounded-[10px] pr-1 pl-3">
+                        <div className="alt-row flex items-center gap-2 rounded-[10px] pr-1 pl-3.5">
                           <button
                             type="button"
-                            onClick={() => onPickModel(r.model)}
+                            onClick={() => {
+                              setPickedModel(r.model);
+                              onPickModel(r.model);
+                            }}
                             title={t(lang, "useThisType")}
-                            className="alt-pick flex min-h-11 min-w-0 flex-1 items-center gap-3 py-2 text-left"
+                            className="alt-pick flex min-h-11 min-w-0 flex-1 items-center gap-3.5 py-2 text-left"
                           >
-                            <ArrowsRightLeftIcon
-                              className="alt-pick-icon h-4 w-4 shrink-0"
-                              strokeWidth={1.75}
-                              aria-hidden
-                            />
-                            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
-                              <span translate="no" className="plate-type min-w-0 text-[0.9375rem] leading-snug text-[var(--color-ink)]">
+                            <SwapArrows className="alt-pick-icon h-4 w-4 shrink-0" strokeWidth={1.75} />
+                            <span className="alt-fit flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+                              <span
+                                translate="no"
+                                style={{ "--chars": shown.length } as CSSProperties}
+                                className="plate-type min-w-0 text-[0.9375rem] leading-snug text-[var(--color-ink)]"
+                              >
                                 {modelNodes(shown)}
                               </span>
                               {r.model === firstModel || safe ? (
-                                <span className={cx("plate-badge plate-badge-sm shrink-0", safe && "is-roomy")}>
+                                <span
+                                  className={cx("plate-badge plate-badge-sm shrink-0", safe && "is-roomy")}
+                                  title={safe ? t(lang, "allRound") : undefined}
+                                >
                                   {safe ? (
                                     <ShieldCheckIcon className="h-[13px] w-[13px]" strokeWidth={2} aria-hidden />
                                   ) : null}
-                                  {t(lang, safe ? "allRound" : "recommended")}
+                                  {/* Phones keep the shield and its ground only (2026-12-12 Eric). */}
+                                  <span className={safe ? "max-sm:sr-only" : undefined}>
+                                    {t(lang, safe ? "allRound" : "recommended")}
+                                  </span>
                                 </span>
                               ) : null}
                             </span>
@@ -246,6 +270,7 @@ export function ResultCard({
           </div>
         ) : null}
         </div>
+        )}
         <div className="plate-foot">
           <p>{t(lang, "disclaimer")}</p>
           <nav className="no-print" aria-label={t(lang, "navTerms")}>
@@ -255,5 +280,76 @@ export function ResultCard({
         </div>
       </section>
     </>
+  );
+}
+
+/** The rows a type needs, with what is in them. */
+function waitRows(lang: Lang, form: FormState): { label: string; value: string | null }[] {
+  const kv = (n: number) => (n > 0 ? `${n} kV` : null);
+  const voltage =
+    form.kind === "auto"
+      ? [
+          { label: t(lang, "hvKv"), value: kv(form.hvKv) },
+          { label: t(lang, "mvKv"), value: kv(form.mvKv) },
+        ]
+      : [{ label: t(lang, "umWinding"), value: kv(form.windingRatedKv) }];
+  const duty =
+    form.currentMode === "capacity"
+      ? { label: t(lang, "transformerMva"), value: form.transformerMva > 0 ? `${form.transformerMva} MVA` : null }
+      : {
+          label: t(lang, form.currentBasis === "rated" ? "basisRated" : "basisLowest"),
+          value: form.input.throughCurrentA > 0 ? `${form.input.throughCurrentA} A` : null,
+        };
+  return [...voltage, duty];
+}
+
+/** Takes the person to a row of the form by its label and opens it. */
+function goToRow(label: string) {
+  const row = [...document.querySelectorAll<HTMLElement>(".row")].find(
+    (r) => r.querySelector(".row-label")?.textContent === label,
+  );
+  const control = row?.querySelector<HTMLElement>("input, button, select");
+  if (!row || !control) return;
+  row.scrollIntoView({ block: "center", behavior: "smooth" });
+  control.focus({ preventScroll: true });
+  if (control.tagName !== "INPUT") control.click();
+}
+
+/**
+ * The duty is not filled in yet (2026-12-12 Eric: "太简陋了，而且要说明哪里
+ * 没填全"): the rows a type needs, each filled one ticked with its value, each
+ * empty one a way to it. No loads or sketch until there is something to show.
+ */
+function WaitList({ lang, form }: { lang: Lang; form: FormState }) {
+  const rows = waitRows(lang, form);
+  return (
+    <div className="plate-wait">
+      <span className="plate-wait-icon" aria-hidden>
+        <PencilSquareIcon className="h-5 w-5" />
+      </span>
+      <p className="plate-wait-title">{t(lang, "needInput")}</p>
+      <ul className="plate-wait-list">
+        {rows.map((r) => (
+          <li key={r.label}>
+            {r.value != null ? (
+              <div className="plate-wait-row is-done">
+                <CheckCircleIcon className="plate-wait-mark h-5 w-5" aria-hidden />
+                <span className="plate-wait-k">{r.label}</span>
+                <span className="plate-wait-v">{r.value}</span>
+              </div>
+            ) : (
+              <button type="button" className="plate-wait-row is-todo" onClick={() => goToRow(r.label)}>
+                <span className="plate-wait-dot" aria-hidden />
+                <span className="plate-wait-k">{r.label}</span>
+                <span className="plate-wait-go">
+                  {t(lang, "fillIn")}
+                  <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden />
+                </span>
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -339,12 +339,12 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Neutral insulation not given: sized at Um ([\d.]+) kV; the order specification \(OS\) decides\.$/,
+    /^No neutral insulation: Um ([\d.]+) kV auto-filled\.$/,
     (m) => ({
-      vi: `Chưa cho cách điện trung tính: tạm chọn theo Um ${m[1]} kV, theo quy cách đặt hàng (OS).`,
-      es: `Aislamiento del neutro no indicado: dimensionado a Um ${m[1]} kV; decide la especificación de pedido (OS).`,
-      tr: `Nötr yalıtımı verilmedi: Um ${m[1]} kV ile seçildi; sipariş şartnamesi (OS) belirler.`,
-      id: `Isolasi netral tidak diberikan: dipilih pada Um ${m[1]} kV; spesifikasi pesanan (OS) yang menentukan.`,
+      vi: `Thiếu cách điện trung tính: tự điền Um ${m[1]} kV.`,
+      es: `Neutro sin dato: Um ${m[1]} kV automático.`,
+      tr: `Nötr yalıtımı yok: Um ${m[1]} kV otomatik girildi.`,
+      id: `Isolasi netral kosong: Um ${m[1]} kV otomatis.`,
     }),
   ],
   [
@@ -430,12 +430,12 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Change-over selector above 110 kV: check the recovery voltage and quote the tie-in resistor as an option \(maker's Cw\/Ce needed\)\.$/,
+    /^Change-over selector above 110 kV: check with an engineer whether a tie-in resistor is needed; quote it as an option\.$/,
     () => ({
-      vi: "Bộ chọn đảo chiều trên 110 kV: kiểm tra điện áp phục hồi, chào điện trở ghim thế như tùy chọn (cần Cw/Ce của nhà sản xuất máy biến áp).",
-      es: "Preselector por encima de 110 kV: compruebe la tensión de recuperación y ofrezca la resistencia de fijación de potencial como opción (Cw/Ce del fabricante).",
-      tr: "110 kV üzeri ön seçici: geri dönüş gerilimini kontrol edin, potansiyel bağlama direncini opsiyon olarak teklif edin (üreticinin Cw/Ce değerleri gerekli).",
-      id: "Pemilih pembalik di atas 110 kV: periksa tegangan pulih, tawarkan resistor pengikat potensial sebagai opsi (perlu Cw/Ce dari pabrikan trafo).",
+      vi: "Bộ chọn đảo chiều trên 110 kV: hỏi kỹ sư xem có cần điện trở ghim thế không; chào giá như tùy chọn.",
+      es: "Preselector por encima de 110 kV: consulte con un ingeniero si hace falta la resistencia de fijación de potencial; ofrézcala como opción.",
+      tr: "110 kV üzeri ön seçici: potansiyel bağlama direncinin gerekip gerekmediğini bir mühendisle kontrol edin; opsiyon olarak teklif edin.",
+      id: "Pemilih pembalik di atas 110 kV: tanyakan ke insinyur apakah perlu resistor pengikat potensial; tawarkan sebagai opsi.",
     }),
   ],
   [

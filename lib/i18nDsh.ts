@@ -32,8 +32,8 @@ export type DshGuideCopy = {
   safeT: string;
   offlineT: string;
   offlineB: string;
-  namingT: string;
-  namingB: string;
+  sameT: string;
+  sameB: string;
   updateT: string;
   updateB: string;
   docs: string;
@@ -42,7 +42,7 @@ export type DshGuideCopy = {
 const zh: DshGuideCopy = {
   tab: "DSH 插件",
   title: "DeepSeek Harness 插件",
-  lead: "AI 选好型号，在右侧面板查看参数和接线图，也能直接修改。离线可用，不含价格。",
+  lead: "AI 选好型号，在右侧面板查看参数和接线图，也能直接修改。离线可用。",
   shotAlt: "DeepSeek Harness 右侧面板里的选型网页",
   copyName: "复制插件名",
   s1t: "添加插件",
@@ -63,11 +63,11 @@ const zh: DshGuideCopy = {
   change: "容量改为 63 MVA 后，通过电流 367 A，换用 600 A 的开关。",
   safeT: "放心使用",
   offlineT: "离线可用",
-  offlineB: "选型程序和网页都在插件里，不联网也能用，参数不会发到外部。",
-  namingT: "国内型号",
-  namingB: "国内型号在前（VCM、VCV-G、CHVT），出口型号写在括号里，不用另外问。",
+  offlineB: "不联网也能用，参数不会发到外部。",
+  sameT: "和网页版一致",
+  sameB: "同一套选型程序，结果和网页版相同。",
   updateT: "一键更新",
-  updateB: "在插件页刷新，就能看到并安装新版本。",
+  updateB: "在插件页刷新，就能安装新版本。",
   docs: "完整说明",
 };
 
@@ -96,8 +96,8 @@ const en: DshGuideCopy = {
   safeT: "Safe to use",
   offlineT: "Works offline",
   offlineB: "The selector and the page are inside the plugin. Nothing is sent out.",
-  namingT: "Domestic type names",
-  namingB: "The domestic name first (VCM, VCV-G, CHVT), with the export name in brackets.",
+  sameT: "Same as the web page",
+  sameB: "The same selector inside, so the same type as the web page.",
   updateT: "One-click updates",
   updateB: "Refresh the Plugins page to see a new version, then update it there.",
   docs: "Full guide",
@@ -128,8 +128,8 @@ const vi: DshGuideCopy = {
   safeT: "Dùng yên tâm",
   offlineT: "Không cần mạng",
   offlineB: "Bộ chọn và trang web nằm trong plugin. Không gửi dữ liệu ra ngoài.",
-  namingT: "Tên kiểu trong nước",
-  namingB: "Tên trong nước đứng trước (VCM, VCV-G, CHVT), tên xuất khẩu trong ngoặc.",
+  sameT: "Giống trang web",
+  sameB: "Cùng một bộ chọn bên trong, nên ra cùng mã như trang web.",
   updateT: "Cập nhật một chạm",
   updateB: "Làm mới trang Plugins để thấy bản mới, rồi cập nhật ngay tại đó.",
   docs: "Hướng dẫn đầy đủ",
@@ -160,8 +160,8 @@ const es: DshGuideCopy = {
   safeT: "Seguro de usar",
   offlineT: "Funciona sin red",
   offlineB: "El selector y la página van dentro del plugin. No se envía nada fuera.",
-  namingT: "Nombres nacionales",
-  namingB: "Primero el nombre nacional (VCM, VCV-G, CHVT) y entre paréntesis el de exportación.",
+  sameT: "Igual que la web",
+  sameB: "Dentro va el mismo selector: da el mismo tipo que la web.",
   updateT: "Actualizar con un clic",
   updateB: "Recargue la página de plugins para ver la versión nueva e instálela allí.",
   docs: "Guía completa",
@@ -192,8 +192,8 @@ const tr: DshGuideCopy = {
   safeT: "Gönül rahatlığıyla",
   offlineT: "Ağ gerekmez",
   offlineB: "Seçici ve sayfa eklentinin içinde. Dışarıya hiçbir şey gönderilmez.",
-  namingT: "Yerli tip adları",
-  namingB: "Önce yerli ad (VCM, VCV-G, CHVT), parantez içinde ihracat adı.",
+  sameT: "Web sayfasıyla aynı",
+  sameB: "İçinde aynı seçici var; web sayfasıyla aynı tipi verir.",
   updateT: "Tek tıkla güncelleme",
   updateB: "Yeni sürümü görmek için eklenti sayfasını yenileyin, oradan güncelleyin.",
   docs: "Tam kılavuz",
@@ -224,8 +224,8 @@ const id: DshGuideCopy = {
   safeT: "Aman dipakai",
   offlineT: "Tanpa jaringan",
   offlineB: "Pemilih dan halamannya ada di dalam plugin. Tidak ada data yang dikirim keluar.",
-  namingT: "Nama tipe domestik",
-  namingB: "Nama domestik lebih dulu (VCM, VCV-G, CHVT), nama ekspor di dalam kurung.",
+  sameT: "Sama dengan web",
+  sameB: "Di dalamnya pemilih yang sama, jadi tipenya sama dengan web.",
   updateT: "Perbarui sekali klik",
   updateB: "Segarkan halaman plugin untuk melihat versi baru, lalu perbarui di sana.",
   docs: "Panduan lengkap",

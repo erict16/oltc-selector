@@ -17,9 +17,9 @@ describe("MCP page and release", () => {
     expect(yml).toContain(asWorkflow(MCP_FILES.js));
     expect(yml).toContain(asWorkflow(MCP_FILES.amd64));
     expect(asWorkflow(MCP_FILES.arm64)).toBe(asWorkflow(MCP_FILES.amd64));
-    expect(yml).toContain(MCP_FILES.sums);
+    expect(yml).not.toContain("SHA256SUMS");
     expect(yml).toContain(MCP_IMAGE.replace(APP_VERSION, "$V"));
-    expect(yml).toMatch(/for ARCH in amd64 arm64/);
+    expect(yml).toMatch(/for ARCH in amd64 arm64; do/);
     expect(mcpFileUrl(MCP_FILES.js)).toBe(
       `https://github.com/erict16/oltc-selector/releases/download/v${APP_VERSION}/oltc-mcp-${APP_VERSION}.js`,
     );
@@ -41,7 +41,6 @@ describe("MCP page and release", () => {
     const yml = readFileSync(path.join(root, ".github", "workflows", "release.yml"), "utf8");
     expect(yml).toContain("npm run pack:dsh");
     expect(yml).toContain(`pack-dsh/${DSH_FILE.replace(APP_VERSION, "$V")}`);
-    expect(yml).toMatch(/sha256sum oltc-mcp-\* oltc-selector-dsh-\*/);
     const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
     expect(pkg.scripts["pack:dsh"]).toMatch(/OLTC_EMBED=1 next build && node scripts\/pack-dsh\.mjs/);
     const pack = readFileSync(path.join(root, "scripts", "pack-dsh.mjs"), "utf8");

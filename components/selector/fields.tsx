@@ -3,7 +3,6 @@
 import { createContext, useContext, useEffect, useId, useState } from "react";
 import { ListBulletIcon } from "@heroicons/react/24/outline";
 import { decimalDraft, pastedDecimal } from "@/lib/decimal";
-import { WINDING_RATED_KV } from "@/lib/deriveUm";
 import { t, type Lang } from "@/lib/i18n";
 import { MenuSelect } from "./MenuSelect";
 
@@ -292,32 +291,5 @@ export function CardHead({
       </h2>
       {right}
     </div>
-  );
-}
-
-/** Rated-voltage menu with a custom entry. */
-export function KvField({
-  lang,
-  label,
-  kvValue,
-  onKv,
-}: {
-  lang: Lang;
-  label: string;
-  kvValue: number;
-  onKv: (kv: number) => void;
-}) {
-  return (
-    <Field label={label}>
-      <PickOrType
-        lang={lang}
-        value={kvValue}
-        options={WINDING_RATED_KV}
-        optionLabel={(v) => `${v} kV`}
-        unit="kV"
-        // 2026-11-07: "38,5" read as 385 in a type=number field.
-        onValue={(kv) => onKv(kv)}
-      />
-    </Field>
   );
 }

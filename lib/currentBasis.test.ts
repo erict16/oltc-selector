@@ -77,7 +77,11 @@ describe("current basis", () => {
     expect(j.basis.safetyK).toBe(1.2);
     expect(j.basis.dutyA).toBeCloseTo(396.8, 1);
     expect(cli([...base, "--basis", "rated"]).out).toContain("选型按额定 ×1.2 = 396.8 A");
-    expect(cli(["--iu", "300", "--um", "72.5", "--basis", "rated"]).code).not.toBe(0);
+    // #124: --iu takes --basis too (300 A rated × 1.2 = 360 A: not a 350 A type).
+    const iu = cli(["--iu", "300", "--um", "72.5", "--basis", "rated", "--naming", "export", "--no-update-check"]);
+    expect(iu.code).toBe(0);
+    expect(iu.out.split("\n")[0]).not.toMatch(/-350Y/);
+    expect(iu.out).toContain("需求 360 A");
   });
 
   it("MCP passes basis to the CLI", () => {

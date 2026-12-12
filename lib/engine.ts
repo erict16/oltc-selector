@@ -1406,9 +1406,9 @@ export function selectOltc(input: SelectInput): SelectOutput {
               : (input.tapWindingKv ?? 0) > 121)
           ) {
             cautionsEn.push(
-              "Change-over selector above 110 kV: check the recovery voltage and quote the tie-in resistor as an option (maker's Cw/Ce needed).",
+              "Change-over selector above 110 kV: check with an engineer whether a tie-in resistor is needed; quote it as an option.",
             );
-            cautionsZh.push("110 kV 以上正反调或粗细调须核恢复电压，请厂家提供 Cw、Ce，报价时电位电阻列为可选。");
+            cautionsZh.push("110 kV 以上正反调或粗细调：请与工程师核对是否需要电位电阻，报价时列为可选。");
           }
         }
         if (wide) {

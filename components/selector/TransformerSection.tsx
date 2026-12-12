@@ -11,7 +11,8 @@ import {
   type TransformerKind,
   type WindingConnection,
 } from "@/lib/transformer";
-import { CardHead, Field, FieldSelect, KvField, controlClass } from "./fields";
+import { CardHead, Field, FieldSelect, controlClass } from "./fields";
+import { KvField } from "./NumberCombo";
 import type { FormActions } from "./useFormActions";
 import { WithstandRows } from "./WithstandRows";
 

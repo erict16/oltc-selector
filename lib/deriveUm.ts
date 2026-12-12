@@ -3,10 +3,12 @@ import type { SelectInput } from "./types";
 /**
  * Tap-side *rated* voltage Un (调压侧，接在开关上的那档)，不是变压器高压，也不是开关 Um。
  *
- * Menu is nameplate kV people actually see (33 / 69 / 115 / 138 / 230), not only IEC round numbers.
+ * Menu is nameplate kV people actually see (33 / 115 / 132 / 230), not only IEC round numbers.
+ * Nine, so 自定义 shows without scrolling (2026-12-12 Eric: "选项少1/4");
+ * 69, 138 and 330 are typed.
  */
 export const WINDING_RATED_KV = [
-  33, 35, 66, 69, 110, 115, 132, 138, 150, 220, 230, 330,
+  33, 35, 66, 110, 115, 132, 150, 220, 230,
 ] as const;
 
 /** First-paint tap-side Un. 110 kV is the common HV class; star still → Um 72.5. */

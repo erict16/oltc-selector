@@ -1,19 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { isOctc as formIsOctc, type FormState } from "@/lib/formState";
 import { t, type Lang } from "@/lib/i18n";
 import type { SelectInput } from "@/lib/types";
-import { CardHead, Field, FieldSelect, PickOrType, controlClass } from "./fields";
+import { CardHead, Field, FieldSelect, controlClass } from "./fields";
 import type { FormActions } from "./useFormActions";
 
-const SAFETY_K_OPTIONS = [
-  1, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6, 1.7, 1.8,
-] as const;
-
-
-
-/** Card 3: on-load or off-circuit, interrupter, construction, mounting, insulation, safety factor. */
+/** Card 3: on-load or off-circuit, interrupter, construction, mounting. */
 export function SwitchSection({
   lang,
   form,
@@ -23,10 +16,9 @@ export function SwitchSection({
   form: FormState;
   actions: FormActions;
 }) {
-  const { input, safetyK } = form;
-  const { patch, setOffCircuit, setArc, setMounting, commitSafetyK, setCurrentBasis } = actions;
+  const { input } = form;
+  const { patch, setOffCircuit, setArc, setMounting } = actions;
   const isOctc = formIsOctc(form);
-  const [safetyKCustom, setSafetyKCustom] = useState(false);
   return (
     <section aria-label={t(lang, "cardSwitch")} className="sheet-section">
       <CardHead title={t(lang, "cardSwitch")} />
@@ -103,30 +95,6 @@ export function SwitchSection({
             </FieldSelect>
           </Field>
 
-          {form.currentMode === "capacity" ? (
-            <Field label={t(lang, "currentBasis")}>
-              <FieldSelect
-                className={controlClass}
-                value={form.currentBasis}
-                onChange={(e) => setCurrentBasis(e.target.value === "rated" ? "rated" : "lowest_tap")}
-              >
-                <option value="lowest_tap">{t(lang, "basisLowest")}</option>
-                <option value="rated">{t(lang, "basisRated")}</option>
-              </FieldSelect>
-            </Field>
-          ) : null}
-          <Field label={t(lang, "safetyK")}>
-            <PickOrType
-              lang={lang}
-              value={safetyK > 0 ? safetyK : 1}
-              options={SAFETY_K_OPTIONS}
-              optionLabel={(n) => `×${n}`}
-              prefix="×"
-              custom={safetyKCustom}
-              onCustom={setSafetyKCustom}
-              onValue={commitSafetyK}
-            />
-          </Field>
       </div>
     </section>
   );
