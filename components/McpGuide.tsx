@@ -3,15 +3,15 @@
 import {
   ArrowDownTrayIcon,
   ArrowLongRightIcon,
-  ArrowPathIcon,
   ArrowTopRightOnSquareIcon,
   ChatBubbleLeftIcon,
+  ComputerDesktopIcon,
   CheckIcon,
   CubeIcon,
   DocumentIcon,
   ExclamationTriangleIcon,
   EyeIcon,
-  LanguageIcon,
+  LockClosedIcon,
   ServerStackIcon,
   Square2StackIcon,
   WrenchScrewdriverIcon,
@@ -209,14 +209,12 @@ export function McpGuide() {
           </GuideStep>
         </ol>
 
-        <section className="cli-sec land-sec" aria-labelledby="mcp-safe-h">
-          <h2 id="mcp-safe-h" className="cli-sec-h">
-            {d.safeT}
-          </h2>
+        {/* No heading (2026-12-12 Eric): the three facts speak for themselves. */}
+        <section className="land-band" aria-label={d.safeT}>
           <ul className="land-facts">
-            <LandFact icon={<ArrowPathIcon />} title={c.freshT} body={c.freshB} />
+            <LandFact icon={<ComputerDesktopIcon />} title={c.localT} body={c.localB} />
+            <LandFact icon={<LockClosedIcon />} title={c.privT} body={c.privB} />
             <LandFact icon={<EyeIcon />} title={c.readT} body={c.readB} />
-            <LandFact icon={<LanguageIcon />} title={c.namingT} body={c.namingB} />
           </ul>
         </section>
 

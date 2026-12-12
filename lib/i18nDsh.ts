@@ -32,10 +32,10 @@ export type DshGuideCopy = {
   safeT: string;
   offlineT: string;
   offlineB: string;
-  sameT: string;
-  sameB: string;
-  updateT: string;
-  updateB: string;
+  privT: string;
+  privB: string;
+  readT: string;
+  readB: string;
   docs: string;
 };
 
@@ -63,11 +63,11 @@ const zh: DshGuideCopy = {
   change: "容量改为 63 MVA 后，通过电流 367 A，换用 600 A 的开关。",
   safeT: "特点",
   offlineT: "离线可用",
-  offlineB: "不联网，参数不外传。",
-  sameT: "结果一致",
-  sameB: "和网页版同一套程序。",
-  updateT: "一键更新",
-  updateB: "插件页刷新就能更新。",
+  offlineB: "不联网也能用。",
+  privT: "不传数据",
+  privB: "工况参数不发到外部。",
+  readT: "只读不写",
+  readB: "只计算，不改数据。",
   docs: "完整说明",
 };
 
@@ -95,11 +95,11 @@ const en: DshGuideCopy = {
   change: "At 63 MVA the through current is 367 A, so it moves up to the 600 A size.",
   safeT: "Features",
   offlineT: "Works offline",
-  offlineB: "The selector and the page are inside the plugin. Nothing is sent out.",
-  sameT: "Same as the web page",
-  sameB: "The same selector inside, so the same type as the web page.",
-  updateT: "One-click updates",
-  updateB: "Refresh the Plugins page to see a new version, then update it there.",
+  offlineB: "No internet needed.",
+  privT: "No data sent",
+  privB: "Your duty data stays with you.",
+  readT: "Read-only",
+  readB: "It never changes files or data.",
   docs: "Full guide",
 };
 
@@ -127,11 +127,11 @@ const vi: DshGuideCopy = {
   change: "Ở 63 MVA, dòng qua là 367 A nên chuyển lên cỡ 600 A.",
   safeT: "Đặc điểm",
   offlineT: "Không cần mạng",
-  offlineB: "Bộ chọn và trang web nằm trong plugin. Không gửi dữ liệu ra ngoài.",
-  sameT: "Giống trang web",
-  sameB: "Cùng một bộ chọn bên trong, nên ra cùng mã như trang web.",
-  updateT: "Cập nhật một chạm",
-  updateB: "Làm mới trang Plugins để thấy bản mới, rồi cập nhật ngay tại đó.",
+  offlineB: "Dùng được khi không có mạng.",
+  privT: "Không gửi dữ liệu",
+  privB: "Thông số không gửi ra ngoài.",
+  readT: "Chỉ đọc",
+  readB: "Không sửa tệp hay dữ liệu.",
   docs: "Hướng dẫn đầy đủ",
 };
 
@@ -159,11 +159,11 @@ const es: DshGuideCopy = {
   change: "Con 63 MVA la corriente de paso es 367 A, así que sube al tamaño de 600 A.",
   safeT: "Características",
   offlineT: "Funciona sin red",
-  offlineB: "El selector y la página van dentro del plugin. No se envía nada fuera.",
-  sameT: "Igual que la web",
-  sameB: "Dentro va el mismo selector: da el mismo tipo que la web.",
-  updateT: "Actualizar con un clic",
-  updateB: "Recargue la página de plugins para ver la versión nueva e instálela allí.",
+  offlineB: "No necesita internet.",
+  privT: "Sin envío de datos",
+  privB: "Sus datos no salen de su red.",
+  readT: "Solo lectura",
+  readB: "No cambia archivos ni datos.",
   docs: "Guía completa",
 };
 
@@ -191,11 +191,11 @@ const tr: DshGuideCopy = {
   change: "63 MVA'da geçiş akımı 367 A, bu yüzden 600 A boyutuna çıkar.",
   safeT: "Özellikler",
   offlineT: "Ağ gerekmez",
-  offlineB: "Seçici ve sayfa eklentinin içinde. Dışarıya hiçbir şey gönderilmez.",
-  sameT: "Web sayfasıyla aynı",
-  sameB: "İçinde aynı seçici var; web sayfasıyla aynı tipi verir.",
-  updateT: "Tek tıkla güncelleme",
-  updateB: "Yeni sürümü görmek için eklenti sayfasını yenileyin, oradan güncelleyin.",
+  offlineB: "İnternet olmadan çalışır.",
+  privT: "Veri gönderilmez",
+  privB: "Verileriniz dışarı çıkmaz.",
+  readT: "Salt okunur",
+  readB: "Dosya ya da veri değiştirmez.",
   docs: "Tam kılavuz",
 };
 
@@ -223,11 +223,11 @@ const id: DshGuideCopy = {
   change: "Pada 63 MVA arus lewatnya 367 A, jadi naik ke ukuran 600 A.",
   safeT: "Fitur",
   offlineT: "Tanpa jaringan",
-  offlineB: "Pemilih dan halamannya ada di dalam plugin. Tidak ada data yang dikirim keluar.",
-  sameT: "Sama dengan web",
-  sameB: "Di dalamnya pemilih yang sama, jadi tipenya sama dengan web.",
-  updateT: "Perbarui sekali klik",
-  updateB: "Segarkan halaman plugin untuk melihat versi baru, lalu perbarui di sana.",
+  offlineB: "Bisa dipakai tanpa internet.",
+  privT: "Data tak dikirim",
+  privB: "Data Anda tidak keluar.",
+  readT: "Hanya baca",
+  readB: "Tak mengubah file atau data.",
   docs: "Panduan lengkap",
 };
 const COPY: Record<Lang, DshGuideCopy> = { zh, en, vi, es, tr, id };

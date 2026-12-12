@@ -2,13 +2,13 @@
 
 import {
   ArrowDownTrayIcon,
-  ArrowPathIcon,
   ArrowTopRightOnSquareIcon,
   CheckIcon,
   ExclamationTriangleIcon,
   InformationCircleIcon,
-  ComputerDesktopIcon,
-  ShieldCheckIcon,
+  EyeIcon,
+  LockClosedIcon,
+  SignalSlashIcon,
   Square2StackIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
@@ -159,14 +159,12 @@ export function DshGuide() {
           </GuideStep>
         </ol>
 
-        <section className="cli-sec land-sec" aria-labelledby="dsh-safe-h">
-          <h2 id="dsh-safe-h" className="cli-sec-h">
-            {c.safeT}
-          </h2>
+        {/* No heading (2026-12-12 Eric): the three facts speak for themselves. */}
+        <section className="land-band" aria-label={c.safeT}>
           <ul className="land-facts">
-            <LandFact icon={<ShieldCheckIcon />} title={c.offlineT} body={c.offlineB} />
-            <LandFact icon={<ComputerDesktopIcon />} title={c.sameT} body={c.sameB} />
-            <LandFact icon={<ArrowPathIcon />} title={c.updateT} body={c.updateB} />
+            <LandFact icon={<SignalSlashIcon />} title={c.offlineT} body={c.offlineB} />
+            <LandFact icon={<LockClosedIcon />} title={c.privT} body={c.privB} />
+            <LandFact icon={<EyeIcon />} title={c.readT} body={c.readB} />
           </ul>
         </section>
 
