@@ -741,8 +741,14 @@ export function pickPm(f: FormState, raw: string): FormState {
     const pct = f.stepPercentPct > 0 ? f.stepPercentPct : 1.25;
     return commitRange({ ...f, pm: "", tapPlus: n, tapMinus: n, stepPercentPct: pct }, n, n, pct);
   }
-  const next: FormState = { ...f, pm: raw, tapRange: null };
   const n = Number(raw);
+  // Off-circuit and linear have no mid positions: ±2 is five positions, not
+  // the on-load table's seven (panel showed 6x5A with 工作位置数 7, 2026-12-12).
+  if (isLinear(f) && Number.isFinite(n) && n > 0) {
+    const pct = f.stepPercentPct > 0 ? f.stepPercentPct : isOctc(f) ? 2.5 : 1.25;
+    return commitRange({ ...f, pm: "" }, n, n, pct);
+  }
+  const next: FormState = { ...f, pm: raw, tapRange: null };
   if (!Number.isFinite(n) || n <= 0) return next;
   // Always the brochure mid for this ±N: mid 1 carried from ±4…±7 onto ±8
   // would emit 18171W instead of the commercial 10193W.

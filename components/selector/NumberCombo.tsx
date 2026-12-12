@@ -160,7 +160,11 @@ export function NumberCombo({
     }
   };
 
-  const toggleFromBox = () => {
+  // The row is a <label>: without preventDefault its click is passed on to
+  // the input, whose own click closed the list this one had just opened
+  // (2026-12-12 Eric: "最负分接电流有的时候点不开", a tap on the unit or past it).
+  const toggleFromBox = (e: React.MouseEvent) => {
+    e.preventDefault();
     const input = boxRef.current?.querySelector("input");
     if (open) {
       setOpen(false);

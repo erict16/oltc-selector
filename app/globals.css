@@ -34,6 +34,34 @@
   --radius-lg: 10px;
 }
 
+/* Light and dark (2026-12-13 Eric). Surfaces and the few fixed tints go
+   through these roles; html[data-theme="dark"] at the end of the file gives
+   each its dark value. lib/theme.ts sets the attribute before paint. */
+:root {
+  --surface: #fff;
+  --surface-rgb: 255 255 255;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f4f8;
+  --surface-hover: #e6eaf0;
+  --doc-bg: #fff;
+  --ink-rgb: 15 27 51;
+  --shadow-rgb: 15 27 51;
+  --on-ink: #fff;
+  --ink-hover: #26364a;
+  --icon-soft: #7d8898;
+  --control-hover-line: #aab3c1;
+  --sketch-dot: #d9e0ea;
+  --land-band-end: #f5f7fb;
+  --land-title-end: oklch(38% 0.05 258);
+  --caution-ink: oklch(36% 0.07 65);
+  --now-bg: oklch(95.5% 0.025 160);
+  --now-ink: oklch(42% 0.1 160);
+  --pulse-hi: #0369a1;
+  --pulse-lo: #bae6fd;
+  --bar-fill: #0284c7;
+  --bar-tight: #d97706;
+}
+
 html,
 body {
   min-height: 100dvh;
@@ -91,7 +119,7 @@ select,
 input[type="number"],
 input[type="text"] {
   appearance: none;
-  background-color: #fff;
+  background-color: var(--surface);
 }
 
 select {
@@ -147,7 +175,7 @@ select:open {
 /* Transformer sketch: tap points. */
 .tap-spot:hover .tap-spot-dot,
 .tap-spot:focus-visible .tap-spot-dot {
-  fill: color-mix(in oklch, var(--color-accent) 14%, white);
+  fill: color-mix(in oklch, var(--color-accent) 14%, var(--surface));
   stroke-dasharray: none;
 }
 .tap-spot:focus-visible text {
@@ -157,7 +185,7 @@ select:open {
 /* ── UI kit · one vocabulary for the whole app ────────────────────────── */
 
 ::selection {
-  background: color-mix(in oklch, var(--color-accent) 22%, white);
+  background: color-mix(in oklch, var(--color-accent) 22%, var(--surface));
   color: var(--color-ink);
 }
 :focus-visible {
@@ -168,8 +196,8 @@ select:open {
 .sheet {
   border: 1px solid var(--color-card-rule);
   border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgb(21 33 46 / 0.04);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04);
 }
 .sheet-section {
   padding: 1.375rem 1.25rem;
@@ -185,7 +213,7 @@ select:open {
 
 .topbar {
   border-bottom: 1px solid var(--color-card-rule);
-  background: rgb(255 255 255 / 0.94);
+  background: rgb(var(--surface-rgb) / 0.94);
   backdrop-filter: blur(8px);
 }
 
@@ -193,8 +221,8 @@ select:open {
 .plate {
   border: 1px solid var(--color-card-rule);
   border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgb(21 33 46 / 0.04);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04);
 }
 .plate-rule {
   border-top: 1px solid var(--color-rule);
@@ -228,7 +256,7 @@ select:open {
 
 .tap-spot:hover .tap-spot-dot,
 .tap-spot:focus-visible .tap-spot-dot {
-  fill: color-mix(in oklch, var(--color-accent) 16%, white);
+  fill: color-mix(in oklch, var(--color-accent) 16%, var(--surface));
 }
 .tap-spot:focus-visible text {
   text-decoration: underline;
@@ -270,7 +298,7 @@ select:open {
   padding: 0.625rem 0.75rem;
   font-size: 0.8125rem;
   line-height: 1.45;
-  color: oklch(36% 0.07 65);
+  color: var(--caution-ink);
 }
 @media (min-width: 640px) {
   .caution-list {
@@ -295,7 +323,7 @@ select:open {
   height: 0.3125rem;
   overflow: hidden;
   border-radius: 999px;
-  background: #e6eaef;
+  background: var(--surface-3);
 }
 .basis-bar i {
   position: absolute;
@@ -321,45 +349,15 @@ select:open {
   align-items: center;
   gap: 0.25rem;
   border-top: 1px solid var(--color-card-rule);
-  background: rgb(255 255 255 / 0.97);
+  background: rgb(var(--surface-rgb) / 0.97);
   padding: 0.5rem max(0.75rem, env(safe-area-inset-right))
     max(0.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-  box-shadow: 0 -6px 20px rgb(21 33 46 / 0.07);
+  box-shadow: 0 -6px 20px rgb(var(--shadow-rgb) / 0.07);
   backdrop-filter: blur(8px);
-  /* Coming in (2026-12-12 Eric: slower, polished). The bar rises like a
-     sheet (fast start, long soft landing) and stays opaque, so no grey
-     ghost of the page shows through. Its shadow comes in with it. Then the
-     type, its shield and the two icons rise in one after another. */
-  transition:
-    transform 560ms cubic-bezier(0.32, 0.72, 0, 1),
-    box-shadow 560ms ease;
-}
-.dock-fit .dock-type,
-.dock-fit .plate-badge,
-.result-dock > .dock-btn,
-.result-dock > .dock-jump {
-  transition-property: transform, opacity;
-  transition-duration: 480ms, 360ms;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease;
-}
-.dock-fit .dock-type { transition-delay: 90ms; }
-.dock-fit .plate-badge { transition-delay: 140ms; }
-.result-dock > .dock-btn { transition-delay: 210ms; }
-.result-dock > .dock-jump { transition-delay: 260ms; }
-/* The tag rises with its type, a beat behind; no pop of its own. */
-.result-dock.is-hidden .dock-type,
-.result-dock.is-hidden .plate-badge,
-.result-dock.is-hidden > .dock-btn,
-.result-dock.is-hidden > .dock-jump {
-  transform: translateY(10px);
-  opacity: 0;
-}
-.result-dock.is-hidden .dock-type,
-.result-dock.is-hidden .plate-badge,
-.result-dock.is-hidden > .dock-btn,
-.result-dock.is-hidden > .dock-jump {
-  transition-duration: 160ms;
-  transition-delay: 0ms;
+  /* Coming in (2026-12-12 Eric: "很自然的上移出来，不要 fade"): only the
+     bar moves, up from below the edge like a sheet, with a soft landing.
+     Nothing in it fades or moves on its own. */
+  transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 /* Focused fields are not scrolled in behind the dock. */
 @media (max-width: 1023px) {
@@ -399,82 +397,110 @@ select:open {
   }
 }
 .result-dock.is-hidden {
-  transform: translateY(calc(100% + 12px));
-  box-shadow: none;
+  /* Fully out of sight, the white run below it too. */
+  transform: translateY(calc(100% + 3rem));
   pointer-events: none;
-  /* Going away is quicker than coming in. */
-  transition:
-    transform 280ms cubic-bezier(0.4, 0, 0.9, 0.6),
-    box-shadow 200ms ease;
+  /* Going away: the same path down, a little quicker. */
+  transition: transform 300ms cubic-bezier(0.4, 0, 1, 1);
 }
-/* The tag as on the result card, the type on one line as large as fits up to
-   18 px, two plain icons: copy, and the blue arrow back to the result
-   (2026-12-12 Eric). */
+/* The bar along the bottom edge (2026-12-12 Eric picked C of four, no copy
+   button): the tag in words over the type, a round blue arrow on the
+   right. Its text starts where the cards' text starts (25 px). */
+.result-dock {
+  gap: 0.75rem;
+  /* 16 px over the tag's letters; a little more under the type (2026-12-12
+     Eric: "下方再增加一点padding"), so the bar does not sit on the edge. */
+  padding: 0.75rem max(1.5625rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1.5625rem, env(safe-area-inset-left));
+  border-top: 1px solid var(--color-line);
+  /* Plain white, no blur: a blurred layer redrawn on every frame of the
+     slide made it stutter on the iPhone. */
+  background: var(--surface);
+  backdrop-filter: none;
+  box-shadow: none;
+  will-change: transform;
+  /* iOS 26 Safari (2026-12-12 Eric's iPhone: the bar cut off at the bottom):
+     lifted by the part Safari draws below the visible screen (ResultDock
+     measures it). */
+  bottom: var(--dock-lift, 0px);
+}
+/* Its white runs on below its edge, so a bar drawn a little high shows no
+   strip of page under it. */
+.result-dock::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 3rem;
+  background: var(--surface);
+}
 .dock-fit {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  row-gap: 0.1875rem;
+  text-align: left;
   container-type: inline-size;
 }
-.dock-fit {
-  column-gap: 0.375rem;
-}
-.dock-type {
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  /* Room for the shield (about 2.6rem) after the type. */
-  font-size: clamp(0.875rem, calc((100cqi - 2.75rem) / (var(--chars, 20) * 0.6)), 1.125rem);
-}
-.dock-shield {
-  padding: 0 0.625rem;
-}
-.dock-btn,
-.dock-jump {
+.dock-tag {
   display: inline-flex;
-  height: 2.5rem;
-  width: 2.5rem;
-  min-width: 2.5rem;
-  flex-shrink: 0;
   align-items: center;
-  justify-content: center;
-  padding: 0;
-  border-radius: 10px;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+  color: var(--color-accent-strong);
+}
+.dock-tag.is-roomy {
+  color: var(--color-ok);
+}
+.dock-tag svg {
+  width: 14px;
+  height: 14px;
+}
+.dock-fit .dock-type {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-ink);
+  font-size: clamp(0.875rem, calc(100cqi / (var(--chars, 20) * 0.62)), 1.25rem);
+}
+.dock-empty {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-caption);
+}
+.dock-empty.is-error {
+  color: var(--color-danger);
+}
+.dock-jump {
+  display: grid;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
   touch-action: manipulation;
 }
-/* Hover: the copy icon tips and grows a touch, the arrow lifts toward the
-   result; a press sinks both (2026-12-12 Eric). Eased, once, not a loop. */
-.dock-btn .copy-swap-icon,
 .dock-jump svg {
+  width: 18px;
+  height: 18px;
   transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 @media (hover: hover) {
-  .dock-btn:hover .copy-swap-icon {
-    transform: rotate(-8deg) scale(1.1);
-  }
   .dock-jump:hover svg {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
   }
 }
-.dock-btn:active .copy-swap-icon,
 .dock-jump:active svg {
   transform: scale(0.88);
   transition-duration: 90ms;
-}
-@media (prefers-reduced-motion: reduce) {
-  .dock-btn .copy-swap-icon,
-  .dock-jump svg {
-    transition: none;
-    transform: none !important;
-  }
-}
-.dock-btn {
-  background: transparent;
-  color: var(--color-ink-2);
-}
-.dock-btn[data-on] {
-  color: var(--color-accent);
-}
-.dock-jump {
-  background: transparent;
-  color: var(--color-accent);
 }
 .dock-jump:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -506,7 +532,7 @@ select:open {
 }
 .page .topbar {
   border-bottom-color: var(--color-line);
-  background: rgb(255 255 255 / 0.92);
+  background: rgb(var(--surface-rgb) / 0.92);
 }
 
 /* Form cards */
@@ -522,8 +548,8 @@ select:open {
   padding: 0;
   border: 1px solid var(--color-line);
   border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgb(15 27 51 / 0.04);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04);
 }
 .page .sheet-section + .sheet-section {
   border-top: 1px solid var(--color-line);
@@ -567,7 +593,7 @@ select:open {
   height: 2.375rem;
   border: 1px solid var(--color-control-line);
   border-radius: 9px;
-  background-color: #fff;
+  background-color: var(--surface);
   box-shadow: var(--shadow-control);
   padding: 0 0.75rem;
   font-size: 0.875rem;
@@ -618,10 +644,10 @@ select.row-control,
   padding: 0.3125rem;
   border: 1px solid var(--color-line-2, #d3dae4);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   box-shadow:
-    0 1px 2px rgb(15 27 51 / 0.06),
-    0 12px 28px -8px rgb(15 27 51 / 0.2);
+    0 1px 2px rgb(var(--shadow-rgb) / 0.06),
+    0 12px 28px -8px rgb(var(--shadow-rgb) / 0.2);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   transform-origin: top;
@@ -655,7 +681,7 @@ select.row-control,
   cursor: pointer;
 }
 .menu-item[data-active] {
-  background: #f1f4f8;
+  background: var(--surface-3);
   color: var(--color-ink);
 }
 .menu-item[aria-selected="true"] {
@@ -717,7 +743,7 @@ select.row-control,
   justify-content: center;
   border: 1px solid var(--color-control-line);
   border-radius: 9px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: var(--shadow-control);
   color: var(--color-muted);
   transition: border-color 150ms ease, color 150ms ease;
@@ -776,7 +802,7 @@ select.row-control,
   overflow: hidden;
   border-color: var(--color-line);
   border-radius: 18px;
-  box-shadow: 0 1px 2px rgb(15 27 51 / 0.05), 0 20px 40px -24px rgb(15 27 51 / 0.22);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.05), 0 20px 40px -24px rgb(var(--shadow-rgb) / 0.22);
 }
 @media (max-width: 639px) {
   .page .plate {
@@ -787,7 +813,7 @@ select.row-control,
 }
 .plate-hero {
   border-bottom: 1px solid var(--color-line);
-  background: #f7f9fc;
+  background: var(--surface-2);
 }
 .plate-badge {
   display: inline-flex;
@@ -797,7 +823,7 @@ select.row-control,
   gap: 0.375rem;
   border-radius: 999px;
   /* srgb: an oklch mix with white drifts pink in Chromium. */
-  background: color-mix(in srgb, var(--color-accent) 10%, white);
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--surface));
   padding: 0 0.625rem 0 0.5rem;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -805,7 +831,7 @@ select.row-control,
 }
 /* Margin on every load (2026-11-17 Eric): green, not the accent. */
 .plate-badge.is-roomy {
-  background: color-mix(in srgb, var(--color-ok) 10%, white);
+  background: color-mix(in srgb, var(--color-ok) 10%, var(--surface));
   color: var(--color-ok);
 }
 /* The same tag on a 其他可选 row (2026-12-12 Eric). */
@@ -850,7 +876,7 @@ select.row-control,
   gap: 0.375rem;
   border: 1px solid var(--color-control-line);
   border-radius: 9px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: var(--shadow-control);
   padding: 0 0.875rem;
   font-size: 0.875rem;
@@ -882,6 +908,12 @@ select.row-control,
   padding-block: 0.375rem;
   margin-top: 1.125rem;
   border-top: 1px solid var(--color-line);
+}
+@media (max-width: 639px) {
+  .type-segs[data-cols="4"] {
+    grid-template-columns: minmax(max-content, 1fr) repeat(3, minmax(0, 1fr));
+    column-gap: 0.625rem;
+  }
 }
 .type-segs > div {
   min-width: 0;
@@ -984,7 +1016,7 @@ select.row-control,
   display: block;
   width: 100%;
   height: 0.375rem;
-  background: #edf0f4;
+  background: var(--surface-3);
 }
 .basis-row .basis-path {
   grid-column: 1 / -1;
@@ -1010,7 +1042,7 @@ select.row-control,
   place-items: center;
   border: 1px solid var(--color-line);
   border-radius: 12px;
-  background: #fbfcfe radial-gradient(circle, #d9e0ea 1px, transparent 1.2px) 0 0 / 16px 16px;
+  background: var(--surface-2) radial-gradient(circle, var(--sketch-dot) 1px, transparent 1.2px) 0 0 / 16px 16px;
   padding: 1rem;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1040,7 +1072,7 @@ select.row-control,
 }
 .lang-btn:hover,
 .lang-btn[data-open] {
-  background-color: #eef1f5;
+  background-color: var(--surface-3);
   color: var(--color-ink);
 }
 /* Language button, as GitHub, Vercel and Linear do it (2026-12-12 Eric):
@@ -1076,7 +1108,7 @@ select.row-control,
   padding: 0.3125rem;
   border: 1px solid var(--color-line, #e3e8ef);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   box-shadow:
     0 1px 2px oklch(24% 0.02 258 / 0.06),
     0 12px 32px oklch(24% 0.02 258 / 0.14);
@@ -1103,7 +1135,7 @@ select.row-control,
 }
 .lang-item:hover,
 .lang-item:focus-visible {
-  background: #f1f4f8;
+  background: var(--surface-3);
   color: var(--color-ink);
   outline: none;
 }
@@ -1151,24 +1183,24 @@ select.row-control,
   --color-control-line: #c6cdd8;
 }
 .page .plate-hero {
-  background: #fafbfc;
+  background: var(--surface-2);
 }
 .page .basis-bar {
-  background: #eceef2;
+  background: var(--surface-3);
 }
 /* Loads: a plain blue (2026-11-17 Eric: #2563eb read as purple on his
    screen). Tight and over keep amber and red. */
 .page .basis-bar i {
-  background: #0284c7;
+  background: var(--bar-fill);
 }
 .page .basis-row.is-tight .basis-bar i {
-  background: #d97706;
+  background: var(--bar-tight);
 }
 .page .basis-row.is-over .basis-bar i {
   background: var(--color-danger);
 }
 .page .stage-sketch {
-  background: #fcfcfd radial-gradient(circle, #d8dce3 1px, transparent 1.2px) 0 0 / 16px 16px;
+  background: var(--surface-2) radial-gradient(circle, var(--sketch-dot) 1px, transparent 1.2px) 0 0 / 16px 16px;
 }
 
 
@@ -1226,14 +1258,17 @@ select.row-control,
      bottom bar), about 22px each on a phone (2026-12-12 Eric). */
   margin-top: -1rem;
   /* A little more room at the sides than the cards (2026-12-12 Eric). */
-  padding: 0.25rem 2.5rem calc(4.25rem + env(safe-area-inset-bottom));
+  /* Room for the bottom bar (its two lines, 2026-12-12) and the same gap
+     again above it. */
+  padding: 0.25rem 2.5rem calc(4.3125rem + max(1rem, env(safe-area-inset-bottom)));
 }
 .page-foot nav {
   display: flex;
   flex-wrap: wrap;
-  /* On a phone the five links spread across the width (2026-12-12 Eric). */
-  justify-content: space-between;
-  gap: 0.25rem 0.75rem;
+  /* Right-aligned under the cards on narrow screens (2026-12-12 Eric; they
+     were spread across the width before). */
+  justify-content: flex-end;
+  gap: 0.25rem 1.25rem;
   font-size: 0.75rem;
 }
 @media (min-width: 1024px) {
@@ -1295,7 +1330,7 @@ select.row-control,
   html,
   body,
   .page {
-    background: #fff !important;
+    background: var(--surface) !important;
   }
   .page .topbar,
   .page form,
@@ -1522,7 +1557,7 @@ select.row-control,
   transition: background-color 150ms ease, color 150ms ease;
 }
 .topbar-nav a:hover {
-  background-color: #eef1f5;
+  background-color: var(--surface-3);
   color: var(--color-ink);
 }
 .topbar-nav a:focus-visible,
@@ -1566,7 +1601,7 @@ select.row-control,
 .page .sheet-section,
 .page .plate {
   border-radius: 16px;
-  box-shadow: 0 1px 2px rgb(15 27 51 / 0.04);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04);
 }
 
 /* The loads, then the type's own data, in one column beside the sketch. */
@@ -1659,7 +1694,7 @@ select.row-control,
 }
 .row-control:hover,
 .row-back:hover {
-  border-color: #aab3c1;
+  border-color: var(--control-hover-line);
 }
 select.row-control,
 .row-control.menu-btn {
@@ -1711,15 +1746,16 @@ select.row-control,
 }
 
 /* Header: solid, so the form does not show through as it scrolls under
-   (the 8 px blur did not hide text in Safari). The language icon ends on
-   the cards' right edge, not 10 px inside it. */
+   (the 8 px blur did not hide text in Safari). */
 .page .topbar {
-  background: #fff;
+  background: var(--surface);
   backdrop-filter: none;
 }
+/* Title on the cards' text edge (border + 24 px padding), the language
+   button ending on the cards' outer edge (2026-12-13 Eric). */
 @media (min-width: 640px) {
-  .topbar-lang {
-    margin-right: -0.625rem;
+  .page .topbar .mx-auto > :first-child {
+    margin-left: 1.5625rem;
   }
 }
 
@@ -1791,7 +1827,7 @@ select.row-control,
 /* The same light line as the card's own dividers (2026-12-12 Eric). */
 .alt-row {
   border: 1px solid var(--color-line);
-  background: #fff;
+  background: var(--surface);
   transition: border-color 150ms ease, background-color 150ms ease;
 }
 /* Same hover as the form's selects (2026-12-12 Eric). */
@@ -1799,7 +1835,7 @@ select.row-control,
   border-color: var(--color-control-line);
 }
 .alt-row:has(.alt-pick:active) {
-  background: #f8fafc;
+  background: var(--surface-2);
 }
 .alt-pick:focus-visible {
   outline: none;
@@ -1809,7 +1845,7 @@ select.row-control,
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 22%, transparent);
 }
 .alt-pick-icon {
-  color: #7d8898;
+  color: var(--icon-soft);
   transition: color 120ms ease;
 }
 .alt-row:hover .alt-pick-icon,
@@ -1818,8 +1854,21 @@ select.row-control,
 }
 /* On hover each swap arrow reaches out a little, the top one right and
    the bottom one left, and goes back on leave (2026-12-12 Eric). */
+.swap-arrows {
+  position: relative;
+  display: inline-block;
+}
+.swap-arrows > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Each arrow keeps a layer of its own at rest, so a hover moves only it and
+   nothing else in the row is redrawn (Safari). */
 .alt-pick-icon .swap-r,
 .alt-pick-icon .swap-l {
+  will-change: transform;
   transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .alt-row:hover .alt-pick-icon .swap-r,
@@ -1845,7 +1894,7 @@ select.row-control,
 }
 .page .topbar[data-scrolled] {
   border-bottom-color: var(--color-line);
-  box-shadow: 0 1px 12px rgb(15 23 42 / 0.05);
+  box-shadow: 0 1px 12px rgb(var(--shadow-rgb) / 0.05);
 }
 .brand-name {
   font-size: 1rem;
@@ -1859,7 +1908,7 @@ select.row-control,
   height: 1.375rem;
   align-items: center;
   border-radius: 999px;
-  background: #f1f4f8;
+  background: var(--surface-3);
   padding: 0 0.5rem;
   font-size: 0.6875rem;
   font-weight: 500;
@@ -1867,7 +1916,7 @@ select.row-control,
   transition: background-color 150ms ease, color 150ms ease;
 }
 .page .topbar-version:hover {
-  background: #e6eaf0;
+  background: var(--surface-hover);
   color: var(--color-ink);
 }
 .page .topbar-nav a {
@@ -1878,7 +1927,6 @@ select.row-control,
 @media (min-width: 640px) {
   .page .topbar-lang {
     margin-left: 0.5rem;
-    margin-right: -0.5rem;
     padding-left: 0.5rem;
     border-left: 1px solid var(--color-line);
   }
@@ -1910,7 +1958,7 @@ html.lang-wait body {
    left, command and output right), then examples / flags / AI assistant
    as tabs. Hairlines, not cards, except where a thing is a thing. */
 .topbar-nav a[aria-current="page"] {
-  background: #f1f4f8;
+  background: var(--surface-3);
   color: var(--color-ink);
 }
 .brand-link {
@@ -2015,7 +2063,7 @@ html.lang-wait body {
   font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: #fff;
+  color: var(--on-ink);
 }
 .cli-step h2 {
   margin: 0;
@@ -2045,7 +2093,7 @@ html.lang-wait body {
   padding: 1rem 1rem 1rem 1.125rem;
   border: 1px solid var(--color-line-2);
   border-radius: 12px;
-  background: #f8fafc;
+  background: var(--surface-2);
 }
 .cli-prompt p {
   flex: 1;
@@ -2065,7 +2113,7 @@ html.lang-wait body {
   padding: 0 0.75rem;
   border: 1px solid var(--color-line-2);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--color-ink-2);
@@ -2078,7 +2126,7 @@ html.lang-wait body {
   color: var(--color-accent);
 }
 .cli-copy.is-copied {
-  border-color: color-mix(in oklab, var(--color-ok) 35%, white);
+  border-color: color-mix(in oklab, var(--color-ok) 35%, var(--surface));
   color: var(--color-ok);
 }
 .cli-copy:focus-visible {
@@ -2138,7 +2186,7 @@ html.lang-wait body {
   gap: 0.375rem;
   margin: 0;
   padding: 0.625rem 1.125rem;
-  background: #f8fafc;
+  background: var(--surface-2);
   font-size: 0.8125rem;
   color: var(--color-ok);
 }
@@ -2224,7 +2272,7 @@ html.lang-wait body {
   padding: 0.25rem;
   overflow-x: auto;
   border-radius: 10px;
-  background: #f1f4f8;
+  background: var(--surface-3);
   scrollbar-width: none;
 }
 .cli-tab {
@@ -2241,9 +2289,9 @@ html.lang-wait body {
   color: var(--color-ink);
 }
 .cli-tab[aria-selected="true"] {
-  background: #fff;
+  background: var(--surface);
   color: var(--color-ink);
-  box-shadow: 0 1px 2px rgb(15 27 51 / 0.1), 0 0 0 1px rgb(15 27 51 / 0.04);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.1), 0 0 0 1px rgb(var(--shadow-rgb) / 0.04);
 }
 .cli-tab:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -2261,7 +2309,7 @@ html.lang-wait body {
   padding: 0.625rem 0.875rem;
   border: 1px solid var(--color-line-2);
   border-radius: 10px;
-  background: #f8fafc;
+  background: var(--surface-2);
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
@@ -2377,7 +2425,7 @@ html.lang-wait body {
 .cli-flag-vals code {
   padding: 0.0625rem 0.375rem;
   border-radius: 5px;
-  background: #f1f4f8;
+  background: var(--surface-3);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--color-muted);
@@ -2475,8 +2523,8 @@ html.lang-wait body {
   overflow: hidden;
   border: 1px solid var(--color-line-2);
   border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgb(15 27 51 / 0.04), 0 8px 24px -12px rgb(15 27 51 / 0.12);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04), 0 8px 24px -12px rgb(var(--shadow-rgb) / 0.12);
 }
 .mcp-dl-main {
   display: flex;
@@ -2523,7 +2571,7 @@ html.lang-wait body {
   background: var(--color-ink);
   font-size: 0.875rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--on-ink);
   touch-action: manipulation;
   transition: background-color 150ms ease, transform 150ms ease;
 }
@@ -2537,7 +2585,7 @@ html.lang-wait body {
   }
 }
 .mcp-btn:hover {
-  background: #26364a;
+  background: var(--ink-hover);
 }
 .mcp-btn:active {
   transform: scale(0.98);
@@ -2591,7 +2639,7 @@ html.lang-wait body {
   padding: 0 0.75rem;
   border: 1px solid var(--color-line-2);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--color-ink-2);
@@ -2610,7 +2658,7 @@ html.lang-wait body {
   gap: 0.5rem 1rem;
   padding: 0.625rem 1.25rem;
   border-top: 1px solid var(--color-line);
-  background: #f8fafc;
+  background: var(--surface-2);
   font-size: 0.8125rem;
 }
 .mcp-dl-foot a {
@@ -2679,7 +2727,7 @@ html.lang-wait body {
   overflow: hidden;
   border: 1px solid var(--color-line-2);
   border-radius: 12px;
-  background: #f8fafc;
+  background: var(--surface-2);
 }
 .mcp-code-head {
   display: flex;
@@ -2782,7 +2830,7 @@ html.lang-wait body {
 .mcp-io-in {
   padding: 0.125rem 0.5rem;
   border-radius: 6px;
-  background: #f1f4f8;
+  background: var(--surface-3);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--color-muted);
@@ -2827,7 +2875,7 @@ html.lang-wait body {
   display: flex;
   gap: 0.875rem;
   padding: 1.125rem 1.25rem;
-  background: #fff;
+  background: var(--surface);
 }
 .mcp-fact-icon {
   display: grid;
@@ -2836,7 +2884,7 @@ html.lang-wait body {
   height: 2rem;
   place-items: center;
   border-radius: 8px;
-  background: #f1f4f8;
+  background: var(--surface-3);
   color: var(--color-ink-2);
 }
 .mcp-fact-icon svg {
@@ -2860,12 +2908,14 @@ html.lang-wait body {
    White ground, one wide column, big quiet headings, hairlines instead of
    cards. Modelled on Linear, Cursor and Vercel's changelog and docs. */
 .doc-page {
-  background: #fff;
+  background: var(--doc-bg);
 }
 .doc-page .page-foot {
   border-top: 1px solid var(--color-line);
-  padding-top: 0.75rem;
-  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  /* The links in the middle of the band: the same 16 px above and below
+     (2026-12-13 Eric: 12 above, 24 below looked off). */
+  padding-top: 1rem;
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
 }
 .doc-page .page-foot .foot-dup {
   display: inline-flex;
@@ -2930,8 +2980,8 @@ html.lang-wait body {
   border-radius: 16px;
   background:
     radial-gradient(120% 80% at 100% 0%, rgb(2 132 199 / 0.06), transparent 60%),
-    #fff;
-  box-shadow: 0 1px 2px rgb(15 27 51 / 0.04), 0 24px 48px -32px rgb(15 27 51 / 0.25);
+    var(--surface);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04), 0 24px 48px -32px rgb(var(--shadow-rgb) / 0.25);
 }
 @media (min-width: 640px) {
   .pulse {
@@ -2990,7 +3040,7 @@ html.lang-wait body {
   display: block;
   width: 100%;
   border-radius: 3px 3px 1px 1px;
-  background: color-mix(in srgb, #0369a1 calc(30% + var(--k) * 70%), #bae6fd);
+  background: color-mix(in srgb, var(--pulse-hi) calc(30% + var(--k) * 70%), var(--pulse-lo));
   transform-origin: bottom;
   transform: scaleY(0);
   animation: pulse-grow 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -3009,7 +3059,7 @@ html.lang-wait body {
   top: 0.75rem;
   bottom: 0;
   width: 0;
-  border-left: 1px dashed rgb(15 23 42 / 0.22);
+  border-left: 1px dashed rgb(var(--ink-rgb) / 0.22);
   pointer-events: none;
 }
 .pulse-flag b {
@@ -3024,7 +3074,7 @@ html.lang-wait body {
   font-size: 0.6875rem;
   font-weight: 600;
   line-height: 1.4;
-  color: #fff;
+  color: var(--on-ink);
   white-space: nowrap;
 }
 .pulse-tip {
@@ -3037,8 +3087,8 @@ html.lang-wait body {
   padding: 0.625rem 0.75rem;
   border-radius: 10px;
   background: var(--color-ink);
-  color: #fff;
-  box-shadow: 0 12px 28px -12px rgb(15 23 42 / 0.5);
+  color: var(--on-ink);
+  box-shadow: 0 12px 28px -12px rgb(var(--shadow-rgb) / 0.5);
   pointer-events: none;
 }
 .pulse-tip p {
@@ -3144,12 +3194,12 @@ html.lang-wait body {
   height: 11px;
   border: 2px solid var(--color-line-2);
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface);
 }
-.log-rel.is-big::after {
+.log-rel.is-now::after {
   border-color: #0284c7;
   background: #0284c7;
-  box-shadow: 0 0 0 4px color-mix(in srgb, #0284c7 16%, white);
+  box-shadow: 0 0 0 4px color-mix(in srgb, #0284c7 16%, var(--surface));
 }
 .log-meta {
   display: flex;
@@ -3163,7 +3213,7 @@ html.lang-wait body {
 .log-ver {
   padding: 0.125rem 0.5rem;
   border-radius: 6px;
-  background: #f1f4f8;
+  background: var(--surface-3);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 600;
@@ -3171,7 +3221,7 @@ html.lang-wait body {
   transition: background-color 120ms ease;
 }
 .log-ver:hover {
-  background: #e6eaf0;
+  background: var(--surface-hover);
 }
 .log-ver:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -3184,10 +3234,10 @@ html.lang-wait body {
   height: 1.375rem;
   padding: 0 0.5625rem;
   border-radius: 999px;
-  background: oklch(95.5% 0.025 160);
+  background: var(--now-bg);
   font-size: 0.75rem;
   font-weight: 600;
-  color: oklch(42% 0.1 160);
+  color: var(--now-ink);
 }
 .log-now::before {
   content: "";
@@ -3213,10 +3263,10 @@ html.lang-wait body {
   overflow: hidden;
   border: 1px solid var(--color-line);
   border-radius: 12px;
-  background: #f4f6f9;
+  background: var(--surface-3);
   box-shadow:
-    0 1px 2px rgb(15 27 51 / 0.05),
-    0 18px 40px -24px rgb(15 27 51 / 0.3);
+    0 1px 2px rgb(var(--shadow-rgb) / 0.05),
+    0 18px 40px -24px rgb(var(--shadow-rgb) / 0.3);
 }
 .log-shot img {
   display: block;
@@ -3264,7 +3314,7 @@ html.lang-wait body {
   padding-left: 1rem;
   font-size: 0.9375rem;
   line-height: 1.75;
-  color: #334155;
+  color: var(--color-ink-2);
 }
 .log-notes li::before {
   content: "";
@@ -3279,7 +3329,7 @@ html.lang-wait body {
 .log-notes li code {
   padding: 0 0.25rem;
   border-radius: 4px;
-  background: #f4f6f9;
+  background: var(--surface-3);
   font-family: var(--font-mono);
   font-size: 0.85em;
   color: var(--color-ink);
@@ -3309,7 +3359,7 @@ html.lang-wait body {
   margin-bottom: 1.5rem;
   padding: 0.25rem;
   border-radius: 9px;
-  background: #f1f4f8;
+  background: var(--surface-3);
 }
 .legal-tabs a {
   padding: 0.3125rem 0.75rem;
@@ -3323,9 +3373,9 @@ html.lang-wait body {
   color: var(--color-ink);
 }
 .legal-tabs a[aria-current="page"] {
-  background: #fff;
+  background: var(--surface);
   color: var(--color-ink);
-  box-shadow: 0 1px 2px rgb(15 27 51 / 0.08), 0 0 0 1px rgb(15 27 51 / 0.04);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.08), 0 0 0 1px rgb(var(--shadow-rgb) / 0.04);
 }
 .legal-tabs a:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -3366,7 +3416,7 @@ html.lang-wait body {
   margin: 0 0 0 2rem;
   font-size: 0.9375rem;
   line-height: 1.75;
-  color: #334155;
+  color: var(--color-ink-2);
 }
 .legal-sec p + p {
   margin-top: 0.5rem;
@@ -3380,7 +3430,7 @@ html.lang-wait body {
 .legal-sec code {
   padding: 0 0.25rem;
   border-radius: 4px;
-  background: #f4f6f9;
+  background: var(--surface-3);
   font-family: var(--font-mono);
   font-size: 0.85em;
   color: var(--color-ink);
@@ -3423,7 +3473,7 @@ html.lang-wait body {
   padding: 0.625rem 0.75rem 0.625rem 0.875rem;
   border: 1px solid var(--color-line-2);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
 }
 .dsh-card-icon {
   width: 1.125rem;
@@ -3448,7 +3498,7 @@ html.lang-wait body {
   padding: 0 0.75rem;
   border: 1px solid var(--color-line-2);
   border-radius: 7px;
-  background: #fff;
+  background: var(--surface);
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--color-ink-2);
@@ -3588,7 +3638,7 @@ html.lang-wait body {
   background:
     radial-gradient(40% 45% at 30% 30%, rgb(56 132 255 / 0.10), transparent 70%),
     radial-gradient(35% 40% at 72% 42%, rgb(124 92 255 / 0.07), transparent 70%),
-    radial-gradient(rgb(15 27 51 / 0.07) 1px, transparent 1.2px) 0 0 / 22px 22px;
+    radial-gradient(rgb(var(--ink-rgb) / 0.07) 1px, transparent 1.2px) 0 0 / 22px 22px;
   -webkit-mask-image: radial-gradient(60% 60% at 50% 35%, #000 30%, transparent 75%);
   mask-image: radial-gradient(60% 60% at 50% 35%, #000 30%, transparent 75%);
   pointer-events: none;
@@ -3603,7 +3653,7 @@ html.lang-wait body {
   }
 }
 .land-title {
-  background: linear-gradient(180deg, var(--color-ink) 30%, oklch(38% 0.05 258));
+  background: linear-gradient(180deg, var(--color-ink) 30%, var(--land-title-end));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -3653,13 +3703,13 @@ html.lang-wait body {
   position: relative;
   margin: 0 0 4.5rem;
   padding: 0.5rem;
-  border: 1px solid rgb(15 27 51 / 0.08);
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
   border-radius: 20px;
-  background: rgb(255 255 255 / 0.6);
+  background: rgb(var(--surface-rgb) / 0.6);
   box-shadow:
-    0 1px 2px rgb(15 27 51 / 0.04),
-    0 30px 60px -30px rgb(15 27 51 / 0.28),
-    0 0 0 6px rgb(255 255 255 / 0.5);
+    0 1px 2px rgb(var(--shadow-rgb) / 0.04),
+    0 30px 60px -30px rgb(var(--shadow-rgb) / 0.28),
+    0 0 0 6px rgb(var(--surface-rgb) / 0.5);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   transform-origin: 50% 0;
@@ -3673,7 +3723,7 @@ html.lang-wait body {
   background:
     radial-gradient(70% 90% at 0% 0%, rgb(56 132 255 / 0.07), transparent 60%),
     radial-gradient(60% 80% at 100% 100%, rgb(124 92 255 / 0.06), transparent 60%),
-    #fbfcfe;
+    var(--surface-2);
 }
 @media (min-width: 640px) {
   .mcp-demo {
@@ -3688,8 +3738,8 @@ html.lang-wait body {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: rgb(15 27 51 / 0.12);
-  box-shadow: 0.875rem 0 0 rgb(15 27 51 / 0.12), 1.75rem 0 0 rgb(15 27 51 / 0.12);
+  background: rgb(var(--ink-rgb) / 0.12);
+  box-shadow: 0.875rem 0 0 rgb(var(--ink-rgb) / 0.12), 1.75rem 0 0 rgb(var(--ink-rgb) / 0.12);
 }
 .demo-chat {
   display: flex;
@@ -3714,7 +3764,7 @@ html.lang-wait body {
   padding: 0.4375rem 0.75rem;
   border: 1px solid var(--color-line);
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface);
   font-size: 0.8125rem;
   color: var(--color-muted);
   animation: land-up 500ms 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -3856,7 +3906,7 @@ html.lang-wait body {
   list-style: none;
   border: 1px solid var(--color-line-2);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
 }
 .land-asks li {
   display: flex;
@@ -3878,13 +3928,141 @@ html.lang-wait body {
   color: var(--color-caption);
 }
 
+/* MCP: special cases it also sizes. White cards, the type large, its
+   family code as a faint watermark behind it. */
+.land-edges {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+}
+@media (min-width: 640px) {
+  .land-edges {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.land-edges > div {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem 1.375rem;
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04);
+  transition:
+    transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 240ms ease,
+    border-color 240ms ease;
+}
+@media (hover: hover) {
+  .land-edges > div:hover {
+    transform: translateY(-3px);
+    border-color: rgb(56 132 255 / 0.35);
+    box-shadow:
+      0 1px 2px rgb(var(--shadow-rgb) / 0.04),
+      0 18px 36px -22px rgb(37 99 235 / 0.45);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .land-edges > div,
+  .land-edges > div:hover {
+    transition: none;
+    transform: none;
+  }
+}
+.land-edge-mark {
+  position: absolute;
+  top: -0.55rem;
+  right: -0.2rem;
+  z-index: -1;
+  font-family: var(--font-mono);
+  font-size: 3.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: rgb(var(--ink-rgb) / 0.045);
+  pointer-events: none;
+  user-select: none;
+}
+.land-edges dt {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+.land-edges dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
 /* Three facts side by side, no boxes. */
 .land-sec {
   margin-top: 1rem;
 }
+/* The three facts under the steps: one light panel, thin rules between
+   them on a wide screen, no heading (2026-12-13 Eric: not the dark one).
+   A faint dot grid that fades to the right, the icons in the accent. */
+.land-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: 1.5rem;
+  padding: 1.5rem 1.25rem;
+  border: 1px solid rgb(var(--ink-rgb) / 0.07);
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--surface-2), var(--land-band-end));
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04), 0 18px 40px -30px rgb(var(--shadow-rgb) / 0.25);
+}
+.land-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgb(var(--ink-rgb) / 0.09) 1px, transparent 1px);
+  background-size: 14px 14px;
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent 80%);
+  mask-image: linear-gradient(90deg, #000, transparent 80%);
+}
+.land-band .land-facts {
+  margin: 0;
+}
+.land-band .land-fact-icon {
+  color: var(--color-accent);
+}
+.land-band .land-fact-t {
+  color: var(--color-ink);
+}
+.land-band .land-fact-b {
+  color: var(--color-muted);
+}
+@media (min-width: 768px) {
+  .land-band {
+    padding: 1.75rem 0.5rem;
+  }
+  .land-band .land-facts {
+    gap: 0;
+  }
+  .land-band .land-fact {
+    padding: 0 1.5rem;
+  }
+  .land-band .land-fact + .land-fact {
+    border-left: 1px solid rgb(var(--ink-rgb) / 0.08);
+  }
+}
+.land-band + .cli-sec {
+  margin-top: 3rem;
+  padding-top: 0;
+  border-top: 0;
+}
 .land-facts {
   display: grid;
-  gap: 1.75rem 2.5rem;
+  gap: 1.25rem 1.5rem;
   margin: 1.5rem 0 0;
   padding: 0;
   list-style: none;
@@ -3894,31 +4072,40 @@ html.lang-wait body {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+/* A plain icon beside the title, the sentence under the title. */
+.land-fact {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  column-gap: 0.625rem;
+  align-items: start;
+}
 .land-fact-icon {
   display: grid;
-  width: 2.25rem;
-  height: 2.25rem;
+  height: 1.5rem;
   place-items: center;
-  border: 1px solid var(--color-line-2);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--color-ink-2);
+  color: var(--color-muted);
 }
 .land-fact-icon svg {
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 1.5;
+}
+.land-fact-b {
+  grid-column: 2;
 }
 .land-fact-t {
-  margin: 0.875rem 0 0;
+  margin: 0;
   font-size: 0.9375rem;
   font-weight: 600;
+  line-height: 1.5;
   color: var(--color-ink);
 }
 .land-fact-b {
-  margin: 0.375rem 0 0;
+  margin: 0.125rem 0 0;
   font-size: 0.875rem;
-  line-height: 1.65;
+  line-height: 1.6;
   color: var(--color-muted);
+  text-wrap: balance;
 }
 
 /* The plugin's step 1 table: one size for every value. */
@@ -4121,7 +4308,7 @@ html.lang-wait body {
   padding: 0 0.875rem;
   border: 1px solid var(--color-line-2);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--color-ink-2);
@@ -4204,18 +4391,18 @@ html.lang-wait body {
   justify-content: center;
   border-radius: 6px;
   /* Same size and grey as the other boxes' arrow (2026-12-12 review). */
-  color: #8793a6;
+  color: var(--icon-soft);
   cursor: pointer;
 }
 .combo:hover .combo-input {
-  border-color: #aab3c1;
+  border-color: var(--control-hover-line);
 }
 .combo[data-quiet]:not([data-open]) .combo-input:focus-visible {
   border-color: var(--color-control-line);
   box-shadow: var(--shadow-control);
 }
 .combo[data-quiet]:not([data-open]):hover .combo-input:focus-visible {
-  border-color: #aab3c1;
+  border-color: var(--control-hover-line);
 }
 .combo:not([data-quiet]) .combo-input:focus-visible {
   border-color: var(--color-accent);
@@ -4344,7 +4531,7 @@ html.lang-wait body {
   place-items: center;
   border: 1px solid var(--color-line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: var(--shadow-control);
   color: var(--color-muted);
 }
@@ -4399,7 +4586,7 @@ html.lang-wait body {
   transition: background-color 150ms ease;
 }
 .plate-wait-row.is-todo:hover {
-  background: #f6f8fb;
+  background: var(--surface-2);
 }
 .plate-wait-row.is-todo:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -4444,4 +4631,239 @@ html.lang-wait body {
   left: 0.25rem;
   right: 0.25rem;
   border-top: 1px solid var(--color-line);
+}
+
+/* Phones, tighter (2026-12-12 Eric: "有点宽了"). Narrower side gutters, a
+   16 px inset in the card and shorter gaps between the type, its parts,
+   the loads and the type's data. Desktop is unchanged. */
+@media (max-width: 639px) {
+  .page .sheet {
+    padding: 0 0.5rem;
+  }
+  .page .plate {
+    margin: 0 0.5rem;
+  }
+  .plate-top {
+    padding: 1rem 1rem 0.25rem;
+  }
+  .plate-top:not(.plate-hero) {
+    padding-bottom: 1rem;
+  }
+  .page .plate-type.plate-fit {
+    margin-top: 0.875rem;
+    font-size: min(1.875rem, calc((100cqi - 2rem) / (var(--chars) * 0.6)));
+  }
+  .type-segs {
+    margin-top: 0.75rem;
+    padding-block: 0.125rem;
+  }
+  .type-segs > div {
+    padding: 0.5rem 0;
+  }
+  .plate-mid {
+    padding: 1rem;
+    gap: 1rem;
+  }
+  .basis-row {
+    padding: 0.5rem 0;
+    row-gap: 0.25rem;
+  }
+  .basis-row:last-child {
+    padding-bottom: 0.875rem;
+  }
+  .spec-inline {
+    padding-top: 0.875rem;
+    row-gap: 0.625rem;
+  }
+  .page .caution-list {
+    margin: 0 1rem 1rem;
+  }
+  .alts-head,
+  .alts-list {
+    padding-inline: 1rem;
+  }
+  /* Every text edge on a phone is the cards' text edge: the gutter, the
+     card's 1 px line and its 16 px inset (25 px). The header title starts
+     there; the language button's text (10 px inside it) and the page links
+     end there. */
+  .page-foot {
+    padding-inline: calc(0.5rem + 1px + 1rem);
+  }
+  .page .topbar > div {
+    padding-left: calc(0.5rem + 1px + 1rem);
+    padding-right: calc(0.5rem + 1px + 1rem - 10px);
+  }
+}
+
+/* ── Dark (2026-12-13 Eric) ──────────────────────────────────────────────
+   A cool near-black ground, cards one step lighter, hairlines instead of
+   shadows, the same blue lifted for contrast. Text measured on the cards:
+   ink 14.6, ink-2 10.4, muted 6.0 (all above 4.5). */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #0b0e12;
+  --color-field: #12171d;
+  --color-card-rule: #262d37;
+  --color-ink: #e8edf4;
+  --color-ink-2: #c3ccd8;
+  --color-muted: #8f9aab;
+  --color-caption: #8f9aab;
+  --color-rule: #262d37;
+  --color-rule-2: #343c48;
+  --color-soft: #161c24;
+  --color-accent: #6b9bf2;
+  --color-accent-ink: #0b0e12;
+  --color-graphite: #e8edf4;
+  --color-ok: #4cc38a;
+  --color-warn: #e8b05a;
+  --color-warn-bg: rgb(232 176 90 / 0.1);
+  --color-danger: #f47b7b;
+  --color-err: #f47b7b;
+  --color-page: #0b0e12;
+  --color-line: #232a34;
+  --color-line-2: #2e3641;
+  --color-control-line: #38414e;
+  --color-accent-strong: #8fb4f6;
+  --shadow-control: 0 1px 2px rgb(0 0 0 / 0.4);
+
+  --surface: #151a21;
+  --surface-rgb: 21 26 33;
+  --surface-2: #11161c;
+  --surface-3: #1c232c;
+  --surface-hover: #262e39;
+  --doc-bg: #0e1116;
+  --ink-rgb: 232 237 244;
+  --shadow-rgb: 0 0 0;
+  --on-ink: #0b0e12;
+  --ink-hover: #ffffff;
+  --icon-soft: #6f7b8c;
+  --control-hover-line: #4f5a69;
+  --sketch-dot: #262e38;
+  --land-band-end: #0f1419;
+  --land-title-end: #9fb0c6;
+  --caution-ink: #ecc27e;
+  --now-bg: rgb(76 195 138 / 0.12);
+  --now-ink: #6fd3a2;
+  --pulse-hi: #4fb6f0;
+  --pulse-lo: #17324a;
+  --bar-fill: #4d9fe8;
+  --bar-tight: #e39a3b;
+}
+html[data-theme="dark"] .page,
+html[data-theme="dark"] .result-dock,
+html[data-theme="dark"] .menu-list {
+  --color-accent: #6b9bf2;
+  --color-ink: #e8edf4;
+  --color-ink-2: #c3ccd8;
+  --color-muted: #8f9aab;
+  --color-caption: #8f9aab;
+  --color-ok: #4cc38a;
+  --color-accent-strong: #8fb4f6;
+  --color-page: #0b0e12;
+  --color-line: #232a34;
+  --color-line-2: #2e3641;
+  --color-control-line: #38414e;
+}
+html[data-theme="dark"] .cli {
+  --cli-term-bg: #0a0d11;
+  --cli-accent-soft: rgb(107 155 242 / 0.1);
+  --cli-accent-line: rgb(107 155 242 / 0.35);
+}
+/* The header sits on the page ground; cards stand on it. */
+/* The header is one step above the ground with a hairline under it at
+   all times: in dark the two grounds are too close to part by tone alone
+   (2026-12-13 Eric). Scrolled, the line firms up and a shadow comes in. */
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .page .topbar {
+  background: #12161c;
+  border-bottom-color: #232a33;
+}
+html[data-theme="dark"] .page .topbar[data-scrolled] {
+  border-bottom-color: #2c343f;
+  box-shadow: 0 1px 16px rgb(0 0 0 / 0.45);
+}
+/* Shadows read as smudges on near-black: a hairline carries the edge. */
+html[data-theme="dark"] .plate,
+html[data-theme="dark"] .page .plate,
+html[data-theme="dark"] .page .sheet-section,
+html[data-theme="dark"] .sheet {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.02), 0 12px 32px -20px rgb(0 0 0 / 0.7);
+}
+html[data-theme="dark"] .result-dock {
+  box-shadow: 0 -1px 0 var(--color-line), 0 -10px 30px rgb(0 0 0 / 0.45);
+}
+html[data-theme="dark"] .land-band {
+  border-color: var(--color-line);
+}
+html[data-theme="dark"] .land::before {
+  opacity: 0.9;
+}
+html[data-theme="dark"] .land-edges > div {
+  border-color: var(--color-line);
+}
+html[data-theme="dark"] .land-show {
+  border-color: var(--color-line);
+}
+html[data-theme="dark"] .log-shot,
+html[data-theme="dark"] .dsh-show video {
+  /* Screenshots are light pictures: a quiet frame keeps them from glaring. */
+  border-color: var(--color-line);
+}
+/* A release with a dark picture shows the one matching the page. */
+.log-shot-dark {
+  display: none;
+}
+html[data-theme="dark"] .log-shot-light {
+  display: none;
+}
+html[data-theme="dark"] .log-shot-dark {
+  display: block;
+}
+html[data-theme="dark"] .log-shot a:not(.log-shot-dark) img,
+html[data-theme="dark"] .dsh-show video {
+  filter: brightness(0.92);
+}
+html[data-theme="dark"] ::selection {
+  background: rgb(107 155 242 / 0.35);
+}
+
+/* Theme switch: an icon button after the language button, its menu like
+   the language menu with an icon per choice. */
+.topbar-lang {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+.theme-menu {
+  min-width: 10.5rem;
+}
+.theme-item-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  color: var(--color-muted);
+}
+.lang-item[aria-checked="true"] .theme-item-icon {
+  color: var(--color-ink);
+}
+.theme-btn svg {
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.theme-btn[data-open] svg {
+  transform: rotate(-12deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-btn svg {
+    transition: none;
+  }
+}
+
+.theme-btn .theme-on-dark {
+  display: none;
+}
+html[data-theme="dark"] .theme-btn .theme-on-light {
+  display: none;
+}
+html[data-theme="dark"] .theme-btn .theme-on-dark {
+  display: block;
 }

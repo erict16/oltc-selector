@@ -56,6 +56,11 @@ export function commercialTypeExists(
   if (COMPOUND_NO_GRADE.has(s.id) && parsed.selectorSize) return false;
   if (s.id === "cv2" && parsed.currentA === 500) return false;
   if (s.id === "hwv" && parsed.selectorSize) return false;
+  // CVT brochure: 09 (contact pitch) + operating positions, at most 9.
+  if (s.id === "cvt") {
+    const m = /^09(\d{2})$/.exec(parsed.tapCode);
+    if (!m || Number(m[1]) < 3 || Number(m[1]) > (s.maxPositionsLinear ?? 9)) return false;
+  }
 
   if (phase === "III") {
     const conn = (parsed.connection || "Y") as "Y" | "D" | "any";

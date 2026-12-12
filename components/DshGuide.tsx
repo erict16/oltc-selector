@@ -2,13 +2,13 @@
 
 import {
   ArrowDownTrayIcon,
-  ArrowPathIcon,
   ArrowTopRightOnSquareIcon,
   CheckIcon,
   ExclamationTriangleIcon,
   InformationCircleIcon,
-  ComputerDesktopIcon,
-  ShieldCheckIcon,
+  EyeIcon,
+  LockClosedIcon,
+  SignalSlashIcon,
   Square2StackIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
@@ -31,7 +31,8 @@ const PANEL_TYPE = "VCV-GIII-600Y/72.5-10193W";
 /** A real DeepSeek Harness 0.2.2 window with the plugin's panel open
  *  (2026-12-11, v2.8.1), one in Chinese and one in English. */
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-/** public/dsh/demo.mp4, cut from a recording of the real app (2026-12-11). */
+/** public/dsh/demo.mp4, cut from one window-only recording of the real app
+ *  (2026-12-12): SHZV coarse-fine, a 3×CMI autotransformer, a WSL OCTC. */
 const DEMO_W = 1600;
 const DEMO_H = 1026;
 
@@ -158,14 +159,12 @@ export function DshGuide() {
           </GuideStep>
         </ol>
 
-        <section className="cli-sec land-sec" aria-labelledby="dsh-safe-h">
-          <h2 id="dsh-safe-h" className="cli-sec-h">
-            {c.safeT}
-          </h2>
+        {/* No heading (2026-12-12 Eric): the three facts speak for themselves. */}
+        <section className="land-band" aria-label={c.safeT}>
           <ul className="land-facts">
-            <LandFact icon={<ShieldCheckIcon />} title={c.offlineT} body={c.offlineB} />
-            <LandFact icon={<ComputerDesktopIcon />} title={c.sameT} body={c.sameB} />
-            <LandFact icon={<ArrowPathIcon />} title={c.updateT} body={c.updateB} />
+            <LandFact icon={<SignalSlashIcon />} title={c.offlineT} body={c.offlineB} />
+            <LandFact icon={<LockClosedIcon />} title={c.privT} body={c.privB} />
+            <LandFact icon={<EyeIcon />} title={c.readT} body={c.readB} />
           </ul>
         </section>
 

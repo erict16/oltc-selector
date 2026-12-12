@@ -80,7 +80,7 @@ export function CopyButton({
             : small
               ? // No grey block on a 其他可选 row: it ran into the row's edge. Same
                 // ink, line and size as the row's swap arrows (2026-12-12 Eric).
-                "text-[#7d8898] hover:text-[var(--color-ink)]"
+                "text-[var(--icon-soft)] hover:text-[var(--color-ink)]"
               : "text-[var(--color-caption)] hover:bg-[var(--color-field)] hover:text-[var(--color-ink)]",
       )}
       data-on={copied ? "" : undefined}

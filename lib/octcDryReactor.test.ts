@@ -318,3 +318,20 @@ describe("F12 OCTC letter A up to 145 kV", () => {
     ).toBe("WSLIV-600D/126-6x5B");
   });
 });
+
+describe("CVT dry-type is linear: ±N is 2N+1 positions (2026-12-12)", () => {
+  const model = (line: string) => {
+    let out = "";
+    runCli(["--json", "--no-update-check", "--line", line, "--tap", "line", "--mount", "dry"], {
+      stdout: (s) => (out += s),
+      stderr: () => {},
+    });
+    return JSON.parse(out) as { model: string; cautionsZh?: string[] };
+  };
+  it("±2 is 0905, ±4 is 0909, with no Fig. 3-3 caution", () => {
+    const a = model("1MVA 10±2x2.5%/0.4kV Dyn11");
+    expect(a.model).toBe("CVTIII-160D/12-0905");
+    expect(JSON.stringify(a)).not.toContain("10073W");
+    expect(model("2.5MVA 10±4x2.5%/0.4kV Dyn11").model).toBe("CVTIII-160D/12-0909");
+  });
+});

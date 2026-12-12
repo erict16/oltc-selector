@@ -32,10 +32,10 @@ export type DshGuideCopy = {
   safeT: string;
   offlineT: string;
   offlineB: string;
-  sameT: string;
-  sameB: string;
-  updateT: string;
-  updateB: string;
+  privT: string;
+  privB: string;
+  readT: string;
+  readB: string;
   docs: string;
 };
 
@@ -61,13 +61,13 @@ const zh: DshGuideCopy = {
   s3t: "在面板里修改",
   s3b: "改好参数后点「发回对话」，AI 会读取面板，告诉你新型号。",
   change: "容量改为 63 MVA 后，通过电流 367 A，换用 600 A 的开关。",
-  safeT: "放心使用",
+  safeT: "特点",
   offlineT: "离线可用",
-  offlineB: "不联网也能用，参数不会发到外部。",
-  sameT: "和网页版一致",
-  sameB: "同一套选型程序，结果和网页版相同。",
-  updateT: "一键更新",
-  updateB: "在插件页刷新，就能安装新版本。",
+  offlineB: "不联网也能用。",
+  privT: "不传数据",
+  privB: "工况参数不发到外部。",
+  readT: "只读不写",
+  readB: "只计算，不改数据。",
   docs: "完整说明",
 };
 
@@ -93,13 +93,13 @@ const en: DshGuideCopy = {
   s3t: "Change it in the panel",
   s3b: "Change what you need, then press Send to chat. The agent reads the panel.",
   change: "At 63 MVA the through current is 367 A, so it moves up to the 600 A size.",
-  safeT: "Safe to use",
+  safeT: "Features",
   offlineT: "Works offline",
-  offlineB: "The selector and the page are inside the plugin. Nothing is sent out.",
-  sameT: "Same as the web page",
-  sameB: "The same selector inside, so the same type as the web page.",
-  updateT: "One-click updates",
-  updateB: "Refresh the Plugins page to see a new version, then update it there.",
+  offlineB: "No internet needed.",
+  privT: "No data sent",
+  privB: "Your data stays with you.",
+  readT: "Read-only",
+  readB: "Never changes your data.",
   docs: "Full guide",
 };
 
@@ -125,13 +125,13 @@ const vi: DshGuideCopy = {
   s3t: "Sửa trong bảng",
   s3b: "Sửa thông số cần thiết rồi bấm Send to chat. Agent sẽ đọc bảng.",
   change: "Ở 63 MVA, dòng qua là 367 A nên chuyển lên cỡ 600 A.",
-  safeT: "Dùng yên tâm",
+  safeT: "Đặc điểm",
   offlineT: "Không cần mạng",
-  offlineB: "Bộ chọn và trang web nằm trong plugin. Không gửi dữ liệu ra ngoài.",
-  sameT: "Giống trang web",
-  sameB: "Cùng một bộ chọn bên trong, nên ra cùng mã như trang web.",
-  updateT: "Cập nhật một chạm",
-  updateB: "Làm mới trang Plugins để thấy bản mới, rồi cập nhật ngay tại đó.",
+  offlineB: "Không cần Internet.",
+  privT: "Không gửi dữ liệu",
+  privB: "Dữ liệu không ra ngoài.",
+  readT: "Chỉ đọc",
+  readB: "Không sửa dữ liệu.",
   docs: "Hướng dẫn đầy đủ",
 };
 
@@ -157,13 +157,13 @@ const es: DshGuideCopy = {
   s3t: "Cámbielo en el panel",
   s3b: "Cambie lo que necesite y pulse Enviar al chat. El agente lee el panel.",
   change: "Con 63 MVA la corriente de paso es 367 A, así que sube al tamaño de 600 A.",
-  safeT: "Seguro de usar",
+  safeT: "Características",
   offlineT: "Funciona sin red",
-  offlineB: "El selector y la página van dentro del plugin. No se envía nada fuera.",
-  sameT: "Igual que la web",
-  sameB: "Dentro va el mismo selector: da el mismo tipo que la web.",
-  updateT: "Actualizar con un clic",
-  updateB: "Recargue la página de plugins para ver la versión nueva e instálela allí.",
+  offlineB: "No necesita internet.",
+  privT: "Sin envío de datos",
+  privB: "Sus datos no salen.",
+  readT: "Solo lectura",
+  readB: "No cambia sus datos.",
   docs: "Guía completa",
 };
 
@@ -189,13 +189,13 @@ const tr: DshGuideCopy = {
   s3t: "Panelde değiştirin",
   s3b: "Gerekeni değiştirip Send to chat'e basın. Agent paneli okur.",
   change: "63 MVA'da geçiş akımı 367 A, bu yüzden 600 A boyutuna çıkar.",
-  safeT: "Gönül rahatlığıyla",
+  safeT: "Özellikler",
   offlineT: "Ağ gerekmez",
-  offlineB: "Seçici ve sayfa eklentinin içinde. Dışarıya hiçbir şey gönderilmez.",
-  sameT: "Web sayfasıyla aynı",
-  sameB: "İçinde aynı seçici var; web sayfasıyla aynı tipi verir.",
-  updateT: "Tek tıkla güncelleme",
-  updateB: "Yeni sürümü görmek için eklenti sayfasını yenileyin, oradan güncelleyin.",
+  offlineB: "İnternet gerekmez.",
+  privT: "Veri gönderilmez",
+  privB: "Veriniz dışarı çıkmaz.",
+  readT: "Salt okunur",
+  readB: "Veri değiştirmez.",
   docs: "Tam kılavuz",
 };
 
@@ -221,13 +221,13 @@ const id: DshGuideCopy = {
   s3t: "Ubah di panel",
   s3b: "Ubah yang perlu, lalu tekan Send to chat. Agent membaca panelnya.",
   change: "Pada 63 MVA arus lewatnya 367 A, jadi naik ke ukuran 600 A.",
-  safeT: "Aman dipakai",
+  safeT: "Fitur",
   offlineT: "Tanpa jaringan",
-  offlineB: "Pemilih dan halamannya ada di dalam plugin. Tidak ada data yang dikirim keluar.",
-  sameT: "Sama dengan web",
-  sameB: "Di dalamnya pemilih yang sama, jadi tipenya sama dengan web.",
-  updateT: "Perbarui sekali klik",
-  updateB: "Segarkan halaman plugin untuk melihat versi baru, lalu perbarui di sana.",
+  offlineB: "Tanpa internet.",
+  privT: "Data tak dikirim",
+  privB: "Data Anda tidak keluar.",
+  readT: "Hanya baca",
+  readB: "Tidak mengubah data.",
   docs: "Panduan lengkap",
 };
 const COPY: Record<Lang, DshGuideCopy> = { zh, en, vi, es, tr, id };

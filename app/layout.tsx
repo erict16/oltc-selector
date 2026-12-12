@@ -1,31 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { LangProvider, SkipLink } from "@/components/LangProvider";
 import { LANG_OPTIONS, LANG_STORAGE_KEY } from "@/lib/i18n";
-// IBM Plex from npm files, bundled at build: the build never fetches
-// Google Fonts (it failed CI on 2026-11-07 and is blocked in mainland
-// China). Chinese uses the system face (PingFang / YaHei).
-// Latin, Latin Extended (tr) and Vietnamese only: no Cyrillic or Greek text here.
-import "@fontsource/ibm-plex-sans/latin-400.css";
-import "@fontsource/ibm-plex-sans/latin-ext-400.css";
-import "@fontsource/ibm-plex-sans/vietnamese-400.css";
-import "@fontsource/ibm-plex-sans/latin-500.css";
-import "@fontsource/ibm-plex-sans/latin-ext-500.css";
-import "@fontsource/ibm-plex-sans/vietnamese-500.css";
-import "@fontsource/ibm-plex-sans/latin-600.css";
-import "@fontsource/ibm-plex-sans/latin-ext-600.css";
-import "@fontsource/ibm-plex-sans/vietnamese-600.css";
-import "@fontsource/ibm-plex-sans/latin-700.css";
-import "@fontsource/ibm-plex-sans/latin-ext-700.css";
-import "@fontsource/ibm-plex-sans/vietnamese-700.css";
-import "@fontsource/ibm-plex-mono/latin-400.css";
-import "@fontsource/ibm-plex-mono/latin-ext-400.css";
-import "@fontsource/ibm-plex-mono/vietnamese-400.css";
-import "@fontsource/ibm-plex-mono/latin-500.css";
-import "@fontsource/ibm-plex-mono/latin-ext-500.css";
-import "@fontsource/ibm-plex-mono/vietnamese-500.css";
-import "@fontsource/ibm-plex-mono/latin-600.css";
-import "@fontsource/ibm-plex-mono/latin-ext-600.css";
-import "@fontsource/ibm-plex-mono/vietnamese-600.css";
+import { THEME_BAR, THEME_INIT } from "@/lib/theme";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import "./fonts.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -43,7 +21,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_BAR.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_BAR.dark },
+  ],
 };
 
 /**
@@ -69,6 +50,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <script dangerouslySetInnerHTML={{ __html: LANG_WAIT }} />
         {process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_EMBED && (
           <script dangerouslySetInnerHTML={{ __html: CLARITY }} />
@@ -76,6 +58,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         {/* Document scrolls. main is a column so the selector can fill the viewport. */}
+        <ThemeProvider>
         <LangProvider initial="zh">
           <SkipLink />
           <div className="flex min-h-dvh flex-col">
@@ -84,6 +67,7 @@ export default function RootLayout({
             </main>
           </div>
         </LangProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -80,7 +80,10 @@ export const SELECT_SHAPE = {
     .enum(["II", "IV", "V", "VI", "VII", "VIII"])
     .describe("Off-circuit wiring scheme. Off-circuit only. --series")
     .optional(),
-  mount: z.enum(["in-tank", "on-tank", "dry", "reactor"]).describe("Mounting. --mount").optional(),
+  mount: z
+    .enum(["in-tank", "on-tank", "dry", "reactor"])
+    .describe("Mounting. --mount. dry: a dry-type transformer (干变). reactor: a regulating shunt reactor (电抗器, Mvar), which takes the HWDK reactor switch.")
+    .optional(),
   medium: z.enum(["vacuum", "oil"]).describe("Switching medium (on-load). --vacuum / --oil").optional(),
   contact: z.string().describe('Off-circuit contact, e.g. "6x5". Off-circuit only. --contact').optional(),
   across_li: num("Stated LI withstand across the tap winding, distance a (kV). --across-li").optional(),
@@ -225,6 +228,15 @@ function tapCodeParts(code: string, lang: Lang): Record<string, unknown> | null 
     };
   }
   if (/^\d{1,2}$/.test(code)) return { operatingPositions: Number(code) };
+  // CVT: contact pitch 09 + operating positions (brochure CVTIII-160D/12-0909).
+  const cvt = /^(09)(0[1-9])$/.exec(code);
+  if (cvt) {
+    return {
+      contactPitch: 9,
+      operatingPositions: Number(cvt[2]),
+      regulation: lang === "zh" ? "线性调" : "linear",
+    };
+  }
   const contact = /^(\d+)x(\d+)([A-E])?$/i.exec(code);
   if (contact) {
     return {

@@ -35,6 +35,16 @@ const CASES: string[][] = [
   ["--line", "125MVA 225±8x1,25%/115/35kV YNa0d11"],
   ["--line", "180MVA 220±8x1.25%/115/37kV YNyn0d11"],
   ["--octc", "--iu", "800", "--um", "72.5", "--conn", "D", "--series", "II", "--contact", "6x5"],
+  // Off-circuit by capacity: the ± range must survive toOctc (2026-12-12).
+  ["--octc", "--mva", "50", "--kv", "110", "--tap", "neutral", "--pm", "2", "--step-pct", "2.5"],
+  ["--octc", "--line", "SZ-50000/110 110±2x2.5%/10.5kV YNd11", "--tap", "neutral"],
+  ["--octc", "--mva", "50", "--kv", "110", "--tap", "neutral"],
+  // Found by the 2026-12-12 sweep: each sent the panel a different type.
+  ["--line", "16MVA 35±3x2.5%/10.5kV Dyn11", "--tap", "line", "--winding", "delta"],
+  ["--line", "8MVA 35±3x2.5%/6.3kV YNd11", "--tap", "neutral", "--mount", "reactor"],
+  ["--line", "63MVA 110±8x1.25%/10.5kV YNd11", "--tap", "neutral", "--um", "126"],
+  ["--mva", "25", "--kv", "66", "--tap", "neutral", "--reg", "linear", "--pm", "9", "--step-pct", "1.5"],
+  ["--mva", "25", "--kv", "66", "--tap", "neutral", "--positions", "27", "--reg", "G"],
 ];
 
 describe("CLI argv → web form (#113)", () => {
@@ -51,6 +61,13 @@ describe("CLI argv → web form (#113)", () => {
     expect(f.transformerMva).toBe(50);
     expect(f.windingRatedKv).toBe(220);
     expect(f.safetyK).toBe(1.2);
+  });
+  it("off-circuit ±2 is five positions on the page (2026-12-12)", () => {
+    const argv = ["--octc", "--mva", "50", "--kv", "110", "--tap", "neutral", "--pm", "2", "--step-pct", "2.5"];
+    const f = formFromArgs(parseCliArgs(argv), argv);
+    expect(f.input.positions).toBe(5);
+    expect(f.tapPlus).toBe(2);
+    expect(f.tapMinus).toBe(2);
   });
   it("a bad argv gives no link", () => {
     expect(webHashFromArgv(["--iu", "abc"])).toBe("");

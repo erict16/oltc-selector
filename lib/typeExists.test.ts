@@ -201,4 +201,10 @@ describe("catalogue axes vs extracts", () => {
       expect(s.iiiConnections, id).toEqual(["Y"]);
     }
   });
+  it("CVT: pitch 09 and at most nine positions (brochure 0909)", () => {
+    expect(commercialTypeExists("CVTIII-160D/12-0909")).toBe(true);
+    expect(commercialTypeExists("CVTIII-160Y/12-0905")).toBe(true);
+    expect(commercialTypeExists("CVTIII-160D/12-0910")).toBe(false);
+    expect(commercialTypeExists("CVTIII-160D/12-10193W")).toBe(false);
+  });
 });

@@ -13,7 +13,13 @@ Rules from Eric. Each holds until he says otherwise.
   - Not: 「工况」右上角加了两个页签，右边的箭头可以展开常用值。 Yes: 修改了变压器容量和电流的填写方式：可以直接输入，也可以从常用值里选。
   - A big new feature may open with a livelier word: 上线了 DeepSeek Harness 插件 (Launched …), not 新增.
   - A small release gets one line. Only a big one (new feature, redesign) lists details and gets a screenshot, so attention goes to it. Notes before 3.0.0 stay as written.
-- **Cautions** (`cautionsZh` in `lib/transformer.ts`, `lib/engine.ts`): one line on the result card (about 45 characters). A value the program picked reads 「已自动按 … 选，请以订货规范为准」, never 「先按」/「暂按」; the plain neutral one is just 「未填中性点绝缘，自动按 Um 72.5 kV 填入。」 (one line on a phone). The English text feeds `lib/noteI18n.ts` for vi / es / tr / id: change them together.
+- **Cautions** (`cautionsZh` in `lib/transformer.ts`, `lib/engine.ts`): one line on the result card (about 45 characters). A value the program picked reads 「已自动按 … 选，请以订货规范为准」, never 「先按」/「暂按」; the plain neutral one is just 「未填中性点绝缘强度，自动按 Um 72.5 kV 填入。」 (one line on a phone). The English text feeds `lib/noteI18n.ts` for vi / es / tr / id: change them together.
+
+## Light and dark
+
+- The header has a theme switch after the language button: 跟随系统 / 浅色 / 深色 (`components/ThemeSwitcher.tsx`, kept in localStorage like the language). `THEME_INIT` in `lib/theme.ts` sets `html[data-theme]` before paint, so no flash.
+- Colours go through the roles at the top of `app/globals.css` (`--surface`, `--surface-2`, `--surface-3`, `--ink-rgb`, `--shadow-rgb`, `--on-ink`, …); `html[data-theme="dark"]` at the end gives each its dark value. Never a fixed white background (a test fails), never a new fixed tint without its dark value. Text on an ink background uses `--on-ink`.
+- The DSH panel follows the Harness: the plugin passes `?theme=` from `body[data-ds-dark-theme]` and posts `THEME_MESSAGE` when it changes (no reload). The address theme is never stored. Printing is always light.
 
 ## Selector form
 
@@ -49,7 +55,7 @@ Release: merge the version commit, then push tag `v<APP_VERSION>`; `.github/work
 
 ## Other pages
 
-- `/mcp/` and `/dsh/` are landings (`components/Landing.tsx`): CSS-only motion, off with reduced motion, 36px buttons, nothing extra. Subtitles and step lines stay on one line at desktop width (about 40 Chinese or 80 Latin characters). `/mcp/` is for ordinary users: one npx config; the intranet HTTP server sits in a closed `<details>`. The `/dsh/` video is window-only; its poster `public/dsh/demo.webp` is the video's first frame — re-make it with the video.
+- `/mcp/` and `/dsh/` are landings (`components/Landing.tsx`): CSS-only motion, off with reduced motion, 36px buttons, nothing extra. Subtitles and step lines stay on one line at desktop width (about 40 Chinese or 80 Latin characters). `/mcp/` is for ordinary users: one npx config; the intranet HTTP server sits in a closed `<details>`. Its 特殊工况也能选 list (`EDGE_TYPES` in `components/McpGuide.tsx`) is real CLI runs: re-run them when the engine changes a type. The `/dsh/` video is window-only; its poster `public/dsh/demo.webp` is the video's first frame — re-make it with the video.
 - `/agents/` (CLI page) has no header tab; the MCP page links to it. Its examples are real CLI runs: re-run them when the engine changes a type.
 - `/agents/`, `/changelog/`, `/terms/`, `/privacy/` share the white `.doc-page` column; no Notion style.
 - `/changelog/`: totals and a commits-per-day bar on top, then every release open, with a one-line `title` in all six languages. `RELEASE_META` in `lib/releaseNotes.ts` holds the day and, for a big redesign only, a screenshot (`scripts/changelog-shot.mjs`). Before a release: notes and title, then `npm run gen:activity`.

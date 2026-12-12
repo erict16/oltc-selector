@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.2.0 (2026-12-13)
+
+DeepSeek Harness runs of real cases (**2026-12-12 Eric**), phone and landing polish.
+
+- Dark mode (**2026-12-13 Eric**): a theme switch after the language button (follow the system, light, dark), on every page and on phones. Colours go through a few roles (`--surface`, `--surface-2`, `--surface-3`, `--ink-rgb`, `--shadow-rgb`, `--on-ink`) with dark values in `html[data-theme="dark"]`; `THEME_INIT` sets the theme before paint. The DSH plugin passes the Harness's light / dark as `?theme=` and follows a switch by message, without reloading the panel. Print stays light. The release picture has a dark twin (`imageDark` in `RELEASE_META`), shown when the page is dark.
+- CVT is linear only: ±N is 2N+1 positions (±2 is `…-0905`, was 0907); the type check refuses a CVT above nine positions, the explainer reads 0909 as pitch 9 + 9 positions, and the Fig. 3-3 caution no longer shows for CVT, CZ and HWDK. The result caption reads 9 under 0909, not 909.
+- Off-circuit ±N on the page is N+N+1 positions (±2 showed 7 beside 6x5A).
+- DSH plugin panel: the same type as the tool for line ranges, Um, linear ±N and positions; an off-circuit call without a range shows the CLI's ±2 type; no panel for a call the tool refused.
+- MCP: `mount=reactor` says it is the shunt reactor (电抗器), so an agent sizes a reactor with HWDK.
+- Narrow card: seven type parts on two lines; the bottom bar watches the result card itself.
+- MCP and DSH pages: three privacy facts on a light panel with a faint dot grid (no heading, icons in the accent; a dark one was tried and dropped); the MCP page lists four special cases with their real types; the explain example is a type that exists (`VCMIII-500Y/72.5B-10193W`). DSH page video remade (40 s).
+- Fonts: `app/fonts.css` declares Plex latin / latin-ext / vietnamese with their unicode-range (the per-subset @fontsource files had none, so every visit fetched all 18 faces, 250 KB). A Chinese or English page now fetches 6 (115 KB); full load on a throttled phone 3.4 s → 2.7 s. Taps were profiled: about 10 ms each, no hot spot.
+- Header on the selector page: the title on the cards' text edge, the language button ending on the cards' edge (**2026-12-13 Eric**).
+- Release notes: the blue dot marks the current release, not the ones with a screenshot.
+- README (en, zh) rewritten in plain words: a desktop shot in a window, two phones, four ways to use it; the hero SVG and old phone PNGs removed.
+
 ## 3.1.0 (2026-12-12)
 
 Phone and DSH plugin UI (**2026-12-12 Eric**), and the current basis on 按电流 (#124).

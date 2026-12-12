@@ -1,83 +1,100 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowUpIcon, ShieldCheckIcon } from "@heroicons/react/24/outline";
 import { displayModel } from "@/lib/domesticModel";
 import { useTypeNaming } from "@/lib/typeNaming";
 import { showsMinimumLabel } from "@/lib/engine";
 import { t, type Lang } from "@/lib/i18n";
-import { CopyButton } from "./CopyButton";
 import { cx } from "./fields";
 import { modelNodes } from "./resultParts";
 import type { Selection } from "./useSelection";
 
-/** Phones: the current type rides along at the bottom while the form scrolls; the arrow goes back up to the result, which comes first. */
+/**
+ * Phones: the current type rides along at the bottom while the form
+ * scrolls; a tap goes back up to the result, which comes first.
+ * A bar along the bottom edge (2026-12-12 Eric picked C of four): the tag in
+ * words over the type, a round blue arrow on the right, no copy button.
+ */
 export function ResultDock({
   lang,
   sel,
   hidden,
-  copiedModel,
-  copyModel,
   onJump,
 }: {
   lang: Lang;
   sel: Selection;
   /** The full result card is on screen. */
   hidden: boolean;
-  copiedModel: string | null;
-  copyModel: (text: string) => void;
   onJump: () => void;
 }) {
   const { primary, loose, sized, calcFailed, emptyKey } = sel;
   const naming = useTypeNaming(lang);
+  const minimum = primary ? showsMinimumLabel(loose) : false;
+  const barRef = useRef<HTMLDivElement>(null);
+  const [typing, setTyping] = useState(false);
+  // iOS 26 Safari sometimes draws a bottom-fixed bar below the visible
+  // screen after the toolbar shrinks and grows (WebKit bug 312149), so it
+  // looks cut off. Measure against the visible viewport and lift it by the
+  // difference. While the keyboard is up the bar steps away instead.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const bar = barRef.current;
+    if (!vv || !bar) return;
+    // Only when the visible viewport changes (the toolbar, the keyboard),
+    // never on every scroll, and only a changed lift is written: the slide
+    // stays a pure transform (2026-12-12 Eric: "动画又非常卡").
+    let frame = 0;
+    let lift = 0;
+    const setLift = (px: number) => {
+      if (px === lift) return;
+      lift = px;
+      bar.style.setProperty("--dock-lift", `${px}px`);
+    };
+    const fit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        // Pinch zoom shrinks the visible viewport too: leave it alone then.
+        if (vv.scale > 1.01) {
+          setTyping(false);
+          setLift(0);
+          return;
+        }
+        const keyboard = window.innerHeight - vv.height > 150;
+        setTyping(keyboard);
+        if (keyboard) return;
+        setLift(Math.max(0, Math.round(window.innerHeight - (vv.offsetTop + vv.height))));
+      });
+    };
+    fit();
+    vv.addEventListener("resize", fit);
+    return () => {
+      cancelAnimationFrame(frame);
+      vv.removeEventListener("resize", fit);
+    };
+  }, []);
+  const away = hidden || typing;
   return (
-    <div className={cx("result-dock", hidden && "is-hidden")} {...(hidden ? { inert: true } : {})}>
-      {/* One line (2026-12-12 Eric: the spacing read wrong on two): the type,
-          its tag right after it, then the two icons. The whole type area
-          goes up to the result, like the arrow. */}
-      <button type="button" onClick={onJump} className="dock-fit flex min-w-0 flex-1 items-center text-left">
+    <div ref={barRef} className={cx("result-dock", away && "is-hidden")} {...(away ? { inert: true } : {})}>
+      <button type="button" onClick={onJump} className="dock-fit">
         {primary ? (
           <>
+            <span className={cx("dock-tag", !minimum && "is-roomy")}>
+              {minimum ? null : <ShieldCheckIcon strokeWidth={2} aria-hidden />}
+              {t(lang, minimum ? "recommended" : "allRound")}
+            </span>
             <span
               translate="no"
               style={{ "--chars": displayModel(primary.model, naming).length } as CSSProperties}
-              className="dock-type plate-type leading-snug font-semibold text-[var(--color-ink)]"
+              className="dock-type plate-type"
             >
               {modelNodes(displayModel(primary.model, naming))}
             </span>
-            <span
-              className={cx("plate-badge plate-badge-sm shrink-0", !showsMinimumLabel(loose) && "is-roomy dock-shield")}
-              title={t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
-            >
-              {showsMinimumLabel(loose) ? (
-                t(lang, "recommended")
-              ) : (
-                <>
-                  <ShieldCheckIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
-                  <span className="sr-only">{t(lang, "allRound")}</span>
-                </>
-              )}
-            </span>
           </>
         ) : (
-          <span
-            className={cx(
-              "truncate text-[0.875rem] font-medium",
-              sized || calcFailed ? "text-[var(--color-danger)]" : "text-[var(--color-caption)]",
-            )}
-          >
-            {t(lang, emptyKey)}
-          </span>
+          <span className={cx("dock-empty", (sized || calcFailed) && "is-error")}>{t(lang, emptyKey)}</span>
         )}
       </button>
-      {primary ? (
-        <CopyButton
-          lang={lang}
-          touch
-          copied={copiedModel === displayModel(primary.model, naming)}
-          onCopy={() => copyModel(displayModel(primary.model, naming))}
-        />
-      ) : null}
       <button
         type="button"
         onClick={onJump}
@@ -85,7 +102,7 @@ export function ResultDock({
         title={t(lang, "showResult")}
         className="dock-jump"
       >
-        <ArrowUpIcon className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
+        <ArrowUpIcon strokeWidth={2.2} aria-hidden />
       </button>
     </div>
   );

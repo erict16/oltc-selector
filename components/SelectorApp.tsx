@@ -74,17 +74,37 @@ export function SelectorApp() {
   const resultCardRef = useRef<HTMLElement | null>(null);
   // 72 px: under the 56 px header with 16 px air; 24 px under the card's foot.
   useStickyBoth(resultCardRef, { head: 72, foot: 24, media: "(min-width: 1024px)" });
-  /** Phones: the dock hides while the full result card is on screen. */
-  const [resultInView, setResultInView] = useState(false);
+  /** Phones: the dock hides while the full result card is on screen. The
+   *  result comes first, so it starts hidden: no bar rising and falling as
+   *  the page opens. */
+  const [resultInView, setResultInView] = useState(true);
+  // Measured on scroll and resize, not with an IntersectionObserver: inside
+  // the DeepSeek Harness panel the observer reported the result as off
+  // screen while it was in view, so the bar sat over it (2026-12-12).
+  // The card, not its pane: on a phone the pane stretches to the page's
+  // height and always counted as on screen.
   useEffect(() => {
-    const el = resultPaneRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
-      ([entry]) => setResultInView(entry.isIntersecting),
-      { threshold: 0.15 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    let frame = 0;
+    const check = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const el = resultCardRef.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+        setResultInView(seen >= Math.min(120, r.height * 0.15));
+      });
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    window.addEventListener("hashchange", check);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+      window.removeEventListener("hashchange", check);
+    };
   }, []);
 
   const jumpToResult = () => {
@@ -151,8 +171,6 @@ export function SelectorApp() {
         lang={lang}
         sel={sel}
         hidden={resultInView}
-        copiedModel={copiedModel}
-        copyModel={copyModel}
         onJump={jumpToResult}
       />
     </div>

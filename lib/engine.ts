@@ -1262,6 +1262,12 @@ export function selectOltc(input: SelectInput): SelectOutput {
         const tapCode = octc ? contact : tap.tapCode;
         // 2026-11-04: HWDK writes 2N+1 (sold HWDKI-1500/40.5-17 for ±8, not
         // Fig. 3-3's 19). CVT writes pitch 09 + positions (brochure 0909).
+        // CVT is linear only: ±N is 2N+1 positions (±2 is 0905, not the
+        // reversing table's 7; 2026-12-12).
+        const cvtPositions =
+          input.plusMinusSteps != null && input.plusMinusSteps > 0
+            ? 2 * input.plusMinusSteps + 1
+            : tap.positions;
         const modelTap = octc
           ? `${contact}${selectorSize}`
           : s.id === "cz"
@@ -1273,7 +1279,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
                     : tap.positions,
                 )
               : s.id === "cvt"
-                ? `09${String(tap.positions).padStart(2, "0")}`
+                ? `09${String(cvtPositions).padStart(2, "0")}`
                 : tap.tapCode;
 
         const umToken = formatUmToken(att.um, selectorSize, s.usesSelectorSize);
@@ -1360,7 +1366,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
           );
           cautionsZh.push("未给级电压，级电压和级容量没有校验。");
         }
-        if (!octc && !tap.standard) {
+        // CVT, CZ and HWDK write their own count, not the Fig. 3-3 code.
+        if (!octc && !tap.standard && !["cvt", "cz", "hwdk"].includes(s.id)) {
           cautionsEn.push(
             `Tap code ${tap.tapCode} is not a brochure Fig. 3-3 diagram. Engineering must confirm the connection.`,
           );
@@ -1653,7 +1660,9 @@ export function selectOltc(input: SelectInput): SelectOutput {
               (input.plusMinusSteps != null && input.plusMinusSteps > 0
                 ? 2 * input.plusMinusSteps + 1
                 : 5)
-            : tap.positions,
+            : s.id === "cvt"
+              ? cvtPositions
+              : tap.positions,
           mid: octc ? 0 : tap.mid,
           mdu: mduStr,
           unitCount: att.unitCount,

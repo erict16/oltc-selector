@@ -535,21 +535,21 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
   if (umRule === "neutral_full" && umAssumed) {
     // 2026-11-04 audit UM-5: Turkey's 72.5 orders were CM/CM2/SHZV, whose
     // lowest class is 72.5. Where a 40.5 type existed, Russia split 19/17.
-    cautionsZh.push("未填中性点绝缘，已自动按 Um 40.5 kV 选；不少项目要求 72.5，请以订货规范为准。");
+    cautionsZh.push("未填中性点绝缘强度，已自动按 Um 40.5 kV 选；不少项目要求 72.5，请以订货规范为准。");
     cautionsEn.push("35 kV-class neutral sized at Um 40.5 kV; many projects specify 72.5; the order specification (OS) decides. CM/CM2/SHZV start at 72.5.");
   }
   if (umRule === "neutral_assumed") {
     if (neutralMarket === "IT") {
-      cautionsZh.push(`未填中性点绝缘，已按意大利惯例自动取 Um ${umKv} kV；部分项目用 72.5，请以订货规范为准。`);
+      cautionsZh.push(`未填中性点绝缘强度，已按意大利惯例自动取 Um ${umKv} kV；部分项目用 72.5，请以订货规范为准。`);
       cautionsEn.push(`Italy: neutral sized at the line class, Um ${umKv} kV (some projects use 72.5); the order specification (OS) decides.`);
     } else if (neutralMarket === "TR") {
-      cautionsZh.push(`未填中性点绝缘，已按土耳其惯例自动取 Um ${umKv} kV，请以订货规范为准。`);
+      cautionsZh.push(`未填中性点绝缘强度，已按土耳其惯例自动取 Um ${umKv} kV，请以订货规范为准。`);
       cautionsEn.push(`Turkey: 220 kV-class and above neutral sized at Um ${umKv} kV (126 or 170 is usual, not 72.5); the order specification (OS) decides.`);
     } else if (umKv === NEUTRAL_400KV_UM) {
-      cautionsZh.push(`未填中性点绝缘，已自动按 Um ${umKv} kV 选（巴西常用 72.5），请以订货规范为准。`);
+      cautionsZh.push(`未填中性点绝缘强度，已自动按 Um ${umKv} kV 选（巴西常用 72.5），请以订货规范为准。`);
       cautionsEn.push(`Neutral of a 400 kV-class winding sized at Um ${umKv} kV (126 is usual in Turkey and Portugal; 72.5 in Brazil at 440/500 kV); the order specification (OS) decides.`);
     } else {
-      cautionsZh.push(`未填中性点绝缘，自动按 Um ${umKv} kV 填入。`);
+      cautionsZh.push(`未填中性点绝缘强度，自动按 Um ${umKv} kV 填入。`);
       cautionsEn.push(`No neutral insulation: Um ${umKv} kV auto-filled.`);
     }
   }
