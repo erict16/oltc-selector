@@ -1,31 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { LangProvider, SkipLink } from "@/components/LangProvider";
 import { LANG_OPTIONS, LANG_STORAGE_KEY } from "@/lib/i18n";
-// IBM Plex from npm files, bundled at build: the build never fetches
-// Google Fonts (it failed CI on 2026-11-07 and is blocked in mainland
-// China). Chinese uses the system face (PingFang / YaHei).
-// Latin, Latin Extended (tr) and Vietnamese only: no Cyrillic or Greek text here.
-import "@fontsource/ibm-plex-sans/latin-400.css";
-import "@fontsource/ibm-plex-sans/latin-ext-400.css";
-import "@fontsource/ibm-plex-sans/vietnamese-400.css";
-import "@fontsource/ibm-plex-sans/latin-500.css";
-import "@fontsource/ibm-plex-sans/latin-ext-500.css";
-import "@fontsource/ibm-plex-sans/vietnamese-500.css";
-import "@fontsource/ibm-plex-sans/latin-600.css";
-import "@fontsource/ibm-plex-sans/latin-ext-600.css";
-import "@fontsource/ibm-plex-sans/vietnamese-600.css";
-import "@fontsource/ibm-plex-sans/latin-700.css";
-import "@fontsource/ibm-plex-sans/latin-ext-700.css";
-import "@fontsource/ibm-plex-sans/vietnamese-700.css";
-import "@fontsource/ibm-plex-mono/latin-400.css";
-import "@fontsource/ibm-plex-mono/latin-ext-400.css";
-import "@fontsource/ibm-plex-mono/vietnamese-400.css";
-import "@fontsource/ibm-plex-mono/latin-500.css";
-import "@fontsource/ibm-plex-mono/latin-ext-500.css";
-import "@fontsource/ibm-plex-mono/vietnamese-500.css";
-import "@fontsource/ibm-plex-mono/latin-600.css";
-import "@fontsource/ibm-plex-mono/latin-ext-600.css";
-import "@fontsource/ibm-plex-mono/vietnamese-600.css";
+import "./fonts.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

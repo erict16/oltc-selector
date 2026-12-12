@@ -16,7 +16,7 @@ export type Release = {
  *  in that release, for the big redesigns only (not small steps). Screenshots are
  *  real runs of that tag, in public/changelog/. */
 export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
-  "3.1.1": { day: "2026-12-13" },
+  "3.1.1": { day: "2026-12-13", image: "/changelog/v3.1.1.webp" },
   "3.1.0": { day: "2026-12-12", image: "/changelog/v3.1.0.webp" },
   "3.0.4": { day: "2026-12-12" },
   "3.0.3": { day: "2026-12-11" },
@@ -55,9 +55,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.1.1",
       date: "2026-12",
-      title: "修复了工作位置数算错的问题",
+      title: "用 DSH 插件实测了大量案例，手机和插件的结果更紧凑",
       groups: [
-        { kind: "fix", items: ["修复了干式变压器（CVT）和无励磁开关工作位置数算错的问题（±2 应为 5 个），以及 AI 把电抗器当成变压器来选型的问题。"] },
+        { kind: "imp", items: ["修改了选型程序的多处细节：用 DeepSeek Harness 插件实测了大量实际案例，包括干式变压器、并联电抗器、自耦变中压线端等特殊工况。", "修改了手机和插件里结果的排版：更紧凑，型号、负载和档位在一屏内就能看完。", "重新设计了 MCP 和 DSH 插件介绍页：新增特殊工况的选型例子和三条隐私说明。"] },
+        { kind: "fix", items: ["修复了干式变压器开关（CVT）工作位置数算错的问题：±2 应为 0905（原来给出 0907），也不会再给出超过 9 个位置的型号。", "修复了无励磁开关 ±N 的工作位置数显示不对的问题（±2 应为 5 个位置）。", "修复了 AI 把并联电抗器当成变压器来选型的问题，现在会选电抗器用的 HWDK 开关。", "修复了手机上一些操作的问题：底部的型号有时不出现，点数值后面的单位打不开常用值。"] },
       ],
     },
     {
@@ -399,9 +400,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.1.1",
       date: "2026-12",
-      title: "Fixed wrong position counts",
+      title: "Many real cases run through the DSH plugin; a tighter result on phones and in the plugin",
       groups: [
-        { kind: "fix", items: ["Fixed the position count for dry-type (CVT) and off-circuit tap changers (±2 is 5 positions), and the AI sizing a reactor as if it were a transformer."] },
+        { kind: "imp", items: ["Changed many details of the selection after running a large set of real cases through the DeepSeek Harness plugin, including dry-type transformers, shunt reactors and autotransformers tapped at the MV line.", "Changed the result layout on phones and in the plugin: tighter, so the type, the loads and the positions fit on one screen.", "Redesigned the MCP and DSH plugin pages, with special-case examples and three privacy points."] },
+        { kind: "fix", items: ["Fixed the position count of the dry-type tap changer (CVT): ±2 is 0905 (it gave 0907), and no type above nine positions is given.", "Fixed the position count shown for an off-circuit ±N (±2 is 5 positions).", "Fixed the AI sizing a shunt reactor as if it were a transformer; it now picks the HWDK reactor tap changer.", "Fixed some phone problems: the type at the bottom sometimes did not show, and tapping the unit after a value did not open the usual values."] },
       ],
     },
     {
@@ -747,9 +749,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.1.1",
       date: "2026-12",
-      title: "Sửa số vị trí làm việc bị sai",
+      title: "Chạy thử nhiều trường hợp thực tế qua plugin DSH; kết quả gọn hơn trên điện thoại và plugin",
       groups: [
-        { kind: "fix", items: ["Sửa số vị trí làm việc của bộ chuyển nấc máy biến áp khô (CVT) và bộ không tải (±2 là 5 vị trí), và lỗi AI chọn cho kháng điện như cho máy biến áp."] },
+        { kind: "imp", items: ["Đổi nhiều chi tiết của phần chọn sau khi chạy thử rất nhiều trường hợp thực tế qua plugin DeepSeek Harness, gồm máy biến áp khô, kháng điện song song và biến áp tự ngẫu điều chỉnh ở đầu đường dây trung áp.", "Đổi cách trình bày kết quả trên điện thoại và trong plugin: gọn hơn, mã, tải và số vị trí nằm trọn trong một màn hình.", "Thiết kế lại trang MCP và trang plugin DSH, thêm ví dụ trường hợp đặc biệt và ba điểm về quyền riêng tư."] },
+        { kind: "fix", items: ["Sửa số vị trí của bộ chuyển nấc máy biến áp khô (CVT): ±2 là 0905 (trước đây ra 0907), và không còn đưa ra mã quá chín vị trí.", "Sửa số vị trí hiển thị cho bộ không tải ±N (±2 là 5 vị trí).", "Sửa lỗi AI chọn cho kháng điện song song như cho máy biến áp; giờ AI chọn bộ chuyển nấc HWDK cho kháng điện.", "Sửa vài lỗi trên điện thoại: mã ở cuối màn hình đôi khi không hiện, và chạm vào đơn vị sau giá trị không mở danh sách giá trị thường dùng."] },
       ],
     },
     {
@@ -1093,9 +1096,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.1.1",
       date: "2026-12",
-      title: "Se corrigió el número de posiciones",
+      title: "Muchos casos reales probados con el plugin DSH; resultado más compacto en el móvil y en el plugin",
       groups: [
-        { kind: "fix", items: ["Se corrigió el número de posiciones de los conmutadores para transformador seco (CVT) y sin carga (±2 son 5 posiciones), y que la IA dimensionara un reactor como si fuera un transformador."] },
+        { kind: "imp", items: ["Se cambiaron muchos detalles de la selección tras probar un gran número de casos reales con el plugin DeepSeek Harness, entre ellos transformadores secos, reactores en derivación y autotransformadores regulados en el extremo de línea de MT.", "Se cambió la presentación del resultado en el móvil y en el plugin: más compacta, el tipo, las cargas y las posiciones caben en una pantalla.", "Se rediseñaron las páginas de MCP y del plugin DSH, con ejemplos de casos especiales y tres puntos sobre privacidad."] },
+        { kind: "fix", items: ["Se corrigió el número de posiciones del conmutador para transformador seco (CVT): ±2 es 0905 (daba 0907) y ya no se da un tipo de más de nueve posiciones.", "Se corrigió el número de posiciones mostrado para un conmutador sin carga ±N (±2 son 5 posiciones).", "Se corrigió que la IA dimensionara un reactor en derivación como si fuera un transformador; ahora elige el conmutador HWDK para reactores.", "Se corrigieron algunos problemas en el móvil: el tipo de abajo a veces no aparecía, y tocar la unidad tras un valor no abría los valores habituales."] },
       ],
     },
     {
@@ -1441,9 +1445,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.1.1",
       date: "2026-12",
-      title: "Yanlış kademe sayısı düzeltildi",
+      title: "DSH eklentisiyle çok sayıda gerçek durum denendi; telefonda ve eklentide daha sıkı sonuç",
       groups: [
-        { kind: "fix", items: ["Kuru tip (CVT) ve yüksüz kademe değiştiricilerin kademe sayısı (±2, 5 kademedir) ile yapay zekânın reaktörü transformatör gibi seçmesi düzeltildi."] },
+        { kind: "imp", items: ["DeepSeek Harness eklentisiyle kuru tip trafolar, şönt reaktörler ve OG hat ucundan ayarlı oto trafolar dahil çok sayıda gerçek durum denendi ve seçimin birçok ayrıntısı değiştirildi.", "Telefonda ve eklentide sonucun düzeni değiştirildi: daha sıkı; tip, yükler ve kademeler tek ekrana sığıyor.", "MCP ve DSH eklentisi sayfaları yeniden tasarlandı; özel durum örnekleri ve üç gizlilik maddesi eklendi."] },
+        { kind: "fix", items: ["Kuru tip kademe değiştiricinin (CVT) kademe sayısı düzeltildi: ±2, 0905'tir (0907 veriyordu) ve dokuz kademeden fazlası verilmiyor.", "Yüksüz ±N için gösterilen kademe sayısı düzeltildi (±2, 5 kademedir).", "Yapay zekânın şönt reaktörü trafo gibi seçmesi düzeltildi; artık reaktör için HWDK kademe değiştiricisini seçiyor.", "Telefondaki bazı sorunlar düzeltildi: alttaki tip bazen görünmüyordu ve değerden sonraki birime dokunmak sık kullanılan değerleri açmıyordu."] },
       ],
     },
     {
@@ -1787,9 +1792,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.1.1",
       date: "2026-12",
-      title: "Jumlah posisi yang salah diperbaiki",
+      title: "Banyak kasus nyata diuji lewat plugin DSH; hasil lebih ringkas di ponsel dan plugin",
       groups: [
-        { kind: "fix", items: ["Jumlah posisi untuk pengubah sadapan trafo kering (CVT) dan tanpa beban diperbaiki (±2 berarti 5 posisi), begitu pula AI yang memilih untuk reaktor seolah-olah trafo."] },
+        { kind: "imp", items: ["Banyak detail pemilihan diubah setelah menguji banyak kasus nyata lewat plugin DeepSeek Harness, termasuk trafo kering, reaktor shunt, dan autotrafo yang diatur di ujung saluran TM.", "Tata letak hasil di ponsel dan di plugin diubah: lebih ringkas, tipe, beban, dan posisi muat dalam satu layar.", "Halaman MCP dan plugin DSH dirancang ulang, dengan contoh kasus khusus dan tiga poin privasi."] },
+        { kind: "fix", items: ["Jumlah posisi pengubah sadapan trafo kering (CVT) diperbaiki: ±2 adalah 0905 (sebelumnya 0907), dan tidak ada lagi tipe di atas sembilan posisi.", "Jumlah posisi yang ditampilkan untuk pengubah sadapan tanpa beban ±N diperbaiki (±2 berarti 5 posisi).", "AI yang memilih untuk reaktor shunt seolah-olah trafo diperbaiki; kini AI memilih pengubah sadapan HWDK untuk reaktor.", "Beberapa masalah di ponsel diperbaiki: tipe di bagian bawah kadang tidak muncul, dan mengetuk satuan setelah nilai tidak membuka daftar nilai umum."] },
       ],
     },
     {

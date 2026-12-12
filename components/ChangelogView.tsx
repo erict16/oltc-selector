@@ -244,7 +244,7 @@ function ReleaseEntry({ rel, lang }: { rel: Release; lang: Lang }) {
   const image = meta ? `${BASE}${meta}` : undefined;
   const current = rel.version === APP_VERSION;
   return (
-    <li id={id} className={image ? "log-rel is-big" : "log-rel"}>
+    <li id={id} className={["log-rel", image && "is-big", current && "is-now"].filter(Boolean).join(" ")}>
       <p className="log-meta">
         <a href={`#${id}`} className="log-ver">
           v{rel.version}

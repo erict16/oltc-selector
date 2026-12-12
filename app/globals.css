@@ -1718,15 +1718,16 @@ select.row-control,
 }
 
 /* Header: solid, so the form does not show through as it scrolls under
-   (the 8 px blur did not hide text in Safari). The language icon ends on
-   the cards' right edge, not 10 px inside it. */
+   (the 8 px blur did not hide text in Safari). */
 .page .topbar {
   background: #fff;
   backdrop-filter: none;
 }
+/* Title on the cards' text edge (border + 24 px padding), the language
+   button ending on the cards' outer edge (2026-12-13 Eric). */
 @media (min-width: 640px) {
-  .topbar-lang {
-    margin-right: -0.625rem;
+  .page .topbar .mx-auto > :first-child {
+    margin-left: 1.5625rem;
   }
 }
 
@@ -1898,7 +1899,6 @@ select.row-control,
 @media (min-width: 640px) {
   .page .topbar-lang {
     margin-left: 0.5rem;
-    margin-right: -0.5rem;
     padding-left: 0.5rem;
     border-left: 1px solid var(--color-line);
   }
@@ -3166,7 +3166,7 @@ html.lang-wait body {
   border-radius: 50%;
   background: #fff;
 }
-.log-rel.is-big::after {
+.log-rel.is-now::after {
   border-color: #0284c7;
   background: #0284c7;
   box-shadow: 0 0 0 4px color-mix(in srgb, #0284c7 16%, white);

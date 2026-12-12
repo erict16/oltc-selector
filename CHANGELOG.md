@@ -10,6 +10,10 @@ DeepSeek Harness runs of real cases (**2026-12-12 Eric**), phone and landing pol
 - MCP: `mount=reactor` says it is the shunt reactor (电抗器), so an agent sizes a reactor with HWDK.
 - Narrow card: seven type parts on two lines; the bottom bar watches the result card itself.
 - MCP and DSH pages: three privacy facts on a dark band (no heading, plain icons); the MCP page lists four special cases with their real types; the explain example is a type that exists (`VCMIII-500Y/72.5B-10193W`). DSH page video remade (40 s).
+- Fonts: `app/fonts.css` declares Plex latin / latin-ext / vietnamese with their unicode-range (the per-subset @fontsource files had none, so every visit fetched all 18 faces, 250 KB). A Chinese or English page now fetches 6 (115 KB); full load on a throttled phone 3.4 s → 2.7 s. Taps were profiled: about 10 ms each, no hot spot.
+- Header on the selector page: the title on the cards' text edge, the language button ending on the cards' edge (**2026-12-13 Eric**).
+- Release notes: the blue dot marks the current release, not the ones with a screenshot.
+- README (en, zh) rewritten in plain words: a desktop shot in a window, two phones, four ways to use it; the hero SVG and old phone PNGs removed.
 
 ## 3.1.0 (2026-12-12)
 
