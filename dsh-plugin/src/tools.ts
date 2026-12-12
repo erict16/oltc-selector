@@ -102,7 +102,10 @@ export const selectTool: ToolDef = {
   isConcurrencySafe: () => true,
   async execute(args) {
     const a = parse(SELECT_SHAPE, args) as SelectArgs;
-    return { ...runSelect(a), web: webHashFromArgv(selectArgv(a)) };
+    const result = runSelect(a);
+    // No panel link for a call the tool refused: the page would size the
+    // form anyway and show a type the tool never gave (2026-12-12).
+    return { ...result, web: result.ok === false ? "" : webHashFromArgv(selectArgv(a)) };
   },
 };
 

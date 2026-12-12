@@ -34,6 +34,15 @@ describe("DeepSeek Harness plugin tools (#113)", () => {
     expect(p.model).toBe("VCV-GIII-350Y/72.5-10193W");
   });
 
+  it("a call the tool refuses opens no panel (2026-12-12)", async () => {
+    // --step-pct beside --iu is refused; the page would still have sized a type.
+    const r = (await selectTool.execute({ octc: true, iu: 56.1, um: 12, conn: "D", pm: 2, step_pct: 2.5 })) as {
+      ok: boolean;
+      web: string;
+    };
+    expect(r.ok).toBe(false);
+    expect(r.web).toBe("");
+  });
   it("a bad argument is an error, not a crash", async () => {
     await expect(selectTool.execute({ mva: "big" })).rejects.toThrow(/mva/);
   });
