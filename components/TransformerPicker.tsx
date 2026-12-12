@@ -94,7 +94,7 @@ function Terminal({
 }) {
   return (
     <g>
-      <circle cx={x} cy={y} r={4.5} className={`fill-white ${INK}`} strokeWidth={1.6} />
+      <circle cx={x} cy={y} r={4.5} className={`fill-[var(--surface)] ${INK}`} strokeWidth={1.6} />
       <text
         x={lx}
         y={ly}
@@ -146,7 +146,7 @@ function Regulator({ slot }: { slot: TapPoint }) {
         strokeLinecap="round"
       />
       <polygon points={head} className="fill-[var(--color-accent)]" />
-      <circle cx={PIVOT.x} cy={PIVOT.y} r={2.6} className="fill-white stroke-[var(--color-accent)]" strokeWidth={1.4} />
+      <circle cx={PIVOT.x} cy={PIVOT.y} r={2.6} className="fill-[var(--surface)] stroke-[var(--color-accent)]" strokeWidth={1.4} />
     </g>
   );
 }
@@ -209,7 +209,7 @@ function Spot({
           cx={m.x}
           cy={m.y}
           r={6}
-          className="tap-spot-dot fill-white stroke-[var(--color-accent)]"
+          className="tap-spot-dot fill-[var(--surface)] stroke-[var(--color-accent)]"
           strokeWidth={1.4}
           strokeDasharray="2.4 2.4"
         />

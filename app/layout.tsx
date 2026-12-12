@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { LangProvider, SkipLink } from "@/components/LangProvider";
 import { LANG_OPTIONS, LANG_STORAGE_KEY } from "@/lib/i18n";
+import { THEME_BAR, THEME_INIT } from "@/lib/theme";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import "./fonts.css";
 import "./globals.css";
 
@@ -19,7 +21,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_BAR.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_BAR.dark },
+  ],
 };
 
 /**
@@ -45,6 +50,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <script dangerouslySetInnerHTML={{ __html: LANG_WAIT }} />
         {process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_EMBED && (
           <script dangerouslySetInnerHTML={{ __html: CLARITY }} />
@@ -52,6 +58,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         {/* Document scrolls. main is a column so the selector can fill the viewport. */}
+        <ThemeProvider>
         <LangProvider initial="zh">
           <SkipLink />
           <div className="flex min-h-dvh flex-col">
@@ -60,6 +67,7 @@ export default function RootLayout({
             </main>
           </div>
         </LangProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

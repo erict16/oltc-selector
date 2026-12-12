@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { LangSwitcher } from "@/components/LangSwitcher";
 import { APP_VERSION } from "@/lib/appVersion";
 import { setAppLang, t, type Lang } from "@/lib/i18n";
@@ -69,6 +70,7 @@ export function TopBar({
             ariaLabel={t(lang, "langAria")}
             showLabel
           />
+          <ThemeSwitcher lang={lang} />
         </div>
       </div>
     </header>

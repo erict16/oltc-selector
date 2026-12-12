@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Dark mode (**2026-12-13 Eric**): a theme switch after the language button (follow the system, light, dark), on every page and on phones. Colours go through a few roles (`--surface`, `--surface-2`, `--surface-3`, `--ink-rgb`, `--shadow-rgb`, `--on-ink`) with dark values in `html[data-theme="dark"]`; `THEME_INIT` sets the theme before paint. The DSH plugin passes the Harness's light / dark as `?theme=` and follows a switch by message, without reloading the panel. Print stays light.
+
 ## 3.2.0 (2026-12-13)
 
 DeepSeek Harness runs of real cases (**2026-12-12 Eric**), phone and landing polish.

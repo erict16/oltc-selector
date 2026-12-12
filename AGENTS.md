@@ -15,6 +15,12 @@ Rules from Eric. Each holds until he says otherwise.
   - A small release gets one line. Only a big one (new feature, redesign) lists details and gets a screenshot, so attention goes to it. Notes before 3.0.0 stay as written.
 - **Cautions** (`cautionsZh` in `lib/transformer.ts`, `lib/engine.ts`): one line on the result card (about 45 characters). A value the program picked reads 「已自动按 … 选，请以订货规范为准」, never 「先按」/「暂按」; the plain neutral one is just 「未填中性点绝缘强度，自动按 Um 72.5 kV 填入。」 (one line on a phone). The English text feeds `lib/noteI18n.ts` for vi / es / tr / id: change them together.
 
+## Light and dark
+
+- The header has a theme switch after the language button: 跟随系统 / 浅色 / 深色 (`components/ThemeSwitcher.tsx`, kept in localStorage like the language). `THEME_INIT` in `lib/theme.ts` sets `html[data-theme]` before paint, so no flash.
+- Colours go through the roles at the top of `app/globals.css` (`--surface`, `--surface-2`, `--surface-3`, `--ink-rgb`, `--shadow-rgb`, `--on-ink`, …); `html[data-theme="dark"]` at the end gives each its dark value. Never a fixed white background (a test fails), never a new fixed tint without its dark value. Text on an ink background uses `--on-ink`.
+- The DSH panel follows the Harness: the plugin passes `?theme=` from `body[data-ds-dark-theme]` and posts `THEME_MESSAGE` when it changes (no reload). The address theme is never stored. Printing is always light.
+
 ## Selector form
 
 - **工况** rows in order: 选型方式 (plain select 按容量 / 按电流, no tabs), 选型电流 (额定 / 最负分接), capacity or current, the range rows, 相数, 电流安全系数 last. A typed current is the picked basis current × k (`typedDutyA`, `lib/safetyK.ts`; the CLI's `--iu` takes `--basis` / `--k` the same way); the factor never switches the entry. One name per current: 额定电流, 最负分接电流; the result adds ×k only when k ≠ 1.
