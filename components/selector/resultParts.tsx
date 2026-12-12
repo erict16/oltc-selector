@@ -221,7 +221,9 @@ export function TypeSegments({
   const count = /^\d+$/.test(m[3]) ? Number(m[3]) : r.positions;
   cells.push({ code: m[3], says: `${t(lang, "positions")} ${count}` });
   return (
-    <dl className="type-segs" translate="no">
+    // Two lines on a narrow card: seven parts (a grade letter) take four
+    // columns instead of spilling onto a third line (2026-12-12 Eric).
+    <dl className="type-segs" translate="no" data-cols={cells.length > 6 ? 4 : undefined}>
       {cells.map((c, i) => (
         <div key={i}>
           <dt>
