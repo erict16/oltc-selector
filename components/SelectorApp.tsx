@@ -151,8 +151,6 @@ export function SelectorApp() {
         lang={lang}
         sel={sel}
         hidden={resultInView}
-        copiedModel={copiedModel}
-        copyModel={copyModel}
         onJump={jumpToResult}
       />
     </div>
