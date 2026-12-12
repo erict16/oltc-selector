@@ -2884,8 +2884,10 @@ html.lang-wait body {
 }
 .doc-page .page-foot {
   border-top: 1px solid var(--color-line);
-  padding-top: 0.75rem;
-  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  /* The links in the middle of the band: the same 16 px above and below
+     (2026-12-13 Eric: 12 above, 24 below looked off). */
+  padding-top: 1rem;
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
 }
 .doc-page .page-foot .foot-dup {
   display: inline-flex;
