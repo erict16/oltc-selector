@@ -3915,17 +3915,20 @@ html.lang-wait body {
   flex-direction: column;
   gap: 0.375rem;
   padding: 1rem 1.25rem;
-  border: 1px solid var(--color-line);
+  border: 1px solid rgb(15 27 51 / 0.08);
   border-radius: 14px;
-  background: linear-gradient(180deg, #fff, var(--color-soft));
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 27 51 / 0.04);
   transition:
     border-color 200ms ease,
     box-shadow 200ms ease;
 }
 @media (hover: hover) {
   .land-edges > div:hover {
-    border-color: var(--color-line-2);
-    box-shadow: 0 10px 24px -18px rgb(15 27 51 / 0.35);
+    border-color: rgb(15 27 51 / 0.14);
+    box-shadow:
+      0 1px 2px rgb(15 27 51 / 0.04),
+      0 12px 28px -18px rgb(15 27 51 / 0.25);
   }
 }
 .land-edges dt {
@@ -3951,9 +3954,12 @@ html.lang-wait body {
 .land-band {
   margin-top: 1.5rem;
   padding: 1.25rem;
-  border: 1px solid var(--color-line);
+  border: 1px solid rgb(15 27 51 / 0.08);
   border-radius: 16px;
-  background: linear-gradient(180deg, #fff, var(--color-soft));
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgb(15 27 51 / 0.04),
+    0 8px 24px -16px rgb(15 27 51 / 0.12);
 }
 .land-band .land-facts {
   margin: 0;
@@ -3969,7 +3975,7 @@ html.lang-wait body {
     padding: 0 1.5rem;
   }
   .land-band .land-fact + .land-fact {
-    border-left: 1px solid var(--color-line);
+    border-left: 1px solid rgb(15 27 51 / 0.07);
   }
 }
 .land-band + .cli-sec {
