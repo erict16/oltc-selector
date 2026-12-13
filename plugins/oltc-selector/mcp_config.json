@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "oltc-selector": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "-p",
+        "oltc-selector@latest",
+        "oltc-mcp"
+      ]
+    }
+  }
+}

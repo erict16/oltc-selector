@@ -154,7 +154,12 @@ export function ResultCard({
               >
                 {modelNodes(displayModel(primary.model, naming))}
               </p>
-              <TypeSegments lang={lang} r={primary} shown={displayModel(primary.model, naming)} />
+              {/* 2026-12-13 Eric: a new result fades in, so a change the AI makes
+                  in the plugin panel is seen (the type above, the loads' bars
+                  slide, the data and sketch below). */}
+              <div key={`segs-${primary.model}`} className="plate-fade">
+                <TypeSegments lang={lang} r={primary} shown={displayModel(primary.model, naming)} />
+              </div>
             </>
           )}
         </div>
@@ -176,10 +181,15 @@ export function ResultCard({
                 2026-11-14 01:24 and was taken out as clutter; Eric missed it
                 the same day. It sits in the room under the loads now. */}
             {primary ? (
-              <ModelSpec lang={lang} r={primary} dutyMounting={input.mounting} hideRatings inline />
+              <div key={`spec-${primary.model}`} className="plate-fade">
+                <ModelSpec lang={lang} r={primary} dutyMounting={input.mounting} hideRatings inline />
+              </div>
             ) : null}
           </div>
-          <div className="stage-sketch">
+          <div
+            className="stage-sketch plate-fade"
+            key={`${kind}-${tapPoint}-${winding}-${isOctc ? "octc" : "oltc"}`}
+          >
             <TransformerSketch
               lang={lang}
               kind={kind}

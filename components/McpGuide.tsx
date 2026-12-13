@@ -19,7 +19,7 @@ import {
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Cmd, CopyBtn, GuideStep } from "@/components/AgentsGuide";
-import { LandFact, LandHero, useReveal } from "@/components/Landing";
+import { LandFact, LandHero, useReveal, LandEdges } from "@/components/Landing";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { APP_VERSION } from "@/lib/appVersion";
@@ -70,26 +70,6 @@ const RUN_NAME: Record<Run, string> = { node: "Node.js", docker: "Docker" };
 const ASK_TYPE = "VCV-GIII-350Y/72.5-10193W";
 const ASK_EXPORT = "CV2III-350Y/72.5-10193W";
 const ASK_ALSO = "VCV-GIII-600Y/72.5-10193W";
-
-/** Edge cases it also sizes (2026-12-12 Eric: a small section of its own,
- *  "…也能选，一笔带过"). Real CLI runs, `npm run oltc --` with, in order:
- *  `--kind auto --tap junction --hv 220 --mv 115 --mva 180 --pm 8 --step-pct 1.25`;
- *  `--mva 8 --kv 35 --tap neutral --reg linear --positions 7 --mount reactor`;
- *  `--line "2.5MVA 10±4x2.5%/0.4kV Dyn11" --tap line --mount dry`;
- *  `--line "16MVA 35±3x2.5%/10.5kV Dyn11" --tap line --winding delta`.
- *  Re-run them when the engine changes a type. Chinese shows the domestic
- *  name, other languages the export one, as on the selector page. */
-const EDGE_TYPES: { domestic: string; export: string }[] = [
-  { domestic: "3xVCMI-600/252D-10193W", export: "3xCM2I-600/252D-10193W" },
-  { domestic: "HWDKIII-1500/40.5-7", export: "HWDKIII-1500/40.5-7" },
-  { domestic: "CVTIII-160D/12-0909", export: "CVTIII-160D/12-0909" },
-  { domestic: "VCV-GIII-350D/40.5-10071W", export: "CV2III-350D/40.5-10071W" },
-];
-
-/** The family code at the front of a type (3xVCMI-… → VCM, VCV-GIII-… → VCV-G). */
-function familyOf(type: string): string {
-  return /^(?:\d+x)?(.+?)I{1,3}-/.exec(type)?.[1] ?? "";
-}
 
 /** The MCP page. 2026-12-11 Eric: too much for an ordinary user. Now a
  *  landing: one config to paste and a question, with a live-looking demo;
@@ -189,6 +169,8 @@ export function McpGuide() {
           </div>
         </figure>
 
+        <LandEdges id="mcp-edge-h" title={c.edgeT} names={c.edges} lang={lang} />
+
         <ol className="cli-steps">
           <GuideStep n={1} title={c.s1t} body={c.s1b}>
             <div className="mcp-code">
@@ -221,26 +203,6 @@ export function McpGuide() {
             <LandFact icon={<LockClosedIcon />} title={c.privT} body={c.privB} />
             <LandFact icon={<EyeIcon />} title={c.readT} body={c.readB} />
           </ul>
-        </section>
-
-        <section className="cli-sec land-sec" aria-labelledby="mcp-edge-h">
-          <h2 id="mcp-edge-h" className="cli-sec-h">
-            {c.edgeT}
-          </h2>
-          <dl className="land-edges">
-            {c.edges.map((name, i) => {
-              const type = EDGE_TYPES[i];
-              return type ? (
-                <div key={name}>
-                  <dt>{name}</dt>
-                  <dd translate="no">{lang === "zh" ? type.domestic : type.export}</dd>
-                  <span className="land-edge-mark" aria-hidden translate="no">
-                    {familyOf(lang === "zh" ? type.domestic : type.export)}
-                  </span>
-                </div>
-              ) : null;
-            })}
-          </dl>
         </section>
 
         {/* Shown, not folded (2026-12-12 Eric): IT reads it as it is. */}

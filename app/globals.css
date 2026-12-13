@@ -248,6 +248,14 @@ select:open {
 .plate-picked {
   animation: plate-picked 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+/* The rest of a new result: a plain fade, a little after the type. */
+@keyframes plate-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.plate-fade {
+  animation: plate-fade 260ms ease 40ms both;
+}
 
 .num {
   font-family: var(--font-mono);
@@ -263,7 +271,7 @@ select:open {
 }
 @media (prefers-reduced-motion: reduce) {
   
-  .plate-in, .plate-picked { animation: none; }
+  .plate-in, .plate-picked, .plate-fade { animation: none; }
 }
 
 /* Result column scrolls with the wheel when it is taller than the window,
@@ -4809,17 +4817,7 @@ html[data-theme="dark"] .dsh-show video {
   /* Screenshots are light pictures: a quiet frame keeps them from glaring. */
   border-color: var(--color-line);
 }
-/* A release with a dark picture shows the one matching the page. */
-.log-shot-dark {
-  display: none;
-}
-html[data-theme="dark"] .log-shot-light {
-  display: none;
-}
-html[data-theme="dark"] .log-shot-dark {
-  display: block;
-}
-html[data-theme="dark"] .log-shot a:not(.log-shot-dark) img,
+html[data-theme="dark"] .log-shot img,
 html[data-theme="dark"] .dsh-show video {
   filter: brightness(0.92);
 }
@@ -4866,4 +4864,144 @@ html[data-theme="dark"] .theme-btn .theme-on-light {
 }
 html[data-theme="dark"] .theme-btn .theme-on-dark {
   display: block;
+}
+
+/* Plugins for other agents on the DSH page (2026-12-13 Eric): one row each,
+   the agent's own mark on its colour, the two install lines, one copy. */
+.plug-box {
+  margin-top: 1.25rem;
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04);
+  overflow: hidden;
+}
+.plug-hosts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.375rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid rgb(var(--ink-rgb) / 0.08);
+}
+@media (max-width: 639px) {
+  .plug-hosts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.plug-host {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: rgb(var(--ink-rgb) / 0.6);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.plug-host:hover {
+  background: rgb(var(--ink-rgb) / 0.04);
+  color: var(--color-ink);
+}
+.plug-host.is-on {
+  background: var(--surface-2);
+  border-color: rgb(var(--ink-rgb) / 0.08);
+  color: var(--color-ink);
+}
+.plug-host span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.plug-mark {
+  display: grid;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.plug-mark img {
+  grid-area: 1 / 1;
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 6.3px;
+  box-shadow: inset 0 0 0 0.5px rgb(var(--ink-rgb) / 0.08);
+}
+.plug-mark img.is-dark,
+html[data-theme="dark"] .plug-mark img:not(.is-dark):has(+ .is-dark) {
+  display: none;
+}
+html[data-theme="dark"] .plug-mark img.is-dark {
+  display: block;
+}
+.plug-panel {
+  position: relative;
+  background: var(--surface-2);
+}
+.plug-cmds {
+  display: grid;
+  gap: 0.375rem;
+  min-height: 6.75rem;
+  align-content: center;
+  padding: 1.125rem 7rem 1.125rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+/* 2026-12-13 Eric: centred on the block's right, quiet like the copy
+   button in GitHub and Vercel code blocks: no fill, a thin line, the tick
+   turns green when copied. */
+.plug-panel .cli-copy.cli-copy {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  transform: translateY(-50%);
+  background: var(--surface);
+}
+.plug-panel .cli-copy.cli-copy:active {
+  transform: translateY(-50%) scale(0.97);
+}
+
+/* 2026-12-13 Eric: 特殊工况也能选 sits under the video, above the install
+   steps on /mcp/ and /dsh/; the steps keep the video's gap below it. */
+.land-sec + .cli-steps {
+  margin-top: 4.5rem;
+}
+
+
+/* 2026-12-13 Eric: "按钮大小和比例对齐", then "左右视觉上不对称". The two
+   hero buttons on /mcp/ and /dsh/ share height, side padding, weight and icon
+   gap, each as wide as its own words (one width left more air around the
+   shorter label), 20px apart. */
+.land-cta {
+  gap: 1.25rem;
+}
+.land-cta .mcp-btn,
+.land-cta .mcp-btn-ghost {
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+/* The offline package's size after its download label (2026-12-13 Eric). */
+.land-cta-size {
+  margin-left: 0.125rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgb(var(--ink-rgb) / 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2026-12-13 Eric: in-page jumps (/mcp/ 内网部署 → #server) glide instead of
+   cutting; off with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.land-more) {
+    scroll-behavior: smooth;
+  }
 }

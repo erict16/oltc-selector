@@ -242,7 +242,6 @@ function ReleaseEntry({ rel, lang }: { rel: Release; lang: Lang }) {
   const id = anchor(rel.version);
   const meta = RELEASE_META[rel.version];
   const image = meta?.image ? `${BASE}${meta.image}` : undefined;
-  const imageDark = meta?.imageDark ? `${BASE}${meta.imageDark}` : undefined;
   const current = rel.version === APP_VERSION;
   return (
     <li id={id} className={["log-rel", image && "is-big", current && "is-now"].filter(Boolean).join(" ")}>
@@ -256,14 +255,9 @@ function ReleaseEntry({ rel, lang }: { rel: Release; lang: Lang }) {
       <h2 className="log-rel-title">{rel.title}</h2>
       {image ? (
         <figure className="log-shot">
-          <a href={image} target="_blank" rel="noreferrer" className={imageDark ? "log-shot-light" : undefined}>
+          <a href={image} target="_blank" rel="noreferrer">
             <img src={image} alt={`v${rel.version}`} width={1600} height={1000} loading="lazy" decoding="async" />
           </a>
-          {imageDark ? (
-            <a href={imageDark} target="_blank" rel="noreferrer" className="log-shot-dark">
-              <img src={imageDark} alt={`v${rel.version}`} width={1600} height={1000} loading="lazy" decoding="async" />
-            </a>
-          ) : null}
         </figure>
       ) : null}
       <div className="log-notes">

@@ -1,10 +1,23 @@
 # Changelog
 
+## 3.2.1 (2026-12-13)
+
+More DeepSeek Harness runs and plugins for other agents (**2026-12-13 Eric**).
+
+- The MCP tells the AI not to show the oltc command line unless asked.
+- Plugins for Claude Code, Codex, WorkBuddy and Google Antigravity: one folder, `plugins/oltc-selector` (the MCP server through npx plus a `tap-changer-selection` skill), with `.claude-plugin/`, `.codex-plugin/`, `.antigravity-plugin/` manifests (Antigravity reads `mcp_config.json`) and marketplaces at the repo root (`.claude-plugin/`, `.codebuddy-plugin/`, `.agents/plugins/`). Installed in a clean Claude Code and Codex on 2026-12-13; WorkBuddy reads the Claude Code format. The DSH page shows the four as one row to pick from with one command block, using each app's own icon; Antigravity installs from a clone (`agy plugin install ./oltc-selector/plugins/oltc-selector`) (`components/OtherPlugins.tsx`, marks in `public/brand/`).
+- 15 DSH runs of types from the reference list (5 common, 10 special): 12 gave the CLI type on the first call. From the other three: `--range` now takes `±8x1.25%`; the MCP `series` names the Chinese wirings (VIII 串并联); `phases` says a single-phase transformer goes in `line`; `mid` says to leave it out unless the spec names it.
+- DSH plugin: `engines.dsh` also takes 0.3.x (0.3.0-rc.1 refused to run 3.2.0).
+- Shunt reactors above Um 72.5 kV are sized as transformers at the neutral (the list sells SHZV / CM there); HWDK reactor-type up to 72.5 kV (MCP `mount`, CLI help).
+- DSH panel: a new type cross-fades in (`.plate-fade`) instead of a hard cut; off with reduced motion. Landing hero: one install sentence to copy on /dsh/, equal button padding, /mcp/ 内网部署 scrolls smoothly.
+- DSH page: the special-case types from the MCP page (`LandEdges` in `components/Landing.tsx`).
+- Release pictures: 3.2.1 is the plugin section; 3.2.0 keeps the dark pages on a light grey ground (near-black was too dark, **2026-12-13 Eric**). Notes say AI agent, not AI.
+
 ## 3.2.0 (2026-12-13)
 
 DeepSeek Harness runs of real cases (**2026-12-12 Eric**), phone and landing polish.
 
-- Dark mode (**2026-12-13 Eric**): a theme switch after the language button (follow the system, light, dark), on every page and on phones. Colours go through a few roles (`--surface`, `--surface-2`, `--surface-3`, `--ink-rgb`, `--shadow-rgb`, `--on-ink`) with dark values in `html[data-theme="dark"]`; `THEME_INIT` sets the theme before paint. The DSH plugin passes the Harness's light / dark as `?theme=` and follows a switch by message, without reloading the panel. Print stays light. The release picture has a dark twin (`imageDark` in `RELEASE_META`), shown when the page is dark.
+- Dark mode (**2026-12-13 Eric**): a theme switch after the language button (follow the system, light, dark), on every page and on phones. Colours go through a few roles (`--surface`, `--surface-2`, `--surface-3`, `--ink-rgb`, `--shadow-rgb`, `--on-ink`) with dark values in `html[data-theme="dark"]`; `THEME_INIT` sets the theme before paint. The DSH plugin passes the Harness's light / dark as `?theme=` and follows a switch by message, without reloading the panel. Print stays light. The 3.2.0 release picture shows the dark pages.
 - CVT is linear only: ±N is 2N+1 positions (±2 is `…-0905`, was 0907); the type check refuses a CVT above nine positions, the explainer reads 0909 as pitch 9 + 9 positions, and the Fig. 3-3 caution no longer shows for CVT, CZ and HWDK. The result caption reads 9 under 0909, not 909.
 - Off-circuit ±N on the page is N+N+1 positions (±2 showed 7 beside 6x5A).
 - DSH plugin panel: the same type as the tool for line ranges, Um, linear ±N and positions; an off-circuit call without a range shows the CLI's ±2 type; no panel for a call the tool refused.

@@ -39,6 +39,8 @@ export function parseTapRange(raw: string): ParsedTapRange | null {
   if (!s) return null;
   s = s.replace(/[×✕✖]/g, "x").replace(/％/g, "%").replace(/，/g, ",");
   s = s.replace(/,/g, ".");
+  // 2026-12-13 DSH run: "230±8×1.25%" (the rated kV in front of the range).
+  s = s.replace(/^\d+(?:\.\d+)?(?:kv)?(?=[±+])/i, "");
 
   let stepPercent: number | null = null;
   const pct = s.match(/x(\d+(?:\.\d+)?)%$/i);
@@ -54,12 +56,14 @@ export function parseTapRange(raw: string): ParsedTapRange | null {
     /^\+(\d+)\/-(\d+)$/,
     /^\+(\d+)-(\d+)$/,
     /^(\d+)[/／](\d+)$/,
+    // 2026-12-13 DSH run: an agent passed "±8×1.25%" and the tool refused it.
+    /^(?:[±]|\+-|\+\/-)(\d+)()$/,
   ];
   for (const re of patterns) {
     const m = s.match(re);
     if (!m) continue;
     const plus = Number(m[1]);
-    const minus = Number(m[2]);
+    const minus = m[2] === "" ? plus : Number(m[2]);
     if (!(plus > 0) || !(minus > 0) || plus > 30 || minus > 30) return null;
     return { plus, minus, positions: plus + minus + 1, stepPercent };
   }

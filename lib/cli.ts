@@ -652,7 +652,7 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
   out.typed = seenFlags;
   if (rangeRaw != null) {
     const r = parseTapRange(rangeRaw);
-    if (!r) throw new CliError(`--range must look like +4/-12 or +4/-12x1.25%`);
+    if (!r) throw new CliError(`--range must look like +4/-12, +4/-12x1.25% or ±8x1.25%`);
     if (r.stepPercent != null && !out.given.has("stepPct")) {
       out.stepPct = Math.round(r.stepPercent * 1e6) / 1e4;
       out.given.add("stepPct");
@@ -848,7 +848,7 @@ Flags:
                      --iu path only. With --mva or --line it is an error: use --tap.
   --reg W|G|0        Reversing / coarse-fine / linear. Default W.
   --pm N             ± steps. Default 8.
-  --range +a/-b[xs%] Uneven range, e.g. +4/-12x1.25%. W/G takes the Fig. 3-3
+  --range +a/-b[xs%] Tap range, e.g. +4/-12x1.25% or ±8x1.25%. W/G takes the Fig. 3-3
                      row the maker sells (+4/-12 → 10193W); the lowest tap uses −b.
   --minus N          Minus steps for the lowest-tap current (beside --pm/--pos).
   --mid 1|3          Mid positions of the W/G diagram, when Fig. 3-3 has the pair.
@@ -856,7 +856,9 @@ Flags:
   --octc             Off-circuit (无载). Default on-load. (--duty octc|oltc is the same.)
   --structure        auto|combined|compound|cage|drum  (组合式/复合式/笼式/鼓式)
   --series           II|IV|V|VI|VII|VIII  OCTC wiring. Default auto is linear IV (Y and D).
-  --mount            in-tank|on-tank|dry|reactor. Default in-tank. Reactor is oil (HWDK).
+  --mount            in-tank|on-tank|dry|reactor. Default in-tank. Reactor is oil (HWDK),
+                     up to Um 72.5 kV. A higher shunt reactor: leave --mount out,
+                     Mvar as --mva, --tap neutral (sold with SHZV / CM).
   --oil / --vacuum   Switching medium. Default vacuum (on-load).
   --contact          OCTC contact e.g. 6x5.
   --phases           I|II|III. Default III.

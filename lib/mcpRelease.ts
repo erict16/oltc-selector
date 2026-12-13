@@ -24,4 +24,7 @@ export const MCP_IMAGE = `oltc-mcp:${APP_VERSION}`;
  *  checks and installs its updates. The zip is for a computer with no internet. */
 export const DSH_PACKAGE = "oltc-selector-dsh";
 export const DSH_FILE = `${DSH_PACKAGE}-${APP_VERSION}.zip`;
+/** Size of that zip, shown in small type after 「下载离线安装包」 (2026-12-13
+ *  Eric). `npm run pack:dsh` says when the zip it makes no longer matches. */
+export const DSH_FILE_SIZE = "1.0 MB";
 export const DSH_DOCS_URL = `${RELEASE_REPO}/blob/master/docs/dsh.md`;

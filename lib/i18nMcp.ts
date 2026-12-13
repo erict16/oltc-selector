@@ -38,7 +38,7 @@ export type McpGuideCopy = {
   /** Names follow the language, as on the web page (2026-12-12 Eric). */
   privT: string;
   privB: string;
-  /** Edge cases, in the order of EDGE_TYPES in McpGuide. */
+  /** Edge cases, in the order of EDGE_TYPES in Landing. */
   edgeT: string;
   edges: string[];
   /** The CLI page, no longer in the header (2026-12-11). */
@@ -64,7 +64,7 @@ const zh: McpGuideCopy = {
   readT: "只读不写",
   readB: "只计算，不改数据。",
   examples: ["220kV 180MVA，±8×1.25%，中性点调压，出口项目，选个有载开关。", "帮我解读这个型号：VCMIII-500Y/72.5B-10193W", "35kV 无励磁，±2×2.5%，5 档，选个开关。"],
-  serverT: "部署到内网服务器",
+  serverT: "内网部署",
   serverB: "给 IT 管理员：在一台服务器上运行，内网 agent 都能连，无需联网，也可批量跑选型、测试结果稳定性。",
   download: "下载",
   runT: "运行",
@@ -97,7 +97,7 @@ const en: McpGuideCopy = {
   readT: "Read-only",
   readB: "Never changes your data.",
   examples: ["220 kV 180 MVA, ±8×1.25%, neutral end, export project: pick an OLTC.", "Explain this type: VCMIII-500Y/72.5B-10193W", "35 kV off-circuit, ±2×2.5%, 5 positions: pick a switch."],
-  serverT: "Run it on an intranet server",
+  serverT: "Intranet server",
   serverB: "For IT: one server, and every agent on the intranet can use it, offline. It can also run selections in bulk, to test that the results stay stable.",
   download: "Download",
   runT: "Run",
@@ -130,7 +130,7 @@ const vi: McpGuideCopy = {
   readT: "Chỉ đọc",
   readB: "Không sửa dữ liệu.",
   examples: ["MBA 220 kV 180 MVA, ±8×1,25%, điều áp trung tính, dự án xuất khẩu: chọn OLTC.", "Giải thích mã này: VCMIII-500Y/72.5B-10193W", "35 kV không tải, ±2×2,5%, 5 nấc: chọn bộ chuyển nấc."],
-  serverT: "Chạy trên máy chủ nội bộ",
+  serverT: "Máy chủ nội bộ",
   serverB: "Dành cho IT: một máy chủ, mọi agent trong mạng nội bộ đều dùng được, không cần Internet. Cũng có thể dùng nó để chạy chọn hàng loạt, kiểm tra kết quả có ổn định không.",
   download: "Tải về",
   runT: "Chạy",
@@ -163,7 +163,7 @@ const es: McpGuideCopy = {
   readT: "Solo lectura",
   readB: "No cambia sus datos.",
   examples: ["220 kV 180 MVA, ±8×1,25 %, en el neutro, proyecto de exportación: elija un OLTC.", "Explique este tipo: VCMIII-500Y/72.5B-10193W", "35 kV sin carga, ±2×2,5 %, 5 posiciones: elija un conmutador."],
-  serverT: "En un servidor de la intranet",
+  serverT: "Servidor de intranet",
   serverB: "Para TI: un servidor y todos los agentes de la intranet lo usan, sin internet. También sirve para lanzar selecciones en lote y comprobar que los resultados son estables.",
   download: "Descargar",
   runT: "Ejecutar",
@@ -196,7 +196,7 @@ const tr: McpGuideCopy = {
   readT: "Salt okunur",
   readB: "Veri değiştirmez.",
   examples: ["220 kV 180 MVA, ±8×%1,25, nötr uçta, ihracat projesi: bir OLTC seçin.", "Bu tipi açıklayın: VCMIII-500Y/72.5B-10193W", "35 kV yüksüz, ±2×%2,5, 5 kademe: bir anahtar seçin."],
-  serverT: "Kurum içi sunucuda çalıştırın",
+  serverT: "Kurum içi sunucu",
   serverB: "BT için: tek sunucu, kurum içindeki her agent kullanır, internet gerekmez. Toplu seçim çalıştırıp sonuçların tutarlı olup olmadığını test etmek için de kullanılabilir.",
   download: "İndir",
   runT: "Çalıştırın",
@@ -229,7 +229,7 @@ const idn: McpGuideCopy = {
   readT: "Hanya baca",
   readB: "Tidak mengubah data.",
   examples: ["Trafo 220 kV 180 MVA, ±8×1,25%, ujung netral, proyek ekspor: pilihkan OLTC.", "Jelaskan tipe ini: VCMIII-500Y/72.5B-10193W", "35 kV tanpa beban, ±2×2,5%, 5 posisi: pilihkan sakelar."],
-  serverT: "Jalankan di server intranet",
+  serverT: "Server intranet",
   serverB: "Untuk TI: satu server, semua agent di intranet bisa memakainya, tanpa internet. Juga bisa dipakai untuk menjalankan pemilihan secara massal, menguji apakah hasilnya stabil.",
   download: "Unduh",
   runT: "Jalankan",
