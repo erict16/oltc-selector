@@ -50,7 +50,7 @@ const ROWS: Array<[RegExp, string | ((m: RegExpMatchArray) => string)]> = [
   [/^--minus must be a whole number of steps$/, "--minus 必须是整数级数"],
   [/^--mid must be 1 or 3$/, "--mid 只能是 1 或 3"],
   [/^--duty must be oltc or octc$/, "--duty 只能是 oltc 或 octc"],
-  [/^--range must look like \+4\/-12 or \+4\/-12x1\.25%$/, "--range 的写法如 +4/-12 或 +4/-12x1.25%"],
+  [/^--range must look like \+4\/-12, \+4\/-12x1\.25% or ±8x1\.25%$/, "--range 的写法如 +4/-12、+4/-12x1.25% 或 ±8x1.25%"],
   [/^--mid (\S+) does not fit (\S+): the Fig\. 3-3 row has mid (\S+)\.$/, "--mid $1 和 $2 不匹配：样本图 3-3 对应的中间位是 $3。"],
   [
     /^--line reads an autotransformer without both HV and MV kV: (.*)\. Give --hv and --mv\.$/s,

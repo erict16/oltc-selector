@@ -25,8 +25,10 @@ const outRoot = path.join(root, "pack-dsh");
 const dir = path.join(outRoot, "oltc-selector-dsh");
 const version = /APP_VERSION = "([^"]+)"/.exec(readFileSync(path.join(root, "lib/appVersion.ts"), "utf8"))[1];
 
-/** Oldest Harness the plugin was tried on (2026-12-11). */
-const DSH_RANGE = "^0.2.2-rc.5";
+/** Harness versions the plugin was tried on: 0.2.2-rc.5 (2026-12-11) and
+ *  0.3.0-rc.1 (2026-12-13; it refused to run 3.2.0, whose range stopped
+ *  below 0.3). A caret on 0.x stops at the next minor: add each one tried. */
+const DSH_RANGE = "^0.2.2-rc.5 || ^0.3.0-rc.1";
 
 const FORBIDDEN = ["listRmb", "basePrices.data.json", "coefficients.ts", "quoteCases", "FOB Shanghai", 'vietnam": 1.1'];
 
@@ -88,10 +90,21 @@ for (const f of ["index.js", "client.js"]) {
 }
 
 cpSync(path.join(src, "static"), dir, { recursive: true });
-// The plugin page's demo video is for the public site; nobody plays it inside
-// DeepSeek Harness, and it would double the zip. Its poster still shows.
-const LEAVE_OUT = new Set([path.join(web, "dsh", "demo.mp4")]);
-cpSync(web, path.join(dir, "web"), { recursive: true, filter: (f) => !LEAVE_OUT.has(f) });
+// The panel shows the selector page only: the embed build has no header, so
+// the MCP, plugin, release-notes and CLI pages cannot be reached from it
+// (2026-12-13 Eric: leave them out to save size, about 0.6 MB). Privacy and
+// terms stay: the selector page links them.
+const PAGES_OUT = ["mcp", "dsh", "changelog", "agents", "brand"];
+const LEAVE_OUT = PAGES_OUT.flatMap((p) => [
+  path.join(web, p),
+  path.join(web, `${p}.html`),
+  path.join(web, `${p}.txt`),
+  path.join(web, "_next", "static", "chunks", "app", p),
+]);
+cpSync(web, path.join(dir, "web"), {
+  recursive: true,
+  filter: (f) => !LEAVE_OUT.some((o) => f === o || f.startsWith(o + path.sep)),
+});
 // The npm page: the same text the Plugins page shows.
 cpSync(path.join(src, "static/docs/DETAIL.md"), path.join(dir, "README.md"));
 
@@ -137,3 +150,9 @@ const zip = path.join(outRoot, `oltc-selector-dsh-${version}.zip`);
 rmSync(zip, { force: true });
 execFileSync("zip", ["-qr", "-X", zip, "oltc-selector-dsh"], { cwd: outRoot });
 console.log(`dsh plugin ${version}: ${(size(dir) / 1e6).toFixed(1)} MB → ${path.relative(root, zip)} (${(statSync(zip).size / 1e6).toFixed(1)} MB)`);
+// The /dsh/ page shows the zip's size beside its download (DSH_FILE_SIZE).
+{
+  const shown = readFileSync(path.join(root, "lib/mcpRelease.ts"), "utf8").match(/DSH_FILE_SIZE = "([^"]+)"/)?.[1];
+  const now = `${(statSync(zip).size / 1e6).toFixed(1)} MB`;
+  if (shown !== now) console.warn(`DSH_FILE_SIZE in lib/mcpRelease.ts says ${shown}; the zip is ${now}. Update it.`);
+}

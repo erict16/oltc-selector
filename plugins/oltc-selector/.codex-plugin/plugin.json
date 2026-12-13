@@ -1,0 +1,27 @@
+{
+  "name": "oltc-selector",
+  "version": "3.2.1",
+  "description": "Pick the on-load (OLTC) or off-circuit (OCTC) tap-changer type for a transformer: tender line or MVA and kV in, catalogue type, reasons and cautions out. No prices.",
+  "author": { "name": "Eric Tan", "url": "https://github.com/erict16" },
+  "homepage": "https://oltc-selector.vercel.app/dsh/",
+  "repository": "https://github.com/erict16/oltc-selector",
+  "license": "MIT",
+  "keywords": ["OLTC", "OCTC", "tap-changer", "transformer"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "OLTC Selector",
+    "shortDescription": "Tap-changer type for a transformer duty",
+    "longDescription": "Give the transformer (a tender line such as 25MVA 110±8x1.25%/10.5kV YNd11, or MVA, kV and where the tap changer sits) and get the smallest catalogue on-load or off-circuit tap-changer type, with the reasons, cautions and assumptions. Runs locally through npx. No prices.",
+    "developerName": "Eric Tan",
+    "category": "Productivity",
+    "capabilities": [],
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg",
+    "websiteURL": "https://oltc-selector.vercel.app/dsh/",
+    "defaultPrompt": [
+      "帮我选个有载开关：25MVA 110±8x1.25%/10.5kV YNd11，高压中性点调压。",
+      "Which off-circuit tap changer for 40MVA 110±2x2.5%/10.5kV YNd11?"
+    ]
+  }
+}

@@ -66,11 +66,13 @@ export const SELECT_SHAPE = {
   reg: z.enum(["W", "G", "0"]).describe("Regulation: W reversing, G coarse-fine, 0 linear. --reg").optional(),
   pm: z.number().int().describe("± steps, a whole number (8 for ±8). --pm").optional(),
   pos: z.number().int().describe("Operating positions (linear and off-circuit). --pos").optional(),
-  range: z.string().describe('Uneven range, e.g. "+4/-12x1.25%". --range').optional(),
+  range: z.string().describe('Tap range, e.g. "+4/-12x1.25%" or "±8x1.25%". For an even ±N, pm and step_pct do the same. --range').optional(),
   minus: z.number().int().describe("Minus steps for the lowest-tap current. --minus").optional(),
-  mid: z.union([z.literal(1), z.literal(3)]).describe("Mid positions of the W/G diagram. --mid").optional(),
+  mid: z.union([z.literal(1), z.literal(3)]).describe("Mid positions of the W/G diagram (3 as in 10193W, 1 as in 10191W). Leave it out unless the spec names the diagram or the positions. --mid").optional(),
   conn: z.enum(["Y", "D"]).describe("Switch at the star point (Y) or line end (D). iu path only. --conn").optional(),
-  phases: z.enum(["I", "II", "III"]).describe("Phases of one unit. --phases").optional(),
+  phases: z.enum(["I", "II", "III"]).describe(
+      "Phases of one tap-changer unit (II: two-phase, e.g. V/v traction). It does not make the transformer single-phase: for a single-phase transformer write \"single-phase\" in line with the line-to-line kV, e.g. \"75MVA 230/√3±8x1.25%/13.8kV single-phase\". --phases",
+    ).optional(),
   octc: z.boolean().describe("Off-circuit (de-energized) tap changer instead of on-load. --octc").optional(),
   structure: z
     .enum(["auto", "combined", "compound", "cage", "drum"])
@@ -78,11 +80,15 @@ export const SELECT_SHAPE = {
     .optional(),
   series: z
     .enum(["II", "IV", "V", "VI", "VII", "VIII"])
-    .describe("Off-circuit wiring scheme. Off-circuit only. --series")
+    .describe(
+      "Off-circuit wiring scheme. Off-circuit only. II reversing (正反调), IV linear (线性调), V single bridging (单桥跨接), VI Y-D change-over (Y-D转换), VII double bridging (双桥跨接), VIII series-parallel (串并联). --series",
+    )
     .optional(),
   mount: z
     .enum(["in-tank", "on-tank", "dry", "reactor"])
-    .describe("Mounting. --mount. dry: a dry-type transformer (干变). reactor: a regulating shunt reactor (电抗器, Mvar), which takes the HWDK reactor switch.")
+    .describe(
+      "Mounting. --mount. dry: a dry-type transformer (干变). reactor: the HWDK reactor-type switch (电抗式), for a regulating shunt reactor (电抗器, Mvar) or furnace up to Um 72.5 kV. A shunt reactor above 72.5 kV (e.g. 420 kV, 250 Mvar): leave mount out and size it as a transformer, Mvar as mva, tap at the neutral (sold with SHZV / CM).",
+    )
     .optional(),
   medium: z.enum(["vacuum", "oil"]).describe("Switching medium (on-load). --vacuum / --oil").optional(),
   contact: z.string().describe('Off-circuit contact, e.g. "6x5". Off-circuit only. --contact').optional(),
@@ -99,7 +105,7 @@ export const SELECT_SHAPE = {
   naming: z
     .enum(["export", "domestic"])
     .describe(
-      "Which name model / alts use. Default follows lang, as on the web page: zh domestic (VCM, VCV-G, CHVT), en export (CM2, CV2, SHZVG). modelDomestic and modelExport always give both. Set it only when the user asks for the other name first. --naming",
+      "Which name model / alts use. Default follows lang, as on the web page: zh domestic (VCM, VCV-G, CHVT), en export (CM2, CV2, SHZVG). modelDomestic and modelExport give both; modelDomestic is null when the type has one name (SHZV, WSL, HWV…), which is normal. Set it only when the user asks for the other name first. --naming",
     )
     .optional(),
 };
@@ -310,16 +316,16 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
 
 export const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selector ${APP_VERSION}). No prices.
 Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
-When you answer the user, always give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
+When you answer the user, always give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. Do not show the cli field (the oltc command line) to the user unless they ask for it; it is for checking only. End with the disclaimer.
 Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
-Names follow the language, as on the web page: in Chinese (lang zh) the domestic name first with the export name in brackets, e.g. VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）; in English (lang en) the export name first with the domestic name in brackets, e.g. CV2III-350Y/72.5-10193W (domestic VCV-GIII-350Y/72.5-10193W). model is the first name; modelDomestic and modelExport give both. A type with only one name has one name. Never ask whether the job is domestic or export. Alternatives need only the first name. Set naming only when the user asks for the other name first.
+Names follow the language, as on the web page: in Chinese (lang zh) the domestic name first with the export name in brackets, e.g. VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）; in English (lang en) the export name first with the domestic name in brackets, e.g. CV2III-350Y/72.5-10193W (domestic VCV-GIII-350Y/72.5-10193W). model is the first name; modelDomestic and modelExport give both. A type with only one name has one name (modelDomestic null); do not report that as missing. Never ask whether the job is domestic or export. Alternatives need only the first name. Set naming only when the user asks for the other name first.
 型号名字和网页版一致：中文对话国内型号在前、出口型号放括号里，例如 VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）；英文对话出口型号在前。只有一个名字的型号就给一个。不要问是国内还是出口项目。备选型号只给第一个名字。用户要求另一个名字在前时才设 naming。
-选型结果必须连同 why、cautions（须注意）、assumptions（假定）一起告诉用户；有 umChoices 时列出各 Um 档型号。不要自己编型号。`;
+选型结果必须连同 why、cautions（须注意）、assumptions（假定）一起告诉用户；有 umChoices 时列出各 Um 档型号。不要自己编型号。不要把 cli（oltc 命令行）写给用户看，除非用户要求。`;
 
 export const SELECT_DESCRIPTION =
   "Pick the smallest catalogue on-load (OLTC) or off-circuit (OCTC) tap-changer type that covers a transformer duty. " +
   "Give either a tender line (line), or capacity and voltage (mva + kv, with tap), or current and Um (iu + um). " +
-  "Returns model, why, alts, cautions, assumptions, umChoices and the equivalent oltc command line (cli). " +
+  "Returns model, why, alts, cautions, assumptions, umChoices and the equivalent oltc command line (cli, for checking; do not show it unless asked). " +
   "Relay cautions and assumptions to the user with the model. " +
   "按变压器工况选有载/无载分接开关型号。返回型号、理由、须注意事项和假定，回答时都要转述。";
 

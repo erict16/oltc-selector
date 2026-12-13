@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode, type RefObject } from "react";
+import type { Lang } from "@/lib/i18n";
 
 /** 2026-12-11 Eric: the MCP and plugin pages read like a product landing
  *  ("landing 炫技的感觉，但是不 overwhelming"): the hero and its showcase come
@@ -54,5 +55,53 @@ export function LandFact({ icon, title, body }: { icon: ReactNode; title: string
       <p className="land-fact-t">{title}</p>
       <p className="land-fact-b">{body}</p>
     </li>
+  );
+}
+
+/** Edge cases it also sizes (2026-12-12 Eric: a small section of its own,
+ *  "…也能选，一笔带过"). Real CLI runs, `npm run oltc --` with, in order:
+ *  `--kind auto --tap junction --hv 220 --mv 115 --mva 180 --pm 8 --step-pct 1.25`;
+ *  `--mva 8 --kv 35 --tap neutral --reg linear --positions 7 --mount reactor`;
+ *  `--line "2.5MVA 10±4x2.5%/0.4kV Dyn11" --tap line --mount dry`;
+ *  `--line "16MVA 35±3x2.5%/10.5kV Dyn11" --tap line --winding delta`.
+ *  Re-run them when the engine changes a type. Chinese shows the domestic
+ *  name, other languages the export one, as on the selector page. Shown on
+ *  the MCP and the plugin pages (2026-12-13 Eric). */
+const EDGE_TYPES: { domestic: string; export: string }[] = [
+  { domestic: "3xVCMI-600/252D-10193W", export: "3xCM2I-600/252D-10193W" },
+  { domestic: "HWDKIII-1500/40.5-7", export: "HWDKIII-1500/40.5-7" },
+  { domestic: "CVTIII-160D/12-0909", export: "CVTIII-160D/12-0909" },
+  { domestic: "VCV-GIII-350D/40.5-10071W", export: "CV2III-350D/40.5-10071W" },
+];
+
+/** The family code at the front of a type (3xVCMI-… → VCM, VCV-GIII-… → VCV-G). */
+function familyOf(type: string): string {
+  return /^(?:\d+x)?(.+?)I{1,3}-/.exec(type)?.[1] ?? "";
+}
+
+/** 特殊工况也能选: small cards, case above, type below, the family code as a faint mark. */
+export function LandEdges({ id, title, names, lang }: { id: string; title: string; names: string[]; lang: Lang }) {
+  return (
+    <section className="cli-sec land-sec" aria-labelledby={id}>
+      <h2 id={id} className="cli-sec-h">
+        {title}
+      </h2>
+      <dl className="land-edges">
+        {names.map((name, i) => {
+          const type = EDGE_TYPES[i];
+          if (!type) return null;
+          const shown = lang === "zh" ? type.domestic : type.export;
+          return (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd translate="no">{shown}</dd>
+              <span className="land-edge-mark" aria-hidden translate="no">
+                {familyOf(shown)}
+              </span>
+            </div>
+          );
+        })}
+      </dl>
+    </section>
   );
 }

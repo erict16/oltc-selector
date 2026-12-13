@@ -1,0 +1,13 @@
+{
+  "name": "oltc-selector",
+  "owner": { "name": "Eric Tan", "url": "https://github.com/erict16" },
+  "description": "OLTC / OCTC tap-changer type selection.",
+  "plugins": [
+    {
+      "name": "oltc-selector",
+      "source": "./plugins/oltc-selector",
+      "description": "Pick the on-load or off-circuit tap-changer type for a transformer. No prices.",
+      "category": "productivity"
+    }
+  ]
+}

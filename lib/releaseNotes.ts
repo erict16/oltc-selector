@@ -14,10 +14,10 @@ export type Release = {
 /** What is the same in every language: the exact day (from the version
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release, for the big redesigns only (not small steps). Screenshots are
- *  real runs of that tag, in public/changelog/. A release with dark mode may
- *  add imageDark, the same picture in dark, shown when the page is dark. */
-export const RELEASE_META: Record<string, { day?: string; image?: string; imageDark?: string }> = {
-  "3.2.0": { day: "2026-12-13", image: "/changelog/v3.2.0.webp", imageDark: "/changelog/v3.2.0-dark.webp" },
+ *  real runs of that tag, in public/changelog/. */
+export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
+  "3.2.1": { day: "2026-12-13", image: "/changelog/v3.2.1.webp" },
+  "3.2.0": { day: "2026-12-13", image: "/changelog/v3.2.0.webp" },
   "3.1.0": { day: "2026-12-12", image: "/changelog/v3.1.0.webp" },
   "3.0.4": { day: "2026-12-12" },
   "3.0.3": { day: "2026-12-11" },
@@ -54,13 +54,23 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; imageD
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
     {
+      version: "3.2.1",
+      date: "2026-12",
+      title: "插件新增支持四家 AI agent",
+      groups: [
+        { kind: "new", items: ["插件新增支持四家 AI agent：Claude Code、Codex、WorkBuddy 和 Antigravity，装上后直接在对话里选型，安装方法见 DSH 插件介绍页。"] },
+        { kind: "imp", items: ["用 DSH 插件实测了 20+ 特殊工况选型案例，并测试了其他语言用插件的案例。", "修改了 AI agent 给并联电抗器选开关的方法：110 kV 及以上的电抗器按变压器中性点调压来选，35 kV 和 66 kV 的仍选 HWDK 电抗器开关。", "修改了 DSH 插件介绍页：新增特殊工况的选型例子。", "修改了 DSH 插件里换型号时的显示：上一个型号淡出、新型号淡入，不再直接跳过去。"] },
+        { kind: "fix", items: ["修复了 DSH 插件在 DeepSeek Harness 0.3 上不能运行的问题。"] },
+      ],
+    },
+    {
       version: "3.2.0",
       date: "2026-12",
-      title: "用 DSH 插件实测了大量案例，手机和插件的结果更紧凑",
+      title: "上线了深色主题，同时用 DSH 插件实测了 30+ 特殊工况选型案例",
       groups: [
         { kind: "new", items: ["上线了深色模式：可以选跟随系统、浅色或深色；DSH 插件里的选型面板跟着 DeepSeek Harness 的深浅色一起变。"] },
         { kind: "imp", items: ["修改了选型程序的多处细节：用 DeepSeek Harness 插件实测了大量实际案例，包括干式变压器、并联电抗器、自耦变中压线端等特殊工况。", "修改了手机和插件里结果的排版：更紧凑，型号、负载和档位在一屏内就能看完。", "重新设计了 MCP 和 DSH 插件介绍页：新增特殊工况的选型例子和三条隐私说明。"] },
-        { kind: "fix", items: ["修复了干式变压器开关（CVT）工作位置数算错的问题：±2 应为 0905（原来给出 0907），也不会再给出超过 9 个位置的型号。", "修复了无励磁开关 ±N 的工作位置数显示不对的问题（±2 应为 5 个位置）。", "修复了 AI 把并联电抗器当成变压器来选型的问题，现在会选电抗器用的 HWDK 开关。", "修复了手机上一些操作的问题：底部的型号有时不出现，点数值后面的单位打不开常用值。"] },
+        { kind: "fix", items: ["修复了干式变压器开关（CVT）型号里工作位置数与级数对不上的问题：±2 现在给出 0905（原来是 0907），也不会再给出超过 9 个位置的型号。", "修复了无励磁开关 ±N 的工作位置数显示不对的问题（±2 应为 5 个位置）。", "修复了 AI 把并联电抗器当成变压器来选型的问题，现在会选电抗器用的 HWDK 开关。", "修复了手机上的几个问题：底部的型号有时不出现，以及 iPhone 上的一些显示问题。"] },
       ],
     },
     {
@@ -400,13 +410,23 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   en: [
     {
+      version: "3.2.1",
+      date: "2026-12",
+      title: "The plugin now supports four AI agents",
+      groups: [
+        { kind: "new", items: ["The plugin now supports four AI agents, Claude Code, Codex, WorkBuddy and Antigravity. Once installed, you can select right in the chat; the DSH plugin page shows how to install them."] },
+        { kind: "imp", items: ["Tested 20+ special-duty selection cases with the DSH plugin, and tested using the plugin in other languages.", "Changed how the AI agent selects for shunt reactors: reactors of 110 kV and above are selected like a transformer regulated at the neutral; 35 kV and 66 kV reactors still get the HWDK reactor tap changer.", "Changed the DSH plugin page: added the special-case examples.", "Changed how the DSH plugin shows a new type: the old one fades out and the new one fades in, instead of switching at once."] },
+        { kind: "fix", items: ["Fixed the DSH plugin not running on DeepSeek Harness 0.3."] },
+      ],
+    },
+    {
       version: "3.2.0",
       date: "2026-12",
-      title: "Many real cases run through the DSH plugin; a tighter result on phones and in the plugin",
+      title: "Launched a dark theme, and tested 30+ special-duty selection cases with the DSH plugin",
       groups: [
         { kind: "new", items: ["Launched dark mode: follow the system, light or dark. The selector panel in the DSH plugin follows DeepSeek Harness's light or dark."] },
         { kind: "imp", items: ["Changed many details of the selection after running a large set of real cases through the DeepSeek Harness plugin, including dry-type transformers, shunt reactors and autotransformers tapped at the MV line.", "Changed the result layout on phones and in the plugin: tighter, so the type, the loads and the positions fit on one screen.", "Redesigned the MCP and DSH plugin pages, with special-case examples and three privacy points."] },
-        { kind: "fix", items: ["Fixed the position count of the dry-type tap changer (CVT): ±2 is 0905 (it gave 0907), and no type above nine positions is given.", "Fixed the position count shown for an off-circuit ±N (±2 is 5 positions).", "Fixed the AI sizing a shunt reactor as if it were a transformer; it now picks the HWDK reactor tap changer.", "Fixed some phone problems: the type at the bottom sometimes did not show, and tapping the unit after a value did not open the usual values."] },
+        { kind: "fix", items: ["Fixed the position count of the dry-type tap changer (CVT): ±2 is 0905 (it gave 0907), and no type above nine positions is given.", "Fixed the position count shown for an off-circuit ±N (±2 is 5 positions).", "Fixed the AI sizing a shunt reactor as if it were a transformer; it now picks the HWDK reactor tap changer.", "Fixed some phone problems: the type at the bottom sometimes did not show, and some display problems on iPhone."] },
       ],
     },
     {
@@ -750,13 +770,23 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.2.1",
+      date: "2026-12",
+      title: "Plugin nay hỗ trợ bốn AI agent",
+      groups: [
+        { kind: "new", items: ["Plugin nay hỗ trợ bốn AI agent, Claude Code, Codex, WorkBuddy và Antigravity. Cài xong là chọn ngay trong cuộc trò chuyện; cách cài có trên trang plugin DSH."] },
+        { kind: "imp", items: ["Đã thử qua plugin DSH hơn 20 trường hợp chọn cho điều kiện đặc biệt, và thử dùng plugin bằng các ngôn ngữ khác.", "Đã thay đổi cách AI agent chọn cho kháng bù ngang: kháng từ 110 kV trở lên được chọn như máy biến áp điều áp ở trung tính; kháng 35 kV và 66 kV vẫn chọn bộ chuyển nấc kháng HWDK.", "Đã thay đổi trang plugin DSH: thêm các ví dụ trường hợp đặc biệt.", "Đã thay đổi cách plugin DSH hiển thị loại mới: loại cũ mờ dần và loại mới hiện dần, thay vì chuyển ngay lập tức."] },
+        { kind: "fix", items: ["Đã sửa lỗi plugin DSH không chạy trên DeepSeek Harness 0.3."] },
+      ],
+    },
+    {
       version: "3.2.0",
       date: "2026-12",
-      title: "Chạy thử nhiều trường hợp thực tế qua plugin DSH; kết quả gọn hơn trên điện thoại và plugin",
+      title: "Ra mắt giao diện tối, đồng thời thử qua plugin DSH hơn 30 trường hợp chọn cho điều kiện đặc biệt",
       groups: [
         { kind: "new", items: ["Ra mắt chế độ tối: theo hệ thống, sáng hoặc tối. Bảng chọn trong plugin DSH đổi theo chế độ sáng hoặc tối của DeepSeek Harness."] },
         { kind: "imp", items: ["Đổi nhiều chi tiết của phần chọn sau khi chạy thử rất nhiều trường hợp thực tế qua plugin DeepSeek Harness, gồm máy biến áp khô, kháng điện song song và biến áp tự ngẫu điều chỉnh ở đầu đường dây trung áp.", "Đổi cách trình bày kết quả trên điện thoại và trong plugin: gọn hơn, mã, tải và số vị trí nằm trọn trong một màn hình.", "Thiết kế lại trang MCP và trang plugin DSH, thêm ví dụ trường hợp đặc biệt và ba điểm về quyền riêng tư."] },
-        { kind: "fix", items: ["Sửa số vị trí của bộ chuyển nấc máy biến áp khô (CVT): ±2 là 0905 (trước đây ra 0907), và không còn đưa ra mã quá chín vị trí.", "Sửa số vị trí hiển thị cho bộ không tải ±N (±2 là 5 vị trí).", "Sửa lỗi AI chọn cho kháng điện song song như cho máy biến áp; giờ AI chọn bộ chuyển nấc HWDK cho kháng điện.", "Sửa vài lỗi trên điện thoại: mã ở cuối màn hình đôi khi không hiện, và chạm vào đơn vị sau giá trị không mở danh sách giá trị thường dùng."] },
+        { kind: "fix", items: ["Sửa số vị trí của bộ chuyển nấc máy biến áp khô (CVT): ±2 là 0905 (trước đây ra 0907), và không còn đưa ra mã quá chín vị trí.", "Sửa số vị trí hiển thị cho bộ không tải ±N (±2 là 5 vị trí).", "Sửa lỗi AI chọn cho kháng điện song song như cho máy biến áp; giờ AI chọn bộ chuyển nấc HWDK cho kháng điện.", "Sửa vài lỗi trên điện thoại: mã ở cuối màn hình đôi khi không hiện, và một số lỗi hiển thị trên iPhone."] },
       ],
     },
     {
@@ -1098,13 +1128,23 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   es: [
     {
+      version: "3.2.1",
+      date: "2026-12",
+      title: "El plugin ahora es compatible con cuatro agentes de IA",
+      groups: [
+        { kind: "new", items: ["El plugin ahora es compatible con cuatro agentes de IA, Claude Code, Codex, WorkBuddy y Antigravity. Una vez instalado, se selecciona directamente en el chat; la página del plugin DSH explica cómo instalarlo."] },
+        { kind: "imp", items: ["Se probaron con el plugin DSH más de 20 casos de selección para condiciones especiales, y el uso del plugin en otros idiomas.", "Se cambió cómo el agente de IA selecciona para reactores en derivación: los de 110 kV o más se seleccionan como un transformador regulado en el neutro; los de 35 kV y 66 kV siguen con el cambiador para reactores HWDK.", "Se cambió la página del plugin DSH: se añadieron los ejemplos de casos especiales.", "Se cambió cómo el plugin DSH muestra un nuevo tipo: el anterior se desvanece y el nuevo aparece gradualmente, en lugar de cambiar de golpe."] },
+        { kind: "fix", items: ["Se corrigió que el plugin DSH no funcionaba en DeepSeek Harness 0.3."] },
+      ],
+    },
+    {
       version: "3.2.0",
       date: "2026-12",
-      title: "Muchos casos reales probados con el plugin DSH; resultado más compacto en el móvil y en el plugin",
+      title: "Llega el tema oscuro, y se probaron con el plugin DSH más de 30 casos de selección para condiciones especiales",
       groups: [
         { kind: "new", items: ["Llega el modo oscuro: seguir el sistema, claro u oscuro. El panel de selección del plugin DSH sigue el modo claro u oscuro de DeepSeek Harness."] },
         { kind: "imp", items: ["Se cambiaron muchos detalles de la selección tras probar un gran número de casos reales con el plugin DeepSeek Harness, entre ellos transformadores secos, reactores en derivación y autotransformadores regulados en el extremo de línea de MT.", "Se cambió la presentación del resultado en el móvil y en el plugin: más compacta, el tipo, las cargas y las posiciones caben en una pantalla.", "Se rediseñaron las páginas de MCP y del plugin DSH, con ejemplos de casos especiales y tres puntos sobre privacidad."] },
-        { kind: "fix", items: ["Se corrigió el número de posiciones del conmutador para transformador seco (CVT): ±2 es 0905 (daba 0907) y ya no se da un tipo de más de nueve posiciones.", "Se corrigió el número de posiciones mostrado para un conmutador sin carga ±N (±2 son 5 posiciones).", "Se corrigió que la IA dimensionara un reactor en derivación como si fuera un transformador; ahora elige el conmutador HWDK para reactores.", "Se corrigieron algunos problemas en el móvil: el tipo de abajo a veces no aparecía, y tocar la unidad tras un valor no abría los valores habituales."] },
+        { kind: "fix", items: ["Se corrigió el número de posiciones del conmutador para transformador seco (CVT): ±2 es 0905 (daba 0907) y ya no se da un tipo de más de nueve posiciones.", "Se corrigió el número de posiciones mostrado para un conmutador sin carga ±N (±2 son 5 posiciones).", "Se corrigió que la IA dimensionara un reactor en derivación como si fuera un transformador; ahora elige el conmutador HWDK para reactores.", "Se corrigieron algunos problemas en el móvil: el tipo de abajo a veces no aparecía, y algunos problemas de visualización en iPhone."] },
       ],
     },
     {
@@ -1448,13 +1488,23 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.2.1",
+      date: "2026-12",
+      title: "Eklenti artık dört AI agent'ı destekliyor",
+      groups: [
+        { kind: "new", items: ["Eklenti artık dört AI agent'ı destekliyor, Claude Code, Codex, WorkBuddy ve Antigravity. Kurulduktan sonra seçim doğrudan sohbette yapılır; kurulum DSH eklenti sayfasında."] },
+        { kind: "imp", items: ["DSH eklentisiyle 20'den fazla özel koşul seçimi denendi ve eklentinin başka dillerde kullanımı test edildi.", "AI agent'ın şönt reaktörler için seçim yöntemi değiştirildi: 110 kV ve üstü reaktörler nötrden ayarlı bir transformatör gibi seçiliyor; 35 kV ve 66 kV reaktörler HWDK reaktör kademe değiştiricisiyle devam ediyor.", "DSH eklenti sayfası değiştirildi: özel durum örnekleri eklendi.", "DSH eklentisinin yeni tipi gösterme şekli değiştirildi: eski tip yavaşça kaybolur, yenisi yavaşça belirir; artık birden değişmez."] },
+        { kind: "fix", items: ["DSH eklentisinin DeepSeek Harness 0.3'te çalışmaması düzeltildi."] },
+      ],
+    },
+    {
       version: "3.2.0",
       date: "2026-12",
-      title: "DSH eklentisiyle çok sayıda gerçek durum denendi; telefonda ve eklentide daha sıkı sonuç",
+      title: "Koyu tema geldi; DSH eklentisiyle 30'dan fazla özel koşul seçimi denendi",
       groups: [
         { kind: "new", items: ["Koyu tema geldi: sisteme uy, açık veya koyu. DSH eklentisindeki seçim paneli DeepSeek Harness'in açık veya koyu temasını izliyor."] },
         { kind: "imp", items: ["DeepSeek Harness eklentisiyle kuru tip trafolar, şönt reaktörler ve OG hat ucundan ayarlı oto trafolar dahil çok sayıda gerçek durum denendi ve seçimin birçok ayrıntısı değiştirildi.", "Telefonda ve eklentide sonucun düzeni değiştirildi: daha sıkı; tip, yükler ve kademeler tek ekrana sığıyor.", "MCP ve DSH eklentisi sayfaları yeniden tasarlandı; özel durum örnekleri ve üç gizlilik maddesi eklendi."] },
-        { kind: "fix", items: ["Kuru tip kademe değiştiricinin (CVT) kademe sayısı düzeltildi: ±2, 0905'tir (0907 veriyordu) ve dokuz kademeden fazlası verilmiyor.", "Yüksüz ±N için gösterilen kademe sayısı düzeltildi (±2, 5 kademedir).", "Yapay zekânın şönt reaktörü trafo gibi seçmesi düzeltildi; artık reaktör için HWDK kademe değiştiricisini seçiyor.", "Telefondaki bazı sorunlar düzeltildi: alttaki tip bazen görünmüyordu ve değerden sonraki birime dokunmak sık kullanılan değerleri açmıyordu."] },
+        { kind: "fix", items: ["Kuru tip kademe değiştiricinin (CVT) kademe sayısı düzeltildi: ±2, 0905'tir (0907 veriyordu) ve dokuz kademeden fazlası verilmiyor.", "Yüksüz ±N için gösterilen kademe sayısı düzeltildi (±2, 5 kademedir).", "Yapay zekânın şönt reaktörü trafo gibi seçmesi düzeltildi; artık reaktör için HWDK kademe değiştiricisini seçiyor.", "Telefondaki bazı sorunlar düzeltildi: alttaki tip bazen görünmüyordu ve iPhone'da bazı görüntü sorunları vardı."] },
       ],
     },
     {
@@ -1796,13 +1846,23 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   id: [
     {
+      version: "3.2.1",
+      date: "2026-12",
+      title: "Plugin kini mendukung empat AI agent",
+      groups: [
+        { kind: "new", items: ["Plugin kini mendukung empat AI agent, Claude Code, Codex, WorkBuddy, dan Antigravity. Setelah dipasang, pemilihan langsung dilakukan di percakapan; cara memasangnya ada di halaman plugin DSH."] },
+        { kind: "imp", items: ["Menguji 20+ kasus pemilihan untuk kondisi khusus lewat plugin DSH, dan menguji pemakaian plugin dalam bahasa lain.", "Mengubah cara AI agent memilih untuk reaktor shunt: reaktor 110 kV ke atas dipilih seperti transformator yang diatur di netral; reaktor 35 kV dan 66 kV tetap memakai pengubah sadapan reaktor HWDK.", "Mengubah halaman plugin DSH: menambahkan contoh kasus khusus.", "Mengubah cara plugin DSH menampilkan tipe baru: tipe lama memudar dan tipe baru muncul perlahan, tidak lagi berganti seketika."] },
+        { kind: "fix", items: ["Memperbaiki plugin DSH yang tidak berjalan di DeepSeek Harness 0.3."] },
+      ],
+    },
+    {
       version: "3.2.0",
       date: "2026-12",
-      title: "Banyak kasus nyata diuji lewat plugin DSH; hasil lebih ringkas di ponsel dan plugin",
+      title: "Tema gelap diluncurkan, dan 30+ kasus pemilihan untuk kondisi khusus diuji lewat plugin DSH",
       groups: [
         { kind: "new", items: ["Mode gelap hadir: ikuti sistem, terang, atau gelap. Panel pemilihan di plugin DSH mengikuti mode terang atau gelap DeepSeek Harness."] },
         { kind: "imp", items: ["Banyak detail pemilihan diubah setelah menguji banyak kasus nyata lewat plugin DeepSeek Harness, termasuk trafo kering, reaktor shunt, dan autotrafo yang diatur di ujung saluran TM.", "Tata letak hasil di ponsel dan di plugin diubah: lebih ringkas, tipe, beban, dan posisi muat dalam satu layar.", "Halaman MCP dan plugin DSH dirancang ulang, dengan contoh kasus khusus dan tiga poin privasi."] },
-        { kind: "fix", items: ["Jumlah posisi pengubah sadapan trafo kering (CVT) diperbaiki: ±2 adalah 0905 (sebelumnya 0907), dan tidak ada lagi tipe di atas sembilan posisi.", "Jumlah posisi yang ditampilkan untuk pengubah sadapan tanpa beban ±N diperbaiki (±2 berarti 5 posisi).", "AI yang memilih untuk reaktor shunt seolah-olah trafo diperbaiki; kini AI memilih pengubah sadapan HWDK untuk reaktor.", "Beberapa masalah di ponsel diperbaiki: tipe di bagian bawah kadang tidak muncul, dan mengetuk satuan setelah nilai tidak membuka daftar nilai umum."] },
+        { kind: "fix", items: ["Jumlah posisi pengubah sadapan trafo kering (CVT) diperbaiki: ±2 adalah 0905 (sebelumnya 0907), dan tidak ada lagi tipe di atas sembilan posisi.", "Jumlah posisi yang ditampilkan untuk pengubah sadapan tanpa beban ±N diperbaiki (±2 berarti 5 posisi).", "AI yang memilih untuk reaktor shunt seolah-olah trafo diperbaiki; kini AI memilih pengubah sadapan HWDK untuk reaktor.", "Beberapa masalah di ponsel diperbaiki: tipe di bagian bawah kadang tidak muncul, dan beberapa masalah tampilan di iPhone."] },
       ],
     },
     {

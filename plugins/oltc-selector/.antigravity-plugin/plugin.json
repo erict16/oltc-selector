@@ -1,0 +1,26 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "oltc-selector",
+  "displayName": "OLTC Selector",
+  "version": "3.2.1",
+  "description": "Pick the on-load (OLTC) or off-circuit (OCTC) tap-changer type for a transformer: tender line or MVA and kV in, catalogue type, reasons and cautions out. No prices.",
+  "logo": "assets/icon.svg",
+  "suggestedPrompts": [
+    "Pick an on-load tap changer for 240 MVA 220±8×1.25%/15.75 kV YNd11, regulation at the HV neutral",
+    "为 50MVA 110±2×2.5%/10.5kV YNd11 选一个无励磁开关"
+  ],
+  "author": {
+    "name": "Eric Tan",
+    "url": "https://github.com/erict16"
+  },
+  "homepage": "https://oltc-selector.vercel.app/dsh/",
+  "repository": "https://github.com/erict16/oltc-selector",
+  "license": "MIT",
+  "keywords": [
+    "OLTC",
+    "OCTC",
+    "tap-changer",
+    "transformer",
+    "分接开关"
+  ]
+}

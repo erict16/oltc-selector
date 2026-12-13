@@ -7,6 +7,15 @@ import {
   resolveTapFields,
 } from "./tapCode";
 
+describe("parseTapRange ±N (2026-12-13 DSH run)", () => {
+  it("reads an even ±8 with or without the step", () => {
+    expect(parseTapRange("±8×1.25%")).toEqual({ plus: 8, minus: 8, positions: 17, stepPercent: 0.0125 });
+    expect(parseTapRange("±8")).toEqual({ plus: 8, minus: 8, positions: 17, stepPercent: null });
+    expect(parseTapRange("+/-8x1.25%")).toEqual({ plus: 8, minus: 8, positions: 17, stepPercent: 0.0125 });
+    expect(parseTapRange("230±8×1.25%")).toEqual({ plus: 8, minus: 8, positions: 17, stepPercent: 0.0125 });
+  });
+});
+
 describe("parseTapRange +4/−2", () => {
   it("reads RFQ ±4/2×2.5% as 7 positions", () => {
     expect(parseTapRange("±4/2×2.5%")).toEqual({

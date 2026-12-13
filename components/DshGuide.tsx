@@ -14,14 +14,16 @@ import {
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CopyBtn, GuideStep, TypeRow } from "@/components/AgentsGuide";
-import { LandFact, LandHero, useReveal } from "@/components/Landing";
+import { LandEdges, LandFact, LandHero, useReveal } from "@/components/Landing";
+import { OtherPlugins } from "@/components/OtherPlugins";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { copyText } from "@/lib/clipboard";
 import { t } from "@/lib/i18n";
 import { agentGuide } from "@/lib/i18nAgents";
 import { dshGuide } from "@/lib/i18nDsh";
-import { DSH_DOCS_URL, DSH_FILE, DSH_PACKAGE, mcpFileUrl } from "@/lib/mcpRelease";
+import { mcpGuide } from "@/lib/i18nMcp";
+import { DSH_DOCS_URL, DSH_FILE, DSH_FILE_SIZE, DSH_PACKAGE, mcpFileUrl } from "@/lib/mcpRelease";
 
 /** Real runs of the plugin's tools (2026-12-11, v2.8.1):
  *  `select_tap_changer({ line: "25MVA 110±8x1.25%/10.5kV YNd11" })`, then
@@ -32,7 +34,9 @@ const PANEL_TYPE = "VCV-GIII-600Y/72.5-10193W";
  *  (2026-12-11, v2.8.1), one in Chinese and one in English. */
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 /** public/dsh/demo.mp4, cut from one window-only recording of the real app
- *  (2026-12-12): SHZV coarse-fine, a 3×CMI autotransformer, a WSL OCTC. */
+ *  (2026-12-12): SHZV coarse-fine, a 3×CMI autotransformer, a WSL OCTC.
+ *  demo-en.mp4 is the same three asks in English (2026-12-13 Eric): every
+ *  language but Chinese plays it. */
 const DEMO_W = 1600;
 const DEMO_H = 1026;
 
@@ -42,6 +46,8 @@ const DEMO_H = 1026;
 export function DshGuide() {
   const lang = useAppLang();
   const c = dshGuide(lang);
+  const DEMO = lang === "zh" ? "demo" : "demo-en";
+  const m = mcpGuide(lang);
   const a = agentGuide(lang);
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -74,7 +80,11 @@ export function DshGuide() {
 
       <main ref={main} lang={lang} className="cli mcp dsh land mx-auto w-full">
         <LandHero title={c.title} lead={c.lead}>
-          <button type="button" className="mcp-btn" onClick={() => onCopy("hero", DSH_PACKAGE)}>
+          {/* 2026-12-13 Eric: one sentence to paste to the AI agent, which
+              installs the plugin with its own commands (DeepSeek Harness's
+              AI cannot install plugins, so the sentence points it to
+              插件 › 添加插件). */}
+          <button type="button" className="mcp-btn" onClick={() => onCopy("hero", c.installAsk)}>
             {copied === "hero" ? (
               <CheckIcon className="h-4 w-4" aria-hidden />
             ) : (
@@ -85,6 +95,7 @@ export function DshGuide() {
           <a className="mcp-btn-ghost" href={mcpFileUrl(DSH_FILE)} download>
             <ArrowDownTrayIcon className="h-4 w-4" aria-hidden />
             {c.zipLink}
+            <span className="land-cta-size">{DSH_FILE_SIZE}</span>
           </a>
         </LandHero>
 
@@ -93,10 +104,10 @@ export function DshGuide() {
               the chat moves it, a change in the panel goes back (3.0.1). */}
           <video
             ref={demo}
-            src={`${BASE}/dsh/demo.mp4`}
+            src={`${BASE}/dsh/${DEMO}.mp4`}
             // The video's own first frame (2026-12-12): a later frame here
             // jumped back to the empty window when playing began.
-            poster={`${BASE}/dsh/demo.webp`}
+            poster={`${BASE}/dsh/${DEMO}.webp`}
             aria-label={c.shotAlt}
             width={DEMO_W}
             height={DEMO_H}
@@ -107,6 +118,8 @@ export function DshGuide() {
             preload="metadata"
           />
         </figure>
+
+        <LandEdges id="dsh-edge-h" title={m.edgeT} names={m.edges} lang={lang} />
 
         <ol className="cli-steps">
           <GuideStep n={1} title={c.s1t} body={c.s1b}>
@@ -158,6 +171,8 @@ export function DshGuide() {
             </div>
           </GuideStep>
         </ol>
+
+        <OtherPlugins title={c.plugT} {...copyProps} />
 
         {/* No heading (2026-12-12 Eric): the three facts speak for themselves. */}
         <section className="land-band" aria-label={c.safeT}>
