@@ -12,7 +12,7 @@ Rules from Eric. Each holds until he says otherwise.
   - No screen parts (页签、框、箭头、标签、图标、按钮, tab, box, icon, pill, card, row) and no selling words (一眼、更清楚、更直观).
   - Not: 「工况」右上角加了两个页签，右边的箭头可以展开常用值。 Yes: 修改了变压器容量和电流的填写方式：可以直接输入，也可以从常用值里选。
   - A big new feature may open with a livelier word: 上线了 DeepSeek Harness 插件 (Launched …), not 新增.
-  - A small release gets one line. Only a big one (new feature, redesign) lists details and gets a screenshot, so attention goes to it. Notes before 3.0.0 stay as written.
+  - A small release gets one line. Only a big one (new feature, redesign) lists details and gets a screenshot, so attention goes to it. Keep each release-note item cleanly to **one line** (≤ 36 Chinese / ≤ 76 Latin chars) or **two full lines** (~50–72 Chinese chars) at desktop `/changelog/` width — never leave a few orphan characters dangling on a new line (**2026-12-15 Eric**). Notes before 3.0.0 stay as written.
 - **Cautions** (`cautionsZh` in `lib/transformer.ts`, `lib/engine.ts`): one line on the result card (about 45 characters). A value the program picked reads 「已自动按 … 选，请以订货规范为准」, never 「先按」/「暂按」; the plain neutral one is just 「未填中性点绝缘强度，自动按 Um 72.5 kV 填入。」 (one line on a phone). The English text feeds `lib/noteI18n.ts` for vi / es / tr / id: change them together.
 
 ## Light and dark

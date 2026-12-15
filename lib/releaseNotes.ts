@@ -60,7 +60,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       version: "3.3.3",
       date: "2026-12",
       title: "网页和插件适配不同宽度",
-      groups: [{ kind: "imp", items: ["网页和插件会随窗口宽度调整布局，手机端表单字体和间距更统一，菜单和滚动条过渡更平滑。"] }],
+      groups: [{ kind: "imp", items: ["网页和插件随宽度适配布局，手机端字体和间距更统一，菜单和滚动条更平滑。"] }],
     },
     {
       version: "3.3.2",
