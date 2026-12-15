@@ -4587,7 +4587,7 @@ html.lang-wait body {
   overflow: hidden;
   padding-left: calc(0.75rem + 1px);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   white-space: pre;
 }
