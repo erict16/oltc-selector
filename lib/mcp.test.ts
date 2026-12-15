@@ -21,13 +21,15 @@ function cliJson(argv: string[]): Record<string, unknown> {
 }
 
 describe("oltc MCP server", () => {
-  it("offers two read-only tools and says to relay assumptions", async () => {
+  it("offers three read-only tools and says to relay assumptions", async () => {
     const client = await connect();
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name)).toEqual(["select_tap_changer", "explain_type"]);
+    expect(tools.map((t) => t.name)).toEqual(["select_tap_changer", "read_selector_panel", "explain_type"]);
     for (const t of tools) expect(t.annotations?.readOnlyHint).toBe(true);
     expect(client.getServerVersion()?.version).toBe(APP_VERSION);
     expect(client.getInstructions()).toMatch(/assumptions/);
+    const { resources } = await client.listResources();
+    expect(resources.some((r) => r.uri === "ui://oltc-selector/panel.html")).toBe(true);
     await client.close();
   });
 
@@ -51,15 +53,16 @@ describe("oltc MCP server", () => {
       const client = await connect();
       const r = await client.callTool({ name: "select_tap_changer", arguments: args });
       const sc = r.structuredContent as Record<string, unknown>;
-      const { cli, disclaimer, ...rest } = sc;
+      const { cli, disclaimer, web: _web, lang: _lang, ...rest } = sc;
       expect(rest).toEqual(cliJson(argv));
       expect(r.isError).toBe(sc.ok === false);
       expect(cli).toMatch(/^oltc /);
       expect(disclaimer).toBeTruthy();
       if (sc.ok) expect(commercialTypeExists(sc.model as string)).toBe(true);
-      // The text a model reads is the same object.
+      // The text a model reads is the same object (without panel-only web/lang).
       const text = (r.content as { type: string; text: string }[])[0]!.text;
-      expect(JSON.parse(text)).toEqual(sc);
+      const { web: _w, lang: _l, ...forModel } = sc;
+      expect(JSON.parse(text)).toEqual(forModel);
       await client.close();
     });
   }

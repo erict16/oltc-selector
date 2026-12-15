@@ -151,6 +151,9 @@ export function TransformerSection({
               {/* Plain 自动 (2026-12-11 Eric): the Um it resolves to is on the
                   result card. */}
               <option value="0">{t(lang, "earthRuleNone")}</option>
+              {earthUm > 0 && !(EARTH_UM_OPTIONS as readonly number[]).includes(earthUm) ? (
+                <option value={String(earthUm)}>{earthUmLabel(earthUm)}</option>
+              ) : null}
               {EARTH_UM_OPTIONS.map((u) => (
                 <option key={u} value={String(u)}>
                   {earthUmLabel(u)}

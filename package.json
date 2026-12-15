@@ -1,7 +1,7 @@
 {
   "name": "oltc-selector",
   "private": true,
-  "version": "3.2.1",
+  "version": "3.3.0",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -24,10 +24,12 @@
     "@heroicons/react": "^2.2.0",
     "next": "^15.5.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "stripe-gradient": "1.0.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.15.0",

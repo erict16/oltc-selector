@@ -56,11 +56,11 @@ Then ask in your own words:
 
 > Pick an on-load tap changer: 25 MVA 110±8×1.25%/10.5 kV YNd11, at the HV neutral.
 
-Step-by-step setup: [the MCP page](https://oltc-selector.vercel.app/mcp/). For a company network without internet, see [docs/mcp.md](docs/mcp.md).
+Step-by-step setup: [the MCP page](https://oltc-selector.vercel.app/plugin/). For a company network without internet, see [docs/mcp.md](docs/mcp.md).
 
 ### 3 · Beside the chat in DeepSeek Harness
 
-The plugin opens the selector next to the chat. The AI fills it in; you change anything there and send it back. Works offline. Add `oltc-selector-dsh` under Plugins ([plugin page](https://oltc-selector.vercel.app/dsh/)).
+The plugin opens the selector next to the chat. The AI fills it in; you change anything there and send it back. Works offline. Add `oltc-selector-dsh` under Plugins ([plugin page](https://oltc-selector.vercel.app/plugin/)).
 
 ### 4 · From the command line
 

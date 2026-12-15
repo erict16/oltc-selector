@@ -12,7 +12,7 @@ In DeepSeek Harness: **Plugins › Add plugin**, enter `oltc-selector-dsh`, **In
 dsh plugin --profile <profile> add oltc-selector-dsh
 ```
 
-No internet on that computer: download `oltc-selector-dsh-<version>.zip` from the [plugin page](https://oltc-selector.vercel.app/dsh/) or the [releases](https://github.com/erict16/oltc-selector/releases), unzip it to a folder that stays put and add that folder as a local directory. If that fails with `ERR_PNPM_ADDING_TO_ROOT`, update pnpm to 10 or later.
+No internet on that computer: download `oltc-selector-dsh-<version>.zip` from the [plugin page](https://oltc-selector.vercel.app/plugin/) or the [releases](https://github.com/erict16/oltc-selector/releases), unzip it to a folder that stays put and add that folder as a local directory. If that fails with `ERR_PNPM_ADDING_TO_ROOT`, update pnpm to 10 or later.
 
 Needs DeepSeek Harness 0.2.2-rc.5 or later (tested up to 0.3.0-rc.1). Tested with the web app (`dsh web`), which serves the page from the plugin. Where the plugin cannot serve it, the panel opens the online page instead.
 

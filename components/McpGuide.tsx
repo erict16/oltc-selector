@@ -317,7 +317,7 @@ export function McpGuide() {
       <footer className="page-foot">
         <nav aria-label={t(lang, "title")}>
           <Link href="/">{t(lang, "title")}</Link>
-          <Link href="/dsh/" className="foot-dup">
+          <Link href="/plugin/" className="foot-dup">
             {dshGuide(lang).tab}
           </Link>
           <Link href="/changelog/" className="foot-dup">

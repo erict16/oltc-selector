@@ -2,64 +2,147 @@
 
 import {
   ArrowDownTrayIcon,
+  ArrowLongRightIcon,
   ArrowTopRightOnSquareIcon,
   CheckIcon,
+  ChevronDownIcon,
+  CubeIcon,
+  DocumentIcon,
   ExclamationTriangleIcon,
-  InformationCircleIcon,
-  EyeIcon,
-  LockClosedIcon,
-  SignalSlashIcon,
+  ServerStackIcon,
   Square2StackIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { CopyBtn, GuideStep, TypeRow } from "@/components/AgentsGuide";
-import { LandEdges, LandFact, LandHero, useReveal } from "@/components/Landing";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Cmd, CopyBtn, GuideStep } from "@/components/AgentsGuide";
+import { LandEdges, LandHero, useReveal } from "@/components/Landing";
+import { Gradient } from "stripe-gradient";
+import { TransformerSketch } from "@/components/TransformerPicker";
 import { OtherPlugins } from "@/components/OtherPlugins";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
+import { APP_VERSION } from "@/lib/appVersion";
 import { copyText } from "@/lib/clipboard";
 import { t } from "@/lib/i18n";
 import { agentGuide } from "@/lib/i18nAgents";
 import { dshGuide } from "@/lib/i18nDsh";
 import { mcpGuide } from "@/lib/i18nMcp";
-import { DSH_DOCS_URL, DSH_FILE, DSH_FILE_SIZE, DSH_PACKAGE, mcpFileUrl } from "@/lib/mcpRelease";
+import { MCP_DOCS_URL, MCP_FILES, MCP_IMAGE, mcpFileUrl } from "@/lib/mcpRelease";
 
-/** Real runs of the plugin's tools (2026-12-11, v2.8.1):
- *  `select_tap_changer({ line: "25MVA 110±8x1.25%/10.5kV YNd11" })`, then
- *  the same transformer at 63 MVA through `read_selector_panel`. */
-const ASK_TYPE = "VCV-GIII-350Y/72.5-10193W";
-const PANEL_TYPE = "VCV-GIII-600Y/72.5-10193W";
-/** A real DeepSeek Harness 0.2.2 window with the plugin's panel open
- *  (2026-12-11, v2.8.1), one in Chinese and one in English. */
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-/** public/dsh/demo.mp4, cut from one window-only recording of the real app
- *  (2026-12-12): SHZV coarse-fine, a 3×CMI autotransformer, a WSL OCTC.
- *  demo-en.mp4 is the same three asks in English (2026-12-13 Eric): every
- *  language but Chinese plays it. */
 const DEMO_W = 1600;
 const DEMO_H = 1026;
 
-/** The DeepSeek Harness plugin page (#113), a landing like the MCP page:
- *  the real window up top, then add by name, ask, change it in the panel.
- *  Installed from npm, so DeepSeek Harness offers the updates itself. */
+const URL_EXAMPLE = "http://<server>:8787/mcp";
+const TOKEN = "change-me";
+const JSON_CONFIG = `{
+  "mcpServers": {
+    "oltc-selector": {
+      "url": "${URL_EXAMPLE}",
+      "headers": { "Authorization": "Bearer ${TOKEN}" }
+    }
+  }
+}`;
+const RUN: Record<"node" | "docker", string[]> = {
+  node: [`OLTC_MCP_TOKEN=${TOKEN} node ${MCP_FILES.js} --http --host 0.0.0.0 --port 8787`],
+  docker: [
+    `docker load -i ${MCP_FILES.amd64}`,
+    `docker run -d --name oltc-mcp -p 8787:8787 -e OLTC_MCP_TOKEN=${TOKEN} ${MCP_IMAGE}`,
+  ],
+};
+const HEALTH = "curl http://127.0.0.1:8787/healthz";
+type Run = keyof typeof RUN;
+const RUNS: Run[] = ["node", "docker"];
+const RUN_NAME: Record<Run, string> = { node: "Node.js", docker: "Docker" };
+
+/** 提问示例: real CLI runs (oltc 3.2.1, 2026-12-14); the type and why are its answer. Re-run when the engine changes a type. */
+const SHOWCASE = [
+  {
+    id: "auto",
+    tagZh: "220 kV 自耦变",
+    tagEn: "220 kV Autotransformer",
+    promptZh: "一台 250 MVA 自耦变压器，225±8×1.25%/115/23 kV，YNa0d11。中压线端调压，用哪款有载分接开关？请说明选型依据。",
+    promptEn: "250 MVA 225±8×1.25%/115/23 kV YNa0d11 autotransformer, tapped at the MV line end: pick an OLTC and explain why.",
+    typeZh: "3xVCMI-1500/170D-10193W",
+    typeEn: "3xCM2I-1500/170D-10193W",
+    whyZh: "最低档 1395 A，选 1500 A；对地 Um 170 kV。",
+    whyEn: "1395 A at the lowest tap, so 1500 A; Um 170 kV to earth.",
+  },
+  {
+    id: "compound",
+    tagZh: "110 kV 主变",
+    tagEn: "110 kV Power Transformer",
+    promptZh: "63 MVA 双绕组主变，110±8×1.25%/10.5 kV，YNd11。高压中性点调压，帮我选一款有载分接开关。",
+    promptEn: "63 MVA 110±8×1.25%/10.5 kV YNd11 two-winding transformer, HV neutral end: pick an OLTC.",
+    typeZh: "VCV-GIII-600Y/72.5-10193W",
+    typeEn: "CV2III-600Y/72.5-10193W",
+    whyZh: "最低档 367 A，选 600 A；中性点 Um 72.5 kV。",
+    whyEn: "367 A at the lowest tap, so 600 A; neutral Um 72.5 kV.",
+  },
+  {
+    id: "octc",
+    tagZh: "110 kV 无励磁",
+    tagEn: "110 kV Off-Circuit",
+    promptZh: "50 MVA 变压器，110±2×2.5%/10.5 kV，YNd11。高压中性点调压，适合哪款无励磁分接开关？",
+    promptEn: "50 MVA 110±2×2.5%/10.5 kV YNd11, HV neutral off-circuit tapping: pick an OCTC.",
+    typeZh: "WSLIV-600Y/72.5-6x5A",
+    typeEn: "WSLIV-600Y/72.5-6x5A",
+    whyZh: "最低档 276 A，选 600 A；中性点 Um 72.5 kV。",
+    whyEn: "276 A at the lowest tap, so 600 A; neutral Um 72.5 kV.",
+  },
+] as const;
+
+/** Unified AI agent plugin + MCP landing page (`/plugin/`; `/dsh/` and `/mcp/` forward here). */
 export function DshGuide() {
   const lang = useAppLang();
+  const isZh = lang === "zh";
   const c = dshGuide(lang);
-  const DEMO = lang === "zh" ? "demo" : "demo-en";
+  const DEMO = isZh ? "demo" : "demo-en";
   const m = mcpGuide(lang);
   const a = agentGuide(lang);
   const [copied, setCopied] = useState<string | null>(null);
+  const [example, setExample] = useState(0);
+  const item = SHOWCASE[example]!;
+  const isAuto = item.id === "auto";
+  const prompt = isZh ? item.promptZh : item.promptEn;
+  const sampleId = "sample-" + item.id;
+  const [run, setRun] = useState<Run>("node");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const runRefs = useRef<Record<Run, HTMLButtonElement | null>>({ node: null, docker: null });
   const main = useRef<HTMLElement>(null);
-  useReveal(main);
-  // Reduced motion: the first frame stands still, with its controls.
   const demo = useRef<HTMLVideoElement>(null);
+
   useEffect(() => {
-    const v = demo.current;
-    if (!v || !window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    v.pause();
-    v.controls = true;
+    const video = demo.current;
+    if (!video) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let resume = !reduce.matches;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio >= 0.3 && resume && !reduce.matches) {
+        void video.play().catch(() => { /* Native controls remain available. */ });
+        resume = false;
+      } else if (!entry.isIntersecting && !video.paused) {
+        resume = true;
+        video.pause();
+      }
+    }, { threshold: [0, 0.3] });
+    observer.observe(video);
+    const pause = () => { if (reduce.matches) video.pause(); };
+    reduce.addEventListener("change", pause);
+    return () => {
+      observer.disconnect();
+      reduce.removeEventListener("change", pause);
+    };
+  }, [DEMO]);
+
+  useReveal(main);
+  useEffect(() => {
+    const revealServer = () => {
+      if (location.hash === "#server") document.querySelector("details#server")?.setAttribute("open", "");
+    };
+    revealServer();
+    window.addEventListener("hashchange", revealServer);
+    return () => window.removeEventListener("hashchange", revealServer);
   }, []);
 
   useEffect(() => () => {
@@ -67,143 +150,218 @@ export function DshGuide() {
   }, []);
 
   const onCopy = async (id: string, text: string) => {
-    if (!(await copyText(text))) return;
+    if (!(await copyText(text))) return false;
     setCopied(id);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(null), 2000);
+    return true;
   };
   const copyProps = { copied, copyLabel: a.copy, copiedLabel: a.copied, onCopy };
 
+  const onRunKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = RUNS[(RUNS.indexOf(run) + step + RUNS.length) % RUNS.length]!;
+    setRun(next);
+    runRefs.current[next]?.focus();
+  };
+
   return (
-    <div className="page doc-page flex w-full min-w-0 flex-1 flex-col">
+    <div className="page doc-page plugin-page flex w-full min-w-0 flex-1 flex-col">
       <TopBar lang={lang} current="dsh" />
 
       <main ref={main} lang={lang} className="cli mcp dsh land mx-auto w-full">
-        <LandHero title={c.title} lead={c.lead}>
-          {/* 2026-12-13 Eric: one sentence to paste to the AI agent, which
-              installs the plugin with its own commands (DeepSeek Harness's
-              AI cannot install plugins, so the sentence points it to
-              插件 › 添加插件). */}
-          <button type="button" className="mcp-btn" onClick={() => onCopy("hero", c.installAsk)}>
-            {copied === "hero" ? (
-              <CheckIcon className="h-4 w-4" aria-hidden />
-            ) : (
-              <Square2StackIcon className="h-4 w-4" aria-hidden />
-            )}
-            <span aria-live="polite">{copied === "hero" ? a.copied : c.copyName}</span>
-          </button>
-          <a className="mcp-btn-ghost" href={mcpFileUrl(DSH_FILE)} download>
-            <ArrowDownTrayIcon className="h-4 w-4" aria-hidden />
-            {c.zipLink}
-            <span className="land-cta-size">{DSH_FILE_SIZE}</span>
+        <div className="plugin-intro">
+          <PluginBackground />
+          <LandHero title={c.title} lead={c.lead} />
+          <div id="install">
+            <OtherPlugins copy={c} {...copyProps} />
+          </div>
+          <a className="plugin-next" href="#demo" aria-label={c.shotAlt}>
+            <ChevronDownIcon className="h-5 w-5" aria-hidden />
           </a>
-        </LandHero>
+        </div>
 
-        <figure className="land-show dsh-show">
-          {/* A real run in DeepSeek Harness: ask, the panel opens, a change in
-              the chat moves it, a change in the panel goes back (3.0.1). */}
-          <video
-            ref={demo}
-            src={`${BASE}/dsh/${DEMO}.mp4`}
-            // The video's own first frame (2026-12-12): a later frame here
-            // jumped back to the empty window when playing began.
-            poster={`${BASE}/dsh/${DEMO}.webp`}
-            aria-label={c.shotAlt}
-            width={DEMO_W}
-            height={DEMO_H}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-          />
-        </figure>
+        <div id="demo" className="plugin-demo">
+          <figure className="dsh-show">
+            <video
+              key={DEMO}
+              ref={demo}
+              src={`${BASE}/plugin/${DEMO}.mp4`}
+              poster={`${BASE}/plugin/${DEMO}.webp`}
+              aria-label={c.shotAlt}
+              width={DEMO_W}
+              height={DEMO_H}
+              controls
+              muted
+              loop
+              playsInline
+              preload="metadata"
+            />
+          </figure>
+        </div>
 
-        <LandEdges id="dsh-edge-h" title={m.edgeT} names={m.edges} lang={lang} />
-
-        <ol className="cli-steps">
-          <GuideStep n={1} title={c.s1t} body={c.s1b}>
-            <dl className="mcp-form">
-              <div className="mcp-form-row">
-                <dt>{c.fWhere}</dt>
-                <dd>{c.fWhereV}</dd>
-              </div>
-              <div className="mcp-form-row">
-                <dt>{c.fName}</dt>
-                <dd className="dsh-form-copy">
-                  <code>{DSH_PACKAGE}</code>
-                  <CopyBtn id="name" text={DSH_PACKAGE} small {...copyProps} />
-                </dd>
-              </div>
-              <div className="mcp-form-row">
-                <dt>{c.fThen}</dt>
-                <dd>{c.fThenV}</dd>
-              </div>
-            </dl>
-            <p className="dsh-note">
-              <InformationCircleIcon className="h-4 w-4 shrink-0" aria-hidden />
-              <span>
-                {c.zipB}{" "}
-                <a className="cli-link" href={mcpFileUrl(DSH_FILE)} download>
-                  {c.zipLink}
-                </a>
-              </span>
-            </p>
-          </GuideStep>
-
-          <GuideStep n={2} title={c.s2t} body={c.s2b}>
-            <div className="mcp-chat">
-              <p className="cli-bubble">{c.ask}</p>
-              <div className="dsh-card">
-                <Bolt />
-                <code className="dsh-card-model">{ASK_TYPE}</code>
-                <span className="dsh-card-btn">{c.openPanel}</span>
+        <section className="plugin-examples cli-sec" aria-labelledby="ask-h">
+          <h2 id="ask-h">{c.s2t}</h2>
+          <div className="plugin-cases" role="group" aria-labelledby="ask-h">
+            {SHOWCASE.map((entry, index) => (
+              <button key={entry.id} type="button" aria-pressed={example === index} onClick={() => setExample(index)}>
+                {isZh ? entry.tagZh : entry.tagEn}
+              </button>
+            ))}
+          </div>
+          <div className="plugin-sample" key={item.id} aria-live="polite">
+            <div className="sample-text">
+              <p>{prompt}</p>
+              <button type="button" className="sample-copy" onClick={() => onCopy(sampleId, prompt)}>
+                {copied === sampleId ? <CheckIcon className="h-4 w-4" aria-hidden /> : <Square2StackIcon className="h-4 w-4" aria-hidden />}
+                {copied === sampleId ? a.copied : isZh ? "复制提问" : "Copy prompt"}
+              </button>
+              <div className="sample-answer">
+                <strong translate="no">{isZh ? item.typeZh : item.typeEn}</strong>
+                <p>{isZh ? item.whyZh : item.whyEn}</p>
               </div>
             </div>
-          </GuideStep>
-
-          <GuideStep n={3} title={c.s3t} body={c.s3b}>
-            <div className="mcp-chat">
-              <div className="cli-reply">
-                <TypeRow type={PANEL_TYPE} tag={a.tagOltc} />
-                <p className="mcp-reply-why">{c.change}</p>
-              </div>
+            <div className="sample-diagram" inert>
+              <TransformerSketch
+                lang={lang}
+                kind={isAuto ? "auto" : "two_winding"}
+                tapPoint={isAuto ? "auto_mv_line" : "neutral"}
+                winding="star"
+                tapKv={isAuto ? 115 : 110}
+                hvKv={isAuto ? 225 : 110}
+                mvKv={isAuto ? 115 : 10.5}
+                octc={item.id === "octc"}
+                onTap={() => {}}
+              />
             </div>
-          </GuideStep>
-        </ol>
-
-        <OtherPlugins title={c.plugT} {...copyProps} />
-
-        {/* No heading (2026-12-12 Eric): the three facts speak for themselves. */}
-        <section className="land-band" aria-label={c.safeT}>
-          <ul className="land-facts">
-            <LandFact icon={<SignalSlashIcon />} title={c.offlineT} body={c.offlineB} />
-            <LandFact icon={<LockClosedIcon />} title={c.privT} body={c.privB} />
-            <LandFact icon={<EyeIcon />} title={c.readT} body={c.readB} />
-          </ul>
+          </div>
         </section>
+
+        <details className="land-more plugin-special">
+          <summary>
+            <span className="land-more-head land-more-t">
+              <CubeIcon className="h-5 w-5" aria-hidden />
+              {m.edgeT}
+            </span>
+            <ChevronDownIcon className="land-more-chev h-4 w-4" aria-hidden />
+          </summary>
+          <LandEdges id="dsh-edge-h" title={m.edgeT} names={m.edges} lang={lang} />
+        </details>
+        <details id="server" className="land-more">
+          <summary>
+            <span className="land-more-head land-more-t">
+              <ServerStackIcon className="h-5 w-5 shrink-0" aria-hidden />
+              {m.serverT}
+            </span>
+            <ChevronDownIcon className="land-more-chev h-4 w-4" aria-hidden />
+          </summary>
+          <p className="land-more-lead">{m.serverB}</p>
+          <ol className="cli-steps mcp-server-steps">
+            <GuideStep n={1} title={m.download}>
+              <div className="mcp-dl">
+                <div className="mcp-dl-main">
+                  <span className="mcp-dl-icon" aria-hidden>
+                    <DocumentIcon className="h-5 w-5" />
+                  </span>
+                  <div className="mcp-dl-text">
+                    <p className="mcp-dl-name">{MCP_FILES.js}</p>
+                    <p className="mcp-dl-meta">Node.js 20+ · 2 MB</p>
+                  </div>
+                  <a className="mcp-btn" href={mcpFileUrl(MCP_FILES.js)} download>
+                    <ArrowDownTrayIcon className="h-4 w-4" aria-hidden />
+                    {m.download}
+                  </a>
+                </div>
+                <ul className="mcp-dl-list">
+                  {(
+                    [
+                      ["amd64", "x86", MCP_FILES.amd64],
+                      ["arm64", "ARM", MCP_FILES.arm64],
+                    ] as const
+                  ).map(([arch, cpu, file]) => (
+                    <li key={arch} className="mcp-dl-row">
+                      <CubeIcon className="mcp-dl-row-icon h-4 w-4" aria-hidden />
+                      <span className="mcp-dl-row-k">Docker</span>
+                      <span className="mcp-dl-row-arch">
+                        {cpu} <span>{arch}</span>
+                      </span>
+                      <a className="mcp-btn-ghost" href={mcpFileUrl(file)} aria-label={`${m.download}: ${file}`}>
+                        <ArrowDownTrayIcon className="h-4 w-4" aria-hidden />
+                        {m.download}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </GuideStep>
+            <GuideStep n={2} title={m.runT}>
+              <div className="cli-tabs mcp-run-tabs" role="tablist" aria-label={m.runT} onKeyDown={onRunKey}>
+                {RUNS.map((k) => (
+                  <button
+                    key={k}
+                    ref={(el) => {
+                      runRefs.current[k] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`run-${k}`}
+                    aria-selected={run === k}
+                    aria-controls="run-panel"
+                    tabIndex={run === k ? 0 : -1}
+                    className="cli-tab"
+                    onClick={() => setRun(k)}
+                  >
+                    {RUN_NAME[k]}
+                  </button>
+                ))}
+              </div>
+              <div role="tabpanel" id="run-panel" aria-labelledby={`run-${run}`} className="mcp-run">
+                {RUN[run].map((cmd, i) => (
+                  <Cmd key={cmd} id={`run-${run}-${i}`} command={cmd} {...copyProps} />
+                ))}
+                <Cmd id="health" command={HEALTH} {...copyProps} />
+                <p className="cli-out">
+                  <ArrowLongRightIcon className="h-4 w-4 shrink-0" aria-hidden />
+                  <code>{`{"ok":true,"version":"${APP_VERSION}"}`}</code>
+                </p>
+              </div>
+            </GuideStep>
+            <GuideStep n={3} title={m.addT} body={m.addB}>
+              <div className="mcp-code">
+                <div className="mcp-code-head">
+                  <span>mcp.json</span>
+                  <CopyBtn id="json" text={JSON_CONFIG} small {...copyProps} />
+                </div>
+                <pre>
+                  <code>{JSON_CONFIG}</code>
+                </pre>
+              </div>
+            </GuideStep>
+          </ol>
+        </details>
 
         <div className="cli-end">
           <p className="cli-limit">
             <ExclamationTriangleIcon className="h-4 w-4 shrink-0" aria-hidden />
             {a.limit}
           </p>
-          <a className="cli-link" href={DSH_DOCS_URL} target="_blank" rel="noreferrer">
-            {c.docs}
-            <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" aria-hidden />
-          </a>
+          <span className="mcp-end-links">
+            <Link className="cli-link" href="/agents/">
+              {m.cliLink}
+            </Link>
+            <a className="cli-link" href={MCP_DOCS_URL} target="_blank" rel="noreferrer">
+              MCP {m.docs}
+              <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          </span>
         </div>
       </main>
 
       <footer className="page-foot">
         <nav aria-label={t(lang, "title")}>
           <Link href="/">{t(lang, "title")}</Link>
-          <Link href="/mcp/" className="foot-dup">
-            MCP
-          </Link>
-          <Link href="/changelog/" className="foot-dup">
-            {t(lang, "changelogTitle")}
-          </Link>
           <Link href="/terms/">{t(lang, "navTerms")}</Link>
           <Link href="/privacy/">{t(lang, "navPrivacy")}</Link>
         </nav>
@@ -212,24 +370,55 @@ export function DshGuide() {
   );
 }
 
-/** The app icon (app/icon.svg), as the plugin's tool row shows it. */
-function Bolt() {
+function PluginBackground() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas || !canvas.getContext("webgl")) return;
+    const gradient = new Gradient();
+    // The library's default adds classes to the parent on a delayed timer,
+    // which outlives a Next.js navigation. Only this canvas needs the class.
+    gradient.addIsLoadedClass = () => {
+      // Slow the existing mesh without changing the initial wave pattern.
+      gradient.uniforms.u_global.value.noiseSpeed.value *= 0.4;
+      // Broader noise: fewer, larger tones inside the one swell.
+      const freq = gradient.uniforms.u_global.value.noiseFreq;
+      freq.value = [freq.value[0] * 0.55, freq.value[1] * 0.55];
+      canvas.classList.add("isLoaded");
+    };
+    gradient.initGradient("#plugin-gradient");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = true;
+    let playing = true;
+    const sync = () => {
+      const next = visible && !document.hidden && !reduce.matches;
+      if (next === playing) return;
+      playing = next;
+      if (playing) gradient.play();
+      else gradient.pause();
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(canvas);
+    reduce.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return () => {
+      observer.disconnect();
+      reduce.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+      gradient.pause();
+      gradient.disconnect();
+      gradient.el = null;
+    };
+  }, []);
   return (
-    <svg className="dsh-card-icon" viewBox="0 0 32 32" aria-hidden>
-      <defs>
-        <linearGradient id="dsh-bolt" x1="0.3" y1="0" x2="0.7" y2="1">
-          <stop offset="0" stopColor="#FFE55C" />
-          <stop offset="0.55" stopColor="#FFCA1F" />
-          <stop offset="1" stopColor="#FFAA00" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M12.6 2.2h9.1l-4.3 10.4h7.9L11.2 30.2l3.4-12.6H6.9z"
-        fill="url(#dsh-bolt)"
-        stroke="#F09A00"
-        strokeWidth="1.1"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <div className="plugin-field" aria-hidden>
+      <div className="plugin-swell">
+        <canvas ref={ref} id="plugin-gradient" />
+      </div>
+    </div>
   );
 }

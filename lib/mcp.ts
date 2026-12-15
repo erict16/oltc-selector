@@ -12,8 +12,13 @@
  * selection, and only says so. OLTC_NO_UPDATE_CHECK=1 turns it off.
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { readFileSync } from "node:fs";
 import { z } from "zod";
-import { bothNames, toExport } from "./domesticModel";
+import { bothNames, displayModel, isNaming, toExport, type Naming } from "./domesticModel";
+import { webHashFromArgv } from "./cliToForm";
+import { selectOltc } from "./engine";
+import { formSelectInput } from "./formState";
+import { decodeForm } from "./formUrl";
 import { updateField } from "./mcpUpdate";
 import { APP_VERSION } from "./appVersion";
 import { SERIES } from "./catalog";
@@ -339,10 +344,89 @@ export const EXPLAIN_SHAPE = {
   lang: z.enum(["zh", "en"]).describe("Language. Default zh.").optional(),
 };
 
-function asResult(obj: Record<string, unknown>) {
+declare const __MCP_PANEL_HTML__: string | undefined;
+
+const APP_URI = "ui://oltc-selector/panel.html";
+const APP_MIME = "text/html;profile=mcp-app";
+const APP_RESOURCE_META = { ui: { prefersBorder: false } };
+const APP_PANE_META = {
+  ui: { resourceUri: APP_URI },
+  "com.google.antigravity/ui": {
+    entrypoints: [{ type: "aux_pane", title: "开关选型", hideFloatingComposer: true }],
+  },
+};
+
+export const READ_PANEL_SHAPE = {
+  web: z.string().describe('The form hash from the selector panel ("web=..." from the user\'s message).'),
+  lang: z.enum(["zh", "en"]).describe("Language of the reasons and notes. Default zh.").optional(),
+  naming: z.enum(["domestic", "export"]).describe("Which name comes first. Default follows lang.").optional(),
+};
+
+function hasAnyDutyArg(args: SelectArgs): boolean {
+  return Object.entries(args).some(([k, v]) => v !== undefined && k !== "lang" && k !== "naming");
+}
+
+function getPanelHtml(): string {
+  const envPath = process.env.OLTC_MCP_PANEL_HTML;
+  if (envPath) {
+    try {
+      return readFileSync(envPath, "utf8");
+    } catch {
+      /* fall through to bundled html */
+    }
+  }
+  if (typeof __MCP_PANEL_HTML__ === "string" && __MCP_PANEL_HTML__.length > 0) {
+    return __MCP_PANEL_HTML__;
+  }
+  return "<!doctype html><html><body><p>OLTC Selector panel requires the bundled build (npm run pack:cli).</p></body></html>";
+}
+
+export function readSelectorPanel(args: { web: string; lang?: Lang; naming?: Naming }): Record<string, unknown> {
+  const lang: Lang = args.lang === "en" ? "en" : "zh";
+  const naming: Naming = isNaming(args.naming) ? args.naming : lang === "en" ? "export" : "domestic";
+  const { form } = decodeForm(args.web === "default" ? "" : args.web.replace(/^#/, ""));
+  const sized = formSelectInput(form);
+  if (!sized.ok) {
+    const why = "msgKey" in sized ? sized.msgKey : (sized.duty.errorEn ?? "");
+    return {
+      ok: false,
+      version: APP_VERSION,
+      model: null,
+      naming,
+      lang,
+      errors: [why || (lang === "zh" ? "面板参数不完整。" : "Incomplete selector panel form.")],
+      web: args.web,
+      disclaimer: DISCLAIMER[lang],
+      ...updateField(APP_VERSION),
+    };
+  }
+  const out = selectOltc(sized.input);
+  const best = out.results[0];
+  const name = (m: string) => displayModel(m, naming);
+  return {
+    ok: best != null,
+    version: APP_VERSION,
+    naming,
+    lang,
+    model: best ? name(best.model) : null,
+    ...(best ? bothNames(best.model) : { modelExport: null, modelDomestic: null }),
+    alts: out.results.slice(1, 4).map((r) => name(r.model)),
+    throughCurrentA: sized.input.throughCurrentA,
+    umKv: sized.input.umKv,
+    stepVoltageV: sized.input.stepVoltageV ?? null,
+    why: best ? (lang === "en" ? best.reasonsEn : best.reasonsZh) : [],
+    cautions: best ? (lang === "en" ? best.cautionsEn : best.cautionsZh) : [],
+    errors: lang === "en" ? out.errorsEn : out.errorsZh,
+    web: args.web,
+    disclaimer: DISCLAIMER[lang],
+    ...updateField(APP_VERSION),
+  };
+}
+
+function asResult(obj: Record<string, unknown>, structured?: Record<string, unknown>) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(obj, null, 2) }],
-    structuredContent: obj,
+    structuredContent: structured ?? obj,
     isError: obj.ok === false,
   };
 }
@@ -353,6 +437,27 @@ export function createOltcServer(): McpServer {
     { instructions: INSTRUCTIONS },
   );
 
+  server.registerResource(
+    "oltc-selector-panel",
+    APP_URI,
+    {
+      title: "OLTC Selector Panel",
+      description: "Offline interactive OLTC/OCTC tap-changer selector panel",
+      mimeType: APP_MIME,
+      _meta: APP_RESOURCE_META,
+    },
+    async () => ({
+      contents: [
+        {
+          uri: APP_URI,
+          mimeType: APP_MIME,
+          text: getPanelHtml(),
+          _meta: APP_RESOURCE_META,
+        },
+      ],
+    }),
+  );
+
   server.registerTool(
     "select_tap_changer",
     {
@@ -360,8 +465,46 @@ export function createOltcServer(): McpServer {
       description: SELECT_DESCRIPTION,
       inputSchema: SELECT_SHAPE,
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+      _meta: APP_PANE_META,
     },
-    async (args) => asResult(runSelect(args as SelectArgs)),
+    async (rawArgs) => {
+      const args = (rawArgs ?? {}) as SelectArgs;
+      const lang: Lang = args.lang === "en" ? "en" : "zh";
+      if (!hasAnyDutyArg(args)) {
+        const empty = {
+          ok: true,
+          version: APP_VERSION,
+          model: null,
+          naming: args.naming ?? (lang === "en" ? "export" : "domestic"),
+          lang,
+          web: "",
+        };
+        return {
+          content: [{ type: "text" as const, text: "Opened OLTC Selector panel." }],
+          structuredContent: empty,
+        };
+      }
+      const result = runSelect(args);
+      const web = result.ok === false ? "" : webHashFromArgv(selectArgv(args));
+      return asResult(result, { ...result, web, lang });
+    },
+  );
+
+  server.registerTool(
+    "read_selector_panel",
+    {
+      title: "Read OLTC Selector panel",
+      description:
+        "Read the form hash (web=...) sent back from the OLTC selector panel and return the current type, reasons and cautions.",
+      inputSchema: READ_PANEL_SHAPE,
+      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+      _meta: { ui: { resourceUri: APP_URI } },
+    },
+    async (args) => {
+      const out = readSelectorPanel(args as { web: string; lang?: Lang; naming?: Naming });
+      const { web: _web, ...forModel } = out;
+      return asResult(forModel, out);
+    },
   );
 
   server.registerTool(

@@ -118,7 +118,7 @@ writeFileSync(
       description: "OLTC / OCTC tap-changer type selection for DeepSeek Harness, offline.",
       type: "module",
       license: "MIT",
-      homepage: "https://erict16.github.io/oltc-selector/dsh/",
+      homepage: "https://erict16.github.io/oltc-selector/plugin/",
       repository: { type: "git", url: "git+https://github.com/erict16/oltc-selector.git" },
       keywords: ["deepseek-harness", "dsh-plugin", "OLTC", "OCTC", "tap-changer"],
       exports: {
@@ -150,7 +150,7 @@ const zip = path.join(outRoot, `oltc-selector-dsh-${version}.zip`);
 rmSync(zip, { force: true });
 execFileSync("zip", ["-qr", "-X", zip, "oltc-selector-dsh"], { cwd: outRoot });
 console.log(`dsh plugin ${version}: ${(size(dir) / 1e6).toFixed(1)} MB → ${path.relative(root, zip)} (${(statSync(zip).size / 1e6).toFixed(1)} MB)`);
-// The /dsh/ page shows the zip's size beside its download (DSH_FILE_SIZE).
+// The /plugin/ page shows the zip's size beside its download (DSH_FILE_SIZE).
 {
   const shown = readFileSync(path.join(root, "lib/mcpRelease.ts"), "utf8").match(/DSH_FILE_SIZE = "([^"]+)"/)?.[1];
   const now = `${(statSync(zip).size / 1e6).toFixed(1)} MB`;

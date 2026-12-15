@@ -9,7 +9,7 @@
 import { isNewer } from "./updateCheck";
 
 const LATEST_RELEASE = "https://api.github.com/repos/erict16/oltc-selector/releases/latest";
-export const UPDATE_PAGE = "https://erict16.github.io/oltc-selector/mcp/";
+export const UPDATE_PAGE = "https://erict16.github.io/oltc-selector/plugin/";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 let latestSeen: string | null = null;

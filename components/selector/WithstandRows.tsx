@@ -61,8 +61,12 @@ export function WithstandRows({
           <option value="fill">{t(lang, "gradeFill")}</option>
         </FieldSelect>
       </Field>
-      {fill
-        ? distances.map((d) => (
+      {/* The rows slide open and shut instead of jumping in (2026-12-14
+          Eric: "做个过渡动画，不要生硬的切"); shut, they are out of the tab
+          order and hidden from screen readers. */}
+      <div className={fill ? "row-reveal is-open" : "row-reveal"} inert={!fill}>
+        <div>
+          {distances.map((d) => (
             <Field key={d.id} as="div" className="row-pair" label={t(lang, d.label)}>
               <DecimalInput
                 className={controlClass}
@@ -80,8 +84,9 @@ export function WithstandRows({
               />
               <span className="row-unit">kV</span>
             </Field>
-          ))
-        : null}
+          ))}
+        </div>
+      </div>
     </>
   );
 }
