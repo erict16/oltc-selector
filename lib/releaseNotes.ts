@@ -16,6 +16,7 @@ export type Release = {
  *  in that release, for the big redesigns only (not small steps). Screenshots are
  *  real runs of that tag, in public/changelog/. */
 export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
+  "3.3.1": { day: "2026-12-15" },
   "3.3.0": { day: "2026-12-15", image: "/changelog/v3.3.0.webp" },
   "3.2.1": { day: "2026-12-13", image: "/changelog/v3.2.1.webp" },
   "3.2.0": { day: "2026-12-13", image: "/changelog/v3.2.0.webp" },
@@ -54,6 +55,15 @@ export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.3.1",
+      date: "2026-12",
+      title: "常用值更多了",
+      groups: [
+        { kind: "imp", items: ["常用值更多了，自定义总能看到；换型号时会滑动出来。"] },
+        { kind: "fix", items: ["iPhone 上点选项不再放大页面。"] },
+      ],
+    },
     {
       version: "3.3.0",
       date: "2026-12",
@@ -419,6 +429,15 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.3.1",
+      date: "2026-12",
+      title: "More usual values",
+      groups: [
+        { kind: "imp", items: ["More usual values, and Custom is always in view; a new type slides in."] },
+        { kind: "fix", items: ["On iPhone, tapping an option no longer zooms in."] },
+      ],
+    },
     {
       version: "3.3.0",
       date: "2026-12",
@@ -789,6 +808,15 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.3.1",
+      date: "2026-12",
+      title: "Thêm giá trị thường dùng",
+      groups: [
+        { kind: "imp", items: ["Thêm giá trị thường dùng, Tùy chỉnh luôn hiện; mã mới trượt vào."] },
+        { kind: "fix", items: ["Trên iPhone, chạm lựa chọn không còn phóng to trang."] },
+      ],
+    },
+    {
       version: "3.3.0",
       date: "2026-12",
       title: "Ra mắt trang plugin AI mới: sao chép một câu lệnh là cài xong",
@@ -1155,6 +1183,15 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.3.1",
+      date: "2026-12",
+      title: "Más valores habituales",
+      groups: [
+        { kind: "imp", items: ["Más valores habituales, y Personalizado siempre a la vista; el nuevo modelo entra deslizándose."] },
+        { kind: "fix", items: ["En iPhone, tocar una opción ya no amplía la página."] },
+      ],
+    },
     {
       version: "3.3.0",
       date: "2026-12",
@@ -1525,6 +1562,15 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.3.1",
+      date: "2026-12",
+      title: "Daha çok sık kullanılan değer",
+      groups: [
+        { kind: "imp", items: ["Daha çok sık kullanılan değer, Özel her zaman görünür; yeni tip kayarak geliyor."] },
+        { kind: "fix", items: ["iPhone'da seçeneğe dokunmak artık yakınlaştırmıyor."] },
+      ],
+    },
+    {
       version: "3.3.0",
       date: "2026-12",
       title: "Yeni yapay zekâ eklentisi sayfası: tek komutu kopyalayın, kurulum tamam",
@@ -1891,6 +1937,15 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.3.1",
+      date: "2026-12",
+      title: "Lebih banyak nilai umum",
+      groups: [
+        { kind: "imp", items: ["Lebih banyak nilai umum, Kustom selalu terlihat; tipe baru masuk bergeser."] },
+        { kind: "fix", items: ["Di iPhone, mengetuk pilihan tidak lagi memperbesar halaman."] },
+      ],
+    },
     {
       version: "3.3.0",
       date: "2026-12",

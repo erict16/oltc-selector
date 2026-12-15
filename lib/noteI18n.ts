@@ -430,12 +430,12 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Change-over selector above 110 kV: check with an engineer whether a tie-in resistor is needed; quote it as an option\.$/,
+    /^Change-over selector above 110 kV: check with an engineer whether a tie-in resistor is needed\.$/,
     () => ({
-      vi: "Bộ chọn đảo chiều trên 110 kV: hỏi kỹ sư xem có cần điện trở ghim thế không; chào giá như tùy chọn.",
-      es: "Preselector por encima de 110 kV: consulte con un ingeniero si hace falta la resistencia de fijación de potencial; ofrézcala como opción.",
-      tr: "110 kV üzeri ön seçici: potansiyel bağlama direncinin gerekip gerekmediğini bir mühendisle kontrol edin; opsiyon olarak teklif edin.",
-      id: "Pemilih pembalik di atas 110 kV: tanyakan ke insinyur apakah perlu resistor pengikat potensial; tawarkan sebagai opsi.",
+      vi: "Bộ chọn đảo chiều trên 110 kV: hỏi kỹ sư xem có cần điện trở ghim thế không.",
+      es: "Preselector por encima de 110 kV: consulte con un ingeniero si hace falta la resistencia de fijación de potencial.",
+      tr: "110 kV üzeri ön seçici: potansiyel bağlama direncinin gerekip gerekmediğini bir mühendisle kontrol edin.",
+      id: "Pemilih pembalik di atas 110 kV: tanyakan ke insinyur apakah perlu resistor pengikat potensial.",
     }),
   ],
   [

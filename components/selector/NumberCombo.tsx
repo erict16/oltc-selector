@@ -6,6 +6,7 @@ import { CheckIcon, ChevronUpDownIcon } from "@heroicons/react/24/outline";
 import { t, type Lang } from "@/lib/i18n";
 import { WINDING_RATED_KV } from "@/lib/deriveUm";
 import { DecimalInput, Field } from "./fields";
+import { fullHeight, scrollToItem } from "./menuScroll";
 
 const GAP = 6;
 const EDGE = 12;
@@ -98,11 +99,11 @@ export function NumberCombo({
     const place = (e?: Event) => {
       const input = boxRef.current?.querySelector("input");
       const list = listRef.current;
-      if (!input || !list || e?.target === list) return;
+      if (!input || !list || (e?.target instanceof Node && list.contains(e.target))) return;
       const r = input.getBoundingClientRect();
       const below = window.innerHeight - r.bottom - GAP - EDGE;
       const above = r.top - GAP - EDGE;
-      const want = Math.min(list.scrollHeight + 2, MAX_HEIGHT);
+      const want = Math.min(fullHeight(list) + 2, MAX_HEIGHT);
       const up = below < want && above > below;
       list.style.left = `${r.left}px`;
       list.style.minWidth = `${r.width}px`;
@@ -129,14 +130,7 @@ export function NumberCombo({
 
   useEffect(() => {
     if (!open || active < 0) return;
-    const list = listRef.current;
-    const item = list?.children[active] as HTMLElement | undefined;
-    if (!list || !item) return;
-    const top = item.offsetTop - 5;
-    const bottom = item.offsetTop + item.offsetHeight + 5;
-    if (top < list.scrollTop) list.scrollTop = top;
-    else if (bottom > list.scrollTop + list.clientHeight)
-      list.scrollTop = bottom - list.clientHeight;
+    scrollToItem(listRef.current, optId(active));
   }, [open, active]);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -327,6 +321,7 @@ function ComboList({
       className="menu-list"
       onMouseDown={(e) => e.preventDefault()}
     >
+      <div className="menu-scroll" role="presentation">
       {options.map((n, i) => (
         <div
           key={n}
@@ -348,6 +343,7 @@ function ComboList({
           ) : null}
         </div>
       ))}
+      </div>
       <div
         id={optId(options.length)}
         role="option"

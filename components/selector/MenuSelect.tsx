@@ -13,8 +13,16 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { CheckIcon } from "@heroicons/react/24/outline";
+import { fullHeight, scrollToItem } from "./menuScroll";
 
-type Opt = { value: string; label: string; disabled: boolean; hidden: boolean };
+type Opt = {
+  value: string;
+  label: string;
+  disabled: boolean;
+  hidden: boolean;
+  /** 自定义: held at the list's foot, set off by a line (`data-custom`). */
+  custom: boolean;
+};
 
 type Props = React.SelectHTMLAttributes<HTMLSelectElement> & {
   /** Label id the system <select> needs: only where no <label> wraps it. */
@@ -43,6 +51,7 @@ function readOptions(children: React.ReactNode, into: Opt[] = []): Opt[] {
         label,
         disabled: !!child.props.disabled,
         hidden: !!child.props.hidden,
+        custom: !!(child.props as Record<string, unknown>)["data-custom"],
       });
     }
   });
@@ -151,12 +160,12 @@ function OwnMenu({
       // The list's own scroll moves nothing on the page. (The first version
       // also cleared max-height here to measure, which threw the list back
       // to its top on every wheel step: a long list could not be scrolled.)
-      if (e?.target === list) return;
+      if (e?.target instanceof Node && list.contains(e.target)) return;
       const r = btn.getBoundingClientRect();
       const below = window.innerHeight - r.bottom - GAP - EDGE;
       const above = r.top - GAP - EDGE;
-      // scrollHeight is the full content height, whatever max-height is.
-      const want = Math.min(list.scrollHeight + 2, MAX_HEIGHT);
+      // The full content height, whatever max-height is.
+      const want = Math.min(fullHeight(list) + 2, MAX_HEIGHT);
       const up = below < want && above > below;
       list.style.left = `${r.left}px`;
       list.style.minWidth = `${r.width}px`;
@@ -183,13 +192,7 @@ function OwnMenu({
   // Keep the highlighted option inside the list's own scroll.
   useEffect(() => {
     if (!open || active < 0) return;
-    const list = listRef.current;
-    const item = list?.children[active] as HTMLElement | undefined;
-    if (!list || !item) return;
-    const top = item.offsetTop - 5;
-    const bottom = item.offsetTop + item.offsetHeight + 5;
-    if (top < list.scrollTop) list.scrollTop = top;
-    else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+    scrollToItem(listRef.current, optId(active));
   }, [open, active]);
 
   const find = (char: string) => {
@@ -262,6 +265,27 @@ function OwnMenu({
     }
   };
 
+  const renderItem = (o: Opt, i: number) => (
+    <div
+      key={o.value || "__empty"}
+      id={optId(i)}
+      role="option"
+      className={o.custom ? "menu-item menu-item-custom" : "menu-item"}
+      aria-selected={i === selected}
+      aria-disabled={o.disabled || undefined}
+      data-active={i === active || undefined}
+      onMouseMove={() => {
+        if (!o.disabled && i !== active) setActive(i);
+      }}
+      onClick={() => pick(i)}
+    >
+      <span className="menu-value">{o.label}</span>
+      {i === selected ? (
+        <CheckIcon className="menu-tick" strokeWidth={2.2} aria-hidden />
+      ) : null}
+    </div>
+  );
+
   return (
     <>
       <button
@@ -306,26 +330,12 @@ function OwnMenu({
               // The button keeps focus, so the keys keep working.
               onMouseDown={(e) => e.preventDefault()}
             >
-              {opts.map((o, i) => (
-                <div
-                  key={o.value || "__empty"}
-                  id={optId(i)}
-                  role="option"
-                  className="menu-item"
-                  aria-selected={i === selected}
-                  aria-disabled={o.disabled || undefined}
-                  data-active={i === active || undefined}
-                  onMouseMove={() => {
-                    if (!o.disabled && i !== active) setActive(i);
-                  }}
-                  onClick={() => pick(i)}
-                >
-                  <span className="menu-value">{o.label}</span>
-                  {i === selected ? (
-                    <CheckIcon className="menu-tick" strokeWidth={2.2} aria-hidden />
-                  ) : null}
-                </div>
-              ))}
+              <div className="menu-scroll" role="presentation">
+                {opts.map((o, i) => (o.custom ? null : renderItem(o, i)))}
+              </div>
+              {/* 自定义 sits outside the scrolling rows, so no row can show
+                  past it (2026-12-15 Eric: a sliver leaked while scrolling). */}
+              {opts.map((o, i) => (o.custom ? renderItem(o, i) : null))}
             </div>,
             document.body,
           )

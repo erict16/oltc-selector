@@ -143,18 +143,12 @@ export function ResultCard({
                   />
                 </span>
               </div>
-              <p
-                key={primary.model}
-                translate="no"
-                style={{ "--chars": displayModel(primary.model, naming).length } as CSSProperties}
-                className={cx(
-                  "plate-type plate-fit mt-[1.375rem] text-[clamp(1.375rem,6vw,1.875rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--color-ink)] lg:text-[clamp(1.625rem,2.6vw,2.375rem)]",
-                  pickedModel === primary.model ? "plate-picked" : "plate-in",
-                )}
-              >
-                {modelNodes(displayModel(primary.model, naming))}
-              </p>
-              {/* 2026-12-13 Eric: a new result fades in, so a change the AI makes
+              <RollingType
+                text={displayModel(primary.model, naming)}
+                picked={pickedModel === primary.model}
+                className="plate-type plate-fit mt-[1.375rem] text-[clamp(1.375rem,6vw,1.875rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--color-ink)] lg:text-[clamp(1.625rem,2.6vw,2.375rem)]"
+              />
+              {/* 2026-12-13 Eric: a new result comes in moving (2026-12-15: no fade), so a change the AI makes
                   in the plugin panel is seen (the type above, the loads' bars
                   slide, the data and sketch below). */}
               <div key={`segs-${primary.model}`} className="plate-fade">
@@ -361,5 +355,54 @@ function WaitList({ lang, form }: { lang: Lang; form: FormState }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+/**
+ * The type turns over like a counter when it changes: the old one rolls up
+ * out of its box while the new one rolls up into it, both at once, so no
+ * frame is empty (2026-12-15 Eric: "我需要那种动的动画"; the first try
+ * clipped the new type to nothing and left a white frame). The first type
+ * just shows. Picked from 其他可选, it rises from further down.
+ */
+function RollingType({
+  text,
+  picked,
+  className,
+}: {
+  text: string;
+  picked: boolean;
+  className: string;
+}) {
+  const [roll, setRoll] = useState<{ from: string | null; to: string; n: number }>({
+    from: null,
+    to: text,
+    n: 0,
+  });
+  // A new text starts a roll in the same render: no frame with the old text
+  // alone, none with nothing.
+  if (roll.to !== text) setRoll({ from: roll.to, to: text, n: roll.n + 1 });
+  return (
+    <p
+      translate="no"
+      style={{ "--chars": text.length } as CSSProperties}
+      className={cx(className, roll.from != null && "is-rolling", picked && "is-picked")}
+    >
+      {roll.from != null ? (
+        <span key={`out-${roll.n}`} className="roll-out" aria-hidden>
+          {modelNodes(roll.from)}
+        </span>
+      ) : null}
+      <span
+        key={`in-${roll.n}`}
+        className="roll-in"
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget)
+            setRoll((r) => (r.n === roll.n ? { ...r, from: null } : r));
+        }}
+      >
+        {modelNodes(text)}
+      </span>
+    </p>
   );
 }

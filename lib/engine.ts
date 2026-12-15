@@ -1413,9 +1413,9 @@ export function selectOltc(input: SelectInput): SelectOutput {
               : (input.tapWindingKv ?? 0) > 121)
           ) {
             cautionsEn.push(
-              "Change-over selector above 110 kV: check with an engineer whether a tie-in resistor is needed; quote it as an option.",
+              "Change-over selector above 110 kV: check with an engineer whether a tie-in resistor is needed.",
             );
-            cautionsZh.push("110 kV 以上正反调或粗细调：请与工程师核对是否需要电位电阻，报价时列为可选。");
+            cautionsZh.push("110 kV 以上正反调或粗细调：请与工程师核对是否需要电位电阻。");
           }
         }
         if (wide) {

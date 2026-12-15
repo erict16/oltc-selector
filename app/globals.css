@@ -236,22 +236,40 @@ select:open {
   overflow-wrap: anywhere;
   transition: opacity 150ms ease;
 }
-@keyframes plate-in {
-  from { opacity: 0; transform: translateY(3px); }
-  to { opacity: 1; transform: none; }
+/* The type turns over like a counter (RollingType): the old one rolls up
+   out of the box while the new one rolls up into it, at the same time, so
+   no frame is empty. Moves only, nothing fades (2026-12-15 Eric). The clip
+   is the type's own box, there only while it rolls. */
+.plate-type.is-rolling {
+  position: relative;
+  clip-path: inset(-0.15em -0.2em -0.25em -0.2em);
 }
-.plate-in {
-  animation: plate-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.roll-in,
+.roll-out {
+  display: block;
 }
-/* A type picked from 其他可选 rises up from the list into place. */
-@keyframes plate-picked {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
+.roll-out {
+  position: absolute;
+  inset: 0 0 auto 0;
 }
-.plate-picked {
-  animation: plate-picked 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.plate-type.is-rolling .roll-in {
+  animation: roll-in 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-/* The rest of a new result: a plain fade, a little after the type. */
+.plate-type.is-rolling .roll-out {
+  animation: roll-out 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.plate-type.is-rolling.is-picked .roll-in {
+  animation-duration: 520ms;
+}
+@keyframes roll-in {
+  from { transform: translateY(115%); }
+}
+@keyframes roll-out {
+  to { transform: translateY(-115%); }
+}
+/* The rest of a new result rises into place. It is drawn from the first
+   frame, only lower: no clip, no fade, no wait, so nothing goes blank
+   (2026-12-15 Eric: a white frame when the result changed). */
 /* Rows that open below a choice (绕组绝缘水平 → 填耐压值): the height
    slides from 0 and the rows fade in, both ways (2026-12-14 Eric: "做个过渡
    动画，不要生硬的切"). */
@@ -277,11 +295,10 @@ select:open {
   }
 }
 @keyframes plate-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from { transform: translateY(0.625rem); }
 }
 .plate-fade {
-  animation: plate-fade 260ms ease 40ms both;
+  animation: plate-fade 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .num {
@@ -298,7 +315,8 @@ select:open {
 }
 @media (prefers-reduced-motion: reduce) {
   
-  .plate-in, .plate-picked, .plate-fade { animation: none; }
+  .plate-fade, .roll-in, .roll-out { animation: none !important; }
+  .roll-out { display: none; }
 }
 
 /* Result column scrolls with the wheel when it is taller than the window,
@@ -673,8 +691,8 @@ select.row-control,
   flex-direction: column;
   gap: 1px;
   max-width: calc(100vw - 1.5rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  /* The rows scroll inside (.menu-scroll); a pinned 自定义 stays outside. */
+  overflow: hidden;
   padding: 0.3125rem;
   border: 1px solid var(--color-line-2, #d3dae4);
   border-radius: 12px;
@@ -690,6 +708,15 @@ select.row-control,
 .menu-list[data-side="top"] {
   transform-origin: bottom;
   animation-name: menu-list-in-up;
+}
+.menu-scroll {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 1px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 @keyframes menu-list-in {
   from {
@@ -4653,27 +4680,33 @@ html.lang-wait body {
   }
 }
 
-/* 自定义 closes the number lists, set off by a line like the kV menu's.
-   Held at the foot of the list, so it shows even when a short window makes
-   the list scroll (2026-12-14 Eric: "自定义一直要显示在屏幕上"). The
-   shadows cover the rows that scroll behind it and the list's padding. */
+/* 自定义 stays in sight on the edge next to the field: above the rows when
+   the list opens below it, under them when it opens above (2026-12-14 Eric:
+   "自定义一直要显示在屏幕上"; 2026-12-15: "为什么这个自定义不是靠近input").
+   It sits outside the scrolling rows (.menu-scroll), so no number can leak
+   past it and nothing moves at the end of a scroll (2026-12-15 Eric: a
+   sticky row inside the scroll let a sliver through and jumped). */
 .menu-item-custom {
-  position: sticky;
-  bottom: -0.3125rem;
-  z-index: 1;
-  margin-top: 0.5rem;
-  background-color: var(--surface);
-  box-shadow:
-    0 -0.375rem 0 var(--surface),
-    0 0.3125rem 0 var(--surface);
+  position: relative;
+  order: -1;
+  margin-bottom: 0.5rem;
 }
 .menu-item-custom::before {
   content: "";
   position: absolute;
-  top: -0.25rem;
+  bottom: -0.25rem;
   left: 0.25rem;
   right: 0.25rem;
   border-top: 1px solid var(--color-line);
+}
+.menu-list[data-side="top"] .menu-item-custom {
+  order: 1;
+  margin-top: 0.5rem;
+  margin-bottom: 0;
+}
+.menu-list[data-side="top"] .menu-item-custom::before {
+  top: -0.25rem;
+  bottom: auto;
 }
 
 /* Phones, tighter (2026-12-12 Eric: "有点宽了"). Narrower side gutters, a
@@ -5007,7 +5040,8 @@ body:has(.land.dsh) {
   mask-composite: add;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .plugin-swell { animation: plugin-tide 40s linear infinite; }
+  /* 12 s per period: at 40 s it could not be seen moving (2026-12-15 Eric). */
+  .plugin-swell { animation: plugin-tide 12s linear infinite; }
 }
 @keyframes plugin-tide {
   to { mask-position: -200vw center, -150vw 62%; }
@@ -5466,3 +5500,18 @@ html[data-theme="dark"] .plug-mark img.is-dark {
   .pa-copy:active, .plugin-cases button:active { transform: scale(.96); }
 }
 @keyframes plugin-draw { from { stroke-dashoffset: 480; } }
+
+/* iOS zooms the page into any field under 16 px when it is tapped (#131).
+   The phone rule near the top lost to .row-control's 14 px, so every menu
+   and number field zoomed. Last in the file so it wins; touch screens of
+   any width (iPad, phone held sideways) included. The mirror carries the
+   unit after the typed number and must keep the input's size. */
+@media (max-width: 639px), (pointer: coarse) {
+  select,
+  input,
+  textarea,
+  .row-control,
+  .combo-mirror {
+    font-size: 16px;
+  }
+}

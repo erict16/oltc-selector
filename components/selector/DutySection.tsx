@@ -15,10 +15,19 @@ import { NumberCombo } from "./NumberCombo";
 import type { FormActions } from "./useFormActions";
 import type { Selection } from "./useSelection";
 
-/** Usual ratings, a third fewer (2026-12-12 Eric); any other is 自定义. */
-const MVA_OPTIONS = [25, 31.5, 50, 63, 100, 180, 240, 360] as const;
-/** Six round currents; any other is typed (2026-12-14 Eric: "改成6个吧"). */
-const CURRENT_MENU_A = [200, 400, 600, 800, 1000, 1500] as const;
+/**
+ * Usual ratings: the IEC R10 steps plus the 180 / 240 / 360 MVA units the
+ * list already had. 自定义 stays pinned at the foot, so the list may scroll
+ * (#133, 2026-12-15; before, eight so it showed without scrolling).
+ */
+const MVA_OPTIONS = [
+  10, 12.5, 16, 20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 180, 200, 240,
+  250, 360, 400, 500,
+] as const;
+/** Round currents up to the catalogue's 3000 A; any other is typed (#133). */
+const CURRENT_MENU_A = [
+  100, 200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500, 3000,
+] as const;
 const SAFETY_K_OPTIONS = [
   1, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6, 1.7, 1.8,
 ] as const;
@@ -181,12 +190,16 @@ export function DutySection({
           value={pm}
           onChange={(e) => applyPm(e.target.value)}
         >
-          <option value="">{t(lang, "customPos")}</option>
           {pmOptions.map((n) => (
             <option key={n} value={String(n)}>
               ±{n}
             </option>
           ))}
+          {/* Last and held in sight, like 自定义 in the other lists
+              (2026-12-15 Eric: "和其他tab一样那个固定可见"). */}
+          <option value="" data-custom>
+            {t(lang, "customPos")}
+          </option>
         </FieldSelect>
       </Field>
     )}
