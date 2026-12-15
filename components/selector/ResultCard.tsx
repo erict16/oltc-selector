@@ -358,12 +358,19 @@ function WaitList({ lang, form }: { lang: Lang; form: FormState }) {
   );
 }
 
+/** How long one character takes to roll, max step between two, and total wave cap. */
+const ROLL_MS = 380;
+const ROLL_PICKED_MS = 460;
+const ROLL_STEP_MS = 18;
+const ROLL_WAVE_CAP_MS = 120;
+
 /**
- * The type turns over like a counter when it changes: the old one rolls up
- * out of its box while the new one rolls up into it, both at once, so no
- * frame is empty (2026-12-15 Eric: "我需要那种动的动画"; the first try
- * clipped the new type to nothing and left a white frame). The first type
- * just shows. Picked from 其他可选, it rises from further down.
+ * Only what changed in the type moves (2026-12-15 Eric: "自然过渡"). The
+ * designation is matched by its coded parts (family - current / Um - tap) so
+ * unchanged parts like /72.5 or -10193W stay anchored even when the family
+ * changes length. Each changed character glides up in place with a soft
+ * cross-fade — old up and out, new up and in — with no empty frame. Once it
+ * settles, the type is plain text again, so it wraps and copies as before.
  */
 function RollingType({
   text,
@@ -379,30 +386,106 @@ function RollingType({
     to: text,
     n: 0,
   });
-  // A new text starts a roll in the same render: no frame with the old text
-  // alone, none with nothing.
+  // A new text starts its roll in the same render: no frame of the old one.
   if (roll.to !== text) setRoll({ from: roll.to, to: text, n: roll.n + 1 });
+  const tokens = roll.from != null ? diffModel(roll.from, roll.to) : null;
+  const rolling = tokens?.filter((tok) => tok.kind === "roll").length ?? 0;
+  const stepMs = rolling <= 1 ? 0 : Math.min(ROLL_STEP_MS, Math.round(ROLL_WAVE_CAP_MS / (rolling - 1)));
+  const durationMs = picked ? ROLL_PICKED_MS : ROLL_MS;
+  useEffect(() => {
+    if (roll.from == null) return;
+    const n = roll.n;
+    const id = setTimeout(
+      () => setRoll((r) => (r.n === n ? { ...r, from: null } : r)),
+      durationMs + (rolling > 0 ? (rolling - 1) * stepMs : 0) + 50,
+    );
+    return () => clearTimeout(id);
+  }, [roll.from, roll.n, rolling, stepMs, durationMs]);
+  let step = 0;
   return (
     <p
       translate="no"
       style={{ "--chars": text.length } as CSSProperties}
-      className={cx(className, roll.from != null && "is-rolling", picked && "is-picked")}
+      className={cx(className, picked && "is-picked")}
     >
-      {roll.from != null ? (
-        <span key={`out-${roll.n}`} className="roll-out" aria-hidden>
-          {modelNodes(roll.from)}
+      {tokens ? (
+        <span key={`roll-${roll.n}`} aria-label={text}>
+          {tokens.map((tok, i) =>
+            tok.kind === "same" ? (
+              <span key={i}>{modelNodes(tok.text)}</span>
+            ) : (
+              <span
+                key={i}
+                className="type-roll"
+                aria-hidden
+                style={{ "--roll-delay": `${step++ * stepMs}ms` } as CSSProperties}
+              >
+                <span className="type-roll-old">{tok.old || "\u00a0"}</span>
+                <span className="type-roll-new">{tok.now}</span>
+              </span>
+            ),
+          )}
         </span>
-      ) : null}
-      <span
-        key={`in-${roll.n}`}
-        className="roll-in"
-        onAnimationEnd={(e) => {
-          if (e.target === e.currentTarget)
-            setRoll((r) => (r.n === roll.n ? { ...r, from: null } : r));
-        }}
-      >
-        {modelNodes(text)}
-      </span>
+      ) : (
+        modelNodes(text)
+      )}
     </p>
   );
+}
+
+type DiffToken = { kind: "same"; text: string } | { kind: "roll"; old: string; now: string };
+
+/** Splits a designation on its structural separators (family - current / Um - tap). */
+function splitStructure(s: string): string[] | null {
+  const slash = s.indexOf("/");
+  if (slash < 0 || s.indexOf("/", slash + 1) >= 0) return null;
+  const left = s.slice(0, slash);
+  const right = s.slice(slash + 1);
+  const lDash = left.lastIndexOf("-");
+  const rDash = right.indexOf("-");
+  if (lDash < 0 || rDash < 0) return [left, "/", right];
+  return [left.slice(0, lDash), "-", left.slice(lDash + 1), "/", right.slice(0, rDash), "-", right.slice(rDash + 1)];
+}
+
+/** Diffs two designations, keeping matching structural segments anchored. */
+function diffModel(from: string, to: string): DiffToken[] {
+  const a = splitStructure(from);
+  const b = splitStructure(to);
+  if (a && b && a.length === b.length) {
+    const out: DiffToken[] = [];
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] === b[i]) {
+        out.push({ kind: "same", text: b[i] });
+      } else {
+        out.push(...diffSegment(a[i], b[i]));
+      }
+    }
+    return out;
+  }
+  return diffSegment(from, to);
+}
+
+/** The shared head and tail of one segment, and the changed middle char by char. */
+function diffSegment(from: string, to: string): DiffToken[] {
+  let head = 0;
+  while (head < from.length && head < to.length && from[head] === to[head]) head++;
+  let tail = 0;
+  while (
+    tail < from.length - head &&
+    tail < to.length - head &&
+    from[from.length - 1 - tail] === to[to.length - 1 - tail]
+  )
+    tail++;
+  const oldMid = from.slice(head, from.length - tail);
+  const newMid = to.slice(head, to.length - tail);
+  const out: DiffToken[] = [];
+  if (head > 0) out.push({ kind: "same", text: to.slice(0, head) });
+  for (let i = 0; i < newMid.length; i++) {
+    const now = newMid[i];
+    const old = oldMid[i] ?? "";
+    if (old === now) out.push({ kind: "same", text: now });
+    else out.push({ kind: "roll", old, now });
+  }
+  if (tail > 0) out.push({ kind: "same", text: to.slice(to.length - tail) });
+  return out;
 }

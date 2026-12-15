@@ -236,36 +236,43 @@ select:open {
   overflow-wrap: anywhere;
   transition: opacity 150ms ease;
 }
-/* The type turns over like a counter (RollingType): the old one rolls up
-   out of the box while the new one rolls up into it, at the same time, so
-   no frame is empty. Moves only, nothing fades (2026-12-15 Eric). The clip
-   is the type's own box, there only while it rolls. */
-.plate-type.is-rolling {
+/* RollingType: a changed character glides over in its own slot, old up and
+   fading out, new up and fading in at the same time so no frame is empty and
+   half-clipped glyphs never collide (2026-12-15 Eric: "自然过渡"). */
+.type-roll {
   position: relative;
-  clip-path: inset(-0.15em -0.2em -0.25em -0.2em);
+  display: inline-block;
+  height: 1.15em;
+  overflow: hidden;
+  vertical-align: top;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
 }
-.roll-in,
-.roll-out {
-  display: block;
-}
-.roll-out {
+.type-roll-old {
   position: absolute;
-  inset: 0 0 auto 0;
+  inset: 0;
+  display: block;
+  height: 1.15em;
+  animation: type-roll-out 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--roll-delay, 0ms) both;
 }
-.plate-type.is-rolling .roll-in {
-  animation: roll-in 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.type-roll-new {
+  display: block;
+  height: 1.15em;
+  animation: type-roll-in 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--roll-delay, 0ms) both;
 }
-.plate-type.is-rolling .roll-out {
-  animation: roll-out 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.is-picked .type-roll-old,
+.is-picked .type-roll-new {
+  animation-duration: 460ms;
 }
-.plate-type.is-rolling.is-picked .roll-in {
-  animation-duration: 520ms;
+@keyframes type-roll-out {
+  0% { transform: translateY(0); opacity: 1; }
+  65% { opacity: 0; }
+  100% { transform: translateY(-95%); opacity: 0; }
 }
-@keyframes roll-in {
-  from { transform: translateY(115%); }
-}
-@keyframes roll-out {
-  to { transform: translateY(-115%); }
+@keyframes type-roll-in {
+  0% { transform: translateY(85%); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(0); opacity: 1; }
 }
 /* The rest of a new result rises into place. It is drawn from the first
    frame, only lower: no clip, no fade, no wait, so nothing goes blank
@@ -295,10 +302,10 @@ select:open {
   }
 }
 @keyframes plate-fade {
-  from { transform: translateY(0.625rem); }
+  from { transform: translateY(0.375rem); }
 }
 .plate-fade {
-  animation: plate-fade 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: plate-fade 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .num {
@@ -314,9 +321,8 @@ select:open {
   text-decoration: underline;
 }
 @media (prefers-reduced-motion: reduce) {
-  
-  .plate-fade, .roll-in, .roll-out { animation: none !important; }
-  .roll-out { display: none; }
+  .plate-fade, .type-roll-old, .type-roll-new { animation: none; }
+  .type-roll-old { display: none; }
 }
 
 /* Result column scrolls with the wheel when it is taller than the window,

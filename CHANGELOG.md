@@ -6,7 +6,7 @@
 - 自定义 sits outside the scrolling rows in every list (`.menu-list` frame, rows in `.menu-scroll`, `components/selector/menuScroll.ts`), on the edge next to the field: top when the list opens below, foot when above. A sticky row inside the scroll let numbers leak past it and jumped at the scroll's end (**Eric**: 「和其他tab一样那个固定可见」, 「为什么这个自定义不是靠近input」, 「数字会偶尔在自定义上方漏一点点」).
 - #131: iOS zoomed on any tapped field. The phone rule `select, input { font-size: 16px }` lost to `.row-control`'s 14 px; a rule at the end of `globals.css` now sets 16 px on fields, `.row-control` and `.combo-mirror` for widths under 640 px and any coarse pointer (iPad, phone held sideways).
 - #132: the change-over selector caution above 110 kV drops 「报价时列为可选」 / "quote it as an option" (en, zh and the four `noteI18n` languages).
-- Result change moves, no fade (**Eric**: 「我需要那种动的动画」): `RollingType` turns the type over like a counter, the old one rolling up out of its box while the new one rolls in, so no frame is empty (the first try clipped the new type to nothing: a white frame). Segments, data and sketch rise 0.625rem into place, drawn from the first frame.
+- Result change moves smoothly (**Eric**: 「自然过渡」): `RollingType` aligns unchanged structural parts (`family - current / Um - tap`) and glides only changed characters over in place with a soft cross-fade (old up and out, new up and in, capped wave stagger, no empty frame). Segments, data and sketch rise 0.375rem into place, drawn from the first frame.
 - Plugin page swell: 12 s per period instead of 40 s (**Eric**: 「完全看不出动」).
 - AGENTS.md: release notes are written with every change and wait for Eric's check before the tag.
 
