@@ -272,7 +272,9 @@ export function PickOrType({
           {x.label}
         </option>
       ))}
-      <option value="__custom__">{t(lang, "custom")}</option>
+      <option value="__custom__" data-custom>
+        {t(lang, "custom")}
+      </option>
     </FieldSelect>
   );
 }
