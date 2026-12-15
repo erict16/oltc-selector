@@ -278,7 +278,7 @@ function ReleaseEntry({ rel, lang }: { rel: Release; lang: Lang }) {
       {image ? (
         <figure className="log-shot">
           <a href={image} target="_blank" rel="noreferrer">
-            <img src={image} alt={`v${rel.version}`} width={1600} height={1000} loading="lazy" decoding="async" />
+            <img src={image} alt={`v${rel.version} · ${rel.title}`} width={meta?.size?.[0] ?? 1600} height={meta?.size?.[1] ?? 1000} loading="lazy" decoding="async" />
           </a>
         </figure>
       ) : null}

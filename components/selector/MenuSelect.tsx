@@ -205,10 +205,10 @@ function OwnMenu({
   }, [open]);
 
   // Keep the highlighted option inside the list's own scroll.
+  const activeId = open && active >= 0 ? optId(active) : undefined;
   useEffect(() => {
-    if (!open || active < 0) return;
-    scrollToItem(listRef.current, optId(active));
-  }, [open, active]);
+    if (activeId) scrollToItem(listRef.current, activeId);
+  }, [activeId]);
 
   const find = (char: string) => {
     const now = Date.now();
@@ -313,7 +313,7 @@ function OwnMenu({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
-        aria-activedescendant={open && active >= 0 ? optId(active) : undefined}
+        aria-activedescendant={activeId}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabel ? undefined : (labelId ?? undefined)}
         aria-describedby={describedBy}

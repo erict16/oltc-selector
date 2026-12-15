@@ -28,12 +28,12 @@ export function LangSwitcher({
 
   const focusItem = (i: number) => {
     const n = LANG_OPTIONS.length;
-    itemRefs.current[((i % n) + n) % n]?.focus();
+    itemRefs.current[((i % n) + n) % n]?.focus({ preventScroll: true });
   };
 
   const close = (refocus: boolean) => {
     setOpen(false);
-    if (refocus) btnRef.current?.focus();
+    if (refocus) btnRef.current?.focus({ preventScroll: true });
   };
 
   // On open, put focus on the current language.

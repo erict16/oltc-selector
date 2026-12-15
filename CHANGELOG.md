@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.3 (2026-12-15)
+
+- The website and plugin now adapt to different window widths, with consistent mobile form text and spacing and smoother menu and scrollbar transitions.
+
+![OLTC Selector on two screen widths](https://raw.githubusercontent.com/erict16/oltc-selector/v3.3.3/public/changelog/v3.3.3.svg)
+
 ## 3.3.2 (2026-12-15)
 
 - Wide-screen independent columns now show a quiet thin pill scrollbar while hovered or scrolling (hiding again 700 ms after scrolling stops, 0 px layout shift) so it is always clear which column is moving (**Eric**).

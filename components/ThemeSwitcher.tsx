@@ -26,11 +26,11 @@ export function ThemeSwitcher({ lang }: { lang: Lang }) {
 
   const focusItem = (i: number) => {
     const n = THEME_PREFS.length;
-    itemRefs.current[((i % n) + n) % n]?.focus();
+    itemRefs.current[((i % n) + n) % n]?.focus({ preventScroll: true });
   };
   const close = (refocus: boolean) => {
     setOpen(false);
-    if (refocus) btnRef.current?.focus();
+    if (refocus) btnRef.current?.focus({ preventScroll: true });
   };
 
   useEffect(() => {

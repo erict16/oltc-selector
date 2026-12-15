@@ -150,9 +150,3 @@ const zip = path.join(outRoot, `oltc-selector-dsh-${version}.zip`);
 rmSync(zip, { force: true });
 execFileSync("zip", ["-qr", "-X", zip, "oltc-selector-dsh"], { cwd: outRoot });
 console.log(`dsh plugin ${version}: ${(size(dir) / 1e6).toFixed(1)} MB → ${path.relative(root, zip)} (${(statSync(zip).size / 1e6).toFixed(1)} MB)`);
-// The /plugin/ page shows the zip's size beside its download (DSH_FILE_SIZE).
-{
-  const shown = readFileSync(path.join(root, "lib/mcpRelease.ts"), "utf8").match(/DSH_FILE_SIZE = "([^"]+)"/)?.[1];
-  const now = `${(statSync(zip).size / 1e6).toFixed(1)} MB`;
-  if (shown !== now) console.warn(`DSH_FILE_SIZE in lib/mcpRelease.ts says ${shown}; the zip is ${now}. Update it.`);
-}

@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAppLang } from "@/components/LangProvider";
 import { type CopyProps } from "@/components/AgentsGuide";
 import type { DshGuideCopy } from "@/lib/i18nDsh";
-import { DSH_FILE, DSH_FILE_SIZE, DSH_PACKAGE, MCP_FILES, mcpFileUrl } from "@/lib/mcpRelease";
+import { RELEASE_TAG, DSH_FILE, DSH_FILE_SIZE, DSH_PACKAGE, MCP_FILES, mcpFileUrl } from "@/lib/mcpRelease";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const REPO = "erict16/oltc-selector";
@@ -232,16 +232,17 @@ export function OtherPlugins({
             <span>{isZh ? "手动安装" : "Manual installation"}</span>
           </button>
           {cur === "dsh" && (
-            <a className="pa-offline" href={mcpFileUrl(DSH_FILE)} download title={copy.zipB}>
+            <a className="pa-offline" href={mcpFileUrl(DSH_FILE)} download title={`${copy.zipB} · ${RELEASE_TAG}`}>
               <ArrowDownTrayIcon className="h-3.5 w-3.5" aria-hidden />
               {isZh ? "DeepSeek Harness 离线包" : "DeepSeek Harness offline"}
-              <span>{DSH_FILE_SIZE}</span>
+              <span>{RELEASE_TAG} · {DSH_FILE_SIZE}</span>
             </a>
           )}
           {cur === "mcp" && (
-            <a className="pa-offline" href={mcpFileUrl(MCP_FILES.js)} download>
+            <a className="pa-offline" href={mcpFileUrl(MCP_FILES.js)} download title={RELEASE_TAG}>
               <ArrowDownTrayIcon className="h-3.5 w-3.5" aria-hidden />
               {isZh ? "离线 MCP 单文件" : "Offline MCP file"}
+              <span>{RELEASE_TAG}</span>
             </a>
           )}
         </div>

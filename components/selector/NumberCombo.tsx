@@ -52,6 +52,7 @@ export function NumberCombo({
   const boxRef = useRef<HTMLSpanElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
+  const optId = (i: number) => `${listId}-${i}`;
   const selected = options.indexOf(value);
   // What the box shows now, typed or not: the unit is drawn right after it.
   const [shown, setShown] = useState(value > 0 ? String(value) : "");
@@ -144,10 +145,10 @@ export function NumberCombo({
     };
   }, [open]);
 
+  const activeId = open && active >= 0 ? optId(active) : undefined;
   useEffect(() => {
-    if (!open || active < 0) return;
-    scrollToItem(listRef.current, optId(active));
-  }, [open, active]);
+    if (activeId) scrollToItem(listRef.current, activeId);
+  }, [activeId]);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     const k = e.key;
@@ -187,7 +188,6 @@ export function NumberCombo({
     }
   };
 
-  const optId = (i: number) => `${listId}-${i}`;
   return (
     <span
       ref={boxRef}
@@ -228,8 +228,7 @@ export function NumberCombo({
           role: "combobox",
           "aria-expanded": open,
           "aria-controls": open ? listId : undefined,
-          "aria-activedescendant":
-            open && active >= 0 ? optId(active) : undefined,
+          "aria-activedescendant": activeId,
           autoComplete: "off",
           inputMode: editing ? "decimal" : "none",
           // A click opens the list, as on every other row; typing still works

@@ -21,13 +21,12 @@ import { TransformerSketch } from "@/components/TransformerPicker";
 import { OtherPlugins } from "@/components/OtherPlugins";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
-import { APP_VERSION } from "@/lib/appVersion";
 import { copyText } from "@/lib/clipboard";
 import { t } from "@/lib/i18n";
 import { agentGuide } from "@/lib/i18nAgents";
 import { dshGuide } from "@/lib/i18nDsh";
 import { mcpGuide } from "@/lib/i18nMcp";
-import { MCP_DOCS_URL, MCP_FILES, MCP_IMAGE, mcpFileUrl } from "@/lib/mcpRelease";
+import { DOWNLOAD_VERSION, MCP_FILE_SIZE, MCP_DOCS_URL, MCP_FILES, MCP_IMAGE, mcpFileUrl } from "@/lib/mcpRelease";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const DEMO_W = 1600;
@@ -267,7 +266,7 @@ export function DshGuide() {
                   </span>
                   <div className="mcp-dl-text">
                     <p className="mcp-dl-name">{MCP_FILES.js}</p>
-                    <p className="mcp-dl-meta">Node.js 20+ · 2 MB</p>
+                    <p className="mcp-dl-meta">Node.js 20+ · {MCP_FILE_SIZE}</p>
                   </div>
                   <a className="mcp-btn" href={mcpFileUrl(MCP_FILES.js)} download>
                     <ArrowDownTrayIcon className="h-4 w-4" aria-hidden />
@@ -324,7 +323,7 @@ export function DshGuide() {
                 <Cmd id="health" command={HEALTH} {...copyProps} />
                 <p className="cli-out">
                   <ArrowLongRightIcon className="h-4 w-4 shrink-0" aria-hidden />
-                  <code>{`{"ok":true,"version":"${APP_VERSION}"}`}</code>
+                  <code>{`{"ok":true,"version":"${DOWNLOAD_VERSION}"}`}</code>
                 </p>
               </div>
             </GuideStep>

@@ -13,9 +13,9 @@ export type Release = {
 
 /** What is the same in every language: the exact day (from the version
  *  commit or tag, where git has one) and a screenshot of how the page looked
- *  in that release, for the big redesigns only (not small steps). Screenshots are
- *  real runs of that tag, in public/changelog/. */
-export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
+ *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
+export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.3.3": { day: "2026-12-15", image: "/changelog/v3.3.3.svg", size: [1440, 672] },
   "3.3.2": { day: "2026-12-15" },
   "3.3.1": { day: "2026-12-15" },
   "3.3.0": { day: "2026-12-15", image: "/changelog/v3.3.0.webp" },
@@ -56,6 +56,12 @@ export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.3.3",
+      date: "2026-12",
+      title: "网页和插件适配不同宽度",
+      groups: [{ kind: "imp", items: ["网页和插件会随窗口宽度调整布局，手机端表单字体和间距更统一，菜单和滚动条过渡更平滑。"] }],
+    },
     {
       version: "3.3.2",
       date: "2026-12",
@@ -458,6 +464,12 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.3.3",
+      date: "2026-12",
+      title: "Responsive layouts for the website and plugin",
+      groups: [{ kind: "imp", items: ["The website and plugin adapt to the available width, with consistent mobile form text and spacing and smoother menu and scrollbar transitions."] }],
+    },
     {
       version: "3.3.2",
       date: "2026-12",
@@ -865,6 +877,12 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.3.3",
+      date: "2026-12",
+      title: "Bố cục trang web và tiện ích thích ứng với chiều rộng cửa sổ",
+      groups: [{ kind: "imp", items: ["Trang web và tiện ích tự điều chỉnh bố cục theo chiều rộng cửa sổ, với chữ và khoảng cách đồng nhất trên điện thoại cùng hiệu ứng chuyển tiếp mượt hơn cho trình đơn và thanh cuộn."] }],
+    },
+    {
       version: "3.3.2",
       date: "2026-12",
       title: "Chỉnh nhỏ giao diện và cuộn màn hình rộng mượt hơn",
@@ -1268,6 +1286,12 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.3.3",
+      date: "2026-12",
+      title: "Diseño adaptable de la web y el complemento",
+      groups: [{ kind: "imp", items: ["La web y el complemento se adaptan al ancho disponible, con texto y espaciado uniformes en móviles y transiciones más suaves en los menús y las barras de desplazamiento."] }],
+    },
     {
       version: "3.3.2",
       date: "2026-12",
@@ -1675,6 +1699,12 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.3.3",
+      date: "2026-12",
+      title: "Web sitesi ve eklenti için esnek düzen",
+      groups: [{ kind: "imp", items: ["Web sitesi ve eklenti pencere genişliğine uyum sağlıyor, telefonda form yazıları ve aralıkları tutarlı hale geliyor, menü ve kaydırma çubuğu geçişleri yumuşuyor."] }],
+    },
+    {
       version: "3.3.2",
       date: "2026-12",
       title: "Küçük arayüz dokunuşları ve daha akıcı geniş ekran kaydırma",
@@ -2078,6 +2108,12 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.3.3",
+      date: "2026-12",
+      title: "Tata letak situs dan plugin yang responsif",
+      groups: [{ kind: "imp", items: ["Situs dan plugin menyesuaikan tata letak dengan lebar jendela, dengan teks dan jarak formulir yang seragam di ponsel serta transisi menu dan bilah gulir yang lebih halus."] }],
+    },
     {
       version: "3.3.2",
       date: "2026-12",
