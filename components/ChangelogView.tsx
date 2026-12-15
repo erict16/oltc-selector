@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { Fragment, useState, type CSSProperties } from "react";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { ACTIVITY_FROM, ACTIVITY_TO, COMMITS_PER_DAY, COMMIT_TOTAL } from "@/lib/activity";
@@ -51,10 +51,24 @@ function releaseDate(rel: Release, lang: Lang) {
     : dateLabel(rel.date, lang, { year: "numeric", month: "long" });
 }
 
-/** CLI flags in a note (--json, --flag=value) set in mono. */
+/**
+ * CLI flags in a note (--json, --flag=value) set in mono. A flag never breaks
+ * inside, so each may start a line: after 「、」 the browser found no place to
+ * wrap, and a run of flags (2.6.0) pushed the page wider than a phone, a
+ * strip of space on the right (2026-12-14 Eric).
+ */
 function withCode(text: string) {
   const parts = text.split(/(--[a-z][a-z0-9-]*(?:=[^\s，。；、,;)）]+)?)/);
-  return parts.map((p, i) => (i % 2 ? <code key={i}>{p}</code> : p));
+  return parts.map((p, i) =>
+    i % 2 ? (
+      <Fragment key={i}>
+        <wbr />
+        <code>{p}</code>
+      </Fragment>
+    ) : (
+      p
+    ),
+  );
 }
 
 /** Release notes that show the work (2026-11-17 Eric: "we update the app
@@ -107,10 +121,7 @@ export function ChangelogView() {
       <footer className="page-foot">
         <nav aria-label={t(lang, "title")}>
           <Link href="/">{t(lang, "title")}</Link>
-          <Link href="/mcp/" className="foot-dup">
-            MCP
-          </Link>
-          <Link href="/dsh/" className="foot-dup">
+          <Link href="/plugin/" className="foot-dup">
             {dshGuide(lang).tab}
           </Link>
           <Link href="/terms/">{t(lang, "navTerms")}</Link>

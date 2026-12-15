@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { DshGuide } from "@/components/DshGuide";
+import { MovedTo } from "@/components/MovedTo";
 
 export const metadata: Metadata = {
-  title: "DeepSeek Harness plugin · OLTC Selector",
-  description:
-    "The tap-changer selector as a DeepSeek Harness plugin: the agent picks the type and the web page opens beside the chat. Offline, no prices.",
+  title: "AI Agent Plugin · OLTC Selector",
+  robots: { index: false },
 };
 
-export default function DshPage() {
-  return <DshGuide />;
+/** Moved to /plugin/ (2026-12-15); kept because published plugins link here. */
+export default function Moved() {
+  return <MovedTo path="/plugin/" />;
 }

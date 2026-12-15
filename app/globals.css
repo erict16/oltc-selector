@@ -82,6 +82,7 @@ body {
    both-edges keeps the leftover even. overflow-x: clip does not coerce
    overflow-y to auto, so body is not a second scroller. */
 html {
+  overflow-x: clip;
   scrollbar-gutter: auto;
 }
 
@@ -211,10 +212,12 @@ select:open {
   }
 }
 
+/* Solid, no blur: at 94 % the blur behind it could not be seen, yet the
+   browser blurred the page under it on every scroll frame (2026-12-14 Eric:
+   网页卡顿). */
 .topbar {
   border-bottom: 1px solid var(--color-card-rule);
-  background: rgb(var(--surface-rgb) / 0.94);
-  backdrop-filter: blur(8px);
+  background: var(--surface);
 }
 
 /* Result panel: the same card as the form, rows split by hairlines. */
@@ -249,6 +252,30 @@ select:open {
   animation: plate-picked 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 /* The rest of a new result: a plain fade, a little after the type. */
+/* Rows that open below a choice (绕组绝缘水平 → 填耐压值): the height
+   slides from 0 and the rows fade in, both ways (2026-12-14 Eric: "做个过渡
+   动画，不要生硬的切"). */
+.row-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 200ms ease;
+}
+.row-reveal.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.row-reveal > div {
+  min-height: 0;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .row-reveal {
+    transition: none;
+  }
+}
 @keyframes plate-fade {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -357,11 +384,10 @@ select:open {
   align-items: center;
   gap: 0.25rem;
   border-top: 1px solid var(--color-card-rule);
-  background: rgb(var(--surface-rgb) / 0.97);
+  background: var(--surface); /* solid, no blur: as .topbar */
   padding: 0.5rem max(0.75rem, env(safe-area-inset-right))
     max(0.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
   box-shadow: 0 -6px 20px rgb(var(--shadow-rgb) / 0.07);
-  backdrop-filter: blur(8px);
   /* Coming in (2026-12-12 Eric: "很自然的上移出来，不要 fade"): only the
      bar moves, up from below the edge like a sheet, with a soft landing.
      Nothing in it fades or moves on its own. */
@@ -3640,7 +3666,7 @@ html.lang-wait body {
   z-index: -1;
   top: -4rem;
   left: 50%;
-  width: min(72rem, 100vw);
+  width: min(72rem, 100%);
   height: 46rem;
   transform: translateX(-50%);
   background:
@@ -4627,10 +4653,19 @@ html.lang-wait body {
   }
 }
 
-/* 自定义 closes the number lists, set off by a line like the kV menu's. */
+/* 自定义 closes the number lists, set off by a line like the kV menu's.
+   Held at the foot of the list, so it shows even when a short window makes
+   the list scroll (2026-12-14 Eric: "自定义一直要显示在屏幕上"). The
+   shadows cover the rows that scroll behind it and the list's padding. */
 .menu-item-custom {
-  position: relative;
+  position: sticky;
+  bottom: -0.3125rem;
+  z-index: 1;
   margin-top: 0.5rem;
+  background-color: var(--surface);
+  box-shadow:
+    0 -0.375rem 0 var(--surface),
+    0 0.3125rem 0 var(--surface);
 }
 .menu-item-custom::before {
   content: "";
@@ -4866,62 +4901,283 @@ html[data-theme="dark"] .theme-btn .theme-on-dark {
   display: block;
 }
 
-/* Plugins for other agents on the DSH page (2026-12-13 Eric): one row each,
-   the agent's own mark on its colour, the two install lines, one copy. */
-.plug-box {
-  margin-top: 1.25rem;
-  border: 1px solid rgb(var(--ink-rgb) / 0.08);
-  border-radius: 16px;
-  background: var(--surface);
-  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04);
-  overflow: hidden;
+
+
+
+/* Plugin page */
+/* The full-bleed gradient is 100vw wide; clip its overflow under the desktop
+   scrollbar (clip, not hidden, keeps the sticky header). No padding shift,
+   so the header sits exactly as on every other page. */
+body:has(.land.dsh) {
+  background: var(--doc-bg);
+  overflow-x: clip;
 }
-.plug-hosts {
+.plugin-page {
+  --plugin-width: 56rem;
+  --plugin-gutter: clamp(1rem, 3vw, 2rem);
+}
+.plugin-page .land.dsh,
+.plugin-page .page-foot {
+  width: 100%;
+  max-width: calc(var(--plugin-width) + 2 * var(--plugin-gutter));
+  padding-inline: var(--plugin-gutter);
+}
+.plugin-page .page-foot {
+  display: block;
+  margin-top: 0;
+  border: 0;
+}
+.plugin-page .page-foot nav {
+  justify-content: flex-start;
+  border-top: 1px solid var(--color-rule);
+  padding-top: 1rem;
+}
+.plugin-page .page-foot a:first-child { margin-right: auto; }
+.plugin-page .land.dsh { padding-bottom: 0; }
+.land.dsh { --flow: cubic-bezier(.2,.75,.24,1); }
+.land.dsh::before { display: none; }
+.plugin-intro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* The sticky navigation occupies the other 3.5rem of the first screen. */
+  min-height: calc(100vh - 3.5rem);
+  min-height: calc(100dvh - 3.5rem);
+  padding-block: 3rem 5rem;
+}
+.plugin-next {
+  position: absolute;
+  bottom: clamp(1.25rem, 4vh, 3rem);
+  left: 50%;
+  transform: translateX(-50%);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.375rem;
-  padding: 0.5rem;
-  border-bottom: 1px solid rgb(var(--ink-rgb) / 0.08);
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-muted);
+  border-radius: 50%;
 }
-@media (max-width: 639px) {
-  .plug-hosts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.plugin-next:hover { color: var(--color-ink); background: var(--surface-3); }
+.plugin-demo {
+  scroll-margin-top: clamp(5rem, 12vh, 9rem);
+  view-timeline-name: --demo-entry;
+}
+@keyframes demo-enter {
+  from { opacity: 0; transform: perspective(85rem) translateY(.75rem) rotateX(-4deg) scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes demo-hint {
+  50% { transform: translateY(.45rem); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plugin-next svg { animation: demo-hint 4.2s ease-in-out infinite; }
+  @supports (animation-timeline: view()) {
+    .plugin-demo .dsh-show {
+      animation: demo-enter cubic-bezier(.2,.65,.35,1) both;
+      animation-timeline: --demo-entry;
+      animation-range: entry 0% entry 65%;
+      transform-origin: center top;
+    }
   }
 }
-.plug-host {
+.plugin-field {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: radial-gradient(ellipse 34rem 22rem at 50% 50%, transparent 10%, rgb(0 0 0 / .2) 48%, black 100%),
+    linear-gradient(to bottom, transparent, black 16%, black 80%, transparent);
+  mask-composite: intersect;
+}
+/* One swell per screen (its period spans two screens) and a fainter, slower
+   one behind it (1.5 screens, moving 3/4 as fast) for depth. */
+.plugin-swell {
+  transform: translateY(1.375rem);
+  height: 100%;
+  mask-image: url("./plugin/swell.svg"), url("./plugin/swell-echo.svg");
+  mask-size: 200% 100%, 150% 86%;
+  mask-position: 0 center, 0 62%;
+  mask-repeat: repeat-x;
+  mask-composite: add;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plugin-swell { animation: plugin-tide 40s linear infinite; }
+}
+@keyframes plugin-tide {
+  to { mask-position: -200vw center, -150vw 62%; }
+}
+@media (max-width: 680px) {
+  .plugin-field {
+    mask-image: radial-gradient(ellipse 55% 26% at 50% 40%, transparent 12%, black),
+      linear-gradient(to bottom, transparent 5%, black 34%, black 56%, rgb(0 0 0 / .22) 65%, transparent 86%);
+  }
+  .plugin-swell { mask-size: 200% 68%, 150% 58%; }
+}
+/* A halftone screen over the stock mesh keeps the UI and demo unfiltered. */
+#plugin-gradient {
+  --gradient-color-1: #888888;
+  --gradient-color-2: #111111;
+  --gradient-color-3: #464646;
+  --gradient-color-4: #acacac;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: .8;
+  filter: grayscale(1);
+  mask-image: radial-gradient(circle, black 1px, rgb(0 0 0 / .08) 1.4px);
+  mask-size: 5px 5px;
+  mask-position: center;
+}
+html[data-theme="dark"] #plugin-gradient {
+  filter: grayscale(1) invert(1);
+  opacity: .6;
+}
+.dsh .dsh-show {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid rgb(var(--ink-rgb) / .12);
+  box-shadow: 0 24px 60px -30px rgb(var(--shadow-rgb) / .35);
+}
+.dsh .dsh-show video { border-radius: 0; }
+.dsh #install { scroll-margin-top: 6rem; }
+.dsh .land-hero { padding: 0 0 2.25rem; }
+.dsh .land-title {
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  line-height: 1.15;
+  letter-spacing: -.045em;
+  color: var(--color-ink);
+  background: none;
+}
+.dsh .land-lead { color: var(--color-ink-2); margin: 1.125rem auto 0; font-size: clamp(.94rem, 1.45vw, 1.125rem); text-wrap: balance; }
+.pa-install { max-width: 42rem; margin: auto; position: relative; z-index: 2; }
+.pa-composer {
+  padding: 1.375rem 1.125rem 1rem;
+  border-radius: 1.375rem;
+  background: rgb(var(--surface-rgb) / .94);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgb(var(--ink-rgb) / .1);
+  box-shadow: 0 1px 4px rgb(var(--shadow-rgb) / .04), 0 20px 50px -18px rgb(var(--shadow-rgb) / .24);
+}
+.pa-prompt {
+  min-height: 3.4em;
+  padding-inline: .375rem;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.pa-tools, .pa-picker summary, .pa-options button, .pa-copy, .pa-offline, .sample-copy {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  min-width: 0;
-  padding: 0.5rem 0.625rem;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: none;
-  font-weight: 600;
-  font-size: 0.875rem;
-  color: rgb(var(--ink-rgb) / 0.6);
+  gap: .5rem;
+  font-weight: 500;
+  font-size: .875rem;
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
-.plug-host:hover {
-  background: rgb(var(--ink-rgb) / 0.04);
+.pa-tools { justify-content: space-between; margin-top: 1rem; cursor: auto; }
+.pa-picker { position: relative; min-width: 0; }
+.pa-picker summary {
+  list-style: none;
+  border-radius: 10px;
+  padding: .375rem .625rem;
+  background: var(--surface-3);
   color: var(--color-ink);
+  min-height: 2.25rem;
 }
-.plug-host.is-on {
-  background: var(--surface-2);
-  border-color: rgb(var(--ink-rgb) / 0.08);
-  color: var(--color-ink);
+.pa-picker summary::-webkit-details-marker { display: none; }
+.pa-picker summary:hover, .pa-picker[open] summary { background: var(--surface-hover); }
+.pa-picker summary > svg { color: var(--color-muted); }
+.pa-options button > svg { flex: none; color: var(--color-muted); }
+.pa-picker[open] summary > svg { transform: rotate(180deg); }
+.pa-picker .plug-mark, .pa-picker .plug-mark img { width: 1.375rem; height: 1.375rem; }
+.pa-options {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + .5rem);
+  left: 0;
+  width: 14rem;
+  max-height: min(20rem, 45dvh);
+  overflow: auto;
+  padding: .375rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: 0 14px 42px rgb(var(--shadow-rgb) / .14);
 }
-.plug-host span:last-child {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.pa-picker.opens-up .pa-options { top: auto; bottom: calc(100% + .5rem); }
+.pa-options button { width: 100%; padding: .5rem; border-radius: .625rem; gap: .75rem; }
+.pa-options button:hover, .pa-options button[aria-pressed=true] { background: var(--surface-3); }
+.pa-options button > svg { margin-left: auto; }
+.pa-copy {
+  background: var(--color-ink);
+  color: var(--on-ink);
+  min-height: 2.25rem;
+  padding: .375rem 1rem;
+  border-radius: 999px;
+  justify-content: center;
+  font-weight: 600;
+  text-align: center;
 }
+.pa-copy svg { flex: none; }
+.pa-copy-short { display: none; }
+.pa-copy[data-done=true] { background: var(--color-accent); color: var(--color-accent-ink); }
+.pa-progress, .pa-extras {
+  margin: 1.875rem auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted);
+  font-size: .84rem;
+  list-style: none;
+}
+.pa-progress {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: clamp(.375rem, 1vw, .75rem);
+  text-align: center;
+}
+.pa-progress li { display: flex; align-items: center; justify-content: center; }
+.pa-progress li:first-child { justify-self: end; }
+.pa-progress li:last-child { justify-self: start; }
+.pa-progress li svg { margin-right: .25rem; flex: none; }
+.pa-progress li:nth-child(2) { gap: clamp(.375rem, 1vw, .75rem); }
+.pa-progress li:nth-child(2)::before, .pa-progress li:nth-child(2)::after {
+  content: "";
+  width: clamp(.75rem, 2vw, 1.875rem);
+  height: 1px;
+  background: var(--color-rule-2);
+  flex: none;
+}
+.pa-progress[data-ready=true] li:nth-child(2) { color: var(--color-accent); }
+.pa-progress[data-ready=true] li:nth-child(2)::before { background: currentColor; }
+.pa-extras { margin-top: .625rem; gap: 1.5rem; flex-wrap: wrap; }
+.pa-extras .plug-more { border: 0; border-radius: 0; }
+.pa-extras .plug-more summary, .pa-offline { font-size: .8125rem; padding: .5rem 0; }
+.pa-offline:hover { color: var(--color-ink); }
+.pa-offline span { font-size: .75rem; }
+.pa-extras .plug-more[open] { width: 100%; }
+.pa-extras .plug-more[open] summary { justify-content: center; }
+.pa-extras .plug-more-body { border: 1px solid var(--color-rule); border-radius: 1rem; overflow: hidden; }
+.pa-extras:has(details[open]) { gap: .5rem; }
+.plug-mark-kimi img { padding: .125rem; background: var(--surface); }
+html[data-theme=dark] .plug-mark-kimi img { background: #eef1f6; }
 .plug-mark {
   display: grid;
+  place-items: center;
   flex: none;
   width: 1.75rem;
   height: 1.75rem;
+  color: rgb(var(--ink-rgb) / 0.6);
 }
 .plug-mark img {
   grid-area: 1 / 1;
@@ -4931,6 +5187,12 @@ html[data-theme="dark"] .theme-btn .theme-on-dark {
   border-radius: 6.3px;
   box-shadow: inset 0 0 0 0.5px rgb(var(--ink-rgb) / 0.08);
 }
+.plug-mark-dsh img {
+  padding: 0.125rem;
+  box-sizing: border-box;
+  object-fit: contain;
+  box-shadow: none;
+}
 .plug-mark img.is-dark,
 html[data-theme="dark"] .plug-mark img:not(.is-dark):has(+ .is-dark) {
   display: none;
@@ -4938,34 +5200,123 @@ html[data-theme="dark"] .plug-mark img:not(.is-dark):has(+ .is-dark) {
 html[data-theme="dark"] .plug-mark img.is-dark {
   display: block;
 }
-.plug-panel {
-  position: relative;
+.plug-steps {
+  margin: 0;
+  padding: 0.375rem 1rem;
+  border-bottom: 1px solid rgb(var(--ink-rgb) / 0.06);
+  list-style: none;
+  counter-reset: plug-step;
+}
+.plug-steps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-height: 2.25rem;
+  padding: 0.5rem 0;
+  font-size: 0.9375rem;
+  color: var(--color-ink);
+  counter-increment: plug-step;
+}
+.plug-steps li + li {
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.06);
+}
+.plug-steps li::before {
+  content: counter(plug-step);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: rgb(var(--ink-rgb) / 0.07);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+.plug-steps code {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.plug-more {
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.plug-more summary {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.plug-more summary::-webkit-details-marker {
+  display: none;
+}
+.plug-more summary:hover {
+  color: var(--color-ink);
+}
+.plug-more-caret {
+  flex: none;
+  transition: transform 150ms ease;
+}
+.plug-more[open] .plug-more-caret {
+  transform: rotate(90deg);
+}
+.plug-more-body {
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.06);
   background: var(--surface-2);
 }
-.plug-cmds {
-  display: grid;
-  gap: 0.375rem;
-  min-height: 6.75rem;
-  align-content: center;
-  padding: 1.125rem 7rem 1.125rem 1.25rem;
+.plug-more-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 0.625rem 0 1rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+.plug-code {
+  margin: 0;
+  padding: 0.75rem 1rem 1rem;
   font-family: var(--font-mono);
   font-size: 0.8125rem;
-  line-height: 1.5;
+  line-height: 1.7;
   color: var(--color-ink);
-  overflow-wrap: anywhere;
+  white-space: pre;
+  overflow-x: auto;
 }
-/* 2026-12-13 Eric: centred on the block's right, quiet like the copy
-   button in GitHub and Vercel code blocks: no fill, a thin line, the tick
-   turns green when copied. */
-.plug-panel .cli-copy.cli-copy {
-  position: absolute;
-  top: 50%;
-  right: 1rem;
-  transform: translateY(-50%);
+.plug-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex: none;
+  box-sizing: border-box;
+  height: 1.875rem;
+  padding: 0 0.625rem;
+  border: 1px solid rgb(var(--ink-rgb) / 0.12);
+  border-radius: 8px;
   background: var(--surface);
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 150ms ease;
 }
-.plug-panel .cli-copy.cli-copy:active {
-  transform: translateY(-50%) scale(0.97);
+.plug-copy:hover {
+  border-color: rgb(var(--ink-rgb) / 0.28);
+}
+.plug-copy:active {
+  transform: scale(0.97);
 }
 
 /* 2026-12-13 Eric: 特殊工况也能选 sits under the video, above the install
@@ -5005,3 +5356,113 @@ html[data-theme="dark"] .plug-mark img.is-dark {
     scroll-behavior: smooth;
   }
 }
+
+
+
+.dsh .plugin-examples { scroll-margin-top: 5rem; margin: clamp(3.5rem, 7vw, 6rem) auto 4.5rem; padding: 0; border: 0; }
+.plugin-examples h2 {
+  font-size: clamp(1.625rem, 3vw, 2.25rem);
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: -.03em;
+  color: var(--color-ink);
+}
+.plugin-cases { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; margin: 1.5rem 0; }
+.plugin-cases button {
+  font-size: .9rem;
+  font-weight: 500;
+  border-radius: 999px;
+  padding: .5rem 1rem;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.plugin-cases button:hover, .plugin-cases [aria-pressed=true] { color: var(--color-ink); background: var(--surface-3); }
+.plugin-sample {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  border-radius: 1.5rem;
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  background: var(--surface);
+}
+.sample-text { padding: clamp(1.5rem, 3.5vw, 3rem); align-self: center; }
+.sample-text > p { font-size: 1.0625rem; line-height: 1.85; color: var(--color-ink); text-wrap: pretty; }
+.sample-copy { margin-top: .625rem; color: var(--color-muted); height: 2.25rem; }
+.sample-copy:hover { color: var(--color-accent); }
+.sample-answer { margin-top: 1.25rem; padding-top: 1.5rem; border-top: 1px solid var(--color-rule); }
+.sample-answer strong { font: 600 clamp(.94rem, 1.65vw, 1.25rem)/1.4 var(--font-mono); color: var(--color-accent); overflow-wrap: anywhere; }
+.sample-answer p { margin-top: .5rem; font-size: .9rem; line-height: 1.65; color: var(--color-muted); }
+.sample-diagram {
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: radial-gradient(rgb(var(--ink-rgb) / .09) 1px, transparent 1px) center / 16px 16px, var(--surface-2);
+}
+.sample-diagram svg { height: 18rem; max-width: 100%; }
+.dsh .land-more { margin: 0; border-top: 1px solid var(--color-rule); }
+.dsh .land-more[open] { padding-bottom: 1.5rem; }
+.dsh .land-more-head { padding: 0; display: flex; align-items: center; gap: .875rem; font-weight: 500; font-size: 1rem; }
+.dsh .land-more-head svg, .dsh .land-more-chev { flex: none; }
+.dsh .land-more summary:hover .land-more-head { color: var(--color-accent); }
+.plugin-special .cli-sec { margin: 0; padding: 0; }
+.plugin-special .cli-sec-h, .plugin-special .land-edge-mark { display: none; }
+.plugin-special .land-edges { margin: 0; gap: 0 2rem; }
+.plugin-special .land-edges > div {
+  padding: 1rem 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  transform: none;
+}
+.dsh .cli-end { margin: 0; padding-block: 2rem; border-top: 1px solid var(--color-rule); }
+@media (max-width: 680px) {
+  .dsh .dsh-show { border-radius: .75rem; }
+  .dsh .land-hero { padding-bottom: 1.75rem; }
+  .dsh .land-lead { max-width: 21em; }
+  .pa-composer { padding: 1.125rem .875rem .875rem; }
+  .pa-prompt { font-size: .95rem; }
+  .pa-tools { flex-wrap: wrap; gap: .625rem; }
+  .pa-picker summary, .pa-copy { font-size: .8125rem; padding-inline: .625rem; }
+  .pa-copy { margin-left: auto; min-width: 5.25rem; }
+  .pa-copy-short { display: inline; }
+  .pa-copy-long { display: none; }
+  .dsh .land-title { text-wrap: balance; }
+  .dsh:lang(zh) .land-lead { max-width: 13.5em; }
+  .pa-progress li svg { display: none; }
+  .pa-progress { font-size: .75rem; text-align: center; text-wrap: balance; }
+  .pa-progress { grid-template-columns: 1fr minmax(0, 1.8fr) 1fr; gap: .25rem; }
+  .pa-progress li:first-child, .pa-progress li:last-child { justify-self: center; }
+  .pa-extras { gap: .125rem .875rem; }
+  .pa-offline, .pa-extras .plug-more summary { font-size: .75rem; }
+  .plugin-cases { gap: .25rem; }
+  .plugin-cases button { font-size: .75rem; padding-inline: .5rem; }
+  .plugin-sample { grid-template-columns: minmax(0,1fr); }
+  .sample-diagram svg { height: 13rem; }
+  .sample-text > p { font-size: .97rem; }
+  .dsh .plugin-examples { margin-bottom: 2.5rem; }
+}
+@keyframes plugin-rise {
+  from { opacity: 0; transform: translateY(12px); filter: blur(5px); }
+}
+@keyframes plugin-connect { from { transform: scaleX(0); } }
+@keyframes plugin-pop {
+  0% { transform: scale(.5) rotate(-18deg); opacity: 0; }
+  65% { transform: scale(1.16) rotate(4deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pa-install { animation: plugin-rise .72s .15s var(--flow) backwards; }
+  .pa-progress, .pa-extras { animation: plugin-rise .65s .35s var(--flow) backwards; }
+  .pa-progress[data-ready=true] li:nth-child(2)::before { transform-origin: left; animation: plugin-connect .45s var(--flow); }
+  .pa-extras { animation-delay: .45s; }
+  .pa-options, .plug-more[open] .plug-more-body, .dsh .land-more[open] > :not(summary) { animation: plugin-rise .32s var(--flow); }
+  .pa-prompt, .sample-text > p, .sample-diagram svg { animation: plugin-rise .52s var(--flow); }
+  .sample-answer { animation: plugin-rise .65s .22s var(--flow) backwards; }
+  .sample-answer p { animation: plugin-rise .6s .4s var(--flow) backwards; }
+  .sample-diagram path { stroke-dasharray: 480; animation: plugin-draw 1.15s var(--flow) both; }
+  .plugin-examples.rv:not(.is-in) .plugin-sample * { animation-play-state: paused; }
+  .pa-picker summary .plug-mark, .pa-progress svg, .pa-copy[data-done=true] svg { animation: plugin-pop .46s var(--flow); }
+  .pa-copy, .pa-picker summary, .plugin-cases button, .pa-progress li, .pa-picker summary > svg { transition: transform .3s var(--flow), background-color .3s, color .3s; }
+  .pa-copy:hover { transform: translateY(-2px); }
+  .pa-copy:active, .plugin-cases button:active { transform: scale(.96); }
+}
+@keyframes plugin-draw { from { stroke-dashoffset: 480; } }

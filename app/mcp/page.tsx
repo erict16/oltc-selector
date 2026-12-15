@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { McpGuide } from "@/components/McpGuide";
+import { MovedTo } from "@/components/MovedTo";
 
 export const metadata: Metadata = {
-  title: "MCP · OLTC Selector",
-  description:
-    "oltc-mcp puts the tap-changer selector into an in-house agent platform: one file or a Docker image, no network, no prices.",
+  title: "AI Agent Plugin · OLTC Selector",
+  robots: { index: false },
 };
 
-export default function McpPage() {
-  return <McpGuide />;
+/** Moved to /plugin/ (2026-12-15); kept because published plugins link here. */
+export default function Moved() {
+  return <MovedTo path="/plugin/" />;
 }

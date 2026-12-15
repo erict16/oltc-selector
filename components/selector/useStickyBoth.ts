@@ -23,8 +23,12 @@ export function useStickyBoth(
     let top = head;
     let lastY = window.scrollY;
     let frame = 0;
+    // The card's height, read when it changes size, not on every scroll:
+    // reading it right after moving the card made the browser lay out the
+    // page again on each scroll event (2026-12-14 Eric: 网页卡顿).
+    let height = el.offsetHeight;
 
-    const lowest = () => Math.min(head, window.innerHeight - el.offsetHeight - foot);
+    const lowest = () => Math.min(head, window.innerHeight - height - foot);
     const apply = (next: number) => {
       top = Math.max(lowest(), Math.min(head, next));
       el.style.top = `${Math.round(top)}px`;
@@ -39,6 +43,7 @@ export function useStickyBoth(
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         lastY = window.scrollY;
+        height = el.offsetHeight;
         if (mq.matches) apply(top);
         else el.style.top = "";
       });

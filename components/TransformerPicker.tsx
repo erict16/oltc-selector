@@ -242,6 +242,9 @@ function SlotWire({ slot, on }: { slot: TapPoint; on: boolean }) {
   return on ? <Regulator slot={slot} /> : <Wire d={`M${a.x} ${a.y} L${b.x} ${b.y}`} />;
 }
 
+/** Fitted view boxes, by what is drawn: see TransformerSketch. */
+const FITTED = new Map<string, string>();
+
 export function TransformerSketch({
   lang,
   kind,
@@ -362,12 +365,25 @@ export function TransformerSketch({
   // the left, so it looked small and off-centre (2026-12-11 Eric). Fit the
   // view box to what is drawn: the ink, its labels and the tap dots, not the
   // invisible 44-unit tap targets.
+  //
+  // Measuring forces the browser to lay out the page in the middle of an
+  // update; it took up to 100 ms a change, and the sketch is drawn anew with
+  // each new type (2026-12-14 Eric: 网页卡顿). So each drawing is measured
+  // once and remembered; fonts still loading are measured again when ready.
+  const fitKey = [kind, tapPoint, winding, tapKv, hvKv, mvKv, lang, octc ? 1 : 0].join("|");
   const svgRef = useRef<SVGSVGElement>(null);
-  const [box, setBox] = useState("0 0 240 236");
+  const [box, setBox] = useState(() => FITTED.get(fitKey) ?? "0 0 240 236");
   useLayoutEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
+    const known = FITTED.get(fitKey);
+    if (known) {
+      setBox((prev) => (prev === known ? prev : known));
+      return;
+    }
+    let live = true;
     const fit = () => {
+      if (!live) return;
       const m = svg.getScreenCTM();
       if (!m) return;
       const inv = m.inverse();
@@ -391,10 +407,17 @@ export function TransformerSketch({
       const half = Math.max(cxm - x0, x1 - cxm) + pad;
       const next = [cxm - half, y0 - pad, 2 * half, y1 - y0 + 2 * pad].map((v) => Math.round(v * 10) / 10).join(" ");
       setBox((prev) => (prev === next ? prev : next));
+      const fonts = typeof document === "undefined" ? undefined : document.fonts;
+      if (!fonts || fonts.status === "loaded") FITTED.set(fitKey, next);
     };
     fit();
-    document.fonts?.ready.then(fit);
-  }, [kind, tapPoint, winding, tapKv, hvKv, mvKv, lang, octc]);
+    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(fit);
+    return () => {
+      live = false;
+    };
+    // fitKey holds every input the drawing's extent depends on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitKey]);
 
   return (
     <svg

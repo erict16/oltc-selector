@@ -56,11 +56,11 @@ Claude Code、Codex、WorkBuddy、ChatGPT 等支持 MCP 的助手都能用。把
 
 > 帮我选个有载开关：25MVA 110±8×1.25%/10.5kV YNd11，高压侧中性点调压。
 
-详细步骤见 [MCP 页](https://oltc-selector.vercel.app/mcp/)。公司内网不能上网的情况见 [docs/mcp.md](docs/mcp.md)（英文）。
+详细步骤见 [MCP 页](https://oltc-selector.vercel.app/plugin/)。公司内网不能上网的情况见 [docs/mcp.md](docs/mcp.md)（英文）。
 
 ### 3 · 在 DeepSeek Harness 里，边聊边改
 
-插件会在对话旁边打开选型页面。AI 把参数填好，你在页面上改，再点「发回对话」。不用联网。在插件里搜 `oltc-selector-dsh` 添加（[插件页](https://oltc-selector.vercel.app/dsh/)）。
+插件会在对话旁边打开选型页面。AI 把参数填好，你在页面上改，再点「发回对话」。不用联网。在插件里搜 `oltc-selector-dsh` 添加（[插件页](https://oltc-selector.vercel.app/plugin/)）。
 
 ### 4 · 命令行
 

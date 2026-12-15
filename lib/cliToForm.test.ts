@@ -30,6 +30,8 @@ const CASES: string[][] = [
   ["--mva", "125", "--kind", "auto", "--tap", "neutral", "--hv", "225", "--mv", "115"],
   ["--mva", "63", "--kv", "110", "--tap", "neutral", "--reg", "G", "--pm", "8"],
   ["--iu", "350", "--um", "40.5", "--conn", "D"],
+  ["--iu", "400", "--um", "24", "--conn", "D"],
+  ["--iu", "300", "--um", "24", "--conn", "Y"],
   ["--iu", "600", "--um", "72.5", "--conn", "Y", "--structure", "combined"],
   ["--iu", "600", "--um", "126", "--conn", "Y", "--reg", "W", "--pm", "8", "--ust", "1500"],
   ["--line", "125MVA 225±8x1,25%/115/35kV YNa0d11"],
@@ -68,6 +70,12 @@ describe("CLI argv → web form (#113)", () => {
     expect(f.input.positions).toBe(5);
     expect(f.tapPlus).toBe(2);
     expect(f.tapMinus).toBe(2);
+  });
+  it("Um 24 alone fills rated 20 kV and keeps 24 as the insulation to earth (3.3.0)", () => {
+    const argv = ["--iu", "400", "--um", "24", "--conn", "D"];
+    const f = formFromArgs(parseCliArgs(argv), argv);
+    expect(f.windingRatedKv).toBe(20);
+    expect(f.earthUm).toBe(24);
   });
   it("a bad argv gives no link", () => {
     expect(webHashFromArgv(["--iu", "abc"])).toBe("");

@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.3.0 (2026-12-15)
+
+The new AI plugin page makes installation easier.
+
+- Choose your AI agent, copy the install prompt into the chat and confirm the installation. Manual commands and the DeepSeek Harness offline package are available below the prompt.
+- Scroll down to watch the demo. Each example includes a prompt to copy, a wiring diagram, the selected type and the reason for the choice.
+- The page moves to `/plugin/` (Eric: "页面现在还是叫 DSH"); `/dsh/` and `/mcp/` forward there keeping `?` and `#`, because published plugins and npm packages link to them. Footers, the header, plugin manifests, READMEs, docs, the DSH package's homepage, the MCP update notice and the demo video (`public/plugin/`) follow.
+- MCP App: `select_tap_changer` carries `_meta.ui.resourceUri` (`ui://oltc-selector/panel.html`, `text/html;profile=mcp-app`) and an Antigravity `aux_pane` entrypoint, so hosts that support MCP Apps open the selector beside the chat. The panel is `scripts/mcp-panel.tsx` (the page's `SelectorApp`, embed build) bundled into one offline HTML by `pack:cli`; **发回对话 / Send to chat** posts the form hash, and the new read-only tool `read_selector_panel` reads it back (type, reasons, cautions). A call with no duty only opens the panel. `web` and `lang` are panel-only: the text the model reads leaves them out. New dev dependency `@modelcontextprotocol/ext-apps`.
+- `/mcp/` and `/dsh/` are one page (`DshGuide`); the header has one link, 「AI 选型插件」 in Chinese (was 「AI 助手插件」).
+- 单次调节比例 is a `NumberCombo` like capacity and current.
+- 开关对地绝缘 keeps a value from a link or the AI that is not in the usual list (it showed blank).
+- `cliToForm`: Um 24 kV maps to rated 20 kV, so a CLI call with only Um 24 fills the panel.
+- Step % and current lists: six usual values each (step 1, 1.25, 1.5, 2, 2.5, 5 %; current 200–1500 A), and 自定义 is held at the foot of every number list so it shows even when a short window makes the list scroll.
+- Speed: the transformer sketch remembers each fitted view box (measuring forced a page layout in the middle of every change, up to ~100 ms); the sticky result card reads its height on resize, not on every scroll; the plugin page pauses the animated background off screen; the top bar outside the selector is solid instead of a 94 % blur redrawn on each scroll frame.
+- Phones: CLI flags in release notes may start a line (`<wbr>` before each), so 2.6.0's run of flags no longer pushes 更新记录 wider than the screen; /dsh/ drops the DSH guide link at the bottom.
+- 绕组绝缘水平 → 填耐压值: the a / b / c1 / c2 rows slide open and shut (`.row-reveal`, grid rows 0fr → 1fr with a fade; `inert` while shut; none with reduced motion) instead of jumping in (**Eric**). 3.2.1's shunt-reactor note is rewritten in plain words (**Eric**).
+- Release notes: plain, short lines without the same opening verb on each (AGENTS.md updated); 3.3.0 gets a screenshot of the new plugin page.
+- Plugin page background: one swell per screen (steep front, long back; the mask period spans two screens, 40 s per loop) over a fainter, slower second swell for depth, broader mesh noise, and a dimmer screen in both themes (**Eric**: 「一个页面就一个浪」).
+
 ## 3.2.1 (2026-12-13)
 
 More DeepSeek Harness runs and plugins for other agents (**2026-12-13 Eric**).

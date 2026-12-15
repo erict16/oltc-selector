@@ -1,6 +1,6 @@
 import type { Lang } from "./i18n";
 
-/** Copy of the MCP page (`/mcp/`). 2026-12-11 Eric: "太noise overwhelming了普通用户看了
+/** Copy of the MCP parts of the AI 选型插件 page (`/plugin/`; was `/mcp/`). 2026-12-11 Eric: "太noise overwhelming了普通用户看了
  *  直接劝退". The page is two steps for someone with an AI assistant (paste the
  *  config, ask); the intranet server is folded away for IT. Copy / copied and
  *  the engineering caution come from the CLI page (`lib/i18nAgents.ts`). */
@@ -63,7 +63,11 @@ const zh: McpGuideCopy = {
   localB: "只在本机或内网运行。",
   readT: "只读不写",
   readB: "只计算，不改数据。",
-  examples: ["220kV 180MVA，±8×1.25%，中性点调压，出口项目，选个有载开关。", "帮我解读这个型号：VCMIII-500Y/72.5B-10193W", "35kV 无励磁，±2×2.5%，5 档，选个开关。"],
+  examples: [
+    "250MVA 225±8×1.25%/115/23kV YNa0d11 自耦变，中压线端调压，帮我选有载开关并说明理由。",
+    "22.5kV 调压器，最大通过电流 700A，YN 线端调压，调压范围 +2×1.82% / -16×1.82%，选个有载开关。",
+    "帮我解读 3xCM2I-800/126C-10193W 每一段含义，并核对目录里是否存在。",
+  ],
   serverT: "内网部署",
   serverB: "给 IT 管理员：在一台服务器上运行，内网 agent 都能连，无需联网，也可批量跑选型、测试结果稳定性。",
   download: "下载",
@@ -75,7 +79,7 @@ const zh: McpGuideCopy = {
   privB: "工况参数不发到外部。",
   edgeT: "特殊工况也能选",
   edges: ["自耦变，中压线端调压", "35kV 并联电抗器", "干式变压器", "35kV 角形线端"],
-  cliLink: "命令行版",
+  cliLink: "CLI 命令行版",
 };
 
 const en: McpGuideCopy = {
@@ -96,7 +100,11 @@ const en: McpGuideCopy = {
   localB: "Your computer or intranet.",
   readT: "Read-only",
   readB: "Never changes your data.",
-  examples: ["220 kV 180 MVA, ±8×1.25%, neutral end, export project: pick an OLTC.", "Explain this type: VCMIII-500Y/72.5B-10193W", "35 kV off-circuit, ±2×2.5%, 5 positions: pick a switch."],
+  examples: [
+    "250 MVA 225±8×1.25%/115/23 kV YNa0d11 autotransformer, tapped at the MV line end: pick an OLTC and explain why.",
+    "22.5 kV step voltage regulator, max current 700 A, YN line end, range +2×1.82% / -16×1.82%: pick an OLTC.",
+    "Explain every part of 3xCM2I-800/126C-10193W and check whether it exists in the catalogue.",
+  ],
   serverT: "Intranet server",
   serverB: "For IT: one server, and every agent on the intranet can use it, offline. It can also run selections in bulk, to test that the results stay stable.",
   download: "Download",
@@ -108,7 +116,7 @@ const en: McpGuideCopy = {
   privB: "Your data stays with you.",
   edgeT: "Special duties too",
   edges: ["Autotransformer, MV line end", "35 kV shunt reactor", "Dry-type transformer", "35 kV delta line end"],
-  cliLink: "Command-line version",
+  cliLink: "CLI (command-line)",
 };
 
 const vi: McpGuideCopy = {

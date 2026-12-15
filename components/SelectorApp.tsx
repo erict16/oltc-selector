@@ -158,8 +158,7 @@ export function SelectorApp() {
           {EMBED ? null : (
             <>
               <Link href="/changelog/" className="foot-dup">{t(lang, "footChangelog")}</Link>
-              <Link href="/mcp/" className="foot-dup">MCP</Link>
-              <Link href="/dsh/" className="foot-dup">{dshGuide(lang).tab}</Link>
+              <Link href="/plugin/" className="foot-dup">{dshGuide(lang).tab}</Link>
             </>
           )}
           <Link href="/terms/">{t(lang, "navTerms")}</Link>

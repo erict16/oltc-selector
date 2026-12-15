@@ -16,6 +16,7 @@ export type Release = {
  *  in that release, for the big redesigns only (not small steps). Screenshots are
  *  real runs of that tag, in public/changelog/. */
 export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
+  "3.3.0": { day: "2026-12-15", image: "/changelog/v3.3.0.webp" },
   "3.2.1": { day: "2026-12-13", image: "/changelog/v3.2.1.webp" },
   "3.2.0": { day: "2026-12-13", image: "/changelog/v3.2.0.webp" },
   "3.1.0": { day: "2026-12-12", image: "/changelog/v3.1.0.webp" },
@@ -48,18 +49,27 @@ export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
  * releases; /changelog shows all of them, with the sidebar collapsed to
  * minor lines (v1.2, v1.1, …). Versions, dates, group kinds, and item
  * counts must stay identical across languages — only the item text is
- * translated. Each line a complete sentence that starts with what was done
- * (新增 / 修改了 / 修复了 / 去掉了), in plain words: AGENTS.md, Words for users.
+ * translated. Each line a complete sentence in natural, plain words, not
+ * every line opening with the same verb: AGENTS.md, Words for users.
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.3.0",
+      date: "2026-12",
+      title: "全新 AI 选型插件页上线了，复制一句话就能安装",
+      groups: [
+        { kind: "imp", items: ["在 AI 选型插件页选好你用的 AI 助手，复制安装指令发给它，确认后就能装好；也可以手动安装，或下载 DeepSeek Harness 离线包。", "往下滑可以看选型演示，每个例子的提问都能复制，还能看到推荐的型号和选型依据。", "「单次调节比例」（每一级分接调多少电压）可以从常用值里选，也可以自己输入。", "修改参数、滚动页面时反应更快。"] },
+        { kind: "fix", items: ["「开关对地绝缘」填不常见的值时，不再显示为空白。", "AI 选型插件只给出 Um 24 kV 时，网页上的选型结果也和对话里一致。"] },
+      ],
+    },
     {
       version: "3.2.1",
       date: "2026-12",
       title: "插件新增支持四家 AI agent",
       groups: [
         { kind: "new", items: ["插件新增支持四家 AI agent：Claude Code、Codex、WorkBuddy 和 Antigravity，装上后直接在对话里选型，安装方法见 DSH 插件介绍页。"] },
-        { kind: "imp", items: ["用 DSH 插件实测了 20+ 特殊工况选型案例，并测试了其他语言用插件的案例。", "修改了 AI agent 给并联电抗器选开关的方法：110 kV 及以上的电抗器按变压器中性点调压来选，35 kV 和 66 kV 的仍选 HWDK 电抗器开关。", "修改了 DSH 插件介绍页：新增特殊工况的选型例子。", "修改了 DSH 插件里换型号时的显示：上一个型号淡出、新型号淡入，不再直接跳过去。"] },
+        { kind: "imp", items: ["用 DSH 插件实测了 20+ 特殊工况选型案例，并测试了其他语言用插件的案例。", "用 AI 选型插件给并联电抗器选型，结果更准确。", "修改了 DSH 插件介绍页：新增特殊工况的选型例子。", "修改了 DSH 插件里换型号时的显示：上一个型号淡出、新型号淡入，不再直接跳过去。"] },
         { kind: "fix", items: ["修复了 DSH 插件在 DeepSeek Harness 0.3 上不能运行的问题。"] },
       ],
     },
@@ -410,12 +420,21 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   en: [
     {
+      version: "3.3.0",
+      date: "2026-12",
+      title: "Launched the new AI plugin page: install with one copied prompt",
+      groups: [
+        { kind: "imp", items: ["On the AI plugin page, choose your AI agent, copy the installation prompt into the chat and confirm to install. Manual commands and the DeepSeek Harness offline package are there too.", "Scroll down for the selection demo: copy any example prompt and see which type it selects and why.", "Step size (the voltage change per tap) can be picked from the usual values or typed in.", "The selector responds faster when you change values or scroll."] },
+        { kind: "fix", items: ["Insulation to earth no longer shows blank for an unusual value.", "When the AI plugin gives only Um 24 kV, the web page shows the same result as the chat."] },
+      ],
+    },
+    {
       version: "3.2.1",
       date: "2026-12",
       title: "The plugin now supports four AI agents",
       groups: [
         { kind: "new", items: ["The plugin now supports four AI agents, Claude Code, Codex, WorkBuddy and Antigravity. Once installed, you can select right in the chat; the DSH plugin page shows how to install them."] },
-        { kind: "imp", items: ["Tested 20+ special-duty selection cases with the DSH plugin, and tested using the plugin in other languages.", "Changed how the AI agent selects for shunt reactors: reactors of 110 kV and above are selected like a transformer regulated at the neutral; 35 kV and 66 kV reactors still get the HWDK reactor tap changer.", "Changed the DSH plugin page: added the special-case examples.", "Changed how the DSH plugin shows a new type: the old one fades out and the new one fades in, instead of switching at once."] },
+        { kind: "imp", items: ["Tested 20+ special-duty selection cases with the DSH plugin, and tested using the plugin in other languages.", "Shunt reactors selected with the AI plugin now get more accurate results.", "Changed the DSH plugin page: added the special-case examples.", "Changed how the DSH plugin shows a new type: the old one fades out and the new one fades in, instead of switching at once."] },
         { kind: "fix", items: ["Fixed the DSH plugin not running on DeepSeek Harness 0.3."] },
       ],
     },
@@ -770,12 +789,21 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.3.0",
+      date: "2026-12",
+      title: "Ra mắt trang plugin AI mới: sao chép một câu lệnh là cài xong",
+      groups: [
+        { kind: "imp", items: ["Trên trang plugin AI, chọn trợ lý AI, sao chép lệnh cài đặt vào cuộc trò chuyện và xác nhận để cài. Trang cũng có lệnh cài thủ công và gói ngoại tuyến DeepSeek Harness.", "Cuộn xuống để xem minh họa chọn: sao chép câu hỏi mẫu và xem mã được chọn cùng lý do.", "Bước % (mức thay đổi điện áp mỗi nấc) có thể chọn từ giá trị thường dùng hoặc tự nhập.", "Trang chọn phản hồi nhanh hơn khi thay đổi giá trị hoặc cuộn trang."] },
+        { kind: "fix", items: ["Cách điện với đất không còn để trống với giá trị ít gặp.", "Khi plugin AI chỉ đưa Um 24 kV, trang web cho cùng kết quả như trong cuộc trò chuyện."] },
+      ],
+    },
+    {
       version: "3.2.1",
       date: "2026-12",
       title: "Plugin nay hỗ trợ bốn AI agent",
       groups: [
         { kind: "new", items: ["Plugin nay hỗ trợ bốn AI agent, Claude Code, Codex, WorkBuddy và Antigravity. Cài xong là chọn ngay trong cuộc trò chuyện; cách cài có trên trang plugin DSH."] },
-        { kind: "imp", items: ["Đã thử qua plugin DSH hơn 20 trường hợp chọn cho điều kiện đặc biệt, và thử dùng plugin bằng các ngôn ngữ khác.", "Đã thay đổi cách AI agent chọn cho kháng bù ngang: kháng từ 110 kV trở lên được chọn như máy biến áp điều áp ở trung tính; kháng 35 kV và 66 kV vẫn chọn bộ chuyển nấc kháng HWDK.", "Đã thay đổi trang plugin DSH: thêm các ví dụ trường hợp đặc biệt.", "Đã thay đổi cách plugin DSH hiển thị loại mới: loại cũ mờ dần và loại mới hiện dần, thay vì chuyển ngay lập tức."] },
+        { kind: "imp", items: ["Đã thử qua plugin DSH hơn 20 trường hợp chọn cho điều kiện đặc biệt, và thử dùng plugin bằng các ngôn ngữ khác.", "Chọn cho kháng bù ngang bằng plugin AI giờ cho kết quả chính xác hơn.", "Đã thay đổi trang plugin DSH: thêm các ví dụ trường hợp đặc biệt.", "Đã thay đổi cách plugin DSH hiển thị loại mới: loại cũ mờ dần và loại mới hiện dần, thay vì chuyển ngay lập tức."] },
         { kind: "fix", items: ["Đã sửa lỗi plugin DSH không chạy trên DeepSeek Harness 0.3."] },
       ],
     },
@@ -1128,12 +1156,21 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   es: [
     {
+      version: "3.3.0",
+      date: "2026-12",
+      title: "Nueva página del plugin de IA: se instala con una sola instrucción",
+      groups: [
+        { kind: "imp", items: ["En la página del plugin de IA, elija su asistente, copie la instrucción de instalación en el chat y confirme. También hay comandos manuales y el paquete sin conexión de DeepSeek Harness.", "Desplácese para ver la demostración: copie una pregunta de ejemplo y vea el modelo elegido y el motivo.", "Paso (el cambio de tensión por toma) se elige entre los valores habituales o se escribe.", "El selector responde más rápido al cambiar valores o desplazarse."] },
+        { kind: "fix", items: ["Aislamiento a tierra ya no aparece vacío con un valor poco habitual.", "Si el plugin de IA da solo Um 24 kV, la web muestra el mismo resultado que el chat."] },
+      ],
+    },
+    {
       version: "3.2.1",
       date: "2026-12",
       title: "El plugin ahora es compatible con cuatro agentes de IA",
       groups: [
         { kind: "new", items: ["El plugin ahora es compatible con cuatro agentes de IA, Claude Code, Codex, WorkBuddy y Antigravity. Una vez instalado, se selecciona directamente en el chat; la página del plugin DSH explica cómo instalarlo."] },
-        { kind: "imp", items: ["Se probaron con el plugin DSH más de 20 casos de selección para condiciones especiales, y el uso del plugin en otros idiomas.", "Se cambió cómo el agente de IA selecciona para reactores en derivación: los de 110 kV o más se seleccionan como un transformador regulado en el neutro; los de 35 kV y 66 kV siguen con el cambiador para reactores HWDK.", "Se cambió la página del plugin DSH: se añadieron los ejemplos de casos especiales.", "Se cambió cómo el plugin DSH muestra un nuevo tipo: el anterior se desvanece y el nuevo aparece gradualmente, en lugar de cambiar de golpe."] },
+        { kind: "imp", items: ["Se probaron con el plugin DSH más de 20 casos de selección para condiciones especiales, y el uso del plugin en otros idiomas.", "Los reactores en derivación seleccionados con el plugin de IA dan ahora resultados más precisos.", "Se cambió la página del plugin DSH: se añadieron los ejemplos de casos especiales.", "Se cambió cómo el plugin DSH muestra un nuevo tipo: el anterior se desvanece y el nuevo aparece gradualmente, en lugar de cambiar de golpe."] },
         { kind: "fix", items: ["Se corrigió que el plugin DSH no funcionaba en DeepSeek Harness 0.3."] },
       ],
     },
@@ -1488,12 +1525,21 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.3.0",
+      date: "2026-12",
+      title: "Yeni yapay zekâ eklentisi sayfası: tek komutu kopyalayın, kurulum tamam",
+      groups: [
+        { kind: "imp", items: ["Yapay zekâ eklentisi sayfasında asistanınızı seçin, kurulum komutunu sohbete kopyalayın ve onaylayın. Elle kurulum komutları ve DeepSeek Harness çevrimdışı paketi de orada.", "Seçim demosu için aşağı kaydırın: örnek soruyu kopyalayın, seçilen tipi ve gerekçesini görün.", "Adım (kademe başına gerilim değişimi) sık kullanılan değerlerden seçilebilir ya da elle yazılabilir.", "Seçici, değer değiştirirken ve kaydırırken daha hızlı tepki veriyor."] },
+        { kind: "fix", items: ["Toprağa yalıtım, alışılmadık bir değerde artık boş görünmüyor.", "Yapay zekâ eklentisi yalnızca Um 24 kV verdiğinde web sayfası sohbetteki sonucun aynısını gösteriyor."] },
+      ],
+    },
+    {
       version: "3.2.1",
       date: "2026-12",
       title: "Eklenti artık dört AI agent'ı destekliyor",
       groups: [
         { kind: "new", items: ["Eklenti artık dört AI agent'ı destekliyor, Claude Code, Codex, WorkBuddy ve Antigravity. Kurulduktan sonra seçim doğrudan sohbette yapılır; kurulum DSH eklenti sayfasında."] },
-        { kind: "imp", items: ["DSH eklentisiyle 20'den fazla özel koşul seçimi denendi ve eklentinin başka dillerde kullanımı test edildi.", "AI agent'ın şönt reaktörler için seçim yöntemi değiştirildi: 110 kV ve üstü reaktörler nötrden ayarlı bir transformatör gibi seçiliyor; 35 kV ve 66 kV reaktörler HWDK reaktör kademe değiştiricisiyle devam ediyor.", "DSH eklenti sayfası değiştirildi: özel durum örnekleri eklendi.", "DSH eklentisinin yeni tipi gösterme şekli değiştirildi: eski tip yavaşça kaybolur, yenisi yavaşça belirir; artık birden değişmez."] },
+        { kind: "imp", items: ["DSH eklentisiyle 20'den fazla özel koşul seçimi denendi ve eklentinin başka dillerde kullanımı test edildi.", "AI eklentisiyle şönt reaktör seçimi artık daha doğru sonuç veriyor.", "DSH eklenti sayfası değiştirildi: özel durum örnekleri eklendi.", "DSH eklentisinin yeni tipi gösterme şekli değiştirildi: eski tip yavaşça kaybolur, yenisi yavaşça belirir; artık birden değişmez."] },
         { kind: "fix", items: ["DSH eklentisinin DeepSeek Harness 0.3'te çalışmaması düzeltildi."] },
       ],
     },
@@ -1846,12 +1892,21 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   id: [
     {
+      version: "3.3.0",
+      date: "2026-12",
+      title: "Halaman plugin AI baru: salin satu perintah, pemasangan selesai",
+      groups: [
+        { kind: "imp", items: ["Di halaman plugin AI, pilih asisten AI, salin perintah pemasangan ke percakapan, lalu konfirmasikan. Perintah manual dan paket offline DeepSeek Harness juga tersedia.", "Gulir ke bawah untuk menonton demo pemilihan: salin contoh pertanyaan dan lihat tipe yang dipilih beserta alasannya.", "Persen per tap (perubahan tegangan tiap tap) bisa dipilih dari nilai umum atau diketik sendiri.", "Pemilih merespons lebih cepat saat nilai diubah atau halaman digulir."] },
+        { kind: "fix", items: ["Isolasi ke tanah tidak lagi kosong untuk nilai yang tidak umum.", "Jika plugin AI hanya memberi Um 24 kV, halaman web menampilkan hasil yang sama dengan percakapan."] },
+      ],
+    },
+    {
       version: "3.2.1",
       date: "2026-12",
       title: "Plugin kini mendukung empat AI agent",
       groups: [
         { kind: "new", items: ["Plugin kini mendukung empat AI agent, Claude Code, Codex, WorkBuddy, dan Antigravity. Setelah dipasang, pemilihan langsung dilakukan di percakapan; cara memasangnya ada di halaman plugin DSH."] },
-        { kind: "imp", items: ["Menguji 20+ kasus pemilihan untuk kondisi khusus lewat plugin DSH, dan menguji pemakaian plugin dalam bahasa lain.", "Mengubah cara AI agent memilih untuk reaktor shunt: reaktor 110 kV ke atas dipilih seperti transformator yang diatur di netral; reaktor 35 kV dan 66 kV tetap memakai pengubah sadapan reaktor HWDK.", "Mengubah halaman plugin DSH: menambahkan contoh kasus khusus.", "Mengubah cara plugin DSH menampilkan tipe baru: tipe lama memudar dan tipe baru muncul perlahan, tidak lagi berganti seketika."] },
+        { kind: "imp", items: ["Menguji 20+ kasus pemilihan untuk kondisi khusus lewat plugin DSH, dan menguji pemakaian plugin dalam bahasa lain.", "Pemilihan untuk reaktor shunt dengan plugin AI kini memberi hasil yang lebih tepat.", "Mengubah halaman plugin DSH: menambahkan contoh kasus khusus.", "Mengubah cara plugin DSH menampilkan tipe baru: tipe lama memudar dan tipe baru muncul perlahan, tidak lagi berganti seketika."] },
         { kind: "fix", items: ["Memperbaiki plugin DSH yang tidak berjalan di DeepSeek Harness 0.3."] },
       ],
     },

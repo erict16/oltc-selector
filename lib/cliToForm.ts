@@ -37,7 +37,7 @@ import { encodeForm } from "./formUrl";
 
 /** Usual rated voltage (kV) of each Um class, for a CLI call that gave only Um. */
 const RATED_FOR_UM: Record<number, number> = {
-  12: 10, 17.5: 15, 40.5: 35, 72.5: 66, 126: 110, 145: 132, 170: 150, 252: 220, 300: 275, 363: 330,
+  12: 10, 17.5: 15, 24: 20, 40.5: 35, 72.5: 66, 126: 110, 145: 132, 170: 150, 252: 220, 300: 275, 363: 330,
 };
 
 /** The value after a flag, as typed (`--line x` or `--line=x`). */

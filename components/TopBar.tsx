@@ -53,10 +53,7 @@ export function TopBar({
           </Link>
         </div>
         <nav className="topbar-nav ml-auto" aria-label={t(lang, "title")}>
-          <Link href="/mcp/" aria-current={current === "mcp" || current === "cli" ? "page" : undefined}>
-            MCP
-          </Link>
-          <Link href="/dsh/" aria-current={current === "dsh" ? "page" : undefined}>
+          <Link href="/plugin/" aria-current={current === "dsh" || current === "mcp" || current === "cli" ? "page" : undefined}>
             {dshGuide(lang).tab}
           </Link>
           <Link href="/changelog/" aria-current={current === "changelog" ? "page" : undefined}>

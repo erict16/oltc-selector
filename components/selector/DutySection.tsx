@@ -17,15 +17,16 @@ import type { Selection } from "./useSelection";
 
 /** Usual ratings, a third fewer (2026-12-12 Eric); any other is 自定义. */
 const MVA_OPTIONS = [25, 31.5, 50, 63, 100, 180, 240, 360] as const;
-/** A short list of round currents; any other is typed (2026-12-12 Eric: "不用太多"). */
-const CURRENT_MENU_A = [200, 400, 600, 800, 1000] as const;
+/** Six round currents; any other is typed (2026-12-14 Eric: "改成6个吧"). */
+const CURRENT_MENU_A = [200, 400, 600, 800, 1000, 1500] as const;
 const SAFETY_K_OPTIONS = [
   1, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6, 1.7, 1.8,
 ] as const;
-const STEP_PERCENT_OPTIONS = [
-  0.5, 0.625, 0.8, 1, 1.25, 1.5, 1.67, 2, 2.25, 2.5, 2.75, 3, 3.33, 4, 5, 6.25,
-  7.5, 10,
-] as const;
+/**
+ * Six usual steps, so 自定义 shows without scrolling the list; any other is
+ * typed (2026-12-14 Eric: "选项稍微少一点…自定义一直要显示…改成6个吧").
+ */
+const STEP_PERCENT_OPTIONS = [1, 1.25, 1.5, 2, 2.5, 5] as const;
 const TAP_SIDE_OPTIONS = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
 ] as const;
@@ -42,7 +43,7 @@ export function DutySection({
   actions: FormActions;
   sel: Selection;
 }) {
-  const { input, pm, tapPlus, tapMinus, stepPercentPct, stepPctCustom, currentMode, transformerMva } = form;
+  const { input, pm, tapPlus, tapMinus, stepPercentPct, currentMode, transformerMva } = form;
   const {
     patch,
     setTransformerMva,
@@ -52,7 +53,6 @@ export function DutySection({
     setRegulation,
     applyPm,
     setStepPct,
-    setStepPctCustom,
     setTapSide,
     applyMid,
     pickPhases,
@@ -192,15 +192,11 @@ export function DutySection({
     )}
 
     <Field label={t(lang, "stepPercent")}>
-      <PickOrType
+      <NumberCombo
         lang={lang}
         value={stepPercentPct}
         options={STEP_PERCENT_OPTIONS}
-        optionLabel={(n) => `${n}%`}
         unit="%"
-        custom={stepPctCustom}
-        onCustom={setStepPctCustom}
-        // 2026-11-04: the untouched 无载 ±2 is a display; the duty keeps −8.
         onValue={setStepPct}
       />
     </Field>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" preserveAspectRatio="none" fill="none" stroke="white">
+  <defs>
+    <filter id="soft" x="-20%" y="-70%" width="140%" height="240%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+    <!-- A lower, smoother swell behind the main one, for depth. -->
+    <path id="echo" d="M-1200 420 C-900 420 -900 220 -600 220 S-300 420 0 420 C300 420 300 220 600 220 S900 420 1200 420 C1500 420 1500 220 1800 220 S2100 420 2400 420"/>
+  </defs>
+  <use href="#echo" filter="url(#soft)" stroke-width="120" opacity=".45"/>
+</svg>

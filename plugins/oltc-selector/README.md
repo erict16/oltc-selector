@@ -7,4 +7,4 @@ The oltc-selector MCP server and a skill that tells the agent when and how to us
 - WorkBuddy / CodeBuddy: `/plugin marketplace add erict16/oltc-selector`, then `/plugin install oltc-selector@oltc-selector`.
 - Antigravity: `git clone https://github.com/erict16/oltc-selector`, then `agy plugin install ./oltc-selector/plugins/oltc-selector`.
 
-See https://oltc-selector.vercel.app/dsh/. The selected type is a starting point. Get engineering confirmation before an order.
+See https://oltc-selector.vercel.app/plugin/. The selected type is a starting point. Get engineering confirmation before an order.
