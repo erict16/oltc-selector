@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type UIEvent } from "react";
 import Link from "next/link";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
@@ -71,6 +71,19 @@ export function SelectorApp() {
 
   const resultPaneRef = useRef<HTMLElement | null>(null);
   const resultCardRef = useRef<HTMLElement | null>(null);
+  const scrollTimers = useRef(new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>());
+  const markColScroll = (e: UIEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    el.dataset.scrolling = "1";
+    const prev = scrollTimers.current.get(el);
+    if (prev) clearTimeout(prev);
+    scrollTimers.current.set(
+      el,
+      setTimeout(() => {
+        delete el.dataset.scrolling;
+      }, 700),
+    );
+  };
   /** Phones: the dock hides while the full result card is on screen. The
    *  result comes first, so it starts hidden: no bar rising and falling as
    *  the page opens. */
@@ -121,6 +134,7 @@ export function SelectorApp() {
       <div className="page-grid mx-auto grid w-full max-w-[1280px] flex-1 items-start gap-4 px-0 pt-4 pb-6 sm:gap-6 sm:px-8 sm:pt-8 lg:grid-cols-[minmax(25rem,2fr)_minmax(0,3fr)] lg:gap-8 lg:pb-10">
         <form
           className="col-scroll form-col flex min-w-0 flex-col"
+          onScroll={markColScroll}
           onSubmit={(e) => e.preventDefault()}
         >
           <div className="w-full">
@@ -136,6 +150,7 @@ export function SelectorApp() {
         <aside
           ref={resultPaneRef}
           className="col-scroll result-pane flex min-w-0 scroll-mt-16 flex-col lg:self-stretch"
+          onScroll={markColScroll}
         >
           <ResultCard
             lang={lang}

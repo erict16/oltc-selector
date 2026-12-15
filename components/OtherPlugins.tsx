@@ -31,9 +31,7 @@ const LOCAL_JSON = `{
 const MARKET_ZH = `帮我安装 OLTC 选型插件：添加插件市场 ${REPO}，然后安装 ${ID}。`;
 const MARKET_EN = `Install the OLTC Selector plugin: add marketplace ${REPO}, then install ${ID}.`;
 
-/** The agents, the ones Chinese users reach for first (2026-12-15 Eric: add
- *  Kimi; 智谱 tried and dropped the same day). Kimi Code takes the selector as
- *  an MCP server (its docs: ~/.kimi-code/mcp.json, /reload). */
+/** The agents, the ones Chinese users reach for first. */
 export const PLUGIN_HOSTS = [
   {
     id: "dsh",
@@ -43,15 +41,6 @@ export const PLUGIN_HOSTS = [
     manual: `dsh plugin --profile <profile> add ${DSH_PACKAGE}`,
     howZh: "或在命令行（终端）里运行，把 <profile> 换成你的 DSH 配置名：",
     howEn: "Or run this in a terminal, with <profile> set to your DSH profile:",
-  },
-  {
-    id: "kimi",
-    name: "Kimi Code",
-    sayZh: `帮我在 Kimi Code 里配置 OLTC 选型 MCP：用 ${NPX} 启动（stdio），配好后 /reload，再告诉我。`,
-    sayEn: `Add the OLTC Selector MCP server to Kimi Code: start it with "${NPX}" (stdio), then /reload and tell me when it is ready.`,
-    manual: LOCAL_JSON,
-    howZh: "把这段加到 ~/.kimi-code/mcp.json，再在 Kimi Code 里输入 /reload：",
-    howEn: "Add this to ~/.kimi-code/mcp.json, then type /reload in Kimi Code:",
   },
   {
     id: "workbuddy",
@@ -104,7 +93,6 @@ type HostId = (typeof PLUGIN_HOSTS)[number]["id"];
 
 const MARK: Partial<Record<HostId, string>> = {
   dsh: "deepseek.svg",
-  kimi: "kimi.svg",
   claude: "claude.webp",
   codex: "codex.webp",
   workbuddy: "workbuddy.webp",
@@ -138,13 +126,12 @@ export function OtherPlugins({
   copy: DshGuideCopy;
 } & Omit<CopyProps, "onCopy">) {
   const [cur, setCur] = useState<HostId>("dsh");
-  const [completed, setCompleted] = useState<string | null>(null);
+  const [manualOpen, setManualOpen] = useState(false);
   const isZh = useAppLang() === "zh";
   const h = PLUGIN_HOSTS.find((x) => x.id === cur)!;
   const sayId = `plug-${h.id}-say`;
   const cmdId = `plug-${h.id}-cmd`;
   const sayText = isZh ? h.sayZh : h.sayEn;
-  const name = cur === "mcp" ? (isZh ? "AI 助手" : "AI agent") : h.name;
 
   const picker = useRef<HTMLDetailsElement>(null);
   const closePicker = () => {
@@ -163,7 +150,6 @@ export function OtherPlugins({
   }, []);
 
   const isCopied = copied === sayId;
-  const ready = completed === sayId + sayText;
   const hostName = (host: (typeof PLUGIN_HOSTS)[number]) =>
     host.id === "mcp" ? copy.otherMcp : host.name;
 
@@ -203,7 +189,6 @@ export function OtherPlugins({
                     aria-pressed={host.id === cur}
                     onClick={() => {
                       setCur(host.id);
-                      setCompleted(null);
                       closePicker();
                     }}
                   >
@@ -220,7 +205,7 @@ export function OtherPlugins({
               className="pa-copy"
               data-done={isCopied}
               onClick={async () => {
-                if (await onCopy(sayId, sayText)) setCompleted(sayId + sayText);
+                await onCopy(sayId, sayText);
               }}
             >
               {isCopied ? <CheckIcon className="h-4 w-4" aria-hidden /> : <Square2StackIcon className="h-4 w-4" aria-hidden />}
@@ -235,18 +220,34 @@ export function OtherPlugins({
             </button>
           </div>
         </div>
-        <ol className="pa-progress" data-ready={ready}>
-          <li>{ready && <CheckIcon className="h-3.5 w-3.5" aria-hidden />}{ready ? copiedLabel : isZh ? copy.copyName : "Copy prompt"}</li>
-          <li>{isZh ? `发给 ${name}` : `Send to ${name}`}</li>
-          <li>{isZh ? "输入工况参数" : "Enter transformer data"}</li>
-        </ol>
         <div className="pa-extras">
-          <details className="plug-more">
-            <summary>
-              <ChevronRightIcon className="plug-more-caret h-4 w-4" aria-hidden />
-              <span>{isZh ? "手动安装" : "Manual installation"}</span>
-            </summary>
-            <div className="plug-more-body">
+          <button
+            type="button"
+            className="pa-extra-btn"
+            aria-expanded={manualOpen}
+            aria-controls="pa-manual-panel"
+            onClick={() => setManualOpen((v) => !v)}
+          >
+            <ChevronRightIcon className="pa-extra-caret h-3.5 w-3.5" aria-hidden />
+            <span>{isZh ? "手动安装" : "Manual installation"}</span>
+          </button>
+          {cur === "dsh" && (
+            <a className="pa-offline" href={mcpFileUrl(DSH_FILE)} download title={copy.zipB}>
+              <ArrowDownTrayIcon className="h-3.5 w-3.5" aria-hidden />
+              {isZh ? "DeepSeek Harness 离线包" : "DeepSeek Harness offline"}
+              <span>{DSH_FILE_SIZE}</span>
+            </a>
+          )}
+          {cur === "mcp" && (
+            <a className="pa-offline" href={mcpFileUrl(MCP_FILES.js)} download>
+              <ArrowDownTrayIcon className="h-3.5 w-3.5" aria-hidden />
+              {isZh ? "离线 MCP 单文件" : "Offline MCP file"}
+            </a>
+          )}
+        </div>
+        <div id="pa-manual-panel" className={manualOpen ? "pa-manual is-open" : "pa-manual"} inert={!manualOpen}>
+          <div className="pa-manual-inner">
+            <div className="pa-manual-card">
               {cur === "dsh" && (
                 <ol className="plug-steps">
                   <li>{isZh ? <>打开「{copy.fWhereV}」</> : <>Open {copy.fWhereV}</>}</li>
@@ -274,20 +275,7 @@ export function OtherPlugins({
                 <code>{h.manual}</code>
               </pre>
             </div>
-          </details>
-          {cur === "dsh" && (
-            <a className="pa-offline" href={mcpFileUrl(DSH_FILE)} download title={copy.zipB}>
-              <ArrowDownTrayIcon className="h-4 w-4" aria-hidden />
-              {isZh ? "DeepSeek Harness 离线包" : "DeepSeek Harness offline"}
-              <span>{DSH_FILE_SIZE}</span>
-            </a>
-          )}
-          {(cur === "kimi" || cur === "mcp") && (
-            <a className="pa-offline" href={mcpFileUrl(MCP_FILES.js)} download>
-              <ArrowDownTrayIcon className="h-4 w-4" aria-hidden />
-              {isZh ? "离线 MCP 单文件" : "Offline MCP file"}
-            </a>
-          )}
+          </div>
         </div>
       </div>
     </section>

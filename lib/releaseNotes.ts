@@ -16,6 +16,7 @@ export type Release = {
  *  in that release, for the big redesigns only (not small steps). Screenshots are
  *  real runs of that tag, in public/changelog/. */
 export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
+  "3.3.2": { day: "2026-12-15" },
   "3.3.1": { day: "2026-12-15" },
   "3.3.0": { day: "2026-12-15", image: "/changelog/v3.3.0.webp" },
   "3.2.1": { day: "2026-12-13", image: "/changelog/v3.2.1.webp" },
@@ -55,6 +56,20 @@ export const RELEASE_META: Record<string, { day?: string; image?: string }> = {
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.3.2",
+      date: "2026-12",
+      title: "前端 UI 小改动，宽屏网页滚动更跟手",
+      groups: [
+        {
+          kind: "imp",
+          items: [
+            "宽屏下移动鼠标或滑动哪一列，那一列边上会浮现细滚动条，停下后自动隐去。",
+            "AI 选型插件页精简了首屏排布：保留通用 MCP 与主流助手插件，手动安装支持平滑展开与收起，特殊工况也恢复了带水印的样式。",
+          ],
+        },
+      ],
+    },
     {
       version: "3.3.1",
       date: "2026-12",
@@ -443,6 +458,20 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.3.2",
+      date: "2026-12",
+      title: "Minor UI tweaks and smoother wide-screen scrolling",
+      groups: [
+        {
+          kind: "imp",
+          items: [
+            "On wide screens, hovering or scrolling either column reveals a slim scrollbar that fades away once scrolling stops.",
+            "The AI plugin page is tidier: General MCP sits alongside the main agent plugins, manual install opens and closes smoothly, and special-duty examples keep their watermarked style.",
+          ],
+        },
+      ],
+    },
     {
       version: "3.3.1",
       date: "2026-12",
@@ -836,6 +865,20 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.3.2",
+      date: "2026-12",
+      title: "Chỉnh nhỏ giao diện và cuộn màn hình rộng mượt hơn",
+      groups: [
+        {
+          kind: "imp",
+          items: [
+            "Trên màn hình rộng, khi rê chuột hoặc cuộn cột nào sẽ hiện thanh cuộn mảnh bên cạnh và tự ẩn khi dừng.",
+            "Trang plugin AI gọn gàng hơn: giữ MCP chung cùng các trợ lý chính, phần cài thủ công đóng mở mượt và ví dụ chế độ đặc biệt giữ lại kiểu in chìm.",
+          ],
+        },
+      ],
+    },
+    {
       version: "3.3.1",
       date: "2026-12",
       title: "Kiểm tra cách điện đủ mọi dòng và cuộn hai cột độc lập",
@@ -1225,6 +1268,20 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.3.2",
+      date: "2026-12",
+      title: "Pequeños ajustes de interfaz y desplazamiento más fluido",
+      groups: [
+        {
+          kind: "imp",
+          items: [
+            "En pantallas anchas, al pasar el cursor o desplazar una columna aparece una barra fina que se oculta al detenerse.",
+            "La página del plugin de IA es más limpia: incluye MCP general junto a los asistentes principales, la instalación manual se despliega con suavidad y los casos especiales recuperan su marca de agua.",
+          ],
+        },
+      ],
+    },
     {
       version: "3.3.1",
       date: "2026-12",
@@ -1618,6 +1675,20 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.3.2",
+      date: "2026-12",
+      title: "Küçük arayüz dokunuşları ve daha akıcı geniş ekran kaydırma",
+      groups: [
+        {
+          kind: "imp",
+          items: [
+            "Geniş ekranda hangi sütunun üzerine gelinir veya kaydırılırsa kenarında ince bir kaydırma çubuğu belirir ve durunca gizlenir.",
+            "Yapay zekâ eklenti sayfası sadeleştirildi: Genel MCP ana asistan eklentilerinin yanında yer alır, el ile kurulum yumuşakça açılıp kapanır ve özel koşul örnekleri filigranlı görünümüne döndü.",
+          ],
+        },
+      ],
+    },
+    {
       version: "3.3.1",
       date: "2026-12",
       title: "Tüm ailelerde yalıtım denetimi ve bağımsız iki sütun kaydırma",
@@ -2007,6 +2078,20 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.3.2",
+      date: "2026-12",
+      title: "Sentuhan kecil antarmuka dan gulir layar lebar lebih mulus",
+      groups: [
+        {
+          kind: "imp",
+          items: [
+            "Di layar lebar, mengarahkan kursor atau menggulir kolom memunculkan bilah gulir tipis yang otomatis menghilang saat berhenti.",
+            "Halaman plugin AI lebih rapi: MCP umum berdampingan dengan plugin asisten utama, pemasangan manual terbuka dan tertutup mulus, serta contoh kondisi khusus kembali bergaya tanda air.",
+          ],
+        },
+      ],
+    },
     {
       version: "3.3.1",
       date: "2026-12",

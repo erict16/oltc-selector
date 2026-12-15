@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.2 (2026-12-15)
+
+- Wide-screen independent columns now show a quiet thin pill scrollbar while hovered or scrolling (hiding again 700 ms after scrolling stops, 0 px layout shift) so it is always clear which column is moving (**Eric**).
+- `/plugin/` hero cleanup: dropped Kimi Code, renamed Other MCP to 通用 MCP / General MCP, removed the 3-step text strip, right-aligned Manual installation (and matching offline package) directly under the card with a smooth bidirectional expand/collapse drawer and unified typography, restored the four watermarked special-duty cards, and extended the card's right edge by 12 px on desktop for optical balance (**Eric**).
+- `scripts/pack-dsh.mjs`: excluded `/plugin/` (and its 7 MB demo videos) from `oltc-selector-dsh` so the offline zip stays at ~1.0 MB.
+
 ## 3.3.1 (2026-12-15)
 
 - #133: longer usual-value lists. Rated kV adds 69, 138 and 330 (every `SNAP_UN` nominal); current 100–3000 A (13 values); MVA the IEC R10 steps 10–500 plus 180 / 240 / 360 (20 values).
