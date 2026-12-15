@@ -116,6 +116,16 @@ describe("oltc MCP server", () => {
     });
     expect((e.family as { code: string }).code).toBe("CV2");
     expect(explainType("3x CM2 I-500/252D-10193W").exists).toBe(true);
+    expect(explainType("WSLIV-600D/72.5-9x8D")).toMatchObject({
+      ok: true,
+      exists: true,
+      currentA: 600,
+      connection: "D",
+      umKv: 72.5,
+      selectorGrade: "D",
+      tapCode: "9x8",
+      tapCodeParts: { contact: "9x8", contactPitch: 9, operatingPositions: 8 },
+    });
   });
 
   it("says when a type does not exist, and when it cannot be read", async () => {
@@ -123,6 +133,7 @@ describe("oltc MCP server", () => {
     expect(no.ok).toBe(true);
     expect(no.exists).toBe(false);
     expect((no.notes as string[]).join(" ")).toMatch(/select_tap_changer/);
+    expect((no.notes as string[]).join(" ")).not.toMatch(/2025/);
 
     const client = await connect();
     const r = await client.callTool({ name: "explain_type", arguments: { type: "hello" } });

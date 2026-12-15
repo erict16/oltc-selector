@@ -79,10 +79,11 @@ describe("UI-2: 无载 first paint", () => {
     expect(f.input.regulation).toBe("linear");
   });
 
-  it("series V and VIII give a type, as the CLI", () => {
+  it("series V, VI and VIII give a type, as the CLI", () => {
     const f = toOctc(INITIAL_FORM);
     for (const [ser, want] of [
-      ["V", "3xWDGV-800/72.5-6x5B"],
+      ["V", "WSLV-600Y/72.5-6x5A"],
+      ["VI", "WSLVI-600/72.5-3x2B"],
       ["VIII", "WSLVIII-600/72.5-5x2A"],
     ] as const) {
       const g = { ...f, input: { ...f.input, octcSeries: ser } };

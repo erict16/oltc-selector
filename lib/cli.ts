@@ -58,6 +58,9 @@ export type CliArgs = {
   mv?: number;
   /** OLTC insulation to earth as a catalogue Um class (OS or maker). */
   earthUm?: number;
+  /** Stated earth insulation LI / AC withstand (kV), checked against each family's brochure table. */
+  earthLi?: number;
+  earthAc?: number;
   reg: Regulation;
   pm?: number;
   positions?: number;
@@ -160,7 +163,7 @@ export const KNOWN_FLAGS = [
   "--vacuum", "--iu", "--imax", "--os-imax", "--market", "--across-li", "--across-ac",
   "--b-li", "--b-ac", "--c1-li", "--c1-ac", "--c2-li", "--c2-ac", "--grade",
   "--mva", "--kv", "--um", "--ust", "--step-pct", "--k", "--basis", "--conn", "--connection",
-  "--kind", "--auto", "--tap", "--winding", "--hv", "--mv", "--earth-um", "--reg",
+  "--kind", "--auto", "--tap", "--winding", "--hv", "--mv", "--earth-um", "--earth-li", "--earth-ac", "--reg",
   "--regulates",
   "--pm", "--positions", "--pos", "--structure", "--series", "--mount", "--contact",
   "--phases", "--line", "--nameplate", "--minus", "--range", "--mid", "--duty",
@@ -347,8 +350,15 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
         "--market is removed. State the insulation to earth with --earth-um, and the across-tap levels with --across-li / --across-ac.",
       );
     }
-    if (a === "--across-li" || a === "--across-ac") {
-      const key = a === "--across-li" ? "acrossLi" : "acrossAc";
+    if (a === "--across-li" || a === "--across-ac" || a === "--earth-li" || a === "--earth-ac") {
+      const key =
+        a === "--across-li"
+          ? "acrossLi"
+          : a === "--across-ac"
+            ? "acrossAc"
+            : a === "--earth-li"
+              ? "earthLi"
+              : "earthAc";
       out.given.add(key);
       const [v, n] = take(i, a);
       // 0 means not stated, as before.
@@ -822,6 +832,10 @@ Flags:
                      class). Overrides the rule: line end = winding system,
                      neutral ≤72.5 full else 72.5 assumed, autotransformer = HV
                      (its neutral as any neutral).
+  --earth-li kV --earth-ac kV
+                     Stated insulation-to-earth LI / AC withstand (kV), checked
+                     against each family's own brochure table (e.g. OCTC 72.5 kV
+                     is 325 kV LI, HWDK 72.5 kV is 400 kV LI).
   --um kV            Equipment Um (OLTC). With --kv, derived if omitted.
   --ust V            Step voltage. With --mva/--kv/--step-pct, derived if omitted;
                      given, it is the OS figure and a floor (never lowers Ust).
@@ -831,10 +845,10 @@ Flags:
   --b-li kV --b-ac kV
   --c1-li kV --c1-ac kV
   --c2-li kV --c2-ac kV
-                     Stated LI / AC on the other selector distances. b: between
-                     tap windings of different phases. c1: change-over (−)
-                     contact to take-off terminal. c2: (−) contacts of different
-                     phases. The grade is the smallest that covers all of them.
+                     Stated LI / AC on the other internal distances. b: between
+                     tap windings of different phases (three-phase OLTC and OCTC).
+                     c1: change-over (−) contact to take-off terminal. c2: (−)
+                     contacts of different phases (OLTC only). The grade is the smallest that covers all of them.
                      b and c2 count on three-phase units, c1 and c2 with W or G.
   --grade B|C|D|DE   Selector grade picked by hand. Raised, with a note, when it
                      does not cover the stated values. On-load only.
@@ -1058,6 +1072,7 @@ function checkConflicts(args: CliArgs): void {
   } else {
     if (g("grade")) throw new CliError("--grade is the on-load selector grade: remove --octc");
     for (const [flag, key] of Object.entries(DISTANCE_FLAGS)) {
+      if (key === "bLi" || key === "bAc") continue;
       if (g(key)) throw new CliError(`${flag} is an on-load selector distance: remove --octc`);
     }
     if (args.structure === "combined" || args.structure === "compound") {
@@ -1202,6 +1217,8 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     stepVoltageV: ust,
     regulation: args.octc ? "linear" : args.reg,
     selectorSize: args.grade ?? "auto",
+    ...(args.earthLi != null && args.earthLi > 0 ? { bilKv: args.earthLi } : {}),
+    ...(args.earthAc != null && args.earthAc > 0 ? { pfKv: args.earthAc } : {}),
     ...(args.acrossLi != null && args.acrossLi > 0 ? { acrossTapBilKv: args.acrossLi } : {}),
     ...(args.acrossAc != null && args.acrossAc > 0 ? { acrossTapPfKv: args.acrossAc } : {}),
     ...(args.bLi != null && args.bLi > 0 ? { insulBBilKv: args.bLi } : {}),
@@ -1338,11 +1355,24 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
       items.push(`无载开关取 ${args.lineOctcKv} kV 绕组的范围（${guess}招标行有两个调压范围）`);
     }
   }
+  if ((args.earthLi ?? 0) > 0 || (args.earthAc ?? 0) > 0) {
+    const parts = [
+      (args.earthLi ?? 0) > 0 ? `LI ${args.earthLi}` : "",
+      (args.earthAc ?? 0) > 0 ? `AC ${args.earthAc}` : "",
+    ].filter(Boolean);
+    items.push(`对地耐压 ${parts.join(" / ")} kV`);
+  }
   // 2026-11-04 r2 ENGINE-1: echo the across-tap stress; one value alone keeps the Um default grade.
   if (args.given.has("acrossLi") || args.given.has("acrossAc")) {
     const li = args.acrossLi != null && args.acrossLi > 0 ? `LI ${args.acrossLi}` : "LI 未指定";
     const ac = args.acrossAc != null && args.acrossAc > 0 ? `AC ${args.acrossAc}` : "AC 未指定";
-    const half = li.includes("未指定") !== ac.includes("未指定");
+    const hasGrade =
+      !args.octc &&
+      args.mount !== "dry_type" &&
+      args.mount !== "reactor" &&
+      args.mount !== "on_tank" &&
+      args.structure !== "compound";
+    const half = hasGrade && li.includes("未指定") !== ac.includes("未指定");
     items.push(`调压绕组间 ${li} / ${ac} kV${half ? "（只给一项：等级不低于 Um 默认）" : ""}`);
   }
   for (const [name, li, ac] of [
@@ -1472,6 +1502,7 @@ const ASSUMPTION_EN: Array<[RegExp | string, string]> = [
   ["（待 OS 核对）", " (check the OS)"],
   [/（只给一项：等级不低于 Um 默认）/, " (one value only: grade not below the Um default)"],
   [/^无载开关取 ([\d.]+) kV 绕组的范围（(默认，)?招标行有两个调压范围）$/, "off-circuit range from the $1 kV winding (two ranges on the line)"],
+  [/^对地耐压 (.+) kV$/, "earth withstand $1 kV"],
   [/^对地 Um ([\d.]+)（招标行中性点 BIL ([\d.]+) kV）$/, "Um to earth $1 (line neutral BIL $2 kV)"],
   ["Ust 未指定（级电压、级容量未校验）", "Ust not stated (step voltage and capacity not checked)"],
   ["调压侧高压", "range on HV"],

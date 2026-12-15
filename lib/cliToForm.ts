@@ -37,7 +37,8 @@ import { encodeForm } from "./formUrl";
 
 /** Usual rated voltage (kV) of each Um class, for a CLI call that gave only Um. */
 const RATED_FOR_UM: Record<number, number> = {
-  12: 10, 17.5: 15, 24: 20, 40.5: 35, 72.5: 66, 126: 110, 145: 132, 170: 150, 252: 220, 300: 275, 363: 330,
+  12: 10, 17.5: 15, 24: 20, 36: 33, 40.5: 35, 52: 45, 72.5: 66,
+  123: 110, 126: 110, 145: 132, 170: 150, 245: 220, 252: 220, 300: 275, 363: 330, 420: 400,
 };
 
 /** The value after a flag, as typed (`--line x` or `--line=x`). */
@@ -82,9 +83,11 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     // voltage of that class, with the Um itself as the insulation to earth.
     f = setCurrentEntry(f, "current");
     f = patchInput(f, "throughCurrentA", args.iu);
-    const kv = args.kv ?? (args.um != null ? RATED_FOR_UM[args.um] : undefined);
+    const kv =
+      args.kv ??
+      (args.um != null ? (RATED_FOR_UM[args.um] ?? Math.max(1, Math.round(args.um / 1.15))) : undefined);
     if (kv != null) f = setVoltageKv(setVoltageEntry(f, "winding"), kv);
-    if (args.um != null && args.kv == null) f = setField(f, "earthUm", args.um);
+    if (args.um != null && own("--um") && given("um")) f = setField(f, "earthUm", args.um);
     if (args.kind !== "auto") {
       f = args.conn === "D" ? pickTap(pickWinding(f, "delta"), "line_end") : pickTap(pickWinding(f, "star"), "neutral");
     }
@@ -130,7 +133,12 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   if (given("mount")) f = setMounting(f, args.mount);
   if (args.oil) f = setArc(f, false);
   else if (args.vacuum) f = setArc(f, true);
-  if (args.structure !== "auto") f = patchInput(f, "preferStructure", args.structure);
+  if (args.structure !== "auto") {
+    const valid = args.octc
+      ? args.structure === "cage" || args.structure === "drum"
+      : args.structure === "combined" || args.structure === "compound";
+    if (valid) f = patchInput(f, "preferStructure", args.structure);
+  }
   if (args.series) f = patchInput(f, "octcSeries", args.series);
   // The page has no contact field: it follows the ± range (6x5 = five positions, ±2).
   const contact = args.contact?.match(/^\d+x(\d+)/);
@@ -140,6 +148,8 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   }
   // --grade has no field on the page (2026-12-11): the panel shows the Um grade.
   const insul: Array<[keyof CliArgs, Parameters<typeof patchInput>[1]]> = [
+    ["earthLi", "bilKv"],
+    ["earthAc", "pfKv"],
     ["acrossLi", "acrossTapBilKv"],
     ["acrossAc", "acrossTapPfKv"],
     ["bLi", "insulBBilKv"],

@@ -12,7 +12,6 @@ import { TransformerSection } from "@/components/selector/TransformerSection";
 import { useFormActions } from "@/components/selector/useFormActions";
 import { useFormUrl } from "@/components/selector/useFormUrl";
 import { useSelection, type Choice } from "@/components/selector/useSelection";
-import { useStickyBoth } from "@/components/selector/useStickyBoth";
 import { copyText } from "@/lib/clipboard";
 import { INITIAL_FORM, type FormState } from "@/lib/formState";
 import { t } from "@/lib/i18n";
@@ -72,8 +71,6 @@ export function SelectorApp() {
 
   const resultPaneRef = useRef<HTMLElement | null>(null);
   const resultCardRef = useRef<HTMLElement | null>(null);
-  // 72 px: under the 56 px header with 16 px air; 24 px under the card's foot.
-  useStickyBoth(resultCardRef, { head: 72, foot: 24, media: "(min-width: 1024px)" });
   /** Phones: the dock hides while the full result card is on screen. The
    *  result comes first, so it starts hidden: no bar rising and falling as
    *  the page opens. */
@@ -96,12 +93,12 @@ export function SelectorApp() {
       });
     };
     check();
-    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("scroll", check, { passive: true, capture: true });
     window.addEventListener("resize", check);
     window.addEventListener("hashchange", check);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", check);
+      window.removeEventListener("scroll", check, true);
       window.removeEventListener("resize", check);
       window.removeEventListener("hashchange", check);
     };
@@ -118,12 +115,12 @@ export function SelectorApp() {
   };
 
   return (
-    <div className="page flex w-full min-w-0 flex-1 flex-col">
+    <div className={`page selector-page flex w-full min-w-0 flex-1 flex-col${EMBED ? " is-embed" : ""}`}>
       {/* The plugin panel has the chat's language and its own title (2026-12-12 Eric). */}
       {EMBED ? null : <TopBar lang={lang} current="home" />}
       <div className="page-grid mx-auto grid w-full max-w-[1280px] flex-1 items-start gap-4 px-0 pt-4 pb-6 sm:gap-6 sm:px-8 sm:pt-8 lg:grid-cols-[minmax(25rem,2fr)_minmax(0,3fr)] lg:gap-8 lg:pb-10">
         <form
-          className="flex min-w-0 flex-col"
+          className="col-scroll form-col flex min-w-0 flex-col"
           onSubmit={(e) => e.preventDefault()}
         >
           <div className="w-full">
@@ -138,7 +135,7 @@ export function SelectorApp() {
 
         <aside
           ref={resultPaneRef}
-          className="result-pane flex min-w-0 scroll-mt-16 flex-col lg:self-stretch"
+          className="col-scroll result-pane flex min-w-0 scroll-mt-16 flex-col lg:self-stretch"
         >
           <ResultCard
             lang={lang}

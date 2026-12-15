@@ -42,12 +42,12 @@ const dry: SelectInput = {
 };
 
 describe("engine: off-circuit list rows", () => {
-  it("800 A D at 72.5 finds the 2000 A row that 1001 A finds", () => {
+  it("800 A D and 1001 A D at 72.5 ±8 take brochure 800 A and 1200 A (18x17E)", () => {
     expect(first("--octc", "--iu", "800", "--um", "72.5", "--conn", "D", "--pm", "8")).toBe(
-      "WSLIV-2000D/72.5-18x17E",
+      "WSLIV-800D/72.5-18x17E",
     );
     expect(first("--octc", "--iu", "1001", "--um", "72.5", "--conn", "D", "--pm", "8")).toBe(
-      "WSLIV-2000D/72.5-18x17E",
+      "WSLIV-1200D/72.5-18x17E",
     );
   });
 

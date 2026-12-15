@@ -58,10 +58,24 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.3.1",
       date: "2026-12",
-      title: "常用值更多了",
+      title: "全系列补齐样本耐压校验，宽屏可分列滚动",
       groups: [
-        { kind: "imp", items: ["常用值更多了，自定义总能看到；换型号时会滑动出来。"] },
-        { kind: "fix", items: ["iPhone 上点选项不再放大页面。"] },
+        {
+          kind: "imp",
+          items: [
+            "常用值更多了，自定义总能看到；换型号时只有变了的部分平滑滚动。",
+            "宽屏下左侧参数和右侧结果可以各自独立滚动，互不牵动。",
+            "全部系列（复合式、干式、箱外、电抗式及无载）都按各自样本补齐了内部与对地耐压校验；无载相间耐压超过中性点时自动改用 D 分相绝缘，并按档位匹配笼径。",
+          ],
+        },
+        {
+          kind: "fix",
+          items: [
+            "iPhone 上点选参数不再放大页面，点空白处也能直接收起选项。",
+            "用 Codex 实测 ChatGPT Astra 6.3 Medium 20 个非常规工况，修复了干式档位、对地耐压直填和报错提示问题（[查看测试记录](https://github.com/erict16/oltc-selector/issues/135)）。",
+            "AI 自动填写选型面板时，非标准 ± 级数（如干变 ±2）、超大档位及非常规 Um 不再显示为空白，并同步带上对地耐压值；侧边栏面板滑到底也不再出现多余空白和双滚动条。",
+          ],
+        },
       ],
     },
     {
@@ -432,10 +446,24 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.3.1",
       date: "2026-12",
-      title: "More usual values",
+      title: "Full-family insulation checks and independent desktop columns",
       groups: [
-        { kind: "imp", items: ["More usual values, and Custom is always in view; a new type slides in."] },
-        { kind: "fix", items: ["On iPhone, tapping an option no longer zooms in."] },
+        {
+          kind: "imp",
+          items: [
+            "More usual values, and Custom is always in view; only changed parts of a new type glide smoothly.",
+            "On wide screens, inputs and results scroll independently without pulling each other.",
+            "Internal and earth insulation checks now cover every family from its own brochure (compound, dry-type, on-tank, reactor, and off-circuit); off-circuit switches match cage diameter to positions and upgrade to D insulation when phase-to-phase stress requires it.",
+          ],
+        },
+        {
+          kind: "fix",
+          items: [
+            "On iPhone, tapping an option no longer zooms in, and clicking blank space beside a field closes open options cleanly.",
+            "Tested 20 tricky duties with Codex on ChatGPT Astra 6.3 Medium and fixed dry-type position counts, direct earth-withstand inputs for the AI plugin, and error wording for non-grade families ([full test report](https://github.com/erict16/oltc-selector/issues/135)).",
+            "AI-filled panels no longer leave dropdowns blank on unusual ± steps (such as ±2 on dry-type), large step counts, or non-GB Um classes, carry stated earth withstand values, and no longer scroll past the footer into a blank band with a second scrollbar.",
+          ],
+        },
       ],
     },
     {
@@ -810,10 +838,24 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.3.1",
       date: "2026-12",
-      title: "Thêm giá trị thường dùng",
+      title: "Kiểm tra cách điện đủ mọi dòng và cuộn hai cột độc lập",
       groups: [
-        { kind: "imp", items: ["Thêm giá trị thường dùng, Tùy chỉnh luôn hiện; mã mới trượt vào."] },
-        { kind: "fix", items: ["Trên iPhone, chạm lựa chọn không còn phóng to trang."] },
+        {
+          kind: "imp",
+          items: [
+            "Thêm giá trị thường dùng, Tùy chỉnh luôn hiện; khi đổi mã chỉ phần thay đổi trượt nhẹ.",
+            "Trên màn hình rộng, phần nhập thông số và phần kết quả cuộn độc lập với nhau.",
+            "Kiểm tra cách điện bên trong và với đất nay áp dụng đủ cho mọi dòng theo catalogue riêng (hợp bộ, khô, gắn ngoài, kháng và không tải); không tải khớp cỡ lồng theo số vị trí và tự chuyển sang cách điện D khi cần.",
+          ],
+        },
+        {
+          kind: "fix",
+          items: [
+            "Trên iPhone, chạm lựa chọn không còn phóng to trang, và bấm khoảng trống bên cạnh sẽ đóng gọn danh sách đang mở.",
+            "Thử thực tế 20 chế độ khó bằng Codex với ChatGPT Astra 6.3 Medium, đã sửa lỗi đếm vị trí công tắc khô, bổ sung tham số chịu áp với đất trực tiếp cho plugin AI và chỉnh lại câu báo lỗi cho các dòng không có cấp bộ chọn ([xem báo cáo thử nghiệm](https://github.com/erict16/oltc-selector/issues/135)).",
+            "Khi AI tự điền bảng chọn mã, các số cấp ± ít gặp (như ±2 trên máy khô), số nấc lớn hay cấp Um ngoài bảng chuẩn không còn bị để trống, giữ đúng mức chịu áp với đất, và khung bên không còn cuộn thừa khoảng trống hay hiện hai thanh cuộn.",
+          ],
+        },
       ],
     },
     {
@@ -1186,10 +1228,24 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.3.1",
       date: "2026-12",
-      title: "Más valores habituales",
+      title: "Comprobación de aislamiento en todas las familias y columnas independientes",
       groups: [
-        { kind: "imp", items: ["Más valores habituales, y Personalizado siempre a la vista; el nuevo modelo entra deslizándose."] },
-        { kind: "fix", items: ["En iPhone, tocar una opción ya no amplía la página."] },
+        {
+          kind: "imp",
+          items: [
+            "Más valores habituales, y Personalizado siempre a la vista; al cambiar de modelo solo se deslizan los caracteres que cambian.",
+            "En pantallas anchas, las columnas de datos y resultados se desplazan por separado sin arrastrarse entre sí.",
+            "El aislamiento interno y a tierra se comprueba ahora en todas las familias según su propio catálogo (compuestos, secos, exteriores, de reactancia y sin carga); en sin carga se ajusta la jaula a las posiciones y se pasa a aislamiento D cuando hace falta.",
+          ],
+        },
+        {
+          kind: "fix",
+          items: [
+            "En iPhone, tocar una opción ya no amplía la página, y hacer clic en el espacio vacío junto al campo cierra las opciones abiertas.",
+            "Probamos 20 casos límite con Codex en ChatGPT Astra 6.3 Medium y corregimos el conteo de posiciones en tipo seco, los parámetros directos de aislamiento a tierra en el plugin de IA y los avisos de error para familias sin grado selector ([ver informe de pruebas](https://github.com/erict16/oltc-selector/issues/135)).",
+            "Al rellenar el panel con IA, los pasos ± poco habituales (como ±2 en tipo seco), rangos grandes o clases Um no estándar ya no quedan en blanco, conservan el aislamiento a tierra y el panel lateral ya no se desplaza hacia un hueco vacío ni muestra doble barra.",
+          ],
+        },
       ],
     },
     {
@@ -1564,10 +1620,24 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.3.1",
       date: "2026-12",
-      title: "Daha çok sık kullanılan değer",
+      title: "Tüm ailelerde yalıtım denetimi ve bağımsız iki sütun kaydırma",
       groups: [
-        { kind: "imp", items: ["Daha çok sık kullanılan değer, Özel her zaman görünür; yeni tip kayarak geliyor."] },
-        { kind: "fix", items: ["iPhone'da seçeneğe dokunmak artık yakınlaştırmıyor."] },
+        {
+          kind: "imp",
+          items: [
+            "Daha çok sık kullanılan değer, Özel her zaman görünür; yeni tipte yalnızca değişen kısım yumuşakça kayar.",
+            "Geniş ekranda giriş ve sonuç sütunları birbirini çekmeden ayrı ayrı kaydırılır.",
+            "İç ve toprak yalıtım denetimleri artık her aileyi kendi kataloğuna göre kapsar (kompakt, kuru tip, dış montaj, reaktörlü ve yüksüz); yüksüz tipler kafes çapını kademeye göre eşler ve gerektiğinde D yalıtımına geçer.",
+          ],
+        },
+        {
+          kind: "fix",
+          items: [
+            "iPhone'da seçeneğe dokunmak artık yakınlaştırmıyor ve alan yanındaki boşluğa tıklamak açık seçenekleri kapatıyor.",
+            "Codex ile ChatGPT Astra 6.3 Medium üzerinde 20 zorlu koşul test edildi; kuru tip kademe sayısı, yapay zekâ eklentisinde doğrudan toprağa dayanım girişi ve seçici sınıfı olmayan ailelerin hata metni düzeltildi ([test raporunu gör](https://github.com/erict16/oltc-selector/issues/135)).",
+            "Yapay zekâ paneli doldururken alışılmadık ± kademeleri (kuru tipte ±2 gibi), büyük aralıklar veya standart dışı Um sınıfları artık boş görünmüyor, toprağa dayanım değerlerini koruyor ve yan panel altbilginin altına boşluk veya çift kaydırma çubuğu açmıyor.",
+          ],
+        },
       ],
     },
     {
@@ -1940,10 +2010,24 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.3.1",
       date: "2026-12",
-      title: "Lebih banyak nilai umum",
+      title: "Pemeriksaan isolasi semua seri dan gulir dua kolom terpisah",
       groups: [
-        { kind: "imp", items: ["Lebih banyak nilai umum, Kustom selalu terlihat; tipe baru masuk bergeser."] },
-        { kind: "fix", items: ["Di iPhone, mengetuk pilihan tidak lagi memperbesar halaman."] },
+        {
+          kind: "imp",
+          items: [
+            "Lebih banyak nilai umum, Kustom selalu terlihat; saat tipe berganti hanya bagian yang berubah bergeser halus.",
+            "Di layar lebar, kolom input dan hasil dapat digulir sendiri-sendiri tanpa saling menarik.",
+            "Pemeriksaan isolasi internal dan ke tanah kini mencakup semua seri sesuai brosur masing-masing (kompak, tipe kering, pasang luar, reaktor, dan tanpa beban); tipe tanpa beban mencocokkan diameter sangkar dengan posisi dan beralih ke isolasi D bila diperlukan.",
+          ],
+        },
+        {
+          kind: "fix",
+          items: [
+            "Di iPhone, mengetuk pilihan tidak lagi memperbesar halaman, dan mengklik ruang kosong di samping isian menutup pilihan yang terbuka.",
+            "Menguji 20 kondisi tak biasa dengan Codex di ChatGPT Astra 6.3 Medium, lalu memperbaiki hitungan posisi tipe kering, input langsung tahanan ke tanah di plugin AI, dan pesan galat untuk seri tanpa kelas selektor ([lihat laporan uji](https://github.com/erict16/oltc-selector/issues/135)).",
+            "Saat AI mengisi panel otomatis, langkah ± tak umum (seperti ±2 pada tipe kering), jumlah tahap besar, atau kelas Um di luar daftar standar tidak lagi tampil kosong, tetap membawa tahanan ke tanah, dan panel samping tidak lagi bergulir ke area kosong atau menampilkan dua bilah gulir.",
+          ],
+        },
       ],
     },
     {

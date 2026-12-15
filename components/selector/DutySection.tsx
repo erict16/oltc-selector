@@ -190,6 +190,9 @@ export function DutySection({
           value={pm}
           onChange={(e) => applyPm(e.target.value)}
         >
+          {pm && Number(pm) > 0 && !pmOptions.includes(Number(pm)) ? (
+            <option value={pm}>±{pm}</option>
+          ) : null}
           {pmOptions.map((n) => (
             <option key={n} value={String(n)}>
               ±{n}
@@ -223,10 +226,15 @@ export function DutySection({
           <div className="flex min-w-0 flex-1 gap-1">
               <FieldSelect
                 className={controlClass}
-                value={tapPlus > 0 ? String(tapPlus) : ""}
+                value={String(Math.max(0, tapPlus))}
                 onChange={(e) => setTapSide("plus", Number(e.target.value))}
                 aria-label={`${t(lang, "positions")} +`}
               >
+                {!(TAP_SIDE_OPTIONS as readonly number[]).includes(Math.max(0, tapPlus)) ? (
+                  <option value={String(Math.max(0, tapPlus))}>
+                    +{Math.max(0, tapPlus)}
+                  </option>
+                ) : null}
                 {TAP_SIDE_OPTIONS.map((n) => (
                   <option key={`p${n}`} value={String(n)}>
                     +{n}
@@ -235,10 +243,15 @@ export function DutySection({
               </FieldSelect>
               <FieldSelect
                 className={controlClass}
-                value={tapMinus > 0 ? String(tapMinus) : ""}
+                value={String(Math.max(0, tapMinus))}
                 onChange={(e) => setTapSide("minus", Number(e.target.value))}
                 aria-label={`${t(lang, "positions")} −`}
               >
+                {!(TAP_SIDE_OPTIONS as readonly number[]).includes(Math.max(0, tapMinus)) ? (
+                  <option value={String(Math.max(0, tapMinus))}>
+                    −{Math.max(0, tapMinus)}
+                  </option>
+                ) : null}
                 {TAP_SIDE_OPTIONS.map((n) => (
                   <option key={`m${n}`} value={String(n)}>
                     −{n}

@@ -177,7 +177,22 @@ function OwnMenu({
     place();
     const outside = (e: PointerEvent) => {
       const t = e.target as Node;
-      if (!btnRef.current?.contains(t) && !listRef.current?.contains(t)) setOpen(false);
+      if (!btnRef.current?.contains(t) && !listRef.current?.contains(t)) {
+        setOpen(false);
+        // Clicking blank space or text inside the row's <label> closes here on
+        // pointerdown, then the <label> forwards a synthetic click to the button
+        // right after pointerup; remember it was just closed so it stays shut.
+        if (btnRef.current?.closest("label")?.contains(t)) {
+          downOpen.current = true;
+          const reset = () => {
+            window.removeEventListener("pointerup", reset, true);
+            window.removeEventListener("pointercancel", reset, true);
+            setTimeout(() => { downOpen.current = false; }, 0);
+          };
+          window.addEventListener("pointerup", reset, { capture: true });
+          window.addEventListener("pointercancel", reset, { capture: true });
+        }
+      }
     };
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
@@ -308,15 +323,17 @@ function OwnMenu({
         onPointerDown={() => {
           downOpen.current = open;
         }}
-        onClick={() => {
-          if (open || downOpen.current) setOpen(false);
-          else show();
+        onClick={(e) => {
+          if (open || downOpen.current) {
+            setOpen(false);
+            e.currentTarget.blur();
+          } else show();
           downOpen.current = false;
         }}
         onKeyDown={onKeyDown}
         onBlur={() => setOpen(false)}
       >
-        <span className="menu-value">{shown?.label ?? ""}</span>
+        <span className="menu-value">{shown?.label ?? current}</span>
       </button>
       {open
         ? createPortal(

@@ -58,17 +58,28 @@ function releaseDate(rel: Release, lang: Lang) {
  * strip of space on the right (2026-12-14 Eric).
  */
 function withCode(text: string) {
-  const parts = text.split(/(--[a-z][a-z0-9-]*(?:=[^\s，。；、,;)）]+)?)/);
-  return parts.map((p, i) =>
-    i % 2 ? (
-      <Fragment key={i}>
-        <wbr />
-        <code>{p}</code>
-      </Fragment>
-    ) : (
-      p
-    ),
-  );
+  const segments = text.split(/(\[[^\]]+\]\(https?:\/\/[^)]+\))/);
+  return segments.map((seg, si) => {
+    const link = /^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/.exec(seg);
+    if (link) {
+      return (
+        <a key={`l${si}`} href={link[2]} target="_blank" rel="noreferrer" className="log-link">
+          {link[1]}
+        </a>
+      );
+    }
+    const parts = seg.split(/(--[a-z][a-z0-9-]*(?:=[^\s，。；、,;)）]+)?)/);
+    return parts.map((p, i) =>
+      i % 2 ? (
+        <Fragment key={`${si}-${i}`}>
+          <wbr />
+          <code>{p}</code>
+        </Fragment>
+      ) : (
+        <Fragment key={`${si}-${i}`}>{p}</Fragment>
+      ),
+    );
+  });
 }
 
 /** Release notes that show the work (2026-11-17 Eric: "we update the app

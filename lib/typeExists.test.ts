@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { listRowExists } from "./listIndex";
 import { SERIES } from "./catalog";
 import { selectOltc } from "./engine";
 import type { SelectInput } from "./types";
@@ -134,8 +133,8 @@ describe("selectOltc never emits a non-brochure type", () => {
     );
   });
 
-  it("OCTC does not emit a 2025-list missing row (WSLIV-2000D/126, 7x6E @ 72.5)", () => {
-    const missing = selectOltc({
+  it("OCTC follows WSL brochure + catalogue rules (9x8D legal, 252 D / A>800A rejected)", () => {
+    const out = selectOltc({
       mounting: "in_tank",
       medium: "oil",
       preferVacuum: false,
@@ -143,40 +142,24 @@ describe("selectOltc never emits a non-brochure type", () => {
       octcSeries: "IV",
       phases: "III",
       connection: "D",
-      throughCurrentA: 2000,
-      umKv: 126,
-      stepVoltageV: 0,
-      regulation: "linear",
-      positions: 6,
-      mdu: "none",
-    });
-    expect(missing.results.every((r) => r.model !== "WSLIV-2000D/126-6x5B")).toBe(
-      true,
-    );
-    for (const r of missing.results) {
-      expect(listRowExists(r.model), r.model).toBe(true);
-    }
-
-    const eSize = selectOltc({
-      mounting: "in_tank",
-      medium: "oil",
-      preferVacuum: false,
-      dutyKind: "octc",
-      phases: "III",
-      connection: "Y",
       throughCurrentA: 600,
       umKv: 72.5,
       stepVoltageV: 0,
       regulation: "linear",
-      positions: 7,
-      octcContact: "7x6",
-      selectorSize: "E",
+      positions: 8,
+      insulBBilKv: 325,
+      insulBPfKv: 140,
       mdu: "none",
     });
-    expect(eSize.results.every((r) => !r.model.includes("7x6E"))).toBe(true);
-    for (const r of eSize.results) {
-      expect(listRowExists(r.model), r.model).toBe(true);
+    expect(out.results[0]?.model).toBe("WSLIV-600D/72.5-9x8D");
+    for (const r of out.results) {
+      expect(commercialTypeExists(r.model), r.model).toBe(true);
     }
+
+    // Type A is <= 800 A and <= 5 positions; 252 kV has no three-phase D rating in brochure Table 3.
+    expect(commercialTypeExists("WSLIV-1000Y/72.5-6x5A")).toBe(false);
+    expect(commercialTypeExists("WSLIV-600D/72.5-9x8A")).toBe(false);
+    expect(commercialTypeExists("WSLIV-600D/252-6x5B")).toBe(false);
   });
 
   it("CM2 II omits Y/D; II-D is not a type", () => {

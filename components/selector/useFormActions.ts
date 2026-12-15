@@ -49,7 +49,11 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       setMvKv: (kv: number) => run((f) => setField(f, "mvKv", kv)),
       setAutoReg: (side: RegulatedSide) => run((f) => setField(f, "autoReg", side)),
       setVoltageKv: (kv: number) => run((f) => setVoltageKv(f, kv)),
-      setEarthUm: (um: number) => run((f) => setField(f, "earthUm", um)),
+      setEarthUm: (um: number) =>
+        run((f) => ({
+          ...setField(f, "earthUm", um),
+          input: { ...f.input, bilKv: undefined, pfKv: undefined },
+        })),
       /**
        * 读取: fill the transformer and range fields from one tender line. The
        * kind, tap point and winding come from the vector group, so a YNa0d11

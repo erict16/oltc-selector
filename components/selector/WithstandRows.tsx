@@ -32,8 +32,8 @@ export function WithstandRows({
   const { patch, pickSelectorGrade } = actions;
   const isOctc = formIsOctc(form);
   const [open, setOpen] = useState(false);
-  // b and c2 are between phases; c1 and c2 sit on the change-over selector.
-  const threePhase = !isOctc && input.phases === "III";
+  // b is between phases (three-phase OLTC and OCTC); c1 and c2 sit on the OLTC change-over selector.
+  const threePhase = input.phases === "III";
   const changeOver = !isOctc && input.regulation !== "linear";
   const distances = DISTANCES.filter(
     (d) =>

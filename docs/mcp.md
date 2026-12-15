@@ -36,7 +36,7 @@ A local agent's config:
 | Tool | Does |
 |------|------|
 | `select_tap_changer` | Picks the type from the duty. Parameters are the CLI flags in snake_case (`earth_um` is `--earth-um`); `line` takes a tender line as written. Returns the CLI's `--json` object, plus `cli` (the same run as an `oltc` command) and `disclaimer`. Both names come back (`modelDomestic`, `modelExport`); as on the web page, `lang: "zh"` puts the domestic name in `model` and `lang: "en"` the export name, the other one in brackets; the agent does not ask which. `naming` overrides it |
-| `explain_type` | Reads a type string part by part (family, phases, current, Y/D, Um, grade, tap code) and says whether it `exists` in the brochure or the 2025 list. Takes either name and returns both (`modelExport`, `modelDomestic`) |
+| `explain_type` | Reads a type string part by part (family, phases, current, Y/D, Um, grade, tap code) and says whether it `exists` in the brochure or catalogue list. Takes either name and returns both (`modelExport`, `modelDomestic`) |
 
 Both are read-only. A failed run comes back with `isError` and the reasons in `errors`.
 

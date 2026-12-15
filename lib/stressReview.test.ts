@@ -55,11 +55,12 @@ describe("across-tap above every grade", () => {
     expect(r.model).toBe("CM2III-500Y/252B-10193W");
   });
 
-  it("HWV says across-tap was not checked", () => {
-    const out = run({ mounting: "on_tank", acrossTapBilKv: 285 });
-    const r = out.results[0]!;
-    expect(r.seriesCode).toBe("HWV");
-    expect(r.cautionsZh.join()).toContain("这项绝缘没有校验");
+  it("HWV checks across-tap against its brochure table (265 LI @72.5; 285 LI fails)", () => {
+    const ok = run({ mounting: "on_tank", acrossTapBilKv: 265 });
+    expect(ok.ok).toBe(true);
+    expect(ok.results[0]!.seriesCode).toBe("HWV");
+    const over = run({ mounting: "on_tank", acrossTapBilKv: 285 });
+    expect(over.ok).toBe(false);
   });
 });
 

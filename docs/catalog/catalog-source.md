@@ -3,7 +3,7 @@
 `lib/catalog.ts` current axes are **not invented**. They come from:
 
 1. **Technical brochures** (the public technical brochures)
-2. **Commercial model headers** in the 2025 commercial type list (type keys only)
+2. **Commercial model headers** in the commercial catalogue list (type keys only)
 
 Brochure text extracts are kept off the repository.
 
@@ -23,9 +23,9 @@ Early scaffold put **CV2 currents = 350 / 500 / 600**.
 | CMD | III 400/600/1000; I +1600/2400 | Positions 14 / 27 |
 | HWV | 400 / **800** / 1000 | No 600 A; Um 17.5 / 40.5 / 72.5 |
 | CVT | 160 / 200 | Um **12** only |
-| CZ | 500 / 600 | Um 40.5 / 72.5; **always `3×CZI-…`** (2025 list has no CZIII row) |
+| CZ | 500 / 600 | Um 40.5 / 72.5; **always `3×CZI-…`** (catalogue list has no CZIII row) |
 | HWDK | 1500 / 2000 / 2500 | 35 / 69 kV |
-| **WSL / WDL** | **600 / 800 / 1000 / 1200 / 1600 / 2000 / 2400** | Um 12 / 40.5 / 72.5 / 126 / 145 / 170. OCTC (无载). `dutyKind=octc` only. Wiring roman II/IV/V/VI/VII/VIII is a form field (2025 list has no I/III). Auto is linear WSLIV for both Y and D. Explicit roman wins (WSLII or WSLV on D 6x5 when the order says so). Contact `6x5` / `7x6` / `12x11` / `18x17` + size A/B/E. List = CMA7 column on sheet `WSL(WDL)`. WDL aliases WSL when no twin row. Do not invent missing rows (no 7x6E @ 72.5; no WSLIV-2000D/126). WSG/WG is a different sheet — not this family. |
+| **WSL / WDL** | **600 / 800 / 1000 / 1200 / 1600 / 2000 / 2400** | Um 12 / 72.5 / 126 / 145 / 170 / 252. OCTC (无载). `dutyKind=octc` only. Wiring roman II/IV/V/VI/VII/VIII is a form field (no I/III). Auto is linear WSLIV for both Y and D. Explicit roman wins (WSLII or WSLV on D 6x5 when the order says so). Cage diameter A (≤800 A, 2–5 pos) / B (2–5 pos) / D (2–11 pos) / E (2–17 pos) follows operating positions and across-tap withstand (a); stated phase-to-phase withstand (b) upgrades Y neutral to D full phase insulation when needed. Follows the WSL technical brochure and catalogue list. WSG/WG is drum OCTC — a separate family. |
 
 ## OCTC / 无载 (WSL · WDL)
 
@@ -51,7 +51,7 @@ Minimum adequate:
 
 Compound fails when across-tap LI ≳ 200 kV (CV2 internal a). Then combined + grade letter.
 
-**Type existence:** emit only brochure types. CM / CM2 / CMD / SHZV / SDZV / SHZVG III is star-point Y — there is no `CM2III-…D` / `SDZVIII-…D`. Covering that duty with `3x…I-` is because the I type exists. Compound CV/CV2/SV and on-tank HWV III D are real types. **SHZVG has no extract in `docs/brochure-extracts/`; III-Y-only is assumed from the in-repo catalogue notes (same family as SHZV), not from a brochure PDF.** **SDZV axes come from `docs/brochure-extracts/SDZV_Dual_Break_Vacuum_OLTC-2024-11-13.txt` (技术数据 + 样本 11.13/2024). Do not copy the 2020 export booklet III-1300 / I-3000.** CM2/CM/CMD II list rows omit Y/D after current (`CM2II-500/72.5B`). OCTC rows must exist on the 2025 list (no `7x6E` @ 72.5, no `WSLIV-2000D/126`). A 2025 list Y/D alias is not a type.
+**Type existence:** emit only brochure types. CM / CM2 / CMD / SHZV / SDZV / SHZVG III is star-point Y — there is no `CM2III-…D` / `SDZVIII-…D`. Covering that duty with `3x…I-` is because the I type exists. Compound CV/CV2/SV and on-tank HWV III D are real types. **SHZVG has no extract in `docs/brochure-extracts/`; III-Y-only is assumed from the in-repo catalogue notes (same family as SHZV), not from a brochure PDF.** **SDZV axes come from `docs/brochure-extracts/SDZV_Dual_Break_Vacuum_OLTC-2024-11-13.txt` (技术数据 + 样本 11.13/2024). Do not copy the 2020 export booklet III-1300 / I-3000.** CM2/CM/CMD II list rows omit Y/D after current (`CM2II-500/72.5B`). WSL/WDL OCTC rows follow the WSL technical brochure and catalogue list (e.g. `WSLIV-600D/72.5-9x8D` is valid; `7x6E` at 170 kV or Um 40.5/145 outside the list is not). A list Y/D alias is not a type.
 
 ## Do not
 

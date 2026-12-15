@@ -19,6 +19,13 @@ export function SwitchSection({
   const { input } = form;
   const { patch, setOffCircuit, setArc, setMounting } = actions;
   const isOctc = formIsOctc(form);
+  const structVal = isOctc
+    ? input.preferStructure === "cage" || input.preferStructure === "drum"
+      ? input.preferStructure
+      : "auto"
+    : input.preferStructure === "compound" || input.preferStructure === "combined"
+      ? input.preferStructure
+      : "auto";
   return (
     <section aria-label={t(lang, "cardSwitch")} className="sheet-section">
       <CardHead title={t(lang, "cardSwitch")} />
@@ -50,7 +57,7 @@ export function SwitchSection({
           <Field label={t(lang, "specStructure")}>
             <FieldSelect
               className={controlClass}
-              value={input.preferStructure ?? "auto"}
+              value={structVal}
               onChange={(e) =>
                 patch(
                   "preferStructure",

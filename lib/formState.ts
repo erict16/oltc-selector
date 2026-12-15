@@ -505,6 +505,8 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings): FormState {
       umKv: 0,
       phases,
       ...NO_STATED_INSULATION,
+      bilKv: undefined,
+      pfKv: undefined,
       selectorSize: "auto",
       // Dry-type and reactor describe the last transformer, not this line:
       // after a dry job an oil 25 MVA line found no type, then 3xCZI.
@@ -597,6 +599,8 @@ function readLineInner(f0: FormState, text: string): FormState {
         ...f.input,
         ...(winding ? {} : { umKv: 0 }),
         ...NO_STATED_INSULATION,
+        bilKv: undefined,
+        pfKv: undefined,
         selectorSize: "auto",
       },
     };
@@ -643,6 +647,8 @@ function remapLine(f: FormState, tl: TenderLine, octc: boolean): FormState | nul
         connection: connFor(b.tapPoint),
         umKv: 0,
         ...NO_STATED_INSULATION,
+        bilKv: undefined,
+        pfKv: undefined,
         selectorSize: "auto",
       },
     };
@@ -677,10 +683,8 @@ export function toOctc(f: FormState): FormState {
       ...next.input,
       dutyKind: "octc",
       preferStructure: "auto",
-      // B…DE and b / c1 / c2 are on-load selector terms; a stays.
+      // B…DE and c1 / c2 are on-load selector terms; a and phase-to-phase b stay.
       selectorSize: "auto",
-      insulBBilKv: undefined,
-      insulBPfKv: undefined,
       insulC1BilKv: undefined,
       insulC1PfKv: undefined,
       insulC2BilKv: undefined,

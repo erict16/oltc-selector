@@ -50,7 +50,7 @@ const base: SelectInput = {
 describe("ENGINE-5 a contact written with its grade letter is read", () => {
   it("12x11D, 12×11 and '12 x 11' give the 12x11 row, as 12x11 does", () => {
     const want = first("--iu 800 --um 72.5 --octc --contact 12x11");
-    expect(want).toBe("WSLIV-800Y/72.5-12x11B");
+    expect(want).toBe("WSLIV-800Y/72.5-12x11D");
     expect(first("--iu 800 --um 72.5 --octc --contact 12x11D")).toBe(want);
     expect(first(["--iu", "800", "--um", "72.5", "--octc", "--contact", "12×11"])).toBe(want);
     expect(first(["--iu", "800", "--um", "72.5", "--octc", "--contact", "12 x 11"])).toBe(want);
@@ -78,8 +78,8 @@ describe("ENGINE-5 a contact written with its grade letter is read", () => {
 describe("ENGINE-6 OCTC auto falls back to the covering Ums when the duty Um has no row", () => {
   const caution = "40.5 kV 级没有满足此工况的型号，已自动上靠到 72.5 kV。";
   it.each([
-    ["--mva 6.3 --kv 36.75 --tap neutral --winding star --octc --pm 4 --step-pct 2.5", "WSLIV-600Y/72.5-9x8B"],
-    ["--mva 16 --kv 35 --tap line --winding delta --octc --pm 4 --step-pct 1.25", "WSLIV-600D/72.5-9x8B"],
+    ["--mva 6.3 --kv 36.75 --tap neutral --winding star --octc --pm 4 --step-pct 2.5", "WSLIV-600Y/72.5-10x9D"],
+    ["--mva 16 --kv 35 --tap line --winding delta --octc --pm 4 --step-pct 1.25", "WSLIV-600D/72.5-10x9D"],
     ["--mva 50 --kv 35 --tap neutral --winding star --octc --pm 2 --step-pct 2.5", "WSLIV-1000Y/72.5-6x5B"],
     ["--iu 900 --um 40.5 --octc --pos 5", "WSLIV-1000Y/72.5-6x5B"],
   ])("%s → %s (the cage lock's type)", (argv, want) => {

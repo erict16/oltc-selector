@@ -9,19 +9,32 @@
 import { isNewer } from "./updateCheck";
 
 const LATEST_RELEASE = "https://api.github.com/repos/erict16/oltc-selector/releases/latest";
-export const UPDATE_PAGE = "https://erict16.github.io/oltc-selector/plugin/";
+const NPM_LATEST = "https://registry.npmjs.org/oltc-selector/latest";
+export const UPDATE_PAGE = "https://oltc-selector.vercel.app/plugin/";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 let latestSeen: string | null = null;
 
 async function fetchLatestRelease(timeoutMs: number): Promise<string | null> {
-  const res = await fetch(LATEST_RELEASE, {
+  try {
+    const res = await fetch(LATEST_RELEASE, {
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: { accept: "application/vnd.github+json" },
+    });
+    if (res.ok) {
+      const body = (await res.json()) as { tag_name?: unknown };
+      if (typeof body.tag_name === "string") return body.tag_name.replace(/^v/, "");
+    }
+  } catch {
+    // Fall through to npm registry (works even when GitHub is slow or rate-limited).
+  }
+  const res = await fetch(NPM_LATEST, {
     signal: AbortSignal.timeout(timeoutMs),
-    headers: { accept: "application/vnd.github+json" },
+    headers: { accept: "application/json" },
   });
   if (!res.ok) return null;
-  const body = (await res.json()) as { tag_name?: unknown };
-  return typeof body.tag_name === "string" ? body.tag_name.replace(/^v/, "") : null;
+  const body = (await res.json()) as { version?: unknown };
+  return typeof body.version === "string" ? body.version : null;
 }
 
 export function mcpUpdateCheckEnabled(env: Record<string, string | undefined>): boolean {

@@ -704,7 +704,8 @@ describe("training cases (选型案例-答案)", () => {
     expect(out.results[0].currentA).toBe(350);
     expect(out.results[0].maxStepVoltageV).toBe(2000);
     expect(out.results[0].stepCapacityKva).toBe(700);
-    expect(out.results[0].earthPfKv).toBe(90);
+    // CV2 Table 2-1 / 4-2 (HM0.154.5601): 40.5 kV earth withstand is 95 AC / 250 LI.
+    expect(out.results[0].earthPfKv).toBe(95);
     expect(out.results[0].earthBilKv).toBe(250);
   });
 
@@ -1300,12 +1301,12 @@ describe("OCTC / WSL (dutyKind=octc)", () => {
       umKv: 72.5,
       stepVoltageV: 0,
       regulation: "linear",
-      positions: 6,
+      positions: 5,
       mdu: "none",
     });
     expect(out.ok).toBe(true);
     expect(out.results[0].model).toBe("WSLIV-600Y/72.5-6x5A");
-    expect(out.results.every((r) => r.seriesCode === "WSL" || r.seriesCode === "WSG")).toBe(true);
+    expect(out.results.every((r) => ["WSL", "WSG", "WDG"].includes(r.seriesCode))).toBe(true);
   });
 
   it("600 A / 72.5 Y → WSLIV-600Y/72.5-6x5A", () => {
@@ -1320,7 +1321,7 @@ describe("OCTC / WSL (dutyKind=octc)", () => {
       umKv: 72.5,
       stepVoltageV: 0,
       regulation: "linear",
-      positions: 6,
+      positions: 5,
       mdu: "none",
     });
     expect(out.ok).toBe(true);
@@ -1339,7 +1340,7 @@ describe("OCTC / WSL (dutyKind=octc)", () => {
       umKv: 72.5,
       stepVoltageV: 0,
       regulation: "linear",
-      positions: 6,
+      positions: 5,
       mdu: "none",
     });
     expect(out.ok).toBe(true);
@@ -1450,7 +1451,7 @@ describe("OCTC / WSL (dutyKind=octc)", () => {
       umKv: 72.5,
       stepVoltageV: 0,
       regulation: "linear",
-      positions: 6,
+      positions: 5,
       mdu: "none",
     });
     expect(out.ok).toBe(true);
@@ -1470,7 +1471,7 @@ describe("OCTC / WSL (dutyKind=octc)", () => {
       umKv: 72.5,
       stepVoltageV: 0,
       regulation: "linear",
-      positions: 6,
+      positions: 5,
       mdu: "none",
     });
     expect(out.ok).toBe(true);
@@ -1490,7 +1491,7 @@ describe("OCTC / WSL (dutyKind=octc)", () => {
       umKv: 72.5,
       stepVoltageV: 0,
       regulation: "linear",
-      positions: 6,
+      positions: 5,
       mdu: "none",
     });
     expect(out.ok).toBe(true);
@@ -1510,7 +1511,7 @@ describe("OCTC / WSL (dutyKind=octc)", () => {
       umKv: 72.5,
       stepVoltageV: 0,
       regulation: "linear",
-      positions: 6,
+      positions: 5,
       mdu: "none",
     });
     expect(out.ok).toBe(true);

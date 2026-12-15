@@ -6,7 +6,7 @@
 
 **填变压器参数，直接给出分接开关型号。**
 
-有载和无载开关，按 2025 样本册选。六种语言，不含价格。
+有载和无载开关，按技术样本与目录表选。六种语言，不含价格。
 
 [![npm](https://img.shields.io/npm/v/oltc-selector?color=2f6bff&label=npm)](https://www.npmjs.com/package/oltc-selector)
 [![build](https://github.com/erict16/oltc-selector/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/erict16/oltc-selector/actions/workflows/deploy-pages.yml)
@@ -24,7 +24,7 @@
 
 把铭牌或招标文件里的参数填进去：容量、电压、调压范围、开关装在哪里。它算出电流、级电压和绝缘水平，再从样本册里挑出**能满足要求的最小型号**，并说明理由。
 
-- **只给真实存在的型号。** 每个型号都在样本册或 2025 清单里，不会编造。
+- **只给真实存在的型号。** 每个型号都在样本册或目录表里，不会编造。
 - **算了什么都摆出来。** 每项负载和开关额定值对比，配绕组示意图；需要核实的地方单独提示。
 - **哪里用结果都一样。** 网页、AI 助手和命令行用的是同一套选型程序。
 - **数据不出本机。** 不用注册，没有价格，不往外发任何数据。
@@ -118,7 +118,7 @@ VCV-GIII-350Y/72.5-10193W
 flowchart LR
   A["变压器<br/>容量 · 电压 · 开关位置"] --> B["工况<br/>电流 · 级电压 · Um"]
   B --> C["能满足的型号<br/>从小到大"]
-  C --> D{"样本册或 2025 清单里有吗？"}
+  C --> D{"样本册或目录表里有吗？"}
   D -- 有 --> E["型号 · 理由 · 提示"]
   D -- 没有 --> F["下一个型号"]
   F --> D

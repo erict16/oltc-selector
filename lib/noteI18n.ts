@@ -166,6 +166,33 @@ const RULES: Rule[] = [
     }),
   ],
   [
+    /^Phase-to-phase insulation exceeds Y neutral \(([\d.]+)\/([\d.]+) kV\); switched to D \(([\d.]+)\/([\d.]+) kV\)\.$/,
+    (m) => ({
+      vi: `Cách điện giữa các pha vượt mức trung tính Y (${m[1]}/${m[2]} kV); đã chuyển sang D (${m[3]}/${m[4]} kV).`,
+      es: `El aislamiento entre fases supera el neutro Y (${m[1]}/${m[2]} kV); se cambió a D (${m[3]}/${m[4]} kV).`,
+      tr: `Fazlar arası yalıtım Y nötr sınırını aşıyor (${m[1]}/${m[2]} kV); D yalıtımına geçildi (${m[3]}/${m[4]} kV).`,
+      id: `Isolasi antar-fasa melampaui batas netral Y (${m[1]}/${m[2]} kV); beralih ke D (${m[3]}/${m[4]} kV).`,
+    }),
+  ],
+  [
+    /^Stated internal insulation \(a \/ b\) is above every off-circuit type that fits this duty\. Contact engineering\.$/,
+    () => ({
+      vi: "Cách điện bên trong đã nêu (a / b) vượt mọi mẫu không tải đáp ứng chế độ này. Hãy liên hệ kỹ thuật.",
+      es: "El aislamiento interno indicado (a / b) supera todos los modelos sin carga para este servicio. Consulte a ingeniería.",
+      tr: "Belirtilen iç yalıtım (a / b) bu göreve uyan tüm yüksüz tiplerin üzerinde. Mühendislikle görüşün.",
+      id: "Isolasi internal yang dinyatakan (a / b) melampaui semua tipe tanpa beban yang sesuai. Hubungi teknik.",
+    }),
+  ],
+  [
+    /^Stated internal insulation is above every catalogue type that fits this duty\. Contact engineering\.$/,
+    () => ({
+      vi: "Cách điện bên trong đã nêu vượt mọi mẫu catalogue đáp ứng chế độ này. Hãy liên hệ kỹ thuật.",
+      es: "El aislamiento interno indicado supera todos los modelos de catálogo para este servicio. Consulte a ingeniería.",
+      tr: "Belirtilen iç yalıtım bu göreve uyan tüm katalog tiplerinin üzerinde. Mühendislikle görüşün.",
+      id: "Isolasi internal yang dinyatakan melampaui semua tipe katalog yang sesuai. Hubungi teknik.",
+    }),
+  ],
+  [
     /^Selector grade (\S+) from the stated across-tap (.+) kV \(330 kV-class step gives (\S+)\)\.$/,
     (m) => ({
       vi: `Cấp bộ chọn nấc ${m[1]} theo cách điện giữa các nấc đã cho ${m[2]} kV (bậc cấp 330 kV cho ${m[3]}).`,

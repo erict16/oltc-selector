@@ -141,6 +141,8 @@ type InputKey =
   | "pitch"
   | "selectorSize"
   | "preferStructure"
+  | "bilKv"
+  | "pfKv"
   | "acrossTapBilKv"
   | "acrossTapPfKv"
   | "insulBBilKv"
@@ -171,6 +173,8 @@ const INPUT: InputSpec = {
   pitch: ["pt", optional(oneOfNum(4, 6, 8, 10, 12, 14, 16, 18)) as Codec<SelectInput["pitch"]>],
   selectorSize: ["sz", optional(oneOf("auto", "A", "B", "C", "D", "DE", "E", ""))],
   preferStructure: ["st", optional(oneOf("auto", "combined", "compound", "cage", "drum"))],
+  bilKv: ["eli", optional(num(5000))],
+  pfKv: ["eac", optional(num(5000))],
   acrossTapBilKv: ["bil", optional(num(5000))],
   acrossTapPfKv: ["pf", optional(num(5000))],
   insulBBilKv: ["bli", optional(num(5000))],

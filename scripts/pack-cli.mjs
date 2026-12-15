@@ -71,14 +71,16 @@ async function buildPanelHtml() {
     ],
   });
   const panelJs = panelRes.outputFiles[0].text;
-  const barCss = `.mcp-panel-wrap{display:flex;flex-direction:column;height:100vh;min-height:0;background:var(--bg,var(--color-background-primary,#fff))}
+  const barCss = `html,body{height:100%;margin:0;overflow:hidden}
+#root{height:100%}
+.mcp-panel-wrap{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;background:var(--bg,var(--color-background-primary,#fff))}
 .mcp-panel-bar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border,var(--color-border-primary,#e5e7eb));background:var(--surface,var(--color-background-secondary,#f9fafb));flex-shrink:0}
 .mcp-panel-model{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;color:var(--ink,var(--color-text-primary,#1f1f1f));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mcp-panel-note{font-size:12px;color:var(--muted,var(--color-text-tertiary,#6b7280))}
 .mcp-panel-send{margin-left:auto;font:inherit;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--border,var(--color-border-primary,#d1d5db));background:var(--surface,var(--color-background-primary,#fff));color:var(--ink,var(--color-text-primary,#1f1f1f));cursor:pointer;flex-shrink:0}
 .mcp-panel-send:hover{opacity:.85}
 .mcp-panel-send:disabled{opacity:.6;cursor:default}
-.mcp-panel-body{flex:1;min-height:0;overflow:auto}`;
+.mcp-panel-body{position:relative;flex:1;min-height:0;overflow:auto}`;
   return `<!doctype html>
 <html lang="zh-CN">
 <head>

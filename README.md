@@ -6,7 +6,7 @@
 
 **Type in the transformer. Get the tap-changer type.**
 
-On-load and off-circuit tap changers, from the 2025 catalogue. Six languages. No prices.
+On-load and off-circuit tap changers, from the catalogue and technical brochures. Six languages. No prices.
 
 [![npm](https://img.shields.io/npm/v/oltc-selector?color=2f6bff&label=npm)](https://www.npmjs.com/package/oltc-selector)
 [![build](https://github.com/erict16/oltc-selector/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/erict16/oltc-selector/actions/workflows/deploy-pages.yml)
@@ -24,7 +24,7 @@ On-load and off-circuit tap changers, from the 2025 catalogue. Six languages. No
 
 You give it what is on the transformer's nameplate or in the tender: capacity, voltage, the tap range, where the tap changer sits. It works out the current, the step voltage and the insulation level, then picks **the smallest type in the catalogue that covers them**, and says why.
 
-- **Only real types.** Every type it gives is in the brochure or the 2025 list. It never makes one up.
+- **Only real types.** Every type it gives is in the brochure or the catalogue list. It never makes one up.
 - **It shows its work.** Each load as a bar against the type's rating, a sketch of the winding, and a note for anything you must check.
 - **Same answer everywhere.** The web page, the AI tools and the command line run the same code.
 - **Nothing leaves your machine.** No account, no prices, no data sent anywhere.
@@ -118,7 +118,7 @@ The Chinese page uses the domestic names: `CV2` is `VCV-G`, `CM2` is `VCM`, `SHZ
 flowchart LR
   A["Transformer<br/>MVA · kV · tap point"] --> B["Duty<br/>current · step voltage · Um"]
   B --> C["Types that cover it,<br/>smallest first"]
-  C --> D{"In the brochure<br/>or the 2025 list?"}
+  C --> D{"In the brochure<br/>or the catalogue list?"}
   D -- yes --> E["Type · reasons · notes"]
   D -- no --> F["Next type"]
   F --> D
@@ -136,7 +136,7 @@ Where the tap changer sits decides the current, the step voltage and Um.
 3. **No CV2-500.** CV2 III comes in 350 and 600 A only.
 4. **Combined three-phase types are star point (Y).** CM / CM2 / CMD / SHZV / SDZV / SHZVG cover delta with three single-phase `3x…I-` units where that type exists. Compound CV / CV2 / SV and on-tank HWV do have III D. No SDZV II, I-1200/1500 or III-1300.
 5. **Compound types have no selector grade letter.** Combined in-tank types may carry B / C / D / DE after Um.
-6. **WSL / WDL types are 2025-list rows.** A missing row is not given.
+6. **WSL / WDL types follow the brochure and catalogue list.** Cage diameter (A / B / D / E) follows operating positions and across-tap withstand (a); stated phase-to-phase withstand (b) upgrades star neutral (Y) to full phase insulation (D) when needed. Missing non-brochure combinations are not given.
 7. **Drum off-circuit types are the sold WDG / WLG** (single-phase, `3x` per three-phase set). WDG IV is 5x5 up to 5 positions, V is 6x5 up to 6, none on delta. WSG follows the catalogue (II / IV / V, up to 6 positions).
 8. **A typed current is taken as the basis current** times the safety factor you set.
 9. **Um follows the tap point** (`lib/transformer.ts`). Line end: the winding's class (132 kV → 145, 220 kV → 252). Neutral: the full class up to 72.5, above that 72.5 is assumed and flagged. Autotransformers: combined types only.

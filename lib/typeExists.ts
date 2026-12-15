@@ -1,8 +1,14 @@
-import { iiiTypeAllowsConnection, SERIES } from "./catalog";
-import { listRowExists, resolveOctcListKey } from "./listIndex";
+import {
+  iiiTypeAllowsConnection,
+  SERIES,
+  wslAcrossTapWithstand,
+  wslOperatingPositions,
+  wslPhaseBWithstand,
+} from "./catalog";
+import { compactTypeKey, listRowExists, resolveOctcListKey } from "./listIndex";
 import { parseTypeString } from "./parseType";
 import { toExport } from "./domesticModel";
-import type { PhaseCode, SeriesDef } from "./types";
+import type { PhaseCode, SelectorSize, SeriesDef } from "./types";
 
 const STAR_ONLY_III = new Set(["cm", "cm2", "cmd", "shzv", "sdzv", "shzvg"]);
 const II_OMITS_CONNECTION = new Set(["cm", "cm2", "cmd"]);
@@ -12,9 +18,9 @@ const COMPOUND_NO_GRADE = new Set(["cv", "cv2", "sv", "cvt", "cz"]);
 export const III_D_FAMILIES = ["cv", "cv2", "sv", "cvt", "hwv"] as const;
 
 /**
- * Brochure / 2025-list existence for a commercial type string.
+ * Brochure / catalogue-list existence for a commercial type string.
  * Price-list Y/D twins are NOT proof a III-D type exists.
- * OCTC uses the 2025 list as the row oracle.
+ * WSL/WDL OCTC checks both the catalogue list and the WSL brochure axes.
  */
 export function commercialTypeExists(
   model: string,
@@ -44,6 +50,9 @@ export function commercialTypeExists(
           contact &&
           s.umKv.some((u) => Math.abs(u - parsed.umKv) < 0.05),
       );
+    }
+    if (s.id === "wsl" || s.id === "wdl") {
+      return listRowExists(model) || wslBrochureTypeExists(model);
     }
     return listRowExists(model);
   }
@@ -87,11 +96,70 @@ export function phaseConnectionLegal(
   return true;
 }
 
+const WSL_ROMANS = new Set(["II", "IV", "V", "VI", "VII", "VIII"]);
+const WSL_LINEAR_CONTACTS = new Set([
+  "6x5", "7x6", "8x7", "9x8", "10x9", "11x10", "12x11",
+  "14x13", "16x15", "18x17",
+  "5x4", "4x3", "12x7", "12x12",
+]);
+const WSL_CONTACTS_BY_ROMAN: Record<string, Set<string>> = {
+  VIII: new Set(["5x2", "12x2"]),
+  VI: new Set(["3x2", "6x2"]),
+  IV: WSL_LINEAR_CONTACTS,
+  V: WSL_LINEAR_CONTACTS,
+  VII: WSL_LINEAR_CONTACTS,
+  II: WSL_LINEAR_CONTACTS,
+};
+
 /**
- * First 2025-list spelling of an OCTC model, or null.
- * Tries locked size → auto sizes, then the Y/D-stripped twin (WSLVIII omits Y/D).
+ * Brochure existence for WSL / WDL cage OCTC (Table 1 & Table 3):
+ * currents 600–2400 A (A ≤ 800 A), Um 12 / 72.5 / 126 / 170 / 252 kV,
+ * contacts covering 2–17 operating positions with matching cage diameter A/B/D/E,
+ * and legal Y/D.
+ */
+export function wslBrochureTypeExists(model: string): boolean {
+  const parsed = parseTypeString(compactTypeKey(model));
+  if (!parsed) return false;
+  if (parsed.family !== "WSL" && parsed.family !== "WDL") return false;
+  if (!WSL_ROMANS.has(parsed.phases)) return false;
+  const s = SERIES.find((r) => r.code === parsed.family);
+  if (!s) return false;
+  const currents = s.currents.III ?? s.currents.I ?? [];
+  if (!currents.includes(parsed.currentA)) return false;
+  if (!s.umKv.some((u) => Math.abs(u - parsed.umKv) < 0.05)) return false;
+  const tap = parsed.tapCode.toLowerCase();
+  if (!WSL_CONTACTS_BY_ROMAN[parsed.phases]?.has(tap)) return false;
+  const sz = parsed.selectorSize as SelectorSize;
+  if (!["A", "B", "D", "E"].includes(sz)) return false;
+  const pos = wslOperatingPositions(tap);
+  if (!wslAcrossTapWithstand(sz, pos, parsed.umKv, parsed.currentA, parsed.phases)) return false;
+  if (parsed.family === "WSL") {
+    const conn = parsed.connection === "D" ? "D" : "Y";
+    if (!wslPhaseBWithstand(parsed.umKv, conn, parsed.phases, sz)) return false;
+  }
+  return true;
+}
+
+/**
+ * Canonical spelling of an OCTC model from the catalogue list or brochure.
+ * Valid WSL/WDL brochure models (e.g. WSLIV-600D/72.5-9x8D) are kept directly
+ * instead of being downgraded to an incomplete catalogue-list letter.
  */
 export function resolveOctcListModel(model: string): string | null {
+  const parsed = parseTypeString(model);
+  if (parsed && (parsed.family === "WSL" || parsed.family === "WDL")) {
+    // Keep exact catalogue spelling when it matches (e.g. WSLVIII omits Y/D,
+    // or a 252 kV catalogue row carries no size letter).
+    const exact = resolveOctcListKey(model);
+    if (exact) {
+      const ep = parseTypeString(exact);
+      if (ep && (!parsed.selectorSize || !ep.selectorSize || ep.selectorSize === parsed.selectorSize)) {
+        return exact;
+      }
+    }
+    if (wslBrochureTypeExists(model)) return compactTypeKey(model);
+    return exact;
+  }
   return resolveOctcListKey(model);
 }
 

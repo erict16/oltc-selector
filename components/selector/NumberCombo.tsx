@@ -48,6 +48,7 @@ export function NumberCombo({
   const [editing, setEditing] = useState(false);
   const pointer = useRef(false);
   const refocusing = useRef(false);
+  const closedOnDown = useRef(false);
   const boxRef = useRef<HTMLSpanElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
@@ -115,8 +116,23 @@ export function NumberCombo({
     place();
     const outside = (e: PointerEvent) => {
       const el = e.target as Node;
-      if (!boxRef.current?.contains(el) && !listRef.current?.contains(el))
+      if (!boxRef.current?.contains(el) && !listRef.current?.contains(el)) {
         setOpen(false);
+        boxRef.current?.querySelector("input")?.blur();
+        // Clicking blank space or text inside the row's <label> closes here on
+        // pointerdown, then the <label> forwards a synthetic click to the input
+        // right after pointerup; remember it was just closed so it stays shut.
+        if (boxRef.current?.closest("label")?.contains(el)) {
+          closedOnDown.current = true;
+          const reset = () => {
+            window.removeEventListener("pointerup", reset, true);
+            window.removeEventListener("pointercancel", reset, true);
+            setTimeout(() => { closedOnDown.current = false; }, 0);
+          };
+          window.addEventListener("pointerup", reset, { capture: true });
+          window.addEventListener("pointercancel", reset, { capture: true });
+        }
+      }
     };
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
@@ -220,6 +236,11 @@ export function NumberCombo({
           // (2026-12-12 Eric: "为啥…必须要点后面的那个小icon").
           // A second click closes it and lets go, as a menu does.
           onClick: (e) => {
+            if (closedOnDown.current) {
+              closedOnDown.current = false;
+              e.currentTarget.blur();
+              return;
+            }
             if (!open) show();
             else {
               setOpen(false);

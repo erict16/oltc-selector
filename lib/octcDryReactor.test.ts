@@ -252,7 +252,7 @@ describe("F8 web OCTC first paint", () => {
     expect(cliFirst(["--octc", "--mva", "25", "--kv", "110"])).toBe("WSLIV-600Y/72.5-6x5A");
   });
   it("an explicit ±8 still gives 18x17E", () => {
-    expect(models({ ...firstPaint, plusMinusSteps: 8 })[0]).toBe("WSLIV-800Y/72.5-18x17E");
+    expect(models({ ...firstPaint, plusMinusSteps: 8 })[0]).toBe("WSLIV-600Y/72.5-18x17E");
   });
 });
 
@@ -333,5 +333,44 @@ describe("CVT dry-type is linear: ±N is 2N+1 positions (2026-12-12)", () => {
     expect(a.model).toBe("CVTIII-160D/12-0905");
     expect(JSON.stringify(a)).not.toContain("10073W");
     expect(model("2.5MVA 10±4x2.5%/0.4kV Dyn11").model).toBe("CVTIII-160D/12-0909");
+  });
+});
+
+describe("OCTC WSL brochure insulation (a & b) and 6-11 pos D cage (2026-12-15)", () => {
+  it("8 positions at Um 72.5 D with b=325/140 → WSLIV-600D/72.5-9x8D", () => {
+    expect(
+      cliFirst(["--octc", "--iu", "600", "--um", "72.5", "--conn", "D", "--positions", "8", "--b-li", "325", "--b-ac", "140"]),
+    ).toBe("WSLIV-600D/72.5-9x8D");
+  });
+
+  it("8 positions at Um 72.5 Y with b=170/70 stays Y → WSLIV-600Y/72.5-9x8D", () => {
+    expect(
+      cliFirst(["--octc", "--iu", "600", "--um", "72.5", "--conn", "Y", "--positions", "8", "--b-li", "170", "--b-ac", "70"]),
+    ).toBe("WSLIV-600Y/72.5-9x8D");
+  });
+
+  it("8 positions at Um 72.5 Y with b=325/140 upgrades to D with caution", () => {
+    const out = run({ umKv: 72.5, throughCurrentA: 600, connection: "Y", positions: 8, insulBBilKv: 325, insulBPfKv: 140 });
+    expect(out.results[0]?.model).toBe("WSLIV-600D/72.5-9x8D");
+    expect(out.results[0]?.cautionsEn.join(" ")).toMatch(/switched to D \(140\/325 kV\)/);
+  });
+
+  it("b=550/230 at Um 72.5 steps up to Um 126 D", () => {
+    expect(
+      cliFirst(["--octc", "--iu", "600", "--um", "72.5", "--conn", "D", "--positions", "8", "--b-li", "550", "--b-ac", "230"]),
+    ).toBe("WSLIV-600D/126-9x8D");
+  });
+
+  it("8 positions with across-tap a=200 LI steps cage D (125 LI) to E (280 LI)", () => {
+    expect(
+      cliFirst(["--octc", "--iu", "600", "--um", "72.5", "--conn", "D", "--positions", "8", "--across-li", "200"]),
+    ).toBe("WSLIV-600D/72.5-9x8E");
+  });
+
+  it("b above every WSL class reports an off-circuit insulation error (not selector grade)", () => {
+    const out = run({ umKv: 72.5, throughCurrentA: 600, connection: "D", positions: 8, insulBBilKv: 900, insulBPfKv: 400 });
+    expect(out.ok).toBe(false);
+    expect(out.errorsZh.join(" ")).toContain("无载开关样本上限");
+    expect(out.errorsEn.join(" ")).toContain("off-circuit type");
   });
 });

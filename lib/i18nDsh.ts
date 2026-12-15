@@ -47,7 +47,7 @@ export type DshGuideCopy = {
 const zh: DshGuideCopy = {
   tab: "AI 选型插件",
   title: "在 AI 助手里选型",
-  lead: "把变压器参数发给 AI 助手，查看推荐型号和选型依据。",
+  lead: "把变压器参数发给 AI 助手，查看推荐型号和选型依据",
   shotAlt: "DeepSeek Harness 右侧面板里的选型网页",
   copyName: "复制安装指令",
   installAsk: "帮我安装 OLTC 选型插件。代码在 https://github.com/erict16/oltc-selector ，插件目录是 plugins/oltc-selector（MCP 加选型技能）。请用你所在工具的插件命令安装：Claude Code 用 claude plugin marketplace add erict16/oltc-selector，再 claude plugin install oltc-selector@oltc-selector；Codex 用 codex plugin marketplace add erict16/oltc-selector，再 codex plugin add oltc-selector@oltc-selector；Antigravity 先 git clone https://github.com/erict16/oltc-selector，再 agy plugin install oltc-selector/plugins/oltc-selector；WorkBuddy 或其他工具：把这个仓库加为插件市场，再安装 oltc-selector。如果你是 DeepSeek Harness，就用 plugin_manager 安装 oltc-selector-dsh 并启用；没有这个工具的话，告诉我在「插件 › 添加插件」里填 oltc-selector-dsh，点「安装」，再点「立即启用」。装好后告诉我。",

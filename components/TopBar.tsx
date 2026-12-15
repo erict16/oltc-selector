@@ -18,13 +18,22 @@ export function TopBar({
   lang: Lang;
   current: "home" | "mcp" | "cli" | "dsh" | "changelog" | "legal";
 }) {
-  /** A hairline shadow once the page moves under it. */
+  /** A hairline shadow once the page or either desktop column moves under it. */
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 4);
+    const on = () => {
+      const colScrolled = [...document.querySelectorAll<HTMLElement>(".col-scroll")].some(
+        (el) => el.scrollTop > 4,
+      );
+      setScrolled(window.scrollY > 4 || colScrolled);
+    };
     on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
+    window.addEventListener("scroll", on, { passive: true, capture: true });
+    window.addEventListener("resize", on, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", on, true);
+      window.removeEventListener("resize", on);
+    };
   }, []);
 
   const brand = (

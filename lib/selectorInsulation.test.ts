@@ -150,11 +150,172 @@ describe("engine", () => {
     expect(none.ok).toBe(false);
   });
 
-  it("a family with no grade letter says b was not checked", () => {
-    const r = top({ preferStructure: "compound", throughCurrentA: 350, umKv: 40.5, insulBBilKv: 300 });
-    const c = r.results[0]!.cautionsEn.find((x) => x.includes("carries no selector grade"));
-    expect(c).toBe("CV2 carries no selector grade: stated b insulation not checked.");
-    expect(localizeNote(c!, "tr")).not.toBe(c);
+  it("CV2 checks b / c1 / c2 against its own brochure table (Y rejects 300 kV b; D raises to 72.5 kV)", () => {
+    // Y star-neutral CV2 has b = 200 kV LI: auto moves to CM2 72.5C; compound lock falls back to 3xCV2I (no b inside).
+    const autoY = top({ preferStructure: "auto", throughCurrentA: 350, umKv: 40.5, connection: "Y", insulBBilKv: 300 });
+    expect(autoY.results[0]!.model).toMatch(/^CM2III-500Y\/72\.5C-/);
+    const compY = top({ preferStructure: "compound", throughCurrentA: 350, umKv: 40.5, connection: "Y", insulBBilKv: 300 });
+    expect(compY.results[0]!.model).toMatch(/^3xCV2I-350\/40\.5-/);
+    // D connection CV2: 40.5 has b1=200 LI, 72.5 has b1=350 LI → steps up to 72.5.
+    const compD = top({ preferStructure: "compound", throughCurrentA: 350, umKv: 40.5, connection: "D", insulBBilKv: 300 });
+    expect(compD.results[0]!.model).toMatch(/^CV2III-350D\/72\.5-/);
+    // CV2 12-contact a AC is 60 kV (10-contact is 50 kV); c1 at 72.5 is 400/100, at 126 is 470/120.
+    const c1Bump = top({ preferStructure: "compound", throughCurrentA: 350, umKv: 40.5, connection: "D", insulC1BilKv: 450 });
+    expect(c1Bump.results[0]!.model).toMatch(/^CV2III-350D\/126-/);
+  });
+
+  it("CV / SV check pitch-dependent a (12-contact 180 LI) and 40.5 kV earth 85/225 kV", () => {
+    // 12-contact CV (pm 10 → 12211W, pitch 12) has a = 180 LI; 190 LI must reject CV and pick CM.
+    const cv12 = top({
+      medium: "oil",
+      preferVacuum: false,
+      preferStructure: "auto",
+      throughCurrentA: 300,
+      umKv: 40.5,
+      plusMinusSteps: 10,
+      positions: 21,
+      midPositions: 1,
+      pitch: 12,
+      stepVoltageV: 1000,
+      acrossTapBilKv: 190,
+    });
+    expect(cv12.results[0]!.seriesCode).toBe("CM");
+    // 40.5 kV oil compound earth BIL is 225 kV; 250 kV earth BIL moves CV to 72.5 kV.
+    const earth = top({
+      medium: "oil",
+      preferVacuum: false,
+      preferStructure: "compound",
+      throughCurrentA: 300,
+      umKv: 40.5,
+      stepVoltageV: 1000,
+      bilKv: 250,
+    });
+    expect(earth.results[0]!.model).toMatch(/^CVIII-350Y\/72\.5-/);
+    expect(earth.results[0]!.earthBilKv).toBe(350);
+  });
+
+  it("HWV checks a / b / c1 / c2 (40.5 a=135 LI bumps to 72.5 a=265 LI; >265 fails)", () => {
+    const bump = top({
+      mounting: "on_tank",
+      preferStructure: "auto",
+      throughCurrentA: 400,
+      umKv: 40.5,
+      acrossTapBilKv: 200,
+    });
+    expect(bump.ok).toBe(true);
+    expect(bump.results[0]!.model).toMatch(/^HWVIII-400Y\/72\.5-/);
+    const over = top({
+      mounting: "on_tank",
+      preferStructure: "auto",
+      throughCurrentA: 400,
+      umKv: 40.5,
+      acrossTapBilKv: 300,
+    });
+    expect(over.ok).toBe(false);
+  });
+
+  it("dry CVT (a=50/15, b=75/35) and CZ (a=80/20 @40.5, 120/27 @72.5) do not inherit CV2 200/50", () => {
+    const cvtOk = top({
+      mounting: "dry_type",
+      medium: "dry",
+      preferStructure: "auto",
+      regulation: "linear",
+      plusMinusSteps: undefined,
+      midPositions: 0,
+      positions: 5,
+      throughCurrentA: 150,
+      umKv: 12,
+      stepVoltageV: 400,
+      acrossTapBilKv: 50,
+      insulBBilKv: 75,
+    });
+    expect(cvtOk.ok).toBe(true);
+    expect(cvtOk.results[0]!.seriesCode).toBe("CVT");
+
+    const cvtOver = top({
+      mounting: "dry_type",
+      medium: "dry",
+      preferStructure: "auto",
+      regulation: "linear",
+      plusMinusSteps: undefined,
+      midPositions: 0,
+      positions: 5,
+      throughCurrentA: 150,
+      umKv: 12,
+      stepVoltageV: 400,
+      acrossTapBilKv: 100,
+    });
+    expect(cvtOver.ok).toBe(true);
+    // CVT (50 LI) and CZ 40.5 (80 LI) both reject 100 LI → bumps to 3xCZI at 72.5 kV (120 LI).
+    expect(cvtOver.results[0]!.model).toMatch(/^3xCZI-500\/72\.5-/);
+
+    const czOver = top({
+      mounting: "dry_type",
+      medium: "dry",
+      preferStructure: "auto",
+      regulation: "linear",
+      plusMinusSteps: undefined,
+      midPositions: 0,
+      positions: 9,
+      throughCurrentA: 400,
+      umKv: 40.5,
+      stepVoltageV: 500,
+      acrossTapBilKv: 150,
+    });
+    expect(czOver.ok).toBe(false);
+    expect(czOver.errorsZh[0]).not.toContain("选择器等级");
+    expect(localizeNote(czOver.errorsEn[0]!, "es")).not.toBe(czOver.errorsEn[0]);
+
+    // Dry CZ is linear-only: ±2 on a tender line gives 5 positions, not reversing 7.
+    let dryOut = "";
+    runCli(
+      ["--line", "1.6MVA 10kV±2×2.5%/0.4kV Dyn11", "--tap", "line", "--winding", "delta", "--mount", "dry", "--across-li", "100", "--no-update-check"],
+      { stdout: (s) => (dryOut += s), stderr: () => {} },
+    );
+    expect(dryOut.split(/\r?\n/)[0]).toBe("3xCZI-500/72.5-5");
+    // CLI --earth-li checks each family's own brochure earth table (OCTC 72.5 is 325 kV; HWDK 72.5 is 400 kV).
+    expect(first("--octc --iu 600 --um 72.5 --pos 5 --conn Y --earth-li 350")).toBe("WSLIV-600Y/126-6x5A");
+    expect(first("--mount reactor --iu 1500 --um 72.5 --earth-li 400 --b-li 350 --across-li 250")).toBe(
+      "HWDKIII-1500/72.5-17",
+    );
+  });
+
+  it("HWDK reactor checks a=250/70, b=250/95 @40.5 → 400/140 @72.5, and 72.5 earth 400 kV LI", () => {
+    const r = top({
+      mounting: "reactor",
+      medium: "oil",
+      preferVacuum: false,
+      preferStructure: "auto",
+      throughCurrentA: 1500,
+      umKv: 40.5,
+      bilKv: 400,
+      insulBBilKv: 350,
+      acrossTapBilKv: 250,
+    });
+    expect(r.ok).toBe(true);
+    expect(r.results[0]!.model).toMatch(/^HWDKIII-1500\/72\.5-/);
+    expect(r.results[0]!.earthBilKv).toBe(400);
+    const overA = top({
+      mounting: "reactor",
+      medium: "oil",
+      preferVacuum: false,
+      preferStructure: "auto",
+      throughCurrentA: 1500,
+      umKv: 72.5,
+      acrossTapBilKv: 300,
+    });
+    expect(overA.ok).toBe(false);
+  });
+
+  it("SHZVG C-grade b covers 365 kV LI per HM0.154.7201 Table 4-3", () => {
+    expect(internalInsulation("shzvg", "C").b_li).toBe(365);
+    const r = top({
+      throughCurrentA: 1300,
+      umKv: 72.5,
+      insulBBilKv: 365,
+    });
+    expect(r.ok).toBe(true);
+    expect(r.results[0]!.model).toMatch(/^SHZVGIII-1300Y\/72\.5C-/);
   });
 });
 
@@ -212,5 +373,79 @@ describe("form", () => {
     const off = toOctc(typed);
     expect(off.input.insulC1BilKv).toBeUndefined();
     expect(off.input.acrossTapBilKv).toBe(350);
+    expect(off.input.insulBPfKv).toBe(82);
+  });
+});
+
+describe("OCTC brochure Table 3 & Table 4 rules", () => {
+  const OCTC_BASE: SelectInput = {
+    ...BASE,
+    dutyKind: "octc",
+    medium: "oil",
+    preferVacuum: false,
+    preferStructure: "auto",
+    regulation: "linear",
+    plusMinusSteps: undefined,
+    midPositions: 0,
+    positions: 5,
+  };
+  const top = (more: Partial<SelectInput>) => selectOltc({ ...OCTC_BASE, ...more });
+
+  it("WSL II Y (neutral reversing) upgrades to II D when phase-to-phase b exceeds 70/170 kV", () => {
+    const res = top({
+      octcSeries: "II",
+      throughCurrentA: 600,
+      umKv: 72.5,
+      positions: 5,
+      connection: "Y",
+      insulBBilKv: 325,
+      insulBPfKv: 140,
+    });
+    expect(res.ok).toBe(true);
+    expect(res.results[0]!.model).toBe("WSLII-600D/72.5-6x5A");
+  });
+
+  it("WSL VI (Y-D change-over) selects 3x2B without Y/D at 72.5 kV and stops at 126 kV", () => {
+    const res = top({
+      octcSeries: "VI",
+      throughCurrentA: 600,
+      umKv: 72.5,
+      positions: 5,
+    });
+    expect(res.ok).toBe(true);
+    expect(res.results[0]!.model).toBe("WSLVI-600/72.5-3x2B");
+
+    const hi = top({
+      octcSeries: "VI",
+      throughCurrentA: 600,
+      umKv: 170,
+      positions: 5,
+    });
+    expect(hi.ok).toBe(false);
+  });
+
+  it("OCTC earth insulation at 72.5 kV is 140/325 kV and --contact 9x8 derives 8 positions", () => {
+    const res = top({
+      throughCurrentA: 600,
+      umKv: 72.5,
+      positions: undefined,
+      plusMinusSteps: undefined,
+      octcContact: "9x8",
+      connection: "D",
+    });
+    expect(res.ok).toBe(true);
+    expect(res.results[0]!.model).toBe("WSLIV-600D/72.5-9x8D");
+    expect(res.results[0]!.positions).toBe(8);
+    expect(res.results[0]!.earthPfKv).toBe(140);
+    expect(res.results[0]!.earthBilKv).toBe(325);
+
+    const raised = top({
+      throughCurrentA: 600,
+      umKv: 72.5,
+      positions: 5,
+      bilKv: 350,
+    });
+    expect(raised.ok).toBe(true);
+    expect(raised.results[0]!.umKv).toBe(126);
   });
 });

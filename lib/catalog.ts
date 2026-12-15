@@ -31,6 +31,49 @@ export const EARTH_INSULATION: Record<
   363: { pf: 510, bil: 1175 },
 };
 
+/**
+ * Off-circuit (OCTC) earth insulation differences from OLTC (WSL brochure Table 4
+ * and drum OCTC brochure Table 4: 40.5 kV is 85/200, 72.5 kV is 140/325).
+ */
+export const OCTC_EARTH_INSULATION: Record<number, { pf: number; bil: number }> = {
+  ...EARTH_INSULATION,
+  40.5: { pf: 85, bil: 200 },
+  72.5: { pf: 140, bil: 325 },
+};
+
+/**
+ * Per-family OLTC earth insulation differences from the SHZV/HWV default table:
+ *  - CV2 (HM0.154.5601 Table 2-1 / 4-2): 40.5 kV = 95 / 250
+ *  - CV / SV (HM0.154.001 Table 1 / 3): 40.5 kV = 85 / 225
+ *  - CZ dry (HM0.154.1102 Table 2): 40.5 kV = 85 / 200
+ *  - HWDK reactor (HM0.460.5801 Table 3-1): 40.5 kV = 95 / 250, 72.5 kV = 140 / 400
+ */
+const SERIES_EARTH_INSULATION: Record<
+  string,
+  Partial<Record<number, { pf: number; bil: number }>>
+> = {
+  cv2: { 40.5: { pf: 95, bil: 250 } },
+  cv: { 40.5: { pf: 85, bil: 225 } },
+  sv: { 40.5: { pf: 85, bil: 225 } },
+  cz: { 40.5: { pf: 85, bil: 200 } },
+  hwdk: {
+    40.5: { pf: 95, bil: 250 },
+    72.5: { pf: 140, bil: 400 },
+  },
+};
+
+export function earthInsulationFor(
+  um: number,
+  octc = false,
+  seriesId?: string,
+): { pf: number; bil: number } | undefined {
+  if (!octc && seriesId) {
+    const own = SERIES_EARTH_INSULATION[seriesId]?.[um];
+    if (own) return own;
+  }
+  return (octc ? OCTC_EARTH_INSULATION : EARTH_INSULATION)[um];
+}
+
 /** Discrete Um choices for UI dropdown (brochure + 2025 sales). No 35 / 69 — those are HWDK Un. */
 export const UM_OPTIONS_KV = [
   12, 17.5, 40.5, 72.5, 126, 145, 170, 252, 300, 363,
@@ -185,7 +228,8 @@ const CM_INSULATION: Partial<Record<SelectorSize, InternalInsulation>> = {
  *  - CM2 / CM Table 2: C a = 350 kV LI (SHZV 365); c1 and c2 lower on B, C
  *    and D (B c1 485 / 143, C c1 545 / 178, D c1 590 / 208).
  *  - CMD Table 2 (HM0.154.1901): D a / b = 490 kV LI (SHZV 460).
- * SHZV / SDZV / SHZVG keep the default table.
+ *  - SHZVG Table 4-3 (HM0.154.7201): C b = 365 kV LI (SHZV 350).
+ * SHZV / SDZV keep the default table.
  */
 export const INTERNAL_INSULATION_BY_FAMILY: Record<
   string,
@@ -194,7 +238,111 @@ export const INTERNAL_INSULATION_BY_FAMILY: Record<
   cm2: CM_INSULATION,
   cm: CM_INSULATION,
   cmd: { D: ins([490, 105], [490, 146], [590, 225], [590, 225]) },
+  shzvg: { C: ins([365, 82], [365, 82], [550, 180], [550, 195]) },
 };
+
+/**
+ * Brochure internal insulation (a / b / c1 / c2, kV: LI / AC) for OLTC families
+ * that do not carry a selector grade letter (CV2, CV, SV, HWV, CVT, CZ, HWDK).
+ * Returns null only for unknown series.
+ */
+export function fixedInternalInsulation(
+  seriesId: string,
+  um: number,
+  conn: "Y" | "D",
+  pitch = 10,
+): InternalInsulation | null {
+  switch (seriesId) {
+    case "cv2": {
+      // HM0.154.5601 Table 4-1 (with HM0.154.4101 Table 2 for star-neutral b).
+      // Conservative D floors b1 and c21 are used for phase-to-phase distances.
+      const a: [number, number] = pitch >= 12 ? [200, 60] : [200, 50];
+      const b: [number, number] =
+        conn === "D"
+          ? um <= 40.5 + 0.1
+            ? [200, 70]
+            : um <= 72.5 + 0.1
+              ? [350, 140]
+              : um <= 126 + 0.1
+                ? [550, 230]
+                : [650, 275]
+          : um <= 40.5 + 0.1
+            ? [200, 50]
+            : um <= 72.5 + 0.1
+              ? [200, 60]
+              : [200, 85];
+      const c1: [number, number] =
+        um <= 72.5 + 0.1 ? [400, 100] : um <= 126 + 0.1 ? [470, 120] : [500, 130];
+      const c2: [number, number] =
+        conn === "D"
+          ? um <= 40.5 + 0.1
+            ? [250, 80]
+            : um <= 72.5 + 0.1
+              ? [490, 165]
+              : um <= 126 + 0.1
+                ? [570, 240]
+                : [730, 285]
+          : [200, 85];
+      return ins(a, b, c1, c2);
+    }
+    case "cv":
+    case "sv": {
+      // HM0.154.001 Table 2 (note under Fig. 9: terminal 0 to upper selector = a).
+      const a: [number, number] =
+        pitch >= 14 ? [170, 50] : pitch >= 12 ? [180, 50] : [200, 50];
+      const b: [number, number] =
+        conn === "D"
+          ? um <= 40.5 + 0.1
+            ? [225, 85]
+            : [350, 140]
+          : [200, 70];
+      return ins(a, b, a, [350, 140]);
+    }
+    case "hwv": {
+      // HM0.460.5001 Table 3.
+      const a: [number, number] =
+        um <= 17.5 + 0.1 ? [105, 45] : um <= 40.5 + 0.1 ? [135, 50] : [265, 50];
+      const b: [number, number] =
+        conn === "D"
+          ? um <= 17.5 + 0.1
+            ? [150, 50]
+            : um <= 40.5 + 0.1
+              ? [200, 80]
+              : [325, 140]
+          : a;
+      return ins(a, b, [500, 145], [500, 145]);
+    }
+    case "cvt": {
+      // HM0.154.3301 Table 1 (12 kV dry-type, linear only).
+      return ins([50, 15], [75, 35], [50, 15], [75, 35]);
+    }
+    case "cz": {
+      // HM0.154.1102 Table 1 & Table 2 (dry-type 40.5 / 72.5 kV).
+      const a: [number, number] = um <= 40.5 + 0.1 ? [80, 20] : [120, 27];
+      const b: [number, number] = um <= 40.5 + 0.1 ? [200, 85] : [350, 140];
+      return ins(a, b, a, b);
+    }
+    case "hwdk": {
+      // HM0.460.5801 Table 3-1 (reactor-type 40.5 / 72.5 kV).
+      const b: [number, number] = um <= 40.5 + 0.1 ? [250, 95] : [400, 140];
+      return ins([250, 70], b, [250, 70], b);
+    }
+    default:
+      return null;
+  }
+}
+
+/** True when every stated distance in `need` fits within `table` (0.5 kV rounding). */
+export function coversInternalTable(
+  table: InternalInsulation,
+  need: InternalNeed,
+): boolean {
+  return INTERNAL_DISTANCES.every((d) =>
+    (["li", "pf"] as const).every(
+      (test) => table[`${d}_${test}`] + 0.5 >= (need[d]?.[test] ?? 0),
+    ),
+  );
+}
 
 /** Internal insulation of this grade on this family (default: SHZV table). */
 export function internalInsulation(
@@ -1042,16 +1190,202 @@ export function umForEarthInsulation(
   umKv: number,
   bilKv?: number,
   pfKv?: number,
+  octc = false,
 ): number | null {
   const needBil = bilKv ?? 0;
   const needPf = pfKv ?? 0;
-  const classes = Object.keys(EARTH_INSULATION)
+  const table = octc ? OCTC_EARTH_INSULATION : EARTH_INSULATION;
+  const classes = Object.keys(table)
     .map(Number)
     .sort((a, b) => a - b);
   for (const u of classes) {
     if (u < umKv - 0.01) continue;
-    const e = EARTH_INSULATION[u]!;
+    const e = table[u]!;
     if (e.bil + 0.5 >= needBil && e.pf + 0.5 >= needPf) return u;
   }
   return null;
+}
+
+/**
+ * Operating positions a WSL/WDL cage contact covers (brochure Fig. 1:
+ * contact pitch × operating positions, e.g. 6x5 → 5, 9x8 → 8, 12x11 → 11,
+ * 18x17 → 17). Special bridging / change-over codes keep their operating band.
+ */
+export function wslOperatingPositions(contact: string): number {
+  const c = contact.trim().toLowerCase().replace(/[×*✕]/g, "x");
+  if (c === "12x12" || c === "12x2") return 11;
+  if (c === "5x2" || c === "4x2" || c === "3x2" || c === "4x3" || c === "5x4") return 5;
+  const m = /^(\d+)x(\d+)$/.exec(c);
+  if (!m) return 5;
+  return Number(m[2]) || 5;
+}
+
+const WSL_BROCHURE_UMS = new Set([12, 72.5, 126, 170, 252]);
+
+/**
+ * WSL/WDL cage internal insulation a (across tap winding, same phase) from
+ * brochure Table 3 (kV: 50 Hz 1 min AC / 1.2/50 µs LI).
+ * Brochure Table 3 covers Um 12 / 72.5 / 126 / 170 / 252 (not 40.5 or 145).
+ * Type A Ø350 and B Ø500 cover 2–5 positions; D Ø600 covers 2–11; E Ø750 covers 2–17.
+ */
+export function wslAcrossTapWithstand(
+  size: SelectorSize,
+  positions: number,
+  um: number,
+  currentA = 600,
+  roman?: string,
+): { pf: number; li: number } | null {
+  if (!WSL_BROCHURE_UMS.has(um)) return null;
+  if (roman === "VI") {
+    if (um > 126 + 0.1) return null;
+    if (size === "A") {
+      return um <= 12 + 0.1 && currentA <= 800 + 0.1 ? { pf: 50, li: 125 } : null;
+    }
+    if (size === "B") return um <= 72.5 + 0.1 ? { pf: 140, li: 325 } : null;
+    if (size === "D") return { pf: 275, li: 650 };
+    return null;
+  }
+  if (positions <= 5) {
+    if (size === "A") {
+      if (currentA > 800 + 0.1 || um > 126 + 0.1) return null;
+      return { pf: 65, li: 158 };
+    }
+    if (size === "B") return um <= 252 + 0.1 ? { pf: 90, li: 258 } : null;
+    if (size === "D") return um >= 72.5 - 0.1 && um <= 252 + 0.1 ? { pf: 185, li: 450 } : null;
+    if (size === "E") return um >= 72.5 - 0.1 && um <= 252 + 0.1 ? { pf: 275, li: 650 } : null;
+    return null;
+  }
+  if (positions <= 11) {
+    if (um < 72.5 - 0.1 || um > 126 + 0.1) return null;
+    if (size === "D") return { pf: 50, li: 125 };
+    if (size === "E") return { pf: 115, li: 280 };
+    return null;
+  }
+  if (positions <= 17) {
+    if (um < 72.5 - 0.1 || um > 126 + 0.1) return null;
+    if (size === "E") return { pf: 38, li: 75 };
+    return null;
+  }
+  return null;
+}
+
+/**
+ * WSL/WDL cage phase-to-phase insulation b (between tap windings of different
+ * phases) from brochure Table 3 (kV: AC / LI).
+ * Y = neutral point (IV Y, II Y); D = line end / delta / any connection (IV D, V, VII, II D);
+ * VI (Y-D) and VIII (series-parallel) carry b up to 126 kV.
+ */
+export function wslPhaseBWithstand(
+  um: number,
+  conn: "Y" | "D",
+  roman: string,
+  size: SelectorSize,
+): { pf: number; li: number } | null {
+  if (roman === "VI" || roman === "VIII") {
+    if (um <= 12 + 0.1) return { pf: 50, li: 125 };
+    if (um <= 72.5 + 0.1) return { pf: 140, li: 325 };
+    if (um <= 126 + 0.1) return { pf: 230, li: 550 };
+    return null;
+  }
+  const starNeutral = conn === "Y" && (roman === "IV" || roman === "II");
+  if (starNeutral) {
+    if (um <= 12 + 0.1) return { pf: 50, li: 125 };
+    if (um <= 72.5 + 0.1) return { pf: 70, li: 170 };
+    if (um <= 145 + 0.1) return { pf: 90, li: 258 };
+    if (um <= 170 + 0.1) {
+      if (roman === "II") return { pf: 325, li: 750 };
+      return size === "D" || size === "E"
+        ? { pf: 325, li: 750 }
+        : { pf: 105, li: 240 };
+    }
+    if (um <= 252 + 0.1) {
+      if (roman === "II" && size !== "B") return null;
+      return { pf: 118, li: 270 };
+    }
+    return null;
+  }
+  // D (any connection / line end), V (single-bridging), VII (double-bridging)
+  if (um <= 12 + 0.1) return { pf: 50, li: 125 };
+  if (um <= 72.5 + 0.1) return { pf: 140, li: 325 };
+  if (um <= 145 + 0.1) return { pf: 230, li: 550 };
+  if (um <= 170 + 0.1) return { pf: 325, li: 750 };
+  return null;
+}
+
+/**
+ * WSG / WDG drum internal insulation a (across tap) and b (phase-to-phase)
+ * from the drum OCTC brochure Table 3 (kV: AC / LI).
+ */
+export function wsgInternalWithstand(
+  um: number,
+  conn: "Y" | "D",
+): { a: { pf: number; li: number }; b: { pf: number; li: number } } | null {
+  const a =
+    um <= 12 + 0.1
+      ? { pf: 18, li: 54 }
+      : um <= 40.5 + 0.1
+        ? { pf: 30, li: 90 }
+        : um <= 72.5 + 0.1
+          ? { pf: 45, li: 140 }
+          : um <= 126 + 0.1
+            ? { pf: 55, li: 175 }
+            : um <= 252 + 0.1
+              ? { pf: 90, li: 285 }
+              : null;
+  if (!a) return null;
+  const b =
+    conn === "Y"
+      ? um <= 12 + 0.1
+        ? { pf: 30, li: 65 }
+        : um <= 40.5 + 0.1
+          ? { pf: 40, li: 120 }
+          : { pf: 50, li: 150 }
+      : um <= 12 + 0.1
+        ? { pf: 35, li: 75 }
+        : um <= 40.5 + 0.1
+          ? { pf: 85, li: 200 }
+          : um <= 72.5 + 0.1
+            ? { pf: 140, li: 325 }
+            : um <= 126 + 0.1
+              ? { pf: 230, li: 550 }
+              : { pf: 460, li: 1050 };
+  return { a, b };
+}
+
+const WSL_CAGE_ORDER: SelectorSize[] = ["A", "B", "D", "E"];
+
+/**
+ * Smallest WSL/WDL cage diameter letter (A/B/D/E) covering operating positions,
+ * current (A ≤ 800 A), Um, and any stated across-tap withstand a.
+ * Returns null when the stated a stress exceeds every cage on this Um.
+ */
+export function resolveWslCageSize(
+  um: number,
+  currentA: number,
+  contact: string,
+  requested?: SelectorSize | "auto",
+  needALi = 0,
+  needAPf = 0,
+  roman?: string,
+): { size: SelectorSize | null; raisedFrom?: SelectorSize } {
+  const pos = wslOperatingPositions(contact);
+  const typed: SelectorSize | null =
+    requested && requested !== "auto"
+      ? requested === "DE"
+        ? "E"
+        : requested === "C"
+          ? "D"
+          : requested
+      : null;
+  const startIdx = typed ? Math.max(0, WSL_CAGE_ORDER.indexOf(typed)) : 0;
+  for (let i = startIdx; i < WSL_CAGE_ORDER.length; i++) {
+    const cand = WSL_CAGE_ORDER[i]!;
+    const w = wslAcrossTapWithstand(cand, pos, um, currentA, roman);
+    if (!w) continue;
+    if (needALi > 0 && w.li + 0.5 < needALi) continue;
+    if (needAPf > 0 && w.pf + 0.5 < needAPf) continue;
+    if (typed && cand !== typed) return { size: cand, raisedFrom: typed };
+    return { size: cand };
+  }
+  return { size: null };
 }

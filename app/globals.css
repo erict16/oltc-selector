@@ -883,6 +883,7 @@ select.row-control,
   background: var(--surface-2);
 }
 .plate-badge {
+  position: relative;
   display: inline-flex;
   height: 1.625rem;
   min-width: 0;
@@ -1408,9 +1409,14 @@ select.row-control,
   .page .plate li > div > button + button {
     display: none !important;
   }
+  .selector-page {
+    height: auto !important;
+    overflow: visible !important;
+  }
   .page-grid {
     display: block !important;
     max-width: none !important;
+    height: auto !important;
     padding: 0 !important;
   }
   .page .plate,
@@ -1419,6 +1425,8 @@ select.row-control,
   }
   .page .plate {
     flex: none !important;
+    min-height: 0 !important;
+    margin-bottom: 0 !important;
   }
   .result-pane {
     height: auto !important;
@@ -1494,31 +1502,66 @@ select.row-control,
    window rides up with the page at the very end, held by its column
    (2026-11-14: a stretched panel left a gap; an inner scroll hid 其他可选). */
 @media (min-width: 1024px) {
-  .page {
-    /* the grid's bottom padding: what is left under the two columns */
+  .selector-page {
+    --topbar-h: 3.5rem;
     --below-columns: 2.5rem;
+    --col-gutter: max(2rem, calc((100vw - 1280px) / 2 + 2rem));
+    height: 100dvh;
+    overflow: hidden;
   }
-  /* On a window taller than the page the row must not stretch past the form. */
-  .page-grid {
-    align-content: start;
+  .selector-page.is-embed {
+    --topbar-h: 0px;
   }
-  /* The column takes the form's height and adds none of its own. */
-  .result-pane {
-    height: 0;
-    min-height: 100%;
+  .selector-page .topbar {
+    flex-shrink: 0;
   }
-  .page .plate {
-    position: sticky;
-    top: 4.5rem;
-    /* max(content, min(window room, form height)); an open 其他可选
-       adds its own height, so it grows the card instead of the sketch
-       giving way under it. */
-    flex: 0 1 calc(100dvh - 4.5rem - var(--below-columns) + var(--alts-extra, 0px));
-    transition: flex-basis 200ms ease-out;
+  /* Two independent scroll columns spanning the full viewport width so
+     scrolling in the outer margins still moves the nearer column, while
+     cards keep the exact 1280px centered 2:3 geometry (2026-12-15 Eric). */
+  .selector-page .page-grid {
+    max-width: none;
+    flex: 1 1 0;
+    min-height: 0;
+    align-items: stretch;
+    align-content: stretch;
+    gap: 0;
+    padding: 0;
+    grid-template-columns:
+      calc(var(--col-gutter) + max(25rem, (min(100vw, 1280px) - 6rem) * 0.4) + 1rem)
+      minmax(0, 1fr);
   }
-  /* The card moves as one piece: useStickyBoth sets its top so a card
-     taller than the window scrolls with the page to its foot. The type no
-     longer pins on its own over the body (2026-11-17 Eric). */
+  .selector-page .col-scroll {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+    padding-top: 2rem;
+    padding-bottom: 1px;
+  }
+  .selector-page .col-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .selector-page .form-col {
+    padding-left: var(--col-gutter);
+    padding-right: 1rem;
+  }
+  .selector-page .result-pane {
+    padding-left: 1rem;
+    padding-right: var(--col-gutter);
+  }
+  .selector-page .sheet,
+  .selector-page .plate {
+    margin-bottom: var(--below-columns);
+  }
+  .selector-page .plate {
+    position: static;
+    /* Fill the visible column room when short; grow downward by --alts-extra
+       so the sketch stays generous and 其他可选 scrolls cleanly. */
+    flex: 0 0 auto;
+    min-height: calc(100dvh - var(--topbar-h) - 2rem - var(--below-columns) + var(--alts-extra, 0px));
+    transition: min-height 200ms ease-out;
+  }
   .plate-body {
     display: flex;
     flex: 1 0 auto;
@@ -3402,6 +3445,14 @@ html.lang-wait body {
   color: var(--color-ink);
   white-space: nowrap;
 }
+.log-notes li a.log-link {
+  color: var(--color-accent);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+.log-notes li a.log-link:hover {
+  text-decoration: underline;
+}
 .log-born {
   margin: 0;
   padding: 0 0 1rem 1.75rem;
@@ -4947,6 +4998,12 @@ html[data-theme="dark"] .theme-btn .theme-on-dark {
 /* The full-bleed gradient is 100vw wide; clip its overflow under the desktop
    scrollbar (clip, not hidden, keeps the sticky header). No padding shift,
    so the header sits exactly as on every other page. */
+html:has(.plugin-page) {
+  background: var(--doc-bg);
+  scrollbar-gutter: stable both-edges;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--ink-rgb) / 0.18) transparent;
+}
 body:has(.land.dsh) {
   background: var(--doc-bg);
   overflow-x: clip;

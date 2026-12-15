@@ -1,6 +1,6 @@
 "use client";
 
-import { EARTH_INSULATION } from "@/lib/catalog";
+import { earthInsulationFor } from "@/lib/catalog";
 import { formatUmKv } from "@/lib/deriveUm";
 import { isOctc as formIsOctc, type FormState } from "@/lib/formState";
 import { t, type Lang } from "@/lib/i18n";
@@ -23,8 +23,8 @@ const EARTH_UM_OPTIONS = [40.5, 72.5, 126, 145, 170, 252, 300, 363] as const;
  * One spelling for an insulation class everywhere it is picked: the Um plus
  * the AC / LI a tender states, written like the card's 对地工频/雷电 value.
  */
-function earthUmLabel(um: number): string {
-  const e = EARTH_INSULATION[um];
+function earthUmLabel(um: number, octc: boolean): string {
+  const e = earthInsulationFor(um, octc);
   const kv = `${formatUmKv(um)} kV`;
   return e ? `${kv} · ${e.pf} / ${e.bil}` : kv;
 }
@@ -152,11 +152,11 @@ export function TransformerSection({
                   result card. */}
               <option value="0">{t(lang, "earthRuleNone")}</option>
               {earthUm > 0 && !(EARTH_UM_OPTIONS as readonly number[]).includes(earthUm) ? (
-                <option value={String(earthUm)}>{earthUmLabel(earthUm)}</option>
+                <option value={String(earthUm)}>{earthUmLabel(earthUm, isOctc)}</option>
               ) : null}
               {EARTH_UM_OPTIONS.map((u) => (
                 <option key={u} value={String(u)}>
-                  {earthUmLabel(u)}
+                  {earthUmLabel(u, isOctc)}
                 </option>
               ))}
             </FieldSelect>

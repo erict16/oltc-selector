@@ -1,9 +1,11 @@
 import {
-  EARTH_INSULATION,
+  earthInsulationFor,
   FAMILY_MIN_RANK,
   SERIES,
   coveringUms,
   coversAcrossTap,
+  coversInternalTable,
+  fixedInternalInsulation,
   internalPeak,
   type InternalNeed,
   defaultSelectorSizeForUm,
@@ -11,9 +13,12 @@ import {
   nearestUm,
   phaseToken,
   resolveSelectorSize,
+  resolveWslCageSize,
   SIZE_ORDER,
   stepCapacityKva,
-  umForEarthInsulation,
+  wsgInternalWithstand,
+  wslOperatingPositions,
+  wslPhaseBWithstand,
 } from "./catalog";
 import {
   commercialTypeExists,
@@ -107,20 +112,23 @@ export function octcContactCode(
   // (6x5 for 17 positions gave WSLIV-800D/72.5-6x5A).
   if (hinted && pos != null && octcContactPositions(hinted) < pos) return "";
   if (hinted) return hinted;
-  // 2026-11-04: every sold WSLVIII is 5x2 (web has no contact field). More
-  // positions keep the derivation, so the list decides.
+  // 2026-11-04: every sold WSLVIII is 5x2 and every sold WSLVI is 3x2 (web has no contact field).
   if (input.octcSeries === "VIII" && (pos == null || pos <= 5)) return "5x2";
-  if (pos == null || pos <= 6) return "6x5";
-  if (pos <= 7) return "7x6";
-  if (pos <= 8) return "8x7";
-  if (pos <= 9) return "9x8";
-  if (pos <= 10) return "10x9";
-  if (pos <= 12) return "12x11";
-  if (pos <= 16) return "16x15";
+  if (input.octcSeries === "VI" && (pos == null || pos <= 5)) return "3x2";
+  // Brochure Fig. 1: pitch × operating positions (6x5 → 5, 9x8 → 8, 12x11 → 11, 18x17 → 17).
+  if (pos == null || pos <= 5) return "6x5";
+  if (pos === 6) return "7x6";
+  if (pos === 7) return "8x7";
+  if (pos === 8) return "9x8";
+  if (pos === 9) return "10x9";
+  if (pos === 10) return "11x10";
+  if (pos <= 11) return "12x11";
+  if (pos <= 13) return "14x13";
+  if (pos <= 15) return "16x15";
   return "18x17";
 }
 
-/** WSL size letter from 2025 list / OS. */
+/** WSL cage diameter letter (A/B/D/E) from brochure Table 1 & Table 3. */
 export function octcSizeLetter(
   um: number,
   contact: string,
@@ -132,13 +140,12 @@ export function octcSizeLetter(
     return requested;
   }
   const c = contact.toLowerCase();
-  if (c === "18x17" || c === "16x15") return "E";
-  if (c === "12x11" || c === "10x9" || c === "12x12") return "D";
-  // 2026-11-04: sales write A up to 145 kV (126-6x5A ×5). The letter may be
-  // an inner-insulation size, so a stated across-tap stress keeps B above 72.5.
+  if (c === "18x17" || c === "16x15" || c === "14x13") return "E";
+  if (["7x6", "8x7", "9x8", "10x9", "11x10", "12x11", "12x12", "12x7", "12x2"].includes(c)) return "D";
+  // 2–5 positions: A (Ø350) up to 145 kV when no across-tap stress bumps to B (Ø500).
   if (
     um <= (acrossTapGiven ? 72.5 : 145) + 0.1 &&
-    ["6x5", "4x5", "5x4", "5x2", "4x3", "3x2", "7x6"].includes(c)
+    ["6x5", "4x5", "5x4", "5x2", "4x3", "3x2"].includes(c)
   ) {
     return "A";
   }
@@ -219,22 +226,35 @@ function seriesTap(s: SeriesDef, tap: ResolvedTap, reg: Regulation): ResolvedTap
   return { ...tap, pitch, tapCode, standard: guideRow };
 }
 
-/**
- * Compound types have fixed internal insulation (no B/C/D letter).
- * CV2 Table 4-1: across-tap (a) ~200 kV LI — reject if duty needs more.
- */
-function compoundCoversAcrossTap(
-  s: SeriesDef,
-  input: SelectInput,
-): boolean {
-  if (s.structure !== "compound") return true;
-  const needBil = input.acrossTapBilKv ?? 0;
-  const needPf = input.acrossTapPfKv ?? 0;
-  if (needBil <= 0 && needPf <= 0) return true;
-  // Conservative compound internal a-distance (CV/CV2 family)
-  const aLi = 200;
-  const aPf = 50;
-  return aLi + 0.5 >= needBil && aPf + 0.5 >= needPf;
+/** True when the user stated any internal withstand distance (a / b / c1 / c2). */
+function hasInternalStress(input: SelectInput): boolean {
+  return (
+    (input.acrossTapBilKv ?? 0) > 0 ||
+    (input.acrossTapPfKv ?? 0) > 0 ||
+    (input.insulBBilKv ?? 0) > 0 ||
+    (input.insulBPfKv ?? 0) > 0 ||
+    (input.insulC1BilKv ?? 0) > 0 ||
+    (input.insulC1PfKv ?? 0) > 0 ||
+    (input.insulC2BilKv ?? 0) > 0 ||
+    (input.insulC2PfKv ?? 0) > 0
+  );
+}
+
+/** Ums of `s` at or above `input.umKv` whose own brochure earth withstand covers bilKv/pfKv. */
+function familyEarthCoveringUms(s: SeriesDef, input: SelectInput): number[] {
+  const needBil = input.bilKv ?? 0;
+  const needPf = input.pfKv ?? 0;
+  const octc = isOctcSeries(s);
+  return [...s.umKv]
+    .sort((a, b) => a - b)
+    .filter((u) => {
+      if (u < input.umKv - 0.1) return false;
+      if (needBil > 0 || needPf > 0) {
+        const e = earthInsulationFor(u, octc, s.id);
+        if (!e || e.bil + 0.5 < needBil || e.pf + 0.5 < needPf) return false;
+      }
+      return true;
+    });
 }
 
 /** The stated across-tap (a) pair, as the grade functions take it. */
@@ -333,7 +353,8 @@ function buildModelString(
       series.code,
     );
     // 2026-11-04: single-phase drum strings carry no Y/D (WDGIV-800/40.5-5x5A).
-    const ydToken = DRUM_SINGLE.has(series.id) ? "" : yd;
+    // VI (Y-D change-over) and VIII (series-parallel) omit Y/D in the brochure and list.
+    const ydToken = DRUM_SINGLE.has(series.id) || roman === "VI" || roman === "VIII" ? "" : yd;
     core = `${series.code}${roman}-${current}${ydToken}/${umToken}-${tapCode}`;
   } else if (series.code === "HWDK") {
     core = `${series.code}${phases}-${current}/${umToken}`;
@@ -501,18 +522,20 @@ function ratingCoversDuty(wanted: number, rating: number): boolean {
 
 function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false): Attempt[] {
   const out: Attempt[] = [];
-  const covering = coveringUms(input.umKv, s.umKv).filter(
-    (u) => u >= input.umKv - 0.1,
-  );
+  const eligible = familyEarthCoveringUms(s, input);
+  if (!eligible.length) return out;
+  const covering = coveringUms(eligible[0], eligible);
   if (!covering.length) return out;
   const um0 = covering[0];
+  const fixedWalk = !isOctcSeries(s) && !s.usesSelectorSize && hasInternalStress(input);
   // 126 twin only on the min-adequate families (CV2/CM2/…). SHZV extra Ums
   // crowd the ranked list and hide customer-locked oil CM rows.
   // OCTC never takes the twin: WSL @72.5 used to beat WSG @40.5 by 4 points.
   // 2026-11-04: except a cage lock. The list has 5 WSL rows at 40.5; the 35 kV
   // class cage sales are all WSL @72.5. The Um overshoot keeps 40.5 first.
-  const ums =
-    !isOctcSeries(s) && (FAMILY_MIN_RANK[s.id] ?? s.rank) < 40
+  const ums = fixedWalk
+    ? eligible
+    : !isOctcSeries(s) && (FAMILY_MIN_RANK[s.id] ?? s.rank) < 40
       ? covering
       : s.id === "wsl" && (input.preferStructure === "cage" || octcWide)
         ? covering
@@ -542,14 +565,16 @@ function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false): Atte
   if (s.id === "cz") {
     const curI = nearestCurrent(input.throughCurrentA, s.currents.I ?? []);
     if (curI != null && ratingCoversDuty(input.throughCurrentA, curI)) {
-      out.push({
-        series: s,
-        phases: "I",
-        current: curI,
-        um: um0,
-        // 2026-11-07: one CZI per phase; a single-phase job was quoted 3×CZI.
-        unitCount: input.phases === "I" ? 1 : input.phases === "II" ? 2 : 3,
-      });
+      for (const um of fixedWalk ? eligible : [um0]) {
+        out.push({
+          series: s,
+          phases: "I",
+          current: curI,
+          um,
+          // 2026-11-07: one CZI per phase; a single-phase job was quoted 3×CZI.
+          unitCount: input.phases === "I" ? 1 : input.phases === "II" ? 2 : 3,
+        });
+      }
     }
     return out;
   }
@@ -594,14 +619,16 @@ function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false): Atte
   ) {
     const curI = nearestCurrent(input.throughCurrentA, s.currents.I);
     if (curI != null) {
-      out.push({
-        series: s,
-        phases: "I",
-        current: curI,
-        um: um0,
-        unitCount: input.phases === "II" ? 2 : 3,
-        deltaForced: connIllegal,
-      });
+      for (const um of fixedWalk ? eligible : [um0]) {
+        out.push({
+          series: s,
+          phases: "I",
+          current: curI,
+          um,
+          unitCount: input.phases === "II" ? 2 : 3,
+          deltaForced: connIllegal,
+        });
+      }
     }
   }
 
@@ -968,24 +995,6 @@ export function selectOltc(input: SelectInput): SelectOutput {
     };
   }
 
-  // Earth BIL / PF above the Um class is a higher Um, not a stronger grade.
-  if ((input.bilKv ?? 0) > 0 || (input.pfKv ?? 0) > 0) {
-    const earthUm = umForEarthInsulation(input.umKv, input.bilKv, input.pfKv);
-    if (earthUm == null) {
-      return {
-        ok: false,
-        results: [],
-        errorsEn: [
-          `Earth insulation LI ${input.bilKv ?? "—"} / PF ${input.pfKv ?? "—"} kV is above every catalogue Um. Contact engineering.`,
-        ],
-        errorsZh: [
-          `对地绝缘 雷电 ${input.bilKv ?? "—"} / 工频 ${input.pfKv ?? "—"} kV 超出所有目录 Um。请联系工程。`,
-        ],
-      };
-    }
-    if (earthUm > input.umKv + 0.01) input = { ...input, umKv: earthUm };
-  }
-
   const baseTap = resolveTapFields({
     regulation: input.regulation,
     positions: input.positions,
@@ -999,6 +1008,24 @@ export function selectOltc(input: SelectInput): SelectOutput {
     if (isOctcSeries(s) !== wantOctc) return false;
     return seriesMatchesMounting(s, input) && seriesMatchesMedium(s, input);
   });
+
+  // Earth BIL / PF above the Um class is a higher Um, not a stronger grade.
+  // Checked against each candidate family's own brochure earth table.
+  if ((input.bilKv ?? 0) > 0 || (input.pfKv ?? 0) > 0) {
+    const anyEarth = candidates.some((s) => familyEarthCoveringUms(s, input).length > 0);
+    if (!anyEarth) {
+      return {
+        ok: false,
+        results: [],
+        errorsEn: [
+          `Earth insulation LI ${input.bilKv ?? "—"} / PF ${input.pfKv ?? "—"} kV is above every catalogue Um. Contact engineering.`,
+        ],
+        errorsZh: [
+          `对地绝缘 雷电 ${input.bilKv ?? "—"} / 工频 ${input.pfKv ?? "—"} kV 超出所有目录 Um。请联系工程。`,
+        ],
+      };
+    }
+  }
 
   candidates = candidates.filter((s) => {
     if (input.connection === "any") return true;
@@ -1121,10 +1148,6 @@ export function selectOltc(input: SelectInput): SelectOutput {
       // 2026-11-07: per family, on the contacts it has.
       const tap = isOctcSeries(s) ? baseTap : seriesTap(s, baseTap, input.regulation);
       if (!tap) continue;
-      if (!compoundCoversAcrossTap(s, input)) {
-        acrossTapShort = true;
-        continue;
-      }
 
       // Pitch-aware Ust limit (CV2 brochure: 2000 V @ 10 contacts, 1500 V @ 12).
       // Hard reject — do not keep the family by bumping current.
@@ -1259,37 +1282,124 @@ export function selectOltc(input: SelectInput): SelectOutput {
               (input.acrossTapBilKv ?? 0) > 0 || (input.acrossTapPfKv ?? 0) > 0,
             )
           : (gradePick?.size ?? "");
-        const tapCode = octc ? contact : tap.tapCode;
-        // 2026-11-04: HWDK writes 2N+1 (sold HWDKI-1500/40.5-17 for ±8, not
-        // Fig. 3-3's 19). CVT writes pitch 09 + positions (brochure 0909).
-        // CVT is linear only: ±N is 2N+1 positions (±2 is 0905, not the
-        // reversing table's 7; 2026-12-12).
-        const cvtPositions =
-          input.plusMinusSteps != null && input.plusMinusSteps > 0
-            ? 2 * input.plusMinusSteps + 1
-            : tap.positions;
-        const modelTap = octc
-          ? `${contact}${selectorSize}`
-          : s.id === "cz"
-            ? String(tap.positions)
-            : s.id === "hwdk"
-              ? String(
-                  input.plusMinusSteps != null && input.plusMinusSteps > 0
-                    ? 2 * input.plusMinusSteps + 1
-                    : tap.positions,
-                )
-              : s.id === "cvt"
-                ? `09${String(cvtPositions).padStart(2, "0")}`
-                : tap.tapCode;
-
-        const umToken = formatUmToken(att.um, selectorSize, s.usesSelectorSize);
-        const phases = phaseToken(att.phases);
-        const conn: Connection =
+        let conn: Connection =
           input.connection === "any"
             ? s.connections.includes("Y")
               ? "Y"
               : s.connections[0]
             : input.connection;
+        // Fixed-insulation OLTC families (CV2, CV, SV, HWV, CVT, CZ, HWDK):
+        // check every stated distance (a / b / c1 / c2) against the family's own brochure table.
+        const fixedTable =
+          !octc && !s.usesSelectorSize
+            ? fixedInternalInsulation(s.id, att.um, conn === "D" ? "D" : "Y", tap.pitch)
+            : null;
+        if (fixedTable && hasInternalStress(input)) {
+          const fullNeed: InternalNeed = {
+            ...moreNeed,
+            ...((input.acrossTapBilKv ?? 0) > 0 || (input.acrossTapPfKv ?? 0) > 0
+              ? { a: { li: input.acrossTapBilKv ?? 0, pf: input.acrossTapPfKv ?? 0 } }
+              : {}),
+          };
+          if (!coversInternalTable(fixedTable, fullNeed)) {
+            acrossTapShort = true;
+            continue;
+          }
+        }
+        let octcPhaseBNote: { yPf: number; yLi: number; dPf: number; dLi: number } | null = null;
+        if (octc) {
+          const needALi = input.acrossTapBilKv ?? 0;
+          const needAPf = input.acrossTapPfKv ?? 0;
+          const needBLi = att.phases === "III" ? (input.insulBBilKv ?? 0) : 0;
+          const needBPf = att.phases === "III" ? (input.insulBPfKv ?? 0) : 0;
+          if (s.id === "wsl" || s.id === "wdl") {
+            const roman = octcRoman(conn, contact, input.octcSeries, s.code);
+            const wslPick = resolveWslCageSize(
+              att.um,
+              current,
+              contact,
+              input.selectorSize ?? "auto",
+              needALi,
+              needAPf,
+              roman,
+            );
+            if (!wslPick.size) {
+              if (needALi > 0 || needAPf > 0) {
+                acrossTapShort = true;
+                continue;
+              }
+            } else {
+              selectorSize = wslPick.size;
+            }
+            if (s.id === "wsl" && (needBLi > 0 || needBPf > 0)) {
+              const curB = wslPhaseBWithstand(att.um, conn === "D" ? "D" : "Y", roman, selectorSize);
+              const covers = (w: { pf: number; li: number } | null) =>
+                Boolean(w && w.li + 0.5 >= needBLi && w.pf + 0.5 >= needBPf);
+              if (!covers(curB)) {
+                if (conn === "Y") {
+                  const dB = wslPhaseBWithstand(att.um, "D", roman, selectorSize);
+                  if (covers(dB)) {
+                    conn = "D";
+                    if (curB && dB) octcPhaseBNote = { yPf: curB.pf, yLi: curB.li, dPf: dB.pf, dLi: dB.li };
+                  } else {
+                    acrossTapShort = true;
+                    continue;
+                  }
+                } else {
+                  acrossTapShort = true;
+                  continue;
+                }
+              }
+            }
+          } else if (s.id === "wsg" || s.id === "wdg" || s.id === "wlg") {
+            const w = wsgInternalWithstand(att.um, conn === "D" ? "D" : "Y");
+            if (needALi > 0 && (!w || w.a.li + 0.5 < needALi)) {
+              acrossTapShort = true;
+              continue;
+            }
+            if (needAPf > 0 && (!w || w.a.pf + 0.5 < needAPf)) {
+              acrossTapShort = true;
+              continue;
+            }
+            if (s.id === "wsg" && (needBLi > 0 || needBPf > 0)) {
+              const covers = (b: { pf: number; li: number } | undefined) =>
+                Boolean(b && b.li + 0.5 >= needBLi && b.pf + 0.5 >= needBPf);
+              if (!covers(w?.b)) {
+                if (conn === "Y") {
+                  const dw = wsgInternalWithstand(att.um, "D");
+                  if (covers(dw?.b)) {
+                    conn = "D";
+                    if (w && dw) octcPhaseBNote = { yPf: w.b.pf, yLi: w.b.li, dPf: dw.b.pf, dLi: dw.b.li };
+                  } else {
+                    acrossTapShort = true;
+                    continue;
+                  }
+                } else {
+                  acrossTapShort = true;
+                  continue;
+                }
+              }
+            }
+          }
+        }
+        const tapCode = octc ? contact : tap.tapCode;
+        // 2026-11-04: HWDK writes 2N+1 (sold HWDKI-1500/40.5-17 for ±8, not
+        // Fig. 3-3's 19). CVT and dry CZ are linear only: ±N is 2N+1 positions
+        // (±2 is CVT 0905 / CZ -5, not the reversing table's 7).
+        const linearPositions =
+          input.plusMinusSteps != null && input.plusMinusSteps > 0
+            ? 2 * input.plusMinusSteps + 1
+            : tap.positions;
+        const modelTap = octc
+          ? `${contact}${selectorSize}`
+          : s.id === "cz" || s.id === "hwdk"
+            ? String(linearPositions)
+            : s.id === "cvt"
+              ? `09${String(linearPositions).padStart(2, "0")}`
+              : tap.tapCode;
+
+        const umToken = formatUmToken(att.um, selectorSize, s.usesSelectorSize);
+        const phases = phaseToken(att.phases);
 
         let mduStr = "";
         const mduPref = input.mdu ?? "none";
@@ -1497,7 +1607,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
         if (
           !octc &&
           !s.usesSelectorSize &&
-          s.structure !== "compound" &&
+          !fixedTable &&
           ((input.acrossTapBilKv ?? 0) > 0 || (input.acrossTapPfKv ?? 0) > 0)
         ) {
           cautionsEn.push(
@@ -1508,7 +1618,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           );
         }
 
-        if (!octc && !s.usesSelectorSize && Object.keys(moreNeed).length > 0) {
+        if (!octc && !s.usesSelectorSize && !fixedTable && Object.keys(moreNeed).length > 0) {
           const names = Object.keys(moreNeed).join(" / ");
           cautionsEn.push(
             `${s.code} carries no selector grade: stated ${names} insulation not checked.`,
@@ -1566,6 +1676,14 @@ export function selectOltc(input: SelectInput): SelectOutput {
           reasonsZh.push(
             `无载触头 ${contact}${selectorSize}（${s.code}${roman}）。`,
           );
+          if (octcPhaseBNote) {
+            cautionsEn.push(
+              `Phase-to-phase insulation exceeds Y neutral (${octcPhaseBNote.yPf}/${octcPhaseBNote.yLi} kV); switched to D (${octcPhaseBNote.dPf}/${octcPhaseBNote.dLi} kV).`,
+            );
+            cautionsZh.push(
+              `相间耐压超过 Y 接中性点上限（${octcPhaseBNote.yPf}/${octcPhaseBNote.yLi} kV），已改用 D 分相绝缘（${octcPhaseBNote.dPf}/${octcPhaseBNote.dLi} kV）。`,
+            );
+          }
         } else {
           reasonsEn.push(
             `Tap code ${tap.tapCode}: pitch ${tap.pitch}, ${tap.positions} pos, mid ${tap.mid}, ${input.regulation}.`,
@@ -1593,7 +1711,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           }
         }
 
-        const earth = EARTH_INSULATION[att.um];
+        const earth = earthInsulationFor(att.um, octc, s.id);
         if (earth) {
           reasonsEn.push(
             `Earth insulation (catalogue): PF ${earth.pf} / LI ${earth.bil} kV.`,
@@ -1607,7 +1725,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
           warningsEn.push(`Through-current rounded up to ${current} A.`);
           warningsZh.push(`通过电流已上靠至 ${current} A。`);
         }
-        const coveringUm = nearestUm(input.umKv, s.umKv);
+        const earthFloor = familyEarthCoveringUms(s, input)[0];
+        const coveringUm = nearestUm(Math.max(input.umKv, earthFloor ?? 0), s.umKv);
         const extraUm =
           coveringUm != null && att.um > coveringUm + 0.1;
         if (extraUm) {
@@ -1659,9 +1778,9 @@ export function selectOltc(input: SelectInput): SelectOutput {
             ? input.positions ??
               (input.plusMinusSteps != null && input.plusMinusSteps > 0
                 ? 2 * input.plusMinusSteps + 1
-                : 5)
-            : s.id === "cvt"
-              ? cvtPositions
+                : wslOperatingPositions(contact))
+            : s.id === "cvt" || s.id === "cz" || s.id === "hwdk"
+              ? linearPositions
               : tap.positions,
           mid: octc ? 0 : tap.mid,
           mdu: mduStr,
@@ -1830,18 +1949,27 @@ export function selectOltc(input: SelectInput): SelectOutput {
     if (why) {
       return { ok: false, results: [], errorsEn: why.en, errorsZh: why.zh };
     }
+    const noGradeOnly = !wantOctc && candidates.every((s) => !s.usesSelectorSize);
     return {
       ok: false,
       results: [],
       errorsEn: [
-        acrossTapShort && moreStated
+        wantOctc && acrossTapShort
+          ? "Stated internal insulation (a / b) is above every off-circuit type that fits this duty. Contact engineering."
+          : noGradeOnly && acrossTapShort
+          ? "Stated internal insulation is above every catalogue type that fits this duty. Contact engineering."
+          : acrossTapShort && moreStated
           ? "Stated insulation (a / b / c1 / c2) is above every selector grade that fits this duty. Contact engineering."
           : acrossTapShort
           ? "Across-tap insulation is above every selector grade that fits this duty. Contact engineering."
           : "Parameters out of catalogue range (current, Um, step voltage, or positions).",
       ],
       errorsZh: [
-        acrossTapShort && moreStated
+        wantOctc && acrossTapShort
+          ? "给定的内部或相间绝缘（a / b）超出满足此工况的无载开关样本上限。请联系工程。"
+          : noGradeOnly && acrossTapShort
+          ? "给定的内部绝缘要求超出满足此工况的开关样本上限。请联系工程。"
+          : acrossTapShort && moreStated
           ? "给定的绝缘要求（a / b / c1 / c2）超出满足此工况的所有选择器等级。请联系工程。"
           : acrossTapShort
           ? "调压绕组间绝缘超出满足此工况的所有选择器等级。请联系工程。"

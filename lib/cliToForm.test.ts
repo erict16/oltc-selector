@@ -47,6 +47,15 @@ const CASES: string[][] = [
   ["--line", "63MVA 110±8x1.25%/10.5kV YNd11", "--tap", "neutral", "--um", "126"],
   ["--mva", "25", "--kv", "66", "--tap", "neutral", "--reg", "linear", "--pm", "9", "--step-pct", "1.5"],
   ["--mva", "25", "--kv", "66", "--tap", "neutral", "--positions", "27", "--reg", "G"],
+  // 2026-12-15: dry-type ±2 (blank ± 级数 bug), non-GB Um, earth-li/ac, linear > 17.
+  ["--mva", "1.6", "--kv", "10", "--winding", "delta", "--tap", "line", "--pm", "2", "--step-pct", "2.5", "--mount", "dry"],
+  ["--line", "1.6MVA 10±2x2.5%/0.4kV Dyn11", "--mount", "dry"],
+  ["--octc", "--iu", "600", "--kv", "66", "--conn", "Y", "--earth-li", "350"],
+  ["--mount", "reactor", "--iu", "400", "--um", "72.5", "--earth-li", "400"],
+  ["--iu", "400", "--um", "36", "--conn", "D"],
+  ["--iu", "600", "--um", "123", "--conn", "Y"],
+  ["--mva", "50", "--kv", "110", "--tap", "neutral", "--reg", "G", "--pm", "7"],
+  ["--mva", "25", "--kv", "66", "--tap", "neutral", "--reg", "0", "--pos", "41"],
 ];
 
 describe("CLI argv → web form (#113)", () => {
@@ -83,5 +92,34 @@ describe("CLI argv → web form (#113)", () => {
   it("the page drops a hand-picked grade from an old link (2026-12-11)", () => {
     const hash = webHashFromArgv(["--mva", "50", "--kv", "220", "--tap", "neutral", "--earth-um", "252"]);
     expect(pageModel(`${hash}&sz=C`)).toBe(pageModel(hash));
+  });
+  it("every AI-filled case keeps non-empty visible form fields (2026-12-15)", () => {
+    for (const argv of CASES) {
+      const hash = webHashFromArgv(argv);
+      const { form } = decodeForm(hash);
+      // Every displayed dropdown or numeric input must hold a concrete value.
+      expect(["capacity", "current"]).toContain(form.currentMode);
+      expect(["lowest_tap", "rated"]).toContain(form.currentBasis);
+      expect(["two_winding", "auto"]).toContain(form.kind);
+      expect(["reversing", "coarse_fine", "linear"]).toContain(form.input.regulation);
+      expect(["I", "II", "III"]).toContain(form.input.phases);
+      if (form.currentMode === "capacity") expect(form.transformerMva).toBeGreaterThan(0);
+      else expect(form.input.throughCurrentA).toBeGreaterThan(0);
+      if (form.kind === "auto") {
+        expect(form.hvKv).toBeGreaterThan(0);
+        expect(form.mvKv).toBeGreaterThan(0);
+      } else {
+        expect(form.windingRatedKv).toBeGreaterThan(0);
+      }
+      expect(form.stepPercentPct).toBeGreaterThan(0);
+      if (form.input.dutyKind !== "octc" && form.input.regulation !== "linear") {
+        // Either a concrete ±N (pm) or custom +a/−b (tapPlus/tapMinus) is filled.
+        if (form.pm) expect(Number(form.pm)).toBeGreaterThan(0);
+        else {
+          expect(form.tapPlus).toBeGreaterThanOrEqual(0);
+          expect(form.tapMinus).toBeGreaterThanOrEqual(0);
+        }
+      }
+    }
   });
 });
