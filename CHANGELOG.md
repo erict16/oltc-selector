@@ -4,7 +4,7 @@
 
 - Cage contacts must cover all operating positions, and current just above a rating now selects a higher rating.
 - The selection plugin recognises listed WDL types and rejects out-of-range tap codes and invalid selector grades.
-- The installation page lists plugins. Existing CLI and MCP integrations still work.
+- The npm package now provides only oltc-mcp. Use the web selector or plugin in place of the oltc command.
 - Step voltage, capacity and insulation limits are enforced. The panel keeps asymmetric ranges and line-end settings.
 - Listed three-phase 3000 A cage types are supported. Check the brochure edition for double bridging.
 

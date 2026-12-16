@@ -348,9 +348,6 @@ export function DshGuide() {
             {a.limit}
           </p>
           {legacyServer && <span className="mcp-end-links">
-            <Link className="cli-link" href="/agents/">
-              {m.cliLink}
-            </Link>
             <a className="cli-link" href={MCP_DOCS_URL} target="_blank" rel="noreferrer">
               MCP {m.docs}
               <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" aria-hidden />

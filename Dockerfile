@@ -1,6 +1,6 @@
 # oltc-mcp for an intranet: the MCP server over HTTP, nothing else.
 # Built by .github/workflows/release.yml for amd64 and arm64 on each tag.
-# By hand, after `npm run pack:cli`:
+# By hand, after `npm run pack:mcp`:
 #   docker build -t oltc-mcp:$(node -p "require('./pack/package.json').version") .
 FROM node:20-alpine
 LABEL org.opencontainers.image.source="https://github.com/erict16/oltc-selector"

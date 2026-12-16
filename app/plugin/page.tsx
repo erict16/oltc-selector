@@ -4,7 +4,7 @@ import { DshGuide } from "@/components/DshGuide";
 export const metadata: Metadata = {
   title: "AI Agent Plugin · OLTC Selector",
   description:
-    "Use OLTC Selector inside DeepSeek Harness, Kimi Code, WorkBuddy, Claude Code, Codex, Antigravity, or any MCP agent: copy one line and send it to your AI. Offline package for DeepSeek Harness. No prices.",
+    "Use OLTC Selector inside DeepSeek Harness, WorkBuddy, Claude Code, Codex or Antigravity: copy one line and send it to your AI. Offline package for DeepSeek Harness. No prices.",
 };
 
 /** The AI 选型插件 page. It lived at /dsh/ and /mcp/ until 2026-12-15 (Eric:

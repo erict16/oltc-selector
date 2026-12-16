@@ -37,9 +37,9 @@ Rules from Eric. Each holds until he says otherwise.
 - Tap codes: `P = 2 × (±N) + mid` (brochure Fig. 3-3, `lib/tapCode.ts`). Never invent one. `10193W` = 19 mechanical / 17 transformer positions.
 - **Names** (#110): the engine uses export codes (CM2, CV2, SHZVG). CLI and MCP give both (`domesticCode` in `lib/catalog.ts`): second line 出口型号：…, JSON `modelDomestic` / `modelExport`. The CLI puts domestic first; `--naming export` swaps the order. The web page and the MCP pick by language: Chinese domestic first (国内（出口型号 …）), English export first. Never ask domestic or export.
 
-## CLI
+## Internal selection adapter
 
-`npm run oltc -- <args>`; published as `oltc-selector` on npm. Same engine as the page, no prices. Autotransformer: `--kind auto --tap junction --hv 225 --mv 115`, or `--tap neutral --regulates hv|mv` (one III Y switch on the common-winding current, worst tap); the tap point sets current, Ust and Um (`lib/transformer.ts`). `--octc`, `--structure combined|compound|cage|drum`, `--series II…VIII`, `--grade B|C|D|DE` (says when below the Um default), or withstand `--across-li/-ac`, `--b-…`, `--c1-…`, `--c2-…`. After `oltc`, check brochure existence and explain the type.
+The standalone CLI was retired in 3.4.0. The npm package exposes only `oltc-mcp`. The flags below describe internal adapter arguments. Same engine as the page, no prices. Autotransformer: `--kind auto --tap junction --hv 225 --mv 115`, or `--tap neutral --regulates hv|mv` (one III Y switch on the common-winding current, worst tap); the tap point sets current, Ust and Um (`lib/transformer.ts`). `--octc`, `--structure combined|compound|cage|drum`, `--series II…VIII`, `--grade B|C|D|DE` (says when below the Um default), or withstand `--across-li/-ac`, `--b-…`, `--c1-…`, `--c2-…`. After `oltc`, check brochure existence and explain the type.
 
 **Never commit** list RMB, coefficients, the 2025 xlsx, customer names, hosts or deployment notes. Never show a price in a screenshot.
 
@@ -47,7 +47,7 @@ Rules from Eric. Each holds until he says otherwise.
 
 `lib/mcp.ts` and `scripts/oltc-mcp.ts` (stdio / `--http`) only wrap `runCli` and `parseTypeString`. A new CLI flag needs a snake_case parameter in `SELECT_SHAPE` (a test fails otherwise). Its one network call: the latest release number from GitHub at start and daily (`lib/mcpUpdate.ts`), adding `update` to results; silent offline, off with `OLTC_NO_UPDATE_CHECK=1`; never installs.
 
-Release: merge the version commit, then push tag `v<APP_VERSION>`; `.github/workflows/release.yml` tests, builds and smoke-tests the images and uploads the files the `/plugin/` page links to (404 until the tag). npm by hand: `npm run pack:cli && npm publish ./pack` (the `./` matters).
+Release: merge the version commit, then push tag `v<APP_VERSION>`; `.github/workflows/release.yml` tests, builds and smoke-tests the images and uploads the files the `/plugin/` page links to (404 until the tag). npm by hand: `npm run pack:mcp && npm publish ./pack` (the `./` matters).
 
 ## DeepSeek Harness plugin (#113)
 

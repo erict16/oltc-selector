@@ -62,7 +62,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "分接档数、电流边界与型号核验",
       groups: [
-        { kind: "imp", items: ["安装页集中展示各平台插件，已有的命令行和 MCP 调用仍可使用。","笼式无载开关增加清单内的三相 3000 A 规格，双桥跨接提示核对样本版本。"] },
+        { kind: "imp", items: ["npm 包只保留插件使用的 oltc-mcp，原 oltc 命令请改用网页或 AI 选型插件。", "笼式无载开关增加清单内的三相 3000 A 规格，双桥跨接提示核对样本版本。"] },
         { kind: "fix", items: ["笼式无载开关按运行档数核对触头，选型电流略超额定值时改选更高电流档。","AI 选型插件可识别清单中的 WDL 型号，并拦截超限分接码和无效选择器等级。","级电压、级容量和绝缘按额定上限校验，面板保留不对称调压范围和线端位置。"] },
       ],
     },
@@ -479,7 +479,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Tap counts, current limits and type checks",
       groups: [
-        { kind: "imp", items: ["The installation page lists plugins. Existing CLI and MCP integrations still work.","Listed three-phase 3000 A cage types are supported. Check the brochure edition for double bridging."] },
+        { kind: "imp", items: ["The npm package now provides only oltc-mcp. Use the web selector or plugin in place of the oltc command.", "Listed three-phase 3000 A cage types are supported. Check the brochure edition for double bridging."] },
         { kind: "fix", items: ["Cage contacts must cover all operating positions, and current just above a rating now selects a higher rating.","The selection plugin recognises listed WDL types and rejects out-of-range tap codes and invalid selector grades.","Step voltage, capacity and insulation limits are enforced. The panel keeps asymmetric ranges and line-end settings."] },
       ],
     },
@@ -900,7 +900,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Kiểm tra nấc, dòng điện và mã kiểu",
       groups: [
-        { kind: "imp", items: ["Trang cài đặt tập trung vào tiện ích. CLI và MCP hiện có vẫn hoạt động.","Hỗ trợ kiểu lồng ba pha 3000 A trong danh mục. Kiểm tra phiên bản tài liệu khi dùng cầu kép."] },
+        { kind: "imp", items: ["Gói npm chỉ còn oltc-mcp. Hãy dùng trang web hoặc tiện ích thay cho lệnh oltc.", "Hỗ trợ kiểu lồng ba pha 3000 A trong danh mục. Kiểm tra phiên bản tài liệu khi dùng cầu kép."] },
         { kind: "fix", items: ["Tiếp điểm kiểu lồng phải đủ vị trí vận hành và dòng vượt định mức sẽ chuyển lên cấp cao hơn.","Trình bổ trợ nhận biết mã WDL trong danh mục và loại mã nấc vượt giới hạn hoặc cấp bộ chọn sai.","Kiểm tra giới hạn điện áp nấc, công suất và cách điện. Bảng giữ dải bất đối xứng và vị trí đầu dây."] },
       ],
     },
@@ -1319,7 +1319,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Posiciones, corriente y verificación de modelos",
       groups: [
-        { kind: "imp", items: ["La página de instalación muestra complementos. CLI y MCP siguen funcionando.","Se admiten modelos de jaula trifásicos de 3000 A del catálogo. Compruebe la edición para el doble puente."] },
+        { kind: "imp", items: ["El paquete npm solo incluye oltc-mcp. Use la web o el complemento en lugar del comando oltc.", "Se admiten modelos de jaula trifásicos de 3000 A del catálogo. Compruebe la edición para el doble puente."] },
         { kind: "fix", items: ["Los contactos de jaula deben cubrir todas las posiciones y se elige un calibre superior al superar la corriente nominal.","El complemento reconoce los modelos WDL de la lista y rechaza códigos fuera de rango y grados de selector no válidos.","Se aplican límites de tensión de escalón, potencia y aislamiento. El panel conserva rangos asimétricos y el extremo de línea."] },
       ],
     },
@@ -1740,7 +1740,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Kademe, akım ve tip denetimi",
       groups: [
-        { kind: "imp", items: ["Kurulum sayfası eklentileri gösterir. CLI ve MCP çalışmaya devam eder.","Listedeki üç fazlı 3000 A kafes tipleri desteklenir. Çift köprü için katalog baskısını doğrulayın."] },
+        { kind: "imp", items: ["npm paketi yalnızca oltc-mcp içerir. oltc komutu yerine web sayfasını veya eklentiyi kullanın.", "Listedeki üç fazlı 3000 A kafes tipleri desteklenir. Çift köprü için katalog baskısını doğrulayın."] },
         { kind: "fix", items: ["Kafes kontakları tüm işletme konumlarını kapsamalıdır ve anma akımı aşılırsa daha yüksek bir değer seçilir.","Eklenti listedeki WDL tiplerini tanır ve geçersiz kademe kodlarını ve seçici sınıflarını reddeder.","Kademe gerilimi, gücü ve yalıtım sınırları denetlenir. Panel asimetrik aralığı ve hat ucunu korur."] },
       ],
     },
@@ -2159,7 +2159,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Pemeriksaan posisi, arus, dan tipe",
       groups: [
-        { kind: "imp", items: ["Halaman instalasi menampilkan plugin. CLI dan MCP tetap berfungsi.","Tipe sangkar tiga fase 3000 A dalam daftar didukung. Periksa edisi katalog untuk jembatan ganda."] },
+        { kind: "imp", items: ["Paket npm hanya menyediakan oltc-mcp. Gunakan situs atau plugin sebagai pengganti perintah oltc.", "Tipe sangkar tiga fase 3000 A dalam daftar didukung. Periksa edisi katalog untuk jembatan ganda."] },
         { kind: "fix", items: ["Kontak sangkar harus mencakup semua posisi operasi dan arus di atas nilai nominal akan memakai tingkat lebih tinggi.","Plugin mengenali tipe WDL terdaftar serta menolak kode sadapan di luar batas dan kelas selektor yang tidak valid.","Batas tegangan langkah, daya dan isolasi diperiksa. Panel mempertahankan rentang asimetris dan posisi ujung saluran."] },
       ],
     },

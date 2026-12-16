@@ -249,7 +249,7 @@ for (let i = 0; i < 10; i++) {
   );
 }
 for (const args of cross) {
-  check("cross", args, "CLI = MCP = form = read_selector_panel", async (r) => {
+  check("cross", args, "adapter = MCP = form = read_selector_panel", async (r) => {
     let raw = "";
     runCli([...selectArgv(args), "--json", "--no-update-check"], {
       stdout: (s) => (raw += s),

@@ -11,7 +11,6 @@ export type McpGuideCopy = {
   docs: string;
   edgeT: string;
   edges: string[];
-  cliLink: string;
 };
 const zh: McpGuideCopy = {
   serverT: "内网部署",
@@ -23,7 +22,6 @@ const zh: McpGuideCopy = {
   docs: "完整说明",
   edgeT: "特殊工况也能选",
   edges: ["自耦变，中压线端调压", "35kV 并联电抗器", "干式变压器", "35kV 角形线端"],
-  cliLink: "CLI 命令行版",
 };
 
 const en: McpGuideCopy = {
@@ -36,7 +34,6 @@ const en: McpGuideCopy = {
   docs: "Full docs",
   edgeT: "Special duties too",
   edges: ["Autotransformer, MV line end", "35 kV shunt reactor", "Dry-type transformer", "35 kV delta line end"],
-  cliLink: "CLI (command-line)",
 };
 
 const vi: McpGuideCopy = {
@@ -49,7 +46,6 @@ const vi: McpGuideCopy = {
   docs: "Tài liệu đầy đủ",
   edgeT: "Cả các trường hợp đặc biệt",
   edges: ["MBA tự ngẫu, đầu trung áp", "Kháng bù ngang 35 kV", "MBA khô", "Đầu dây tam giác 35 kV"],
-  cliLink: "Bản dòng lệnh",
 };
 
 const es: McpGuideCopy = {
@@ -62,7 +58,6 @@ const es: McpGuideCopy = {
   docs: "Documentación completa",
   edgeT: "También casos especiales",
   edges: ["Autotransformador, extremo de MT", "Reactor en derivación 35 kV", "Transformador seco", "Extremo de línea en triángulo 35 kV"],
-  cliLink: "Versión de línea de comandos",
 };
 
 const tr: McpGuideCopy = {
@@ -75,7 +70,6 @@ const tr: McpGuideCopy = {
   docs: "Tüm belgeler",
   edgeT: "Özel durumlar da",
   edges: ["Ototransformatör, OG hat ucu", "35 kV şönt reaktör", "Kuru tip transformatör", "35 kV üçgen hat ucu"],
-  cliLink: "Komut satırı sürümü",
 };
 
 const idn: McpGuideCopy = {
@@ -88,7 +82,6 @@ const idn: McpGuideCopy = {
   docs: "Dokumentasi lengkap",
   edgeT: "Kasus khusus juga bisa",
   edges: ["Autotrafo, ujung MV", "Reaktor shunt 35 kV", "Trafo kering", "Ujung saluran delta 35 kV"],
-  cliLink: "Versi baris perintah",
 };
 
 const ALL: Record<Lang, McpGuideCopy> = { zh, en, vi, es, tr, id: idn };

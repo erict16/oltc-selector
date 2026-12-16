@@ -33,7 +33,7 @@ describe("oltc MCP server", () => {
     await client.close();
   });
 
-  // The MCP answer is the CLI's --json answer, plus the command line and the disclaimer.
+  // The MCP answer is the CLI's --json answer, plus the disclaimer.
   const cases: [string, SelectArgs, string[]][] = [
     ["tender line, autotransformer", { line: "125MVA 225±8x1,25%/115/35kV YNa0d11", lang: "en" },
       ["--lang", "en", "--line", "125MVA 225±8x1,25%/115/35kV YNa0d11", "--naming", "export"]],
@@ -56,7 +56,7 @@ describe("oltc MCP server", () => {
       const { cli, disclaimer, web: _web, lang: _lang, ...rest } = sc;
       expect(rest).toEqual(cliJson(argv));
       expect(r.isError).toBe(sc.ok === false);
-      expect(cli).toMatch(/^oltc /);
+      expect(cli).toBeUndefined();
       expect(disclaimer).toBeTruthy();
       if (sc.ok) expect(commercialTypeExists(sc.model as string)).toBe(true);
       // The text a model reads is the same object (without panel-only web/lang).
