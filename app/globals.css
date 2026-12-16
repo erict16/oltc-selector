@@ -3425,10 +3425,11 @@ html.lang-wait body {
 .log-rel::before {
   content: "";
   position: absolute;
-  top: 1.125rem;
-  bottom: 0.25rem;
-  left: 5px;
+  top: 0.65rem;
+  bottom: -0.35rem;
+  left: 5.5px;
   width: 1px;
+  transform: translateX(-50%);
   background: var(--color-line);
 }
 .log-rel:last-child::before {
@@ -3438,9 +3439,11 @@ html.lang-wait body {
   content: "";
   position: absolute;
   top: 0.3125rem;
-  left: 0;
+  left: 5.5px;
+  z-index: 1;
   width: 11px;
   height: 11px;
+  transform: translateX(-50%);
   border: 2px solid var(--color-line-2);
   border-radius: 50%;
   background: var(--surface);
@@ -3448,7 +3451,26 @@ html.lang-wait body {
 .log-rel.is-now::after {
   border-color: #0284c7;
   background: #0284c7;
-  box-shadow: 0 0 0 4px color-mix(in srgb, #0284c7 16%, var(--surface));
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, #0284c7 18%, transparent),
+    0 0 10px 1px color-mix(in srgb, #0284c7 35%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .log-rel.is-now::after {
+    animation: log-now-glow 2.6s ease-in-out infinite;
+  }
+}
+@keyframes log-now-glow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, #0284c7 22%, transparent),
+      0 0 8px 1px color-mix(in srgb, #0284c7 32%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 7px color-mix(in srgb, #0284c7 8%, transparent),
+      0 0 14px 3px color-mix(in srgb, #0284c7 48%, transparent);
+  }
 }
 .log-meta {
   display: flex;
