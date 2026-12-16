@@ -1642,7 +1642,7 @@ select.row-control,
   }
   .selector-page .col-scroll::-webkit-scrollbar-track {
     background: transparent;
-    margin-block: 0 0.5rem;
+    margin-block: 0;
   }
   .selector-page .col-scroll::-webkit-scrollbar-thumb {
     border-radius: 999px;
@@ -5189,7 +5189,7 @@ body:has(.page.doc-page) {
 }
 .page.doc-page .doc-scroll::-webkit-scrollbar-track {
   background: transparent;
-  margin-block: 0 0.5rem;
+  margin-block: 0;
 }
 .page.doc-page .doc-scroll::-webkit-scrollbar-thumb {
   border-radius: 999px;
