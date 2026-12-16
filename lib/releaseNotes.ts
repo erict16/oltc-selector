@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.4.1": { day: "2026-12-16" },
   "3.4.0": { day: "2026-12-16" },
   "3.3.3": { day: "2026-12-15", image: "/changelog/v3.3.3.svg", size: [1440, 672] },
   "3.3.2": { day: "2026-12-15" },
@@ -57,6 +58,14 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.4.1",
+      date: "2026-12",
+      title: "双桥跨接统一按最新中文样本，微调界面细节",
+      groups: [
+        { kind: "imp", items: ["双桥跨接无载开关按最新中文样本选 B 笼，并微调了中间位顺序与界面细节。"] },
+      ],
+    },
     {
       version: "3.4.0",
       date: "2026-12",
@@ -474,6 +483,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.4.1",
+      date: "2026-12",
+      title: "Latest Chinese brochure for VII OCTC and UI polish",
+      groups: [
+        { kind: "imp", items: ["Double-bridging OCTC selection now follows the 2024 Chinese B-cage table, with middle-position order and UI refinements."] },
+      ],
+    },
     {
       version: "3.4.0",
       date: "2026-12",
@@ -896,6 +913,14 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.4.1",
+      date: "2026-12",
+      title: "Áp dụng bản tài liệu mới nhất cho VII và tinh chỉnh giao diện",
+      groups: [
+        { kind: "imp", items: ["Bộ đổi nấc cầu kép VII dùng lồng B theo bản tài liệu mới nhất, đồng thời điều chỉnh thứ tự vị trí giữa và chi tiết giao diện."] },
+      ],
+    },
+    {
       version: "3.4.0",
       date: "2026-12",
       title: "Sửa lỗi chọn biên qua 390 trường hợp và gỡ bỏ CLI độc lập",
@@ -1314,6 +1339,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.4.1",
+      date: "2026-12",
+      title: "Catálogo actualizado para doble puente VII y ajustes de interfaz",
+      groups: [
+        { kind: "imp", items: ["Los conmutadores de doble puente VII siguen la tabla B del catálogo 2024, junto con ajustes de orden y detalles de interfaz."] },
+      ],
+    },
     {
       version: "3.4.0",
       date: "2026-12",
@@ -1736,6 +1769,14 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.4.1",
+      date: "2026-12",
+      title: "Çift köprü VII için güncel katalog ve arayüz dokunuşları",
+      groups: [
+        { kind: "imp", items: ["Çift köprü VII yüksüz değiştiriciler 2024 katalog B kafesini kullanır; orta konum sırası ve arayüz ayrıntıları iyileştirildi."] },
+      ],
+    },
+    {
       version: "3.4.0",
       date: "2026-12",
       title: "390 durum testiyle sınır düzeltmeleri ve bağımsız CLI'nin kaldırılması",
@@ -2154,6 +2195,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.4.1",
+      date: "2026-12",
+      title: "Brosur terbaru untuk jembatan ganda VII dan penyempurnaan UI",
+      groups: [
+        { kind: "imp", items: ["OCTC jembatan ganda VII kini memakai sangkar B sesuai brosur 2024, disertai penyesuaian urutan posisi tengah dan detail UI."] },
+      ],
+    },
     {
       version: "3.4.0",
       date: "2026-12",

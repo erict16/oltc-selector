@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.4.1 (2026-12-16)
+
+- Double-bridging (`VII`) cage OCTC selection (6–11 positions, 72.5–126 kV) now follows the latest 2024 Chinese brochure (`B` cage, e.g. `WSLVII-600D/72.5-10x9B`).
+- Swapped middle-positions (`中间位`) above step percentage (`单次调节比例`) in the duty form, aligned timeline dots with a breathing glow on the current release, and refined scrollbar alignment and dropdown spacing.
+
 ## 3.4.0 (2026-12-16)
 
 - Retired the standalone `oltc` CLI; the npm package now ships only `oltc-mcp` for the AI Agent Plugin. The `/plugin/` page updates the DSH download label to **DSH插件下载** / **Download DSH plugin** (without version or file size), improves desktop optical centering, and adds an auto-fading thin pill scrollbar.

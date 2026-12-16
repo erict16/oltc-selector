@@ -207,16 +207,6 @@ export function DutySection({
       </Field>
     )}
 
-    <Field label={t(lang, "stepPercent")}>
-      <NumberCombo
-        lang={lang}
-        value={stepPercentPct}
-        options={STEP_PERCENT_OPTIONS}
-        unit="%"
-        onValue={setStepPct}
-      />
-    </Field>
-
     {isLinear || !pm ? (
       <>
         <Field
@@ -282,6 +272,16 @@ export function DutySection({
         </FieldSelect>
       </Field>
     ) : null}
+
+    <Field label={t(lang, "stepPercent")}>
+      <NumberCombo
+        lang={lang}
+        value={stepPercentPct}
+        options={STEP_PERCENT_OPTIONS}
+        unit="%"
+        onValue={setStepPct}
+      />
+    </Field>
 
     {/* Volt picker only when tap % cannot derive Ust (Um mode, no rated kV). */}
     {ustV == null ? (
