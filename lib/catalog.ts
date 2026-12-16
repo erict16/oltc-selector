@@ -339,7 +339,7 @@ export function coversInternalTable(
 ): boolean {
   return INTERNAL_DISTANCES.every((d) =>
     (["li", "pf"] as const).every(
-      (test) => table[`${d}_${test}`] + 0.5 >= (need[d]?.[test] ?? 0),
+      (test) => table[`${d}_${test}`] >= (need[d]?.[test] ?? 0),
     ),
   );
 }
@@ -386,7 +386,7 @@ export function coversInternal(
   const table = internalInsulation(seriesId, size);
   return INTERNAL_DISTANCES.every((d) =>
     (["li", "pf"] as const).every(
-      (test) => table[`${d}_${test}`] + 0.5 >= (need[d]?.[test] ?? 0),
+      (test) => table[`${d}_${test}`] >= (need[d]?.[test] ?? 0),
     ),
   );
 }
@@ -432,7 +432,7 @@ export function stepCapacityKva(
     rated != null &&
     reduced &&
     dutyA != null &&
-    dutyA <= reduced.currentA + 0.01
+    ratingCoversDuty(dutyA, reduced.currentA)
   ) {
     return Math.max(rated, reduced.kva);
   }
@@ -933,7 +933,7 @@ export const SERIES: SeriesDef[] = [
     currents: {
       I: [600, 800, 1000, 1200, 1600, 2000, 2400],
       II: [600, 800, 1000, 1200, 1600, 2000, 2400],
-      III: [600, 800, 1000, 1200, 1600, 2000, 2400],
+      III: [600, 800, 1000, 1200, 1600, 2000, 2400, 3000],
     },
     umKv: [12, 40.5, 72.5, 126, 145, 170, 252, 363],
     usesSelectorSize: false,
@@ -1031,7 +1031,7 @@ export const SERIES: SeriesDef[] = [
 export function nearestUm(wanted: number, allowed: number[]): number | null {
   if (!allowed.length) return null;
   const sorted = [...allowed].sort((a, b) => a - b);
-  const ge = sorted.find((u) => u >= wanted - 0.01);
+  const ge = sorted.find((u) => u >= wanted);
   return ge ?? sorted[sorted.length - 1];
 }
 
@@ -1042,7 +1042,7 @@ export function nearestUm(wanted: number, allowed: number[]): number | null {
 export function coveringUms(wanted: number, allowed: number[]): number[] {
   if (!allowed.length) return [];
   const sorted = [...allowed].sort((a, b) => a - b);
-  const ge = sorted.filter((u) => u >= wanted - 0.01);
+  const ge = sorted.filter((u) => u >= wanted);
   if (!ge.length) return [];
   return ge.length > 1 ? [ge[0], ge[1]] : [ge[0]];
 }
@@ -1204,9 +1204,9 @@ export function umForEarthInsulation(
     .map(Number)
     .sort((a, b) => a - b);
   for (const u of classes) {
-    if (u < umKv - 0.01) continue;
+    if (u < umKv) continue;
     const e = table[u]!;
-    if (e.bil + 0.5 >= needBil && e.pf + 0.5 >= needPf) return u;
+    if (e.bil >= needBil && e.pf >= needPf) return u;
   }
   return null;
 }
@@ -1262,6 +1262,9 @@ export function wslAcrossTapWithstand(
   }
   if (positions <= 11) {
     if (um < 72.5 - 0.1 || um > 126 + 0.1) return null;
+    // HM0.154.602 English Table 3, VII: D covers 10–11 in this band.
+    // The Chinese B rows use a different insulation table. Never mix editions.
+    if (roman === "VII" && positions < 10 && size === "D") return null;
     if (size === "D") return { pf: 50, li: 125 };
     if (size === "E") return { pf: 115, li: 280 };
     return null;
@@ -1387,8 +1390,8 @@ export function resolveWslCageSize(
     const cand = WSL_CAGE_ORDER[i]!;
     const w = wslAcrossTapWithstand(cand, pos, um, currentA, roman);
     if (!w) continue;
-    if (needALi > 0 && w.li + 0.5 < needALi) continue;
-    if (needAPf > 0 && w.pf + 0.5 < needAPf) continue;
+    if (needALi > 0 && w.li < needALi) continue;
+    if (needAPf > 0 && w.pf < needAPf) continue;
     if (typed && cand !== typed) return { size: cand, raisedFrom: typed };
     return { size: cand };
   }

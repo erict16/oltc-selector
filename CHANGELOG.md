@@ -1,11 +1,14 @@
 # Changelog
 
-## 3.3.4 (2026-12-16)
+## 3.4.0 (2026-12-16)
 
 - Cage contacts must cover all operating positions, and current just above a rating now selects a higher rating.
 - The selection plugin recognises listed WDL types and rejects out-of-range tap codes and invalid selector grades.
+- The installation page lists plugins. Existing CLI and MCP integrations still work.
+- Step voltage, capacity and insulation limits are enforced. The panel keeps asymmetric ranges and line-end settings.
+- Listed three-phase 3000 A cage types are supported. Check the brochure edition for double bridging.
 
-[40 plugin cases and 451 catalogue checks (#137)](https://github.com/erict16/oltc-selector/issues/137)
+[390 regression checks, 40 plugin cases and 451 catalogue keys (#137)](https://github.com/erict16/oltc-selector/issues/137)
 
 ## 3.3.3 (2026-12-15)
 

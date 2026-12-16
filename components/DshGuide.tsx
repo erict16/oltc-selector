@@ -134,10 +134,11 @@ export function DshGuide() {
     };
   }, [DEMO]);
 
+  const [legacyServer, setLegacyServer] = useState(false);
   useReveal(main);
   useEffect(() => {
     const revealServer = () => {
-      if (location.hash === "#server") document.querySelector("details#server")?.setAttribute("open", "");
+      setLegacyServer(location.hash === "#server");
     };
     revealServer();
     window.addEventListener("hashchange", revealServer);
@@ -175,7 +176,7 @@ export function DshGuide() {
           <PluginBackground />
           <LandHero title={c.title} lead={c.lead} />
           <div id="install">
-            <OtherPlugins copy={c} {...copyProps} />
+            <OtherPlugins key={String(legacyServer)} legacyServer={legacyServer} copy={c} {...copyProps} />
           </div>
           <a className="plugin-next" href="#demo" aria-label={c.shotAlt}>
             <ChevronDownIcon className="h-5 w-5" aria-hidden />
@@ -248,7 +249,7 @@ export function DshGuide() {
           </summary>
           <LandEdges id="dsh-edge-h" title={m.edgeT} names={m.edges} lang={lang} />
         </details>
-        <details id="server" className="land-more">
+        {legacyServer && <details id="server" className="land-more" open>
           <summary>
             <span className="land-more-head land-more-t">
               <ServerStackIcon className="h-5 w-5 shrink-0" aria-hidden />
@@ -339,14 +340,14 @@ export function DshGuide() {
               </div>
             </GuideStep>
           </ol>
-        </details>
+        </details>}
 
         <div className="cli-end">
           <p className="cli-limit">
             <ExclamationTriangleIcon className="h-4 w-4 shrink-0" aria-hidden />
             {a.limit}
           </p>
-          <span className="mcp-end-links">
+          {legacyServer && <span className="mcp-end-links">
             <Link className="cli-link" href="/agents/">
               {m.cliLink}
             </Link>
@@ -354,7 +355,7 @@ export function DshGuide() {
               MCP {m.docs}
               <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" aria-hidden />
             </a>
-          </span>
+          </span>}
         </div>
       </main>
 

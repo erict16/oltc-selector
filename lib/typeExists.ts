@@ -49,7 +49,7 @@ export function commercialTypeExists(
         i &&
           roman &&
           contact &&
-          s.umKv.some((u) => Math.abs(u - parsed.umKv) < 0.05),
+          s.umKv.some((u) => u === parsed.umKv),
       );
     }
     if (s.id === "wsl" || s.id === "wdl") {
@@ -74,7 +74,7 @@ export function commercialTypeExists(
   const phase = parsed.phases as PhaseCode;
   const allowedI = s.currents[phase];
   if (!allowedI?.includes(parsed.currentA)) return false;
-  if (!s.umKv.some((u) => Math.abs(u - parsed.umKv) < 0.05)) return false;
+  if (!s.umKv.some((u) => u === parsed.umKv)) return false;
 
   if (COMPOUND_NO_GRADE.has(s.id) && parsed.selectorSize) return false;
   if (s.id === "cv2" && parsed.currentA === 500) return false;
@@ -139,8 +139,8 @@ export function wslBrochureTypeExists(model: string): boolean {
   const s = SERIES.find((r) => r.code === parsed.family);
   if (!s) return false;
   const currents = s.currents.III ?? s.currents.I ?? [];
-  if (!currents.includes(parsed.currentA)) return false;
-  if (!s.umKv.some((u) => Math.abs(u - parsed.umKv) < 0.05)) return false;
+  if (!currents.includes(parsed.currentA) || parsed.currentA > 2400) return false;
+  if (!s.umKv.some((u) => u === parsed.umKv)) return false;
   const tap = parsed.tapCode.toLowerCase();
   if (!WSL_CONTACTS_BY_ROMAN[parsed.phases]?.has(tap)) return false;
   const sz = parsed.selectorSize as SelectorSize;

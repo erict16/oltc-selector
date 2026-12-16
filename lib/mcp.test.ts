@@ -171,3 +171,37 @@ describe("catalogue and rating boundaries", () => {
     expect(cliJson([...argv, "350.01"]).modelExport).toContain("-600Y");
   });
 });
+
+describe("catalogue editions and panel transfer", () => {
+  it("reserves the 2500 A exception for lookup and selects the listed 3000 A VI row", () => {
+    const row = explainType("WSLVI-2500/40.5-3x2B");
+    expect(row.exists).toBe(true);
+    expect(row.notes).toEqual([expect.stringContaining("2500 A")]);
+    const args = ["--octc","--structure","cage","--series","VI","--pos","2","--um","40.5","--conn","D","--iu"];
+    expect(cliJson([...args,"2480"]).modelExport).toBe("WSLVI-3000/72.5-3x2B");
+    expect(cliJson([...args,"3000.001"]).ok).toBe(false);
+    expect(commercialTypeExists("WSLIV-3000Y/72.5-10x9D")).toBe(false);
+  });
+
+  it("does not mix double-bridge diameter and insulation tables", () => {
+    const row = explainType("WSLVII-600D/72.5-10x9B");
+    expect(row.exists).toBe(true);
+    expect(row.notes).toEqual([expect.stringContaining("样本")]);
+    const result = cliJson(["--octc","--structure","cage","--series","VII","--pos","9","--um","72.5","--conn","D","--iu","598"]);
+    expect(result.modelExport).toBe("WSLVII-600D/72.5-10x9E");
+    expect(result.cautions).toContainEqual(expect.stringContaining("样本"));
+  });
+
+  it("preserves star winding and line end on the current path", async () => {
+    const client = await connect();
+    try {
+      const selected = await client.callTool({name:"select_tap_changer", arguments:{iu:675,kv:33,um:40.5,tap:"line",winding:"star",range:"+3/-15",ust:310}});
+      const sc = selected.structuredContent as {web:string; modelExport:string};
+      expect(sc.web).toContain("tap=line_end");
+      const panel = await client.callTool({name:"read_selector_panel",arguments:{web:sc.web}});
+      expect(panel.structuredContent).toMatchObject({ok:true,modelExport:sc.modelExport});
+    } finally {
+      await client.close();
+    }
+  });
+});

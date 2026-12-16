@@ -28,7 +28,7 @@ import {
   resolveOctcListModel,
 } from "./typeExists";
 import { catalogueUmFromRatedKv } from "./deriveUm";
-import { DRUM_SOLD_ROWS } from "./listIndex";
+import { DRUM_SOLD_ROWS, exactListRow } from "./listIndex";
 import { parseTypeString } from "./parseType";
 import { buildTapCode, resolveTapFields } from "./tapCode";
 import type {
@@ -256,10 +256,10 @@ function familyEarthCoveringUms(s: SeriesDef, input: SelectInput): number[] {
   return [...s.umKv]
     .sort((a, b) => a - b)
     .filter((u) => {
-      if (u < input.umKv - 0.1) return false;
+      if (u < input.umKv) return false;
       if (needBil > 0 || needPf > 0) {
         const e = earthInsulationFor(u, octc, s.id);
-        if (!e || e.bil + 0.5 < needBil || e.pf + 0.5 < needPf) return false;
+        if (!e || e.bil < needBil || e.pf < needPf) return false;
       }
       return true;
     });
@@ -735,7 +735,7 @@ function familyMiss(s: SeriesDef, input: SelectInput, tap: TapFields): FamilyMis
   if (!ratings.length) return null;
 
   const blocks: LimitBlock[] = [];
-  if (!s.umKv.some((u) => u >= input.umKv - 0.1)) {
+  if (!s.umKv.some((u) => u >= input.umKv)) {
     blocks.push({ axis: "um", need: input.umKv, limit: Math.max(...s.umKv), label: s.code });
   }
   const top = ratings.reduce((a, b) => (b.current > a.current ? b : a));
@@ -761,7 +761,7 @@ function familyMiss(s: SeriesDef, input: SelectInput, tap: TapFields): FamilyMis
       const ust = Math.max(
         ...pool.map((r) => maxStepVoltageForSeries(s, tap.pitch, r.current)),
       );
-      if (input.stepVoltageV > ust + 0.5) {
+      if (!ratingCoversDuty(input.stepVoltageV, ust)) {
         blocks.push({ axis: "ust", need: input.stepVoltageV, limit: ust, label: s.code });
       }
       const caps = pool.map((r) => ({
@@ -771,7 +771,7 @@ function familyMiss(s: SeriesDef, input: SelectInput, tap: TapFields): FamilyMis
       const needKva = (input.throughCurrentA * input.stepVoltageV) / 1000;
       if (caps.every((c) => c.kva != null)) {
         const best = caps.reduce((a, b) => ((b.kva ?? 0) > (a.kva ?? 0) ? b : a));
-        if (needKva > (best.kva ?? 0) + 0.5) {
+        if (!ratingCoversDuty(needKva, best.kva ?? 0)) {
           blocks.push({ axis: "kva", need: needKva, limit: best.kva ?? 0, label: best.r.label });
         }
       }
@@ -787,14 +787,19 @@ function fmtNeed(axis: LimitAxis, v: number): string {
   return String(Math.round(v));
 }
 
+function formatBlockedDuty(b: LimitBlock, max: string): string {
+  const rounded = fmtNeed(b.axis, b.need);
+  return rounded === max && b.need > b.limit ? String(Number(b.need.toPrecision(12))) : rounded;
+}
+
 /** A limit that blocks every family: the duty against the catalogue ceiling. */
 function everyFamilyLine(
   b: LimitBlock,
   scope: { en: string; zh: string },
   pitch: number,
 ): { en: string; zh: string } {
-  const n = fmtNeed(b.axis, b.need);
   const max = fmtNeed(b.axis, b.limit);
+  const n = formatBlockedDuty(b, max);
   switch (b.axis) {
     case "um":
       return {
@@ -826,8 +831,8 @@ function everyFamilyLine(
 
 /** One family's own limit, when no single limit blocks every family. */
 function familyLine(code: string, b: LimitBlock, pitch: number): { en: string; zh: string } {
-  const n = fmtNeed(b.axis, b.need);
   const max = fmtNeed(b.axis, b.limit);
+  const n = formatBlockedDuty(b, max);
   switch (b.axis) {
     case "um":
       return {
@@ -1153,7 +1158,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
       // OCTC is de-energized: skip OLTC tap-position / pitch envelope.
       if (!isOctcSeries(s)) {
         const pitchMaxUst = maxStepVoltageForSeries(s, tap.pitch);
-        if (input.stepVoltageV > pitchMaxUst + 0.5) continue;
+        if (!ratingCoversDuty(input.stepVoltageV, pitchMaxUst)) continue;
 
         const maxPos =
           input.regulation === "linear"
@@ -1180,8 +1185,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
             : 0;
         const capacityOk = (c: number) => {
           const psin = stepCapacityKva(s, c, tap.pitch, input.throughCurrentA);
-          if (psin != null && need > psin + 0.5) return false;
-          if (input.stepVoltageV > maxStepVoltageForSeries(s, tap.pitch, c) + 0.5) return false;
+          if (psin != null && !ratingCoversDuty(need, psin)) return false;
+          if (!ratingCoversDuty(input.stepVoltageV, maxStepVoltageForSeries(s, tap.pitch, c))) return false;
           return true;
         };
         // Nameplate current already includes short-time overload.
@@ -1333,7 +1338,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
             if (s.id === "wsl" && (needBLi > 0 || needBPf > 0)) {
               const curB = wslPhaseBWithstand(att.um, conn === "D" ? "D" : "Y", roman, selectorSize);
               const covers = (w: { pf: number; li: number } | null) =>
-                Boolean(w && w.li + 0.5 >= needBLi && w.pf + 0.5 >= needBPf);
+                Boolean(w && w.li >= needBLi && w.pf >= needBPf);
               if (!covers(curB)) {
                 if (conn === "Y") {
                   const dB = wslPhaseBWithstand(att.um, "D", roman, selectorSize);
@@ -1352,17 +1357,17 @@ export function selectOltc(input: SelectInput): SelectOutput {
             }
           } else if (s.id === "wsg" || s.id === "wdg" || s.id === "wlg") {
             const w = wsgInternalWithstand(att.um, conn === "D" ? "D" : "Y");
-            if (needALi > 0 && (!w || w.a.li + 0.5 < needALi)) {
+            if (needALi > 0 && (!w || w.a.li < needALi)) {
               acrossTapShort = true;
               continue;
             }
-            if (needAPf > 0 && (!w || w.a.pf + 0.5 < needAPf)) {
+            if (needAPf > 0 && (!w || w.a.pf < needAPf)) {
               acrossTapShort = true;
               continue;
             }
             if (s.id === "wsg" && (needBLi > 0 || needBPf > 0)) {
               const covers = (b: { pf: number; li: number } | undefined) =>
-                Boolean(b && b.li + 0.5 >= needBLi && b.pf + 0.5 >= needBPf);
+                Boolean(b && b.li >= needBLi && b.pf >= needBPf);
               if (!covers(w?.b)) {
                 if (conn === "Y") {
                   const dw = wsgInternalWithstand(att.um, "D");
@@ -1438,6 +1443,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
         }
 
         if (octc) {
+          // 3000 A is in Table 1. Admit only complete, indexed III combinations.
+          if (s.id === "wsl" && current > 2400 && !exactListRow(finalModel)) continue;
           const listed = resolveOctcListModel(finalModel);
           if (!listed) continue;
           finalModel = listed;
@@ -1468,6 +1475,11 @@ export function selectOltc(input: SelectInput): SelectOutput {
         const warningsZh: string[] = [];
         const cautionsEn: string[] = [];
         const cautionsZh: string[] = [];
+        if (s.id === "wsl" && input.octcSeries === "VII" &&
+            wslOperatingPositions(contact) > 5 && wslOperatingPositions(contact) <= 11) {
+          cautionsZh.push("双桥跨接的中英文样本笼径不同，请按订货样本核实笼径及绝缘。");
+          cautionsEn.push("Cage sizes for VII differ by brochure edition. Confirm size and insulation against the specified edition.");
+        }
 
         if (!octc && !(input.stepVoltageV > 0)) {
           cautionsEn.push(

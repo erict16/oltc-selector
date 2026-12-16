@@ -61,3 +61,9 @@ Compound fails when across-tap LI ≳ 200 kV (CV2 internal a). Then combined + g
 - Default-rank SHZV when CV2/CM2 already meet the duty.
 - Invent combined III-D (`CM2III-…D/`, `SHZVIII-…D/`, `SDZVIII-…D/`). Price-list Y/D alias is not a type.
 - Invent SDZV II, I-1200/1500, III-1300, or 18-contact / 35-position SDZV (brochure drawings stop at 14273W).
+
+### 3.4.0 audit · WSL catalogue boundaries
+
+- [HM0.154.602, English edition](https://www.intl-huaming.com/images/00_HuaMing/product/PDF/De-Energized%20Tap%20Changers/WL/W-LDETCTechnicalInstruction_2021.07.pdf) and the [Chinese data sheet](https://www.huaming.com/uploads/20241211/472f9dd00dc5e3bbb6e0a94e190541c8.pdf) both include 3000 A in Table 1. Above the regular 2400 A range, automatic selection requires a complete indexed three-phase WSL 3000 A row. A listed 2500 A type remains available for lookup with an engineering review note.
+- For VII double bridging at 72.5 kV, the Chinese table supports a 9-position B cage. The English Table 3 lists 2–5 positions for B, 2–5 and 10–11 for D, and 6–11 among the E bands. The default uses the English insulation table consistently. The listed B code remains searchable. Confirm the applicable edition and the required insulation before ordering.
+- Reproduce the synthetic checks with `npx vitest run lib/selector390.test.ts`. Set `OLTC_AUDIT` to a writable JSON path for per-case results. The cross-surface checks run the CLI, in-memory MCP, web form decoder and panel readback without a browser.

@@ -116,6 +116,7 @@ function Mark({ id }: { id: HostId }) {
 }
 
 export function OtherPlugins({
+  legacyServer = false,
   copy,
   copied,
   copyLabel,
@@ -123,9 +124,10 @@ export function OtherPlugins({
   onCopy,
 }: {
   onCopy: (id: string, text: string) => Promise<boolean>;
+  legacyServer?: boolean;
   copy: DshGuideCopy;
 } & Omit<CopyProps, "onCopy">) {
-  const [cur, setCur] = useState<HostId>("dsh");
+  const [cur, setCur] = useState<HostId>(legacyServer ? "mcp" : "dsh");
   const [manualOpen, setManualOpen] = useState(false);
   const isZh = useAppLang() === "zh";
   const h = PLUGIN_HOSTS.find((x) => x.id === cur)!;
@@ -182,7 +184,7 @@ export function OtherPlugins({
                 <ChevronDownIcon className="h-4 w-4" aria-hidden />
               </summary>
               <div className="pa-options" role="group" aria-label={copy.plugT}>
-                {PLUGIN_HOSTS.map((host) => (
+                {PLUGIN_HOSTS.filter((host) => legacyServer || host.id !== "mcp").map((host) => (
                   <button
                     key={host.id}
                     type="button"
