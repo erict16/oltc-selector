@@ -107,6 +107,7 @@ export function ChangelogView() {
     <div className="page doc-page flex w-full min-w-0 flex-1 flex-col">
       <TopBar lang={lang} current="changelog" />
 
+      <div className="doc-scroll">
       <main lang={lang} className="log mx-auto w-full">
         <header className="log-hero">
           <h1 className="log-title">{t(lang, "changelogTitle")}</h1>
@@ -139,6 +140,7 @@ export function ChangelogView() {
           <Link href="/privacy/">{t(lang, "navPrivacy")}</Link>
         </nav>
       </footer>
+      </div>
     </div>
   );
 }

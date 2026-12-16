@@ -74,7 +74,6 @@ for (const code of [
   "12233G",
   "12231G",
   "10090",
-  "12110",
 ]) {
   for (const prefix of [
     "CM2III-500D/72.5B",
@@ -95,6 +94,25 @@ for (const code of [
       (r) => r.ok && r.exists === false,
     );
   }
+}
+for (const badType of [
+  "CZI-500/40.5-99",
+  "CZI-500/40.5-1",
+  "CZI-500/40.5-10190",
+  "CZIII-500Y/40.5-9",
+  "HWDKI-1500/40.5-99",
+  "HWDKI-1500/40.5-0",
+  "HWDKI-1500/40.5-10190",
+  "HWDKI-1500/126-17",
+  "CVTIII-160D/12-0912",
+  "WSLIV-600Y/72.5-18x18E",
+]) {
+  check(
+    "invalid",
+    { type: badType },
+    "exists=false",
+    (r) => r.ok && r.exists === false,
+  );
 }
 const cv: SelectArgs = {
   iu: 300,

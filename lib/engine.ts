@@ -61,6 +61,18 @@ export function octcContactPositions(contact: string): number {
   return Number(c.split("x")[0]) || 0;
 }
 
+/** Format duty current cleanly while preserving tiny over-rating deltas (e.g. 350.01 A). */
+function formatDutyA(a: number): string {
+  if (Math.abs(a - Math.round(a)) < 1e-6) return String(Math.round(a));
+  const one = Number(a.toFixed(1));
+  if (one === Math.round(a)) {
+    const two = Number(a.toFixed(2));
+    if (two !== Math.round(a)) return String(two);
+    return String(Number(a.toFixed(4)));
+  }
+  return String(one);
+}
+
 /** Ordinary cage contacts encode pitch × operating positions. Drum and special contacts differ. */
 function cageCoverage(contact: string): number {
   return /^(?:6x5|7x6|8x7|9x8|10x9|11x10|12x11|14x13|16x15|18x17)$/.test(contact)
@@ -1637,7 +1649,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           cautionsZh.push(`${s.code} 没有选择器等级，给定的 ${names} 绝缘没有校验。`);
         }
 
-        const dutyA = String(Number(input.throughCurrentA.toFixed(4)));
+        const dutyA = formatDutyA(input.throughCurrentA);
         reasonsEn.push(
           `Minimum-adequate path: ${s.nameEn}, Ium ${current} A ≥ ${dutyA} A, Um ${att.um} kV.`,
         );

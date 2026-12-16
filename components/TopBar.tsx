@@ -22,7 +22,7 @@ export function TopBar({
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const on = () => {
-      const colScrolled = [...document.querySelectorAll<HTMLElement>(".col-scroll")].some(
+      const colScrolled = [...document.querySelectorAll<HTMLElement>(".col-scroll, .doc-scroll")].some(
         (el) => el.scrollTop > 4,
       );
       setScrolled(window.scrollY > 4 || colScrolled);
@@ -35,6 +35,56 @@ export function TopBar({
       window.removeEventListener("resize", on);
     };
   }, []);
+
+  /** Match the selector home page's quiet fading scrollbar on document pages
+   *  (/plugin/, /changelog/, /terms/, /privacy/). Scroll lives on .doc-page
+   *  (not the root html viewport) so Chromium renders the exact same 9px pill
+   *  and --pane-thumb fade-out as .selector-page .col-scroll. */
+  useEffect(() => {
+    if (current === "home") return;
+    const el = document.querySelector<HTMLElement>(".doc-scroll");
+    if (!el) return;
+    let hideTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleHide = () => {
+      if (hideTimer) clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        delete el.dataset.scrolling;
+      }, 700);
+    };
+    const onScroll = () => {
+      if (el.scrollHeight <= el.clientHeight) return;
+      if (el.dataset.scrolling !== "hover") el.dataset.scrolling = "1";
+      scheduleHide();
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (el.scrollHeight <= el.clientHeight) return;
+      const rect = el.getBoundingClientRect();
+      if (e.clientX >= rect.right - 14) {
+        if (hideTimer) clearTimeout(hideTimer);
+        el.dataset.scrolling = "hover";
+        return;
+      }
+      el.dataset.scrolling = "1";
+      scheduleHide();
+    };
+    const onLeave = () => {
+      if (!el.dataset.scrolling) return;
+      if (el.dataset.scrolling === "hover") el.dataset.scrolling = "1";
+      scheduleHide();
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    el.addEventListener("pointermove", onPointerMove, { passive: true });
+    el.addEventListener("pointerleave", onLeave);
+    window.addEventListener("blur", onLeave);
+    return () => {
+      if (hideTimer) clearTimeout(hideTimer);
+      delete el.dataset.scrolling;
+      el.removeEventListener("scroll", onScroll);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("blur", onLeave);
+    };
+  }, [current]);
 
   const brand = (
     <>

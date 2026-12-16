@@ -59,7 +59,7 @@ const SHOWCASE = [
   {
     id: "auto",
     tagZh: "220 kV 自耦变",
-    tagEn: "220 kV Autotransformer",
+    tagEn: "220 kV Auto",
     promptZh: "一台 250 MVA 自耦变压器，225±8×1.25%/115/23 kV，YNa0d11。中压线端调压，用哪款有载分接开关？请说明选型依据。",
     promptEn: "250 MVA 225±8×1.25%/115/23 kV YNa0d11 autotransformer, tapped at the MV line end: pick an OLTC and explain why.",
     typeZh: "3xVCMI-1500/170D-10193W",
@@ -70,7 +70,7 @@ const SHOWCASE = [
   {
     id: "compound",
     tagZh: "110 kV 主变",
-    tagEn: "110 kV Power Transformer",
+    tagEn: "110 kV OLTC",
     promptZh: "63 MVA 双绕组主变，110±8×1.25%/10.5 kV，YNd11。高压中性点调压，帮我选一款有载分接开关。",
     promptEn: "63 MVA 110±8×1.25%/10.5 kV YNd11 two-winding transformer, HV neutral end: pick an OLTC.",
     typeZh: "VCV-GIII-600Y/72.5-10193W",
@@ -81,7 +81,7 @@ const SHOWCASE = [
   {
     id: "octc",
     tagZh: "110 kV 无励磁",
-    tagEn: "110 kV Off-Circuit",
+    tagEn: "110 kV OCTC",
     promptZh: "50 MVA 变压器，110±2×2.5%/10.5 kV，YNd11。高压中性点调压，适合哪款无励磁分接开关？",
     promptEn: "50 MVA 110±2×2.5%/10.5 kV YNd11, HV neutral off-circuit tapping: pick an OCTC.",
     typeZh: "WSLIV-600Y/72.5-6x5A",
@@ -114,22 +114,30 @@ export function DshGuide() {
   useEffect(() => {
     const video = demo.current;
     if (!video) return;
+    video.defaultMuted = true;
+    video.muted = true;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    let resume = !reduce.matches;
+    let userPaused = false;
+    const tryPlay = () => {
+      if (reduce.matches || userPaused) return;
+      video.muted = true;
+      void video.play().catch(() => {});
+    };
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio >= 0.3 && resume && !reduce.matches) {
-        void video.play().catch(() => { /* Native controls remain available. */ });
-        resume = false;
-      } else if (!entry.isIntersecting && !video.paused) {
-        resume = true;
+      if (entry.isIntersecting) {
+        tryPlay();
+      } else if (!video.paused) {
         video.pause();
       }
-    }, { threshold: [0, 0.3] });
+    }, { threshold: [0, 0.15] });
     observer.observe(video);
+    const onPlay = () => { userPaused = false; };
     const pause = () => { if (reduce.matches) video.pause(); };
+    video.addEventListener("play", onPlay);
     reduce.addEventListener("change", pause);
     return () => {
       observer.disconnect();
+      video.removeEventListener("play", onPlay);
       reduce.removeEventListener("change", pause);
     };
   }, [DEMO]);
@@ -171,6 +179,7 @@ export function DshGuide() {
     <div className="page doc-page plugin-page flex w-full min-w-0 flex-1 flex-col">
       <TopBar lang={lang} current="dsh" />
 
+      <div className="doc-scroll">
       <main ref={main} lang={lang} className="cli mcp dsh land mx-auto w-full">
         <div className="plugin-intro">
           <PluginBackground />
@@ -193,11 +202,17 @@ export function DshGuide() {
               aria-label={c.shotAlt}
               width={DEMO_W}
               height={DEMO_H}
-              controls
+              autoPlay
               muted
               loop
               playsInline
-              preload="metadata"
+              disablePictureInPicture
+              preload="auto"
+              onClick={(e) => {
+                const v = e.currentTarget;
+                if (v.paused) void v.play().catch(() => {});
+                else v.pause();
+              }}
             />
           </figure>
         </div>
@@ -239,16 +254,7 @@ export function DshGuide() {
           </div>
         </section>
 
-        <details className="land-more plugin-special">
-          <summary>
-            <span className="land-more-head land-more-t">
-              <CubeIcon className="h-5 w-5" aria-hidden />
-              {m.edgeT}
-            </span>
-            <ChevronDownIcon className="land-more-chev h-4 w-4" aria-hidden />
-          </summary>
-          <LandEdges id="dsh-edge-h" title={m.edgeT} names={m.edges} lang={lang} />
-        </details>
+        <LandEdges id="dsh-edge-h" title={m.edgeT} names={m.edges} lang={lang} />
         {legacyServer && <details id="server" className="land-more" open>
           <summary>
             <span className="land-more-head land-more-t">
@@ -363,6 +369,7 @@ export function DshGuide() {
           <Link href="/privacy/">{t(lang, "navPrivacy")}</Link>
         </nav>
       </footer>
+      </div>
     </div>
   );
 }

@@ -190,4 +190,12 @@ describe("catalogue axes vs extracts", () => {
     expect(commercialTypeExists("CVTIII-160D/12-0910")).toBe(false);
     expect(commercialTypeExists("CVTIII-160D/12-10193W")).toBe(false);
   });
+  it("CZ and HWDK: bare position count within family limits", () => {
+    expect(commercialTypeExists("CZI-500/40.5-9")).toBe(true);
+    expect(commercialTypeExists("CZI-500/40.5-99")).toBe(false);
+    expect(commercialTypeExists("CZI-500/40.5-10190")).toBe(false);
+    expect(commercialTypeExists("HWDKI-1500/40.5-17")).toBe(true);
+    expect(commercialTypeExists("HWDKI-1500/40.5-99")).toBe(false);
+    expect(commercialTypeExists("HWDKI-1500/40.5-0")).toBe(false);
+  });
 });

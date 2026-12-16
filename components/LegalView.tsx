@@ -43,6 +43,7 @@ export function LegalView({ page }: { page: "terms" | "privacy" }) {
     <div className="page doc-page flex w-full min-w-0 flex-1 flex-col">
       <TopBar lang={lang} current="legal" />
 
+      <div className="doc-scroll">
       <main lang={lang} className="log mx-auto w-full">
         <header className="legal-hero">
           <nav className="legal-tabs" aria-label={doc.title}>
@@ -91,6 +92,7 @@ export function LegalView({ page }: { page: "terms" | "privacy" }) {
           </Link>
         </nav>
       </footer>
+      </div>
     </div>
   );
 }

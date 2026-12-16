@@ -84,6 +84,12 @@ export function commercialTypeExists(
     const m = /^09(\d{2})$/.exec(parsed.tapCode);
     if (!m || Number(m[1]) < 3 || Number(m[1]) > (s.maxPositionsLinear ?? 9)) return false;
   }
+  // CZ and HWDK use bare position counts (e.g. CZI-500/40.5-9, HWDKI-1500/40.5-17).
+  if ((s.id === "cz" || s.id === "hwdk") && !/[WG]$/.test(parsed.tapCode)) {
+    const m = /^(\d{1,2})$/.exec(parsed.tapCode);
+    const maxPos = s.maxPositionsWithChangeOver ?? s.maxPositionsLinear;
+    if (!m || Number(m[1]) < 2 || Number(m[1]) > maxPos) return false;
+  }
 
   if (phase === "III") {
     const conn = (parsed.connection || "Y") as "Y" | "D" | "any";
