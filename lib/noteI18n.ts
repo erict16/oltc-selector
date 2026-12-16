@@ -26,12 +26,6 @@ const SCOPE_RE = Object.keys(SCOPE)
 const sc = (en: string) => SCOPE[en];
 
 const RULES: Rule[] = [
-  [/^Cage sizes for VII differ by brochure edition/, () => ({
-    vi: "Kích thước lồng VII khác nhau giữa các phiên bản. Hãy kiểm tra kích thước và cách điện theo tài liệu đặt hàng.",
-    es: "Las dimensiones de la jaula VII varían según la edición. Verifique el tamaño y el aislamiento en la edición especificada.",
-    tr: "VII kafes ölçüleri baskıya göre değişir. Boyutu ve yalıtımı belirtilen katalogdan doğrulayın.",
-    id: "Ukuran sangkar VII berbeda antar edisi. Periksa ukuran dan isolasi sesuai edisi yang ditentukan.",
-  })],
   [
     /^CVT is a linear-regulation type \(brochure\)\. Engineering must confirm it for this range\.$/,
     () => ({

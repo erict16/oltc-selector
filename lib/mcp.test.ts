@@ -183,13 +183,12 @@ describe("catalogue editions and panel transfer", () => {
     expect(commercialTypeExists("WSLIV-3000Y/72.5-10x9D")).toBe(false);
   });
 
-  it("does not mix double-bridge diameter and insulation tables", () => {
+  it("follows the latest 2024 Chinese brochure for VII double-bridge B cage (6–11 positions)", () => {
     const row = explainType("WSLVII-600D/72.5-10x9B");
     expect(row.exists).toBe(true);
-    expect(row.notes).toEqual([expect.stringContaining("样本")]);
+    expect(row.notes).toEqual([]);
     const result = cliJson(["--octc","--structure","cage","--series","VII","--pos","9","--um","72.5","--conn","D","--iu","598"]);
-    expect(result.modelExport).toBe("WSLVII-600D/72.5-10x9E");
-    expect(result.cautions).toContainEqual(expect.stringContaining("样本"));
+    expect(result.modelExport).toBe("WSLVII-600D/72.5-10x9B");
   });
 
   it("preserves star winding and line end on the current path", async () => {

@@ -1487,11 +1487,6 @@ export function selectOltc(input: SelectInput): SelectOutput {
         const warningsZh: string[] = [];
         const cautionsEn: string[] = [];
         const cautionsZh: string[] = [];
-        if (s.id === "wsl" && input.octcSeries === "VII" &&
-            wslOperatingPositions(contact) > 5 && wslOperatingPositions(contact) <= 11) {
-          cautionsZh.push("双桥跨接的中英文样本笼径不同，请按订货样本核实笼径及绝缘。");
-          cautionsEn.push("Cage sizes for VII differ by brochure edition. Confirm size and insulation against the specified edition.");
-        }
 
         if (!octc && !(input.stepVoltageV > 0)) {
           cautionsEn.push(

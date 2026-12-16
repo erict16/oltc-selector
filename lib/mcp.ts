@@ -283,11 +283,6 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
     notes.push(lang === "zh" ? "清单有此规格，常规样本未列 2500 A，须工程确认。" :
       "Listed row only. The standard table omits 2500 A. Obtain engineering confirmation.");
   }
-  if (exists && parts.family === "WSL" && parts.phases === "VII" && parts.selectorSize === "B" &&
-      Number(parts.tapCode.split("x")[1]) > 5) {
-    notes.push(lang === "zh" ? "中英文样本对双桥跨接 B 型档数的规定不同，请核实订货样本及绝缘。" :
-      "Chinese and English editions differ on VII B positions. Confirm the specified edition and insulation.");
-  }
   if (!series) {
     notes.push(lang === "zh" ? `不认识系列 ${parts.family}。` : `Unknown family ${parts.family}.`);
   } else if (!exists) {

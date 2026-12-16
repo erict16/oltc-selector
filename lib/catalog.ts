@@ -1262,9 +1262,8 @@ export function wslAcrossTapWithstand(
   }
   if (positions <= 11) {
     if (um < 72.5 - 0.1 || um > 126 + 0.1) return null;
-    // HM0.154.602 English Table 3, VII: D covers 10–11 in this band.
-    // The Chinese B rows use a different insulation table. Never mix editions.
-    if (roman === "VII" && positions < 10 && size === "D") return null;
+    // Latest 2024 Chinese brochure (HM0.154.602): VII double-bridging 6–11 positions supports B cage.
+    if (roman === "VII" && size === "B") return { pf: 50, li: 125 };
     if (size === "D") return { pf: 50, li: 125 };
     if (size === "E") return { pf: 115, li: 280 };
     return null;
