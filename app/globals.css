@@ -1642,7 +1642,7 @@ select.row-control,
   }
   .selector-page .col-scroll::-webkit-scrollbar-track {
     background: transparent;
-    margin-block: 1.25rem;
+    margin-block: 0 0.5rem;
   }
   .selector-page .col-scroll::-webkit-scrollbar-thumb {
     border-radius: 999px;
