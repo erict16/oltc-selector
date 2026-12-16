@@ -18,6 +18,7 @@ import {
   stepCapacityKva,
   wsgInternalWithstand,
   wslOperatingPositions,
+  ratingCoversDuty,
   wslPhaseBWithstand,
 } from "./catalog";
 import {
@@ -58,6 +59,13 @@ export function octcContactPositions(contact: string): number {
   const c = normOctcContact(contact);
   if (c === "4x5" || c === "5x5" || c === "4x2" || c === "5x2") return 5;
   return Number(c.split("x")[0]) || 0;
+}
+
+/** Ordinary cage contacts encode pitch × operating positions. Drum and special contacts differ. */
+function cageCoverage(contact: string): number {
+  return /^(?:6x5|7x6|8x7|9x8|10x9|11x10|12x11|14x13|16x15|18x17)$/.test(contact)
+    ? wslOperatingPositions(contact)
+    : octcContactPositions(contact);
 }
 
 /** Position count the OCTC duty asks for: ±N → 2N+1, else positions. */
@@ -110,7 +118,7 @@ export function octcContactCode(
   }
   // 2026-11-04 r2 ENGINE-2: a typed cage contact must cover the positions too
   // (6x5 for 17 positions gave WSLIV-800D/72.5-6x5A).
-  if (hinted && pos != null && octcContactPositions(hinted) < pos) return "";
+  if (hinted && pos != null && cageCoverage(hinted) < pos) return "";
   if (hinted) return hinted;
   // 2026-11-04: every sold WSLVIII is 5x2 and every sold WSLVI is 3x2 (web has no contact field).
   if (input.octcSeries === "VIII" && (pos == null || pos <= 5)) return "5x2";
@@ -125,7 +133,7 @@ export function octcContactCode(
   if (pos <= 11) return "12x11";
   if (pos <= 13) return "14x13";
   if (pos <= 15) return "16x15";
-  return "18x17";
+  return pos <= 17 ? "18x17" : "";
 }
 
 /** WSL cage diameter letter (A/B/D/E) from brochure Table 1 & Table 3. */
@@ -510,15 +518,6 @@ type Attempt = {
   deltaForced?: boolean;
 };
 
-/**
- * Catalogue I covers duty: not less than the duty (IEC 60214-2, SelMan).
- * 2026-11-04 audit D2: the 1% tolerance put 351–353 A on 350 A units where
- * The maker sold the next size 4 times; only 2 sales (603.75 / 603.86 A on
- * CV2-600) ever used it.
- */
-function ratingCoversDuty(wanted: number, rating: number): boolean {
-  return wanted <= rating + 0.01;
-}
 
 function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false): Attempt[] {
   const out: Attempt[] = [];
@@ -1626,11 +1625,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           cautionsZh.push(`${s.code} 没有选择器等级，给定的 ${names} 绝缘没有校验。`);
         }
 
-        // 需求电流取整展示：174.954… 这种长小数没有工程意义
-        const dutyA =
-          input.throughCurrentA >= 100
-            ? String(Math.round(input.throughCurrentA))
-            : String(Math.round(input.throughCurrentA * 10) / 10);
+        const dutyA = String(Number(input.throughCurrentA.toFixed(4)));
         reasonsEn.push(
           `Minimum-adequate path: ${s.nameEn}, Ium ${current} A ≥ ${dutyA} A, Um ${att.um} kV.`,
         );
@@ -1891,8 +1886,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
     // 2026-11-04 r2 ENGINE-2: a typed contact short of the positions is the block.
     const hinted = normOctcContact(input.octcContact);
     const asked = octcPositionsAsked(input);
-    if (wantOctc && hinted && asked != null && octcContactPositions(hinted) < asked) {
-      const cov = octcContactPositions(hinted);
+    const cov = input.preferStructure === "drum" ? octcContactPositions(hinted) : cageCoverage(hinted);
+    if (wantOctc && hinted && asked != null && cov < asked) {
       return {
         ok: false,
         results: [],

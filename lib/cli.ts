@@ -1790,7 +1790,7 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
     // What the engine was asked, as numbers: no prose to parse.
     resolved: {
       dutyKind: input.dutyKind,
-      throughCurrentA: round1(input.throughCurrentA),
+      throughCurrentA: Number(input.throughCurrentA.toFixed(4)),
       umKv: input.umKv,
       stepVoltageV: round1(input.stepVoltageV),
       connection: input.connection,

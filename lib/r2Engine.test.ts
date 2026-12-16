@@ -84,7 +84,7 @@ describe("ENGINE-2 a typed WSL contact must cover the positions", () => {
   it("6x5 for 17 positions on D: no 6x5 type, the error names positions", () => {
     const out = selectOltc(octc({ throughCurrentA: 800, connection: "D", positions: 17, octcContact: "6x5" }));
     expect(out.results.some((r) => r.model.includes("6x5"))).toBe(false);
-    expect(out.errorsEn[0]).toBe("Contact 6x5 covers 6 positions; 17 were asked.");
+    expect(out.errorsEn[0]).toBe("Contact 6x5 covers 5 positions; 17 were asked.");
   });
 
   it("6x5 for ±4 at 126 kV: no 6x5 string", () => {

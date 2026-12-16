@@ -142,3 +142,32 @@ describe("oltc MCP server", () => {
     await client.close();
   });
 });
+
+describe("catalogue and rating boundaries", () => {
+  it("recognises every indexed cage type under its original family", async () => {
+    const { keys } = (await import("./listIndex.data.json")).default;
+    for (const key of keys) {
+      expect(explainType(key), key).toMatchObject({ exists: true, family: { code: key.slice(0, 3) } });
+    }
+  });
+
+  it.each(["CM2III-500Y/72.5B-99999", "CM2III-500Y/72.5B-99999W", "CM2III-500Y/72.5B-10993W",
+    "CV2III-350Y/72.5-18353W", "CM2III-500Y/72.5BB-10193W"])("rejects %s", (type) => {
+    expect(explainType(type).exists).toBe(false);
+  });
+
+  it.each([["6x5", 5], ["7x6", 6], ["12x11", 11], ["18x17", 17]] as const)(
+    "checks both sides of cage contact %s", (contact, limit) => {
+      const argv = ["--octc", "--structure", "cage", "--series", "IV", "--iu", "800",
+        "--um", "72.5", "--conn", "Y", "--contact", contact, "--pos"];
+      expect(cliJson([...argv, String(limit)]).ok).toBe(true);
+      expect(cliJson([...argv, String(limit + 1)]).ok).toBe(false);
+    },
+  );
+
+  it("does not round an above-rating duty down", () => {
+    const argv = ["--um", "72.5", "--conn", "Y", "--pm", "8", "--ust", "800", "--iu"];
+    expect(cliJson([...argv, "350"]).modelExport).toContain("-350Y");
+    expect(cliJson([...argv, "350.01"]).modelExport).toContain("-600Y");
+  });
+});

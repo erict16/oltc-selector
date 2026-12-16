@@ -939,8 +939,8 @@ export const SERIES: SeriesDef[] = [
     usesSelectorSize: false,
     maxStepVoltageV: 10000,
     connections: ["Y", "D"],
-    maxPositionsLinear: 18,
-    maxPositionsWithChangeOver: 18,
+    maxPositionsLinear: 17,
+    maxPositionsWithChangeOver: 17,
     defaultMdu: "CMA7",
     notesEn:
       "Cage OCTC. Eligible only when dutyKind=octc. Wiring roman II/IV/V/VI/VII/VIII is a form field, independent of Y/D. Unset auto is linear IV for Y and D; 5x2→VIII, 3x2→VI, 5x4→V, 12x12→VII. Reversing II only when asked. Contact from P or OS. WDL aliases the same list.",
@@ -1047,6 +1047,11 @@ export function coveringUms(wanted: number, allowed: number[]): number[] {
   return ge.length > 1 ? [ge[0], ge[1]] : [ge[0]];
 }
 
+/** Allow only floating-point noise from capacity and factor arithmetic. */
+export function ratingCoversDuty(wanted: number, rating: number): boolean {
+  return wanted <= rating + 8 * Number.EPSILON * rating;
+}
+
 export function nearestCurrent(
   wanted: number,
   allowed: number[] | undefined,
@@ -1054,7 +1059,7 @@ export function nearestCurrent(
   if (!allowed?.length) return null;
   const sorted = [...allowed].sort((a, b) => a - b);
   // No tolerance above the top rating (2026-11-04 audit D2, IEC "not less than").
-  return sorted.find((c) => c >= wanted - 0.01) ?? null;
+  return sorted.find((c) => ratingCoversDuty(wanted, c)) ?? null;
 }
 
 export function phaseToken(p: PhaseCode): string {

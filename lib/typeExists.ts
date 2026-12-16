@@ -29,11 +29,12 @@ export function commercialTypeExists(
   // A domestic name (VCM…, VCV-G…, CHVT…) is the same type as its export one.
   const parsed = parseTypeString(toExport(model));
   if (!parsed) return false;
+  const family = parsed.family === "WDL" ? "WSL" : parsed.family;
   const s =
     series ??
-    SERIES.find((row) => row.code === parsed.family);
+    SERIES.find((row) => row.code === family);
   if (!s) return false;
-  if (s.code !== parsed.family) return false;
+  if (s.code !== family) return false;
 
   if (s.dutyKind === "octc") {
     // WSG has no 2025-list sheet — catalogue axes only.
@@ -57,6 +58,19 @@ export function commercialTypeExists(
     return listRowExists(model);
   }
 
+  if (parsed.selectorSize && !["B", "C", "D", "DE"].includes(parsed.selectorSize)) return false;
+  if (/[WG]$/.test(parsed.tapCode)) {
+    const diagram = /^(10|12|14|16|18)(\d{2})([13])[WG]$/.exec(parsed.tapCode);
+    if (!diagram) return false;
+    const positions = Number(diagram[2]);
+    // Keep the documented SDZV sale outside the regular 27-position range (sdzv.test).
+    const soldException = toExport(model) === "SDZVIII-1000Y/72.5B-18353W";
+    if (positions <= Number(diagram[3]) || positions > 2 * Number(diagram[1]) - 1) return false;
+    if (positions > s.maxPositionsWithChangeOver && !soldException) return false;
+  } else if (s.id !== "cvt" && s.id !== "cz" && s.id !== "hwdk") {
+    const linear = /^(10|12|14|16|18)(\d{2})0$/.exec(parsed.tapCode);
+    if (!linear || Number(linear[2]) < 2 || Number(linear[2]) > s.maxPositionsLinear) return false;
+  }
   const phase = parsed.phases as PhaseCode;
   const allowedI = s.currents[phase];
   if (!allowedI?.includes(parsed.currentA)) return false;

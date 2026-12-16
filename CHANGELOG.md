@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.3.4 (2026-12-16)
+
+- Cage contacts must cover all operating positions, and current just above a rating now selects a higher rating.
+- The selection plugin recognises listed WDL types and rejects out-of-range tap codes and invalid selector grades.
+
+[40 plugin cases and 451 catalogue checks (#137)](https://github.com/erict16/oltc-selector/issues/137)
+
 ## 3.3.3 (2026-12-15)
 
 - The website and plugin now adapt to different window widths, with consistent mobile form text and spacing and smoother menu and scrollbar transitions.

@@ -282,7 +282,7 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
     };
   }
   const normalized = normalizeType(exportRaw);
-  const series = SERIES.find((s) => s.code === parts.family);
+  const series = SERIES.find((s) => s.code === (parts.family === "WDL" ? "WSL" : parts.family));
   const exists = commercialTypeExists(normalized);
   const notes: string[] = [];
   if (!series) {
@@ -304,8 +304,8 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
     exists,
     family: series
       ? {
-          code: series.code,
-          name: lang === "zh" ? series.nameZh : series.nameEn,
+          code: parts.family,
+          name: (lang === "zh" ? series.nameZh : series.nameEn).replace(/^WSL/, parts.family),
           structure: lang === "zh" ? STRUCTURE_ZH[series.structure] ?? series.structure : series.structure,
           dutyKind: series.dutyKind ?? "oltc",
           vacuum: series.vacuum,
