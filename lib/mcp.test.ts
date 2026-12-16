@@ -33,7 +33,7 @@ describe("oltc MCP server", () => {
     await client.close();
   });
 
-  // The MCP answer is the CLI's --json answer, plus the command line and the disclaimer.
+  // The MCP answer is the CLI's --json answer, plus the disclaimer.
   const cases: [string, SelectArgs, string[]][] = [
     ["tender line, autotransformer", { line: "125MVA 225±8x1,25%/115/35kV YNa0d11", lang: "en" },
       ["--lang", "en", "--line", "125MVA 225±8x1,25%/115/35kV YNa0d11", "--naming", "export"]],
@@ -56,7 +56,7 @@ describe("oltc MCP server", () => {
       const { cli, disclaimer, web: _web, lang: _lang, ...rest } = sc;
       expect(rest).toEqual(cliJson(argv));
       expect(r.isError).toBe(sc.ok === false);
-      expect(cli).toMatch(/^oltc /);
+      expect(cli).toBeUndefined();
       expect(disclaimer).toBeTruthy();
       if (sc.ok) expect(commercialTypeExists(sc.model as string)).toBe(true);
       // The text a model reads is the same object (without panel-only web/lang).
@@ -140,5 +140,68 @@ describe("oltc MCP server", () => {
     expect(r.isError).toBe(true);
     expect((r.structuredContent as { errors: string[] }).errors.length).toBe(1);
     await client.close();
+  });
+});
+
+describe("catalogue and rating boundaries", () => {
+  it("recognises every indexed cage type under its original family", async () => {
+    const { keys } = (await import("./listIndex.data.json")).default;
+    for (const key of keys) {
+      expect(explainType(key), key).toMatchObject({ exists: true, family: { code: key.slice(0, 3) } });
+    }
+  });
+
+  it.each(["CM2III-500Y/72.5B-99999", "CM2III-500Y/72.5B-99999W", "CM2III-500Y/72.5B-10993W",
+    "CV2III-350Y/72.5-18353W", "CM2III-500Y/72.5BB-10193W"])("rejects %s", (type) => {
+    expect(explainType(type).exists).toBe(false);
+  });
+
+  it.each([["6x5", 5], ["7x6", 6], ["12x11", 11], ["18x17", 17]] as const)(
+    "checks both sides of cage contact %s", (contact, limit) => {
+      const argv = ["--octc", "--structure", "cage", "--series", "IV", "--iu", "800",
+        "--um", "72.5", "--conn", "Y", "--contact", contact, "--pos"];
+      expect(cliJson([...argv, String(limit)]).ok).toBe(true);
+      expect(cliJson([...argv, String(limit + 1)]).ok).toBe(false);
+    },
+  );
+
+  it("does not round an above-rating duty down", () => {
+    const argv = ["--um", "72.5", "--conn", "Y", "--pm", "8", "--ust", "800", "--iu"];
+    expect(cliJson([...argv, "350"]).modelExport).toContain("-350Y");
+    expect(cliJson([...argv, "350.01"]).modelExport).toContain("-600Y");
+  });
+});
+
+describe("catalogue editions and panel transfer", () => {
+  it("reserves the 2500 A exception for lookup and selects the listed 3000 A VI row", () => {
+    const row = explainType("WSLVI-2500/40.5-3x2B");
+    expect(row.exists).toBe(true);
+    expect(row.notes).toEqual([expect.stringContaining("2500 A")]);
+    const args = ["--octc","--structure","cage","--series","VI","--pos","2","--um","40.5","--conn","D","--iu"];
+    expect(cliJson([...args,"2480"]).modelExport).toBe("WSLVI-3000/72.5-3x2B");
+    expect(cliJson([...args,"3000.001"]).ok).toBe(false);
+    expect(commercialTypeExists("WSLIV-3000Y/72.5-10x9D")).toBe(false);
+  });
+
+  it("does not mix double-bridge diameter and insulation tables", () => {
+    const row = explainType("WSLVII-600D/72.5-10x9B");
+    expect(row.exists).toBe(true);
+    expect(row.notes).toEqual([expect.stringContaining("样本")]);
+    const result = cliJson(["--octc","--structure","cage","--series","VII","--pos","9","--um","72.5","--conn","D","--iu","598"]);
+    expect(result.modelExport).toBe("WSLVII-600D/72.5-10x9E");
+    expect(result.cautions).toContainEqual(expect.stringContaining("样本"));
+  });
+
+  it("preserves star winding and line end on the current path", async () => {
+    const client = await connect();
+    try {
+      const selected = await client.callTool({name:"select_tap_changer", arguments:{iu:675,kv:33,um:40.5,tap:"line",winding:"star",range:"+3/-15",ust:310}});
+      const sc = selected.structuredContent as {web:string; modelExport:string};
+      expect(sc.web).toContain("tap=line_end");
+      const panel = await client.callTool({name:"read_selector_panel",arguments:{web:sc.web}});
+      expect(panel.structuredContent).toMatchObject({ok:true,modelExport:sc.modelExport});
+    } finally {
+      await client.close();
+    }
   });
 });

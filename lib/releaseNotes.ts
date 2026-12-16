@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.4.0": { day: "2026-12-16" },
   "3.3.3": { day: "2026-12-15", image: "/changelog/v3.3.3.svg", size: [1440, 672] },
   "3.3.2": { day: "2026-12-15" },
   "3.3.1": { day: "2026-12-15" },
@@ -56,6 +57,15 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.4.0",
+      date: "2026-12",
+      title: "实测 390 组工况并修正边界选型，下架独立命令行工具",
+      groups: [
+        { kind: "imp", items: ["下架了独立命令行工具，后续统一通过网页或 AI 选型插件选型。", "三相笼式无载开关支持目录内 3000 A 型号。"] },
+        { kind: "fix", items: ["用 ChatGPT Astra 6.3 Medium 和 Gemini 4 Neon High 联合完成了 390 组工况实测与 451 个目录型号核查，集中修正了多项边界选型与型号识别问题（[查看测试记录](https://github.com/erict16/oltc-selector/issues/137#issuecomment-7757230500)）。", "电流略超额定时不再向下凑整（如 350.01 A 不再选 350 A），理由里的电流显示也更简洁，级电压、级容量和绝缘按上限严格校验。", "笼式无载开关按实际工作档数校核，要求 18 档时不再误选只有 17 档的型号。", "AI 选型插件现在能识别目录内 WDL 型号并拦截含干变、电抗器在内的无效分接码，同时在面板里保留线端位置与不对称调压范围（如 +4/−12）。"] },
+      ],
+    },
     {
       version: "3.3.3",
       date: "2026-12",
@@ -464,6 +474,15 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.4.0",
+      date: "2026-12",
+      title: "390-case boundary fixes and standalone CLI retirement",
+      groups: [
+        { kind: "imp", items: ["The standalone CLI has been retired; use the web selector or the AI Agent Plugin instead.", "Listed three-phase 3000 A cage OCTC types are now supported."] },
+        { kind: "fix", items: ["Verified 390 duties and 451 catalogue keys with ChatGPT Astra 6.3 Medium and Gemini 4 Neon High to fix boundary selection and type lookup gaps ([view test results](https://github.com/erict16/oltc-selector/issues/137#issuecomment-7757230500)).", "Current slightly above a rating now steps up (350.01 A no longer picks 350 A) with cleaner current formatting in reasons, alongside strict limits on step voltage, capacity and insulation.", "Cage OCTC selection now checks actual operating positions, so 18-position duties no longer pick a 17-position switch.", "The AI Agent Plugin recognises listed WDL types, rejects invalid tap codes including dry-type and reactor models, and keeps line-end and asymmetric ranges such as +4/−12 in the panel."] },
+      ],
+    },
     {
       version: "3.3.3",
       date: "2026-12",
@@ -877,6 +896,15 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.4.0",
+      date: "2026-12",
+      title: "Sửa lỗi chọn biên qua 390 trường hợp và gỡ bỏ CLI độc lập",
+      groups: [
+        { kind: "imp", items: ["Đã gỡ bỏ công cụ dòng lệnh độc lập; hãy dùng trang web hoặc Plugin AI để chọn bộ đổi nấc.", "Hỗ trợ các kiểu lồng ba pha 3000 A trong danh mục."] },
+        { kind: "fix", items: ["Đã phối hợp ChatGPT Astra 6.3 Medium và Gemini 4 Neon High kiểm tra 390 trường hợp cùng 451 mã danh mục để sửa lỗi chọn biên và nhận diện kiểu ([xem kết quả kiểm thử](https://github.com/erict16/oltc-selector/issues/137#issuecomment-7757230500)).", "Dòng điện hơi vượt định mức sẽ lên cấp cao hơn (350,01 A không còn chọn 350 A) với cách hiển thị dòng gọn hơn trong lý do chọn, đồng thời kiểm tra chặt điện áp nấc, công suất và cách điện.", "Bộ đổi nấc không tải kiểu lồng kiểm tra đúng số vị trí vận hành, không còn chọn kiểu 17 vị trí khi cần 18 vị trí.", "Plugin AI nhận diện đúng các kiểu WDL trong danh mục, loại mã nấc không hợp lệ kể cả kiểu khô và kháng điện, đồng thời giữ vị trí đầu dây và dải bất đối xứng như +4/−12."] },
+      ],
+    },
+    {
       version: "3.3.3",
       date: "2026-12",
       title: "Bố cục trang web và tiện ích thích ứng với chiều rộng cửa sổ",
@@ -1286,6 +1314,15 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.4.0",
+      date: "2026-12",
+      title: "Correcciones tras 390 pruebas y retirada de la CLI independiente",
+      groups: [
+        { kind: "imp", items: ["Se ha retirado la herramienta CLI independiente; utilice la web o el complemento AI en su lugar.", "Se admiten los modelos de jaula trifásicos de 3000 A del catálogo."] },
+        { kind: "fix", items: ["Se verificaron 390 casos y 451 claves del catálogo junto con ChatGPT Astra 6.3 Medium y Gemini 4 Neon High para corregir límites de selección y reconocimiento de tipos ([ver resultados](https://github.com/erict16/oltc-selector/issues/137#issuecomment-7757230500)).", "Una corriente ligeramente superior al calibre sube al siguiente (350,01 A ya no elige 350 A) con un formato de corriente más limpio en los motivos, aplicando límites estrictos de tensión de escalón, potencia y aislamiento.", "Los conmutadores de jaula verifican las posiciones reales de servicio y ya no eligen un modelo de 17 posiciones cuando se piden 18.", "El complemento AI reconoce los modelos WDL del catálogo, rechaza códigos de toma inválidos incluso en tipos secos y de reactor, y conserva el extremo de línea y rangos asimétricos como +4/−12."] },
+      ],
+    },
     {
       version: "3.3.3",
       date: "2026-12",
@@ -1699,6 +1736,15 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.4.0",
+      date: "2026-12",
+      title: "390 durum testiyle sınır düzeltmeleri ve bağımsız CLI'nin kaldırılması",
+      groups: [
+        { kind: "imp", items: ["Bağımsız CLI aracı kaldırıldı; bunun yerine web sayfasını veya AI eklentisini kullanın.", "Katalogdaki üç fazlı 3000 A kafes tipi yüksüz kademe değiştiriciler desteklenir."] },
+        { kind: "fix", items: ["ChatGPT Astra 6.3 Medium ve Gemini 4 Neon High ile 390 işletme durumu ve 451 katalog kaydı doğrulanarak sınır seçimi ve tip tanıma hataları düzeltildi ([test sonuçlarını gör](https://github.com/erict16/oltc-selector/issues/137#issuecomment-7757230500)).", "Anma akımını az da olsa aşan değerler bir üst kademeye çıkar (350,01 A artık 350 A seçmez), gerekçelerdeki akım gösterimi sadeleşti ve kademe gerilimi, gücü ile yalıtım üst sınırları sıkı denetlenir.", "Kafes tipi yüksüz değiştiriciler gerçek işletme konumlarına göre seçilir; 18 konum istendiğinde artık 17 konumlu model önerilmez.", "AI eklentisi katalogdaki WDL tiplerini tanır, kuru tip ve reaktör modelleri dahil geçersiz kademe kodlarını reddeder ve panelde hat ucu ile +4/−12 gibi asimetrik aralıkları korur."] },
+      ],
+    },
+    {
       version: "3.3.3",
       date: "2026-12",
       title: "Web sitesi ve eklenti için esnek düzen",
@@ -2108,6 +2154,15 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.4.0",
+      date: "2026-12",
+      title: "Perbaikan batas dari 390 kasus uji dan penghentian CLI mandiri",
+      groups: [
+        { kind: "imp", items: ["Alat CLI mandiri telah dihentikan; gunakan halaman web atau Plugin AI untuk pemilihan.", "Tipe sangkar tiga fase 3000 A dalam katalog kini didukung."] },
+        { kind: "fix", items: ["Memverifikasi 390 kondisi dan 451 entri katalog bersama ChatGPT Astra 6.3 Medium dan Gemini 4 Neon High untuk memperbaiki pemilihan batas dan pengenalan tipe ([lihat hasil uji](https://github.com/erict16/oltc-selector/issues/137#issuecomment-7757230500)).", "Arus sedikit di atas nilai nominal kini naik ke tingkat berikutnya (350,01 A tidak lagi memilih 350 A) dengan tampilan arus yang lebih ringkas pada alasan, serta batas ketat untuk tegangan langkah, daya, dan isolasi.", "Pemilihan OCTC tipe sangkar memeriksa jumlah posisi operasi aktual, sehingga kebutuhan 18 posisi tidak lagi memilih model 17 posisi.", "Plugin AI mengenali tipe WDL dalam katalog, menolak kode sadapan tidak valid termasuk tipe kering dan reaktor, serta mempertahankan posisi ujung saluran dan rentang asimetris seperti +4/−12 di panel."] },
+      ],
+    },
     {
       version: "3.3.3",
       date: "2026-12",

@@ -89,7 +89,8 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     if (kv != null) f = setVoltageKv(setVoltageEntry(f, "winding"), kv);
     if (args.um != null && own("--um") && given("um")) f = setField(f, "earthUm", args.um);
     if (args.kind !== "auto") {
-      f = args.conn === "D" ? pickTap(pickWinding(f, "delta"), "line_end") : pickTap(pickWinding(f, "star"), "neutral");
+      const winding = args.winding ?? (args.conn === "D" ? "delta" : "star");
+      f = pickTap(pickWinding(f, winding), cliTapPoint(args));
     }
   }
 
@@ -115,14 +116,14 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   }
   if (args.mid != null && own("--mid")) f = applyMid(f, String(args.mid));
   if (args.stepPct != null && own("--step-pct")) f = editStepPct(f, args.stepPct, true);
-  if (args.range && own("--range")) f = commitRange(f, args.range.plus, args.range.minus, args.stepPct ?? f.stepPercentPct);
-  else if (args.minus != null && own("--minus")) f = commitRange(f, f.tapPlus, args.minus, args.stepPct ?? f.stepPercentPct);
+  if (args.range && own("--range")) f = commitRange({ ...f, pm: "" }, args.range.plus, args.range.minus, args.stepPct ?? f.stepPercentPct);
+  else if (args.minus != null && own("--minus")) f = commitRange({ ...f, pm: "" }, f.tapPlus, args.minus, args.stepPct ?? f.stepPercentPct);
   if (args.ust != null) {
     if (args.mva != null) f = setField(f, "osUstV", args.ust);
     else if (f.windingRatedKv > 0) {
       // Current entry: the page derives Ust from the rated kV and the step %.
       const base = f.winding === "delta" ? f.windingRatedKv * 1000 : (f.windingRatedKv * 1000) / Math.sqrt(3);
-      f = editStepPct(f, Math.round((args.ust / base) * 1e6) / 1e4, true);
+      f = editStepPct(f, (args.ust / base) * 100, true);
     }
   }
   if (args.osImax != null) f = setField(f, "osImaxA", args.osImax);

@@ -80,7 +80,7 @@ body {
 html {
   overflow-x: clip;
 }
-html:has(.page:not(.is-embed)) {
+html:has(.page:not(.is-embed):not(.doc-page)) {
   scrollbar-width: thin;
   scrollbar-color: rgb(var(--ink-rgb) / 0.18) transparent;
 }
@@ -1189,14 +1189,35 @@ select.row-control,
 .lang-btn:active::before { opacity: 1; }
 .lang-btn:active::before { background: var(--color-line); }
 @media (prefers-reduced-motion: no-preference) {
+  .lang-btn {
+    transition: background-color 150ms ease, color 150ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .lang-btn:active {
+    transform: scale(.93);
+    transition-duration: 75ms;
+  }
   .lang-btn::before {
-    transition: opacity 160ms ease, background-color 200ms ease, transform 220ms cubic-bezier(.2,.75,.25,1);
+    transition: opacity 160ms ease, background-color 200ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1);
   }
   .lang-btn:active::before {
-    transform: scale(.92);
-    transition-duration: 70ms;
+    transform: scale(.95);
+    transition-duration: 75ms;
   }
-  .lang-btn[data-open]::before { animation: topbar-press 240ms ease-out; }
+  .lang-btn[data-open]::before { animation: topbar-press 220ms cubic-bezier(.22, 1, .36, 1); }
+  .theme-btn svg {
+    transition: transform 240ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .theme-btn:active svg {
+    transform: rotate(-16deg) scale(.92);
+    transition-duration: 75ms;
+  }
+  .theme-btn .theme-on-light,
+  .theme-btn .theme-on-dark {
+    animation: theme-icon-in 240ms cubic-bezier(.22, 1, .36, 1);
+  }
+}
+@keyframes theme-icon-in {
+  from { opacity: 0; transform: rotate(-28deg) scale(.82); }
 }
 @keyframes topbar-press {
   from { transform: scale(.94); background-color: var(--color-line); }
@@ -1230,11 +1251,20 @@ select.row-control,
     0 12px 32px oklch(24% 0.02 258 / 0.14);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .lang-menu { animation: lang-menu-in 140ms ease-out; }
-  .lang-item { transition: background-color 120ms ease, color 120ms ease; }
+  .lang-menu {
+    transform-origin: top right;
+    animation: lang-menu-in 180ms cubic-bezier(.16, 1, .3, 1);
+  }
+  .lang-item {
+    transition: background-color 120ms ease, color 120ms ease, transform 140ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .lang-item:active {
+    transform: scale(.975);
+    transition-duration: 70ms;
+  }
 }
 @keyframes lang-menu-in {
-  from { opacity: 0; }
+  from { opacity: 0; transform: translateY(-6px) scale(.95); }
 }
 .lang-item {
   display: flex;
@@ -1561,7 +1591,7 @@ select.row-control,
 @media (min-width: 1024px) {
   .selector-page {
     --topbar-h: 3.5rem;
-    --below-columns: 2.5rem;
+    --below-columns: 1.25rem;
     --col-gutter: max(2rem, calc((100vw - 1280px) / 2 + 2rem));
     height: 100dvh;
     overflow: hidden;
@@ -1590,7 +1620,7 @@ select.row-control,
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior-y: contain;
-    padding-top: 2rem;
+    padding-top: 1.25rem;
     padding-bottom: 1px;
     /* Break scrollbar-color inheritance from html so Chromium/Safari keep
        ::-webkit-scrollbar active and run the --pane-thumb fade-out. */
@@ -1612,7 +1642,7 @@ select.row-control,
   }
   .selector-page .col-scroll::-webkit-scrollbar-track {
     background: transparent;
-    margin-block: 6px;
+    margin-block: 1.25rem;
   }
   .selector-page .col-scroll::-webkit-scrollbar-thumb {
     border-radius: 999px;
@@ -1646,7 +1676,7 @@ select.row-control,
     /* Fill the visible column room when short; grow downward by --alts-extra
        so the sketch stays generous and 其他可选 scrolls cleanly. */
     flex: 0 0 auto;
-    min-height: calc(100dvh - var(--topbar-h) - 2rem - var(--below-columns) + var(--alts-extra, 0px));
+    min-height: calc(100dvh - var(--topbar-h) - 1.25rem - var(--below-columns) + var(--alts-extra, 0px));
     transition: min-height 200ms ease-out;
   }
   .plate-body {
@@ -5097,6 +5127,73 @@ html[data-theme="dark"] .theme-btn .theme-on-dark {
 
 
 /* Plugin page */
+html:has(.page.doc-page),
+body:has(.page.doc-page) {
+  height: 100%;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+.page.doc-page {
+  flex: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.page.doc-page .doc-scroll {
+  --pane-sb: 9px;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-color: auto;
+  --pane-thumb: transparent;
+}
+.page.doc-page .doc-scroll[data-scrolling] {
+  --pane-thumb: rgb(var(--ink-rgb) / 0.14);
+}
+.page.doc-page .doc-scroll[data-scrolling="hover"] {
+  --pane-thumb: rgb(var(--ink-rgb) / 0.24);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page.doc-page .doc-scroll { transition: --pane-thumb 380ms ease-out; }
+  .page.doc-page .doc-scroll[data-scrolling] { transition-duration: 160ms; }
+  .page.doc-page .doc-scroll[data-scrolling="hover"] { transition-duration: 180ms; }
+}
+.page.doc-page .doc-scroll::-webkit-scrollbar {
+  width: var(--pane-sb);
+}
+.page.doc-page .doc-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 0 0.5rem;
+}
+.page.doc-page .doc-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  background-color: var(--pane-thumb, transparent);
+}
+.page.doc-page .doc-scroll::-webkit-scrollbar-thumb:active {
+  background-color: rgb(var(--ink-rgb) / 0.34);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .page.doc-page .doc-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--pane-thumb, transparent) transparent;
+  }
+}
+@media print {
+  html:has(.page.doc-page),
+  body:has(.page.doc-page),
+  .page.doc-page,
+  .page.doc-page .doc-scroll {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+}
 html:has(.plugin-page) {
   background: var(--doc-bg);
 }
@@ -5237,10 +5334,11 @@ html[data-theme="dark"] #plugin-gradient {
   margin: 0 auto;
   border-radius: 1rem;
   overflow: hidden;
+  background: var(--surface);
   border: 1px solid rgb(var(--ink-rgb) / .12);
   box-shadow: 0 24px 60px -30px rgb(var(--shadow-rgb) / .35);
 }
-.dsh .dsh-show video { border-radius: 0; }
+.dsh .dsh-show video { display: block; width: 100%; height: auto; border-radius: 0; background: var(--surface); cursor: pointer; }
 .dsh #install { scroll-margin-top: 6rem; }
 .dsh .land-hero { padding: 0 0 2.25rem; }
 .dsh .land-title {
@@ -5253,8 +5351,10 @@ html[data-theme="dark"] #plugin-gradient {
 .dsh .land-lead { color: var(--color-ink-2); margin: 1.125rem auto 0; font-size: clamp(.94rem, 1.45vw, 1.125rem); text-wrap: balance; }
 .pa-install { max-width: 42rem; margin: auto; position: relative; z-index: 2; }
 @media (min-width: 681px) {
-  /* Optical right-edge balance for left-aligned prompt text (2026-12-15 Eric). */
-  .pa-install { max-width: 42.75rem; transform: translateX(.375rem); }
+  /* Compensate the right scrollbar track and left-aligned prompt text so the
+     hero and composer card sit optically centered on desktop (2026-12-16 Eric). */
+  .plugin-page .land.dsh { padding-left: calc(var(--plugin-gutter) + 9px); }
+  .pa-install { max-width: 42.75rem; transform: translateX(.75rem); }
 }
 .pa-composer {
   padding: 1.375rem 1.125rem 1rem;
@@ -5666,10 +5766,7 @@ html[data-theme="dark"] .plug-mark img.is-dark {
 .dsh .land-more-head { padding: 0; display: flex; align-items: center; gap: .875rem; font-weight: 500; font-size: 1rem; }
 .dsh .land-more-head svg, .dsh .land-more-chev { flex: none; }
 .dsh .land-more summary:hover .land-more-head { color: var(--color-accent); }
-.plugin-special .cli-sec { margin: 0; padding: 0; }
-.plugin-special .cli-sec-h { display: none; }
-.plugin-special .land-edges { margin: .5rem 0 0; }
-.dsh .cli-end { margin: 0; padding-block: 2rem; border-top: 1px solid var(--color-rule); }
+.dsh .cli-end { margin: 0; padding-block: 1.5rem 2rem; border-top: 0; justify-content: flex-end; }
 @media (max-width: 680px), (pointer: coarse) {
   .pa-offline, .pa-extra-btn { min-height: 2.75rem; }
 }
@@ -5686,7 +5783,7 @@ html[data-theme="dark"] .plug-mark img.is-dark {
   .dsh .dsh-show { border-radius: .75rem; }
   .dsh .cli-end {
     flex-direction: column;
-    align-items: stretch;
+    align-items: flex-end;
     gap: .5rem;
     padding-block: 1.25rem max(1rem, env(safe-area-inset-bottom));
   }
@@ -5720,8 +5817,20 @@ html[data-theme="dark"] .plug-mark img.is-dark {
   .pa-extras { margin-top: .125rem; gap: 0 .375rem; padding-inline: 0; }
   .pa-offline span { display: none; }
   .pa-offline, .pa-extra-btn { font-size: .75rem; padding-inline: .625rem; }
-  .plugin-cases { gap: .25rem; }
-  .plugin-cases button { font-size: .75rem; padding-inline: .5rem; }
+  .plugin-cases {
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: .25rem;
+  }
+  .plugin-cases::-webkit-scrollbar { display: none; }
+  .plugin-cases button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: .75rem;
+    padding-inline: .5rem;
+  }
   .plugin-sample { grid-template-columns: minmax(0,1fr); }
   .sample-diagram svg { height: 13rem; }
   .sample-text > p { font-size: .97rem; }

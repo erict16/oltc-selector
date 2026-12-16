@@ -178,12 +178,6 @@ export function selectArgv(a: SelectArgs): string[] {
   return argv;
 }
 
-/** A shell-safe echo of the argv, for `cli` in the result. */
-function shellLine(argv: string[]): string {
-  return ["oltc", ...argv]
-    .map((s) => (/^[\w./+:=-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`))
-    .join(" ");
-}
 
 export function runSelect(a: SelectArgs): Record<string, unknown> {
   const lang: Lang = a.lang === "en" ? "en" : "zh";
@@ -198,7 +192,7 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
     stderr: () => {},
   });
   const obj = JSON.parse(out) as Record<string, unknown>;
-  return { ...obj, cli: shellLine(argv), disclaimer: DISCLAIMER[lang], ...updateField(APP_VERSION) };
+  return { ...obj, disclaimer: DISCLAIMER[lang], ...updateField(APP_VERSION) };
 }
 
 const STRUCTURE_ZH: Record<string, string> = {
@@ -282,9 +276,18 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
     };
   }
   const normalized = normalizeType(exportRaw);
-  const series = SERIES.find((s) => s.code === parts.family);
+  const series = SERIES.find((s) => s.code === (parts.family === "WDL" ? "WSL" : parts.family));
   const exists = commercialTypeExists(normalized);
   const notes: string[] = [];
+  if (exists && parts.family === "WSL" && parts.currentA === 2500) {
+    notes.push(lang === "zh" ? "清单有此规格，常规样本未列 2500 A，须工程确认。" :
+      "Listed row only. The standard table omits 2500 A. Obtain engineering confirmation.");
+  }
+  if (exists && parts.family === "WSL" && parts.phases === "VII" && parts.selectorSize === "B" &&
+      Number(parts.tapCode.split("x")[1]) > 5) {
+    notes.push(lang === "zh" ? "中英文样本对双桥跨接 B 型档数的规定不同，请核实订货样本及绝缘。" :
+      "Chinese and English editions differ on VII B positions. Confirm the specified edition and insulation.");
+  }
   if (!series) {
     notes.push(lang === "zh" ? `不认识系列 ${parts.family}。` : `Unknown family ${parts.family}.`);
   } else if (!exists) {
@@ -304,8 +307,8 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
     exists,
     family: series
       ? {
-          code: series.code,
-          name: lang === "zh" ? series.nameZh : series.nameEn,
+          code: parts.family,
+          name: (lang === "zh" ? series.nameZh : series.nameEn).replace(/^WSL/, parts.family),
           structure: lang === "zh" ? STRUCTURE_ZH[series.structure] ?? series.structure : series.structure,
           dutyKind: series.dutyKind ?? "oltc",
           vacuum: series.vacuum,
@@ -327,7 +330,7 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
 
 export const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selector ${APP_VERSION}). No prices.
 Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
-When you answer the user, always give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. Do not show the cli field (the oltc command line) to the user unless they ask for it; it is for checking only. End with the disclaimer.
+When you answer the user, always give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
 Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
 Names follow the language, as on the web page: in Chinese (lang zh) the domestic name first with the export name in brackets, e.g. VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）; in English (lang en) the export name first with the domestic name in brackets, e.g. CV2III-350Y/72.5-10193W (domestic VCV-GIII-350Y/72.5-10193W). model is the first name; modelDomestic and modelExport give both. A type with only one name has one name (modelDomestic null); do not report that as missing. Never ask whether the job is domestic or export. Alternatives need only the first name. Set naming only when the user asks for the other name first.
 型号名字和网页版一致：中文对话国内型号在前、出口型号放括号里，例如 VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）；英文对话出口型号在前。只有一个名字的型号就给一个。不要问是国内还是出口项目。备选型号只给第一个名字。用户要求另一个名字在前时才设 naming。
@@ -336,7 +339,7 @@ Names follow the language, as on the web page: in Chinese (lang zh) the domestic
 export const SELECT_DESCRIPTION =
   "Pick the smallest catalogue on-load (OLTC) or off-circuit (OCTC) tap-changer type that covers a transformer duty. " +
   "Give either a tender line (line), or capacity and voltage (mva + kv, with tap), or current and Um (iu + um). " +
-  "Returns model, why, alts, cautions, assumptions, umChoices and the equivalent oltc command line (cli, for checking; do not show it unless asked). " +
+  "Returns model, why, alts, cautions, assumptions, and umChoices. " +
   "Relay cautions and assumptions to the user with the model. " +
   "按变压器工况选有载/无载分接开关型号。返回型号、理由、须注意事项和假定，回答时都要转述。";
 
@@ -385,7 +388,7 @@ function getPanelHtml(): string {
   if (typeof __MCP_PANEL_HTML__ === "string" && __MCP_PANEL_HTML__.length > 0) {
     return __MCP_PANEL_HTML__;
   }
-  return "<!doctype html><html><body><p>OLTC Selector panel requires the bundled build (npm run pack:cli).</p></body></html>";
+  return "<!doctype html><html><body><p>OLTC Selector panel requires the bundled build (npm run pack:mcp).</p></body></html>";
 }
 
 export function readSelectorPanel(args: { web: string; lang?: Lang; naming?: Naming }): Record<string, unknown> {

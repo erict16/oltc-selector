@@ -1380,7 +1380,7 @@ describe("OCTC / WSL (dutyKind=octc)", () => {
       umKv: 12,
       stepVoltageV: 0,
       regulation: "linear",
-      positions: 12,
+      positions: 11,
       octcContact: "12x11",
       mdu: "none",
     });
@@ -1401,7 +1401,7 @@ describe("OCTC / WSL (dutyKind=octc)", () => {
       umKv: 12,
       stepVoltageV: 0,
       regulation: "linear",
-      positions: 12,
+      positions: 11,
       octcContact: "12x11",
       mdu: "none",
     });

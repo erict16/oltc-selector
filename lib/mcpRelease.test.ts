@@ -51,7 +51,7 @@ describe("MCP page and release", () => {
       }
       expect(Object.values(c).join("\n"), id).not.toMatch(/[–—]/);
     }
-    expect(mcpGuide("zh").title).not.toBe(en.title);
+    expect(mcpGuide("zh").serverT).not.toBe(en.serverT);
   });
 
   it("uploads the DeepSeek Harness plugin under the name the page links to", () => {

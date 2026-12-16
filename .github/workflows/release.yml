@@ -36,7 +36,7 @@ jobs:
           [ "$V" = "$APP" ] || { echo "tag $V but APP_VERSION $APP"; exit 1; }
           echo "version=$V" >> "$GITHUB_OUTPUT"
 
-      - run: npm run pack:cli
+      - run: npm run pack:mcp
       - run: npm run pack:dsh
 
       - uses: docker/setup-qemu-action@v3

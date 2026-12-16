@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.4.0 (2026-12-16)
+
+- Retired the standalone `oltc` CLI; the npm package now ships only `oltc-mcp` for the AI Agent Plugin. The `/plugin/` page updates the DSH download label to **DSH插件下载** / **Download DSH plugin** (without version or file size), improves desktop optical centering, and adds an auto-fading thin pill scrollbar.
+- Verified 390 duties and 451 catalogue keys jointly with ChatGPT Astra 6.3 Medium and Gemini 4 Neon High to fix boundary selection and type lookup gaps ([view test results (#137)](https://github.com/erict16/oltc-selector/issues/137#issuecomment-7757230500)).
+- Current slightly above a rating now steps up (e.g. 350.01 A no longer picks 350 A) with cleaner current formatting in selection reasons, and step voltage, capacity, and insulation upper limits are strictly enforced.
+- Cage OCTC selection checks actual operating positions (18 positions no longer picks a 17-position switch), and listed three-phase 3000 A cage types are supported (verify brochure cage diameter for double bridging).
+- The AI Agent Plugin recognises listed WDL types, rejects invalid tap codes (including dry-type `CZ` and reactor `HWDK`) and selector grades, and preserves line-end position and asymmetric tap ranges (such as +4/−12) in the panel.
+
 ## 3.3.3 (2026-12-15)
 
 - The website and plugin now adapt to different window widths, with consistent mobile form text and spacing and smoother menu and scrollbar transitions.

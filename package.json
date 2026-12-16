@@ -1,7 +1,7 @@
 {
   "name": "oltc-selector",
   "private": true,
-  "version": "3.3.3",
+  "version": "3.4.0",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -11,9 +11,8 @@
     "start": "npx --yes serve out -l 3000",
     "test": "vitest run",
     "lint": "eslint .",
-    "oltc": "npx vite-node scripts/oltc.ts",
     "mcp": "npx vite-node scripts/oltc-mcp.ts",
-    "pack:cli": "node scripts/pack-cli.mjs",
+    "pack:mcp": "node scripts/pack-mcp.mjs",
     "pack:dsh": "OLTC_EMBED=1 next build && node scripts/pack-dsh.mjs",
     "gen:activity": "node scripts/gen-activity.mjs",
     "os:excel": "python scripts/os-to-excel.py"

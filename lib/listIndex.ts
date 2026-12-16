@@ -30,6 +30,8 @@ export const LIST_INDEX_META = {
 
 const KEYS = new Set(file.keys);
 
+export const exactListRow = (model: string) => KEYS.has(compactTypeKey(model));
+
 function stripMdu(raw: string): string {
   return raw.replace(
     /\+(CMA7|SHM-D[A]?|SHM-KX|HMIET|HMJK|ET-SZ6).*$/i,

@@ -29,11 +29,12 @@ export function commercialTypeExists(
   // A domestic name (VCM…, VCV-G…, CHVT…) is the same type as its export one.
   const parsed = parseTypeString(toExport(model));
   if (!parsed) return false;
+  const family = parsed.family === "WDL" ? "WSL" : parsed.family;
   const s =
     series ??
-    SERIES.find((row) => row.code === parsed.family);
+    SERIES.find((row) => row.code === family);
   if (!s) return false;
-  if (s.code !== parsed.family) return false;
+  if (s.code !== family) return false;
 
   if (s.dutyKind === "octc") {
     // WSG has no 2025-list sheet — catalogue axes only.
@@ -48,7 +49,7 @@ export function commercialTypeExists(
         i &&
           roman &&
           contact &&
-          s.umKv.some((u) => Math.abs(u - parsed.umKv) < 0.05),
+          s.umKv.some((u) => u === parsed.umKv),
       );
     }
     if (s.id === "wsl" || s.id === "wdl") {
@@ -57,10 +58,23 @@ export function commercialTypeExists(
     return listRowExists(model);
   }
 
+  if (parsed.selectorSize && !["B", "C", "D", "DE"].includes(parsed.selectorSize)) return false;
+  if (/[WG]$/.test(parsed.tapCode)) {
+    const diagram = /^(10|12|14|16|18)(\d{2})([13])[WG]$/.exec(parsed.tapCode);
+    if (!diagram) return false;
+    const positions = Number(diagram[2]);
+    // Keep the documented SDZV sale outside the regular 27-position range (sdzv.test).
+    const soldException = toExport(model) === "SDZVIII-1000Y/72.5B-18353W";
+    if (positions <= Number(diagram[3]) || positions > 2 * Number(diagram[1]) - 1) return false;
+    if (positions > s.maxPositionsWithChangeOver && !soldException) return false;
+  } else if (s.id !== "cvt" && s.id !== "cz" && s.id !== "hwdk") {
+    const linear = /^(10|12|14|16|18)(\d{2})0$/.exec(parsed.tapCode);
+    if (!linear || Number(linear[2]) < 2 || Number(linear[2]) > s.maxPositionsLinear) return false;
+  }
   const phase = parsed.phases as PhaseCode;
   const allowedI = s.currents[phase];
   if (!allowedI?.includes(parsed.currentA)) return false;
-  if (!s.umKv.some((u) => Math.abs(u - parsed.umKv) < 0.05)) return false;
+  if (!s.umKv.some((u) => u === parsed.umKv)) return false;
 
   if (COMPOUND_NO_GRADE.has(s.id) && parsed.selectorSize) return false;
   if (s.id === "cv2" && parsed.currentA === 500) return false;
@@ -69,6 +83,12 @@ export function commercialTypeExists(
   if (s.id === "cvt") {
     const m = /^09(\d{2})$/.exec(parsed.tapCode);
     if (!m || Number(m[1]) < 3 || Number(m[1]) > (s.maxPositionsLinear ?? 9)) return false;
+  }
+  // CZ and HWDK use bare position counts (e.g. CZI-500/40.5-9, HWDKI-1500/40.5-17).
+  if ((s.id === "cz" || s.id === "hwdk") && !/[WG]$/.test(parsed.tapCode)) {
+    const m = /^(\d{1,2})$/.exec(parsed.tapCode);
+    const maxPos = s.maxPositionsWithChangeOver ?? s.maxPositionsLinear;
+    if (!m || Number(m[1]) < 2 || Number(m[1]) > maxPos) return false;
   }
 
   if (phase === "III") {
@@ -125,8 +145,8 @@ export function wslBrochureTypeExists(model: string): boolean {
   const s = SERIES.find((r) => r.code === parsed.family);
   if (!s) return false;
   const currents = s.currents.III ?? s.currents.I ?? [];
-  if (!currents.includes(parsed.currentA)) return false;
-  if (!s.umKv.some((u) => Math.abs(u - parsed.umKv) < 0.05)) return false;
+  if (!currents.includes(parsed.currentA) || parsed.currentA > 2400) return false;
+  if (!s.umKv.some((u) => u === parsed.umKv)) return false;
   const tap = parsed.tapCode.toLowerCase();
   if (!WSL_CONTACTS_BY_ROMAN[parsed.phases]?.has(tap)) return false;
   const sz = parsed.selectorSize as SelectorSize;

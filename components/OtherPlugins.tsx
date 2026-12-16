@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAppLang } from "@/components/LangProvider";
 import { type CopyProps } from "@/components/AgentsGuide";
 import type { DshGuideCopy } from "@/lib/i18nDsh";
-import { RELEASE_TAG, DSH_FILE, DSH_FILE_SIZE, DSH_PACKAGE, MCP_FILES, mcpFileUrl } from "@/lib/mcpRelease";
+import { RELEASE_TAG, DSH_FILE, DSH_PACKAGE, MCP_FILES, mcpFileUrl } from "@/lib/mcpRelease";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const REPO = "erict16/oltc-selector";
@@ -116,6 +116,7 @@ function Mark({ id }: { id: HostId }) {
 }
 
 export function OtherPlugins({
+  legacyServer = false,
   copy,
   copied,
   copyLabel,
@@ -123,9 +124,10 @@ export function OtherPlugins({
   onCopy,
 }: {
   onCopy: (id: string, text: string) => Promise<boolean>;
+  legacyServer?: boolean;
   copy: DshGuideCopy;
 } & Omit<CopyProps, "onCopy">) {
-  const [cur, setCur] = useState<HostId>("dsh");
+  const [cur, setCur] = useState<HostId>(legacyServer ? "mcp" : "dsh");
   const [manualOpen, setManualOpen] = useState(false);
   const isZh = useAppLang() === "zh";
   const h = PLUGIN_HOSTS.find((x) => x.id === cur)!;
@@ -182,7 +184,7 @@ export function OtherPlugins({
                 <ChevronDownIcon className="h-4 w-4" aria-hidden />
               </summary>
               <div className="pa-options" role="group" aria-label={copy.plugT}>
-                {PLUGIN_HOSTS.map((host) => (
+                {PLUGIN_HOSTS.filter((host) => legacyServer || host.id !== "mcp").map((host) => (
                   <button
                     key={host.id}
                     type="button"
@@ -232,10 +234,9 @@ export function OtherPlugins({
             <span>{isZh ? "手动安装" : "Manual installation"}</span>
           </button>
           {cur === "dsh" && (
-            <a className="pa-offline" href={mcpFileUrl(DSH_FILE)} download title={`${copy.zipB} · ${RELEASE_TAG}`}>
+            <a className="pa-offline" href={mcpFileUrl(DSH_FILE)} download title={copy.zipB}>
               <ArrowDownTrayIcon className="h-3.5 w-3.5" aria-hidden />
-              {isZh ? "DeepSeek Harness 离线包" : "DeepSeek Harness offline"}
-              <span>{RELEASE_TAG} · {DSH_FILE_SIZE}</span>
+              {copy.zipLink}
             </a>
           )}
           {cur === "mcp" && (

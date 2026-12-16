@@ -26,7 +26,7 @@ You give it what is on the transformer's nameplate or in the tender: capacity, v
 
 - **Only real types.** Every type it gives is in the brochure or the catalogue list. It never makes one up.
 - **It shows its work.** Each load as a bar against the type's rating, a sketch of the winding, and a note for anything you must check.
-- **Same answer everywhere.** The web page, the AI tools and the command line run the same code.
+- **Same answer everywhere.** The web page, and the AI tools run the same code.
 - **Nothing leaves your machine.** No account, no prices, no data sent anywhere.
 
 > [!NOTE]
@@ -34,7 +34,7 @@ You give it what is on the transformer's nameplate or in the tender: capacity, v
 
 <br>
 
-## Four ways to use it
+## Three ways to use it
 
 ### 1 · In the browser, or on your phone
 
@@ -61,20 +61,6 @@ Step-by-step setup: [the MCP page](https://oltc-selector.vercel.app/plugin/). Fo
 ### 3 · Beside the chat in DeepSeek Harness
 
 The plugin opens the selector next to the chat. The AI fills it in; you change anything there and send it back. Works offline. Add `oltc-selector-dsh` under Plugins ([plugin page](https://oltc-selector.vercel.app/plugin/)).
-
-### 4 · From the command line
-
-```bash
-npx oltc-selector --line "25MVA 110±8x1.25%/10.5kV YNd11" --tap neutral --lang en
-```
-
-```text
-VCV-GIII-350Y/72.5-10193W
-Export name: CV2III-350Y/72.5-10193W
-Minimum-adequate path: VCV-G in-tank vacuum compound OLTC (selector switch), Ium 350 A ≥ 146 A, Um 72.5 kV.
-```
-
-Every flag: [the CLI page](https://oltc-selector.vercel.app/agents/) or `npx oltc-selector --help`.
 
 <br>
 
@@ -154,7 +140,7 @@ Where the tap changer sits decides the current, the step voltage and Um.
 
 <br>
 
-Node.js 22.12 or later for the repository (the published CLI runs on 20).
+Node.js 22.12 or later for the repository (the MCP runtime runs on 20).
 
 ```bash
 npm install
@@ -162,15 +148,14 @@ npm run dev              # http://127.0.0.1:3000
 npm test
 npm run lint
 npm run build            # static site in out/
-npm run oltc -- --help   # the CLI from source
 npm run mcp -- --http    # the MCP server from source
-npm run pack:cli         # the npm package, in pack/
+npm run pack:mcp         # the npm package, in pack/
 ```
 
 | Path | Holds |
 |------|-------|
 | `lib/` | The engine (`selectOltc`), catalogue data, tap codes, translations, tests |
-| `lib/cli.ts`, `scripts/oltc.ts` | The CLI |
+| `lib/cli.ts` | Internal argument validation and selection adapter |
 | `lib/mcp.ts`, `scripts/oltc-mcp.ts`, `Dockerfile` | The MCP server |
 | `dsh-plugin/` | The DeepSeek Harness plugin |
 | `lib/formState.ts`, `lib/formEdits.ts`, `lib/formUrl.ts` | The form: state, edits, link format |

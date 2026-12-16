@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Bundle selection-only CLI into pack/ for npm publish.
+ * Bundle the plugin MCP runtime into pack/ for npm publish.
  * Must not include list RMB, coefficients, or quote fixtures.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -28,9 +28,7 @@ mkdirSync(binDir, { recursive: true });
 // JS API, not the bin shim: on Unix the postinstall replaces
 // node_modules/esbuild/bin/esbuild with the native binary, so
 // `node .../bin/esbuild` crashes there (ELF is not JS).
-// Two entries, one engine: `oltc` (CLI) and `oltc-mcp` (MCP server, stdio or
-// HTTP). Each is one file with no dependencies, so an offline intranet copy is
-// the file and Node.js 20.
+// Bundle the standalone MCP runtime for Node.js 20+.
 /** Build the offline single-file HTML for the MCP App side panel. */
 async function buildPanelHtml() {
   const cssDir = path.join(root, "out", "_next", "static", "css");
@@ -98,10 +96,9 @@ async function buildPanelHtml() {
 
 const panelHtml = await buildPanelHtml();
 
-for (const [entry, file, needsRequire] of [
-  ["oltc.ts", "oltc.js", false],
-  ["oltc-mcp.ts", "oltc-mcp.js", true],
-]) {
+{
+  const entry = "oltc-mcp.ts";
+  const file = "oltc-mcp.js";
   const outFile = path.join(binDir, file);
   buildSync({
     entryPoints: [path.join(root, "scripts", entry)],
@@ -110,11 +107,9 @@ for (const [entry, file, needsRequire] of [
     format: "esm",
     target: "node20",
     outfile: outFile,
-    ...(needsRequire && {
-      define: { __MCP_PANEL_HTML__: JSON.stringify(panelHtml) },
-      banner: { js: 'import { createRequire as __cr } from "node:module"; const require = __cr(import.meta.url);' },
-      legalComments: "none",
-    }),
+    define: { __MCP_PANEL_HTML__: JSON.stringify(panelHtml) },
+    banner: { js: 'import { createRequire as __cr } from "node:module"; const require = __cr(import.meta.url);' },
+    legalComments: "none",
   });
 
   let bundled = readFileSync(outFile, "utf8");
@@ -141,10 +136,10 @@ const pkg = {
   name: "oltc-selector",
   version: VERSION,
   description:
-    "OLTC/OCTC type selection CLI and MCP server. No prices. Same engine as the web app.",
-  bin: { oltc: "bin/oltc.js", "oltc-mcp": "bin/oltc-mcp.js" },
+    "OLTC/OCTC type selection MCP server for AI plugins. No prices. Same engine as the web app.",
+  bin: { "oltc-mcp": "bin/oltc-mcp.js" },
   type: "module",
-  files: ["bin", "README.md", "LICENSE"],
+  files: ["bin/oltc-mcp.js", "README.md", "LICENSE"],
   engines: { node: ">=20" },
   license: "MIT",
   repository: {
@@ -159,20 +154,11 @@ writeFileSync(
   JSON.stringify(pkg, null, 2) + "\n",
 );
 
-// The npm page is the CLI docs (docs/cli.md). The repository README only
-// links to npm (2026-12-02 Eric: no CLI instructions in the README).
-const cliDocs =
-  readFileSync(path.join(root, "docs", "cli.md"), "utf8").trimEnd() +
-  "\n\n" +
-  readFileSync(path.join(root, "docs", "mcp.md"), "utf8");
-const cliReadme =
-  "# oltc-selector\n\n" +
-  "Tap-changer type selection from the command line. The command is `oltc`. " +
-  "No prices. Same engine as the web page: https://oltc-selector.vercel.app/\n\n" +
-  "The type is a starting point. Get engineering confirmation before an order.\n\n" +
-  cliDocs.trimEnd() +
-  "\n";
-writeFileSync(path.join(packDir, "README.md"), cliReadme);
+// Explicit allowlist above also excludes stale binaries from pre-3.4 builds.
+writeFileSync(path.join(packDir, "README.md"),
+  "# OLTC Selector\n\n[Install the plugin](https://oltc-selector.vercel.app/plugin/) or use the [web selector](https://oltc-selector.vercel.app/).\n\n" +
+  "From 3.4.0 the package ships only oltc-mcp. The standalone oltc command has been retired.\n\n" +
+  readFileSync(path.join(root, "docs", "mcp.md"), "utf8"));
 writeFileSync(path.join(packDir, "LICENSE"), readFileSync(path.join(root, "LICENSE"), "utf8"));
 
 console.log("packed", packDir);

@@ -26,7 +26,7 @@
 
 - **只给真实存在的型号。** 每个型号都在样本册或目录表里，不会编造。
 - **算了什么都摆出来。** 每项负载和开关额定值对比，配绕组示意图；需要核实的地方单独提示。
-- **哪里用结果都一样。** 网页、AI 助手和命令行用的是同一套选型程序。
+- **哪里用结果都一样。** 网页和 AI 助手用的是同一套选型程序。
 - **数据不出本机。** 不用注册，没有价格，不往外发任何数据。
 
 > [!NOTE]
@@ -34,7 +34,7 @@
 
 <br>
 
-## 四种用法
+## 三种用法
 
 ### 1 · 网页，手机也能用
 
@@ -61,20 +61,6 @@ Claude Code、Codex、WorkBuddy、ChatGPT 等支持 MCP 的助手都能用。把
 ### 3 · 在 DeepSeek Harness 里，边聊边改
 
 插件会在对话旁边打开选型页面。AI 把参数填好，你在页面上改，再点「发回对话」。不用联网。在插件里搜 `oltc-selector-dsh` 添加（[插件页](https://oltc-selector.vercel.app/plugin/)）。
-
-### 4 · 命令行
-
-```bash
-npx oltc-selector --line "25MVA 110±8x1.25%/10.5kV YNd11" --tap neutral
-```
-
-```text
-VCV-GIII-350Y/72.5-10193W
-出口型号：CV2III-350Y/72.5-10193W
-最低满足路径：VCV-G 箱内真空复合式有载开关（选择开关），Ium 350 A ≥ 需求 146 A，Um 72.5 kV。
-```
-
-全部参数见 [CLI 页](https://oltc-selector.vercel.app/agents/)，或运行 `npx oltc-selector --help`。
 
 <br>
 
@@ -135,7 +121,7 @@ flowchart LR
 
 <br>
 
-仓库需要 Node.js 22.12 或更高版本（发布的命令行在 20 上就能跑）。
+仓库需要 Node.js 22.12 或更高版本（插件服务在 20 上就能跑）。
 
 ```bash
 npm install
@@ -143,8 +129,7 @@ npm run dev              # http://127.0.0.1:3000
 npm test
 npm run lint
 npm run build            # 静态网站，输出到 out/
-npm run oltc -- --help   # 从源码跑命令行
-npm run pack:cli         # 打 npm 包，在 pack/
+npm run pack:mcp         # 打 npm 包，在 pack/
 ```
 
 目录说明和 CI 见[英文版的 Develop](README.md#develop)。
