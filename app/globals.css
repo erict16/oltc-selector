@@ -5395,7 +5395,7 @@ html[data-theme="dark"] #plugin-gradient {
   overflow-wrap: anywhere;
   user-select: all;
 }
-.pa-tools, .pa-picker summary, .pa-options button, .pa-copy, .pa-offline, .sample-copy {
+.pa-tools, .pa-trigger, .pa-options button, .pa-copy, .pa-offline, .sample-copy {
   display: flex;
   align-items: center;
   gap: .5rem;
@@ -5405,19 +5405,17 @@ html[data-theme="dark"] #plugin-gradient {
 }
 .pa-tools { justify-content: space-between; margin-top: 1rem; cursor: auto; }
 .pa-picker { position: relative; min-width: 0; }
-.pa-picker summary {
-  list-style: none;
+.pa-trigger {
   border-radius: 10px;
   padding: .375rem .625rem;
   background: var(--surface-3);
   color: var(--color-ink);
   min-height: 2.25rem;
 }
-.pa-picker summary::-webkit-details-marker { display: none; }
-.pa-picker summary:hover, .pa-picker[open] summary { background: var(--surface-hover); }
-.pa-picker summary > svg { color: var(--color-muted); }
+.pa-trigger:hover, .pa-picker.is-open .pa-trigger { background: var(--surface-hover); }
+.pa-trigger > svg { color: var(--color-muted); }
 .pa-options button > svg { flex: none; color: var(--color-muted); }
-.pa-picker[open] summary > svg { transform: rotate(180deg); }
+.pa-picker.is-open .pa-trigger > svg { transform: rotate(180deg); }
 .pa-picker .plug-mark, .pa-picker .plug-mark img { width: 1.375rem; height: 1.375rem; }
 .pa-options {
   position: absolute;
@@ -5435,8 +5433,15 @@ html[data-theme="dark"] #plugin-gradient {
   border-radius: 1rem;
   background: var(--surface);
   box-shadow: 0 14px 42px rgb(var(--shadow-rgb) / .14);
+  /* Closed: kept in the layout (so it can be measured and fade out), but
+     hidden and untouchable. */
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: top left;
 }
-.pa-picker.opens-up .pa-options { top: auto; bottom: calc(100% + .5rem); }
+.pa-picker.is-open .pa-options { visibility: visible; opacity: 1; pointer-events: auto; }
+.pa-picker.opens-up .pa-options { top: auto; bottom: calc(100% + .5rem); transform-origin: bottom left; }
 .pa-options button { width: 100%; padding: .5rem; border-radius: .625rem; gap: .75rem; }
 .pa-options button:hover, .pa-options button[aria-pressed=true] { background: var(--surface-3); }
 .pa-options button > svg { margin-left: auto; }
@@ -5833,7 +5838,7 @@ html[data-theme="dark"] .plug-mark img.is-dark {
   .pa-composer { padding: 1.125rem .875rem .875rem; }
   .pa-prompt { font-size: .95rem; }
   .pa-tools { flex-wrap: wrap; gap: .625rem; }
-  .pa-picker summary, .pa-copy { font-size: .8125rem; padding-inline: .625rem; }
+  .pa-trigger, .pa-copy { font-size: .8125rem; padding-inline: .625rem; }
   .pa-copy { margin-left: auto; min-width: 5.25rem; }
   .pa-copy-short { display: inline; }
   .pa-copy-long { display: none; }
@@ -5871,16 +5876,26 @@ html[data-theme="dark"] .plug-mark img.is-dark {
 @media (prefers-reduced-motion: no-preference) {
   .pa-install { animation: plugin-rise .72s .15s var(--flow) backwards; }
   .pa-extras { animation: plugin-rise .65s .45s var(--flow) backwards; }
-  .pa-options, .plug-more[open] .plug-more-body, .dsh .land-more[open] > :not(summary) { animation: plugin-rise .32s var(--flow); }
+  .plug-more[open] .plug-more-body, .dsh .land-more[open] > :not(summary) { animation: plugin-rise .32s var(--flow); }
   .pa-prompt, .sample-text > p, .sample-diagram svg { animation: plugin-rise .52s var(--flow); }
   .sample-answer { animation: plugin-rise .65s .22s var(--flow) backwards; }
   .sample-answer p { animation: plugin-rise .6s .4s var(--flow) backwards; }
   .sample-diagram path { stroke-dasharray: 480; animation: plugin-draw 1.15s var(--flow) both; }
   .plugin-examples.rv:not(.is-in) .plugin-sample * { animation-play-state: paused; }
-  .pa-picker summary .plug-mark, .pa-copy[data-done=true] svg { animation: plugin-pop .46s var(--flow); }
-  .pa-copy, .pa-picker summary, .plugin-cases button, .pa-picker summary > svg { transition: transform .3s var(--flow), background-color .3s, color .3s; }
+  .pa-trigger .plug-mark, .pa-copy[data-done=true] svg { animation: plugin-pop .46s var(--flow); }
+  .pa-copy, .pa-trigger, .plugin-cases button, .pa-trigger > svg { transition: transform .3s var(--flow), background-color .3s, color .3s; }
   .pa-copy:hover { transform: translateY(-2px); }
   .pa-copy:active, .plugin-cases button:active { transform: scale(.96); }
+  /* The assistant menu grows out of its button and fades back on close. */
+  .pa-options {
+    transform: translateY(-6px) scale(.96);
+    transition: opacity .16s ease-in, transform .16s ease-in, visibility 0s linear .16s;
+  }
+  .pa-picker.opens-up .pa-options { transform: translateY(6px) scale(.96); }
+  .pa-picker.is-open .pa-options {
+    transform: none;
+    transition: opacity .22s var(--flow), transform .26s var(--flow), visibility 0s;
+  }
 }
 @keyframes plugin-draw { from { stroke-dashoffset: 480; } }
 
