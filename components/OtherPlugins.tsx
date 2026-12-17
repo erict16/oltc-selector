@@ -135,21 +135,36 @@ export function OtherPlugins({
   const cmdId = `plug-${h.id}-cmd`;
   const sayText = isZh ? h.sayZh : h.sayEn;
 
-  const picker = useRef<HTMLDetailsElement>(null);
-  const closePicker = () => {
+  // A plain button + menu, not <details>: Safari and iOS never focus a
+  // tapped button, so closing on blur shut the menu before the tap on an
+  // option landed (the pick went nowhere). The menu also stays mounted so
+  // it can fade both ways.
+  const picker = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [opensUp, setOpensUp] = useState(false);
+  const openPicker = () => {
     const el = picker.current;
-    if (!el) return;
-    el.open = false;
-    el.querySelector("summary")?.focus();
+    if (el) {
+      const bounds = el.getBoundingClientRect();
+      const need = (menu.current?.offsetHeight ?? 0) + 12;
+      setOpensUp(window.innerHeight - bounds.bottom < need && bounds.top > window.innerHeight / 2);
+    }
+    setPickerOpen(true);
+  };
+  const closePicker = (refocus = true) => {
+    setPickerOpen(false);
+    if (refocus) trigger.current?.focus({ preventScroll: true });
   };
   useEffect(() => {
+    if (!pickerOpen) return;
     const dismiss = (event: PointerEvent) => {
-      const el = picker.current;
-      if (el?.open && !el.contains(event.target as Node)) el.open = false;
+      if (!picker.current?.contains(event.target as Node)) setPickerOpen(false);
     };
     document.addEventListener("pointerdown", dismiss);
     return () => document.removeEventListener("pointerdown", dismiss);
-  }, []);
+  }, [pickerOpen]);
 
   const isCopied = copied === sayId;
   const hostName = (host: (typeof PLUGIN_HOSTS)[number]) =>
@@ -161,29 +176,42 @@ export function OtherPlugins({
         <div className="pa-composer">
           <p className="pa-prompt" key={cur} translate="no">{sayText}</p>
           <div className="pa-tools">
-            <details
-              className="pa-picker"
+            <div
+              className={`pa-picker${pickerOpen ? " is-open" : ""}${opensUp ? " opens-up" : ""}`}
               ref={picker}
-              onToggle={(event) => {
-                const el = event.currentTarget;
-                if (!el.open) return;
-                const menu = el.querySelector<HTMLElement>(".pa-options");
-                const bounds = el.getBoundingClientRect();
-                el.classList.toggle("opens-up", window.innerHeight - bounds.bottom < (menu?.offsetHeight ?? 0) + 12 && bounds.top > window.innerHeight / 2);
-              }}
               onKeyDown={(e) => {
-                if (e.key === "Escape") closePicker();
+                if (e.key === "Escape" && pickerOpen) closePicker();
               }}
               onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;
+                // Only a real move of focus elsewhere (Tab) closes it; a tap on
+                // a non-focusable spot gives no relatedTarget and is left to
+                // the pointerdown check above.
+                const next = e.relatedTarget as Node | null;
+                if (next && !e.currentTarget.contains(next)) setPickerOpen(false);
               }}
             >
-              <summary title={copy.plugT}>
+              <button
+                type="button"
+                className="pa-trigger"
+                ref={trigger}
+                title={copy.plugT}
+                aria-haspopup="true"
+                aria-expanded={pickerOpen}
+                aria-controls="pa-options"
+                onClick={() => (pickerOpen ? closePicker(false) : openPicker())}
+              >
                 <Mark key={cur} id={cur} />
                 <span>{hostName(h)}</span>
                 <ChevronDownIcon className="h-4 w-4" aria-hidden />
-              </summary>
-              <div className="pa-options" role="group" aria-label={copy.plugT}>
+              </button>
+              <div
+                id="pa-options"
+                className="pa-options"
+                ref={menu}
+                role="group"
+                aria-label={copy.plugT}
+                inert={!pickerOpen}
+              >
                 {PLUGIN_HOSTS.filter((host) => legacyServer || host.id !== "mcp").map((host) => (
                   <button
                     key={host.id}
@@ -200,7 +228,7 @@ export function OtherPlugins({
                   </button>
                 ))}
               </div>
-            </details>
+            </div>
             <button
               type="button"
               aria-label={isCopied ? copiedLabel : copy.copyName}
