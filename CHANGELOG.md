@@ -1,9 +1,5 @@
 # Changelog
 
-## 3.4.2 (2026-12-17)
-
-- `/plugin/`: switching AI assistants now works on iPhone and Safari (the menu no longer closes before a tap lands on an option), and the menu fades and scales open and closed (instant with reduced motion).
-
 ## 3.4.1 (2026-12-16)
 
 - Double-bridging (`VII`) cage OCTC selection (6–11 positions, 72.5–126 kV) now follows the latest 2024 Chinese brochure (`B` cage, e.g. `WSLVII-600D/72.5-10x9B`).

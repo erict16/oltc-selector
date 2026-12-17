@@ -1,6 +1,6 @@
 {
   "name": "oltc-selector",
-  "version": "3.4.2",
+  "version": "3.4.1",
   "description": "Pick the on-load (OLTC) or off-circuit (OCTC) tap-changer type for a transformer: tender line or MVA and kV in, catalogue type, reasons and cautions out. No prices.",
   "author": { "name": "Eric Tan", "url": "https://github.com/erict16" },
   "homepage": "https://oltc-selector.vercel.app/plugin/",
