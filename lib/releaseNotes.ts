@@ -15,7 +15,6 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
-  "3.4.2": { day: "2026-12-17" },
   "3.4.1": { day: "2026-12-16" },
   "3.4.0": { day: "2026-12-16" },
   "3.3.3": { day: "2026-12-15", image: "/changelog/v3.3.3.svg", size: [1440, 672] },
@@ -59,14 +58,6 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
-    {
-      version: "3.4.2",
-      date: "2026-12",
-      title: "修正手机上切换 AI 助手",
-      groups: [
-        { kind: "fix", items: ["在 iPhone 和 Safari 上安装 AI 选型插件时，现在可以正常切换 AI 助手，展开和收起也带上了过渡动画。"] },
-      ],
-    },
     {
       version: "3.4.1",
       date: "2026-12",
@@ -492,14 +483,6 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
-    {
-      version: "3.4.2",
-      date: "2026-12",
-      title: "Switching AI assistants works on iPhone and Safari",
-      groups: [
-        { kind: "fix", items: ["On iPhone and Safari you can now switch AI assistants when installing the AI Agent Plugin, and the choices open and close smoothly."] },
-      ],
-    },
     {
       version: "3.4.1",
       date: "2026-12",
@@ -930,14 +913,6 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
-      version: "3.4.2",
-      date: "2026-12",
-      title: "Chuyển trợ lý AI trên iPhone và Safari",
-      groups: [
-        { kind: "fix", items: ["Trên iPhone và Safari, giờ có thể chuyển trợ lý AI khi cài Plugin AI, và danh sách mở, đóng mượt mà."] },
-      ],
-    },
-    {
       version: "3.4.1",
       date: "2026-12",
       title: "Áp dụng bản tài liệu mới nhất cho VII và tinh chỉnh giao diện",
@@ -1364,14 +1339,6 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
-    {
-      version: "3.4.2",
-      date: "2026-12",
-      title: "Cambio de asistente de IA en iPhone y Safari",
-      groups: [
-        { kind: "fix", items: ["En iPhone y Safari ya puede cambiar de asistente de IA al instalar el plugin de IA, y la lista se abre y cierra con suavidad."] },
-      ],
-    },
     {
       version: "3.4.1",
       date: "2026-12",
@@ -1802,14 +1769,6 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
-      version: "3.4.2",
-      date: "2026-12",
-      title: "iPhone ve Safari'de AI asistanı değiştirme",
-      groups: [
-        { kind: "fix", items: ["iPhone ve Safari'de AI eklentisini kurarken artık AI asistanını değiştirebilirsiniz; liste yumuşakça açılıp kapanır."] },
-      ],
-    },
-    {
       version: "3.4.1",
       date: "2026-12",
       title: "Çift köprü VII için güncel katalog ve arayüz dokunuşları",
@@ -2236,14 +2195,6 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
-    {
-      version: "3.4.2",
-      date: "2026-12",
-      title: "Ganti asisten AI di iPhone dan Safari",
-      groups: [
-        { kind: "fix", items: ["Di iPhone dan Safari kini Anda bisa mengganti asisten AI saat memasang Plugin AI, dan daftarnya terbuka dan tertutup dengan halus."] },
-      ],
-    },
     {
       version: "3.4.1",
       date: "2026-12",
