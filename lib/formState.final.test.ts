@@ -142,6 +142,7 @@ describe("UI-14: a hand-entered autotransformer survives 无载 → 有载", () 
     transformerMva: 125,
     hvKv: 225,
     mvKv: 115,
+    earthUm: 252,
   });
 
   it("225/115 kV 125 MVA: refused in 无载 as the CLI, and 3xCM2I-500/252D-10193W again on 有载", () => {
@@ -153,7 +154,7 @@ describe("UI-14: a hand-entered autotransformer survives 无载 → 有载", () 
     expect(off.kind).toBe("auto");
     expect(web(off).model).toBeNull();
     expect(
-      cli(["--mva", "125", "--kind", "auto", "--hv", "225", "--mv", "115", "--tap", "junction", "--octc"]).model,
+      cli(["--mva", "125", "--kind", "auto", "--hv", "225", "--mv", "115", "--tap", "junction", "--earth-um", "252", "--octc"]).model,
     ).toBeNull();
     const back = toOltc(off);
     expect(back.kind).toBe("auto");

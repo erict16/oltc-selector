@@ -105,7 +105,7 @@ const TOP: TopSpec = {
   safetyK: ["k", num(100)],
   currentBasis: ["cb", oneOf("lowest_tap", "rated")],
   kind: ["kd", oneOf("two_winding", "auto")],
-  tapPoint: ["tap", oneOf("neutral", "line_end", "auto_junction", "auto_mv_line")],
+  tapPoint: ["tap", oneOf("neutral", "line_end", "winding_mid", "auto_junction", "auto_mv_line")],
   winding: ["w", oneOf("star", "delta")],
   tapForced: ["tf", bool],
   hvKv: ["hv", num(2000)],
@@ -147,6 +147,8 @@ type InputKey =
   | "acrossTapPfKv"
   | "insulBBilKv"
   | "insulBPfKv"
+  | "insulA1BilKv"
+  | "insulA1PfKv"
   | "insulC1BilKv"
   | "insulC1PfKv"
   | "insulC2BilKv"
@@ -179,6 +181,8 @@ const INPUT: InputSpec = {
   acrossTapPfKv: ["pf", optional(num(5000))],
   insulBBilKv: ["bli", optional(num(5000))],
   insulBPfKv: ["bac", optional(num(5000))],
+  insulA1BilKv: ["a1li", optional(num(5000))],
+  insulA1PfKv: ["a1ac", optional(num(5000))],
   insulC1BilKv: ["c1li", optional(num(5000))],
   insulC1PfKv: ["c1ac", optional(num(5000))],
   insulC2BilKv: ["c2li", optional(num(5000))],

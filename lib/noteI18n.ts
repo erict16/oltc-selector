@@ -266,21 +266,21 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^MV line sized at the MV class, Um ([\d.]+) kV; the order specification \(OS\) decides\.$/,
+    /^MV line: no earth insulation given, Um ([\d.]+) kV auto-filled\.$/,
     (m) => ({
-      vi: `Đường dây trung áp chọn theo cấp trung áp, Um ${m[1]} kV; theo quy cách đặt hàng (OS).`,
-      es: `Línea de MT dimensionada a la clase de MT, Um ${m[1]} kV; decide la especificación de pedido (OS).`,
-      tr: `OG hattı OG sınıfına göre seçildi, Um ${m[1]} kV; sipariş şartnamesi (OS) belirler.`,
-      id: `Saluran TM dipilih pada kelas TM, Um ${m[1]} kV; spesifikasi pesanan (OS) yang menentukan.`,
+      vi: `Đường dây trung áp: chưa có cách điện với đất, tự điền Um ${m[1]} kV.`,
+      es: `Línea de MT: sin aislamiento a tierra, Um ${m[1]} kV automático.`,
+      tr: `OG hattı: toprak yalıtımı yok, Um ${m[1]} kV otomatik girildi.`,
+      id: `Saluran TM: isolasi ke tanah kosong, Um ${m[1]} kV otomatis.`,
     }),
   ],
   [
-    /^Series winding MV end sized at the HV class, Um ([\d.]+) kV; the order specification \(OS\) decides\.$/,
+    /^Series winding MV end: no earth insulation given, Um ([\d.]+) kV auto-filled\.$/,
     (m) => ({
-      vi: `Phía trung áp của cuộn nối tiếp chọn theo cấp cao áp, Um ${m[1]} kV; theo quy cách đặt hàng (OS).`,
-      es: `Extremo MT del devanado serie dimensionado a la clase de AT, Um ${m[1]} kV; decide la especificación de pedido (OS).`,
-      tr: `Seri sargının OG ucu YG sınıfına göre seçildi, Um ${m[1]} kV; sipariş şartnamesi (OS) belirler.`,
-      id: `Ujung TM belitan seri dipilih pada kelas TT, Um ${m[1]} kV; spesifikasi pesanan (OS) yang menentukan.`,
+      vi: `Đầu trung áp cuộn nối tiếp, chưa có cách điện với đất: tự điền Um ${m[1]} kV.`,
+      es: `Extremo MT del devanado serie sin aislamiento a tierra: Um ${m[1]} kV automático.`,
+      tr: `Seri sargı OG ucu, toprak yalıtımı yok: Um ${m[1]} kV otomatik girildi.`,
+      id: `Ujung TM belitan seri, isolasi ke tanah kosong: Um ${m[1]} kV otomatis.`,
     }),
   ],
   [
@@ -293,12 +293,12 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Variable flux: Ust and current differ per tap; Ust at the extreme tap is not checked\. Get the maker's per-tap table\.$/,
+    /^Current taken at the lowest tap, Ust at the rated tap\. Check each tap against the maker's tap table\.$/,
     () => ({
-      vi: "Từ thông thay đổi: Ust và dòng điện khác nhau ở mỗi nấc; chưa kiểm tra Ust ở nấc cực biên. Hãy lấy bảng từng nấc của nhà sản xuất.",
-      es: "Flujo variable: la Ust y la corriente cambian en cada toma; no se comprobó la Ust en la toma extrema. Pida al fabricante la tabla por toma.",
-      tr: "Değişken akı: Ust ve akım her kademede farklıdır; uç kademedeki Ust kontrol edilmedi. Üreticiden kademe tablosunu isteyin.",
-      id: "Fluks variabel: Ust dan arus berbeda di tiap tap; Ust di tap ekstrem tidak diperiksa. Minta tabel per tap dari pabrikan.",
+      vi: "Dòng điện lấy ở nấc thấp nhất, Ust lấy ở nấc định mức. Hãy đối chiếu từng nấc với bảng nấc của nhà sản xuất.",
+      es: "Corriente tomada en la toma más baja y Ust en la toma nominal. Compruebe cada toma con la tabla del fabricante.",
+      tr: "Akım en düşük kademede, Ust anma kademesinde alındı. Her kademeyi üreticinin kademe tablosuyla karşılaştırın.",
+      id: "Arus diambil pada tap terendah, Ust pada tap pengenal. Periksa tiap tap dengan tabel tap pabrikan.",
     }),
   ],
   [
@@ -366,21 +366,21 @@ const RULES: Rule[] = [
     }),
   ],
   [
+    /^Tap changer in the middle of the winding: no earth insulation given, Um ([\d.]+) kV auto-filled from the line end\.$/,
+    (m) => ({
+      vi: `Bộ điều áp ở giữa cuộn dây, chưa có cách điện với đất: tự điền Um ${m[1]} kV theo đầu dây.`,
+      es: `Cambiador en el centro del devanado sin aislamiento a tierra: Um ${m[1]} kV automático, como en línea.`,
+      tr: `Kademe değiştirici sargı ortasında, toprak yalıtımı yok: hat ucuna göre Um ${m[1]} kV otomatik girildi.`,
+      id: `Tap changer di tengah belitan, isolasi ke tanah kosong: Um ${m[1]} kV otomatis seperti ujung saluran.`,
+    }),
+  ],
+  [
     /^No neutral insulation: Um ([\d.]+) kV auto-filled\.$/,
     (m) => ({
       vi: `Thiếu cách điện trung tính: tự điền Um ${m[1]} kV.`,
       es: `Neutro sin dato: Um ${m[1]} kV automático.`,
       tr: `Nötr yalıtımı yok: Um ${m[1]} kV otomatik girildi.`,
       id: `Isolasi netral kosong: Um ${m[1]} kV otomatis.`,
-    }),
-  ],
-  [
-    /^230\/121 kV autotransformer MV line: Um 170 kV is usual; check the maker's data\.$/,
-    () => ({
-      vi: "Đường dây trung áp máy tự ngẫu 230/121 kV thường dùng Um 170 kV; hãy đối chiếu số liệu của nhà sản xuất.",
-      es: "Línea de MT de autotransformador 230/121 kV: lo habitual es Um 170 kV; compruebe los datos del fabricante.",
-      tr: "230/121 kV ototransformatör OG hattı: genellikle Um 170 kV; üretici verisiyle doğrulayın.",
-      id: "Saluran TM autotransformator 230/121 kV: biasanya Um 170 kV; periksa data pabrikan.",
     }),
   ],
   [

@@ -302,7 +302,8 @@ describe("tap / catalogue sanity", () => {
     expect(defaultSelectorSizeForUm(72.5)).toBe("B");
     expect(defaultSelectorSizeForUm(126)).toBe("C");
     expect(defaultSelectorSizeForUm(145)).toBe("C");
-    expect(defaultSelectorSizeForUm(170)).toBe("D");
+    // 2026-12-18: 170 kV → C (most 170 kV orders bought B or C).
+    expect(defaultSelectorSizeForUm(170)).toBe("C");
     expect(defaultSelectorSizeForUm(252)).toBe("D");
     expect(defaultSelectorSizeForUm(300)).toBe("DE");
   });
@@ -310,7 +311,7 @@ describe("tap / catalogue sanity", () => {
   it("auto grade uses Um floor, not weakest letter in row", () => {
     // Must not return B for 126 / 170 when across-tap is empty
     expect(pickSelectorSize(126, "auto")).toBe("C");
-    expect(pickSelectorSize(170, "auto")).toBe("D");
+    expect(pickSelectorSize(170, "auto")).toBe("C");
     expect(pickSelectorSize(252, "auto")).toBe("D"); // not DE — HOW TO SELECT chose D @ 230 kV
     expect(pickSelectorSize(72.5, "auto")).toBe("B");
   });
@@ -790,7 +791,7 @@ describe("CV2 step voltage vs contacts (pitch)", () => {
     expect(out.ok).toBe(true);
     expect(out.results[0].seriesCode).not.toBe("CV2");
     expect(out.results.every((r) => r.seriesCode !== "CV2")).toBe(true);
-    expect(out.results[0].model).toBe("3xCM2I-500/170D-12233W");
+    expect(out.results[0].model).toBe("3xCM2I-500/170C-12233W");
     expect(out.results[0].unitCount).toBe(3);
   });
 
@@ -854,7 +855,7 @@ describe("III type exists only when the brochure has it", () => {
       mdu: "none",
     });
     expect(out.ok).toBe(true);
-    expect(out.results[0].model).toBe("3xCM2I-500/170D-12233W");
+    expect(out.results[0].model).toBe("3xCM2I-500/170C-12233W");
     expect(out.results[0].unitCount).toBe(3);
     expect(out.results.every((r) => !combinedIiiD.test(r.model))).toBe(true);
     expect(

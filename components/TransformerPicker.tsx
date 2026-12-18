@@ -28,6 +28,7 @@ const TAP_HIT = 1; // tap the contact rests on
 /** Middle of each slot, global coordinates. */
 const SLOT_AT: Record<TapPoint, { x: number; y: number; dir: "down" | "right" }> = {
   line_end: { x: X, y: 28, dir: "down" },
+  winding_mid: { x: X, y: 94, dir: "down" },
   neutral: { x: X, y: 160, dir: "down" },
   auto_junction: { x: X, y: 64, dir: "down" },
   auto_mv_line: { x: 150, y: 116, dir: "right" },
@@ -331,9 +332,18 @@ export function TransformerSketch({
           <Wire d={`M${X} 16.5 V28`} />
         )}
         <SlotWire slot="line_end" on={on("line_end")} />
-        <Wire d={`M${X} 68 V76`} />
-        <Winding y={76} loops={8} />
-        <Wire d={`M${X} 156 V160`} />
+        <Wire d={`M${X} 68 V72`} />
+        <Winding y={72} loops={2} />
+        <Wire d={`M${X} 92 V94`} />
+        {/* Mid-winding: the main winding in two halves, the selector between. */}
+        <SlotWire slot="winding_mid" on={on("winding_mid")} />
+        {on("winding_mid") ? (
+          <Wire d={`M${pv.x} ${pv.y} V136 H${X} V138`} />
+        ) : (
+          <Wire d={`M${X} 134 V138`} />
+        )}
+        <Winding y={138} loops={2} />
+        <Wire d={`M${X} 158 V160`} />
         <SlotWire slot="neutral" on={on("neutral")} />
         {delta ? (
           <>
@@ -357,6 +367,7 @@ export function TransformerSketch({
     );
     labels = {
       line_end: { x: X - 16, y: 52, anchor: "end" },
+      winding_mid: { x: X - 16, y: 118, anchor: "end" },
       neutral: { x: X - 16, y: 184, anchor: "end" },
     };
   }

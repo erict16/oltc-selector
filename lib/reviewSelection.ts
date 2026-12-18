@@ -1,0 +1,115 @@
+import { conflictingDuty } from "./transformer";
+import { similarOrders } from "./localCases";
+import { cliDuty, cliTapPoint, cliToSelectInput, parseCliArgs } from "./cli";
+import { reviewDuty } from "./dutyReview";
+
+// Keep the OS pair and the unmodified calculation separate. In particular
+// never turn two different winding arrangements into one switching duty.
+export function reviewSelection(
+  argv: string[],
+  model: string | null,
+  en: boolean,
+) {
+  const a = parseCliArgs(argv);
+  if (a.octc) return {};
+  const d = cliDuty(a);
+  const auto = a.kind === "auto" && !!a.mva;
+  // Most autotransformer lines are regulated at the series winding's MV end
+  // and are sized that way with a caution. Stop only when the text speaks of
+  // the neutral, which may mean the neutral itself or the winding's neutral
+  // side (PLN 83.3 MVA, 2026-12-18): the two give very different duties.
+  const lineIdx = argv.indexOf("--line");
+  const lineText = lineIdx >= 0 ? (argv[lineIdx + 1] ?? "") : "";
+  const uncertain = auto && !a.given.has("tap") && /neutral|中性点/i.test(lineText);
+  const base = cliDuty({ ...a, osImax: undefined, ust: undefined });
+  const conflict =
+    !!a.mva &&
+    conflictingDuty(base, a.osImax, a.ust, a.given.has("stepPct"), auto);
+  if (uncertain || conflict) {
+    const taps = auto
+      ? a.line?.tapIndex === 1 || a.regulates === "mv"
+        ? (["auto_mv_line", "neutral"] as const)
+        : (["auto_junction", "neutral"] as const)
+      : [cliTapPoint(a)];
+    const scenarios = taps.flatMap((tap) => {
+      const b = cliDuty({
+        ...a,
+        tap,
+        regulates: a.regulates ?? (a.line?.tapIndex === 1 ? "mv" : "hv"),
+        osImax: undefined,
+        ust: undefined,
+      });
+      if (!b?.ok) return [];
+      return [
+        {
+          tap,
+          currentA: +b.maxA.toFixed(1),
+          stepV: b.stepV == null ? null : +b.stepV.toFixed(1),
+          ...(b.common
+            ? {
+                regulates: b.common.regulates,
+                estimate: "average turns per step at extreme flux",
+              }
+            : {}),
+        },
+      ];
+    });
+    const errors = [
+      ...(uncertain
+        ? [
+            en
+              ? "Confirm where the regulating winding is connected."
+              : "还不清楚开关接在哪里，请提供自耦变压器的绕组接线图。",
+          ]
+        : []),
+      ...(conflict
+        ? [
+            en
+              ? "The OS and calculated duties disagree. Verify the tap table and flux regulation."
+              : "订货表上的数值和计算结果对不上，请核对调压方式和各档数据。",
+          ]
+        : []),
+    ];
+    return {
+      ok: false,
+      status: "unresolved",
+      model: null,
+      modelDomestic: null,
+      modelExport: null,
+      alts: [],
+      umChoices: [],
+      basis: null,
+      resolved: null,
+      why: null,
+      errors,
+      cautions: errors,
+      scenarios,
+      stated: { currentA: a.osImax, stepV: a.ust },
+      request:
+        "Please provide the winding connection diagram, flux regulation method, current and step voltage at each tap, and earth and internal insulation requirements (AC and LI).",
+    };
+  }
+  if (!model) return {};
+  const input = cliToSelectInput(a);
+  const review = reviewDuty(
+    input,
+    model,
+    en ? "en" : "zh",
+    !!d?.umAssumed,
+    !!d?.common,
+  );
+  const history = review
+    ? similarOrders(
+        model,
+        input.throughCurrentA,
+        input.stepVoltageV,
+        input.plusMinusSteps,
+      )
+    : [];
+  return review
+    ? {
+        review: history.length ? { ...review, history } : review,
+        status: review.status,
+      }
+    : {};
+}

@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.5.0 (2026-12-18)
+
+- Claude Code sidebar: the plugin's `sidebar/sidebar.ts` hooks module (loaded through `hooks` in `.claude-plugin/plugin.json`) opens the selector page in the desktop app's browser pane on each `select_tap_changer` answer, as the DSH panel does. The MCP answer adds a second small text block `{ ok, model, web, lang, naming }` for it; the first block stays the CLI's JSON. Terminal and other agents keep the text answer.
+- Result tag 「需要提供更多参数」 beside the margin badge when missing data could change the type. The planned 「请核对订货表和接线图」 and 「不满足工况」 tags were dropped: most selections have no OS or wiring diagram, and a type that does not fit is not given. The MCP still reports `verify_wiring` / `outside` for `explain_type`.
+- Automatic selector grade: Um 170 kV defaults to C (was D). Against 426 sold rows with a grade, matches go from 155 to 187 and picks above the sold grade from 135 to 94. A tap-winding-voltage rule was tried and dropped: it did not separate the grades.
+- Claude Code sidebar is in testing. Plugin test in Claude Code: 30 unusual autotransformer duties, all right ([report](https://github.com/erict16/oltc-selector/issues/144)). Fixed what it found: the MV-line caution named 230/121 kV on any MV line; the single-phase line note read as 3 × MVA; a Um that is not a class of the type is said in one plain line; a plus-only range (`230+16x0.625%`) is read as +16/−0; the `tap` description names junction and mv-line in both languages.
+- `选择器等级` is back (removed in an earlier release), now as its own row in the switch card (on-load combined types): Auto or grade B / C / D / DE, passed to the engine like `--grade`. `绕组绝缘水平` stays Auto / withstand values. Both can be given: the picked grade is the floor and stated withstand values raise it, with a caution.
+- New a1 withstand (between selected and preselected taps): `--a1-li` / `--a1-ac`, MCP `a1_li` / `a1_ac`, page row 「a1 调压级间」. Checked against the brochures: CM, CM2, CMD, SHZV, HWV 150/30 kV; CV2 200/50 kV. Series without a brochure a1 (CV, SV, SDZV…) get a caution that it was not checked.
+- c1 / c2 rows show only for coarse / fine regulation on the page (the engine still checks stated c1 / c2 as before).
+- Tap position `winding_mid` (「绕组中部」, `--tap mid`): line-end current and step voltage, insulation to earth defaults to the line-end class with a caution; a lower stated class is taken without the "below the winding class" note.
+- When a duty cannot be sized for lack of data, the card shows 「需要提供更多参数」 and what to add. A junction-tap autotransformer with no stated insulation to earth now takes the MV class, at least 170 kV and never above the HV class (orders took 170 on 225, 230/115 and 275/165 kV; one 230/115 kV order took 252), instead of the HV class (which gave a 300 kV DE type needing a special review). The card tags it 「需要提供更多参数」; 400/220 kV no longer refuses (252 kV).
+- Every value filled in automatically gets its own caution (earth insulation, selector grade). Chinese cautions say 开关设备电压, write grades as 「D 级」, and no longer end in 「请以订货规范为准」.
+- The AI selection plugin checks an existing type against the duty (`explain_type` with `duty`) and lists the data still needed.
+- When the OS current or step voltage is far off the calculation, the page and the plugin hold the type until it is checked.
+- When an autotransformer line gives no tap point, the plugin lists each tap point's current and step voltage instead of a type.
+- Tested 30 autotransformer duties, three of them real orders ([report](https://github.com/erict16/oltc-selector/issues/143), `lib/autoBench.test.ts`). Fixed: a single-phase autotransformer line read as two-winding; a range with a percent on the `--iu` path; a false "below the HV class" note.
+- Autotransformers at Um 40.5 kV and below may take compound types (a 20 kV YNa0 regulator was sold `CVIII-350D/40.5`).
+- Result card at medium width (card 30–40rem, as in the Claude Code sidebar): the type's data in three columns instead of two. From 640 to 767 px the language and theme switches keep to the right edge (they sat next to the title while the page links are in the footer).
+
 ## 3.4.1 (2026-12-16)
 
 - Double-bridging (`VII`) cage OCTC selection (6–11 positions, 72.5–126 kV) now follows the latest 2024 Chinese brochure (`B` cage, e.g. `WSLVII-600D/72.5-10x9B`).

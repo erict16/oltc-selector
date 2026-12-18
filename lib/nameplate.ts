@@ -118,7 +118,7 @@ const NOTE_EN: Record<LineNoteKey, string> = {
   auto_tertiary: "range is on the tertiary of an autotransformer",
   zigzag: "zigzag tapped winding: confirm the tap point",
   tiny_mva: "power reads {mva} MVA: check the figure",
-  single_phase: "single-phase: {mva} MVA read as one unit, sized as 3 × {mva} MVA on a single-phase tap changer",
+  single_phase: "single-phase: {mva} MVA is one unit; current is that MVA over the phase voltage",
   tap_ladder: "{chain} kV read as tap voltages; rated {kv} kV",
   auto_vg: "text says autotransformer but vector group {vg} has HV and MV in different connections",
   delta_text: "text mentions delta: confirm which winding is tapped",
@@ -157,6 +157,12 @@ export function normalizeTenderText(raw: string): string {
       .replace(
         /\+\s*(\d{1,2})\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*%\s*[-−–]\s*(\d{1,2})\s*[x×*]\s*\2\s*%/g,
         (_m: string, a: string, st: string, b: string) => (a === b ? `±${a}x${st}%` : `+${a}/-${b}x${st}%`),
+      )
+      // 2026-12-18 plugin test: a plus-only range right after the kV
+      // ("230+16x0.625%/115kV", linear) was refused; it is +16/−0.
+      .replace(
+        /(\d)\s*\+\s*(\d{1,2})\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*%(?!\s*(?:\/\s*)?[-−–]\s*\d)/g,
+        (_m: string, d: string, a: string, st: string) => `${d}+${a}/-0x${st}%`,
       )
       // 2026-11-07 tender test (US LTC): "±16x5/8%" read 8 % per step. A fraction
       // right before % is one figure.

@@ -385,7 +385,9 @@ function soldCoversDuty(
 }
 
 function withoutUnitPrefix(model: string): string {
-  return model.replace(/^\d+x/i, "");
+  // Archived VI/VIII sheets sometimes retained the connection suffix.
+  // Compare only these catalogue schemes without that suffix.
+  return model.replace(/^\d+x/i, "").replace(/^(WSL(?:VI|VIII)-\d+)[YD]\//, "$1/");
 }
 
 export function soldTypeInResults(sold: string, models: string[]): boolean {

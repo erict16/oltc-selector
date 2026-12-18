@@ -90,6 +90,8 @@ export type CliArgs = {
   /** Stated b / c1 / c2 LI / AC (kV): the other selector distances. */
   bLi?: number;
   bAc?: number;
+  a1Li?: number;
+  a1Ac?: number;
   c1Li?: number;
   c1Ac?: number;
   c2Li?: number;
@@ -148,7 +150,9 @@ function num(raw: string, flag: string, bound: Bound = "positive"): number {
 }
 
 /** b / c1 / c2 withstand flags → the argument they fill. */
-const DISTANCE_FLAGS: Record<string, "bLi" | "bAc" | "c1Li" | "c1Ac" | "c2Li" | "c2Ac"> = {
+const DISTANCE_FLAGS: Record<string, "a1Li" | "a1Ac" | "bLi" | "bAc" | "c1Li" | "c1Ac" | "c2Li" | "c2Ac"> = {
+  "--a1-li": "a1Li",
+  "--a1-ac": "a1Ac",
   "--b-li": "bLi",
   "--b-ac": "bAc",
   "--c1-li": "c1Li",
@@ -161,7 +165,7 @@ const DISTANCE_FLAGS: Record<string, "bLi" | "bAc" | "c1Li" | "c1Ac" | "c2Li" | 
 export const KNOWN_FLAGS = [
   "--help", "--version", "--json", "--lang", "--naming", "--no-update-check", "--octc", "--oil",
   "--vacuum", "--iu", "--imax", "--os-imax", "--market", "--across-li", "--across-ac",
-  "--b-li", "--b-ac", "--c1-li", "--c1-ac", "--c2-li", "--c2-ac", "--grade",
+  "--b-li", "--b-ac", "--a1-li", "--a1-ac", "--c1-li", "--c1-ac", "--c2-li", "--c2-ac", "--grade",
   "--mva", "--kv", "--um", "--ust", "--step-pct", "--k", "--basis", "--conn", "--connection",
   "--kind", "--auto", "--tap", "--winding", "--hv", "--mv", "--earth-um", "--earth-li", "--earth-ac", "--reg",
   "--regulates",
@@ -450,11 +454,13 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
         neutral: "neutral",
         line: "line_end",
         "line-end": "line_end",
+        mid: "winding_mid",
+        middle: "winding_mid",
         junction: "auto_junction",
         "mv-line": "auto_mv_line",
       };
       const t = map[v.toLowerCase()];
-      if (!t) throw new CliError(`--tap must be neutral|line|junction|mv-line`);
+      if (!t) throw new CliError(`--tap must be neutral|line|mid|junction|mv-line`);
       out.tap = t;
       i = n;
       continue;
@@ -663,7 +669,9 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
   if (rangeRaw != null) {
     const r = parseTapRange(rangeRaw);
     if (!r) throw new CliError(`--range must look like +4/-12, +4/-12x1.25% or ±8x1.25%`);
-    if (r.stepPercent != null && !out.given.has("stepPct")) {
+    // 2026-12-18 auto bench: on the --iu path the OS Ust is the step, so a
+    // "+2/-14x2.5%" range no longer fails on its percent.
+    if (r.stepPercent != null && !out.given.has("stepPct") && out.iu == null) {
       out.stepPct = Math.round(r.stepPercent * 1e6) / 1e4;
       out.given.add("stepPct");
     }
@@ -730,7 +738,13 @@ function applyRange(out: CliArgs, plus: number, minus: number): void {
  * tenderLineSettings, shared with the page.
  */
 function applyTenderLine(out: CliArgs, raw: string): void {
-  const t = parseTenderLine(raw);
+  let t = parseTenderLine(raw);
+  // 2026-12-18 auto bench: "--kind auto" beside a line with no auto sign
+  // ("275/√3…/165/√3/20kV single-phase") was read two-winding, so HV and MV
+  // stayed empty and the run failed. The stated kind reads the line as auto.
+  if (t && t.kind !== "auto" && out.given.has("kind") && out.kind === "auto") {
+    t = parseTenderLine(`${raw} autotransformer`) ?? t;
+  }
   // 2026-11-07: a line that names only an off-circuit tap changer is OCTC duty.
   if (t?.offCircuitOnly && !out.given.has("octc")) out.octc = true;
   if (t?.dryType && !out.given.has("mount")) out.mount = "dry_type";
@@ -817,7 +831,8 @@ Flags:
                      With --iu, --kv alone gives the winding voltage (220 kV
                      combined-only, 330 kV grade) and Um if omitted.
   --kind two|auto    Transformer kind (--auto = --kind auto). Default two-winding.
-  --tap P            Where the OLTC sits: neutral|line (two-winding),
+  --tap P            Where the OLTC sits: neutral|line|mid (two-winding;
+                     mid = middle of the tapped winding, line-end current),
                      junction|mv-line|neutral (autotransformer: series winding,
                      MV end; MV line after the junction; or the neutral end of
                      the common winding). Default neutral; junction with
@@ -843,6 +858,7 @@ Flags:
                      Stated across-tap-winding LI / AC withstand (distance a):
                      sets the selector grade (B/C/D/DE).
   --b-li kV --b-ac kV
+  --a1-li kV --a1-ac kV
   --c1-li kV --c1-ac kV
   --c2-li kV --c2-ac kV
                      Stated LI / AC on the other internal distances. b: between
@@ -1102,8 +1118,8 @@ function checkConflicts(args: CliArgs): void {
       "--conn does not apply with --mva: the tap point sets Y or D. Use --tap line for a line end, --winding delta for a delta winding.",
     );
   }
-  if (typed("--conn", "--connection") && typed("--tap") && args.conn === "Y" && args.tap === "line_end") {
-    throw new CliError("--conn Y conflicts with --tap line: a line-end tap point is delta (D). Drop one.");
+  if (typed("--conn", "--connection") && typed("--tap") && args.conn === "Y" && (args.tap === "line_end" || args.tap === "winding_mid")) {
+    throw new CliError("--conn Y conflicts with --tap line / mid: a tap point inside the phase is delta (D). Drop one.");
   }
   if (args.kind !== "auto" && (typed("--hv") || typed("--mv"))) {
     throw new CliError("--hv and --mv are autotransformer voltages: add --kind auto (a two-winding transformer takes --kv)");
@@ -1223,6 +1239,8 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     ...(args.acrossAc != null && args.acrossAc > 0 ? { acrossTapPfKv: args.acrossAc } : {}),
     ...(args.bLi != null && args.bLi > 0 ? { insulBBilKv: args.bLi } : {}),
     ...(args.bAc != null && args.bAc > 0 ? { insulBPfKv: args.bAc } : {}),
+    ...(args.a1Li != null && args.a1Li > 0 ? { insulA1BilKv: args.a1Li } : {}),
+    ...(args.a1Ac != null && args.a1Ac > 0 ? { insulA1PfKv: args.a1Ac } : {}),
     ...(args.c1Li != null && args.c1Li > 0 ? { insulC1BilKv: args.c1Li } : {}),
     ...(args.c1Ac != null && args.c1Ac > 0 ? { insulC1PfKv: args.c1Ac } : {}),
     ...(args.c2Li != null && args.c2Li > 0 ? { insulC2BilKv: args.c2Li } : {}),
@@ -1285,6 +1303,7 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
   const tapZh: Record<TapPoint, string> = {
     neutral: "中性点",
     line_end: "线端",
+    winding_mid: "绕组中部",
     auto_junction: "串联绕组中压端",
     auto_mv_line: "中压出线",
   };
@@ -1377,6 +1396,7 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
   }
   for (const [name, li, ac] of [
     ["b", args.bLi, args.bAc],
+    ["a1", args.a1Li, args.a1Ac],
     ["c1", args.c1Li, args.c1Ac],
     ["c2", args.c2Li, args.c2Ac],
   ] as const) {
@@ -1631,7 +1651,7 @@ export function cliNotes(
       notes.push(
         en
           ? `Stated insulation to earth, Um ${duty.umKv} kV, is below the ${duty.ruleUmKv} kV the winding voltage gives. Check the order specification (OS).`
-          : `指定对地绝缘 Um ${duty.umKv} kV 低于按绕组电压得出的 ${duty.ruleUmKv} kV，请核对订货规范。`,
+          : `填写的开关对地绝缘 ${duty.umKv} kV 低于按绕组电压得出的开关设备电压 ${duty.ruleUmKv} kV，请核对。`,
       );
     }
   }
@@ -1640,8 +1660,8 @@ export function cliNotes(
   if (primaryUmKv != null && primaryUmKv > input.umKv + 0.01 && !classSaid) {
     notes.push(
       en
-        ? `Um ${input.umKv} kV is not a class of this type: sized at Um ${primaryUmKv} kV.`
-        : `Um ${input.umKv} kV 不是该型号的电压等级，按 Um ${primaryUmKv} kV 选。`,
+        ? `This type has no Um ${input.umKv} kV class: the next class, ${primaryUmKv} kV, is used.`
+        : `该型号没有 ${input.umKv} kV 等级，已取上一级 ${primaryUmKv} kV。`,
     );
   }
   return notes;

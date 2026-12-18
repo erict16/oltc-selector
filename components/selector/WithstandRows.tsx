@@ -3,21 +3,28 @@
 import { useState } from "react";
 import { isOctc as formIsOctc, type FormState } from "@/lib/formState";
 import { t, type Lang } from "@/lib/i18n";
+import type { SelectorSize } from "@/lib/types";
 import { DecimalInput, Field, FieldSelect, controlClass } from "./fields";
 import type { FormActions } from "./useFormActions";
 
-/** The selector's inner distances (brochure Table 4-2), each with LI and AC. */
+/** The selector's inner distances (brochure Table 2 / 4-3), each with LI and AC. */
 const DISTANCES = [
   { id: "a", label: "insulA", li: "acrossTapBilKv", pf: "acrossTapPfKv" },
+  { id: "a1", label: "insulA1", li: "insulA1BilKv", pf: "insulA1PfKv" },
   { id: "b", label: "insulB", li: "insulBBilKv", pf: "insulBPfKv" },
   { id: "c1", label: "insulC1", li: "insulC1BilKv", pf: "insulC1PfKv" },
   { id: "c2", label: "insulC2", li: "insulC2BilKv", pf: "insulC2PfKv" },
 ] as const;
 
+export const GRADES: SelectorSize[] = ["B", "C", "D", "DE"];
+
 /**
- * 绕组绝缘水平 (#111): the a / b / c1 / c2 withstand an order spec states.
- * It sat under 选择器绝缘等级 → 填耐压值 in the switch card, where users did
- * not find it. Typed values set the grade; a picked letter clears them.
+ * 绕组绝缘水平 (#111): 自动 or the withstand an order spec states. It works
+ * with 选择器等级 in the switch card, as the CLI's --grade with --across-li:
+ * a picked letter is the floor, typed values raise it when they need more
+ * (the card says so). Neither clears the other (2026-12-18).
+ * a1 (between adjacent taps) is the same on every grade and may rule a family
+ * out. c1 and c2 exist only on coarse / fine windings (brochure Fig. 6 / 7).
  */
 export function WithstandRows({
   lang,
@@ -29,21 +36,26 @@ export function WithstandRows({
   actions: FormActions;
 }) {
   const { input } = form;
-  const { patch, pickSelectorGrade } = actions;
+  const { patch } = actions;
+  const clearWithstand = () => DISTANCES.forEach((d) => (patch(d.li, undefined), patch(d.pf, undefined)));
   const isOctc = formIsOctc(form);
   const [open, setOpen] = useState(false);
-  // b is between phases (three-phase OLTC and OCTC); c1 and c2 sit on the OLTC change-over selector.
+  // b is between phases (three-phase OLTC and OCTC); a1 is on-load only;
+  // c1 and c2 sit on the coarse change-over selector.
   const threePhase = input.phases === "III";
-  const changeOver = !isOctc && input.regulation !== "linear";
+  const coarse = !isOctc && input.regulation === "coarse_fine";
   const distances = DISTANCES.filter(
     (d) =>
       d.id === "a" ||
+      (d.id === "a1" && !isOctc) ||
       (d.id === "b" && threePhase) ||
-      (d.id === "c1" && changeOver) ||
-      (d.id === "c2" && threePhase && changeOver),
+      (d.id === "c1" && coarse) ||
+      (d.id === "c2" && threePhase && coarse),
   );
   const stated = distances.some((d) => (input[d.li] ?? 0) > 0 || (input[d.pf] ?? 0) > 0);
   const fill = open || stated;
+  const typed = (k: (typeof DISTANCES)[number]["li" | "pf"], n: number) =>
+    patch(k, n > 0 ? n : undefined);
   return (
     <>
       <Field label={t(lang, "windingInsul")}>
@@ -53,8 +65,8 @@ export function WithstandRows({
           onChange={(e) => {
             const v = e.target.value === "fill";
             setOpen(v);
-            // Auto drops the typed values; a letter in the switch card does too.
-            if (!v || input.selectorSize !== "auto") pickSelectorGrade("auto");
+            // 自动 drops the typed values and keeps a picked letter.
+            if (!v) clearWithstand();
           }}
         >
           <option value="auto">{t(lang, "auto")}</option>
@@ -73,14 +85,14 @@ export function WithstandRows({
                 label={`${d.id} ${t(lang, "insulLi")} kV`}
                 placeholder={t(lang, "insulLi")}
                 value={input[d.li] ?? 0}
-                onValue={(n) => patch(d.li, n > 0 ? n : undefined)}
+                onValue={(n) => typed(d.li, n)}
               />
               <DecimalInput
                 className={controlClass}
                 label={`${d.id} ${t(lang, "insulAc")} kV`}
                 placeholder={t(lang, "insulAc")}
                 value={input[d.pf] ?? 0}
-                onValue={(n) => patch(d.pf, n > 0 ? n : undefined)}
+                onValue={(n) => typed(d.pf, n)}
               />
               <span className="row-unit">kV</span>
             </Field>

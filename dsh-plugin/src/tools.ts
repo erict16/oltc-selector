@@ -118,7 +118,7 @@ export const explainTool: ToolDef = {
   isConcurrencySafe: () => true,
   async execute(args) {
     const a = parse(EXPLAIN_SHAPE, args);
-    return explainType(a.type, a.lang);
+    return explainType(a.type, a.lang, a.duty);
   },
 };
 

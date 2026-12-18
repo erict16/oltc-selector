@@ -45,3 +45,19 @@ The server tells the agent to relay `why`, every `cautions` item and every `assu
 ### Updates
 
 It never updates itself. Each answer carries `version`. Once a day it asks GitHub for the latest release (nothing about your selection is sent); when a newer one is out, the answer carries `update: { current, latest, url }` and the agent tells the user once. Replace the file or the image for the new one. Set `OLTC_NO_UPDATE_CHECK=1` on a server with no internet, or to keep the server from calling out.
+
+### Preliminary OLTC review
+
+Pass the transformer inputs as the optional `duty` object of `explain_type`.
+A catalogue match alone does not establish suitability. Check `review.checks`,
+`review.pending`, and any alternate catalogue spelling. For `unresolved`
+selections, compare `scenarios` and obtain the winding diagram before retrying.
+The 95% current warning asks for overload data without changing the rating.
+
+Internal use only. To enable local historical comparison, set
+`OLTC_PRIVATE_REPLAY_DIR` in the MCP server environment to the absolute path
+of an approved local replay directory. This is off by default. Only the year,
+Imax, step voltage and step count of up to three matches are returned to the
+agent. Matches use the same reference type, the same ± steps if supplied,
+and a 2% tolerance for current and voltage. Verify the actual winding connection
+and insulation separately. Do not distribute the source files.

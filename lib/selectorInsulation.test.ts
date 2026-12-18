@@ -79,8 +79,9 @@ describe("grade from b / c1 / c2", () => {
   it("a stated a may lower the grade, but not below what b needs", () => {
     expect(resolveSelectorSize(170, "auto", 260, 50, "cm2", true).size).toBe("B");
     const held = resolveSelectorSize(170, "auto", 260, 50, "cm2", true, undefined, { c1: { li: 520 } });
+    // 170 kV defaults to C since 2026-12-18: c1 holds the Um default, nothing lowered.
     expect(held.size).toBe("C");
-    expect(held.loweredFrom).toBe("D");
+    expect(held.loweredFrom).toBeUndefined();
   });
 
   it("a picked letter is raised when it does not cover", () => {
@@ -333,7 +334,7 @@ describe("CLI matches the form", () => {
     expect(first(`${duty} --grade C`)).toMatch(/\/72\.5C-/);
     const raised = cli(`${duty} --grade B --b-li 300`);
     expect(raised.out.split(/\r?\n/)[0]).toMatch(/\/72\.5C-/);
-    expect(raised.out).toContain("选择器等级已按绝缘要求自动由 B 升为 C。");
+    expect(raised.out).toContain("选择器等级已按绝缘要求自动由 B 级升为 C 级。");
   });
 
   it("refuses the on-load flags with --octc and a letter that is no grade", () => {

@@ -24,16 +24,21 @@ export type TransformerKind = "two_winding" | "auto";
  *   (variable flux); it carries the common-winding current and takes one
  *   three-phase star-point switch.
  * - line_end: line end of the tapped winding (star or delta).
+ * - winding_mid: middle of the tapped winding (star or delta; the OS
+ *   form "star middle" / "delta middle"). Same current and step voltage as
+ *   the line end; the insulation to earth is at most the line end's (the
+ *   selecting guide's 132 kV delta "in the center": Um 170 as at the line
+ *   end, set by the test voltages). Default: the line-end class.
  * - auto_junction: autotransformer, series winding at its MV end (before the junction);
  *   carries the series (HV) current.
  * - auto_mv_line: autotransformer, in the MV line after the junction; carries MV current.
  */
-export type TapPoint = "neutral" | "line_end" | "auto_junction" | "auto_mv_line";
+export type TapPoint = "neutral" | "line_end" | "winding_mid" | "auto_junction" | "auto_mv_line";
 
 export type WindingConnection = "star" | "delta";
 
 export const TAP_POINTS_FOR: Record<TransformerKind, readonly TapPoint[]> = {
-  two_winding: ["neutral", "line_end"],
+  two_winding: ["neutral", "winding_mid", "line_end"],
   auto: ["auto_junction", "auto_mv_line", "neutral"],
 };
 
@@ -378,7 +383,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       cautionsEn.push(`OS Imax ${fmtA(statedMaxA)} A is below the rated ${fmtA(ratedA)} A: not used, sized on the full-range ${fmtA(derivedMaxA)} A. Check the OS.`);
     } else if (Number.isFinite(derivedMaxA) && statedMaxA < 0.97 * derivedMaxA) {
       const capPct = ((1 - ratedA / statedMaxA) * 100).toFixed(1);
-      cautionsZh.push(`OS 最大电流 ${fmtA(statedMaxA)} A 低于计算值 ${fmtA(derivedMaxA)} A，视为 −${capPct}% 以下限流，已按 OS 值选。`);
+      cautionsZh.push(`OS 最大电流 ${fmtA(statedMaxA)} A 低于计算值 ${fmtA(derivedMaxA)} A，视为 −${capPct}% 以下限流，已按 OS 值选，请确认限流范围。`);
       cautionsEn.push(`OS Imax ${fmtA(statedMaxA)} A is below the full-range ${fmtA(derivedMaxA)} A: the maker caps the current below −${capPct}% (maximum-current tapping). Sized on the OS figure.`);
     } else if (Number.isFinite(derivedMaxA) && statedMaxA > 1.25 * derivedMaxA) {
       // E-M250148: OS Imax 577 A = 2.0× rated; delta rows give the line current.
@@ -402,11 +407,11 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     const ratio = derivedStepV != null && derivedStepV > 0 ? statedStepV / derivedStepV : 0;
     // 60 OS rows write a star winding's Ust as √3 × the phase step.
     if ((auto || spec.winding === "star") && ratio >= 1.7 && ratio <= 1.76) {
-      cautionsZh.push(`OS 级电压 ${Math.round(statedStepV)} V 像是线电压，计算值为 ${Math.round(derivedStepV!)} V，已按 OS 值选。`);
+      cautionsZh.push(`OS 级电压 ${Math.round(statedStepV)} V 像是线电压，计算值为 ${Math.round(derivedStepV!)} V，已按 OS 值选，请核对 OS。`);
       cautionsEn.push(`OS Ust ${Math.round(statedStepV)} V looks like a line value; the physical step is ${Math.round(derivedStepV!)} V. Sized on the OS figure.`);
     } else if (derivedStepV != null && statedStepV < derivedStepV * 0.97) {
       // A lower stated Ust was dropped with no word (checker, track B).
-      cautionsZh.push(`OS 级电压 ${Math.round(statedStepV)} V 低于计算值，已改按 ${Math.round(derivedStepV)} V 选。`);
+      cautionsZh.push(`OS 级电压 ${Math.round(statedStepV)} V 低于计算值，已改按 ${Math.round(derivedStepV)} V 选，请核对 OS。`);
       cautionsEn.push(`OS Ust ${Math.round(statedStepV)} V is below the ${Math.round(derivedStepV)} V from the rating and step. Sized on ${Math.round(derivedStepV)} V.`);
     } else if (
       // 2026-11-04 final ENGINE-12: --ust 1588 on 110 kV with no step % is
@@ -447,6 +452,14 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     umSystemKv = spec.hvKv;
     umKv = catalogueUmFromRatedKv(spec.hvKv);
     umRule = "auto_hv";
+    // 2026-12-18: junction taps sold at 170 on 225 kV, 230/115 kV (training)
+    // and PLN 275/165 kV; one 230/115 kV order (Vietnam) took 252. The HV
+    // class picked a 300 kV DE switch needing a special review for PLN. So
+    // the MV class, at least 170, never above the HV class; the other
+    // classes stay offered (umChoices) and the card asks to confirm.
+    if (spec.tapPoint === "auto_junction") {
+      umKv = Math.min(umKv, Math.max(catalogueUmFromRatedKv(spec.mvKv), 170));
+    }
     // Orders split: junction taps 252 (Vietnam 2026-10-27, HMR 230 kV) and
     // 170 (buyer 250 MVA 225 kV, training 230/115 kV). MV-lead taps were 170
     // on all four HMR autotransformers (121 and 158 kV MV), never the HV
@@ -493,17 +506,21 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
   if (spec.earthUmKv != null && spec.earthUmKv > 0) {
     // A line end, or an autotransformer below its MV class, cannot sit under
     // the system it is connected to. The stated class still wins; say so.
+    // Mid-winding sits below line potential: a lower stated class is normal.
     const floor =
-      umRule === "line"
+      umRule === "line" && spec.tapPoint !== "winding_mid"
         ? umKv
         : auto && !autoNeutral
           ? catalogueUmFromRatedKv(spec.mvKv)
           : 0;
     if (spec.earthUmKv < floor - 0.01) {
-      cautionsZh.push(`填写的对地绝缘 Um ${spec.earthUmKv} kV 低于该处系统 Um ${floor} kV，请核对 OS。`);
+      cautionsZh.push(`填写的开关设备电压 ${spec.earthUmKv} kV 低于该处系统等级 ${floor} kV，请核对订货规范。`);
       cautionsEn.push(`Stated Um ${spec.earthUmKv} kV is below the system class Um ${floor} kV at this point. Check the OS.`);
     }
-    ruleUmKv = umKv;
+    // 2026-12-18 auto bench: an autotransformer tap at the junction or in the
+    // MV line sits at MV potential, so a stated Um is checked against the MV
+    // class (the PLN 275/165 kV order took 170), not the HV class.
+    ruleUmKv = auto && !autoNeutral ? floor : spec.tapPoint === "winding_mid" ? undefined : umKv;
     umKv = spec.earthUmKv;
     umRule = "explicit";
     umAssumed = false;
@@ -535,21 +552,21 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
   if (umRule === "neutral_full" && umAssumed) {
     // 2026-11-04 audit UM-5: Turkey's 72.5 orders were CM/CM2/SHZV, whose
     // lowest class is 72.5. Where a 40.5 type existed, Russia split 19/17.
-    cautionsZh.push("未填中性点绝缘强度，已自动按 Um 40.5 kV 选；不少项目要求 72.5，请以订货规范为准。");
+    cautionsZh.push("未填中性点绝缘强度，已自动按开关设备电压 40.5 kV 选；不少项目要求 72.5 kV。");
     cautionsEn.push("35 kV-class neutral sized at Um 40.5 kV; many projects specify 72.5; the order specification (OS) decides. CM/CM2/SHZV start at 72.5.");
   }
   if (umRule === "neutral_assumed") {
     if (neutralMarket === "IT") {
-      cautionsZh.push(`未填中性点绝缘强度，已按意大利惯例自动取 Um ${umKv} kV；部分项目用 72.5，请以订货规范为准。`);
+      cautionsZh.push(`未填中性点绝缘强度，已按意大利惯例自动取开关设备电压 ${umKv} kV；部分项目用 72.5 kV。`);
       cautionsEn.push(`Italy: neutral sized at the line class, Um ${umKv} kV (some projects use 72.5); the order specification (OS) decides.`);
     } else if (neutralMarket === "TR") {
-      cautionsZh.push(`未填中性点绝缘强度，已按土耳其惯例自动取 Um ${umKv} kV，请以订货规范为准。`);
+      cautionsZh.push(`未填中性点绝缘强度，已按土耳其惯例自动取开关设备电压 ${umKv} kV。`);
       cautionsEn.push(`Turkey: 220 kV-class and above neutral sized at Um ${umKv} kV (126 or 170 is usual, not 72.5); the order specification (OS) decides.`);
     } else if (umKv === NEUTRAL_400KV_UM) {
-      cautionsZh.push(`未填中性点绝缘强度，已自动按 Um ${umKv} kV 选（巴西常用 72.5），请以订货规范为准。`);
+      cautionsZh.push(`未填中性点绝缘强度，已自动按开关设备电压 ${umKv} kV 选（巴西常用 72.5 kV）。`);
       cautionsEn.push(`Neutral of a 400 kV-class winding sized at Um ${umKv} kV (126 is usual in Turkey and Portugal; 72.5 in Brazil at 440/500 kV); the order specification (OS) decides.`);
     } else {
-      cautionsZh.push(`未填中性点绝缘强度，自动按 Um ${umKv} kV 填入。`);
+      cautionsZh.push(`未填中性点绝缘强度，自动按开关设备电压 ${umKv} kV 填入。`);
       cautionsEn.push(`No neutral insulation: Um ${umKv} kV auto-filled.`);
     }
   }
@@ -562,29 +579,28 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
   if (neutralEnd) {
     // The figures are already the worst tap; say what the buyer must expect.
     const flux = Math.round(neutralEnd.common.fluxFactor * 100);
-    cautionsZh.push(`中性点调压为变磁通，电流和级电压已按最不利档算，请用厂家分接表核对。`);
+    cautionsZh.push(`中性点调压为变磁通，电流和级电压已按最不利档计算，请用厂家分接表逐档核对。`);
     cautionsEn.push(`Neutral-end regulation is variable flux: current and Ust are taken at the worst tap (flux ${flux} % of rated), and the tertiary voltage moves with the tap. Check the maker's per-tap table.`);
+  } else if (spec.tapPoint === "winding_mid" && umRule === "line") {
+    cautionsZh.push(`开关在绕组中部，未填开关对地绝缘，已自动按线端开关设备电压 ${umKv} kV 选。`);
+    cautionsEn.push(`Tap changer in the middle of the winding: no earth insulation given, Um ${umKv} kV auto-filled from the line end.`);
   } else if (auto) {
     if (spec.tapPoint === "auto_mv_line" && umRule === "auto_hv") {
       // 2026-11-04 audit UM-4: the HMR note printed on 400/220 at Um 252.
-      if (umKv === 170) {
-        cautionsZh.push("中压出线对地绝缘未给，已按惯例自动取 Um 170 kV，请按厂家数据核对。");
-        cautionsEn.push("230/121 kV autotransformer MV line: Um 170 kV is usual; check the maker's data.");
-      } else {
-        cautionsZh.push(`开关对地绝缘未给，已自动按 Um ${umKv} kV 选，请以订货规范为准。`);
-        cautionsEn.push(`MV line sized at the MV class, Um ${umKv} kV; the order specification (OS) decides.`);
-      }
+      // 2026-12-18 plugin test: the 170 kV line named 230/121 kV on any MV line.
+      cautionsZh.push(`未填开关对地绝缘，已自动按开关设备电压 ${umKv} kV 选。`);
+      cautionsEn.push(`MV line: no earth insulation given, Um ${umKv} kV auto-filled.`);
     } else if (spec.tapPoint === "auto_junction" && umRule === "auto_hv") {
       // 2026-11-04 (r3 UI-11): 132/33 at Um 145 is assumed, but the card
       // said so nowhere since the basis-row flag went (8b4bc64).
-      cautionsZh.push(`开关对地绝缘未给，已自动按 Um ${umKv} kV 选，请以订货规范为准。`);
-      cautionsEn.push(`Series winding MV end sized at the HV class, Um ${umKv} kV; the order specification (OS) decides.`);
+      cautionsZh.push(`未填开关对地绝缘，已自动按开关设备电压 ${umKv} kV 选。`);
+      cautionsEn.push(`Series winding MV end: no earth insulation given, Um ${umKv} kV auto-filled.`);
     }
     // 2026-11-04 audit D5 (IEC 60214-2 §7.2.1.4.2): HMR MV-line OS Ust ran
     // −3.6…+5.7% around nominal. A stated Ust is the floor; else say so.
     if (!(statedStepV > 0 && statedStepV >= (derivedStepV ?? 0) - 0.5)) {
-      cautionsZh.push("各档级电压和电流不同，这里按额定档算，请用厂家分接表核对。");
-      cautionsEn.push("Variable flux: Ust and current differ per tap; Ust at the extreme tap is not checked. Get the maker's per-tap table.");
+      cautionsZh.push("自耦变电流已按最负分接计算，级电压按额定档计算，请用厂家分接表逐档核对。");
+      cautionsEn.push("Current taken at the lowest tap, Ust at the rated tap. Check each tap against the maker's tap table.");
     }
   }
 
@@ -607,7 +623,9 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     currentDivisor,
     ...(neutralEnd ? { common: neutralEnd.common } : {}),
     stepV,
-    combinedOnly: auto || highWinding,
+    // 2026-12-18 auto bench: compound stays open on autotransformers up to
+    // Um 40.5 kV (a 20 kV YNa0 regulator was sold CVIII-350D/40.5).
+    combinedOnly: (auto && umKv > 40.5 + 0.01) || highWinding,
     cautionsZh,
     cautionsEn,
   };
@@ -640,7 +658,8 @@ export function umChoices(d: DutyBasis, spec: TransformerSpec): number[] {
       return ladder.filter((u) => u >= mv - 0.01 && u <= Math.min(hv, 363) + 0.01);
     }
     const floor = catalogueUmFromRatedKv(spec.mvKv);
-    return ladder.filter((u) => u >= floor - 0.01 && u <= d.umKv + 0.01);
+    const hv = Math.min(catalogueUmFromRatedKv(spec.hvKv), 363);
+    return ladder.filter((u) => u >= floor - 0.01 && u <= Math.max(hv, d.umKv) + 0.01);
   }
   return [];
 }
@@ -649,3 +668,12 @@ function fmtA(a: number): string {
   return (Math.round(a * 10) / 10).toFixed(1);
 }
 
+
+
+// Use the existing OS warning thresholds for screening, not as a rating margin.
+export function conflictingDuty(base:DutyBasis|null, current?:number, step?:number, explicitStep=false, auto=false) {
+  return !!base?.ok && (
+    (!!current && (current<base.ratedA-0.05 || current>1.25*base.maxA)) ||
+    (!!step && !!base.stepV && explicitStep &&
+      (step<base.stepV*0.97 || (auto && step>base.stepV*1.03))));
+}

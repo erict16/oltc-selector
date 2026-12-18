@@ -147,7 +147,7 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     const half = Math.floor((Number(contact[1]) - 1) / 2);
     if (half > 0) f = commitRange(f, half, half, args.stepPct ?? f.stepPercentPct);
   }
-  // --grade has no field on the page (2026-12-11): the panel shows the Um grade.
+  // --grade is a choice under 绕组绝缘水平 again (2026-12-18).
   const insul: Array<[keyof CliArgs, Parameters<typeof patchInput>[1]]> = [
     ["earthLi", "bilKv"],
     ["earthAc", "pfKv"],
@@ -155,6 +155,8 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     ["acrossAc", "acrossTapPfKv"],
     ["bLi", "insulBBilKv"],
     ["bAc", "insulBPfKv"],
+    ["a1Li", "insulA1BilKv"],
+    ["a1Ac", "insulA1PfKv"],
     ["c1Li", "insulC1BilKv"],
     ["c1Ac", "insulC1PfKv"],
     ["c2Li", "insulC2BilKv"],
@@ -164,6 +166,7 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     const v = args[from];
     if (typeof v === "number") f = patchInput(f, to, v as never);
   }
+  if (args.grade && !args.octc) f = patchInput(f, "selectorSize", args.grade);
   return f;
 }
 

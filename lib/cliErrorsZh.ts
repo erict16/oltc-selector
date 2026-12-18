@@ -31,7 +31,7 @@ const ROWS: Array<[RegExp, string | ((m: RegExpMatchArray) => string)]> = [
   [/^--market is removed\./, "--market 已删除。开关对地绝缘请用 --earth-um，跨调压绕组的耐压请用 --across-li / --across-ac。"],
   [/^--conn must be Y or D$/, "--conn 只能是 Y 或 D"],
   [/^--kind must be two or auto$/, "--kind 只能是 two 或 auto"],
-  [/^--tap must be neutral\|line\|junction\|mv-line$/, "--tap 只能是 neutral、line、junction 或 mv-line"],
+  [/^--tap must be neutral\|line\|mid\|junction\|mv-line$/, "--tap 只能是 neutral、line、mid、junction 或 mv-line"],
   [/^--winding must be star or delta$/, "--winding 只能是 star 或 delta"],
   [/^--regulates must be hv or mv$/, "--regulates 只能是 hv 或 mv"],
   [
@@ -73,7 +73,7 @@ const ROWS: Array<[RegExp, string | ((m: RegExpMatchArray) => string)]> = [
   [/^--oil does not apply with --mount dry$/, "--oil 不适用于 --mount dry"],
   [/^--vacuum does not apply with --mount reactor /, "--vacuum 不适用于 --mount reactor（电抗器开关是油浸的）"],
   [/^--conn D conflicts with --tap neutral: /, "--conn D 和 --tap neutral 矛盾：中性点是星形（Y）。请去掉一个。"],
-  [/^--conn Y conflicts with --tap line: /, "--conn Y 和 --tap line 矛盾：线端是角形（D）。请去掉一个。"],
+  [/^--conn Y conflicts with --tap line \/ mid: /, "--conn Y 和 --tap line / mid 矛盾：开关在相绕组里是角形（D）。请去掉一个。"],
   [/^--conn does not apply with --mva: /, "--conn 不用于 --mva：Y 或 D 由开关位置决定。线端用 --tap line，角形绕组用 --winding delta。"],
   [/^--hv and --mv are autotransformer voltages: /, "--hv 和 --mv 是自耦变的电压：请加 --kind auto（双绕组用 --kv）"],
   [/^--minus sets the lowest-tap current on the --mva path; /, "--minus 只在 --mva 路径上用来算最低档电流；--iu 路径请直接给电流"],

@@ -53,13 +53,15 @@ describe("autotransformer tapped at the series/common junction", () => {
     mvKv: 115,
   });
 
-  it("takes HV current, HV step voltage and the HV system's insulation", () => {
+  // 2026-12-18: this order took 252, another 225 kV one 170; with no earth Um
+  // the default is now 170 (MV class, at least 170) and 252 stays offered.
+  it("takes HV current, HV step voltage and a 170 kV default insulation", () => {
     const d = deriveDuty(tonight);
     expect(d.connection).toBe("D");
     expect(d.ratedA).toBeCloseTo(320.75, 1);
     expect(d.maxA).toBeCloseTo(356.4, 1);
     expect(d.stepV).toBeCloseTo(1623.8, 0);
-    expect(d.umKv).toBe(252);
+    expect(d.umKv).toBe(170);
     expect(d.actualUmKv).toBe(245);
     expect(d.umRule).toBe("auto_hv");
     expect(d.combinedOnly).toBe(true);
@@ -70,10 +72,10 @@ describe("autotransformer tapped at the series/common junction", () => {
     expect(out.ok).toBe(true);
     for (const r of out.results) {
       expect(r.model).not.toMatch(/^(3x)?(CV2|CV|SV)/);
-      expect(r.umKv).toBeGreaterThanOrEqual(252);
+      expect(r.umKv).toBeGreaterThanOrEqual(170);
       expect(r.currentA).toBeGreaterThanOrEqual(357);
     }
-    expect(out.results[0]!.model).toMatch(/^3x(CM2|SHZV)I-\d+\/252D-10193W$/);
+    expect(out.results[0]!.model).toMatch(/^3x(CM2|SHZV)I-\d+\/170C-10193W$/);
   });
 
   it("refuses a forced compound structure", () => {
@@ -93,7 +95,7 @@ describe("autotransformer tapped at the series/common junction", () => {
     expect(d.cautionsZh.join()).not.toContain("只能用组合式");
     // 2026-11-13: the stray reference type (a different family) is gone.
     expect(d.cautionsZh.join()).not.toContain("3×SHZVI-600/252D-10193W");
-    expect(d.cautionsZh.join()).toContain("已自动按 Um 252 kV 选");
+    expect(d.cautionsZh.join()).toContain("已自动按开关设备电压 170 kV 选");
   });
 
   it("even a 126 kV-class autotransformer gets no CV2", () => {
@@ -114,7 +116,7 @@ describe("autotransformer tapped in the MV line lead", () => {
     expect(d.ratedA).toBeCloseTo((250e3 / (Math.sqrt(3) * 121)), 1);
     expect(d.umKv).toBe(170);
     expect(d.umAssumed).toBe(true);
-    expect(d.cautionsZh.join()).toContain("Um 170 kV");
+    expect(d.cautionsZh.join()).toContain("开关设备电压 170 kV");
   });
 
   it("does not refuse a 330/158 kV MV-lead tap on the HV class", () => {
@@ -293,10 +295,10 @@ describe("explicit earth Um and the 363 kV ceiling", () => {
     expect(d.umRule).toBe("explicit");
   });
 
-  it("without an override, a 420 kV class is still refused", () => {
+  it("without an override, the junction starts from the MV class (2026-12-18)", () => {
     const d = deriveDuty(spec(auto400));
-    expect(d.ok).toBe(false);
-    expect(d.errorEn).toContain("363");
+    expect(d.ok).toBe(true);
+    expect(d.umKv).toBeLessThanOrEqual(363);
   });
 
   it("an override above 363 is refused too", () => {

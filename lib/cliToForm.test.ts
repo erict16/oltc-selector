@@ -26,7 +26,7 @@ const CASES: string[][] = [
   ["--mva", "16", "--kv", "22", "--tap", "line", "--winding", "star"],
   ["--mva", "40", "--kv", "110", "--range", "+4/-12x1.25%"],
   ["--mva", "25", "--kv", "110", "--tap", "neutral", "--earth-um", "126"],
-  ["--mva", "125", "--kind", "auto", "--tap", "junction", "--hv", "225", "--mv", "115"],
+  ["--mva", "125", "--kind", "auto", "--tap", "junction", "--hv", "225", "--mv", "115", "--earth-um", "252"],
   ["--mva", "125", "--kind", "auto", "--tap", "neutral", "--hv", "225", "--mv", "115"],
   ["--mva", "63", "--kv", "110", "--tap", "neutral", "--reg", "G", "--pm", "8"],
   ["--iu", "350", "--um", "40.5", "--conn", "D"],
@@ -34,7 +34,7 @@ const CASES: string[][] = [
   ["--iu", "300", "--um", "24", "--conn", "Y"],
   ["--iu", "600", "--um", "72.5", "--conn", "Y", "--structure", "combined"],
   ["--iu", "600", "--um", "126", "--conn", "Y", "--reg", "W", "--pm", "8", "--ust", "1500"],
-  ["--line", "125MVA 225±8x1,25%/115/35kV YNa0d11"],
+  ["--line", "125MVA 225±8x1,25%/115/35kV YNa0d11", "--earth-um", "252"],
   ["--line", "180MVA 220±8x1.25%/115/37kV YNyn0d11"],
   ["--octc", "--iu", "800", "--um", "72.5", "--conn", "D", "--series", "II", "--contact", "6x5"],
   // Off-circuit by capacity: the ± range must survive toOctc (2026-12-12).
@@ -89,9 +89,11 @@ describe("CLI argv → web form (#113)", () => {
   it("a bad argv gives no link", () => {
     expect(webHashFromArgv(["--iu", "abc"])).toBe("");
   });
-  it("the page drops a hand-picked grade from an old link (2026-12-11)", () => {
-    const hash = webHashFromArgv(["--mva", "50", "--kv", "220", "--tap", "neutral", "--earth-um", "252"]);
-    expect(pageModel(`${hash}&sz=C`)).toBe(pageModel(hash));
+  it("the page keeps a hand-picked grade, as the CLI's --grade (2026-12-18)", () => {
+    const argv = ["--mva", "50", "--kv", "220", "--tap", "neutral", "--earth-um", "252"];
+    const hash = webHashFromArgv(argv);
+    expect(pageModel(`${hash}&sz=C`)).toBe("CM2III-500Y/252C-10193W");
+    expect(pageModel(webHashFromArgv([...argv, "--grade", "C"]))).toBe("CM2III-500Y/252C-10193W");
   });
   it("every AI-filled case keeps non-empty visible form fields (2026-12-15)", () => {
     for (const argv of CASES) {

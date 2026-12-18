@@ -105,6 +105,9 @@ export interface SelectInput {
   /** Distance b, between tap windings of different phases: LI / PF (kV). */
   insulBBilKv?: number;
   insulBPfKv?: number;
+  /** Distance a1, between selected and preselected taps of the tap selector: LI / PF (kV). */
+  insulA1BilKv?: number;
+  insulA1PfKv?: number;
   /** Distance c1, change-over (−) contact to take-off terminal: LI / PF (kV). */
   insulC1BilKv?: number;
   insulC1PfKv?: number;

@@ -233,9 +233,9 @@ describe("UI-11: an assumed auto-junction Um is said on the card", () => {
     expect(d.ok).toBe(true);
     expect(d.umKv).toBe(um);
     expect(d.umAssumed).toBe(true);
-    const en = `Series winding MV end sized at the HV class, Um ${um} kV; the order specification (OS) decides.`;
+    const en = `Series winding MV end: no earth insulation given, Um ${um} kV auto-filled.`;
     expect(d.cautionsEn).toContain(en);
-    expect(d.cautionsZh).toContain(`开关对地绝缘未给，已自动按 Um ${um} kV 选，请以订货规范为准。`);
+    expect(d.cautionsZh).toContain(`未填开关对地绝缘，已自动按开关设备电压 ${um} kV 选。`);
     for (const lang of ["vi", "es", "tr", "id"] as const) {
       const out = localizeNote(en, lang);
       expect(out).not.toBe(en);
@@ -244,8 +244,10 @@ describe("UI-11: an assumed auto-junction Um is said on the card", () => {
   });
 
   it("the 252 junction says its Um is assumed too; a stated Um has no such note", () => {
-    const note = /^Series winding MV end sized at the HV class/;
+    const note = /^Series winding MV end: no earth insulation given/;
     // 2026-11-13: 252 used to carry a reference type of another family instead.
+    // 2026-12-18: 225/115 kV now defaults to 170 (MV class, at least 170).
+    expect(deriveDuty(auto(225, 115)).umKv).toBe(170);
     expect(deriveDuty(auto(225, 115)).cautionsEn.some((c) => note.test(c))).toBe(true);
     const stated = deriveDuty(auto(132, 33, { earthUmKv: 145 }));
     expect(stated.umAssumed).toBe(false);

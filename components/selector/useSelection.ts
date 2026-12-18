@@ -83,7 +83,7 @@ export interface Selection {
   ustV: number | null;
   cautions: string[];
   /** Why there is no type: could not calculate, nothing fits, or the duty is incomplete. */
-  emptyKey: "calcFailed" | "noMatch" | "needInput";
+  emptyKey: "calcFailed" | "noMatch" | "needInput" | "checkData" | "needMore";
   emptyNotes: string[];
   /** What a screen reader hears once typing settles. */
   liveText: string;
@@ -105,6 +105,8 @@ export function selectionFor(
   naming: Naming | string = lang,
 ): Selection {
   let calcFailed = false;
+  let held = false;
+  let need = false;
   let sized: SelectInput | null = null;
   let result: SelectOutput;
   try {
@@ -113,6 +115,8 @@ export function selectionFor(
       sized = r.input;
       result = selectOltc(r.input);
     } else {
+      held = "held" in r && !!r.held;
+      need = "need" in r && !!r.need;
       const msg =
         "msgKey" in r
           ? t(lang, r.msgKey)
@@ -166,7 +170,12 @@ export function selectionFor(
   const cautions = (
     primary
       ? [
-          ...(form.earthUm > 0 && ruleDuty.ok && form.earthUm < ruleDuty.umKv
+          // An autotransformer tap at the junction or in the MV line is checked
+          // against the MV class in deriveDuty, which says so itself.
+          ...(form.earthUm > 0 && ruleDuty.ok && form.earthUm < ruleDuty.umKv &&
+          !(form.kind === "auto" && form.tapPoint !== "neutral") &&
+          // Mid-winding sits below line potential: a lower class is normal.
+          form.tapPoint !== "winding_mid"
             ? [
                 t(lang, "earthBelowRule", {
                   um: formatUmKv(form.earthUm),
@@ -182,7 +191,7 @@ export function selectionFor(
     .map((c) => displayNote(c, naming))
     .filter((c, i, all) => all.indexOf(c) === i);
 
-  const emptyKey = calcFailed ? "calcFailed" : sized ? "noMatch" : "needInput";
+  const emptyKey = calcFailed ? "calcFailed" : need ? "needMore" : held ? "checkData" : sized ? "noMatch" : "needInput";
   const emptyNotes = primary
     ? []
     : notesFor(lang, result.errorsZh, result.errorsEn)

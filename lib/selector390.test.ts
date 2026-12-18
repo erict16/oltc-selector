@@ -218,8 +218,10 @@ for (let i = 0; i < 10; i++) {
       },
     );
   }
+  // The junction's insulation to earth has no default: the page and the MCP
+  // ask for it (2026-12-18), so the duty runs give it.
   duty(
-    { ...common, tap: "junction" },
+    { ...common, tap: "junction", earth_um: 252 },
     s / hv / 0.9,
     (hv * 1000 * step) / Math.sqrt(3),
     "D",
@@ -255,7 +257,7 @@ for (let i = 0; i < 10; i++) {
     "Y",
   );
   cross.push(
-    { ...common, tap: i % 2 ? "junction" : "mv-line" },
+    i % 2 ? { ...common, tap: "junction", earth_um: 252 } : { ...common, tap: "mv-line" },
     { ...cv, iu: 349 + i / 4, ust: 790 + i },
     { ...cage, pos: 5 + i },
     {

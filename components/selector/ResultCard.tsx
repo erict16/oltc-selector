@@ -1,5 +1,7 @@
 "use client";
 
+import { autoFilledNotes, dataTag } from "./autoFilled";
+import { reviewDuty } from "@/lib/dutyReview";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import {
@@ -93,6 +95,25 @@ export function ResultCard({
     const id = setTimeout(() => setAnnounced(liveText), 700);
     return () => clearTimeout(id);
   }, [liveText]);
+  // Each value the page filled in for the user gets its own line (2026-12-18
+  // Eric: "每缺一个参数，都列一行…都要提醒这个是自动填的").
+  const review = primary && sized && !isOctc
+    ? reviewDuty(sized, primary.model, lang, duty.umAssumed, !!duty.common)
+    : null;
+  // Beside the margin badge (2026-12-18 Eric). 需要提供更多参数
+  // only when the missing data could change the type: current near the
+  // rating or a neutral estimate. Short-circuit data is missing on nearly
+  // every duty and would make the tag meaningless.
+  const tag = dataTag(lang, review && {
+    status: review.status,
+    // An autotransformer tap with no stated earth insulation: orders of the
+    // same voltages took 170 and 252, so the class may change the type.
+    atRisk:
+      review.nearLimit ||
+      !!duty.common ||
+      (form.kind === "auto" && form.tapPoint !== "neutral" && !!duty.umAssumed),
+  });
+  const alerts = [...cautions, ...autoFilledNotes(lang, form, primary?.model, cautions, isOctc, sized?.umKv)];
   const waiting = !primary && emptyKey === "needInput";
   return (
     <>
@@ -114,7 +135,7 @@ export function ResultCard({
               <p
                 className={cx(
                   "text-[0.9375rem] font-semibold",
-                  sized || calcFailed ? "text-[var(--color-danger)]" : "text-[var(--color-ink)]",
+                  sized || calcFailed || (emptyKey === "checkData" || emptyKey === "needMore") ? "text-[var(--color-danger)]" : "text-[var(--color-ink)]",
                 )}
               >
                 {t(lang, emptyKey)}
@@ -128,12 +149,19 @@ export function ResultCard({
           ) : (
             <>
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
-                  {showsMinimumLabel(loose) ? null : (
-                    <ShieldCheckIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
+                <div className="result-badges">
+                  <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
+                    {showsMinimumLabel(loose) ? null : (
+                      <ShieldCheckIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
+                    )}
+                    {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
+                  </span>
+                  {tag && (
+                    <span className="result-data-note" data-level={tag.level}>
+                      {tag.text}
+                    </span>
                   )}
-                  {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
-                </span>
+                </div>
                 <span className="no-print flex flex-wrap items-center gap-2">
                   <CopyButton
                     lang={lang}
@@ -168,7 +196,7 @@ export function ResultCard({
               lang={lang}
               duty={duty}
               dutyA={pickedDutyA ?? (currentMode === "capacity" ? derivedA : input.throughCurrentA)}
-              stepV={pickedStepV}
+              stepV={pickedStepV || (emptyKey === "needMore" ? (sel.ustV ?? 0) : 0)}
               model={primary}
             />
             {/* The type's own data. It was a band under the sketch until
@@ -198,12 +226,12 @@ export function ResultCard({
           </div>
         </div>
 
-        {cautions.length > 0 ? (
+        {alerts.length > 0 ? (
           <ul className="caution-list">
-            {cautions.map((c) => (
+            {alerts.map((c) => (
               <li key={c} className="flex gap-2">
                 <ExclamationTriangleIcon
-                  className="mt-px h-4 w-4 shrink-0 text-[var(--color-warn)]"
+                  className="mt-[2px] h-4 w-4 shrink-0 text-[var(--color-warn)]"
                   strokeWidth={1.75}
                   aria-hidden
                 />
