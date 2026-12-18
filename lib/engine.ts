@@ -20,6 +20,7 @@ import {
   wslOperatingPositions,
   ratingCoversDuty,
   wslPhaseBWithstand,
+  a1Withstand,
 } from "./catalog";
 import {
   commercialTypeExists,
@@ -209,7 +210,7 @@ function rankUnits(seriesId: string, unitCount: number): number {
 }
 
 /** CV2 brochure: 2000 V @ 10 contacts, 1500 V @ 12 contacts (approx by pitch). */
-function maxStepVoltageForSeries(
+export function maxStepVoltageForSeries(
   s: SeriesDef,
   pitch: number,
   current?: number,
@@ -293,7 +294,8 @@ export type InsulationInput = Pick<
 /**
  * Stated b / c1 / c2 that exist on this unit. b and c2 are between phases:
  * a single-phase unit has neither. c1 and c2 sit on the change-over
- * selector: linear regulation has neither.
+ * selector: linear regulation has neither. The page shows them only for
+ * coarse / fine (2026-12-18), where the brochures draw them.
  */
 export function statedDistances(
   input: InsulationInput,
@@ -974,6 +976,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
     ["Across-tap AC", input.acrossTapPfKv],
     ["b LI", input.insulBBilKv],
     ["b AC", input.insulBPfKv],
+    ["a1 LI", input.insulA1BilKv],
+    ["a1 AC", input.insulA1PfKv],
     ["c1 LI", input.insulC1BilKv],
     ["c1 AC", input.insulC1PfKv],
     ["c2 LI", input.insulC2BilKv],
@@ -1058,7 +1062,10 @@ export function selectOltc(input: SelectInput): SelectOutput {
   );
 
   const wantStruct = input.preferStructure;
-  const autoKind = input.transformerKind === "auto";
+  // 2026-12-18 auto bench: a 20 kV autotransformer regulator (YNa0, 7.5 MVA)
+  // was sold CVIII-350D/40.5, so compound types stay open up to Um 40.5 kV.
+  // Above that the 200 kV limit across the tap winding still rules them out.
+  const autoKind = input.transformerKind === "auto" && input.umKv > 40.5 + 0.01;
   if ((autoKind || input.combinedOnly) && !wantOctc) {
     if (wantStruct === "compound") {
       return {
@@ -1126,6 +1133,10 @@ export function selectOltc(input: SelectInput): SelectOutput {
   const seen = new Set<string>();
   /** A family fit on current/Um/Ust but no grade covered the across-tap stress. */
   let acrossTapShort = false;
+  /** A family fit on current/Um/Ust but its brochure a1 is below the stated a1. */
+  let a1Short = false;
+  const a1LiNeed = input.insulA1BilKv ?? 0;
+  const a1PfNeed = input.insulA1PfKv ?? 0;
   const moreStated = [
     input.insulBBilKv,
     input.insulBPfKv,
@@ -1235,6 +1246,13 @@ export function selectOltc(input: SelectInput): SelectOutput {
         const octc = isOctcSeries(s);
         const contact = octc ? octcContactCode(input, s.id) : "";
         if (octc && !contact) continue;
+        // a1 (between selected and preselected taps) is the same on every
+        // grade, so a stated a1 above the brochure value rules the family out.
+        const a1Lim = octc ? null : a1Withstand(s.id);
+        if (a1Lim && (a1LiNeed > a1Lim.li + 0.01 || a1PfNeed > a1Lim.pf + 0.01)) {
+          a1Short = true;
+          continue;
+        }
         // 2026-11-04 r2 ORDERS-1: a 330 kV-class neutral at Um ≤ 126 was sold one
         // grade above the Um default on 5 of 6 designs (HMT 400 kV 126D ×9 groups,
         // Siemens Brazil 440 kV and HMR 330 kV 72.5C; EFACEC bought 126C). Held
@@ -1492,7 +1510,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           cautionsEn.push(
             "Step voltage not given: step-voltage and step-capacity limits were not checked.",
           );
-          cautionsZh.push("未给级电压，级电压和级容量没有校验。");
+          cautionsZh.push("未给级电压，级电压和级容量没有校验，请按订货表补上。");
         }
         // CVT, CZ and HWDK write their own count, not the Fig. 3-3 code.
         if (!octc && !tap.standard && !["cvt", "cz", "hwdk"].includes(s.id)) {
@@ -1500,14 +1518,14 @@ export function selectOltc(input: SelectInput): SelectOutput {
             `Tap code ${tap.tapCode} is not a brochure Fig. 3-3 diagram. Engineering must confirm the connection.`,
           );
           cautionsZh.push(
-            `分接代码 ${tap.tapCode} 不在样本标准接线内，接线须工程确认。`,
+            `分接代码 ${tap.tapCode} 不在样本标准接线内，请工程师确认接线方式。`,
           );
         }
         // 2026-11-13: the CVT brochure is linear only (…-0909). A ± range on a
         // dry transformer still gets it, as sold, but says so.
         if (s.id === "cvt" && input.regulation !== "linear") {
           cautionsEn.push("CVT is a linear-regulation type (brochure). Engineering must confirm it for this range.");
-          cautionsZh.push("CVT 样本只有线性调，这种调压方式须工程确认。");
+          cautionsZh.push("CVT 样本只有线性调，正反调或粗细调须请工程师确认。");
         }
         if (!octc) {
           // 厂家选型培训 (JL 2024-05): these go to technical special review.
@@ -1527,11 +1545,11 @@ export function selectOltc(input: SelectInput): SelectOutput {
           }
           if (att.um >= 300) {
             review.push(`Um ${att.um} kV`);
-            reviewZh.push(`Um ${att.um} kV`);
+            reviewZh.push(`开关设备电压 ${att.um} kV`);
           }
           if (review.length) {
             cautionsEn.push(`Needs the maker's technical review: ${review.join(", ")}.`);
-            cautionsZh.push(`须厂家技术特别评审：${reviewZh.join("，")}。`);
+            cautionsZh.push(`须厂家技术特别评审：${reviewZh.join("，")}，下单前请与工程师确认。`);
           }
           // Change-over selector recovery voltage: 35 kV combined, 15 kV CV2.
           if (
@@ -1543,14 +1561,14 @@ export function selectOltc(input: SelectInput): SelectOutput {
             cautionsEn.push(
               "Change-over selector above 110 kV: check with an engineer whether a tie-in resistor is needed.",
             );
-            cautionsZh.push("110 kV 以上正反调或粗细调：请与工程师核对是否需要电位电阻。");
+            cautionsZh.push("110 kV 以上正反调或粗细调可能需要电位电阻，请工程师按绕组电容和恢复电压核对。");
           }
         }
         if (wide) {
           const from = nearestUm(input.umKv, s.umKv);
           if (from != null && att.um > from + 0.1) {
             cautionsEn.push(`No ${from} kV list row covers this duty: next class ${att.um} kV.`);
-            cautionsZh.push(`${from} kV 级没有满足此工况的型号，已自动上靠到 ${att.um} kV。`);
+            cautionsZh.push(`${from} kV 级没有满足此工况的型号，开关设备电压已自动上靠到 ${att.um} kV。`);
           }
         }
         if (gradePick?.raisedFrom) {
@@ -1558,7 +1576,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
             `Selector grade raised from ${gradePick.raisedFrom} to ${selectorSize} (Um ${att.um} kV / stated insulation).`,
           );
           cautionsZh.push(
-            `选择器等级已按绝缘要求自动由 ${gradePick.raisedFrom} 升为 ${selectorSize}。`,
+            `选择器等级已按绝缘要求自动由 ${gradePick.raisedFrom} 级升为 ${selectorSize} 级。`,
           );
         }
         // 2026-11-04 r3 ENGINE-10: the class caution only for the class step; a
@@ -1569,7 +1587,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           cautionsEn.push(
             `Selector grade raised one step to ${selectorSize}: winding of 330 kV class or above.`,
           );
-          cautionsZh.push(`330 kV 级及以上绕组，选择器等级已自动上调为 ${selectorSize}。`);
+          cautionsZh.push(`调压绕组为 330 kV 级及以上，选择器等级已自动上调为 ${selectorSize} 级。`);
         } else if (
           gradeAuto &&
           classBump &&
@@ -1584,7 +1602,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           cautionsEn.push(
             `Selector grade ${selectorSize} from the stated across-tap ${en} kV (330 kV-class step gives ${classBump}).`,
           );
-          cautionsZh.push(`选择器等级 ${selectorSize} 按给定的调压绕组间 ${zh} kV 选（330 kV 级已上调为 ${classBump}）。`);
+          cautionsZh.push(`选择器等级按给定的调压绕组间耐压（${zh} kV）定为 ${selectorSize} 级（330 kV 级已上调为 ${classBump} 级）。`);
         }
         const trRaise = gradeAuto && trBump != null && selectorSize === trBump;
         if (trRaise) {
@@ -1592,7 +1610,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
             `Selector grade raised to ${selectorSize}: ${selectorSize} is usual on Turkish 110 kV-class neutrals (${umDefault} also fits).`,
           );
           cautionsZh.push(
-            `按土耳其 110 kV 级惯例，选择器等级已自动取 ${selectorSize}（${umDefault} 也满足）。`,
+            `按土耳其 110 kV 级惯例，选择器等级已自动取 ${selectorSize} 级（${umDefault} 级也满足）。`,
           );
         }
         // 2026-11-04 r2 ENGINE-1: a grade below the Um default rests on the stated values.
@@ -1601,7 +1619,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
             `Selector grade ${selectorSize} is below the Um ${att.um} kV default ${gradePick.loweredFrom}, from the stated across-tap LI ${input.acrossTapBilKv} / AC ${input.acrossTapPfKv} kV.`,
           );
           cautionsZh.push(
-            `选择器等级按给定的调压绕组间绝缘取 ${selectorSize}，低于 Um ${att.um} kV 默认的 ${gradePick.loweredFrom}。`,
+            `选择器等级按给定的调压绕组间绝缘取 ${selectorSize} 级，低于开关设备电压 ${att.um} kV 默认的 ${gradePick.loweredFrom} 级。`,
           );
         }
         // #109: a grade picked by hand below the Um default is kept, but said.
@@ -1619,7 +1637,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
             `Selector grade ${selectorSize} was picked by hand and is below the usual ${umDefault} for Um ${att.um} kV. Keep it only if the order spec asks for ${selectorSize}.`,
           );
           cautionsZh.push(
-            `选择器等级 ${selectorSize} 为手动指定，低于 Um ${att.um} kV 常规的 ${umDefault}，请以订货规范为准。`,
+            `选择器等级 ${selectorSize} 级为手动指定，低于开关设备电压 ${att.um} kV 常规的 ${umDefault} 级。`,
           );
         }
         if (
@@ -1632,16 +1650,20 @@ export function selectOltc(input: SelectInput): SelectOutput {
             `${s.code} across-tap withstand is not in the catalogue data: across-tap stress not checked.`,
           );
           cautionsZh.push(
-            `${s.code} 缺少调压绕组间耐受数据，这项绝缘没有校验。`,
+            `${s.code} 缺少调压绕组间耐受数据，这项绝缘没有校验，请工程师确认。`,
           );
         }
 
+        if (!octc && !a1Withstand(s.id) && (a1LiNeed > 0 || a1PfNeed > 0)) {
+          cautionsEn.push(`${s.code} brochure gives no a1 withstand: the stated a1 was not checked.`);
+          cautionsZh.push(`${s.code} 样本没有给调压级间（a1）耐压，给定的 a1 没有校验，请工程师确认。`);
+        }
         if (!octc && !s.usesSelectorSize && !fixedTable && Object.keys(moreNeed).length > 0) {
           const names = Object.keys(moreNeed).join(" / ");
           cautionsEn.push(
             `${s.code} carries no selector grade: stated ${names} insulation not checked.`,
           );
-          cautionsZh.push(`${s.code} 没有选择器等级，给定的 ${names} 绝缘没有校验。`);
+          cautionsZh.push(`${s.code} 没有选择器等级，给定的 ${names} 绝缘没有校验，请工程师确认。`);
         }
 
         const dutyA = formatDutyA(input.throughCurrentA);
@@ -1752,7 +1774,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           );
         } else if (att.um > input.umKv + 0.1) {
           warningsEn.push(`Um rounded up to ${att.um} kV.`);
-          warningsZh.push(`Um 已上靠至 ${att.um} kV。`);
+          warningsZh.push(`开关设备电压已上靠至 ${att.um} kV。`);
         }
 
         warningsEn.push(
@@ -1976,6 +1998,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
           ? "Stated insulation (a / b / c1 / c2) is above every selector grade that fits this duty. Contact engineering."
           : acrossTapShort
           ? "Across-tap insulation is above every selector grade that fits this duty. Contact engineering."
+          : a1Short
+          ? `Stated a1 (between selected and preselected taps, LI ${a1LiNeed || "–"} / AC ${a1PfNeed || "–"} kV) is above every type that fits this duty (CM/CM2/CMD/SHZV 150/30, CV2 200/50). Contact engineering.`
           : "Parameters out of catalogue range (current, Um, step voltage, or positions).",
       ],
       errorsZh: [
@@ -1987,6 +2011,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
           ? "给定的绝缘要求（a / b / c1 / c2）超出满足此工况的所有选择器等级。请联系工程。"
           : acrossTapShort
           ? "调压绕组间绝缘超出满足此工况的所有选择器等级。请联系工程。"
+          : a1Short
+          ? `给定的调压级间（a1）耐压 雷电 ${a1LiNeed || "–"} / 工频 ${a1PfNeed || "–"} kV 超出满足此工况的开关样本值（CM/CM2/CMD/SHZV 150/30，CV2 200/50）。请联系工程。`
           : "参数超出目录范围（电流、Um、级电压或档位数）。",
       ],
     };

@@ -46,7 +46,7 @@ describe("across-tap above every grade", () => {
     const out = run({ umKv: 252, throughCurrentA: 600, stepVoltageV: 2500, selectorSize: "B", acrossTapBilKv: 300 });
     const r = out.results[0]!;
     expect(r.selectorSize).toBe("C");
-    expect(r.cautionsZh.join()).toContain("由 B 升为 C");
+    expect(r.cautionsZh.join()).toContain("由 B 级升为 C 级");
   });
 
   it("a typed 252 B with no stated stress stands (sold on E-CM2250216)", () => {
@@ -121,7 +121,7 @@ describe("earth insulation picks the Um class", () => {
     expect(umForEarthInsulation(126, 750)).toBe(170);
     const r = run({ umKv: 126, throughCurrentA: 600, stepVoltageV: 2500, bilKv: 750 }).results[0]!;
     expect(r.umKv).toBe(170);
-    expect(r.model).toBe("CM2III-600Y/170D-10193W");
+    expect(r.model).toBe("CM2III-600Y/170C-10193W");
   });
 
   it("BIL inside the class leaves Um alone", () => {

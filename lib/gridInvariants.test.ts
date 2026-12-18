@@ -227,7 +227,7 @@ function maxUst(s: SeriesDef, pitch: number, currentA: number): number {
 
 const GRADE_ORDER = ["B", "C", "D", "DE"];
 const gradeFloor = (um: number) =>
-  um <= 72.5 ? "B" : um <= 145 ? "C" : um <= 252 ? "D" : "DE";
+  um <= 72.5 ? "B" : um <= 170 ? "C" : um <= 252 ? "D" : "DE";
 
 /** No compound type on autos or on 220 kV-class tapped windings. */
 const combinedOnly = (c: Case) =>

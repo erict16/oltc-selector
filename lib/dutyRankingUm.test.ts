@@ -334,11 +334,11 @@ describe("UM-2 market (optional, off by default)", () => {
 describe("UM-4 400 kV-class autotransformer junction", () => {
   const auto = (o: Partial<TransformerSpec> = {}) =>
     deriveDuty(spec({ kind: "auto", tapPoint: "auto_junction", hvKv: 400, mvKv: 220, mva: 500, ...o }));
-  it("still refused, but says how to go on", () => {
+  it("defaults to the MV class 252 and offers the higher classes (2026-12-18)", () => {
     const d = auto();
-    expect(d.ok).toBe(false);
-    expect(d.errorEn).toContain("252, 300, 363");
-    expect(d.errorEn).toContain("insulation to earth");
+    expect(d.ok).toBe(true);
+    expect(d.umKv).toBe(252);
+    expect(d.umAssumed).toBe(true);
   });
 
   it("a stated 252 passes; a stated 170 warns", () => {
@@ -353,7 +353,7 @@ describe("UM-4 400 kV-class autotransformer junction", () => {
     expect(mv400.cautionsEn.join()).not.toContain("230/121");
     const mv230 = auto({ tapPoint: "auto_mv_line", hvKv: 230, mvKv: 121, mva: 250 });
     expect(mv230.umKv).toBe(170);
-    expect(mv230.cautionsEn.join()).toContain("230/121 kV autotransformer");
+    expect(mv230.cautionsEn.join()).toContain("MV line: no earth insulation given, Um 170 kV auto-filled.");
   });
 });
 
@@ -389,8 +389,9 @@ describe("GRADE-2 stated across-tap stress may lower the grade", () => {
   });
 
   it("three-phase line end keeps the Um default (b is not checked)", () => {
-    expect(pickSelectorSize(170, "auto", 350, 82, "cm2", false)).toBe("D");
-    const r = run({ connection: "D", umKv: 170, throughCurrentA: 300, acrossTapBilKv: 350, acrossTapPfKv: 82 });
+    // 2026-12-18: 170 kV defaults to C, so the case moved to 252 (default D).
+    expect(pickSelectorSize(252, "auto", 350, 82, "cm2", false)).toBe("D");
+    const r = run({ connection: "D", umKv: 252, throughCurrentA: 300, acrossTapBilKv: 350, acrossTapPfKv: 82 });
     for (const x of r.results.filter((x) => x.phases === "III")) expect(x.selectorSize).not.toBe("C");
   });
 
@@ -401,7 +402,8 @@ describe("GRADE-2 stated across-tap stress may lower the grade", () => {
   });
 
   it("no stated stress: Um default as before", () => {
-    expect(pickSelectorSize(170, "auto", 0, 0, "cm2", true)).toBe("D");
+    expect(pickSelectorSize(170, "auto", 0, 0, "cm2", true)).toBe("C");
+    expect(pickSelectorSize(252, "auto", 0, 0, "cm2", true)).toBe("D");
   });
 });
 
@@ -416,7 +418,7 @@ describe("new duty notes have translations", () => {
     ...deriveDuty(spec({ tapKv: 225, market: "TR" })).cautionsEn,
     ...deriveDuty(spec({ tapKv: 35 })).cautionsEn,
     ...deriveDuty(spec({ kind: "auto", tapPoint: "auto_mv_line", hvKv: 400, mvKv: 220 })).cautionsEn,
-    deriveDuty(spec({ kind: "auto", tapPoint: "auto_junction", hvKv: 400, mvKv: 220 })).errorEn!,
+    ...deriveDuty(spec({ kind: "auto", tapPoint: "auto_junction", hvKv: 400, mvKv: 220 })).cautionsEn,
   ];
   it.each(["vi", "es", "tr", "id"] as const)("%s", (lang) => {
     expect(notes.filter((n) => localizeNote(n, lang) === n)).toEqual([]);

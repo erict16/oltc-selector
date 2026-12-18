@@ -1,0 +1,68 @@
+import { describe, it, expect } from "vitest";
+import { runSelect, explainType } from "./mcp";
+import { decodeForm } from "./formUrl";
+import { formSelectInput } from "./formState";
+const line =
+  "83.3 MVA 275/√3±9×1.25%/165/√3/20 kV Ia0+I (1Phase) YNad11 or YNa0+d Primary windings at the neutral side";
+const duty = { line, tap: "junction", earth_um: 170 } as const;
+describe("OLTC engineering review", () => {
+  it("does not commit to a tap point from ambiguous wording", () => {
+    expect(runSelect({ line })).toMatchObject({
+      model: null,
+      status: "unresolved",
+      scenarios: [
+        { currentA: 591.2, stepV: 1984.6 },
+        { currentA: 402.8, stepV: 4141.9 },
+      ],
+    });
+  });
+  it("still selects an ordinary autotransformer line with no tap point", () => {
+    const r = runSelect({ line: "125MVA 225±8x1,25%/115/35kV YNa0d11", earth_um: 252 });
+    expect(r.status).not.toBe("unresolved");
+    expect(r.model).toBeTruthy();
+  });
+  it("does not combine ratings from conflicting arrangements", () => {
+    expect(
+      runSelect({ ...duty, tap: "neutral", os_imax: 591.4, ust: 1985 }),
+    ).toMatchObject({
+      model: null,
+      status: "unresolved",
+      resolved: null,
+      stated: { currentA: 591.4, stepV: 1985 },
+    });
+  });
+  it("preserves catalogue spelling and flags nonstandard wiring", () => {
+    expect(explainType("CM2I-600Y/170C-12233W", "zh", duty)).toMatchObject({
+      exists: false,
+      review: {
+        nearLimit: true,
+        status: "verify_wiring",
+        checks: expect.arrayContaining([
+          { key: "taps", required: 19, limit: 21, pass: false },
+        ]),
+      },
+    });
+  });
+  it("distinguishes existence from a failing Um", () => {
+    expect(explainType("SHZVI-600/126C-10191W", "en", duty)).toMatchObject({
+      exists: true,
+      review: { status: "outside" },
+    });
+  });
+});
+
+describe("selector page holds a conflicting OS duty", () => {
+  const hash =
+    "pm=9&tp=9&tm=9&mva=249.9&mc=1&kd=auto&hv=275&mv=165&um=170&er=1&pl=0&ss=1&ph=I&cn=D&pms=9&mid=1";
+  it("gives no type and names both pairs when the OS fits another tap point", () => {
+    const { form } = decodeForm(hash + "&tap=neutral&oi=591.4&ou=1985");
+    const r = formSelectInput(form);
+    expect(r.ok).toBe(false);
+    const msg = r.ok ? "" : (r as { duty?: { errorZh?: string } }).duty?.errorZh;
+    expect(msg).toBe("订货表的 591.4 A / 1985 V 与计算值 402.8 A / 4141.9 V 对不上，请核对接线图和分接表。");
+  });
+  it("still selects when the OS matches the calculation", () => {
+    const { form } = decodeForm(hash + "&tap=auto_junction&oi=591.4&ou=1985");
+    expect(formSelectInput(form).ok).toBe(true);
+  });
+});

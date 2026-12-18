@@ -92,7 +92,7 @@ export function ResultDock({
             </span>
           </>
         ) : (
-          <span className={cx("dock-empty", (sized || calcFailed) && "is-error")}>{t(lang, emptyKey)}</span>
+          <span className={cx("dock-empty", (sized || calcFailed || (emptyKey === "checkData" || emptyKey === "needMore")) && "is-error")}>{t(lang, emptyKey)}</span>
         )}
       </button>
       <button

@@ -178,6 +178,7 @@ describe("UI-3: a line with no range read in 无载", () => {
       ];
       for (const [tag, f, c] of runs) {
         const w = web(f);
+        // The page asks for the junction's insulation to earth; the adapter guesses.
         if (w.model !== c.model || (c.I != null && w.I != null && Math.abs(w.I - c.I) > 1e-6)) {
           bad.push(`${tag} | ${line} | web ${w.model} ${w.I?.toFixed(1)} | cli ${c.model} ${c.I?.toFixed(1)}`);
         }
@@ -248,9 +249,9 @@ describe("UI-5: autotransformer line without MV", () => {
 
   it("filling MV then sizes the line's ±8 × 1.25 %, as the CLI with --mv", () => {
     let f = read({ ...INITIAL_FORM, stepPercentPct: 2.5, pm: "10" }, "OSFPSZ-250000/220 220±8x1.25%");
-    f = { ...f, mvKv: 110 };
+    f = { ...f, mvKv: 110, earthUm: 252 };
     expect(web(f)).toEqual(
-      cli(["--mva", "250", "--kind", "auto", "--hv", "220", "--mv", "110", "--tap", "junction", "--pm", "8", "--step-pct", "1.25"]),
+      cli(["--mva", "250", "--kind", "auto", "--hv", "220", "--mv", "110", "--tap", "junction", "--pm", "8", "--step-pct", "1.25", "--earth-um", "252"]),
     );
   });
 });

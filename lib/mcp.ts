@@ -22,6 +22,8 @@ import { decodeForm } from "./formUrl";
 import { updateField } from "./mcpUpdate";
 import { APP_VERSION } from "./appVersion";
 import { SERIES } from "./catalog";
+import { lookupType, reviewDuty } from "./dutyReview";
+import { reviewSelection } from "./reviewSelection";
 import { runCli } from "./cli";
 import { normalizeType, parseTypeString } from "./parseType";
 import { transformerTapsFromCode } from "./tapCode";
@@ -45,16 +47,16 @@ export const SELECT_SHAPE = {
     )
     .optional(),
   mva: num("Transformer capacity (MVA). With kv: Imax from the rated current at the lowest tap. --mva").optional(),
-  kv: num("Rated voltage of the tapped winding (kV). --kv").optional(),
+  kv: num("Rated voltage of the tapped winding (kV). Also pass it beside iu when the OS gives it: 330 kV and up raises the selector grade. --kv").optional(),
   iu: num("Typed current (A): the lowest-tap current, or the rated current with basis rated; k multiplies it. Use instead of mva. --iu").optional(),
   os_imax: num("Capacity path: the Imax the OS or maker states at the lowest tap (A). --os-imax").optional(),
   basis: z.enum(["lowest", "rated"]).describe("Current the safety factor multiplies: lowest (lowest-tap current, default) or rated (rated current; k then defaults to 1.2). With iu: what iu is. Use rated when the user says 按额定 / on rated current. --basis").optional(),
   k: num("Safety factor >= 1, on mva or iu. Default 1.0; 1.2 with basis rated. --k").optional(),
   kind: z.enum(["two", "auto"]).describe("Transformer kind: two-winding or autotransformer. --kind").optional(),
   tap: z
-    .enum(["neutral", "line", "junction", "mv-line"])
+    .enum(["neutral", "line", "mid", "junction", "mv-line"])
     .describe(
-      "Where the tap changer sits. neutral / line (two-winding); junction / mv-line / neutral (autotransformer). Sets current, step voltage and Um. --tap",
+      "Where the tap changer sits. Two-winding: neutral / line / mid (mid = middle of the tapped winding, 绕组中部). Autotransformer: junction = series winding MV end (串联绕组中压端, \"tapped at the series winding\", the default); mv-line = a regulating winding in the MV line terminal (中压出线 / 中压线端, \"LTC in the 115 kV line\"); neutral = at the neutral end (中性点). Sets current, step voltage and Um. --tap",
     )
     .optional(),
   regulates: z
@@ -103,6 +105,8 @@ export const SELECT_SHAPE = {
   across_ac: num("Stated AC withstand across the tap winding, distance a (kV, 调压绕组间/级间工频). --across-ac").optional(),
   b_li: num("Stated phase-to-phase LI withstand between tap windings of different phases, distance b (kV, 相间雷电). Applies to three-phase OLTC and OCTC (use b_li, NOT c1_li, for 相间耐压). --b-li").optional(),
   b_ac: num("Stated phase-to-phase AC withstand, distance b (kV, 相间工频). Applies to three-phase OLTC and OCTC. --b-ac").optional(),
+  a1_li: num("Stated LI withstand between the selected and preselected taps of the tap selector, distance a1 (kV, 调压级间雷电). On-load only. --a1-li").optional(),
+  a1_ac: num("Stated AC withstand, distance a1 (kV, 调压级间工频). On-load only. --a1-ac").optional(),
   c1_li: num("Stated LI withstand, change-over selector to take-off terminal, distance c1 (kV). On-load W/G only (never OCTC). --c1-li").optional(),
   c1_ac: num("Stated AC withstand, distance c1 (kV). On-load W/G only (never OCTC). --c1-ac").optional(),
   c2_li: num("Stated LI withstand between change-over selectors of different phases, distance c2 (kV). On-load three-phase W/G only (never OCTC). --c2-li").optional(),
@@ -157,6 +161,8 @@ const VALUE_FLAGS: [keyof SelectArgs, string][] = [
   ["across_ac", "--across-ac"],
   ["b_li", "--b-li"],
   ["b_ac", "--b-ac"],
+  ["a1_li", "--a1-li"],
+  ["a1_ac", "--a1-ac"],
   ["c1_li", "--c1-li"],
   ["c1_ac", "--c1-ac"],
   ["c2_li", "--c2-li"],
@@ -192,7 +198,8 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
     stderr: () => {},
   });
   const obj = JSON.parse(out) as Record<string, unknown>;
-  return { ...obj, disclaimer: DISCLAIMER[lang], ...updateField(APP_VERSION) };
+  const extra = obj.resolved ? reviewSelection(argv, obj.modelExport as string|null, lang==="en") : {};
+  return { ...obj, ...extra, disclaimer: DISCLAIMER[lang], ...updateField(APP_VERSION) };
 }
 
 const STRUCTURE_ZH: Record<string, string> = {
@@ -258,7 +265,7 @@ function tapCodeParts(code: string, lang: Lang): Record<string, unknown> | null 
   return null;
 }
 
-export function explainType(raw: string, langIn?: string): Record<string, unknown> {
+export function explainType(raw: string, langIn?: string, duty?: SelectArgs): Record<string, unknown> {
   const lang: Lang = langIn === "en" ? "en" : "zh";
   // A domestic name (VCM…, VCV-G…, CHVT…) reads as its export type (#110).
   const exportRaw = toExport(raw.trim());
@@ -285,6 +292,8 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
   }
   if (!series) {
     notes.push(lang === "zh" ? `不认识系列 ${parts.family}。` : `Unknown family ${parts.family}.`);
+  } else if (lookupType(raw).reference) {
+    notes.push(lang === "zh" ? "单相型号带 Y，目录写法不同。请核实原订货表和接线图，不要直接替换型号。" : "Nonstandard single-phase Y spelling. Verify the original specification and wiring before any substitution.");
   } else if (!exists) {
     notes.push(
       lang === "zh"
@@ -297,6 +306,8 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
     version: APP_VERSION,
     input: raw,
     normalized,
+    ...(lookupType(raw).reference ? {catalogueReference:lookupType(raw).reference} : {}),
+    ...(duty ? checkExistingType(raw, duty, lang) : {}),
     ...bothNames(normalized),
     inputNaming: exportRaw === raw.trim() ? "export" : "domestic",
     exists,
@@ -323,9 +334,17 @@ export function explainType(raw: string, langIn?: string): Record<string, unknow
   };
 }
 
+function checkExistingType(raw:string, duty:SelectArgs, lang:Lang) {
+  const args={...duty,lang};
+  const result=runSelect(args);
+  if(result.status==="unresolved" || !result.resolved) return {review:result};
+  const details=reviewSelection(selectArgv(args),raw,lang==="en");
+  return {review:details.review ?? {status:"unverified"},assumptions:result.assumptions};
+}
+
 export const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selector ${APP_VERSION}). No prices.
 Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
-When you answer the user, always give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
+When status is unresolved, show the scenarios and ask for missing data. Never guess a tap or issue a type. For a proposed type pass duty to explain_type and report review.pending, failures and wiring exceptions. Otherwise give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
 Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
 Names follow the language, as on the web page: in Chinese (lang zh) the domestic name first with the export name in brackets, e.g. VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）; in English (lang en) the export name first with the domestic name in brackets, e.g. CV2III-350Y/72.5-10193W (domestic VCV-GIII-350Y/72.5-10193W). model is the first name; modelDomestic and modelExport give both. A type with only one name has one name (modelDomestic null); do not report that as missing. Never ask whether the job is domestic or export. Alternatives need only the first name. Set naming only when the user asks for the other name first.
 型号名字和网页版一致：中文对话国内型号在前、出口型号放括号里，例如 VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）；英文对话出口型号在前。只有一个名字的型号就给一个。不要问是国内还是出口项目。备选型号只给第一个名字。用户要求另一个名字在前时才设 naming。
@@ -341,9 +360,11 @@ export const SELECT_DESCRIPTION =
 export const EXPLAIN_DESCRIPTION =
   "Read a tap-changer type string part by part (family, phases, current, connection, Um, selector grade, tap code) " +
   "and check that the type exists in the brochure or catalogue list (exists). " +
+  "Supply duty to check a proposed OLTC against the transformer. Review wiring exceptions and pending data. "+
   "解读分接开关型号的每一段，并检查目录里是否有这个型号。";
 
 export const EXPLAIN_SHAPE = {
+  duty: z.object(SELECT_SHAPE).strict().describe("Optional transformer duty, same fields as select_tap_changer. Check an existing OLTC against these ratings.").optional(),
   type: z.string().describe('The type, e.g. "VCV-GIII-350Y/72.5-10193W" or "CV2III-350Y/72.5-10193W".'),
   lang: z.enum(["zh", "en"]).describe("Language. Default zh.").optional(),
 };
@@ -410,6 +431,7 @@ export function readSelectorPanel(args: { web: string; lang?: Lang; naming?: Nam
   const name = (m: string) => displayModel(m, naming);
   return {
     ok: best != null,
+    ...(best && form.input.dutyKind!=="octc" ? {review:reviewDuty(sized.input,best.model,lang,sized.duty.umAssumed,!!sized.duty.common)} : {}),
     version: APP_VERSION,
     naming,
     lang,
@@ -491,7 +513,15 @@ export function createOltcServer(): McpServer {
       }
       const result = runSelect(args);
       const web = result.ok === false ? "" : webHashFromArgv(selectArgv(args));
-      return asResult(result, { ...result, web, lang });
+      const out = asResult(result, { ...result, web, lang });
+      // A second, small text block with the page form: Claude Code's sidebar
+      // hook reads it (plugins/oltc-selector/sidebar), as a host may pass the
+      // text alone. The first block stays the CLI's answer.
+      if (web) {
+        const naming = (result.naming as string | undefined) ?? (lang === "en" ? "export" : "domestic");
+        out.content.push({ type: "text" as const, text: JSON.stringify({ ok: true, model: result.model ?? null, web, lang, naming }) });
+      }
+      return out;
     },
   );
 
@@ -520,7 +550,7 @@ export function createOltcServer(): McpServer {
       inputSchema: EXPLAIN_SHAPE,
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     },
-    async ({ type, lang }) => asResult(explainType(type, lang)),
+    async ({ type, lang, duty }) => asResult(explainType(type, lang, duty)),
   );
 
   return server;

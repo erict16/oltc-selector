@@ -60,7 +60,7 @@ export function LandFact({ icon, title, body }: { icon: ReactNode; title: string
 
 /** Edge cases it also sizes (2026-12-12 Eric: a small section of its own,
  *  "…也能选，一笔带过"). Real CLI runs, `npm run oltc --` with, in order:
- *  `--kind auto --tap junction --hv 220 --mv 115 --mva 180 --pm 8 --step-pct 1.25`;
+ *  `--kind auto --tap junction --hv 220 --mv 115 --mva 180 --pm 8 --step-pct 1.25 --earth-um 252`;
  *  `--mva 8 --kv 35 --tap neutral --reg linear --positions 7 --mount reactor`;
  *  `--line "2.5MVA 10±4x2.5%/0.4kV Dyn11" --tap line --mount dry`;
  *  `--line "16MVA 35±3x2.5%/10.5kV Dyn11" --tap line --winding delta`.

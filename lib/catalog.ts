@@ -242,6 +242,31 @@ export const INTERNAL_INSULATION_BY_FAMILY: Record<
 };
 
 /**
+ * Distance a1, between the selected and preselected taps of the tap selector
+ * (kV: LI / AC). The same on every grade. Sources (2026-12-18):
+ *  - CM HM0.154.301 Table 3, CM2 HM0.154.5701 Table 2, CMD HM0.154.1901
+ *    Table 3, SHZV HM0.154.3901-2025 Table 4-3, HWV HM0.154.5001 Table 3:
+ *    150 / 30.
+ *  - CV2 (VCV-G) HM0.154.5601-2024 Table 4-1: 200 / 50 on 10 and 12 contacts.
+ * Null where the brochure gives no a1 (CV, SV, CVT, CZ, HWDK) or it was not
+ * read (SDZV, SHZVG): a stated a1 is then not checked, and the card says so.
+ */
+export function a1Withstand(seriesId: string): { li: number; pf: number } | null {
+  switch (seriesId) {
+    case "cm":
+    case "cm2":
+    case "cmd":
+    case "shzv":
+    case "hwv":
+      return { li: 150, pf: 30 };
+    case "cv2":
+      return { li: 200, pf: 50 };
+    default:
+      return null;
+  }
+}
+
+/**
  * Brochure internal insulation (a / b / c1 / c2, kV: LI / AC) for OLTC families
  * that do not carry a selector grade letter (CV2, CV, SV, HWV, CVT, CZ, HWDK).
  * Returns null only for unknown series.
@@ -1075,9 +1100,18 @@ export function phaseToken(p: PhaseCode): string {
  * Across-tap stress raises it; a stated stress on a star point or a
  * single-phase unit may also lower it (resolveSelectorSize, GRADE-2).
  */
+/**
+ * Grade when none is picked or stated. 2026-12-18: 170 kV moved from D to C.
+ * Of 426 sold OS rows (2025–2026) with a grade, the old rule matched 155;
+ * at 170 kV most orders bought B or C (D on about 1 in 10). With 170 → C it
+ * matches 187 and lands above the sold grade on 94 rows instead of 135.
+ * The tap winding voltage did not separate the grades: CM2 at 26–30 kV and
+ * CMD at 32 kV bought C; D above 18 kV was SHZV on 330–400 kV windings,
+ * which the 330 kV-class step already covers.
+ */
 export function defaultSelectorSizeForUm(um: number): SelectorSize {
   if (um <= 72.5 + 0.1) return "B";
-  if (um <= 145 + 0.1) return "C";
+  if (um <= 170 + 0.1) return "C";
   if (um <= 252 + 0.1) return "D";
   return "DE";
 }

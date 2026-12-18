@@ -84,7 +84,8 @@ describe("parseTenderLine", () => {
 
   it("never sends the Vietnam autotransformer to a compound type", () => {
     const model = typeFor(vn)!;
-    expect(model).toMatch(/^3x(CM2|SHZV)I-\d+\/252D-10193W$/);
+    // Sold at 252; with no earth Um the default is 170 and 252 is offered (2026-12-18).
+    expect(model).toMatch(/^3x(CM2|SHZV)I-\d+\/170C-10193W$/);
   });
 
   it("reads a Chinese model with HV star", () => {

@@ -145,7 +145,7 @@ describe("CLI: flags that used to be dropped are errors", () => {
     [["--iu", "400", "--um", "72.5", "--vacuum", "--oil"], /--oil or --vacuum, not both/],
     [["--iu", "800", "--um", "72.5", "--duty", "oltc", "--octc"], /conflicts with --duty oltc/],
     [["--iu", "800", "--um", "72.5", "--octc", "--duty", "oltc"], /conflicts with --duty oltc/],
-    [["--iu", "400", "--um", "72.5", "--conn", "Y", "--tap", "line"], /--conn Y conflicts with --tap line/],
+    [["--iu", "400", "--um", "72.5", "--conn", "Y", "--tap", "line"], /--conn Y conflicts with --tap line \/ mid/],
     [["--mva", "25", "--kv", "110", "--hv", "220"], /add --kind auto/],
     [["--iu", "400", "--um", "72.5", "--minus", "12"], /--minus sets the lowest-tap current/],
     [["--mva", "25", "--kv", "110", "--step-pct", "0.0125"], /--step-pct is a percent/],
@@ -202,7 +202,7 @@ describe("CLI: flags that used to be dropped are errors", () => {
   it("an off-circuit duty moved one class up says so once", () => {
     const out = cli("--octc", "--iu", "300", "--um", "40.5", "--conn", "D", "--pm", "8").out;
     expect(out).toContain("next class 72.5 kV");
-    expect(out).not.toContain("is not a class of this type");
+    expect(out).not.toContain("This type has no Um");
   });
 });
 
@@ -332,7 +332,7 @@ describe("CLI: notes", () => {
   });
 
   it("a Um that is not a class says where it went", () => {
-    expect(cli("--iu", "400", "--um", "73").out).toContain("sized at Um 126 kV");
+    expect(cli("--iu", "400", "--um", "73").out).toContain("the next class, 126 kV, is used");
   });
 
   it("an autotransformer no longer carries a reference type of another family", () => {

@@ -1592,6 +1592,7 @@ select.row-control,
   .selector-page {
     --topbar-h: 3.5rem;
     --below-columns: 1.25rem;
+    --pane-sb: 9px;
     --col-gutter: max(2rem, calc((100vw - 1280px) / 2 + 2rem));
     height: 100dvh;
     overflow: hidden;
@@ -1611,7 +1612,7 @@ select.row-control,
     gap: 0;
     padding: 0;
     grid-template-columns:
-      calc(var(--col-gutter) + max(25rem, (min(100vw, 1280px) - 6rem) * 0.4) + 1rem)
+      calc(var(--col-gutter) + max(25rem, (min(100vw, 1280px) - 6rem) * 0.4) + 1rem + var(--pane-sb) / 2)
       minmax(0, 1fr);
   }
   .selector-page .col-scroll {
@@ -1661,10 +1662,10 @@ select.row-control,
   }
   .selector-page .form-col {
     padding-left: var(--col-gutter);
-    padding-right: calc(1rem - var(--pane-sb));
+    padding-right: calc(1rem - var(--pane-sb) / 2);
   }
   .selector-page .result-pane {
-    padding-left: 1rem;
+    padding-left: calc(1rem - var(--pane-sb) / 2);
     padding-right: calc(var(--col-gutter) - var(--pane-sb));
   }
   .selector-page .sheet,
@@ -1841,6 +1842,14 @@ select.row-control,
 .spec-inline {
   padding-top: 1.25rem;
   border-top: 1px solid var(--color-line);
+}
+/* The sketch sits under the data (card under 40rem) but the card is still
+   wide, as in the Claude Code sidebar: three columns, not two half-empty
+   ones (2026-12-18 Eric). Phones keep two. */
+@container (min-width: 30rem) and (max-width: 39.99rem) {
+  .spec-inline {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 /* The type's data: every cell is a label track and a value track shared
    across its row, so a label that wraps (a long one in Spanish, say)
@@ -2166,7 +2175,10 @@ select.row-control,
   border-radius: 8px;
   color: var(--color-ink-2);
 }
-@media (min-width: 640px) {
+/* Only beside the page links (768 px up): from 640 to 767 the links are in
+   the footer and the language menu keeps to the right edge (2026-12-18 Eric,
+   the Claude Code sidebar at about 665 px). */
+@media (min-width: 768px) {
   .page .topbar-lang {
     margin-left: 0.5rem;
     padding-left: 0.5rem;
@@ -5923,4 +5935,42 @@ html[data-theme="dark"] .plug-mark img.is-dark {
   @supports not (font-size-adjust: ic-width 0.875) {
     .row-label { font-size: 16px; }
   }
+}
+
+/* Beside the margin badge: a quiet note in three levels, never a second
+   badge (2026-12-18 Eric). */
+.result-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .375rem .875rem;
+  min-width: 0;
+}
+.result-data-note {
+  --dot: var(--color-warn);
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--color-ink-2);
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+.result-data-note::before {
+  content: "";
+  width: .375rem;
+  height: .375rem;
+  border-radius: 50%;
+  background: var(--dot);
+}
+@media (max-width: 639px) {
+  .result-badges { gap: .375rem .625rem; }
+  .result-data-note { font-size: .75rem; gap: .375rem; }
+  .plate-hero:has(.result-data-note) .copy-swap-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .plate-hero:has(.result-data-note) .copy-btn { padding-inline: .5rem; }
 }

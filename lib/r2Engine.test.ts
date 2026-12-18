@@ -52,20 +52,21 @@ const octc = (o: Partial<SelectInput>): SelectInput => ({
 
 describe("ENGINE-1 half-given across-tap stress keeps the Um default", () => {
   it("resolveSelectorSize needs both LI and AC to go below the default", () => {
-    expect(resolveSelectorSize(170, "auto", 260, undefined, "cm2", true).size).toBe("D");
-    expect(resolveSelectorSize(170, "auto", undefined, 50, "cm2", true).size).toBe("D");
-    const both = resolveSelectorSize(170, "auto", 260, 82, "cm2", true);
+    // 2026-12-18: 170 kV defaults to C; the case uses 252 (default D).
+    expect(resolveSelectorSize(252, "auto", 260, undefined, "cm2", true).size).toBe("D");
+    expect(resolveSelectorSize(252, "auto", undefined, 50, "cm2", true).size).toBe("D");
+    const both = resolveSelectorSize(252, "auto", 260, 82, "cm2", true);
     expect(both.size).toBe("C");
     expect(both.loweredFrom).toBe("D");
   });
 
-  it("CLI: LI 260 alone gives 170D; LI 260 + AC 82 gives 170C with a caution", () => {
-    const one = ["--iu", "550", "--um", "170", "--phases", "I", "--across-li", "260"];
-    expect(first(one)).toBe("CM2I-600/170D-10193W");
-    expect(first(["--iu", "550", "--um", "170", "--phases", "I"])).toBe("CM2I-600/170D-10193W");
+  it("CLI: LI 260 alone gives 252D; LI 260 + AC 82 gives 252C with a caution", () => {
+    const one = ["--iu", "550", "--um", "252", "--phases", "I", "--across-li", "260"];
+    expect(first(one)).toBe("CM2I-600/252D-10193W");
+    expect(first(["--iu", "550", "--um", "252", "--phases", "I"])).toBe("CM2I-600/252D-10193W");
     const both = cli([...one, "--across-ac", "82"]);
-    expect(both.out.split(/\r?\n/)[0]).toBe("CM2I-600/170C-10193W");
-    expect(both.out).toContain("低于 Um 170 kV 默认的 D");
+    expect(both.out.split(/\r?\n/)[0]).toBe("CM2I-600/252C-10193W");
+    expect(both.out).toContain("低于开关设备电压 252 kV 默认的 D 级");
   });
 
   it("CLI: AC 50 alone on a 220 kV neutral stays 252D", () => {
@@ -125,7 +126,7 @@ describe("ORDERS-1 330 kV-class neutral one grade above the Um default", () => {
   it("400 kV neutral, 180.4 A, 2886.8 V, ±12 G gives SHZVIII-400Y/126D-14273G", () => {
     const r = cli(["--mva", "125", "--kv", "400", "--tap", "neutral", "--reg", "G", "--pm", "12", "--ust", "2886.8"]);
     expect(r.out.split(/\r?\n/)[0]).toBe("SHZVIII-400Y/126D-14273G");
-    expect(r.out).toContain("330 kV 级及以上绕组");
+    expect(r.out).toContain("调压绕组为 330 kV 级及以上");
   });
 
   it("the same duty on a 115 kV winding keeps the Um default", () => {
@@ -193,14 +194,14 @@ describe("r2 engine notes are translated", () => {
     ...selectOltc(octc({ throughCurrentA: 800, connection: "D", positions: 17, octcContact: "6x5" })).errorsEn,
     ...selectOltc(octc({ throughCurrentA: 300, positions: 5, preferStructure: "drum", phases: "I", connection: "D" })).errorsEn,
     ...selectOltc({ ...base, positions: 1, regulation: "linear" }).errorsEn,
-    ...selectOltc({ ...base, umKv: 170, phases: "I", throughCurrentA: 550, acrossTapBilKv: 260, acrossTapPfKv: 82 }).results[0]!.cautionsEn,
+    ...selectOltc({ ...base, umKv: 252, phases: "I", throughCurrentA: 550, acrossTapBilKv: 260, acrossTapPfKv: 82 }).results[0]!.cautionsEn,
     ...selectOltc({ ...base, preferStructure: "combined", stepVoltageV: 1000, tapWindingKv: 400 }).results[0]!.cautionsEn,
   ];
   it("collects the new notes", () => {
     expect(notes.some((n) => n.startsWith("Contact 6x5"))).toBe(true);
     expect(notes.some((n) => n.includes("drum OCTC is sold for star"))).toBe(true);
     expect(notes.some((n) => n.startsWith("Positions must be"))).toBe(true);
-    expect(notes.some((n) => n.includes("is below the Um 170 kV default D"))).toBe(true);
+    expect(notes.some((n) => n.includes("is below the Um 252 kV default D"))).toBe(true);
     expect(notes.some((n) => n.includes("raised one step"))).toBe(true);
   });
   it.each(["vi", "es", "tr", "id"] as const)("every note has a %s translation", (lang) => {

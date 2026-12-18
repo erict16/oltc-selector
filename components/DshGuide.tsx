@@ -54,7 +54,7 @@ type Run = keyof typeof RUN;
 const RUNS: Run[] = ["node", "docker"];
 const RUN_NAME: Record<Run, string> = { node: "Node.js", docker: "Docker" };
 
-/** 提问示例: real CLI runs (oltc 3.2.1, 2026-12-14); the type and why are its answer. Re-run when the engine changes a type. */
+/** 提问示例: real CLI runs (3.5.0, 2026-12-18); the type and why are its answer. Re-run when the engine changes a type. */
 const SHOWCASE = [
   {
     id: "auto",
@@ -62,8 +62,8 @@ const SHOWCASE = [
     tagEn: "220 kV Auto",
     promptZh: "一台 250 MVA 自耦变压器，225±8×1.25%/115/23 kV，YNa0d11。中压线端调压，用哪款有载分接开关？请说明选型依据。",
     promptEn: "250 MVA 225±8×1.25%/115/23 kV YNa0d11 autotransformer, tapped at the MV line end: pick an OLTC and explain why.",
-    typeZh: "3xVCMI-1500/170D-10193W",
-    typeEn: "3xCM2I-1500/170D-10193W",
+    typeZh: "3xVCMI-1500/170C-10193W",
+    typeEn: "3xCM2I-1500/170C-10193W",
     whyZh: "最低档 1395 A，选 1500 A；对地 Um 170 kV。",
     whyEn: "1395 A at the lowest tap, so 1500 A; Um 170 kV to earth.",
   },

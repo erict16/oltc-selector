@@ -65,7 +65,7 @@ describe("ENGINE-11: TR with one stated across-tap value gives no grade B below 
       const r = run(`${vac} ${stress}`);
       expect(r.model).toBe("CM2III-500Y/72.5C-10193W");
       expect(r.models).toContain("CM2III-500Y/72.5B-10193W");
-      expect(r.cautions.join("\n")).toContain("B 也满足");
+      expect(r.cautions.join("\n")).toContain("B 级也满足");
     }
   });
 });

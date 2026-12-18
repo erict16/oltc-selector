@@ -306,9 +306,10 @@ describe("oltc CLI tap range and tap point", () => {
     const a = capture(["--mva", "250", "--kind", "auto", "--hv", "400", "--mv", "220", "--earth-um", "252"]);
     expect(a.code).toBe(0);
     expect(a.out.split(/\r?\n/)[0]).toBe("3xCM2I-500/252D-10193W");
+    // 2026-12-18: with no earth Um the junction starts from the MV class, 252.
     const b = capture(["--mva", "250", "--kind", "auto", "--hv", "400", "--mv", "220"]);
-    expect(b.code).toBe(1);
-    expect(b.err).toContain("363");
+    expect(b.code).toBe(0);
+    expect(b.out.split(/\r?\n/)[0]).toBe("3xCM2I-500/252D-10193W");
   });
 });
 

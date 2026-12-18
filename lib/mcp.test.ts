@@ -35,8 +35,8 @@ describe("oltc MCP server", () => {
 
   // The MCP answer is the CLI's --json answer, plus the disclaimer.
   const cases: [string, SelectArgs, string[]][] = [
-    ["tender line, autotransformer", { line: "125MVA 225±8x1,25%/115/35kV YNa0d11", lang: "en" },
-      ["--lang", "en", "--line", "125MVA 225±8x1,25%/115/35kV YNa0d11", "--naming", "export"]],
+    ["tender line, autotransformer", { line: "125MVA 225±8x1,25%/115/35kV YNa0d11", earth_um: 252, lang: "en" },
+      ["--lang", "en", "--line", "125MVA 225±8x1,25%/115/35kV YNa0d11", "--earth-um", "252", "--naming", "export"]],
     ["capacity at the neutral", { mva: 25, kv: 110, tap: "neutral" }, ["--mva", "25", "--kv", "110", "--tap", "neutral"]],
     ["current and Um, delta", { iu: 350, um: 40.5, conn: "D" }, ["--iu", "350", "--um", "40.5", "--conn", "D"]],
     ["off-circuit", { octc: true, iu: 800, um: 72.5, conn: "D", series: "II", contact: "6x5" },
@@ -53,7 +53,7 @@ describe("oltc MCP server", () => {
       const client = await connect();
       const r = await client.callTool({ name: "select_tap_changer", arguments: args });
       const sc = r.structuredContent as Record<string, unknown>;
-      const { cli, disclaimer, web: _web, lang: _lang, ...rest } = sc;
+      const { cli, disclaimer, review: _review, status: _status, web: _web, lang: _lang, ...rest } = sc;
       expect(rest).toEqual(cliJson(argv));
       expect(r.isError).toBe(sc.ok === false);
       expect(cli).toBeUndefined();

@@ -9,6 +9,7 @@
  * here returns the whole next form; the page applies only what changed.
  */
 import { DEFAULT_WINDING_RATED_KV } from "./deriveUm";
+import { conflictingDuty } from "./transformer";
 import {
   defaultRegulationForRange,
   geometryForRange,
@@ -49,6 +50,8 @@ export const NO_STATED_INSULATION = {
   acrossTapPfKv: undefined,
   insulBBilKv: undefined,
   insulBPfKv: undefined,
+  insulA1BilKv: undefined,
+  insulA1PfKv: undefined,
   insulC1BilKv: undefined,
   insulC1PfKv: undefined,
   insulC2BilKv: undefined,
@@ -241,21 +244,43 @@ export function withOctcSeries(duty: SelectInput): SelectInput {
 export type FormSizing =
   | { ok: true; input: SelectInput; duty: DutyBasis }
   | { ok: false; msgKey: "kBelowOne" | "needMva" }
-  | { ok: false; duty: DutyBasis };
+  | { ok: false; duty: DutyBasis; held?: true; need?: true };
 
 /** What the page sends to the engine, or why it sends nothing. */
 export function formSelectInput(f: FormState): FormSizing {
   if (f.safetyK > 0 && f.safetyK < 1) return { ok: false, msgKey: "kBelowOne" };
   if (f.currentMode === "capacity" && !(f.transformerMva > 0)) return { ok: false, msgKey: "needMva" };
-  const d = deriveDuty(formSpec(f));
+  const spec = formSpec(f);
+  const d = deriveDuty(spec);
+  // An OS current or step voltage far off the calculated duty means a
+  // different winding arrangement: hold the type until it is checked.
+  if (d.ok && !isOctc(f) && (spec.statedMaxA || spec.statedStepV)) {
+    const base = deriveDuty({ ...spec, statedMaxA: undefined, statedStepV: undefined });
+    if (conflictingDuty(base, spec.statedMaxA, spec.statedStepV, spec.stepFractionStated, f.kind === "auto") && base.ok) {
+      const pair = (a?: number, v?: number | null) =>
+        `${a ? +a.toFixed(1) : "–"} A / ${v ? +v.toFixed(1) : "–"} V`;
+      const os = pair(spec.statedMaxA, spec.statedStepV);
+      const calc = pair(base.maxA, base.stepV);
+      return {
+        ok: false,
+        held: true,
+        duty: {
+          ...d,
+          ok: false,
+          errorZh: `订货表的 ${os} 与计算值 ${calc} 对不上，请核对接线图和分接表。`,
+          errorEn: `The OS gives ${os}, the calculation ${calc}. Check the winding diagram and tap table.`,
+        },
+      };
+    }
+  }
   if (!d.ok) return { ok: false, duty: d };
   const ust = d.stepV != null && d.stepV > 0 ? d.stepV : null;
   const sized: SelectInput = {
     ...f.input,
-    // 2026-12-11 Eric: no hand-picked grade on the page (it gave 252C, #109).
-    // The grade comes from Um or from the typed 绕组绝缘水平; an old link's
-    // letter is dropped. The CLI keeps --grade.
-    selectorSize: "auto",
+    // 2026-12-18 Eric: 绕组绝缘水平 offers B / C / D / DE again, beside 自动
+    // and 填耐压值 (2026-12-11 had dropped the hand pick, #109). A grade below
+    // the Um default is kept with a caution, as the CLI's --grade.
+    selectorSize: isOctc(f) ? "auto" : (f.input.selectorSize ?? "auto"),
     connection: d.connection,
     transformerKind: f.kind,
     combinedOnly: d.combinedOnly,
