@@ -66,7 +66,7 @@ describe("engine: tap codes outside the brochure", () => {
   it("CV2 ±3 (10071W) carries the not-in-Fig.-3-3 caution", () => {
     const r = selectOltc({ ...oltc, plusMinusSteps: 3 }).results[0]!;
     expect(r.model).toBe("CV2III-350Y/40.5-10071W");
-    expect(r.cautionsEn.join(" ")).toMatch(/not a brochure/i);
+    expect(r.cautionsEn.join(" ")).toMatch(/not a standard brochure diagram/i);
   });
 
   it("the guide's pitch-10 ladder (±6 … ±9 mid 1) stays standard", () => {

@@ -210,7 +210,7 @@ export function formSpec(f: FormState): TransformerSpec {
     hvKv: f.hvKv,
     mvKv: f.mvKv,
     minusSteps: formMinusSteps(f),
-    ...(f.kind === "auto" && f.tapPoint === "neutral"
+    ...(f.kind === "auto" && (f.tapPoint === "neutral" || f.tapPoint === "auto_junction")
       ? { plusSteps: formPlusSteps(f), regulates: f.autoReg }
       : {}),
     stepFraction: formStepFraction(f),

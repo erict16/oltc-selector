@@ -105,7 +105,7 @@ describe("D1 OS Imax on the capacity path", () => {
   it("a stated Imax far above the full range is used, with a data caution", () => {
     const d = deriveDuty(spec({ mva: 63, tapKv: 115, minusSteps: 9, stepFraction: 0.0178, statedMaxA: 600 }));
     expect(d.maxA).toBe(600);
-    expect(d.cautionsEn.join()).toContain("line current or a data error");
+    expect(d.cautionsEn.join()).toContain("line current or typo");
   });
 
   it("a stated Imax above full range but within 25% is taken as is (E-M260122)", () => {
@@ -167,14 +167,21 @@ describe("D3 OS Ust is a floor and the basis shows it", () => {
 
 describe("D5 variable flux on autotransformers", () => {
   const AUTO = "--mva 250 --kind auto --hv 230 --mv 121 --tap mv-line --pm 6 --step-pct 2 --oil";
-  it("caution present when Ust is derived", () => {
-    expect(cliJson(AUTO).cautions.join()).toContain("分接表");
+  // Constant flux: silent while the type covers the maker's +6 % (2026-12-19).
+  it("no note while the type covers 6 % over the rated-tap Ust", () => {
+    expect(cliJson(AUTO).cautions.join()).not.toContain("自耦变额定档级电压");
+  });
+
+  it("names the limit when the type is within 6 % of it", () => {
+    const tight = "--mva 40 --kind auto --hv 220 --mv 115 --tap junction --pm 8 --step-pct 2.5";
+    expect(cliJson(tight).cautions).toContain("自耦变额定档级电压 3175 V，最大档超过 3300 V 时本型号不够。");
+    expect(cliJson(`${tight} --ust 3175`).cautions.join()).not.toContain("自耦变额定档级电压");
   });
 
   it("--ust 1477 is the maker's Ust_max (E-M250131-132): used, caution gone", () => {
     const j = cliJson(`${AUTO} --ust 1477`);
     expect(j.basis?.stepV).toBe(1477);
-    expect(j.cautions.join()).not.toContain("分接表");
+    expect(j.cautions.join()).not.toContain("自耦变额定档级电压");
   });
 
   it("two-winding neutral has no variable-flux caution", () => {
@@ -315,7 +322,7 @@ describe("UM-2 market (optional, off by default)", () => {
     expect(n(230, "IT").umKv).toBe(252);
     expect(n(400, "IT").umKv).toBe(126);
     expect(n(150, "IT").umAssumed).toBe(true);
-    expect(n(150, "IT").cautionsEn.join()).toContain("some projects use 72.5");
+    expect(n(150, "IT").cautionsEn.join()).toContain("as usual in Italy (some use 72.5 kV)");
   });
 
   it("Turkey 225 → 126; Russia 220 → 72.5; no market = today", () => {
@@ -363,7 +370,7 @@ describe("UM-5 35 kV neutral caution", () => {
     const d = deriveDuty(s);
     expect(d.umKv).toBe(40.5);
     expect(d.umAssumed).toBe(true);
-    expect(d.cautionsEn.join()).toContain("many projects specify 72.5");
+    expect(d.cautionsEn.join()).toContain("many projects ask for 72.5 kV");
     expect(d.cautionsEn.join()).not.toContain("Turkey");
     expect(umChoices(d, s)).toEqual([40.5, 72.5]);
   });

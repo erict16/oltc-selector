@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.5.1 (2026-12-19)
+
+- Autotransformer with the switch at the series winding's MV end: 调压侧 (`--regulates hv|mv`). MV means HV held: the HV current on every tap and the variable-flux step at the top MV tap.
+- Wiring sketch: every label in one typeface (the system Chinese font) at medium weight; Plex for the Latin beside it ran heavier than the Chinese.
+- AI selection plugin: the `select_tap_changer` JSON adds `formulas`, the working with the figures put in (rated current, lowest-tap current, selection current with k, step voltage, step capacity, each against the type rating, then the Um rule; common-winding current for neutral-end autotransformers). `formulaLines` in `lib/cli.ts`, inputs from the new `DutyBasis.calc`. The MCP instructions and the skill tell the AI to relay every line. The web page gets none: its bars already show duty against rating.
+- Autotransformer, switch at the junction or in the MV line, no Ust given: constant flux, so the rated-tap Ust stands; the caution shows only when the type covers less than 6 % above it (a maker table ran +5.7 %) and names the limit (`autoStepNote` in `lib/transformer.ts`). Checked against a +6 % re-run on 443 duties. Lowest-tap current checked tap by tap for every tap point (420 duties) and against MR General Section example 2.
+- Cautions: 27 English templates shortened, with their vi / es / tr / id rules in `lib/noteI18n.ts`, so each fits one line at desktop width (measured at 1280 and 1440 px); the Chinese maker-review line too. The maker-review list says `CM2 Ust > 2500 V`.
+- Wiring sketch, tap changer at mid-winding: the regulating winding's free end ran down to the return wire and read as a short. Free ends now stop at the last tap; only the line-end slot keeps the full lead, where the main winding joins it.
+
 ## 3.5.0 (2026-12-18)
 
 - Claude Code sidebar: the plugin's `sidebar/sidebar.ts` hooks module (loaded through `hooks` in `.claude-plugin/plugin.json`) opens the selector page in the desktop app's browser pane on each `select_tap_changer` answer, as the DSH panel does. The MCP answer adds a second small text block `{ ok, model, web, lang, naming }` for it; the first block stays the CLI's JSON. Terminal and other agents keep the text answer.

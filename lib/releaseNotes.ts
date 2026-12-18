@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.5.1": { day: "2026-12-19", image: "/changelog/v3.5.1.webp", size: [1600, 849] },
   "3.5.0": { day: "2026-12-18" },
   "3.4.1": { day: "2026-12-16" },
   "3.4.0": { day: "2026-12-16" },
@@ -59,6 +60,16 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.5.1",
+      date: "2026-12",
+      title: "AI 选型插件会用 LaTeX 公式写出完整计算过程",
+      groups: [
+        { kind: "new", items: ["现在用 AI 选型插件选型时，回答会用 LaTeX 公式写出额定电流、最负分接电流、级电压和级容量的计算，并与型号额定值逐项校核。", "自耦变开关在串联中压端时，可以选「调压侧」：调高压或调中压。"] },
+        { kind: "imp", items: ["注意事项每条改得更短，每种语言都控制在一行内，更加美观。", "接线简图的文字统一为同一粗细，中文和英文看起来一致。"] },
+        { kind: "fix", items: ["开关在绕组中部时，接线简图不再把调压绕组画成短接。"] },
+      ],
+    },
     {
       version: "3.5.0",
       date: "2026-12",
@@ -490,6 +501,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.5.1",
+      date: "2026-12",
+      title: "AI Agent Plugin writes out the full working in LaTeX",
+      groups: [
+        { kind: "new", items: ["AI Agent Plugin answers now write out rated current, lowest-tap current, step voltage and step capacity as LaTeX formulas, then check each against the type's ratings.", "Autotransformer, switch at the series winding's MV end: choose HV or MV regulation."] },
+        { kind: "imp", items: ["Each caution is shorter and fits on one line in every language, so the list looks tidier.", "Sketch labels share one font weight, so Latin and Chinese text match."] },
+        { kind: "fix", items: ["The mid-winding sketch no longer shows the regulating winding shorted."] },
+      ],
+    },
     {
       version: "3.5.0",
       date: "2026-12",
@@ -926,6 +947,16 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.5.1",
+      date: "2026-12",
+      title: "Plugin AI viết đầy đủ cách tính bằng công thức LaTeX",
+      groups: [
+        { kind: "new", items: ["Câu trả lời của Plugin AI giờ viết dòng định mức, dòng nấc thấp nhất, điện áp bậc và công suất bậc bằng LaTeX, rồi đối chiếu từng mục với định mức.", "MBA tự ngẫu, bộ chuyển ở đầu trung áp cuộn nối tiếp: chọn chỉnh cao hay trung áp."] },
+        { kind: "imp", items: ["Mỗi lưu ý ngắn hơn và nằm gọn trên một dòng ở mọi ngôn ngữ, gọn gàng hơn.", "Chữ trong sơ đồ đấu dây dùng chung một độ đậm."] },
+        { kind: "fix", items: ["Sơ đồ vị trí giữa cuộn dây không còn vẽ cuộn điều chỉnh như bị ngắn mạch."] },
+      ],
+    },
+    {
       version: "3.5.0",
       date: "2026-12",
       title: "Cấp bộ chọn trở lại, thử 60 trường hợp biến áp tự ngẫu",
@@ -1358,6 +1389,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.5.1",
+      date: "2026-12",
+      title: "El complemento AI escribe todo el cálculo en LaTeX",
+      groups: [
+        { kind: "new", items: ["El complemento AI escribe en LaTeX la corriente nominal, la de toma mínima, la tensión y la potencia de escalón, y las compara con el tipo.", "Autotransformador, cambiador en el extremo MT del devanado serie: regule AT o MT."] },
+        { kind: "imp", items: ["Cada aviso es más corto y cabe en una línea en todos los idiomas, más limpio.", "Los textos del esquema usan un mismo grosor de letra."] },
+        { kind: "fix", items: ["El esquema a mitad de devanado ya no muestra en corto el devanado de regulación."] },
+      ],
+    },
     {
       version: "3.5.0",
       date: "2026-12",
@@ -1794,6 +1835,16 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.5.1",
+      date: "2026-12",
+      title: "AI eklentisi tüm hesabı LaTeX formülleriyle yazıyor",
+      groups: [
+        { kind: "new", items: ["AI eklentisi anma akımını, en düşük kademe akımını, kademe gerilimini ve gücünü LaTeX ile yazar, sonra tipin değerleriyle karşılaştırır.", "Ototrafoda değiştirici seri sargının OG ucundaysa YG veya OG ayarı seçilebilir."] },
+        { kind: "imp", items: ["Her uyarı kısaldı ve her dilde tek satıra sığar, liste daha düzenli görünür.", "Şemadaki yazılar artık aynı kalınlıkta."] },
+        { kind: "fix", items: ["Sargı ortası şemasında ayar sargısı artık kısa devre gibi çizilmiyor."] },
+      ],
+    },
+    {
       version: "3.5.0",
       date: "2026-12",
       title: "Seçici sınıfı geri geldi, 60 ototransformatör durumu test edildi",
@@ -2226,6 +2277,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.5.1",
+      date: "2026-12",
+      title: "Plugin AI menulis seluruh perhitungan dengan rumus LaTeX",
+      groups: [
+        { kind: "new", items: ["Plugin AI kini menulis arus pengenal, arus tap terendah, tegangan dan kapasitas step dengan LaTeX, lalu mencocokkannya dengan rating tipe.", "Autotrafo dengan OLTC di ujung MV belitan seri: pilih pengaturan sisi HV atau MV."] },
+        { kind: "imp", items: ["Tiap peringatan lebih pendek dan muat satu baris di semua bahasa, tampak lebih rapi.", "Teks pada skema sambungan kini satu ketebalan huruf."] },
+        { kind: "fix", items: ["Skema tengah belitan tidak lagi menampilkan belitan regulasi terhubung singkat."] },
+      ],
+    },
     {
       version: "3.5.0",
       date: "2026-12",

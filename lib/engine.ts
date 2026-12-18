@@ -1515,7 +1515,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
         // CVT, CZ and HWDK write their own count, not the Fig. 3-3 code.
         if (!octc && !tap.standard && !["cvt", "cz", "hwdk"].includes(s.id)) {
           cautionsEn.push(
-            `Tap code ${tap.tapCode} is not a brochure Fig. 3-3 diagram. Engineering must confirm the connection.`,
+            `Tap code ${tap.tapCode} is not a standard brochure diagram: an engineer must confirm it.`,
           );
           cautionsZh.push(
             `分接代码 ${tap.tapCode} 不在样本标准接线内，请工程师确认接线方式。`,
@@ -1532,11 +1532,11 @@ export function selectOltc(input: SelectInput): SelectOutput {
           const review: string[] = [];
           const reviewZh: string[] = [];
           if (s.id === "cm2" && input.stepVoltageV > 2500 + 0.5) {
-            review.push("CM2 step voltage above 2500 V");
+            review.push("CM2 Ust > 2500 V");
             reviewZh.push("CM2 级电压超过 2500 V");
           }
           if (s.id === "shzv" && input.stepVoltageV > 3300 + 0.5) {
-            review.push("SHZV step voltage above 3300 V");
+            review.push("SHZV Ust > 3300 V");
             reviewZh.push("SHZV 级电压超过 3300 V");
           }
           if (selectorSize === "DE" || selectorSize === "E") {
@@ -1548,8 +1548,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
             reviewZh.push(`开关设备电压 ${att.um} kV`);
           }
           if (review.length) {
-            cautionsEn.push(`Needs the maker's technical review: ${review.join(", ")}.`);
-            cautionsZh.push(`须厂家技术特别评审：${reviewZh.join("，")}，下单前请与工程师确认。`);
+            cautionsEn.push(`Maker review needed: ${review.join(", ")}.`);
+            cautionsZh.push(`须厂家技术评审：${reviewZh.join("，")}。`);
           }
           // Change-over selector recovery voltage: 35 kV combined, 15 kV CV2.
           if (
@@ -1559,9 +1559,9 @@ export function selectOltc(input: SelectInput): SelectOutput {
               : (input.tapWindingKv ?? 0) > 121)
           ) {
             cautionsEn.push(
-              "Change-over selector above 110 kV: check with an engineer whether a tie-in resistor is needed.",
+              "Change-over selector above 110 kV: ask an engineer about a tie-in resistor.",
             );
-            cautionsZh.push("110 kV 以上正反调或粗细调可能需要电位电阻，请工程师按绕组电容和恢复电压核对。");
+            cautionsZh.push("110 kV 以上正反调或粗细调可能要加电位电阻，请按绕组电容核算。");
           }
         }
         if (wide) {
@@ -1598,11 +1598,10 @@ export function selectOltc(input: SelectInput): SelectOutput {
           const li = input.acrossTapBilKv ?? 0;
           const ac = input.acrossTapPfKv ?? 0;
           const en = [li > 0 ? `LI ${li}` : "", ac > 0 ? `AC ${ac}` : ""].filter(Boolean).join(" / ");
-          const zh = [li > 0 ? `雷电 ${li}` : "", ac > 0 ? `工频 ${ac}` : ""].filter(Boolean).join(" / ");
           cautionsEn.push(
             `Selector grade ${selectorSize} from the stated across-tap ${en} kV (330 kV-class step gives ${classBump}).`,
           );
-          cautionsZh.push(`选择器等级按给定的调压绕组间耐压（${zh} kV）定为 ${selectorSize} 级（330 kV 级已上调为 ${classBump} 级）。`);
+          cautionsZh.push(`选择器按给定的调压绕组间耐压定为 ${selectorSize} 级，330 kV 级已上调为 ${classBump} 级。`);
         }
         const trRaise = gradeAuto && trBump != null && selectorSize === trBump;
         if (trRaise) {
@@ -1616,10 +1615,10 @@ export function selectOltc(input: SelectInput): SelectOutput {
         // 2026-11-04 r2 ENGINE-1: a grade below the Um default rests on the stated values.
         if (gradePick?.loweredFrom) {
           cautionsEn.push(
-            `Selector grade ${selectorSize} is below the Um ${att.um} kV default ${gradePick.loweredFrom}, from the stated across-tap LI ${input.acrossTapBilKv} / AC ${input.acrossTapPfKv} kV.`,
+            `Selector grade ${selectorSize} from the stated across-tap values (Um ${att.um} kV default: ${gradePick.loweredFrom}).`,
           );
           cautionsZh.push(
-            `选择器等级按给定的调压绕组间绝缘取 ${selectorSize} 级，低于开关设备电压 ${att.um} kV 默认的 ${gradePick.loweredFrom} 级。`,
+            `选择器按调压绕组间绝缘取 ${selectorSize} 级，低于开关设备电压 ${att.um} kV 默认的 ${gradePick.loweredFrom} 级。`,
           );
         }
         // #109: a grade picked by hand below the Um default is kept, but said.
@@ -1634,7 +1633,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           !((input.acrossTapBilKv ?? 0) > 0 && (input.acrossTapPfKv ?? 0) > 0)
         ) {
           cautionsEn.push(
-            `Selector grade ${selectorSize} was picked by hand and is below the usual ${umDefault} for Um ${att.um} kV. Keep it only if the order spec asks for ${selectorSize}.`,
+            `Selector grade ${selectorSize}, picked by hand, is below the usual ${umDefault} for Um ${att.um} kV.`,
           );
           cautionsZh.push(
             `选择器等级 ${selectorSize} 级为手动指定，低于开关设备电压 ${att.um} kV 常规的 ${umDefault} 级。`,
@@ -1714,10 +1713,10 @@ export function selectOltc(input: SelectInput): SelectOutput {
           );
           if (octcPhaseBNote) {
             cautionsEn.push(
-              `Phase-to-phase insulation exceeds Y neutral (${octcPhaseBNote.yPf}/${octcPhaseBNote.yLi} kV); switched to D (${octcPhaseBNote.dPf}/${octcPhaseBNote.dLi} kV).`,
+              `Phase-to-phase insulation above Y neutral (${octcPhaseBNote.yPf}/${octcPhaseBNote.yLi} kV): switched to D (${octcPhaseBNote.dPf}/${octcPhaseBNote.dLi} kV).`,
             );
             cautionsZh.push(
-              `相间耐压超过 Y 接中性点上限（${octcPhaseBNote.yPf}/${octcPhaseBNote.yLi} kV），已改用 D 分相绝缘（${octcPhaseBNote.dPf}/${octcPhaseBNote.dLi} kV）。`,
+              `相间耐压超过 Y 接中性点上限 ${octcPhaseBNote.yPf}/${octcPhaseBNote.yLi} kV，已改用 D 分相绝缘。`,
             );
           }
         } else {

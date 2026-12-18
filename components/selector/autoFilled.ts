@@ -3,12 +3,12 @@ import type { FormState } from "@/lib/formState";
 import type { Lang } from "@/lib/types";
 
 const TEXT: Record<Lang, { um: string; grade: string }> = {
-  zh: { um: "未填开关对地绝缘，已自动按开关设备电压 {um} kV 选。", grade: "未选选择器等级，已按开关设备电压 {um} kV 自动定为 {g} 级。" },
-  en: { um: "No earth insulation given: Um {um} kV auto-filled.", grade: "No selector grade picked: grade {g} auto-set from Um {um} kV." },
-  vi: { um: "Chưa nhập cách điện với đất: tự điền Um {um} kV.", grade: "Chưa chọn cấp bộ chọn: tự đặt cấp {g} theo Um {um} kV." },
-  es: { um: "Sin aislamiento a tierra: Um {um} kV rellenado automáticamente.", grade: "Sin clase del selector: clase {g} fijada por Um {um} kV." },
-  tr: { um: "Toprağa yalıtım girilmedi: Um {um} kV otomatik dolduruldu.", grade: "Seçici sınıfı seçilmedi: {g} sınıfı Um {um} kV'ye göre otomatik seçildi." },
-  id: { um: "Isolasi ke tanah belum diisi: Um {um} kV diisi otomatis.", grade: "Kelas selector belum dipilih: kelas {g} diatur otomatis dari Um {um} kV." },
+  zh: { um: "未填开关对地绝缘，已按开关设备电压 {um} kV 自动选择。", grade: "未填绕组绝缘水平，选择器绝缘等级已自动按开关设备电压设为 {g} 级。" },
+  en: { um: "No earth insulation given: Um {um} kV auto-filled.", grade: "No winding insulation level given: selector grade {g} auto-set from Um {um} kV." },
+  vi: { um: "Chưa nhập cách điện với đất: tự điền Um {um} kV.", grade: "Chưa nhập mức cách điện cuộn dây: tự đặt cấp bộ chọn {g} theo Um {um} kV." },
+  es: { um: "Sin aislamiento a tierra: Um {um} kV rellenado automáticamente.", grade: "Sin nivel de aislamiento del devanado: selector clase {g} por Um {um} kV." },
+  tr: { um: "Toprağa yalıtım girilmedi: Um {um} kV otomatik dolduruldu.", grade: "Sargı yalıtım seviyesi girilmedi: seçici {g} sınıfı Um {um} kV'ye göre seçildi." },
+  id: { um: "Isolasi ke tanah belum diisi: Um {um} kV diisi otomatis.", grade: "Level isolasi belitan belum diisi: kelas selector {g} otomatis dari Um {um} kV." },
 };
 
 const WITHSTANDS = [
