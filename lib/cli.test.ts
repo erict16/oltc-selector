@@ -241,9 +241,22 @@ describe("oltc CLI tap range and tap point", () => {
     expect(JSON.parse(line.out).basis.common.regulates).toBe("mv");
   });
 
-  it("--regulates without an autotransformer neutral tap is an error", () => {
-    expect(capture(["--mva", "125", "--kv", "110", "--regulates", "mv"]).err).toContain("--kind auto --tap neutral");
-    expect(capture(["--mva", "125", "--kind", "auto", "--hv", "225", "--mv", "115", "--regulates", "hv"]).code).toBe(1);
+  it("--regulates without an autotransformer neutral or junction tap is an error", () => {
+    expect(capture(["--mva", "125", "--kv", "110", "--regulates", "mv"]).err).toContain("--kind auto --tap neutral|junction");
+    expect(capture(["--mva", "125", "--kind", "auto", "--hv", "225", "--mv", "115", "--tap", "mv-line", "--regulates", "hv"]).code).toBe(1);
+  });
+
+  // Series winding's MV end, HV held, MV on the range (2026-12-19 Eric): the
+  // HV current on every tap, the largest step at the top MV tap.
+  it("--tap junction --regulates mv: constant current, variable-flux step", () => {
+    const base = ["--mva", "250", "--kind", "auto", "--hv", "220", "--mv", "115", "--tap", "junction", "--pm", "8", "--step-pct", "1.25"];
+    const hv = JSON.parse(capture([...base, "--json"]).out);
+    const mv = JSON.parse(capture([...base, "--regulates", "mv", "--json"]).out);
+    expect(hv.resolved.throughCurrentA).toBeCloseTo(729, 0);
+    expect(mv.resolved.throughCurrentA).toBeCloseTo(656.1, 1);
+    expect(mv.basis.stepV).toBeCloseTo(1764.1, 0);
+    expect(mv.cautions.join()).not.toContain("自耦变额定档级电压");
+    expect(mv.formulas.join("\n")).toContain("变磁通");
   });
 
   it("--pos on W/G sets the brochure ±N instead of the ±8 default", () => {
@@ -616,5 +629,35 @@ describe("oltc CLI --lang en (2026-11-07 tender test)", () => {
     const e = run(["--mva", "25", "--kv", "110", "--pm", "60"]);
     expect(e.err).not.toMatch(CJK);
     expect(capture(["--iu", "300", "--um", "40.5", "--lang", "fr"]).err).toContain("--lang must be en or zh");
+  });
+});
+
+// The AI plugin shows the working (2026-12-19 Eric): every figure on the
+// result card, with the numbers put into its formula.
+describe("formulas in the JSON answer (Markdown with LaTeX)", () => {
+  it("25 MVA 110 kV ±8×1.25 % star neutral", () => {
+    const j = JSON.parse(capture(["--mva", "25", "--kv", "110", "--range", "±8x1.25%", "--json"]).out);
+    expect(j.formulas).toEqual([
+      "**额定电流**\n$$I_N = \\frac{S}{\\sqrt{3}\\,U} = \\frac{25\\,000\\ \\mathrm{kVA}}{\\sqrt{3} \\times 110\\ \\mathrm{kV}} = 131.2\\ \\mathrm{A}$$",
+      "**最负分接电流**\n$$I_{max} = \\frac{I_N}{1 - n\\,\\delta} = \\frac{131.2\\ \\mathrm{A}}{1 - 8 \\times 1.25\\,\\%} = 145.8\\ \\mathrm{A}$$",
+      "**级电压**\n$$U_{st} = \\frac{U}{\\sqrt{3}}\\,\\delta = \\frac{110\\ \\mathrm{kV}}{\\sqrt{3}} \\times 1.25\\,\\% = 793.9\\ \\mathrm{V}$$",
+      "**级容量**\n$$P_{st} = U_{st}\\,I = 793.9\\ \\mathrm{V} \\times 145.8\\ \\mathrm{A} = 115.7\\ \\mathrm{kVA}$$",
+      "**校核**\n$$\\begin{aligned}I = 145.8\\ \\mathrm{A} &\\le I_{um} = 350\\ \\mathrm{A}\\quad(42\\,\\%) \\\\ U_{st} = 793.9\\ \\mathrm{V} &\\le U_{st,max} = 2\\,000\\ \\mathrm{V}\\quad(40\\,\\%) \\\\ P_{st} = 115.7\\ \\mathrm{kVA} &\\le P_{st,max} = 700\\ \\mathrm{kVA}\\quad(17\\,\\%)\\end{aligned}$$",
+      "**对地绝缘**：中性点 Um 72.5 kV",
+    ]);
+  });
+  it("delta line end in English uses the phase current and U δ", () => {
+    const j = JSON.parse(capture(["--mva", "25", "--kv", "110", "--range", "±8x1.25%", "--winding", "delta", "--tap", "line", "--lang", "en", "--json"]).out);
+    expect(j.formulas[0]).toBe("**Rated current**\n$$I_N = \\frac{S}{3\\,U} = \\frac{25\\,000\\ \\mathrm{kVA}}{3 \\times 110\\ \\mathrm{kV}} = 75.8\\ \\mathrm{A}$$");
+    expect(j.formulas[2]).toBe("**Step voltage**\n$$U_{st} = U\\,\\delta = 110\\ \\mathrm{kV} \\times 1.25\\,\\% = 1\\,375\\ \\mathrm{V}$$");
+  });
+});
+
+describe("formulas: autotransformer at the series winding MV end", () => {
+  it("says the earth class comes from the MV side, at least 170 kV", () => {
+    const { out } = capture(["--line", "180MVA 220±8x1.25%/115/37kV YNa0d11", "--kind", "auto", "--tap", "junction", "--json", "--lang", "zh"]);
+    const f: string[] = JSON.parse(out).formulas;
+    expect(f[0]).toContain("= 472.4\\ \\mathrm{A}$$");
+    expect(f.at(-1)).toBe("**对地绝缘**：串联中压端按中压 115 kV（126 kV 级），至少 170 kV、不超过高压等级，取 170 kV 级");
   });
 });

@@ -95,7 +95,7 @@ describe("autotransformer tapped at the series/common junction", () => {
     expect(d.cautionsZh.join()).not.toContain("只能用组合式");
     // 2026-11-13: the stray reference type (a different family) is gone.
     expect(d.cautionsZh.join()).not.toContain("3×SHZVI-600/252D-10193W");
-    expect(d.cautionsZh.join()).toContain("已自动按开关设备电压 170 kV 选");
+    expect(d.cautionsZh.join()).toContain("已按开关设备电压 170 kV 自动选择");
   });
 
   it("even a 126 kV-class autotransformer gets no CV2", () => {

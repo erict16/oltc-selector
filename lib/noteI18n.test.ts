@@ -105,7 +105,7 @@ describe("note translations", () => {
   it("keeps numbers and type strings", () => {
     // The 1% over-rating note went with the tolerance (2026-11-04 audit D2).
     const n =
-      "OS Imax 334.0 A is below the full-range 376.6 A: the maker caps the current below −5.3% (maximum-current tapping). Sized on the OS figure.";
+      "OS Imax 334.0 A < 376.6 A calculated: read as capped below −5.3%, sized on the OS.";
     for (const lang of LANGS) {
       const out = localizeNote(n, lang);
       expect(out).not.toBe(n);

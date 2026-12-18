@@ -19,6 +19,7 @@ function cx(...parts: Array<string | false | null | undefined>) {
  * are in a 240 × 236 box; the main column runs at X.
  */
 const X = 104;
+const SKETCH_FONT = '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif';
 const TAP_N = 5; // tap leads drawn on the regulating winding
 const TAP_PITCH = 8;
 const SLOT = TAP_PITCH * (TAP_N - 1) + 8; // 40: regulating winding slot length
@@ -100,7 +101,7 @@ function Terminal({
         x={lx}
         y={ly}
         textAnchor={anchor}
-        className="fill-[var(--color-ink)] text-[11px] font-semibold tabular-nums"
+        className="fill-[var(--color-ink)] text-[11px] font-medium tabular-nums"
       >
         {label}
       </text>
@@ -117,7 +118,10 @@ function Regulator({ slot }: { slot: TapPoint }) {
   const r = TAP_PITCH / 2;
   let d = "M0 0 V4";
   for (let i = 0; i < TAP_N - 1; i++) d += ` a${r} ${r} 0 0 0 0 ${TAP_PITCH}`;
-  d += ` V${SLOT}`;
+  // The far end is free except at the line end, where the main winding joins
+  // it. Drawn to the slot end at mid-winding it touched the return wire and
+  // read as a short (2026-12-19).
+  if (slot === "line_end") d += ` V${SLOT}`;
   const taps = Array.from({ length: TAP_N }, (_, i) => 4 + i * TAP_PITCH);
   const tip = { x: 15, y: taps[TAP_HIT]! };
   const len = Math.hypot(tip.x - PIVOT.x, tip.y - PIVOT.y);
@@ -220,9 +224,10 @@ function Spot({
         y={labelAt.y}
         textAnchor={anchor}
         className={cx(
-          // Bold either way, like the sketch's other labels; picking only
+          // One weight for every label (medium: at semibold the Latin ran
+          // heavier than the Chinese, 2026-12-19 Eric); picking only
           // changes the colour (2026-12-12 Eric).
-          "text-[11px] font-semibold transition-colors duration-150",
+          "text-[11px] font-medium transition-colors duration-150",
           selected ? "fill-[var(--color-accent)]" : "fill-[var(--color-muted)]",
         )}
       >
@@ -310,7 +315,7 @@ export function TransformerSketch({
           <Wire d={`M${X} 200 V224`} />
         )}
         <Node x={X} y={224} />
-        <text x={X - 10} y={228} textAnchor="end" className="fill-[var(--color-ink)] text-[11px] font-semibold">
+        <text x={X - 10} y={228} textAnchor="end" className="fill-[var(--color-ink)] text-[11px] font-medium">
           N
         </text>
       </>
@@ -358,7 +363,7 @@ export function TransformerSketch({
               <Wire d={`M${X} 200 V224`} />
             )}
             <Node x={X} y={224} />
-            <text x={X - 10} y={228} textAnchor="end" className="fill-[var(--color-ink)] text-[11px] font-semibold">
+            <text x={X - 10} y={228} textAnchor="end" className="fill-[var(--color-ink)] text-[11px] font-medium">
               N
             </text>
           </>
@@ -437,6 +442,9 @@ export function TransformerSketch({
       role="radiogroup"
       aria-label={t(lang, "diagramAria")}
       className="block h-auto w-full max-w-[208px] select-none sm:max-w-[272px]"
+      // One typeface for every label: Plex for the Latin beside the system
+      // Chinese font looked thick and thin side by side (2026-12-19 Eric).
+      style={{ fontFamily: SKETCH_FONT }}
     >
       {body}
       {points.map((p) => {
@@ -463,7 +471,7 @@ export function TransformerSketch({
             x={at.x}
             y={at.y}
             textAnchor={at.anchor}
-            className="pointer-events-none fill-[var(--color-accent)] text-[11px] font-semibold"
+            className="pointer-events-none fill-[var(--color-accent)] text-[11px] font-medium"
           >
             {octc ? "OCTC" : "OLTC"}
           </text>

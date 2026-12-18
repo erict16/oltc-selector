@@ -61,7 +61,7 @@ export const SELECT_SHAPE = {
     .optional(),
   regulates: z
     .enum(["hv", "mv"])
-    .describe("Autotransformer tapped at neutral ONLY (kind='auto' + tap='neutral'): which winding the ± range regulates. Never pass with tap='junction'. --regulates")
+    .describe("Autotransformer tapped at the neutral or the junction (kind='auto' + tap='neutral'|'junction'): which voltage the ± range regulates. Junction default hv (MV held); mv = HV held, MV regulated (variable flux). --regulates")
     .optional(),
   winding: z.enum(["star", "delta"]).describe("Tapped winding connection (two-winding). --winding").optional(),
   hv: num("Autotransformer HV rated voltage (kV). --hv").optional(),
@@ -344,18 +344,18 @@ function checkExistingType(raw:string, duty:SelectArgs, lang:Lang) {
 
 export const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selector ${APP_VERSION}). No prices.
 Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
-When status is unresolved, show the scenarios and ask for missing data. Never guess a tap or issue a type. For a proposed type pass duty to explain_type and report review.pending, failures and wiring exceptions. Otherwise give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
+When status is unresolved, show the scenarios and ask for missing data. Never guess a tap or issue a type. For a proposed type pass duty to explain_type and report review.pending, failures and wiring exceptions. Otherwise give: the type (model), why, the working (every item of formulas exactly as given: Markdown with LaTeX display equations in $…$; keep each $ block on its own line so it renders), every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
 Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
 Names follow the language, as on the web page: in Chinese (lang zh) the domestic name first with the export name in brackets, e.g. VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）; in English (lang en) the export name first with the domestic name in brackets, e.g. CV2III-350Y/72.5-10193W (domestic VCV-GIII-350Y/72.5-10193W). model is the first name; modelDomestic and modelExport give both. A type with only one name has one name (modelDomestic null); do not report that as missing. Never ask whether the job is domestic or export. Alternatives need only the first name. Set naming only when the user asks for the other name first.
 型号名字和网页版一致：中文对话国内型号在前、出口型号放括号里，例如 VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）；英文对话出口型号在前。只有一个名字的型号就给一个。不要问是国内还是出口项目。备选型号只给第一个名字。用户要求另一个名字在前时才设 naming。
-选型结果必须连同 why、cautions（须注意）、assumptions（假定）一起告诉用户；有 umChoices 时列出各 Um 档型号。不要自己编型号。不要把 cli（oltc 命令行）写给用户看，除非用户要求。`;
+选型结果必须连同 why、formulas（计算过程，Markdown + LaTeX 公式，照原样逐条列出，$ 公式单独成行）、cautions（须注意）、assumptions（假定）一起告诉用户；有 umChoices 时列出各 Um 档型号。不要自己编型号。不要把 cli（oltc 命令行）写给用户看，除非用户要求。`;
 
 export const SELECT_DESCRIPTION =
   "Pick the smallest catalogue on-load (OLTC) or off-circuit (OCTC) tap-changer type that covers a transformer duty. " +
   "Give either a tender line (line), or capacity and voltage (mva + kv, with tap), or current and Um (iu + um). " +
-  "Returns model, why, alts, cautions, assumptions, and umChoices. " +
-  "Relay cautions and assumptions to the user with the model. " +
-  "按变压器工况选有载/无载分接开关型号。返回型号、理由、须注意事项和假定，回答时都要转述。";
+  "Returns model, why, formulas (the working as Markdown with LaTeX equations, figures put in), alts, cautions, assumptions, and umChoices. " +
+  "Relay the formulas, cautions and assumptions to the user with the model. " +
+  "按变压器工况选有载/无载分接开关型号。返回型号、理由、计算过程、须注意事项和假定，回答时都要转述。";
 
 export const EXPLAIN_DESCRIPTION =
   "Read a tap-changer type string part by part (family, phases, current, connection, Um, selector grade, tap code) " +

@@ -35,8 +35,8 @@ const ROWS: Array<[RegExp, string | ((m: RegExpMatchArray) => string)]> = [
   [/^--winding must be star or delta$/, "--winding 只能是 star 或 delta"],
   [/^--regulates must be hv or mv$/, "--regulates 只能是 hv 或 mv"],
   [
-    /^--regulates is for an autotransformer tapped at the neutral: add --kind auto --tap neutral$/,
-    "--regulates 只用于中性点调压的自耦变：请加 --kind auto --tap neutral",
+    /^--regulates is for an autotransformer tapped at the neutral or the junction: add --kind auto --tap neutral\|junction$/,
+    "--regulates 只用于开关在中性点或串联中压端的自耦变：请加 --kind auto --tap neutral 或 junction",
   ],
   [/^--reg must be W, G, or 0$/, "--reg 只能是 W、G 或 0"],
   [/^--pm must be a whole number of at least 1$/, "--pm 必须是不小于 1 的整数"],

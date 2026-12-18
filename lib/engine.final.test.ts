@@ -78,7 +78,7 @@ describe("ENGINE-12: a stated Ust with no step % sizes the lowest tap on the ste
     expect(r.I).toBeCloseTo(375.0, 0);
     expect(r.model).toBe("CV2III-600Y/72.5-10193W");
     expect(r.model).toBe(run(`${base} --step-pct 2.5`).model);
-    expect(r.cautions.join("\n")).toContain("OS Ust 1588 V is 2.5 % per step, not the 1.25 % default; lowest tap sized on 2.5 %.");
+    expect(r.cautions.join("\n")).toContain("OS Ust 1588 V means 2.5 % per step, not 1.25 %: lowest tap sized on 2.5 %.");
   });
 
   it("web: OS Ust 1588 with the default step gives the same", () => {
@@ -104,7 +104,7 @@ describe("ENGINE-12: a stated Ust with no step % sizes the lowest tap on the ste
   it("a stated step keeps its sizing and gets a check-the-OS caution", () => {
     const r = run(`${base} --step-pct 1.25 --ust 1588`);
     expect(r.duty?.maxA).toBeCloseTo(333.3, 1);
-    expect(r.cautions.join("\n")).toContain("not the stated 1.25 %; lowest tap sized on 1.25 %. Check the OS.");
+    expect(r.cautions.join("\n")).toContain("not the stated 1.25 %. Check the OS.");
     // The web: a step picked by hand is stated too.
     const f = editStepPct({ ...INITIAL_FORM, transformerMva: 57.16, windingRatedKv: 110, osUstV: 1588 }, 1.25, false);
     expect(web(f).I).toBeCloseTo(333.3, 1);

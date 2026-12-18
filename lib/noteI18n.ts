@@ -25,14 +25,17 @@ const SCOPE_RE = Object.keys(SCOPE)
   .join("|");
 const sc = (en: string) => SCOPE[en];
 
+/** Words inside the maker-review list (engine `review`). */
+const REVIEW_ITEM: Record<keyof Tr, Array<[string, string]>> = {"vi":[["selector grade","cấp bộ chọn"]],"es":[["selector grade","grado"]],"tr":[["selector grade","seçici sınıfı"]],"id":[["selector grade","kelas selektor"]]};
+
 const RULES: Rule[] = [
   [
     /^CVT is a linear-regulation type \(brochure\)\. Engineering must confirm it for this range\.$/,
     () => ({
-      vi: "CVT là kiểu điều chỉnh tuyến tính (catalogue). Kỹ thuật phải xác nhận cho dải này.",
-      es: "CVT es un tipo de regulación lineal (catálogo). Ingeniería debe confirmarlo para este rango.",
-      tr: "CVT doğrusal ayar tipidir (katalog). Bu aralık için mühendislik onaylamalıdır.",
-      id: "CVT adalah tipe regulasi linear (katalog). Teknik harus mengonfirmasi untuk rentang ini.",
+      vi: `CVT là kiểu điều chỉnh tuyến tính (catalogue): kỹ thuật phải xác nhận cho dải này.`,
+      es: `CVT es de regulación lineal (catálogo): ingeniería debe confirmarlo.`,
+      tr: `CVT doğrusal ayar tipidir (katalog): bu aralık için mühendislik onaylamalı.`,
+      id: `CVT bertipe regulasi linear (katalog): teknik harus mengonfirmasi.`,
     }),
   ],
   // Engine cautions. The 1% over-rating note went with the tolerance
@@ -40,21 +43,23 @@ const RULES: Rule[] = [
   [
     /^Step voltage not given: step-voltage and step-capacity limits were not checked\.$/,
     () => ({
-      vi: "Chưa cho điện áp nấc: chưa kiểm tra giới hạn điện áp nấc và công suất nấc.",
-      es: "Sin tensión de escalón: no se comprobaron los límites de tensión ni de potencia de escalón.",
-      tr: "Kademe gerilimi verilmedi: kademe gerilimi ve kademe gücü sınırları kontrol edilmedi.",
-      id: "Tegangan per tap tidak diberikan: batas tegangan per tap dan daya per tap tidak diperiksa.",
+      vi: `Chưa cho điện áp nấc: chưa kiểm tra giới hạn điện áp nấc và công suất nấc.`,
+      es: `Sin tensión de escalón: límites de tensión y potencia de escalón sin comprobar.`,
+      tr: `Kademe gerilimi verilmedi: kademe gerilimi ve gücü sınırları kontrol edilmedi.`,
+      id: `Tegangan tap tidak diberikan: batas tegangan dan daya tap tidak diperiksa.`,
     }),
   ],
+
   [
-    /^Tap code (\S+) is not a brochure Fig\. 3-3 diagram\. Engineering must confirm the connection\.$/,
+    /^Tap code (\S+) is not a standard brochure diagram: an engineer must confirm it\.$/,
     (m) => ({
-      vi: `Mã nấc ${m[1]} không thuộc sơ đồ chuẩn Hình 3-3 của catalogue. Kỹ thuật phải xác nhận cách đấu.`,
-      es: `El código de tomas ${m[1]} no es un esquema de la Fig. 3-3 del catálogo. Ingeniería debe confirmar la conexión.`,
-      tr: `${m[1]} kademe kodu katalog Şekil 3-3 şemalarından biri değil. Bağlantıyı mühendislik onaylamalı.`,
-      id: `Kode tap ${m[1]} bukan diagram Gbr. 3-3 katalog. Bagian teknik harus mengonfirmasi sambungannya.`,
+      vi: `Mã nấc ${m[1]} không theo sơ đồ chuẩn: kỹ sư phải xác nhận.`,
+      es: `El código ${m[1]} no es un esquema estándar: debe confirmarlo un ingeniero.`,
+      tr: `${m[1]} kademe kodu standart şema değil: bir mühendis onaylamalı.`,
+      id: `Kode tap ${m[1]} bukan diagram standar: harus dikonfirmasi insinyur.`,
     }),
   ],
+
   [
     /^Compound types carry no selector grade: set the grade (\S+) back to Auto, or pick the combined construction\.$/,
     (m) => ({
@@ -93,23 +98,25 @@ const RULES: Rule[] = [
   ],
   // 2026-11-04 r2 engine track (ENGINE-1/2/3, ORDERS-1/9)
   [
-    /^Selector grade (\S+) is below the Um ([\d.]+) kV default (\S+), from the stated across-tap LI ([\d.]+) \/ AC ([\d.]+) kV\.$/,
+    /^Selector grade (\S+) from the stated across-tap values \(Um ([\d.]+) kV default: (\S+)\)\.$/,
     (m) => ({
-      vi: `Cấp bộ chọn nấc ${m[1]} thấp hơn mặc định ${m[3]} của Um ${m[2]} kV, theo cách điện giữa các nấc đã cho LI ${m[4]} / AC ${m[5]} kV.`,
-      es: `El grado del selector ${m[1]} está por debajo del grado por defecto ${m[3]} para Um ${m[2]} kV, según el aislamiento entre tomas indicado LI ${m[4]} / AC ${m[5]} kV.`,
-      tr: `Seçici sınıfı ${m[1]}, Um ${m[2]} kV için varsayılan ${m[3]} sınıfının altında; verilen kademeler arası yalıtıma göre LI ${m[4]} / AC ${m[5]} kV.`,
-      id: `Kelas selektor ${m[1]} di bawah bawaan ${m[3]} untuk Um ${m[2]} kV, berdasarkan isolasi antar-tap yang diberikan LI ${m[4]} / AC ${m[5]} kV.`,
+      vi: `Cấp bộ chọn ${m[1]} theo cách điện giữa nấc đã cho (mặc định Um ${m[2]} kV: ${m[3]}).`,
+      es: `Grado ${m[1]} según el aislamiento entre tomas (por defecto Um ${m[2]} kV: ${m[3]}).`,
+      tr: `Seçici sınıfı ${m[1]}, verilen kademeler arası yalıtımdan (Um ${m[2]} kV: ${m[3]}).`,
+      id: `Kelas selektor ${m[1]} dari isolasi antar-tap (bawaan Um ${m[2]} kV: ${m[3]}).`,
     }),
   ],
+
   [
-    /^Selector grade (\S+) was picked by hand and is below the usual (\S+) for Um ([\d.]+) kV\. Keep it only if the order spec asks for \S+\.$/,
+    /^Selector grade (\S+), picked by hand, is below the usual (\S+) for Um ([\d.]+) kV\.$/,
     (m) => ({
-      vi: `Cấp bộ chọn nấc ${m[1]} được chọn tay, thấp hơn cấp thông thường ${m[2]} của Um ${m[3]} kV. Chỉ giữ nếu đặc tính đặt hàng yêu cầu ${m[1]}.`,
-      es: `El grado del selector ${m[1]} se eligió a mano y está por debajo del habitual ${m[2]} para Um ${m[3]} kV. Manténgalo solo si la especificación del pedido pide ${m[1]}.`,
-      tr: `Seçici sınıfı ${m[1]} elle seçildi ve Um ${m[3]} kV için olağan ${m[2]} sınıfının altında. Yalnızca sipariş şartnamesi ${m[1]} istiyorsa koruyun.`,
-      id: `Kelas selektor ${m[1]} dipilih manual dan di bawah kelas biasa ${m[2]} untuk Um ${m[3]} kV. Pertahankan hanya jika spesifikasi pesanan meminta ${m[1]}.`,
+      vi: `Cấp bộ chọn ${m[1]} chọn tay, thấp hơn mức thường ${m[2]} của Um ${m[3]} kV.`,
+      es: `Grado ${m[1]} elegido a mano, bajo el habitual ${m[2]} para Um ${m[3]} kV.`,
+      tr: `Elle seçilen ${m[1]} sınıfı, Um ${m[3]} kV için olağan ${m[2]} sınıfının altında.`,
+      id: `Kelas ${m[1]} dipilih manual, di bawah kelas biasa ${m[2]} untuk Um ${m[3]} kV.`,
     }),
   ],
+
   [
     /^Selector grade raised one step to (\S+): winding of 330 kV class or above\.$/,
     (m) => ({
@@ -159,21 +166,23 @@ const RULES: Rule[] = [
   [
     /^No ([\d.]+) kV list row covers this duty: next class ([\d.]+) kV\.$/,
     (m) => ({
-      vi: `Không có dòng ${m[1]} kV nào trong bảng giá đáp ứng chế độ này: lên cấp kế tiếp ${m[2]} kV.`,
-      es: `Ninguna fila de la lista a ${m[1]} kV cubre este servicio: siguiente clase ${m[2]} kV.`,
-      tr: `Listede bu görevi karşılayan ${m[1]} kV satırı yok: bir üst sınıf ${m[2]} kV.`,
-      id: `Tidak ada baris daftar ${m[1]} kV yang memenuhi tugas ini: kelas berikutnya ${m[2]} kV.`,
+      vi: `Không có dòng ${m[1]} kV nào đáp ứng: lên cấp ${m[2]} kV.`,
+      es: `Ninguna fila de ${m[1]} kV cubre este servicio: siguiente clase ${m[2]} kV.`,
+      tr: `Bu görevi karşılayan ${m[1]} kV satırı yok: bir üst sınıf ${m[2]} kV.`,
+      id: `Tak ada baris ${m[1]} kV yang memenuhi: kelas berikutnya ${m[2]} kV.`,
     }),
   ],
+
   [
-    /^Phase-to-phase insulation exceeds Y neutral \(([\d.]+)\/([\d.]+) kV\); switched to D \(([\d.]+)\/([\d.]+) kV\)\.$/,
+    /^Phase-to-phase insulation above Y neutral \(([\d.]+)\/([\d.]+) kV\): switched to D \(([\d.]+)\/([\d.]+) kV\)\.$/,
     (m) => ({
-      vi: `Cách điện giữa các pha vượt mức trung tính Y (${m[1]}/${m[2]} kV); đã chuyển sang D (${m[3]}/${m[4]} kV).`,
-      es: `El aislamiento entre fases supera el neutro Y (${m[1]}/${m[2]} kV); se cambió a D (${m[3]}/${m[4]} kV).`,
-      tr: `Fazlar arası yalıtım Y nötr sınırını aşıyor (${m[1]}/${m[2]} kV); D yalıtımına geçildi (${m[3]}/${m[4]} kV).`,
-      id: `Isolasi antar-fasa melampaui batas netral Y (${m[1]}/${m[2]} kV); beralih ke D (${m[3]}/${m[4]} kV).`,
+      vi: `Cách điện pha-pha vượt trung tính Y (${m[1]}/${m[2]} kV): chuyển sang D (${m[3]}/${m[4]} kV).`,
+      es: `Aislamiento entre fases sobre neutro Y (${m[1]}/${m[2]} kV): cambiado a D (${m[3]}/${m[4]} kV).`,
+      tr: `Fazlar arası yalıtım Y nötrü aşıyor (${m[1]}/${m[2]} kV): D'ye geçildi (${m[3]}/${m[4]} kV).`,
+      id: `Isolasi antar-fasa melebihi netral Y (${m[1]}/${m[2]} kV): beralih ke D (${m[3]}/${m[4]} kV).`,
     }),
   ],
+
   [
     /^Stated internal insulation \(a \/ b\) is above every off-circuit type that fits this duty\. Contact engineering\.$/,
     () => ({
@@ -195,30 +204,33 @@ const RULES: Rule[] = [
   [
     /^Selector grade (\S+) from the stated across-tap (.+) kV \(330 kV-class step gives (\S+)\)\.$/,
     (m) => ({
-      vi: `Cấp bộ chọn nấc ${m[1]} theo cách điện giữa các nấc đã cho ${m[2]} kV (bậc cấp 330 kV cho ${m[3]}).`,
-      es: `Grado del selector ${m[1]} por el aislamiento entre tomas indicado ${m[2]} kV (el escalón de clase 330 kV da ${m[3]}).`,
-      tr: `Seçici sınıfı ${m[1]}, verilen kademeler arası yalıtıma göre ${m[2]} kV (330 kV sınıfı adımı ${m[3]} verir).`,
-      id: `Kelas selektor ${m[1]} dari isolasi antar-tap yang diberikan ${m[2]} kV (langkah kelas 330 kV memberi ${m[3]}).`,
+      vi: `Cấp bộ chọn ${m[1]} theo cách điện giữa nấc ${m[2]} kV (cấp 330 kV cho ${m[3]}).`,
+      es: `Grado ${m[1]} por el aislamiento entre tomas ${m[2]} kV (clase 330 kV: ${m[3]}).`,
+      tr: `Seçici sınıfı ${m[1]}, kademeler arası ${m[2]} kV'ye göre (330 kV sınıfı: ${m[3]}).`,
+      id: `Kelas selektor ${m[1]} dari isolasi antar-tap ${m[2]} kV (kelas 330 kV: ${m[3]}).`,
     }),
   ],
+
   [
     /^Minus range ([\d.]+)% is unusually large: lowest-tap current ([\d.]+) A, check the OS\.$/,
     (m) => ({
-      vi: `Dải nấc âm ${m[1]}% lớn bất thường: dòng ở nấc thấp nhất ${m[2]} A, hãy kiểm tra OS.`,
-      es: `El rango negativo de ${m[1]}% es inusualmente grande: corriente en la toma más baja ${m[2]} A, revise la OS.`,
-      tr: `Eksi kademe aralığı %${m[1]} alışılmadık derecede büyük: en düşük kademe akımı ${m[2]} A, OS'yi kontrol edin.`,
+      vi: `Dải nấc âm ${m[1]}% lớn bất thường: dòng nấc thấp nhất ${m[2]} A, kiểm tra OS.`,
+      es: `Rango negativo de ${m[1]}% inusual: corriente en la toma más baja ${m[2]} A, revise la OS.`,
+      tr: `Eksi aralık %${m[1]} çok büyük: en düşük kademe akımı ${m[2]} A, OS'yi kontrol edin.`,
       id: `Rentang minus ${m[1]}% luar biasa besar: arus tap terendah ${m[2]} A, periksa OS.`,
     }),
   ],
+
   [
     /^Selector grade raised to (\S+): (\S+) is usual on Turkish 110 kV-class neutrals \((\S+) also fits\)\.$/,
     (m) => ({
-      vi: `Cấp bộ chọn nấc nâng lên ${m[1]}: trung tính cấp 110 kV ở Thổ Nhĩ Kỳ thường dùng ${m[2]} (${m[3]} cũng đáp ứng).`,
-      es: `Grado del selector elevado a ${m[1]}: en neutros de clase 110 kV en Turquía es habitual ${m[2]} (${m[3]} también sirve).`,
-      tr: `Seçici sınıfı ${m[1]}'ye yükseltildi: Türkiye'de 110 kV sınıfı nötrlerde genellikle ${m[2]} kullanılır (${m[3]} de uygun).`,
-      id: `Kelas selektor dinaikkan ke ${m[1]}: netral kelas 110 kV di Turki biasanya memakai ${m[2]} (${m[3]} juga memenuhi).`,
+      vi: `Cấp bộ chọn nâng lên ${m[1]}: thường dùng ở trung tính 110 kV Thổ Nhĩ Kỳ (${m[3]} cũng đủ).`,
+      es: `Grado elevado a ${m[1]}: habitual en neutros de 110 kV en Turquía (${m[3]} también sirve).`,
+      tr: `Seçici sınıfı ${m[1]}: Türkiye'de 110 kV nötrlerde olağan (${m[3]} de uygun).`,
+      id: `Kelas selektor ${m[1]}: lazim untuk netral 110 kV di Turki (${m[3]} juga cukup).`,
     }),
   ],
+
   [
     /^Minus range ≥ 100%\.$/,
     () => ({
@@ -230,41 +242,45 @@ const RULES: Rule[] = [
   ],
   // Duty notes (lib/transformer.ts)
   [
-    /^35 kV-class neutral sized at Um 40\.5 kV; many projects specify 72\.5; the order specification \(OS\) decides\. CM\/CM2\/SHZV start at 72\.5\.$/,
+    /^No neutral insulation: Um 40\.5 kV auto-filled; many projects ask for 72\.5 kV\.$/,
     () => ({
-      vi: "Trung tính cấp 35 kV chọn theo Um 40.5 kV; nhiều dự án yêu cầu 72.5; theo quy cách đặt hàng (OS). CM/CM2/SHZV thấp nhất là 72.5.",
-      es: "Neutro de clase 35 kV dimensionado a Um 40.5 kV; muchos proyectos especifican 72.5; decide la especificación de pedido (OS). CM/CM2/SHZV empiezan en 72.5.",
-      tr: "35 kV sınıfı nötr Um 40.5 kV ile seçildi; birçok proje 72.5 ister; sipariş şartnamesi (OS) belirler. CM/CM2/SHZV 72.5'ten başlar.",
-      id: "Netral kelas 35 kV dipilih pada Um 40.5 kV; banyak proyek meminta 72.5; spesifikasi pesanan (OS) yang menentukan. CM/CM2/SHZV mulai dari 72.5.",
+      vi: `Thiếu cách điện trung tính: tự điền Um 40.5 kV; nhiều dự án yêu cầu 72.5 kV.`,
+      es: `Neutro sin dato: Um 40.5 kV automático; muchos proyectos piden 72.5 kV.`,
+      tr: `Nötr yalıtımı yok: Um 40.5 kV otomatik girildi; çoğu proje 72.5 kV ister.`,
+      id: `Isolasi netral kosong: Um 40.5 kV otomatis; banyak proyek meminta 72.5 kV.`,
     }),
   ],
+
   [
-    /^Italy: neutral sized at the line class, Um ([\d.]+) kV \(some projects use 72\.5\); the order specification \(OS\) decides\.$/,
+    /^No neutral insulation: Um ([\d.]+) kV, as usual in Italy \(some use 72\.5 kV\)\.$/,
     (m) => ({
-      vi: `Ý: trung tính chọn theo cấp đầu dây, Um ${m[1]} kV (một số dự án dùng 72.5); theo quy cách đặt hàng (OS).`,
-      es: `Italia: neutro dimensionado a la clase de línea, Um ${m[1]} kV (algunos proyectos usan 72.5); decide la especificación de pedido (OS).`,
-      tr: `İtalya: nötr hat sınıfına göre seçildi, Um ${m[1]} kV (bazı projeler 72.5 kullanır); sipariş şartnamesi (OS) belirler.`,
-      id: `Italia: netral dipilih pada kelas saluran, Um ${m[1]} kV (sebagian proyek memakai 72.5); spesifikasi pesanan (OS) yang menentukan.`,
+      vi: `Thiếu cách điện trung tính: Um ${m[1]} kV theo thông lệ Ý (có nơi dùng 72.5 kV).`,
+      es: `Neutro sin dato: Um ${m[1]} kV, lo habitual en Italia (algunos usan 72.5 kV).`,
+      tr: `Nötr yalıtımı yok: İtalya'daki gibi Um ${m[1]} kV (bazıları 72.5 kV kullanır).`,
+      id: `Isolasi netral kosong: Um ${m[1]} kV, lazim di Italia (ada yang 72.5 kV).`,
     }),
   ],
+
   [
-    /^Turkey: 220 kV-class and above neutral sized at Um ([\d.]+) kV \(126 or 170 is usual, not 72\.5\); the order specification \(OS\) decides\.$/,
+    /^No neutral insulation: Um ([\d.]+) kV, as usual in Turkey\.$/,
     (m) => ({
-      vi: `Thổ Nhĩ Kỳ: trung tính cấp 220 kV trở lên chọn theo Um ${m[1]} kV (thường là 126 hoặc 170, không dùng 72.5); theo quy cách đặt hàng (OS).`,
-      es: `Turquía: neutro de clase 220 kV o superior dimensionado a Um ${m[1]} kV (lo habitual es 126 o 170, no 72.5); decide la especificación de pedido (OS).`,
-      tr: `Türkiye: 220 kV sınıfı ve üstü nötr Um ${m[1]} kV ile seçildi (genellikle 126 veya 170, 72.5 değil); sipariş şartnamesi (OS) belirler.`,
-      id: `Turki: netral kelas 220 kV ke atas dipilih pada Um ${m[1]} kV (biasanya 126 atau 170, bukan 72.5); spesifikasi pesanan (OS) yang menentukan.`,
+      vi: `Thiếu cách điện trung tính: Um ${m[1]} kV theo thông lệ Thổ Nhĩ Kỳ.`,
+      es: `Neutro sin dato: Um ${m[1]} kV, lo habitual en Turquía.`,
+      tr: `Nötr yalıtımı yok: Türkiye'deki gibi Um ${m[1]} kV.`,
+      id: `Isolasi netral kosong: Um ${m[1]} kV, lazim di Turki.`,
     }),
   ],
+
   [
-    /^Neutral of a 400 kV-class winding sized at Um ([\d.]+) kV \(126 is usual in Turkey and Portugal; 72\.5 in Brazil at 440\/500 kV\); the order specification \(OS\) decides\.$/,
+    /^No neutral insulation: Um ([\d.]+) kV auto-filled \(Brazil often uses 72\.5 kV\)\.$/,
     (m) => ({
-      vi: `Trung tính cuộn dây cấp 400 kV chọn theo Um ${m[1]} kV (Thổ Nhĩ Kỳ và Bồ Đào Nha thường dùng 126; Brazil 440/500 kV thường dùng 72.5); theo quy cách đặt hàng (OS).`,
-      es: `Neutro de un devanado de clase 400 kV dimensionado a Um ${m[1]} kV (en Turquía y Portugal es habitual 126; en Brasil a 440/500 kV, 72.5); decide la especificación de pedido (OS).`,
-      tr: `400 kV sınıfı sargının nötrü Um ${m[1]} kV ile seçildi (Türkiye ve Portekiz'de genellikle 126; Brezilya'da 440/500 kV için 72.5); sipariş şartnamesi (OS) belirler.`,
-      id: `Netral belitan kelas 400 kV dipilih pada Um ${m[1]} kV (di Turki dan Portugal biasanya 126; di Brasil 440/500 kV biasanya 72.5); spesifikasi pesanan (OS) yang menentukan.`,
+      vi: `Thiếu cách điện trung tính: tự điền Um ${m[1]} kV (Brazil thường dùng 72.5 kV).`,
+      es: `Neutro sin dato: Um ${m[1]} kV automático (Brasil suele usar 72.5 kV).`,
+      tr: `Nötr yalıtımı yok: Um ${m[1]} kV girildi (Brezilya genelde 72.5 kV).`,
+      id: `Isolasi netral kosong: Um ${m[1]} kV otomatis (Brasil biasa memakai 72.5 kV).`,
     }),
   ],
+
   [
     /^MV line: no earth insulation given, Um ([\d.]+) kV auto-filled\.$/,
     (m) => ({
@@ -284,96 +300,106 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Neutral-end regulation is variable flux: current and Ust are taken at the worst tap \(flux (\d+) % of rated\), and the tertiary voltage moves with the tap\. Check the maker's per-tap table\.$/,
-    (m) => ({
-      vi: `Điều chỉnh ở đầu trung tính là từ thông thay đổi: dòng điện và Ust lấy ở nấc bất lợi nhất (từ thông ${m[1]} % định mức), điện áp cuộn thứ ba thay đổi theo nấc. Hãy đối chiếu bảng từng nấc của nhà sản xuất.`,
-      es: `La regulación en el neutro es de flujo variable: la corriente y la Ust se toman en la toma más desfavorable (flujo ${m[1]} % del nominal) y la tensión del terciario cambia con la toma. Compruebe la tabla por toma del fabricante.`,
-      tr: `Nötr ucundan ayar değişken akılıdır: akım ve Ust en elverişsiz kademede alındı (akı anma değerinin %${m[1]}'i), tersiyer gerilimi kademeyle değişir. Üreticinin kademe tablosuyla karşılaştırın.`,
-      id: `Pengaturan di ujung netral adalah fluks variabel: arus dan Ust diambil pada tap terburuk (fluks ${m[1]} % dari pengenal), dan tegangan tersier berubah mengikuti tap. Periksa tabel per tap dari pabrikan.`,
-    }),
-  ],
-  [
-    /^Current taken at the lowest tap, Ust at the rated tap\. Check each tap against the maker's tap table\.$/,
+    /^Neutral-end taps: variable flux, sized on the worst tap; check the maker's table\.$/,
     () => ({
-      vi: "Dòng điện lấy ở nấc thấp nhất, Ust lấy ở nấc định mức. Hãy đối chiếu từng nấc với bảng nấc của nhà sản xuất.",
-      es: "Corriente tomada en la toma más baja y Ust en la toma nominal. Compruebe cada toma con la tabla del fabricante.",
-      tr: "Akım en düşük kademede, Ust anma kademesinde alındı. Her kademeyi üreticinin kademe tablosuyla karşılaştırın.",
-      id: "Arus diambil pada tap terendah, Ust pada tap pengenal. Periksa tiap tap dengan tabel tap pabrikan.",
+      vi: `Điều áp ở trung tính: từ thông thay đổi, tính ở nấc xấu nhất; đối chiếu bảng nấc.`,
+      es: `Flujo variable en el neutro: se usa la peor toma; vea la tabla del fabricante.`,
+      tr: `Nötr ucunda değişken akı: en kötü kademe alındı; üretici tablosuna bakın.`,
+      id: `Fluks variabel di netral: dihitung pada tap terburuk; cek tabel tap pabrikan.`,
     }),
   ],
+
   [
-    /^OS Imax ([\d.]+) A is below the rated ([\d.]+) A: not used, sized on the full-range ([\d.]+) A\. Check the OS\.$/,
+    /^Autotransformer Ust (\d+) V at the rated tap; this type stops at (\d+) V\.$/,
     (m) => ({
-      vi: `Imax trong OS ${m[1]} A thấp hơn dòng định mức ${m[2]} A: không dùng, chọn theo dòng toàn dải ${m[3]} A. Kiểm tra OS.`,
-      es: `La Imax de la OS, ${m[1]} A, es menor que la nominal de ${m[2]} A: no se usa, dimensionado con los ${m[3]} A de todo el rango. Revise la OS.`,
-      tr: `OS Imax ${m[1]} A, ${m[2]} A anma akımının altında: kullanılmadı, tüm aralık akımı ${m[3]} A ile seçildi. OS'yi kontrol edin.`,
-      id: `Imax OS ${m[1]} A di bawah arus pengenal ${m[2]} A: tidak dipakai, dipilih pada arus seluruh rentang ${m[3]} A. Periksa OS.`,
+      vi: `Ust MBA tự ngẫu ở nấc định mức là ${m[1]} V; loại này chỉ chịu đến ${m[2]} V.`,
+      es: `Ust del autotransformador: ${m[1]} V en la toma nominal; este tipo llega a ${m[2]} V.`,
+      tr: `Ototrafo Ust anma kademesinde ${m[1]} V; bu tip en fazla ${m[2]} V taşır.`,
+      id: `Ust autotrafo ${m[1]} V pada tap pengenal; tipe ini hanya sampai ${m[2]} V.`,
     }),
   ],
+
   [
-    /^OS Imax ([\d.]+) A is below the full-range ([\d.]+) A: the maker caps the current below −([\d.]+)% \(maximum-current tapping\)\. Sized on the OS figure\.$/,
+    /^OS Imax ([\d.]+) A is below the rated current: sized on ([\d.]+) A calculated\. Check the OS\.$/,
     (m) => ({
-      vi: `Imax trong OS ${m[1]} A thấp hơn ${m[2]} A của toàn dải: nhà sản xuất giới hạn dòng dưới −${m[3]}% (nấc dòng cực đại). Chọn theo số OS.`,
-      es: `La Imax de la OS, ${m[1]} A, es menor que los ${m[2]} A de todo el rango: el fabricante limita la corriente por debajo de −${m[3]}% (toma de corriente máxima). Dimensionado con el valor de la OS.`,
-      tr: `OS Imax ${m[1]} A, tam aralıktaki ${m[2]} A'nın altında: üretici akımı −%${m[3]} altında sınırlıyor (maksimum akım kademesi). OS değerine göre seçildi.`,
-      id: `Imax OS ${m[1]} A di bawah ${m[2]} A rentang penuh: pabrikan membatasi arus di bawah −${m[3]}% (tap arus maksimum). Dipilih pada angka OS.`,
+      vi: `Imax OS ${m[1]} A thấp hơn dòng định mức: chọn theo ${m[2]} A tính được. Kiểm tra OS.`,
+      es: `Imax de la OS ${m[1]} A bajo la nominal: dimensionado con ${m[2]} A calculados. Revise la OS.`,
+      tr: `OS Imax ${m[1]} A anma akımının altında: hesaplanan ${m[2]} A ile seçildi. OS'yi kontrol edin.`,
+      id: `Imax OS ${m[1]} A di bawah arus pengenal: dipilih pada ${m[2]} A hitungan. Periksa OS.`,
     }),
   ],
+
   [
-    /^OS Imax ([\d.]+) A is far above the full-range ([\d.]+) A: line current or a data error\? Sized on the OS figure\.$/,
+    /^OS Imax ([\d.]+) A < ([\d.]+) A calculated: read as capped below −([\d.]+)%, sized on the OS\.$/,
     (m) => ({
-      vi: `Imax trong OS ${m[1]} A cao hơn nhiều so với ${m[2]} A của toàn dải: dòng dây hay lỗi số liệu? Chọn theo số OS.`,
-      es: `La Imax de la OS, ${m[1]} A, está muy por encima de los ${m[2]} A de todo el rango: ¿corriente de línea o error de datos? Dimensionado con el valor de la OS.`,
-      tr: `OS Imax ${m[1]} A, tam aralıktaki ${m[2]} A'nın çok üstünde: hat akımı mı, veri hatası mı? OS değerine göre seçildi.`,
-      id: `Imax OS ${m[1]} A jauh di atas ${m[2]} A rentang penuh: arus saluran atau salah data? Dipilih pada angka OS.`,
+      vi: `Imax OS ${m[1]} A < ${m[2]} A tính được: coi như giới hạn dưới −${m[3]}%, chọn theo OS.`,
+      es: `Imax de la OS ${m[1]} A < ${m[2]} A calculados: limitada bajo −${m[3]}%, según la OS.`,
+      tr: `OS Imax ${m[1]} A < hesaplanan ${m[2]} A: −%${m[3]} altı sınırlı sayıldı, OS'ye göre.`,
+      id: `Imax OS ${m[1]} A < ${m[2]} A hitungan: dianggap dibatasi di bawah −${m[3]}%, sesuai OS.`,
     }),
   ],
+
+  [
+    /^OS Imax ([\d.]+) A ≫ ([\d.]+) A calculated: line current or typo\? Sized on the OS\.$/,
+    (m) => ({
+      vi: `Imax OS ${m[1]} A ≫ ${m[2]} A tính được: dòng dây hay gõ nhầm? Chọn theo OS.`,
+      es: `Imax de la OS ${m[1]} A ≫ ${m[2]} A calculados: ¿corriente de línea o errata? Según la OS.`,
+      tr: `OS Imax ${m[1]} A ≫ hesaplanan ${m[2]} A: hat akımı mı, yazım hatası mı? OS'ye göre.`,
+      id: `Imax OS ${m[1]} A ≫ ${m[2]} A hitungan: arus saluran atau salah ketik? Sesuai OS.`,
+    }),
+  ],
+
   [
     /^OS Ust (\d+) V is below the (\d+) V from the rating and step\. Sized on (\d+) V\.$/,
     (m) => ({
-      vi: `Ust trong OS ${m[1]} V thấp hơn ${m[2]} V tính từ công suất và nấc. Chọn theo ${m[3]} V.`,
-      es: `La Ust de la OS, ${m[1]} V, es menor que los ${m[2]} V de la potencia y el escalón. Dimensionado con ${m[3]} V.`,
-      tr: `OS Ust ${m[1]} V, güç ve kademeden çıkan ${m[2]} V değerinin altında. ${m[3]} V ile seçildi.`,
+      vi: `Ust OS ${m[1]} V thấp hơn ${m[2]} V tính từ công suất và nấc. Chọn theo ${m[3]} V.`,
+      es: `La Ust de la OS ${m[1]} V es menor que los ${m[2]} V calculados. Se usa ${m[3]} V.`,
+      tr: `OS Ust ${m[1]} V, güç ve kademeden çıkan ${m[2]} V'un altında. ${m[3]} V ile seçildi.`,
       id: `Ust OS ${m[1]} V di bawah ${m[2]} V dari rating dan tap. Dipilih pada ${m[3]} V.`,
     }),
   ],
+
   [
-    /^OS Ust (\d+) V looks like a line value; the physical step is (\d+) V\. Sized on the OS figure\.$/,
+    /^OS Ust (\d+) V looks like a line value \(phase step (\d+) V\)\. Sized on the OS figure\.$/,
     (m) => ({
-      vi: `Ust trong OS ${m[1]} V giống giá trị điện áp dây; điện áp nấc thực là ${m[2]} V. Chọn theo số OS.`,
-      es: `La Ust de la OS, ${m[1]} V, parece un valor de línea; el escalón real es ${m[2]} V. Dimensionado con el valor de la OS.`,
-      tr: `OS Ust ${m[1]} V hat değeri gibi görünüyor; gerçek kademe ${m[2]} V. OS değerine göre seçildi.`,
-      id: `Ust OS ${m[1]} V tampak seperti nilai saluran; tegangan tap sebenarnya ${m[2]} V. Dipilih pada angka OS.`,
+      vi: `Ust OS ${m[1]} V giống điện áp dây (nấc pha ${m[2]} V). Chọn theo số OS.`,
+      es: `La Ust de la OS ${m[1]} V parece de línea (escalón de fase ${m[2]} V). Según la OS.`,
+      tr: `OS Ust ${m[1]} V hat değeri gibi (faz kademesi ${m[2]} V). OS değerine göre seçildi.`,
+      id: `Ust OS ${m[1]} V seperti nilai saluran (tap fasa ${m[2]} V). Dipilih pada angka OS.`,
     }),
   ],
+
   // 2026-11-04 final ENGINE-12: the step a stated Ust implies.
   [
-    /^OS Ust (\d+) V is ([\d.]+) % per step, not the ([\d.]+) % default; lowest tap sized on ([\d.]+) %\.$/,
+    /^OS Ust (\d+) V means ([\d.]+) % per step, not ([\d.]+) %: lowest tap sized on ([\d.]+) %\.$/,
     (m) => ({
-      vi: `Ust trong OS ${m[1]} V là ${m[2]} % mỗi nấc, không phải ${m[3]} % mặc định; dòng ở nấc thấp nhất tính theo ${m[4]} %.`,
-      es: `La Ust de la OS, ${m[1]} V, es ${m[2]} % por escalón, no el ${m[3]} % por defecto; la toma más baja se dimensiona con ${m[4]} %.`,
-      tr: `OS Ust ${m[1]} V kademe başına %${m[2]}, varsayılan %${m[3]} değil; en düşük kademe %${m[4]} ile boyutlandırıldı.`,
-      id: `Ust OS ${m[1]} V adalah ${m[2]} % per tap, bukan ${m[3]} % bawaan; tap terendah dihitung pada ${m[4]} %.`,
+      vi: `Ust OS ${m[1]} V ứng với ${m[2]} % mỗi nấc, không phải ${m[3]} %: nấc thấp nhất tính ${m[4]} %.`,
+      es: `La Ust de la OS ${m[1]} V es ${m[2]} % por escalón, no ${m[3]} %: toma más baja a ${m[4]} %.`,
+      tr: `OS Ust ${m[1]} V kademe başına %${m[2]}, %${m[3]} değil: en düşük kademe %${m[4]} ile.`,
+      id: `Ust OS ${m[1]} V = ${m[2]} % per tap, bukan ${m[3]} %: tap terendah dihitung ${m[4]} %.`,
     }),
   ],
+
   [
-    /^OS Ust (\d+) V is ([\d.]+) % per step, not the stated ([\d.]+) %; lowest tap sized on ([\d.]+) %\. Check the OS\.$/,
+    /^OS Ust (\d+) V means ([\d.]+) % per step, not the stated ([\d.]+) %\. Check the OS\.$/,
     (m) => ({
-      vi: `Ust trong OS ${m[1]} V là ${m[2]} % mỗi nấc, không khớp ${m[3]} % đã cho; dòng ở nấc thấp nhất tính theo ${m[4]} %. Kiểm tra OS.`,
-      es: `La Ust de la OS, ${m[1]} V, es ${m[2]} % por escalón, no el ${m[3]} % indicado; la toma más baja se dimensiona con ${m[4]} %. Revise la OS.`,
-      tr: `OS Ust ${m[1]} V kademe başına %${m[2]}, belirtilen %${m[3]} değil; en düşük kademe %${m[4]} ile boyutlandırıldı. OS'yi kontrol edin.`,
-      id: `Ust OS ${m[1]} V adalah ${m[2]} % per tap, bukan ${m[3]} % yang dinyatakan; tap terendah dihitung pada ${m[4]} %. Periksa OS.`,
+      vi: `Ust OS ${m[1]} V ứng với ${m[2]} % mỗi nấc, khác ${m[3]} % đã cho. Kiểm tra OS.`,
+      es: `La Ust de la OS ${m[1]} V es ${m[2]} % por escalón, no el ${m[3]} % indicado. Revise la OS.`,
+      tr: `OS Ust ${m[1]} V kademe başına %${m[2]}, belirtilen %${m[3]} değil. OS'yi kontrol edin.`,
+      id: `Ust OS ${m[1]} V = ${m[2]} % per tap, bukan ${m[3]} % yang diberikan. Periksa OS.`,
     }),
   ],
+
   [
-    /^Tap changer in the middle of the winding: no earth insulation given, Um ([\d.]+) kV auto-filled from the line end\.$/,
+    /^Mid-winding: no earth insulation given, Um ([\d.]+) kV auto-filled from the line end\.$/,
     (m) => ({
-      vi: `Bộ điều áp ở giữa cuộn dây, chưa có cách điện với đất: tự điền Um ${m[1]} kV theo đầu dây.`,
-      es: `Cambiador en el centro del devanado sin aislamiento a tierra: Um ${m[1]} kV automático, como en línea.`,
-      tr: `Kademe değiştirici sargı ortasında, toprak yalıtımı yok: hat ucuna göre Um ${m[1]} kV otomatik girildi.`,
-      id: `Tap changer di tengah belitan, isolasi ke tanah kosong: Um ${m[1]} kV otomatis seperti ujung saluran.`,
+      vi: `Giữa cuộn dây, chưa có cách điện với đất: tự điền Um ${m[1]} kV theo đầu dây.`,
+      es: `Centro del devanado sin aislamiento a tierra: Um ${m[1]} kV, como en línea.`,
+      tr: `Sargı ortası, toprak yalıtımı yok: hat ucuna göre Um ${m[1]} kV girildi.`,
+      id: `Tengah belitan, isolasi ke tanah kosong: Um ${m[1]} kV seperti ujung saluran.`,
     }),
   ],
+
   [
     /^No neutral insulation: Um ([\d.]+) kV auto-filled\.$/,
     (m) => ({
@@ -448,32 +474,38 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Needs the maker's technical review: (.+)\.$/,
-    (m) => ({
-      vi: `Cần nhà sản xuất xét duyệt kỹ thuật riêng: ${m[1]}.`,
-      es: `Requiere revisión técnica del fabricante: ${m[1]}.`,
-      tr: `Üretici teknik incelemesi gerekli: ${m[1]}.`,
-      id: `Perlu tinjauan teknis pabrikan: ${m[1]}.`,
-    }),
+    /^Maker review needed: (.+)\.$/,
+    (m) => {
+      const it = (l: keyof typeof REVIEW_ITEM) => REVIEW_ITEM[l].reduce((s, [a, b]) => s.split(a).join(b), m[1]!);
+      return {
+        vi: `Cần nhà sản xuất duyệt: ${it("vi")}.`,
+        es: `Requiere revisión del fabricante: ${it("es")}.`,
+        tr: `Üretici incelemesi gerekli: ${it("tr")}.`,
+        id: `Perlu tinjauan pabrikan: ${it("id")}.`,
+      };
+    },
   ],
+
   [
-    /^Change-over selector above 110 kV: check with an engineer whether a tie-in resistor is needed\.$/,
+    /^Change-over selector above 110 kV: ask an engineer about a tie-in resistor\.$/,
     () => ({
-      vi: "Bộ chọn đảo chiều trên 110 kV: hỏi kỹ sư xem có cần điện trở ghim thế không.",
-      es: "Preselector por encima de 110 kV: consulte con un ingeniero si hace falta la resistencia de fijación de potencial.",
-      tr: "110 kV üzeri ön seçici: potansiyel bağlama direncinin gerekip gerekmediğini bir mühendisle kontrol edin.",
-      id: "Pemilih pembalik di atas 110 kV: tanyakan ke insinyur apakah perlu resistor pengikat potensial.",
+      vi: `Bộ chọn đảo chiều trên 110 kV: hỏi kỹ sư về điện trở ghim thế.`,
+      es: `Preselector sobre 110 kV: consulte a ingeniería la resistencia de fijación.`,
+      tr: `110 kV üzeri ön seçici: potansiyel direncini bir mühendise sorun.`,
+      id: `Pemilih pembalik di atas 110 kV: tanyakan insinyur soal resistor pengikat.`,
     }),
   ],
+
   [
     /^Stated Um ([\d.]+) kV is below the system class Um ([\d.]+) kV at this point\. Check the OS\.$/,
     (m) => ({
       vi: `Um đã chọn ${m[1]} kV thấp hơn cấp hệ thống Um ${m[2]} kV tại điểm này. Kiểm tra OS.`,
-      es: `La Um indicada ${m[1]} kV está por debajo de la clase del sistema Um ${m[2]} kV en este punto. Revise la OS.`,
-      tr: `Belirtilen Um ${m[1]} kV, bu noktadaki sistem sınıfı Um ${m[2]} kV değerinin altında. OS'u kontrol edin.`,
+      es: `La Um indicada ${m[1]} kV es menor que la del sistema aquí (${m[2]} kV). Revise la OS.`,
+      tr: `Belirtilen Um ${m[1]} kV, buradaki sistem sınıfı ${m[2]} kV'nin altında. OS'yi kontrol edin.`,
       id: `Um yang disebut ${m[1]} kV di bawah kelas sistem Um ${m[2]} kV di titik ini. Periksa OS.`,
     }),
   ],
+
   [
     /^No (OCTC|OLTC) family matches this mounting \/ medium combination\. Adjust filters or contact engineering\.$/,
     (m) => ({

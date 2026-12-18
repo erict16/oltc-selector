@@ -201,7 +201,7 @@ describe("r2 engine notes are translated", () => {
     expect(notes.some((n) => n.startsWith("Contact 6x5"))).toBe(true);
     expect(notes.some((n) => n.includes("drum OCTC is sold for star"))).toBe(true);
     expect(notes.some((n) => n.startsWith("Positions must be"))).toBe(true);
-    expect(notes.some((n) => n.includes("is below the Um 252 kV default D"))).toBe(true);
+    expect(notes.some((n) => n.includes("(Um 252 kV default: D)"))).toBe(true);
     expect(notes.some((n) => n.includes("raised one step"))).toBe(true);
   });
   it.each(["vi", "es", "tr", "id"] as const)("every note has a %s translation", (lang) => {

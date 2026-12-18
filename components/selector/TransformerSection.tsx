@@ -93,6 +93,19 @@ export function TransformerSection({
               </span>
             ) : null}
           </Field>
+          {/* Right under the tap point it depends on (2026-12-19 Eric). */}
+          {kind === "auto" && (tapPoint === "neutral" || tapPoint === "auto_junction") ? (
+            <Field label={t(lang, "autoReg")}>
+              <FieldSelect
+                className={controlClass}
+                value={autoReg}
+                onChange={(e) => setAutoReg(e.target.value as RegulatedSide)}
+              >
+                <option value="hv">{t(lang, "autoRegHv")}</option>
+                <option value="mv">{t(lang, "autoRegMv")}</option>
+              </FieldSelect>
+            </Field>
+          ) : null}
           {kind === "two_winding" ? (
             <Field label={t(lang, "winding")}>
               <FieldSelect
@@ -119,18 +132,6 @@ export function TransformerSection({
                 kvValue={mvKv}
                 onKv={setMvKv}
               />
-              {tapPoint === "neutral" ? (
-                <Field label={t(lang, "autoReg")}>
-                  <FieldSelect
-                    className={controlClass}
-                    value={autoReg}
-                    onChange={(e) => setAutoReg(e.target.value as RegulatedSide)}
-                  >
-                    <option value="hv">{t(lang, "autoRegHv")}</option>
-                    <option value="mv">{t(lang, "autoRegMv")}</option>
-                  </FieldSelect>
-                </Field>
-              ) : null}
             </>
           ) : (
             <KvField

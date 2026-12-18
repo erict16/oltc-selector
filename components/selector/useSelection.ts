@@ -13,7 +13,7 @@ import {
 import { formSelectInput, formSpec, type FormState } from "@/lib/formState";
 import { t, type Lang } from "@/lib/i18n";
 import { localizeNote, notesFor } from "@/lib/noteI18n";
-import { deriveDuty, type DutyBasis } from "@/lib/transformer";
+import { autoStepNote, deriveDuty, type DutyBasis } from "@/lib/transformer";
 import type { ModelResult, SelectInput, SelectOutput } from "@/lib/types";
 
 /** Stands in for the duty when the sizing itself threw. */
@@ -185,6 +185,9 @@ export function selectionFor(
             : []),
           ...notesFor(lang, primary.cautionsZh, primary.cautionsEn),
           ...(duty.ok ? notesFor(lang, duty.cautionsZh, duty.cautionsEn) : []),
+          ...((n) => (n ? notesFor(lang, [n.zh], [n.en]) : []))(
+            pickedDutyA != null ? safe(() => autoStepNote(duty, primary, pickedDutyA), null) : null,
+          ),
         ]
       : []
   )
