@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.5.4 (2026-12-21)
+
+- Autotransformer stress bench (`lib/autoStress.test.ts`): 48 duties written as customer inquiries from IEC 60214-2, published maker guides and tenders, and 13 own orders (no names); hand-worked keys, then five blind agents answered through the plugin. Every row also checks the page link opens the same type.
+- MV-line taps regulating HV, MV held (IEC 60214-2 §5.2 fig. 4b): `--tap mv-line --regulates hv` takes the MV current on every tap and the variable-flux step at the top tap, as the junction-MV path with r = 1 (230 MVA 230/115 ±8×1.25 %: 1154.7 A / 922.2 V, was 1283.0 A / 829.9 V). The page shows 调压侧 for 中压出线 too, its own field (`autoRegLine`, hash `arl`, default MV) so older links keep their meaning.
+- Autotransformer earth withstand (`--earth-li/-ac`) alone sets the switch class (`umForEarthInsulation`): 550/230 at a junction is 126, not the 170 floor; the "not given" caution goes.
+- Autotransformer neutrals pass `tapWindingKv` = HV, so the 330 kV-class grade step and the 400 kV-class SHZV preference apply (every auto neutral sold on 330–500 kV was C or D). r2Engine and autoBench case 29 updated (72.5B → 72.5C).
+- Page link on the current path: the step % is scaled until the page's own Ust equals the stated one; an autotransformer without HV/MV used to read 500 V as 3143 V on the 220 kV default.
+- A stated Um is compared by its catalogue class (`catalogueClassOfUm`: 123 → 126, 24 → 40.5); an assumed autotransformer neutral class sets no rule floor.
+- Neutral 126 kV caution drops "Brazil often uses 72.5 kV" for "many projects use 72.5 kV"; tap-point mismatch errors list the tap points per kind and how to enter an HV line-end tap; `review.request` follows `lang`.
+- Skill: `regulates` with junction and mv-line, one unit's MVA for a bank, HV line end as two-winding line end, maker figures in `os_imax` / `ust`, US reduced capacity as `basis rated` (not at a neutral), loaded tertiary asks for the worst-tap current.
+- Palette: one cool grey scale and one cobalt (#2864a8) with status colours only where the user acts; 裕度充足 keeps its green, calmer; dark mode rebuilt on charcoal layers with softer text and accent; the select arrow, language-menu shadow, phone dock button and changelog chart follow the theme.
+- Page font back to IBM Plex Sans with the system Chinese face.
+
 ## 3.5.3 (2026-12-20)
 
 - Each calculation step aligns its heading with the numbered circle throughout the reveal.

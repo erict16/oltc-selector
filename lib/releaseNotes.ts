@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.5.4": { day: "2026-12-21" },
   "3.5.3": { day: "2026-12-20", image: "/changelog/v3.5.3.webp", size: [2314, 1472] },
   "3.5.1": { day: "2026-12-19", image: "/changelog/v3.5.1.webp", size: [1600, 849] },
   "3.5.0": { day: "2026-12-18" },
@@ -61,6 +62,28 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.5.4",
+      date: "2026-12",
+      title: "自耦变选型更准，网页配色更干净",
+      groups: [
+        { kind: "new", items: [
+          "自耦变开关在中压出线时，也可以选「调压侧」了：调高压时按中压不变、变磁通计算，电流各档相同，级电压取最高档。",
+        ] },
+        { kind: "imp", items: [
+          "自耦变填了对地耐压，就按耐压定开关设备电压，不再一律按 170 kV。",
+          "330 kV 级以上自耦变中性点调压，选择器等级自动上调一级，与已售订单一致。",
+          "网页只用一种灰和一种蓝，深色模式的底色、文字和强调色都重新调过。",
+          "用 AI 选型插件选自耦变时，单相组、高压线端和美标降容量都能正确填。",
+        ] },
+        { kind: "fix", items: [
+          "按电流填写的自耦变，打开选型链接时型号与 AI 选型插件的回答一致了。",
+          "填 123 kV 等 IEC 电压时，按所属等级比较，不再误报低于系统等级。",
+          "用中文对话时，AI 选型插件列出的待补资料也用中文。",
+          "按真实询价写了 48 个自耦变工况来压力测试选型程序，其中 13 条来自已售订单，电流和级电压与手算全部一致。",
+        ] },
+      ],
+    },
     {
       version: "3.5.3",
       date: "2026-12",
@@ -519,6 +542,28 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.5.4",
+      date: "2026-12",
+      title: "Sharper autotransformer selection and a calmer page",
+      groups: [
+        { kind: "new", items: [
+          "An autotransformer tapped in the MV line now has “Regulated voltage”: with HV, the current is the same on every tap and the step is taken at the top tap.",
+        ] },
+        { kind: "imp", items: [
+          "A stated earth withstand on an autotransformer now sets its Um, instead of 170 kV every time.",
+          "Autotransformer neutrals of 330 kV class and above get one selector grade higher, as sold.",
+          "The page uses one grey and one blue; dark mode has new surfaces, text and accent colors.",
+          "With the AI Agent Plugin, single-phase banks, HV line-end taps and US reduced capacity are entered correctly.",
+        ] },
+        { kind: "fix", items: [
+          "Autotransformers entered by current now open the same type on the page as in the AI Agent Plugin’s answer.",
+          "A stated IEC Um such as 123 kV is compared by its class and no longer reported as too low.",
+          "In Chinese chats, the AI Agent Plugin lists the missing data in Chinese.",
+          "48 autotransformer duties written as real inquiries, 13 from orders, stress-tested the selector; every current and step voltage matches the hand calculation.",
+        ] },
+      ],
+    },
     {
       version: "3.5.3",
       date: "2026-12",
@@ -982,6 +1027,28 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.5.4",
+      date: "2026-12",
+      title: "Chọn cho máy tự ngẫu chính xác hơn, trang gọn màu hơn",
+      groups: [
+        { kind: "new", items: [
+          "Máy tự ngẫu đặt bộ chuyển nấc trên đường trung áp nay có “Phía điều chỉnh”: chọn cao áp thì dòng mọi nấc như nhau, điện áp nấc lấy ở nấc cao nhất.",
+        ] },
+        { kind: "imp", items: [
+          "Máy tự ngẫu có ghi cách điện chịu đựng với đất thì Um lấy theo đó, không còn luôn là 170 kV.",
+          "Trung tính máy tự ngẫu từ cấp 330 kV trở lên được nâng bộ chọn một cấp, như các đơn đã bán.",
+          "Trang chỉ dùng một màu xám và một màu xanh; chế độ tối có nền, chữ và màu nhấn mới.",
+          "Với Plugin AI, bộ ba máy một pha, nấc ở đầu cao áp và giảm công suất kiểu Mỹ đều nhập đúng.",
+        ] },
+        { kind: "fix", items: [
+          "Máy tự ngẫu nhập theo dòng điện nay mở trên trang đúng loại mà Plugin AI đã trả lời.",
+          "Um theo IEC như 123 kV được so theo cấp của nó, không còn báo thấp sai.",
+          "Khi trò chuyện bằng tiếng Trung, Plugin AI liệt kê dữ liệu còn thiếu bằng tiếng Trung.",
+          "48 trường hợp máy tự ngẫu viết như yêu cầu thật, 13 từ đơn hàng, đã thử tải bộ chọn; mọi dòng và điện áp nấc khớp tính tay.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.3",
       date: "2026-12",
       title: "Xem cách tính ra kết quả",
@@ -1441,6 +1508,28 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.5.4",
+      date: "2026-12",
+      title: "Selección de autotransformadores más precisa y una página más sobria",
+      groups: [
+        { kind: "new", items: [
+          "Un autotransformador con cambiador en la línea MT tiene ahora «Tensión regulada»: con AT, la corriente es igual en cada toma y el escalón se toma en la más alta.",
+        ] },
+        { kind: "imp", items: [
+          "En un autotransformador, el aislamiento a tierra indicado fija ahora la Um, en vez de 170 kV siempre.",
+          "Los neutros de autotransformador de 330 kV o más suben un grado de selector, como en los pedidos.",
+          "La página usa un gris y un azul; el modo oscuro tiene nuevos fondos, textos y acentos.",
+          "Con el complemento AI, bancos monofásicos, tomas en el extremo AT y capacidad reducida de EE. UU. se introducen bien.",
+        ] },
+        { kind: "fix", items: [
+          "Los autotransformadores introducidos por corriente abren en la página el mismo tipo que da el complemento AI.",
+          "Una Um IEC como 123 kV se compara por su clase y ya no se señala como baja.",
+          "En chats en chino, el complemento AI enumera en chino los datos que faltan.",
+          "48 casos de autotransformador escritos como consultas reales, 13 de pedidos, pusieron a prueba el selector; corrientes y escalones coinciden con el cálculo a mano.",
+        ] },
+      ],
+    },
     {
       version: "3.5.3",
       date: "2026-12",
@@ -1904,6 +1993,28 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.5.4",
+      date: "2026-12",
+      title: "Daha isabetli ototransformatör seçimi, daha sade bir sayfa",
+      groups: [
+        { kind: "new", items: [
+          "OG hattında kademe değiştiricisi olan ototransformatörde artık «Ayarlanan taraf» var: YG seçilince akım her kademede aynı, kademe gerilimi en üst kademede alınır.",
+        ] },
+        { kind: "imp", items: [
+          "Ototransformatörde belirtilen toprağa karşı dayanım artık Um’yi belirler, her seferinde 170 kV değil.",
+          "330 kV ve üzeri ototransformatör nötrlerinde seçici sınıfı, satılanlar gibi bir kademe yükselir.",
+          "Sayfa tek bir gri ve tek bir mavi kullanır; koyu modun zemin, yazı ve vurgu renkleri yenilendi.",
+          "AI eklentisiyle tek fazlı gruplar, YG hat ucu kademeleri ve ABD tipi azaltılmış güç doğru girilir.",
+        ] },
+        { kind: "fix", items: [
+          "Akımla girilen ototransformatörler sayfada AI eklentisinin verdiği tipi açar.",
+          "123 kV gibi bir IEC Um’si sınıfına göre karşılaştırılır, artık yanlışlıkla düşük denmez.",
+          "Çince sohbetlerde AI eklentisi eksik bilgileri Çince listeler.",
+          "Gerçek sorgular gibi yazılmış 48 ototransformatör durumu, 13’ü siparişlerden, seçiciyi zorladı; tüm akım ve kademe gerilimleri el hesabıyla uyuşuyor.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.3",
       date: "2026-12",
       title: "Her sonucun nasıl hesaplandığını görün",
@@ -2363,6 +2474,28 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.5.4",
+      date: "2026-12",
+      title: "Pemilihan autotrafo lebih tepat, halaman lebih bersih",
+      groups: [
+        { kind: "new", items: [
+          "Autotrafo dengan OLTC di saluran TM kini punya «Sisi yang diatur»: bila TT, arus sama di setiap tap dan tegangan per tap diambil di tap tertinggi.",
+        ] },
+        { kind: "imp", items: [
+          "Ketahanan isolasi ke tanah yang disebut kini menentukan Um autotrafo, bukan selalu 170 kV.",
+          "Netral autotrafo kelas 330 kV ke atas naik satu tingkat selektor, sesuai pesanan yang terjual.",
+          "Halaman hanya memakai satu abu-abu dan satu biru; mode gelap punya latar, teks, dan aksen baru.",
+          "Dengan Plugin AI, bank satu fasa, tap di ujung TT, dan kapasitas berkurang ala AS diisi dengan benar.",
+        ] },
+        { kind: "fix", items: [
+          "Autotrafo yang diisi menurut arus kini membuka tipe yang sama di halaman dengan jawaban Plugin AI.",
+          "Um IEC seperti 123 kV dibandingkan menurut kelasnya dan tak lagi disebut terlalu rendah.",
+          "Dalam obrolan berbahasa Mandarin, Plugin AI menuliskan data yang kurang dalam bahasa Mandarin.",
+          "48 kasus autotrafo yang ditulis seperti permintaan nyata, 13 dari pesanan, menguji pemilih; semua arus dan tegangan per tap cocok dengan hitungan tangan.",
+        ] },
+      ],
+    },
     {
       version: "3.5.3",
       date: "2026-12",
