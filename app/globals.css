@@ -10,25 +10,29 @@
   --font-display: var(--font-sans);
   --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
   --font-type: var(--font-sans);
-  --color-paper: #eef1f4;
-  --color-field: #f6f8fa;
-  --color-card-rule: #d9dfe5;
-  --color-ink: #15212e;
-  --color-ink-2: #2e3b49;
-  --color-muted: #5b6876;
-  /* 5.0:1 on the paper page (was #7a8692, 3.3:1). */
-  --color-caption: #5b6876;
-  --color-rule: #dde3e9;
-  --color-rule-2: #c6cfd8;
-  --color-soft: oklch(96.5% 0.008 250);
-  --color-accent: oklch(48.2% 0.114 246.7);
-  --color-accent-ink: oklch(99% 0.01 250);
-  --color-graphite: oklch(22% 0.016 260);
-  --color-ok: oklch(54% 0.1 160);
-  --color-warn: #9a5a00;
-  --color-warn-bg: #fff5e1;
-  --color-danger: #b42318;
-  --color-err: oklch(48% 0.16 25);
+  /* Colour (2026-12-21): one cool ink scale, one cobalt accent, and the
+     status hues only where the user must act. Every other place (bars,
+     badges, the working, the changelog) takes ink tints or the accent.
+     Text on white: ink 17.3, ink-2 10.8, muted 5.7, accent 6.0, warn 5.7,
+     danger 6.5. */
+  --color-paper: #f4f6f8;
+  --color-field: #f9fafc;
+  --color-card-rule: #e3e6ea;
+  --color-ink: #151b23;
+  --color-ink-2: #373e48;
+  --color-muted: #5f6772;
+  --color-caption: #5f6772;
+  --color-rule: #e6e9ec;
+  --color-rule-2: #dadee3;
+  --color-soft: #f1f3f5;
+  --color-accent: #2864a8;
+  --color-accent-ink: #fff;
+  --color-graphite: #151b23;
+  --color-ok: #357153;
+  --color-warn: #8d5d1c;
+  --color-warn-bg: #fdf6e8;
+  --color-danger: #a83630;
+  --color-err: #a83630;
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 10px;
@@ -40,26 +44,27 @@
 :root {
   --surface: #fff;
   --surface-rgb: 255 255 255;
-  --surface-2: #f8fafc;
-  --surface-3: #f1f4f8;
-  --surface-hover: #e6eaf0;
+  --surface-2: #f9fafc;
+  --surface-3: #f1f3f5;
+  --surface-hover: #e7eaee;
   --doc-bg: #fff;
-  --ink-rgb: 15 27 51;
-  --shadow-rgb: 15 27 51;
+  --ink-rgb: 21 27 35;
+  --shadow-rgb: 21 27 35;
   --on-ink: #fff;
-  --ink-hover: #26364a;
-  --icon-soft: #7d8898;
-  --control-hover-line: #aab3c1;
-  --sketch-dot: #d9e0ea;
-  --land-band-end: #f5f7fb;
-  --land-title-end: oklch(38% 0.05 258);
-  --caution-ink: oklch(36% 0.07 65);
-  --now-bg: oklch(95.5% 0.025 160);
-  --now-ink: oklch(42% 0.1 160);
-  --pulse-hi: #0369a1;
-  --pulse-lo: #bae6fd;
-  --bar-fill: #0284c7;
-  --bar-tight: #d97706;
+  --ink-hover: #2c333d;
+  --icon-soft: #7c848f;
+  --control-hover-line: #a9b0b9;
+  --sketch-dot: #dde1e6;
+  --land-band-end: #f6f7f9;
+  --land-title-end: #3b4757;
+  --caution-ink: #5e411d;
+  --now-bg: color-mix(in srgb, var(--color-accent) 9%, var(--surface));
+  --now-ink: var(--color-accent);
+  --pulse-hi: var(--color-accent);
+  --pulse-lo: color-mix(in srgb, var(--color-accent) 22%, var(--surface));
+  --bar-fill: var(--color-accent);
+  --bar-tight: var(--color-warn);
+  --step-line: var(--color-line-2);
 }
 
 html,
@@ -105,7 +110,7 @@ h1 {
 }
 
 ::selection {
-  background: oklch(58% 0.2 256 / 0.18);
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 
 /* Focus ring — instant, high contrast */
@@ -392,7 +397,7 @@ select:open {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--color-ok);
+  background: var(--bar-fill);
   transform-origin: left center;
   transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -547,7 +552,7 @@ select:open {
   place-items: center;
   border-radius: 999px;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-accent-ink);
   touch-action: manipulation;
 }
 .dock-jump svg {
@@ -582,12 +587,12 @@ select:open {
    One result card on the right: the type, what each coded part means,
    the loads as bars, the winding on dot paper. */
 :root {
-  --color-page: #f4f6f9;
-  --color-line: #e3e8ef;
-  --color-line-2: #d3dae4;
-  --color-control-line: #c6cdd8;
-  --color-accent-strong: var(--color-accent);
-  --shadow-control: 0 1px 2px rgb(15 27 51 / 0.06);
+  --color-page: #f4f6f8;
+  --color-line: #e6e9ec;
+  --color-line-2: #dadee3;
+  --color-control-line: #cbd0d7;
+  --color-accent-strong: #195392;
+  --shadow-control: 0 1px 2px rgb(var(--shadow-rgb) / 0.05);
 }
 .page {
   background: var(--color-page);
@@ -918,15 +923,16 @@ select.row-control,
   gap: 0.375rem;
   border-radius: 999px;
   /* srgb: an oklch mix with white drifts pink in Chromium. */
-  background: color-mix(in srgb, var(--color-accent) 10%, var(--surface));
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--surface));
   padding: 0 0.625rem 0 0.5rem;
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--color-accent-strong);
 }
-/* Margin on every load (2026-11-17 Eric): green, not the accent. */
+/* Margin on every load (2026-11-17 Eric): green, not the accent; the
+   calmer green of the 2026-12-21 palette. */
 .plate-badge.is-roomy {
-  background: color-mix(in srgb, var(--color-ok) 10%, var(--surface));
+  background: color-mix(in srgb, var(--color-ok) 9%, var(--surface));
   color: var(--color-ok);
 }
 /* The same tag on a 其他可选 row (2026-12-12 Eric). */
@@ -1119,7 +1125,7 @@ select.row-control,
   color: var(--color-muted);
 }
 .basis-row.is-tight .basis-bar i {
-  background: #d08a1c;
+  background: var(--bar-tight);
 }
 .basis-row.is-tight .basis-pct {
   color: var(--color-warn);
@@ -1247,8 +1253,8 @@ select.row-control,
   border-radius: 12px;
   background: var(--surface);
   box-shadow:
-    0 1px 2px oklch(24% 0.02 258 / 0.06),
-    0 12px 32px oklch(24% 0.02 258 / 0.14);
+    0 1px 2px rgb(var(--shadow-rgb) / 0.06),
+    0 12px 32px rgb(var(--shadow-rgb) / 0.14);
 }
 @media (prefers-reduced-motion: no-preference) {
   .lang-menu {
@@ -1304,23 +1310,23 @@ select.row-control,
    only the tick, amber and red only warn. */
 .page,
 .result-dock {
-  --color-accent: #2563eb;
-  --color-ink: #0f172a;
-  --color-ink-2: #334155;
+  --color-accent: #2864a8;
+  --color-ink: #151b23;
+  --color-ink-2: #373e48;
   /* Contrast (2026-11-13), measured on white / on the page grey:
      muted and caption 5.44 / 5.08 (caption was #94a3b8, 2.56);
      ok 5.02 (was #16a34a, 3.3); badge text 5.82 on its tint (was 4.49);
      Card hairlines stay light.
      Control border (2026-11-14, Eric): #c6cdd8, 1.6. At 3.23 and then 2.1
      the thirteen boxes read as black; the chevron and shadow mark a control. */
-  --color-muted: #5b6b80;
-  --color-caption: #5b6b80;
-  --color-ok: #15803d;
-  --color-accent-strong: #1d4ed8;
-  --color-page: #f6f7f9;
-  --color-line: #e6e8ec;
-  --color-line-2: #d5d9e0;
-  --color-control-line: #c6cdd8;
+  --color-muted: #5f6772;
+  --color-caption: #5f6772;
+  --color-ok: #357153;
+  --color-accent-strong: #195392;
+  --color-page: #f4f6f8;
+  --color-line: #e6e9ec;
+  --color-line-2: #dadee3;
+  --color-control-line: #cbd0d7;
 }
 .page .plate-hero {
   background: var(--surface-2);
@@ -1328,8 +1334,8 @@ select.row-control,
 .page .basis-bar {
   background: var(--surface-3);
 }
-/* Loads: a plain blue (2026-11-17 Eric: #2563eb read as purple on his
-   screen). Tight and over keep amber and red. */
+/* Loads: the one accent, a calm cobalt (2026-11-17 Eric: #2563eb read as
+   purple on his screen). Tight and over keep amber and red. */
 .page .basis-bar i {
   background: var(--bar-fill);
 }
@@ -1975,11 +1981,11 @@ select.row-control,
 /* A menu's list is drawn on <body>, outside .page: give it the page's
    colours, or its selected option takes the old steel blue. */
 .menu-list {
-  --color-accent: #2563eb;
-  --color-ink: #0f172a;
-  --color-ink-2: #334155;
-  --color-caption: #5b6b80;
-  --color-line-2: #d5d9e0;
+  --color-accent: #2864a8;
+  --color-ink: #151b23;
+  --color-ink-2: #373e48;
+  --color-caption: #5f6772;
+  --color-line-2: #dadee3;
 }
 
 /* Header: solid, so the form does not show through as it scrolls under
@@ -3240,7 +3246,6 @@ html.lang-wait body {
   border: 1px solid var(--color-line);
   border-radius: 16px;
   background:
-    radial-gradient(120% 80% at 100% 0%, rgb(2 132 199 / 0.06), transparent 60%),
     var(--surface);
   box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04), 0 24px 48px -32px rgb(var(--shadow-rgb) / 0.25);
 }
@@ -3461,11 +3466,9 @@ html.lang-wait body {
   background: var(--surface);
 }
 .log-rel.is-now::after {
-  border-color: #0284c7;
-  background: #0284c7;
-  box-shadow:
-    0 0 0 4px color-mix(in srgb, #0284c7 18%, transparent),
-    0 0 10px 1px color-mix(in srgb, #0284c7 35%, transparent);
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 16%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   .log-rel.is-now::after {
@@ -3475,13 +3478,11 @@ html.lang-wait body {
 @keyframes log-now-glow {
   0%, 100% {
     box-shadow:
-      0 0 0 3px color-mix(in srgb, #0284c7 22%, transparent),
-      0 0 8px 1px color-mix(in srgb, #0284c7 32%, transparent);
+      0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
   }
   50% {
     box-shadow:
-      0 0 0 7px color-mix(in srgb, #0284c7 8%, transparent),
-      0 0 14px 3px color-mix(in srgb, #0284c7 48%, transparent);
+      0 0 0 6px color-mix(in srgb, var(--color-accent) 6%, transparent);
   }
 }
 .log-meta {
@@ -3576,14 +3577,16 @@ html.lang-wait body {
   height: 0.5rem;
   border-radius: 2px;
 }
+/* One hue for the three kinds: the heading names them, the mark only
+   steps from the accent down to ink. */
 .log-kind-new::before {
-  background: oklch(62% 0.14 155);
+  background: var(--color-accent);
 }
 .log-kind-imp::before {
-  background: oklch(58% 0.13 250);
+  background: color-mix(in srgb, var(--color-accent) 45%, var(--surface));
 }
 .log-kind-fix::before {
-  background: oklch(64% 0.16 40);
+  background: rgb(var(--ink-rgb) / 0.28);
 }
 .log-notes ul {
   display: grid;
@@ -3927,8 +3930,7 @@ html.lang-wait body {
   height: 46rem;
   transform: translateX(-50%);
   background:
-    radial-gradient(40% 45% at 30% 30%, rgb(56 132 255 / 0.10), transparent 70%),
-    radial-gradient(35% 40% at 72% 42%, rgb(124 92 255 / 0.07), transparent 70%),
+    radial-gradient(45% 50% at 50% 32%, color-mix(in srgb, var(--color-accent) 7%, transparent), transparent 70%),
     radial-gradient(rgb(var(--ink-rgb) / 0.07) 1px, transparent 1.2px) 0 0 / 22px 22px;
   -webkit-mask-image: radial-gradient(60% 60% at 50% 35%, #000 30%, transparent 75%);
   mask-image: radial-gradient(60% 60% at 50% 35%, #000 30%, transparent 75%);
@@ -4012,8 +4014,6 @@ html.lang-wait body {
   padding: 3rem 1.25rem 2.5rem;
   border-radius: 20px;
   background:
-    radial-gradient(70% 90% at 0% 0%, rgb(56 132 255 / 0.07), transparent 60%),
-    radial-gradient(60% 80% at 100% 100%, rgb(124 92 255 / 0.06), transparent 60%),
     var(--surface-2);
 }
 @media (min-width: 640px) {
@@ -4068,12 +4068,12 @@ html.lang-wait body {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 30%, rgb(56 132 255 / 0.14) 50%, transparent 70%);
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--color-accent) 12%, transparent) 50%, transparent 70%);
   transform: translateX(-100%);
   animation: land-sweep 900ms 1600ms ease-in-out 2 both;
 }
 .demo-ok {
-  color: oklch(60% 0.14 152);
+  color: var(--color-ok);
   animation: land-pop 400ms 3000ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 /* The answer streams in line by line, as an assistant writes: text only,
@@ -4251,10 +4251,10 @@ html.lang-wait body {
 @media (hover: hover) {
   .land-edges > div:hover {
     transform: translateY(-3px);
-    border-color: rgb(56 132 255 / 0.35);
+    border-color: var(--color-line-2);
     box-shadow:
       0 1px 2px rgb(var(--shadow-rgb) / 0.04),
-      0 18px 36px -22px rgb(37 99 235 / 0.45);
+      0 18px 36px -22px rgb(var(--shadow-rgb) / 0.3);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4412,7 +4412,7 @@ html.lang-wait body {
   width: 100%;
   height: auto;
   border-radius: 13px;
-  background: #f6f7f9;
+  background: var(--surface-2);
 }
 
 /* The intranet server, for IT; shown, not folded (2026-12-12 Eric). */
@@ -4868,7 +4868,7 @@ html.lang-wait body {
 }
 .plate-wait-mark {
   flex: none;
-  color: oklch(60% 0.14 152);
+  color: var(--color-ok);
 }
 .plate-wait-v {
   font-weight: 500;
@@ -5006,79 +5006,75 @@ html.lang-wait body {
   }
 }
 
-/* ── Dark (2026-12-13 Eric) ──────────────────────────────────────────────
-   A cool near-black ground, cards one step lighter, hairlines instead of
-   shadows, the same blue lifted for contrast. Text measured on the cards:
-   ink 14.6, ink-2 10.4, muted 6.0 (all above 4.5). */
+/* ── Dark (2026-12-13 Eric; layers retuned 2026-12-21) ─────────────────
+   A cool charcoal ground (not black), cards one step up, recessed parts
+   half a step down, hairlines instead of shadows. The accent is the same
+   cobalt, lighter and calmer. Text on the cards: ink 14.3, ink-2 10.2,
+   muted 6.4, accent 7.7, warn 9.1, danger 6.8. */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-paper: #0b0e12;
-  --color-field: #12171d;
-  --color-card-rule: #262d37;
-  --color-ink: #e8edf4;
-  --color-ink-2: #c3ccd8;
-  --color-muted: #8f9aab;
-  --color-caption: #8f9aab;
-  --color-rule: #262d37;
-  --color-rule-2: #343c48;
-  --color-soft: #161c24;
-  --color-accent: #6b9bf2;
-  --color-accent-ink: #0b0e12;
-  --color-graphite: #e8edf4;
-  --color-ok: #4cc38a;
-  --color-warn: #e8b05a;
-  --color-warn-bg: rgb(232 176 90 / 0.1);
-  --color-danger: #f47b7b;
-  --color-err: #f47b7b;
-  --color-page: #0b0e12;
-  --color-line: #232a34;
-  --color-line-2: #2e3641;
-  --color-control-line: #38414e;
-  --color-accent-strong: #8fb4f6;
-  --shadow-control: 0 1px 2px rgb(0 0 0 / 0.4);
+  --color-paper: #101317;
+  --color-field: #15171b;
+  --color-card-rule: #292d32;
+  --color-ink: #e9ebef;
+  --color-ink-2: #c3c8ce;
+  --color-muted: #999fa7;
+  --color-caption: #999fa7;
+  --color-rule: #292d32;
+  --color-rule-2: #33373d;
+  --color-soft: #212429;
+  --color-accent: #86b1e6;
+  --color-accent-ink: #101317;
+  --color-graphite: #e9ebef;
+  --color-ok: #84bd9e;
+  --color-warn: #e0b67b;
+  --color-warn-bg: rgb(224 182 123 / 0.08);
+  --color-danger: #ea8881;
+  --color-err: #ea8881;
+  --color-page: #101317;
+  --color-line: #292d32;
+  --color-line-2: #33373d;
+  --color-control-line: #40454d;
+  --color-accent-strong: #a0c4f1;
+  --shadow-control: 0 1px 2px rgb(0 0 0 / 0.35);
 
-  --surface: #151a21;
-  --surface-rgb: 21 26 33;
-  --surface-2: #11161c;
-  --surface-3: #1c232c;
-  --surface-hover: #262e39;
-  --doc-bg: #0e1116;
-  --ink-rgb: 232 237 244;
+  --surface: #191c20;
+  --surface-rgb: 25 28 32;
+  --surface-2: #15171b;
+  --surface-3: #212429;
+  --surface-hover: #292d33;
+  --doc-bg: #121418;
+  --ink-rgb: 233 235 239;
   --shadow-rgb: 0 0 0;
-  --on-ink: #0b0e12;
+  --on-ink: #101317;
   --ink-hover: #ffffff;
-  --icon-soft: #6f7b8c;
-  --control-hover-line: #4f5a69;
-  --sketch-dot: #262e38;
-  --land-band-end: #0f1419;
-  --land-title-end: #9fb0c6;
-  --caution-ink: #ecc27e;
-  --now-bg: rgb(76 195 138 / 0.12);
-  --now-ink: #6fd3a2;
-  --pulse-hi: #4fb6f0;
-  --pulse-lo: #17324a;
-  --bar-fill: #4d9fe8;
-  --bar-tight: #e39a3b;
+  --icon-soft: #747b85;
+  --control-hover-line: #545a63;
+  --sketch-dot: #2b2f35;
+  --land-band-end: #15171b;
+  --land-title-end: #aab4c1;
+  --caution-ink: #e8cda1;
+  --step-line: #33373d;
 }
 html[data-theme="dark"] .page,
 html[data-theme="dark"] .result-dock,
 html[data-theme="dark"] .menu-list {
-  --color-accent: #6b9bf2;
-  --color-ink: #e8edf4;
-  --color-ink-2: #c3ccd8;
-  --color-muted: #8f9aab;
-  --color-caption: #8f9aab;
-  --color-ok: #4cc38a;
-  --color-accent-strong: #8fb4f6;
-  --color-page: #0b0e12;
-  --color-line: #232a34;
-  --color-line-2: #2e3641;
-  --color-control-line: #38414e;
+  --color-accent: #86b1e6;
+  --color-ink: #e9ebef;
+  --color-ink-2: #c3c8ce;
+  --color-muted: #999fa7;
+  --color-caption: #999fa7;
+  --color-ok: #84bd9e;
+  --color-accent-strong: #a0c4f1;
+  --color-page: #101317;
+  --color-line: #292d32;
+  --color-line-2: #33373d;
+  --color-control-line: #40454d;
 }
 html[data-theme="dark"] .cli {
-  --cli-term-bg: #0a0d11;
-  --cli-accent-soft: rgb(107 155 242 / 0.1);
-  --cli-accent-line: rgb(107 155 242 / 0.35);
+  --cli-term-bg: #0c0e11;
+  --cli-accent-soft: rgb(134 177 230 / 0.08);
+  --cli-accent-line: rgb(134 177 230 / 0.3);
 }
 /* The header sits on the page ground; cards stand on it. */
 /* The header is one step above the ground with a hairline under it at
@@ -5086,19 +5082,19 @@ html[data-theme="dark"] .cli {
    (2026-12-13 Eric). Scrolled, the line firms up and a shadow comes in. */
 html[data-theme="dark"] .topbar,
 html[data-theme="dark"] .page .topbar {
-  background: #12161c;
-  border-bottom-color: #232a33;
+  background: var(--surface-2);
+  border-bottom-color: var(--color-line);
 }
 html[data-theme="dark"] .page .topbar[data-scrolled] {
-  border-bottom-color: #2c343f;
-  box-shadow: 0 1px 16px rgb(0 0 0 / 0.45);
+  border-bottom-color: var(--color-line-2);
+  box-shadow: 0 1px 16px rgb(0 0 0 / 0.4);
 }
 /* Shadows read as smudges on near-black: a hairline carries the edge. */
 html[data-theme="dark"] .plate,
 html[data-theme="dark"] .page .plate,
 html[data-theme="dark"] .page .sheet-section,
 html[data-theme="dark"] .sheet {
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.02), 0 12px 32px -20px rgb(0 0 0 / 0.7);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.015), 0 12px 32px -20px rgb(0 0 0 / 0.6);
 }
 html[data-theme="dark"] .result-dock {
   box-shadow: 0 -1px 0 var(--color-line), 0 -10px 30px rgb(0 0 0 / 0.45);
@@ -5125,8 +5121,13 @@ html[data-theme="dark"] .dsh-show video {
   filter: brightness(0.92);
 }
 html[data-theme="dark"] ::selection {
-  background: rgb(107 155 242 / 0.35);
+  background: rgb(134 177 230 / 0.3);
 }
+/* The plain select's arrow is a picture: give it the dark muted ink. */
+html[data-theme="dark"] select:not(.row-control) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999fa7' d='M3 4.5L6 8l3-3.5'/%3E%3C/svg%3E");
+}
+
 
 /* Theme switch: an icon button after the language button, its menu like
    the language menu with an icon per choice. */
@@ -6052,7 +6053,7 @@ html[data-theme="dark"] .plug-mark img.is-dark {
   bottom: -1px;
   left: calc((var(--wk-dot-size) - 1px) / 2);
   width: 1px;
-  background: color-mix(in oklch, var(--color-accent) 30%, var(--surface));
+  background: var(--step-line);
   pointer-events: none;
 }
 .wk-dot {
@@ -6062,12 +6063,12 @@ html[data-theme="dark"] .plug-mark img.is-dark {
   height: var(--wk-dot-size);
   place-items: center;
   border-radius: 999px;
-  background: color-mix(in oklch, var(--color-accent) 12%, var(--surface));
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--color-accent) 30%, transparent);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--color-line-2);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-weight: 400;
-  color: var(--color-accent);
+  color: var(--color-muted);
 }
 .wk-main {
   min-width: 0;
@@ -6084,7 +6085,7 @@ html[data-theme="dark"] .plug-mark img.is-dark {
   overflow-x: auto;
   overflow-y: hidden;
   border-radius: var(--radius-md);
-  background: var(--surface-2);
+  background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--color-line);
   padding: 0.875rem 1.125rem;
   color: var(--color-ink);
@@ -6106,7 +6107,7 @@ html[data-theme="dark"] .plug-mark img.is-dark {
   row-gap: 0.5rem;
   margin-top: 0.375rem;
   border-radius: var(--radius-md);
-  background: var(--surface-2);
+  background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--color-line);
   padding: 0.875rem 1.125rem;
   color: var(--color-ink);
@@ -6124,7 +6125,7 @@ html[data-theme="dark"] .plug-mark img.is-dark {
   gap: 0.625rem;
   padding-left: 0.5rem;
   font-size: 0.75rem;
-  color: var(--color-ok);
+  color: var(--color-muted);
 }
 .wk-share-bar {
   position: relative;
@@ -6139,7 +6140,7 @@ html[data-theme="dark"] .plug-mark img.is-dark {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--color-ok);
+  background: var(--bar-fill);
   transform-origin: left center;
   transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
