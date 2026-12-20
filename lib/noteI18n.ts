@@ -272,12 +272,12 @@ const RULES: Rule[] = [
   ],
 
   [
-    /^No neutral insulation: Um ([\d.]+) kV auto-filled \(Brazil often uses 72\.5 kV\)\.$/,
+    /^No neutral insulation: Um ([\d.]+) kV auto-filled; many projects use 72\.5 kV\.$/,
     (m) => ({
-      vi: `Thiếu cách điện trung tính: tự điền Um ${m[1]} kV (Brazil thường dùng 72.5 kV).`,
-      es: `Neutro sin dato: Um ${m[1]} kV automático (Brasil suele usar 72.5 kV).`,
-      tr: `Nötr yalıtımı yok: Um ${m[1]} kV girildi (Brezilya genelde 72.5 kV).`,
-      id: `Isolasi netral kosong: Um ${m[1]} kV otomatis (Brasil biasa memakai 72.5 kV).`,
+      vi: `Thiếu cách điện trung tính: tự điền Um ${m[1]} kV; nhiều dự án dùng 72.5 kV.`,
+      es: `Neutro sin dato: Um ${m[1]} kV automático; muchos proyectos usan 72.5 kV.`,
+      tr: `Nötr yalıtımı yok: Um ${m[1]} kV girildi; birçok proje 72.5 kV kullanır.`,
+      id: `Isolasi netral kosong: Um ${m[1]} kV otomatis; banyak proyek memakai 72.5 kV.`,
     }),
   ],
 
@@ -645,12 +645,21 @@ const RULES: Rule[] = [
   ],
   // Duty errors (lib/transformer.ts)
   [
-    /^Tap position does not fit the transformer kind\.$/,
+    /^An autotransformer is tapped at the series winding's MV end, the MV line or the neutral\. For an HV line-end tap, enter a two-winding line-end tap on the HV voltage\.$/,
     () => ({
-      vi: "Vị trí bộ chuyển nấc không phù hợp loại máy biến áp.",
-      es: "La posición del cambiador no corresponde al tipo de transformador.",
-      tr: "Kademe değiştirici konumu transformatör tipine uymuyor.",
-      id: "Letak OLTC tidak sesuai dengan jenis transformator.",
+      vi: "Máy tự ngẫu đặt bộ chuyển nấc ở đầu trung áp cuộn nối tiếp, đường trung áp hoặc trung tính. Nếu ở đầu đường cao áp, hãy nhập như máy hai cuộn dây, điều áp đầu đường, điện áp cao áp.",
+      es: "Un autotransformador lleva el cambiador en el extremo MT del devanado serie, en la línea MT o en el neutro. Para una toma en el extremo de línea AT, introdúzcalo como dos devanados, extremo de línea, a la tensión AT.",
+      tr: "Ototransformatörde kademe değiştirici seri sargının OG ucunda, OG hattında veya nötrdedir. YG hat ucundaki bir kademe için iki sargılı, hat ucu ve YG gerilimiyle girin.",
+      id: "Autotrafo memasang OLTC di ujung TM belitan seri, saluran TM, atau netral. Untuk tap di ujung saluran TT, masukkan sebagai trafo dua belitan, ujung saluran, pada tegangan TT.",
+    }),
+  ],
+  [
+    /^A two-winding transformer is tapped at the neutral, mid-winding or line end\.$/,
+    () => ({
+      vi: "Máy hai cuộn dây đặt bộ chuyển nấc ở trung tính, giữa cuộn dây hoặc đầu đường.",
+      es: "Un transformador de dos devanados lleva el cambiador en el neutro, a mitad del devanado o en el extremo de línea.",
+      tr: "İki sargılı transformatörde kademe değiştirici nötrde, sargı ortasında veya hat ucundadır.",
+      id: "Trafo dua belitan memasang OLTC di netral, tengah belitan, atau ujung saluran.",
     }),
   ],
   [

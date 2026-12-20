@@ -12,6 +12,7 @@ import {
   iecUmFromRatedKv,
   maxThroughCurrent,
   catalogueUmFromRatedKv,
+  catalogueClassOfUm,
 } from "./deriveUm";
 import type { Connection } from "./types";
 
@@ -257,10 +258,15 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
   const auto = spec.kind === "auto";
 
   if (!TAP_POINTS_FOR[spec.kind].includes(spec.tapPoint)) {
-    return fail(
-      "开关位置和变压器种类不匹配。",
-      "Tap position does not fit the transformer kind.",
-    );
+    return auto
+      ? fail(
+          "自耦变的开关位置是串联绕组中压端、中压出线或中性点；开关在高压线端时按双绕组线端填，电压填高压。",
+          "An autotransformer is tapped at the series winding's MV end, the MV line or the neutral. For an HV line-end tap, enter a two-winding line-end tap on the HV voltage.",
+        )
+      : fail(
+          "双绕组变压器的开关位置是中性点、绕组中部或线端。",
+          "A two-winding transformer is tapped at the neutral, mid-winding or line end.",
+        );
   }
   if (auto) {
     if (!(spec.hvKv > 0) || !(spec.mvKv > 0)) {
@@ -591,14 +597,27 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
         : auto && !autoNeutral
           ? catalogueUmFromRatedKv(spec.mvKv)
           : 0;
-    if (spec.earthUmKv < floor - 0.01) {
+    // An IEC Um is its catalogue class: 123 is the 126 class, not below it.
+    if (catalogueClassOfUm(spec.earthUmKv) < floor - 0.01) {
       cautionsZh.push(`填写的开关设备电压 ${spec.earthUmKv} kV 低于该处系统等级 ${floor} kV，请核对订货规范。`);
       cautionsEn.push(`Stated Um ${spec.earthUmKv} kV is below the system class Um ${floor} kV at this point. Check the OS.`);
     }
     // 2026-12-18 auto bench: an autotransformer tap at the junction or in the
     // MV line sits at MV potential, so a stated Um is checked against the MV
     // class (the PLN 275/165 kV order took 170), not the HV class.
-    ruleUmKv = auto && !autoNeutral ? floor : spec.tapPoint === "winding_mid" ? undefined : umKv;
+    // An assumed neutral class is no rule to fall short of on an
+    // autotransformer (a stated 95/38 kV neutral on 400 kV is normal) or
+    // above 72.5 on a two-winding one; below 72.5 there still is.
+    ruleUmKv =
+      auto && !autoNeutral
+        ? floor
+        : spec.tapPoint === "winding_mid"
+          ? undefined
+          : umRule === "neutral_assumed"
+            ? auto
+              ? undefined
+              : Math.min(umKv, NEUTRAL_DEFAULT_UM)
+            : umKv;
     umKv = spec.earthUmKv;
     umRule = "explicit";
     umAssumed = false;
@@ -641,8 +660,8 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       cautionsZh.push(`未填中性点绝缘强度，已自动按土耳其惯例 ${umKv} kV 选。`);
       cautionsEn.push(`No neutral insulation: Um ${umKv} kV, as usual in Turkey.`);
     } else if (umKv === NEUTRAL_400KV_UM) {
-      cautionsZh.push(`未填中性点绝缘强度，已自动按开关设备电压 ${umKv} kV 选（巴西常用 72.5 kV）。`);
-      cautionsEn.push(`No neutral insulation: Um ${umKv} kV auto-filled (Brazil often uses 72.5 kV).`);
+      cautionsZh.push(`未填中性点绝缘强度，已自动按开关设备电压 ${umKv} kV 选；不少项目用 72.5 kV。`);
+      cautionsEn.push(`No neutral insulation: Um ${umKv} kV auto-filled; many projects use 72.5 kV.`);
     } else {
       cautionsZh.push(`未填中性点绝缘强度，自动按开关设备电压 ${umKv} kV 填入。`);
       cautionsEn.push(`No neutral insulation: Um ${umKv} kV auto-filled.`);

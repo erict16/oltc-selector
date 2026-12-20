@@ -22,6 +22,7 @@ import {
 import {
   commitRange,
   editStepPct,
+  formSelectInput,
   geometryForPm,
   INITIAL_FORM,
   isOctc,
@@ -121,9 +122,23 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   if (args.ust != null) {
     if (args.mva != null) f = setField(f, "osUstV", args.ust);
     else if (f.windingRatedKv > 0) {
-      // Current entry: the page derives Ust from the rated kV and the step %.
-      const base = f.winding === "delta" ? f.windingRatedKv * 1000 : (f.windingRatedKv * 1000) / Math.sqrt(3);
-      f = editStepPct(f, (args.ust / base) * 100, true);
+      // Current entry: the page derives Ust from the step % and its own
+      // voltages (an autotransformer's HV/MV, not the rated kV: 500 V came
+      // back as 3143 V on a 220 kV default, 2026-12-21). Scale the % until
+      // the page's figure is the stated one; neutral-end taps are not linear.
+      const pageUst = (form: FormState) => {
+        const s = formSelectInput(form);
+        return s.ok ? s.input.stepVoltageV : NaN;
+      };
+      let pct = f.winding === "delta" && f.kind !== "auto"
+        ? (args.ust / (f.windingRatedKv * 1000)) * 100
+        : (args.ust / ((f.windingRatedKv * 1000) / Math.sqrt(3))) * 100;
+      for (let i = 0; i < 4; i++) {
+        const got = pageUst(editStepPct(f, pct, true));
+        if (!(got > 0) || Math.abs(got - args.ust) < 0.05) break;
+        pct *= args.ust / got;
+      }
+      f = editStepPct(f, pct, true);
     }
   }
   if (args.osImax != null) f = setField(f, "osImaxA", args.osImax);

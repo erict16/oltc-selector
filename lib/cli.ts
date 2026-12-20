@@ -26,6 +26,7 @@ import {
 } from "./nameplate";
 import { commercialTypeExists } from "./typeExists";
 import { umForEarthInsulation } from "./catalog";
+import { catalogueClassOfUm } from "./deriveUm";
 import { bothNames, displayModel, displayNote, type Naming } from "./domesticModel";
 import type {
   Connection,
@@ -1668,7 +1669,7 @@ export function cliNotes(
   if (!args) return [];
   const notes: string[] = [];
   const duty = cliDuty(args);
-  if (duty?.ok && duty.ruleUmKv != null && duty.umKv < duty.ruleUmKv - 0.01) {
+  if (duty?.ok && duty.ruleUmKv != null && catalogueClassOfUm(duty.umKv) < duty.ruleUmKv - 0.01) {
     const already = duty.cautionsEn.some((c) => c.startsWith("Stated Um"));
     if (!already) {
       notes.push(

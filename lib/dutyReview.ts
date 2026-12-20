@@ -307,11 +307,15 @@ export function reviewDuty(
       purpose: purposes[lang][n],
     })),
     pending: ids.map((n) => phrases[lang][n]),
+    // Ready to send to the customer, in the reply's language (2026-12-21:
+    // Chinese answers carried an English request).
     request:
-      "Could you please send us the following information so we can check the tap changer?\n" +
+      (lang === "zh"
+        ? "请提供以下资料，以便我们核对分接开关：\n"
+        : "Could you please send us the following information so we can check the tap changer?\n") +
       ids
         .filter((n) => n !== 9)
-        .map((n) => "- " + phrases.en[n])
+        .map((n) => "- " + phrases[lang][n])
         .join("\n"),
   };
 }

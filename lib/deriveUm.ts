@@ -80,6 +80,11 @@ export function iecUmFromRatedKv(ratedKv: number): number {
   return IEC_UM.find((u) => u >= un * UM_LOOKUP_FACTOR) ?? NaN;
 }
 
+/** The catalogue class a stated Um belongs to: 123 → 126, 245 → 252, 24 → 40.5. */
+export function catalogueClassOfUm(um: number): number {
+  return CATALOGUE_UM.find((c) => c >= um - 1e-9) ?? um;
+}
+
 /** Lowest catalogue class covering the actual Um (22 kV → 40.5). */
 export function catalogueUmFromRatedKv(ratedKv: number): number {
   const um = iecUmFromRatedKv(ratedKv);
