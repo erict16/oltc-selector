@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.5.3 (2026-12-20)
+
+- Each calculation step aligns its heading with the numbered circle throughout the reveal.
+- The regulating winding and tap leads share a stroke width. The arrow meets the contact at its edge and the return wire ends behind the pivot.
+- Manual installation and download links on the plugin page now change text color on hover and keep their original click area.
+- Page typography uses bundled Noto Serif and Chinese serif subsets. The header and selected type are semibold. Plugin examples retain bold family watermarks.
+- The web calculation shows how the line-end insulation class is chosen just before the final comparison with the selected model. Neutral Y omits this step and retains its cautions.
+- Each equation shows its result once and wraps after equals signs with extra spacing. The numbered steps stay connected as formulas wrap or expand. Long variable-flux expressions fit narrow phones.
+- The installation command checks the destination and preserves unrelated files during updates.
+- MCP / DSH answers drop `formulas` and carry `page` (`https://oltc-selector.vercel.app/?lang=…#<form>`); the instructions, tool description and skill say to give the link once and not write out the working, which the page's 计算过程 shows. The CLI JSON keeps `formulas` (`formulaSteps` feeds both).
+- Public page address: the form hash is read, then dropped; the job is kept in `sessionStorage` for a reload (`useFormUrl`). Frames (DSH, MCP App, `OLTC_EMBED`) keep the hash, which their hosts drive and read. The first 1.2 s after load take the language and a restored job without the change animation.
+- Result card: folded 计算过程 (`components/selector/Working.tsx`), the MCP's working as structured steps (`formulaSteps` in `lib/working.ts`; `formulaLines` now maps them, same Markdown). KaTeX loads on idle or on open; symbols named in six languages (`lib/i18nWorking.ts`), one comparison per line on phones with percentages and bars only on wider screens, open state kept in localStorage.
+- Type change: the parts row, loads and type data no longer remount and hop; each changed value cross-glides with the type's roll (`Swap` in `resultParts.tsx`, 380 ms), cells keyed by part, new cautions come in on the same beat.
+- AI plugin install from npm, no git or GitHub (#149): `npx -y oltc-selector@latest setup claude|codex|workbuddy|antigravity|dsh` (`scripts/oltc-setup.ts`, run by `oltc-mcp setup`). The npm package now carries the plugin as a marketplace root (`market/`); setup copies it to `~/.oltc-selector/market` and has `claude plugin` / `codex plugin` / `agy plugin` add it as a local marketplace and install (Codex first drops an older GitHub source of the same name; WorkBuddy prints the two `/plugin` lines to type; DSH adds `oltc-selector-dsh@latest` to the desktop profile, which needs the app quit). Tested in clean Claude Code 2.1.311, Codex 0.164.0 and a copied DSH desktop profile.
+- `/plugin/` sentences rewritten: each agent's own command, a note to start a new chat, Codex asks for sandbox permission, DSH names `plugin_manager`. Before, WorkBuddy / Claude Code / Codex shared one sentence naming a GitHub marketplace; Codex given it searched its own store and answered with Claude Code slash commands. The unused `installAsk` copy is gone.
+- Two-winding delta: 「开关位置」 no longer shows 中性点, which could never be picked there (was greyed out) (#148).
+- Phones use the page's own menu list too, no native picker (#147); rows are 2.75rem under `pointer: coarse`.
+- Chinese cautions for an auto-picked Um or selector grade read 「已自动按 … 选。」.
+
 ## 3.5.1 (2026-12-19)
 
 - Autotransformer with the switch at the series winding's MV end: 调压侧 (`--regulates hv|mv`). MV means HV held: the HV current on every tap and the variable-flux step at the top MV tap.

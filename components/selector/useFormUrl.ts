@@ -5,11 +5,39 @@ import type { FormState } from "@/lib/formState";
 import { postFormToParent } from "@/lib/frameMessage";
 import { decodeForm, encodeForm, type DecodedForm } from "@/lib/formUrl";
 
+/** Where the public page keeps the job for a reload in the same tab. */
+const SAVED_KEY = "oltc-selector-form";
+
 /**
- * The form rides in the URL hash: a reload or a shared link opens the same
- * job. The hash is read after mount (the static page always paints the
- * default form, so hydration matches) and rewritten in place, a moment after
- * the last change, without adding history entries.
+ * A plugin panel (the DSH sidebar, the MCP App frame) moves the page by its
+ * hash and reads the form back from it, so there the form stays in the
+ * address. The public page keeps a clean address (2026-12-20 Eric: 去掉后面
+ * 这个尾缀): it still opens a link that carries a form (the AI plugins and the
+ * Claude Code sidebar send one), then drops it from the address and keeps the
+ * job in this tab's storage, so a reload opens the same job.
+ */
+function inFrame(): boolean {
+  if (process.env.NEXT_PUBLIC_EMBED === "1") return true;
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
+function clearAddress() {
+  const { pathname, search } = window.location;
+  try {
+    window.history.replaceState(window.history.state, "", `${pathname}${search}`);
+  } catch {
+    /* a sandboxed page may refuse; the page works without it */
+  }
+}
+
+/**
+ * The hash is read after mount (the static page always paints the default
+ * form, so hydration matches) and, in a frame, rewritten in place a moment
+ * after the last change, without adding history entries.
  */
 export function useFormUrl(
   form: FormState,
@@ -22,11 +50,33 @@ export function useFormUrl(
   restoreRef.current = restore;
 
   useEffect(() => {
+    const framed = inFrame();
     // "#main" (the skip link) and other anchors are not a form: leave it alone.
     const read = () => {
-      if (window.location.hash.includes("=")) restoreRef.current(decodeForm(window.location.hash));
+      if (!window.location.hash.includes("=")) return false;
+      const decoded = decodeForm(window.location.hash);
+      restoreRef.current(decoded);
+      if (!framed) {
+        // Persist before stripping the link. A repeated mount effect must
+        // not restore the previous job over the one just opened.
+        try {
+          sessionStorage.setItem(SAVED_KEY, encodeForm(decoded.form, decoded.line));
+        } catch {
+          /* blocked storage */
+        }
+        clearAddress();
+      }
+      return true;
     };
-    if (window.location.hash.length > 1) read();
+    if (!read() && !framed) {
+      let saved: string | null = null;
+      try {
+        saved = sessionStorage.getItem(SAVED_KEY);
+      } catch {
+        /* blocked storage */
+      }
+      if (saved) restoreRef.current(decodeForm(saved));
+    }
     setReady(true);
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
@@ -34,8 +84,18 @@ export function useFormUrl(
 
   useEffect(() => {
     if (!ready) return;
+    // Saved at once: a reload right after a change still opens it.
+    if (!inFrame()) {
+      try {
+        if (hash) sessionStorage.setItem(SAVED_KEY, hash);
+        else sessionStorage.removeItem(SAVED_KEY);
+      } catch {
+        /* blocked storage */
+      }
+    }
     const id = setTimeout(() => {
       postFormToParent(hash);
+      if (!inFrame()) return;
       if (window.location.hash.replace(/^#/, "") === hash) return;
       const { pathname, search } = window.location;
       try {
@@ -51,7 +111,7 @@ export function useFormUrl(
     return () => clearTimeout(id);
   }, [hash, ready]);
 
-  /** The link to this form, as of now (not waiting for the rewrite). */
+  /** The link to this form, as of now. */
   return () => {
     const { origin, pathname, search } = window.location;
     return `${origin}${pathname}${search}${hash ? `#${hash}` : ""}`;

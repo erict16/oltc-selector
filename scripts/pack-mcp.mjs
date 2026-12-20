@@ -3,7 +3,7 @@
  * Bundle the plugin MCP runtime into pack/ for npm publish.
  * Must not include list RMB, coefficients, or quote fixtures.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, buildSync } from "esbuild";
@@ -53,8 +53,17 @@ async function buildPanelHtml() {
       "process.env.NEXT_PUBLIC_EMBED": '"1"',
       "process.env.NEXT_PUBLIC_BASE_PATH": '""',
       "process.env.NODE_ENV": '"production"',
+      "process.env.OLTC_MATHML": '"1"',
     },
     plugins: [
+      {
+        // KaTeX's stylesheet and fonts stay out of the offline panel (MathML there).
+        name: "no-katex-css",
+        setup(build) {
+          build.onResolve({ filter: /^katex\/dist\/katex(\.min)?\.css$/ }, () => ({ path: "katex-css", namespace: "empty-css" }));
+          build.onLoad({ filter: /.*/, namespace: "empty-css" }, () => ({ contents: "", loader: "js" }));
+        },
+      },
       {
         name: "next-link-shim",
         setup(build) {
@@ -139,7 +148,7 @@ const pkg = {
     "OLTC/OCTC type selection MCP server for AI plugins. No prices. Same engine as the web app.",
   bin: { "oltc-mcp": "bin/oltc-mcp.js" },
   type: "module",
-  files: ["bin/oltc-mcp.js", "README.md", "LICENSE"],
+  files: ["bin/oltc-mcp.js", "market", "README.md", "LICENSE"],
   engines: { node: ">=20" },
   license: "MIT",
   repository: {
@@ -158,7 +167,36 @@ writeFileSync(
 writeFileSync(path.join(packDir, "README.md"),
   "# OLTC Selector\n\n[Install the plugin](https://oltc-selector.vercel.app/plugin/) or use the [web selector](https://oltc-selector.vercel.app/).\n\n" +
   "From 3.4.0 the package ships only oltc-mcp. The standalone oltc command has been retired.\n\n" +
+  "Install the plugin without git or GitHub: `npx -y oltc-selector@latest setup claude` (or codex, workbuddy, antigravity, dsh).\n\n" +
   readFileSync(path.join(root, "docs", "mcp.md"), "utf8"));
+// The plugin as a marketplace root, for `oltc-mcp setup <agent>` (#149): no git, no GitHub.
+// Same entries as MARKET_ENTRIES in scripts/oltc-setup.ts.
+const MARKET_ENTRIES = [
+  ".claude-plugin/marketplace.json",
+  ".codebuddy-plugin/marketplace.json",
+  ".agents/plugins/marketplace.json",
+  "plugins/oltc-selector",
+];
+const marketDir = path.join(packDir, "market");
+rmSync(marketDir, { recursive: true, force: true });
+for (const e of MARKET_ENTRIES) {
+  mkdirSync(path.dirname(path.join(marketDir, e)), { recursive: true });
+  cpSync(path.join(root, e), path.join(marketDir, e), { recursive: true });
+}
+/** Every file under a folder, for the leak check. */
+function walk(dir) {
+  return readdirSync(dir).flatMap((f) => {
+    const p = path.join(dir, f);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
+}
+for (const f of walk(marketDir)) {
+  const text = readFileSync(f, "utf8");
+  for (const needle of FORBIDDEN) {
+    if (text.includes(needle)) throw new Error(`pack leak: ${path.relative(packDir, f)} contains ${needle}`);
+  }
+}
+
 writeFileSync(path.join(packDir, "LICENSE"), readFileSync(path.join(root, "LICENSE"), "utf8"));
 
 console.log("packed", packDir);

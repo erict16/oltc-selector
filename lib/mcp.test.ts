@@ -53,8 +53,12 @@ describe("oltc MCP server", () => {
       const client = await connect();
       const r = await client.callTool({ name: "select_tap_changer", arguments: args });
       const sc = r.structuredContent as Record<string, unknown>;
-      const { cli, disclaimer, review: _review, status: _status, web: _web, lang: _lang, ...rest } = sc;
-      expect(rest).toEqual(cliJson(argv));
+      const { cli, disclaimer, review: _review, status: _status, web: _web, lang: _lang, page, ...rest } = sc;
+      // The working is on the page (2026-12-20): no formulas, a link instead.
+      const { formulas: _formulas, ...fromCli } = cliJson(argv) as Record<string, unknown>;
+      expect(rest).toEqual(fromCli);
+      expect(sc).not.toHaveProperty("formulas");
+      if (sc.ok && sc.model) expect(page).toMatch(/^https:\/\/oltc-selector\.vercel\.app\/\?lang=(zh|en)#.+=/);
       expect(r.isError).toBe(sc.ok === false);
       expect(cli).toBeUndefined();
       expect(disclaimer).toBeTruthy();

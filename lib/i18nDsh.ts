@@ -14,7 +14,6 @@ export type DshGuideCopy = {
   shotAlt: string;
   copyName: string;
   /** The sentence the top button copies for an AI agent (2026-12-13 Eric). */
-  installAsk: string;
   s1t: string;
   s1b: string;
   fWhere: string;
@@ -50,7 +49,6 @@ const zh: DshGuideCopy = {
   lead: "把变压器参数发给 AI 助手，查看推荐型号和选型依据",
   shotAlt: "DeepSeek Harness 右侧面板里的选型网页",
   copyName: "复制安装指令",
-  installAsk: "帮我安装 OLTC 选型插件。代码在 https://github.com/erict16/oltc-selector ，插件目录是 plugins/oltc-selector（MCP 加选型技能）。请用你所在工具的插件命令安装：Claude Code 用 claude plugin marketplace add erict16/oltc-selector，再 claude plugin install oltc-selector@oltc-selector；Codex 用 codex plugin marketplace add erict16/oltc-selector，再 codex plugin add oltc-selector@oltc-selector；Antigravity 先 git clone https://github.com/erict16/oltc-selector，再 agy plugin install oltc-selector/plugins/oltc-selector；WorkBuddy 或其他工具：把这个仓库加为插件市场，再安装 oltc-selector。如果你是 DeepSeek Harness，就用 plugin_manager 安装 oltc-selector-dsh 并启用；没有这个工具的话，告诉我在「插件 › 添加插件」里填 oltc-selector-dsh，点「安装」，再点「立即启用」。装好后告诉我。",
   s1t: "添加插件",
   s1b: "在 DeepSeek Harness 的插件页，按名称添加这个插件。",
   fWhere: "位置",
@@ -85,7 +83,6 @@ const en: DshGuideCopy = {
   lead: "Choose your AI agent and send it the install prompt to start selecting tap changers.",
   shotAlt: "The selector's web page in the DeepSeek Harness side panel",
   copyName: "Copy install prompt",
-  installAsk: "Install the OLTC Selector plugin for me. It is in https://github.com/erict16/oltc-selector, folder plugins/oltc-selector (an MCP server plus a selection skill). Use your own plugin commands: Claude Code: claude plugin marketplace add erict16/oltc-selector, then claude plugin install oltc-selector@oltc-selector. Codex: codex plugin marketplace add erict16/oltc-selector, then codex plugin add oltc-selector@oltc-selector. Antigravity: git clone https://github.com/erict16/oltc-selector, then agy plugin install oltc-selector/plugins/oltc-selector. WorkBuddy or another tool: add that repository as a plugin marketplace and install oltc-selector. If you are DeepSeek Harness, install oltc-selector-dsh with plugin_manager and enable it; without that tool, tell me to enter oltc-selector-dsh under Plugins › Add plugin, click Install, then Enable now. Tell me when it is done.",
   s1t: "Add the plugin",
   s1b: "On the Plugins page of DeepSeek Harness, add this plugin by name.",
   fWhere: "Where",
@@ -120,7 +117,6 @@ const vi: DshGuideCopy = {
   lead: "Chọn trợ lý AI và gửi yêu cầu cài đặt để bắt đầu chọn bộ đổi nấc.",
   shotAlt: "Trang chọn kiểu trong bảng bên của DeepSeek Harness",
   copyName: "Sao chép lời nhắn cài đặt",
-  installAsk: "Install the OLTC Selector plugin for me. It is in https://github.com/erict16/oltc-selector, folder plugins/oltc-selector (an MCP server plus a selection skill). Use your own plugin commands: Claude Code: claude plugin marketplace add erict16/oltc-selector, then claude plugin install oltc-selector@oltc-selector. Codex: codex plugin marketplace add erict16/oltc-selector, then codex plugin add oltc-selector@oltc-selector. Antigravity: git clone https://github.com/erict16/oltc-selector, then agy plugin install oltc-selector/plugins/oltc-selector. WorkBuddy or another tool: add that repository as a plugin marketplace and install oltc-selector. If you are DeepSeek Harness, install oltc-selector-dsh with plugin_manager and enable it; without that tool, tell me to enter oltc-selector-dsh under Plugins › Add plugin, click Install, then Enable now. Tell me when it is done.",
   s1t: "Thêm plugin",
   s1b: "Trên trang Plugins của DeepSeek Harness, thêm plugin này theo tên.",
   fWhere: "Vị trí",
@@ -155,7 +151,6 @@ const es: DshGuideCopy = {
   lead: "Elija su asistente y envíele la instrucción de instalación para seleccionar cambiadores de tomas.",
   shotAlt: "La página del selector en el panel lateral de DeepSeek Harness",
   copyName: "Copiar instrucción de instalación",
-  installAsk: "Install the OLTC Selector plugin for me. It is in https://github.com/erict16/oltc-selector, folder plugins/oltc-selector (an MCP server plus a selection skill). Use your own plugin commands: Claude Code: claude plugin marketplace add erict16/oltc-selector, then claude plugin install oltc-selector@oltc-selector. Codex: codex plugin marketplace add erict16/oltc-selector, then codex plugin add oltc-selector@oltc-selector. Antigravity: git clone https://github.com/erict16/oltc-selector, then agy plugin install oltc-selector/plugins/oltc-selector. WorkBuddy or another tool: add that repository as a plugin marketplace and install oltc-selector. If you are DeepSeek Harness, install oltc-selector-dsh with plugin_manager and enable it; without that tool, tell me to enter oltc-selector-dsh under Plugins › Add plugin, click Install, then Enable now. Tell me when it is done.",
   s1t: "Añadir el plugin",
   s1b: "En la página de plugins de DeepSeek Harness, añádalo por su nombre.",
   fWhere: "Dónde",
@@ -190,7 +185,6 @@ const tr: DshGuideCopy = {
   lead: "Kademe değiştirici seçmek için yapay zekâ asistanınıza kurulum isteğini gönderin.",
   shotAlt: "DeepSeek Harness yan panelinde seçici sayfası",
   copyName: "Kurulum istemini kopyala",
-  installAsk: "Install the OLTC Selector plugin for me. It is in https://github.com/erict16/oltc-selector, folder plugins/oltc-selector (an MCP server plus a selection skill). Use your own plugin commands: Claude Code: claude plugin marketplace add erict16/oltc-selector, then claude plugin install oltc-selector@oltc-selector. Codex: codex plugin marketplace add erict16/oltc-selector, then codex plugin add oltc-selector@oltc-selector. Antigravity: git clone https://github.com/erict16/oltc-selector, then agy plugin install oltc-selector/plugins/oltc-selector. WorkBuddy or another tool: add that repository as a plugin marketplace and install oltc-selector. If you are DeepSeek Harness, install oltc-selector-dsh with plugin_manager and enable it; without that tool, tell me to enter oltc-selector-dsh under Plugins › Add plugin, click Install, then Enable now. Tell me when it is done.",
   s1t: "Eklentiyi ekleyin",
   s1b: "DeepSeek Harness eklenti sayfasında bu eklentiyi adıyla ekleyin.",
   fWhere: "Yer",
@@ -225,7 +219,6 @@ const id: DshGuideCopy = {
   lead: "Pilih asisten AI dan kirim permintaan instalasi untuk mulai memilih pengubah tap.",
   shotAlt: "Halaman pemilih di panel samping DeepSeek Harness",
   copyName: "Salin perintah pemasangan",
-  installAsk: "Install the OLTC Selector plugin for me. It is in https://github.com/erict16/oltc-selector, folder plugins/oltc-selector (an MCP server plus a selection skill). Use your own plugin commands: Claude Code: claude plugin marketplace add erict16/oltc-selector, then claude plugin install oltc-selector@oltc-selector. Codex: codex plugin marketplace add erict16/oltc-selector, then codex plugin add oltc-selector@oltc-selector. Antigravity: git clone https://github.com/erict16/oltc-selector, then agy plugin install oltc-selector/plugins/oltc-selector. WorkBuddy or another tool: add that repository as a plugin marketplace and install oltc-selector. If you are DeepSeek Harness, install oltc-selector-dsh with plugin_manager and enable it; without that tool, tell me to enter oltc-selector-dsh under Plugins › Add plugin, click Install, then Enable now. Tell me when it is done.",
   s1t: "Tambahkan plugin",
   s1b: "Di halaman plugin DeepSeek Harness, tambahkan plugin ini dengan namanya.",
   fWhere: "Lokasi",

@@ -3,6 +3,7 @@
  * oltc-mcp: the selection engine as an MCP server.
  *
  *   oltc-mcp                         stdio (an agent starts it as a child process)
+ *   oltc-mcp setup <agent>           install the plugin from this package (scripts/oltc-setup.ts)
  *   oltc-mcp --http [--port 8787] [--host 127.0.0.1]
  *                                    Streamable HTTP at /mcp, for an intranet agent platform
  *
@@ -17,10 +18,13 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { APP_VERSION } from "../lib/appVersion";
 import { createOltcServer } from "../lib/mcp";
 import { startMcpUpdateCheck } from "../lib/mcpUpdate";
+import { fileURLToPath } from "node:url";
+import { runSetup } from "./oltc-setup";
 
 const HELP = `oltc-mcp ${APP_VERSION} — OLTC/OCTC type selection as an MCP server (no prices)
 
   oltc-mcp                     stdio
+  oltc-mcp setup <agent>       install the plugin: claude, codex, workbuddy, antigravity, dsh
   oltc-mcp --http              Streamable HTTP at http://<host>:<port>/mcp
     --port <n>                 default 8787 (or PORT)
     --host <addr>              default 127.0.0.1 (or HOST); 0.0.0.0 to serve the network
@@ -114,6 +118,11 @@ function serveHttp({ port, host }: Opts) {
 }
 
 async function main() {
+  // npx -y oltc-selector@latest setup codex (#149): install, then exit; no server.
+  if (process.argv[2] === "setup") {
+    process.exitCode = await runSetup(process.argv.slice(3), fileURLToPath(import.meta.url));
+    return;
+  }
   let opts: ReturnType<typeof parseArgs>;
   try {
     opts = parseArgs(process.argv.slice(2));

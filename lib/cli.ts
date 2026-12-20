@@ -2,6 +2,8 @@ import { cliErrorLines } from "./cliErrorsZh";
 import { APP_VERSION } from "./appVersion";
 import { parseDecimal } from "./decimal";
 import { typedDutyA } from "./safetyK";
+import { formulaLines } from "./working";
+export { formulaLines, formulaSteps, type FormulaStep } from "./working";
 import { octcRoman, optionsWithInsurance, selectOltc } from "./engine";
 import {
   deriveDuty,
@@ -31,7 +33,6 @@ import type {
   OctcSeriesChoice,
   PhaseCode,
   Regulation,
-  ModelResult,
   SelectInput,
   StructureKind,
   SwitchingMedium,
@@ -1640,105 +1641,6 @@ export function basisLineZh(d: DutyBasis): string {
  * can follow or check every number (2026-12-19 Eric). Not on the web page:
  * its bars already show duty against rating.
  */
-export function formulaLines(
-  d: DutyBasis | null,
-  input: Pick<SelectInput, "throughCurrentA" | "stepVoltageV">,
-  r: Pick<ModelResult, "currentA" | "maxStepVoltageV" | "stepCapacityKva" | "umKv"> | null,
-  en: boolean,
-): string[] {
-  // Markdown with LaTeX (2026-12-19 Eric: 要 md 里专业的 LaTeX 公式): a bold
-  // name, then the formula as a display equation with the figures put in.
-  const out: string[] = [];
-  const step = (zh: string, enName: string, tex: string) => out.push(`**${en ? enName : zh}**\n$$${tex}$$`);
-  const n = (x: number) => {
-    const [i, f] = String(round1(x)).split(".");
-    return i!.replace(/\B(?=(\d{3})+(?!\d))/g, "\\,") + (f ? `.${f}` : "");
-  };
-  const u = (x: number, unit: string) => `${n(x)}\\ \\mathrm{${unit}}`;
-  const pct = (x: number) => `${Math.round(x * 1e4) / 100}\\,\\%`;
-  const share = (a: number, b: number) => (b > 0 ? `\\quad(${Math.round((a / b) * 100)}\\,\\%)` : "");
-  if (d?.ok && d.ratedA > 0) {
-    const c = d.calc;
-    if (d.common) {
-      const k = d.common;
-      step("公共绕组电流", "Common-winding current", `I_c = I_{MV} - I_{HV} = ${u(k.mvA, "A")} - ${u(k.hvA, "A")} = ${u(d.ratedA, "A")}`);
-      if (d.maxRule === "stated") step("最大电流", "Maximum current", `I_{max} = I_{OS} = ${u(d.maxA, "A")}`);
-      else
-        step(
-          `最不利档 ${signedPct(k.worstTap)}，磁通 ${Math.round(k.fluxFactor * 100)} %`,
-          `Worst tap ${signedPct(k.worstTap)}, flux ${Math.round(k.fluxFactor * 100)} %`,
-          `I_{max} = ${u(d.maxA, "A")}`,
-        );
-    } else if (c && c.mva > 0) {
-      const div = d.currentDivisor === "three" ? "3" : "\\sqrt{3}";
-      step("额定电流", "Rated current", `I_N = \\frac{S}{${div}\\,U} = \\frac{${u(c.mva * 1000, "kVA")}}{${div} \\times ${u(d.currentKv, "kV")}} = ${u(d.ratedA, "A")}`);
-      if (d.maxRule === "stated") step("最负分接电流", "Lowest-tap current", `I_{max} = I_{OS} = ${u(d.maxA, "A")}`);
-      else if (d.junctionMv)
-        step("最负分接电流（高压不变，各档相同）", "Lowest-tap current (HV held: same on every tap)", `I_{max} = I_N = ${u(d.maxA, "A")}`);
-      else if (c.maxStepFraction != null && c.minusSteps > 0)
-        step(
-          "最负分接电流",
-          "Lowest-tap current",
-          `I_{max} = \\frac{I_N}{1 - n\\,\\delta} = \\frac{${u(d.ratedA, "A")}}{1 - ${c.minusSteps} \\times ${pct(c.maxStepFraction)}} = ${u(d.maxA, "A")}`,
-        );
-    }
-    if (d.currentBasis === "rated") step("选型电流", "Selection current", `I = k\\,I_N = ${d.safetyK} \\times ${u(d.ratedA, "A")} = ${u(d.dutyA, "A")}`);
-    else if (d.safetyK !== 1) step("选型电流", "Selection current", `I = k\\,I_{max} = ${d.safetyK} \\times ${u(d.maxA, "A")} = ${u(d.dutyA, "A")}`);
-  }
-  const c = d?.ok ? d.calc : undefined;
-  if (d?.ok && d.stepV != null && c && !d.common) {
-    const jm = d.junctionMv;
-    if (c.stepRule === "stated") step("级电压", "Step voltage", `U_{st} = U_{st,OS} = ${u(d.stepV, "V")}`);
-    else if (jm) {
-      const mv = round1((c.stepBaseV * Math.sqrt(3)) / 1000);
-      step(
-        "最大级电压（变磁通，最高档）",
-        "Largest step voltage (variable flux, top tap)",
-        `U_{st} = \\frac{U_{MV}}{\\sqrt{3}}\\,(1 + x_+)\\,\\frac{r}{N}\\left(\\frac{1}{1 - x_-} - \\frac{1}{1 + x_+}\\right) = \\frac{${u(mv, "kV")}}{\\sqrt{3}} \\times ${1 + Math.round(jm.xPlus * 1e4) / 1e4} \\times \\frac{${Math.round(jm.r * 1000) / 1000}}{${jm.steps}} \\left(\\frac{1}{${1 - Math.round(jm.xMinus * 1e4) / 1e4}} - \\frac{1}{${1 + Math.round(jm.xPlus * 1e4) / 1e4}}\\right) = ${u(d.stepV, "V")}`,
-      );
-    } else if (c.stepFraction != null) {
-      const star = d.currentDivisor !== "three";
-      const kv = round1((star ? c.stepBaseV * Math.sqrt(3) : c.stepBaseV) / 1000);
-      step(
-        "级电压",
-        "Step voltage",
-        star
-          ? `U_{st} = \\frac{U}{\\sqrt{3}}\\,\\delta = \\frac{${u(kv, "kV")}}{\\sqrt{3}} \\times ${pct(c.stepFraction)} = ${u(d.stepV, "V")}`
-          : `U_{st} = U\\,\\delta = ${u(kv, "kV")} \\times ${pct(c.stepFraction)} = ${u(d.stepV, "V")}`,
-      );
-    }
-  } else if (d?.ok && d.stepV != null && d.common) {
-    step("最不利档级电压", "Step voltage at the worst tap", `U_{st} = ${u(d.stepV, "V")}`);
-  }
-  const I = input.throughCurrentA;
-  const U = input.stepVoltageV;
-  const P = (U * I) / 1000;
-  if (I > 0 && U > 0) step("级容量", "Step capacity", `P_{st} = U_{st}\\,I = ${u(U, "V")} \\times ${u(I, "A")} = ${u(P, "kVA")}`);
-  if (r) {
-    const checks: string[] = [];
-    if (I > 0) checks.push(`I = ${u(I, "A")} &\\le I_{um} = ${u(r.currentA, "A")}${share(I, r.currentA)}`);
-    if (U > 0 && r.maxStepVoltageV) checks.push(`U_{st} = ${u(U, "V")} &\\le U_{st,max} = ${u(r.maxStepVoltageV, "V")}${share(U, r.maxStepVoltageV)}`);
-    if (I > 0 && U > 0 && r.stepCapacityKva) checks.push(`P_{st} = ${u(P, "kVA")} &\\le P_{st,max} = ${u(r.stepCapacityKva, "kVA")}${share(P, r.stepCapacityKva)}`);
-    if (checks.length) out.push(`**${en ? "Check against the type" : "校核"}**\n$$\\begin{aligned}${checks.join(" \\\\ ")}\\end{aligned}$$`);
-  }
-  if (d?.ok) {
-    const um =
-      d.umRule === "explicit"
-        ? en ? `Um ${d.umKv} kV (stated)` : `Um ${d.umKv} kV（指定）`
-        : d.umRule === "neutral_assumed" || d.umRule === "neutral_full"
-          ? en ? `neutral Um ${d.umKv} kV` : `中性点 Um ${d.umKv} kV`
-          : d.junctionUm
-            ? en
-              ? `series winding MV end: MV ${d.junctionUm.mvKv} kV is class ${d.junctionUm.mvClassKv} kV; at least 170 kV, not above the HV class, so ${d.umKv} kV`
-              : `串联中压端按中压 ${d.junctionUm.mvKv} kV（${d.junctionUm.mvClassKv} kV 级），至少 170 kV、不超过高压等级，取 ${d.umKv} kV 级`
-            : en
-              ? `${d.umSystemKv} kV system, Um ${d.actualUmKv} kV, so class ${d.umKv} kV`
-              : `${d.umSystemKv} kV 系统，Um ${d.actualUmKv} kV，取 ${d.umKv} kV 级`;
-    out.push(en ? `**Insulation to earth**: ${um}` : `**对地绝缘**：${um}`);
-  }
-  return out;
-}
-
 /**
  * Notes the CLI adds beside the engine's: a stated Um below the rule, a Um
  * that is not a catalogue class.

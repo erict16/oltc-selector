@@ -1,11 +1,50 @@
 "use client";
 
+import { useEffect, useState, type ReactNode } from "react";
 import { SERIES } from "@/lib/catalog";
 import { t, type Lang } from "@/lib/i18n";
 import { transformerTapsFromCode } from "@/lib/tapCode";
 import type { DutyBasis } from "@/lib/transformer";
 import type { ModelResult, SelectInput, StructureKind } from "@/lib/types";
 import { cx } from "./fields";
+
+/** When the page script started; the language and a saved job land in the first moments. */
+const BOOT = typeof performance !== "undefined" ? performance.now() : 0;
+
+/**
+ * True once the page has started: the language, a link's form or the job
+ * saved for a reload are put in during the first second, and the card takes
+ * them still. Only a change after that moves.
+ */
+export function pageSettled(): boolean {
+  return typeof performance !== "undefined" && performance.now() - BOOT > 1200;
+}
+
+/**
+ * A value that changes glides over in place, in step with the type's own
+ * roll (2026-12-20 Eric: the rest of the card moved oddly when the type
+ * changed): the old text rises and fades out while the new one rises in.
+ * An unchanged value stays still; nothing is remounted.
+ */
+export function Swap({ text, children }: { text: string; children?: ReactNode }) {
+  const [s, setS] = useState<{ now: string; old: string | null; n: number }>({ now: text, old: null, n: 0 });
+  if (s.now !== text) setS({ now: text, old: pageSettled() ? s.now : null, n: s.n + 1 });
+  useEffect(() => {
+    if (s.old == null) return;
+    const n = s.n;
+    const id = setTimeout(() => setS((x) => (x.n === n ? { ...x, old: null } : x)), 430);
+    return () => clearTimeout(id);
+  }, [s.old, s.n]);
+  if (s.old == null) return <>{children ?? text}</>;
+  return (
+    <span className="swap" key={s.n}>
+      <span className="swap-old" aria-hidden>
+        {s.old}
+      </span>
+      <span className="swap-new">{children ?? text}</span>
+    </span>
+  );
+}
 
 /** Share of a rating the duty uses; null when either side is missing. */
 function useOf(
@@ -105,10 +144,21 @@ export function BasisTable({
             <div key={r.key} className={cx("basis-row", tone)}>
               <dt>{r.label}</dt>
               <dd className="num">
-                <b>{r.need}</b>
-                {r.rating != null ? <span> / {r.rating}</span> : null}
+                <b>
+                  <Swap text={r.need} />
+                </b>
+                {r.rating != null ? (
+                  <span>
+                    {" / "}
+                    <Swap text={r.rating} />
+                  </span>
+                ) : null}
                 <span className="basis-unit">{r.unit}</span>
-                {pct != null ? <span className="basis-pct">{pct}%</span> : null}
+                {pct != null ? (
+                  <span className="basis-pct">
+                    <Swap text={`${pct}%`} />
+                  </span>
+                ) : null}
               </dd>
               {pct != null ? (
                 <span className="basis-bar" aria-hidden>
@@ -177,8 +227,9 @@ export function TypeSegments({
   // Three single-phase units: the 3× goes with the phase count (3×I), not
   // the series name (2026-12-12 Eric).
   const triple = family.match(/^3[x×]/i)?.[0] ?? "";
-  const cells: Array<{ code: string; says: string; unit?: string }> = [
+  const cells: Array<{ id: string; code: string; says: string; unit?: string }> = [
     {
+      id: "family",
       code: family.slice(triple.length),
       // Interrupter and structure as one word, no dot (2026-12-12 Eric): 真空复合式.
       says: offCircuit
@@ -189,13 +240,14 @@ export function TypeSegments({
           ].join(lang === "zh" ? "" : " "),
     },
   ];
-  if (wiring) cells.push({ code: wiring[2], says: t(lang, "octcSeries") });
+  if (wiring) cells.push({ id: "wiring", code: wiring[2], says: t(lang, "octcSeries") });
   else if (family !== head)
     cells.push({
+      id: "phases",
       code: `${triple ? "3×" : ""}${r.phases}`,
       says: t(lang, "phases"),
     });
-  cells.push({ code: String(r.currentA), unit: "A", says: t(lang, "segAmps") });
+  cells.push({ id: "amps", code: String(r.currentA), unit: "A", says: t(lang, "segAmps") });
   // The rest is cut from the string as shown: a single-phase type has no
   // Y/D after the current, and a reactor type ends in its own step count.
   const rest = shown.slice(at + 1 + String(r.currentA).length);
@@ -203,6 +255,7 @@ export function TypeSegments({
   if (!m) return null;
   if (m[1]) {
     cells.push({
+      id: "yd",
       code: m[1],
       says: t(lang, m[1] === "Y" ? "windingStar" : "windingDelta"),
     });
@@ -213,25 +266,27 @@ export function TypeSegments({
   // so the letter is not read as part of Um (2026-12-12 Eric).
   const um = m[2].match(/^([\d.]+)([A-Z]+)$/);
   if (um) {
-    cells.push({ code: um[1], unit: "kV", says: t(lang, "segUm") });
-    cells.push({ code: um[2], says: t(lang, "selectorGradeShort") });
-  } else cells.push({ code: m[2], unit: "kV", says: t(lang, "segUm") });
+    cells.push({ id: "um", code: um[1], unit: "kV", says: t(lang, "segUm") });
+    cells.push({ id: "grade", code: um[2], says: t(lang, "selectorGradeShort") });
+  } else cells.push({ id: "um", code: m[2], unit: "kV", says: t(lang, "segUm") });
   // A type that ends in a bare count (reactor HWDK …-17, dry CZ) states its
   // own positions; the caption must not print another number under it. Four
   // digits are a code, not a count: CVT 0909 is nine positions, not 909.
   const count = /^\d{1,2}$/.test(m[3]) ? Number(m[3]) : r.positions;
-  cells.push({ code: m[3], says: `${t(lang, "positions")} ${count}` });
+  cells.push({ id: "taps", code: m[3], says: `${t(lang, "positions")} ${count}` });
   return (
     // Two lines on a narrow card: seven parts (a grade letter) take four
     // columns instead of spilling onto a third line (2026-12-12 Eric).
     <dl className="type-segs" translate="no" data-cols={cells.length > 6 ? 4 : undefined}>
-      {cells.map((c, i) => (
-        <div key={i}>
+      {cells.map((c) => (
+        <div key={c.id}>
           <dt>
-            {c.code}
+            <Swap text={c.code} />
             {c.unit ? <span className="seg-unit">{c.unit}</span> : null}
           </dt>
-          <dd>{c.says}</dd>
+          <dd>
+            <Swap text={c.says} />
+          </dd>
         </div>
       ))}
     </dl>
@@ -353,7 +408,7 @@ export function ModelSpec({
             className="text-[0.875rem] leading-snug tabular-nums text-[var(--color-ink)]"
             translate="no"
           >
-            {item.value}
+            <Swap text={item.value} />
           </dd>
         </div>
       ))}

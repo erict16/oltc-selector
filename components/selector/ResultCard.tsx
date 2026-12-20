@@ -3,7 +3,7 @@
 import { autoFilledNotes, dataTag } from "./autoFilled";
 import { reviewDuty } from "@/lib/dutyReview";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import {
   ArrowRightIcon,
   CheckCircleIcon,
@@ -21,8 +21,10 @@ import type { TapPoint } from "@/lib/transformer";
 import { SwapArrows } from "./SwapArrows";
 import { CopyButton } from "./CopyButton";
 import { cx } from "./fields";
-import { BasisTable, ModelSpec, TypeSegments, modelNodes } from "./resultParts";
+import { BasisTable, ModelSpec, TypeSegments, modelNodes, pageSettled } from "./resultParts";
 import type { Selection } from "./useSelection";
+import { webFormulaSteps } from "@/lib/working";
+import { Working } from "./Working";
 
 /** Marks the link button as the one just copied. */
 
@@ -115,6 +117,7 @@ export function ResultCard({
   });
   const alerts = [...cautions, ...autoFilledNotes(lang, form, primary?.model, cautions, isOctc, sized?.umKv)];
   const waiting = !primary && emptyKey === "needInput";
+  const steps = useMemo(() => (primary && sized ? webFormulaSteps(duty, sized, primary) : []), [duty, sized, primary]);
   return (
     <>
       <section
@@ -179,9 +182,7 @@ export function ResultCard({
               {/* 2026-12-13 Eric: a new result comes in moving (2026-12-15: no fade), so a change the AI makes
                   in the plugin panel is seen (the type above, the loads' bars
                   slide, the data and sketch below). */}
-              <div key={`segs-${primary.model}`} className="plate-fade">
-                <TypeSegments lang={lang} r={primary} shown={displayModel(primary.model, naming)} />
-              </div>
+              <TypeSegments lang={lang} r={primary} shown={displayModel(primary.model, naming)} />
             </>
           )}
         </div>
@@ -203,9 +204,7 @@ export function ResultCard({
                 2026-11-14 01:24 and was taken out as clutter; Eric missed it
                 the same day. It sits in the room under the loads now. */}
             {primary ? (
-              <div key={`spec-${primary.model}`} className="plate-fade">
-                <ModelSpec lang={lang} r={primary} dutyMounting={input.mounting} hideRatings inline />
-              </div>
+              <ModelSpec lang={lang} r={primary} dutyMounting={input.mounting} hideRatings inline />
             ) : null}
           </div>
           <div
@@ -240,6 +239,8 @@ export function ResultCard({
             ))}
           </ul>
         ) : null}
+
+        {primary ? <Working lang={lang} steps={steps} /> : null}
 
         {/* At the card's foot (2026-11-17 Eric). The card now moves with the
             page as one piece, so opening it adds height below and takes no
@@ -415,7 +416,7 @@ function RollingType({
     n: 0,
   });
   // A new text starts its roll in the same render: no frame of the old one.
-  if (roll.to !== text) setRoll({ from: roll.to, to: text, n: roll.n + 1 });
+  if (roll.to !== text) setRoll({ from: pageSettled() ? roll.to : null, to: text, n: roll.n + 1 });
   const tokens = roll.from != null ? diffModel(roll.from, roll.to) : null;
   const rolling = tokens?.filter((tok) => tok.kind === "roll").length ?? 0;
   const stepMs = rolling <= 1 ? 0 : Math.min(ROLL_STEP_MS, Math.round(ROLL_WAVE_CAP_MS / (rolling - 1)));

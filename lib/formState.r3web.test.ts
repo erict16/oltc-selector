@@ -235,7 +235,7 @@ describe("UI-11: an assumed auto-junction Um is said on the card", () => {
     expect(d.umAssumed).toBe(true);
     const en = `Series winding MV end: no earth insulation given, Um ${um} kV auto-filled.`;
     expect(d.cautionsEn).toContain(en);
-    expect(d.cautionsZh).toContain(`未填开关对地绝缘，已按开关设备电压 ${um} kV 自动选择。`);
+    expect(d.cautionsZh).toContain(`未填开关对地绝缘，已自动按开关设备电压 ${um} kV 选。`);
     for (const lang of ["vi", "es", "tr", "id"] as const) {
       const out = localizeNote(en, lang);
       expect(out).not.toBe(en);

@@ -9,7 +9,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
 import { CheckIcon } from "@heroicons/react/24/outline";
@@ -25,9 +24,9 @@ type Opt = {
 };
 
 type Props = React.SelectHTMLAttributes<HTMLSelectElement> & {
-  /** Label id the system <select> needs: only where no <label> wraps it. */
+  /** Label id of the enclosing <div> Field. */
   labelId?: string | null;
-  /** Label id for the page's own list, which a <label> does not name. */
+  /** Label id of the enclosing Field, <label> or <div>: a <label> does not name the list. */
   ownLabelId?: string | null;
 };
 
@@ -58,17 +57,6 @@ function readOptions(children: React.ReactNode, into: Opt[] = []): Opt[] {
   return into;
 }
 
-// A mouse or trackpad gets the page's own list, opening under the control.
-// A touch screen keeps the system picker, which is better on a phone.
-const FINE_POINTER = "(hover: hover) and (pointer: fine)";
-function watchPointer(onChange: () => void) {
-  const m = window.matchMedia(FINE_POINTER);
-  m.addEventListener("change", onChange);
-  return () => m.removeEventListener("change", onChange);
-}
-const hasFinePointer = () => window.matchMedia(FINE_POINTER).matches;
-const noPointerYet = () => false;
-
 /**
  * A menu of options. Takes the same props and <option> children as <select>.
  *
@@ -78,17 +66,14 @@ const noPointerYet = () => false;
  * It follows the select-only combobox pattern: arrows, Home, End, type to
  * find, Enter, Escape, and Tab takes the highlighted option. The custom
  * list removed on 2026-11-07 had none of these.
+ *
+ * #147 (2026-12-20): touch screens used to get the system picker while the
+ * capacity and current fields (NumberCombo) opened this list, so one form
+ * on an iPhone mixed two kinds of menu. Every device now gets this list.
  */
 export function MenuSelect(props: Props) {
-  const own = useSyncExternalStore(watchPointer, hasFinePointer, noPointerYet);
   const { labelId, ownLabelId, ...rest } = props;
-  if (own) return <OwnMenu {...rest} labelId={ownLabelId ?? labelId} />;
-  return (
-    <select
-      {...(labelId && !rest["aria-label"] ? { "aria-labelledby": labelId } : {})}
-      {...rest}
-    />
-  );
+  return <OwnMenu {...rest} labelId={ownLabelId ?? labelId} />;
 }
 
 const GAP = 6;

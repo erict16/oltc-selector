@@ -3,13 +3,10 @@
 @import "tailwindcss";
 
 @theme {
-  /* Latin (incl. ±) from IBM Plex, bundled from @fontsource; CJK from the
-     system face. Mono only for type strings. */
-  --font-display: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei",
-    "Noto Sans CJK SC", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei",
-    "Noto Sans CJK SC", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Noto Serif", "Selector Serif SC", "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", Georgia, serif;
+  --font-display: var(--font-sans);
   --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+  --font-type: var(--font-sans);
   --color-paper: #eef1f4;
   --color-field: #f6f8fa;
   --color-card-rule: #d9dfe5;
@@ -436,7 +433,7 @@ select:open {
   .page .plate-type.plate-fit {
     white-space: nowrap;
     overflow-wrap: normal;
-    font-size: min(1.875rem, calc((100cqi - 4rem) / (var(--chars) * 0.6)));
+    font-size: min(1.875rem, calc((100cqi - 4rem) / (var(--chars) * var(--type-advance, 0.64))));
   }
   .page .stage-sketch svg {
     max-height: 15rem;
@@ -449,7 +446,7 @@ select:open {
 }
 @media (max-width: 639px) {
   .page .plate-type.plate-fit {
-    font-size: min(1.875rem, calc((100cqi - 2.5rem) / (var(--chars) * 0.6)));
+    font-size: min(1.875rem, calc((100cqi - 2.5rem) / (var(--chars) * var(--type-advance, 0.64))));
   }
 }
 /* Unlayered display beats Tailwind's lg:hidden, so the breakpoint lives here. */
@@ -959,7 +956,7 @@ select.row-control,
      a 390 px phone; past that the shield goes under the type instead. */
   .alt-fit > .plate-type {
     white-space: nowrap;
-    font-size: clamp(0.75rem, calc((100cqi - 2.25rem) / (var(--chars) * 0.6)), 0.9375rem);
+    font-size: clamp(0.75rem, calc((100cqi - 2.25rem) / (var(--chars) * var(--type-advance, 0.64))), 0.9375rem);
   }
 
 }
@@ -4962,7 +4959,7 @@ html.lang-wait body {
   }
   .page .plate-type.plate-fit {
     margin-top: 0.875rem;
-    font-size: min(1.875rem, calc((100cqi - 2rem) / (var(--chars) * 0.6)));
+    font-size: min(1.875rem, calc((100cqi - 2rem) / (var(--chars) * var(--type-advance, 0.64))));
   }
   .type-segs {
     margin-top: 0.75rem;
@@ -5486,19 +5483,18 @@ html[data-theme="dark"] #plugin-gradient {
   align-items: center;
   gap: .375rem;
   padding: .375rem .75rem;
-  border-radius: 999px;
   font-size: .8125rem;
   font-weight: 500;
   color: var(--color-muted);
   cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease;
+  transition: color 180ms ease;
 }
 .pa-extra-btn:hover,
 .pa-extra-btn[aria-expanded=true],
 .pa-offline:hover {
-  background: var(--surface-3);
   color: var(--color-ink);
 }
+.pa-extras svg { color: var(--color-muted); }
 .pa-extra-caret {
   flex: none;
   transition: transform 240ms cubic-bezier(.2, .8, .2, 1);
@@ -5973,4 +5969,393 @@ html[data-theme="dark"] .plug-mark img.is-dark {
     clip-path: inset(50%);
   }
   .plate-hero:has(.result-data-note) .copy-btn { padding-inline: .5rem; }
+}
+
+/* A finger needs taller rows than a mouse (#147: phones use this list too). */
+@media (pointer: coarse) {
+  .menu-list .menu-item {
+    min-height: 2.75rem;
+  }
+}
+
+/* 计算过程 (2026-12-20 Eric: 好看一点 wow 一点; 公式易读易懂): folded under the
+   cautions. Open, the steps come down one by one on a thin line, each a
+   textbook chain (formula, figures, result) with the = signs lined up and the
+   result picked out; a legend names every symbol in the page's language. */
+.page .working {
+  border-top: 1px solid var(--color-line);
+}
+.page .working-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-ink-2);
+  text-align: left;
+  transition: color 150ms ease;
+}
+.page .working-toggle:hover {
+  color: var(--color-ink);
+}
+.page .working-toggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-md);
+}
+.page .working-icon {
+  color: var(--color-muted);
+}
+.page .working-chev {
+  margin-left: auto;
+  color: var(--color-muted);
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.page .working.is-open .working-chev {
+  transform: rotate(180deg);
+}
+.page .working-reveal {
+  transition:
+    grid-template-rows 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 240ms ease;
+}
+
+.wk-steps {
+  --wk-dot-size: 1.5rem;
+  --wk-gap: 1.125rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0.25rem 1.5rem 1.5rem;
+}
+.wk-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--wk-dot-size) minmax(0, 1fr);
+  column-gap: 0.875rem;
+}
+/* Include the space before the next step in this step's height. The line
+   overlaps each opaque rim by one pixel to avoid seams at fractional zoom. */
+.wk-step:not(:last-child) {
+  padding-bottom: var(--wk-gap);
+}
+.wk-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--wk-dot-size) - 1px);
+  bottom: -1px;
+  left: calc((var(--wk-dot-size) - 1px) / 2);
+  width: 1px;
+  background: color-mix(in oklch, var(--color-accent) 30%, var(--surface));
+  pointer-events: none;
+}
+.wk-dot {
+  position: relative;
+  display: grid;
+  width: var(--wk-dot-size);
+  height: var(--wk-dot-size);
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--color-accent) 12%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--color-accent) 30%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  color: var(--color-accent);
+}
+.wk-main {
+  min-width: 0;
+  container-type: inline-size;
+}
+.wk-name {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: var(--wk-dot-size);
+  color: var(--color-ink);
+}
+.wk-eq {
+  margin-top: 0.375rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  padding: 0.875rem 1.125rem;
+  color: var(--color-ink);
+  scrollbar-width: thin;
+}
+.wk-steps .katex {
+  font-size: 1.06em;
+}
+/* The figure each step ends in. */
+.wk-steps .wk-res {
+  color: var(--color-accent);
+}
+
+.wk-check {
+  display: grid;
+  grid-template-columns: max-content max-content max-content minmax(6rem, 1fr);
+  align-items: center;
+  column-gap: 0.625rem;
+  row-gap: 0.5rem;
+  margin-top: 0.375rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  padding: 0.875rem 1.125rem;
+  color: var(--color-ink);
+  overflow-x: auto;
+}
+.wk-check-row {
+  display: contents;
+}
+.wk-le {
+  color: var(--color-muted);
+}
+.wk-share {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding-left: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--color-ok);
+}
+.wk-share-bar {
+  position: relative;
+  display: inline-block;
+  width: 2.75rem;
+  height: 0.3125rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+.wk-share-bar i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-ok);
+  transform-origin: left center;
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wk-check-row.is-tight .wk-share {
+  color: var(--color-warn);
+}
+.wk-check-row.is-tight .wk-share-bar i {
+  background: var(--color-warn);
+}
+.wk-check-row.is-over .wk-share {
+  color: var(--color-danger);
+}
+.wk-check-row.is-over .wk-share-bar i {
+  background: var(--color-danger);
+}
+.wk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+.wk-sym {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+.wk-sym .katex {
+  font-size: 1em;
+  color: var(--color-ink-2);
+}
+
+/* Keep each title level with its number throughout the reveal. */
+@keyframes wk-in {
+  from { opacity: 0; }
+}
+.working.is-open .wk-main {
+  animation: wk-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 55ms + 80ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .page .working-reveal,
+  .page .working-chev {
+    transition: none;
+  }
+  .working.is-open .wk-main {
+    animation: none;
+  }
+}
+@media (max-width: 639px) {
+  .page .working-toggle {
+    padding-inline: 1rem;
+  }
+  .wk-steps {
+    --wk-gap: 1rem;
+    padding-inline: 1rem;
+  }
+  .wk-step {
+    column-gap: 0.625rem;
+  }
+  .wk-eq,
+  .wk-check {
+    padding-inline: 0.625rem;
+  }
+  .wk-steps .katex {
+    font-size: 1em;
+  }
+  .wk-check .wk-share {
+    display: none;
+  }
+  .wk-check {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: .875rem;
+  }
+  .wk-check-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: .375rem;
+    white-space: nowrap;
+  }
+  .wk-check .katex {
+    font-size: min(1em, 5cqi);
+  }
+}
+/* Fit the full comparison in a narrow desktop result column, too. */
+@container (max-width: 31rem) {
+  .wk-check {
+    padding-inline: .625rem;
+  }
+  @media (min-width: 640px) {
+    .wk-check {
+      column-gap: .375rem;
+      grid-template-columns: max-content max-content max-content minmax(5rem, 1fr);
+    }
+    .wk-check .katex {
+      font-size: .9em;
+    }
+  }
+  /* Keep the standard 25 MVA calculation on one line at 375 px.
+     Below that, wrap long chains instead of shrinking every equation. */
+  .wk-eq .katex {
+    font-size: clamp(.85em, 4.7cqi, .9em);
+  }
+  .wk-eq {
+    scrollbar-width: none;
+  }
+}
+
+/* Swap: a changed value on the card glides over with the type's roll
+   (same 380 ms curve), old up and out, new up and in; the new text keeps
+   the width, the old sits over it. */
+.swap {
+  position: relative;
+  display: inline-block;
+}
+.swap-old {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: swap-out 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.swap-new {
+  display: inline-block;
+  animation: swap-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes swap-out {
+  60% { opacity: 0; }
+  to { opacity: 0; transform: translateY(-0.45em); }
+}
+@keyframes swap-in {
+  from { opacity: 0; transform: translateY(0.45em); }
+  40% { opacity: 1; }
+}
+/* The load bars move on the same beat. */
+.basis-bar i {
+  transition-duration: 380ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .swap-old { display: none; }
+  .swap-new { animation: none; }
+}
+/* A caution that is new to this result comes in on the same beat. */
+@keyframes caution-in {
+  from { opacity: 0; transform: translateY(0.3em); }
+}
+.caution-list li {
+  animation: caution-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .caution-list li { animation: none; }
+}
+
+/* Keep the model, parts, sketch and numbers in the page typeface. */
+:root {
+  --sketch-font: var(--font-sans);
+  --type-advance: 0.7;
+}
+.plate-type,
+.type-segs dt,
+.num,
+.wk-dot {
+  font-family: var(--font-type);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+/* The share bar takes the room left in a check row, the figure at its end. */
+.wk-share-bar {
+  flex: 1;
+  min-width: 2.5rem;
+  max-width: none;
+  width: auto;
+}
+.wk-share .num {
+  min-width: 2.5rem;
+  text-align: right;
+  margin-left: auto;
+}
+@container (max-width: 31rem) {
+  .wk-share-bar {
+    flex: none;
+    width: 2.5rem;
+  }
+  .wk-share .num {
+    min-width: 0;
+  }
+}
+/* One-line chains: wrap after an = sign; a chain that wraps gets more
+   room above, below and between its lines (2026-12-20 Eric). */
+.wk-eq {
+  line-height: 1.6;
+}
+.wk-eq > .katex {
+  white-space: normal;
+}
+.wk-eq.is-wrapped {
+  padding-block: 1.125rem;
+  line-height: 2.25;
+}
+.wk-eq.is-wrapped .katex-html > .base {
+  margin-block: 0.25em;
+}
+/* Keep the light reading weight inside the selector. Other pages have
+   their own hierarchy, notably the plugin examples and family watermarks. */
+.selector-page .page-grid *,
+.selector-page .page-foot *,
+.menu-list * {
+  font-weight: var(--selector-weight, 400) !important;
+}
+.plate-hero .plate-type,
+.dock-type {
+  --selector-weight: 600;
+  font-weight: 600;
+}
+.page .topbar :is(.brand-name, .topbar-version, .topbar-nav a, .lang-short) {
+  font-weight: 600;
 }

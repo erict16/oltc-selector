@@ -19,10 +19,13 @@ function cx(...parts: Array<string | false | null | undefined>) {
  * are in a 240 × 236 box; the main column runs at X.
  */
 const X = 104;
-const SKETCH_FONT = '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif';
+// One face for Latin and Chinese labels; Latin-script pages give Noto Serif (--sketch-font in globals.css).
+const SKETCH_FONT = 'var(--sketch-font, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif)';
 const TAP_N = 5; // tap leads drawn on the regulating winding
 const TAP_PITCH = 8;
-const SLOT = TAP_PITCH * (TAP_N - 1) + 8; // 40: regulating winding slot length
+const SLOT = TAP_PITCH * TAP_N;
+const CONTACT_X = 14.5;
+const CONTACT_R = 1.85;
 const PIVOT = { x: 36, y: 27 }; // selector pivot, slot-local
 const TAP_HIT = 1; // tap the contact rests on
 
@@ -116,42 +119,32 @@ function Terminal({
 function Regulator({ slot }: { slot: TapPoint }) {
   const s = SLOT_AT[slot];
   const r = TAP_PITCH / 2;
-  let d = "M0 0 V4";
+  const taps = Array.from({ length: TAP_N }, (_, i) => r + i * TAP_PITCH);
+  // The free end stops at its tap. Only the end wired to the main winding
+  // extends to the slot boundary, clear of the selector's return wire.
+  let d = slot === "line_end" ? `M0 ${r}` : `M0 0 V${r}`;
   for (let i = 0; i < TAP_N - 1; i++) d += ` a${r} ${r} 0 0 0 0 ${TAP_PITCH}`;
-  // The far end is free except at the line end, where the main winding joins
-  // it. Drawn to the slot end at mid-winding it touched the return wire and
-  // read as a short (2026-12-19).
   if (slot === "line_end") d += ` V${SLOT}`;
-  const taps = Array.from({ length: TAP_N }, (_, i) => 4 + i * TAP_PITCH);
-  const tip = { x: 15, y: taps[TAP_HIT]! };
-  const len = Math.hypot(tip.x - PIVOT.x, tip.y - PIVOT.y);
-  const ux = (tip.x - PIVOT.x) / len;
-  const uy = (tip.y - PIVOT.y) / len;
-  const bx = tip.x - ux * 5.5;
-  const by = tip.y - uy * 5.5;
-  const head = `${tip.x},${tip.y} ${bx - uy * 2.6},${by + ux * 2.6} ${bx + uy * 2.6},${by - ux * 2.6}`;
+  for (const y of taps) d += ` M0 ${y} H${CONTACT_X}`;
+  // Draw the arm along its own axis so the tip meets the contact's rim.
+  const hitY = taps[TAP_HIT]!;
+  const dx = PIVOT.x - CONTACT_X;
+  const dy = PIVOT.y - hitY;
+  const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+  const length = Math.hypot(dx, dy) - CONTACT_R;
   const transform =
     s.dir === "down" ? `translate(${s.x} ${s.y})` : `translate(${s.x} ${s.y}) rotate(-90)`;
   return (
-    <g transform={transform} className="regulator">
-      <path d={d} fill="none" className="stroke-[var(--color-accent)]" strokeWidth={1.6} />
+    <g transform={transform} className="regulator text-[var(--color-accent)]" fill="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} fill="none" stroke="currentColor" />
       {taps.map((ty) => (
-        <g key={ty}>
-          <line x1={0} x2={13} y1={ty} y2={ty} className="stroke-[var(--color-accent)]" strokeWidth={1.1} />
-          <circle cx={14.5} cy={ty} r={1.6} className="fill-[var(--color-accent)]" />
-        </g>
+        <circle key={ty} cx={CONTACT_X} cy={ty} r={CONTACT_R} />
       ))}
-      <line
-        x1={PIVOT.x}
-        y1={PIVOT.y}
-        x2={bx}
-        y2={by}
-        className="stroke-[var(--color-accent)]"
-        strokeWidth={1.6}
-        strokeLinecap="round"
-      />
-      <polygon points={head} className="fill-[var(--color-accent)]" />
-      <circle cx={PIVOT.x} cy={PIVOT.y} r={2.6} className="fill-[var(--surface)] stroke-[var(--color-accent)]" strokeWidth={1.4} />
+      <g transform={`translate(${CONTACT_X} ${hitY}) rotate(${angle}) translate(${CONTACT_R} 0)`}>
+        <line x1={4.5} x2={length} stroke="currentColor" />
+        <path d="M-0.25 0 L4.5 -2.1 V2.1 Z" />
+      </g>
+      <circle cx={PIVOT.x} cy={PIVOT.y} r={2.6} className="fill-[var(--surface)]" stroke="currentColor" />
     </g>
   );
 }
@@ -237,15 +230,12 @@ function Spot({
   );
 }
 
-/**
- * The wire through a slot: the regulating winding when the tap changer sits
- * there, else a plain conductor. `into` is where the circuit leaves the slot
- * through the selector when it is fitted.
- */
+/** Leave the selected slot open. Its regulator is drawn over the wires. */
 function SlotWire({ slot, on }: { slot: TapPoint; on: boolean }) {
+  if (on) return null;
   const a = toGlobal(slot, 0, 0);
   const b = toGlobal(slot, 0, SLOT);
-  return on ? <Regulator slot={slot} /> : <Wire d={`M${a.x} ${a.y} L${b.x} ${b.y}`} />;
+  return <Wire d={`M${a.x} ${a.y} L${b.x} ${b.y}`} />;
 }
 
 /** Fitted view boxes, by what is drawn: see TransformerSketch. */
@@ -447,6 +437,7 @@ export function TransformerSketch({
       style={{ fontFamily: SKETCH_FONT }}
     >
       {body}
+      <Regulator slot={tapPoint} />
       {points.map((p) => {
         const l = labels[p]!;
         return (
