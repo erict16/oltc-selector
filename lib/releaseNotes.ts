@@ -66,7 +66,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "网页选型可以查看计算过程了",
       groups: [
-        { kind: "new", items: ["选好型号后，展开「计算过程」，可以看到额定电流、最负分接电流、级电压和级容量是怎么算出来的，并与开关额定值逐项校核。", "图中额定电流是 131.2 A，为什么按 145.8 A 选型？看第二步。"] },
+        { kind: "new", items: ["选好型号后，展开「计算过程」，可以看到额定电流、最负分接电流、级电压和级容量是怎么算出来的，并与开关额定值逐项校核。"] },
         { kind: "imp", items: [
           "调压绕组为角形时，「开关位置」只显示绕组中部和线端。",
           "手机上的选项和电脑统一了，间距也调大了一点，方便点选。",
@@ -527,7 +527,6 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "new", items: [
           "Open “How it is calculated” to follow each step and compare the current, step voltage and step capacity with the tap changer’s ratings.",
-          "Why use 145.8 A when the rated current is 131.2 A? Step 2 shows how the current is calculated at the lowest tap.",
         ] },
         { kind: "imp", items: [
           "For delta windings, you can choose the line end or mid-winding.",
@@ -991,7 +990,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Xem cách tính của kết quả",
       groups: [
-        { kind: "new", items: ["Mở «Cách tính» để xem cách tính dòng điện, điện áp nấc và công suất nấc rồi so sánh với định mức của bộ chuyển nấc.", "Vì sao dòng điện định mức là 131,2 A mà lại chọn theo 145,8 A? Bước 2 cho thấy cách tính dòng điện ở nấc thấp nhất."] },
+        { kind: "new", items: ["Mở «Cách tính» để xem cách tính dòng điện, điện áp nấc và công suất nấc rồi so sánh với định mức của bộ chuyển nấc."] },
         { kind: "imp", items: [
           "Với cuộn tam giác, danh sách vị trí không còn hiện trung tính.",
           "Điện thoại dùng cùng danh sách với máy tính nhưng có khoảng cách lớn hơn.",
@@ -1452,7 +1451,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Vea cómo se calcula el resultado",
       groups: [
-        { kind: "new", items: ["Abra «Cálculo» para ver cómo se calculan la corriente, la tensión y la potencia de escalón y compararlas con los valores nominales.", "¿Por qué se usan 145,8 A si la corriente nominal es de 131,2 A? El paso 2 muestra cómo se calcula la corriente en la toma más baja."] },
+        { kind: "new", items: ["Abra «Cálculo» para ver cómo se calculan la corriente, la tensión y la potencia de escalón y compararlas con los valores nominales."] },
         { kind: "imp", items: [
           "En triángulo ya no aparece Neutro entre las posiciones del cambiador.",
           "El móvil usa las mismas listas que el ordenador, con más espacio al pulsar.",
@@ -1915,7 +1914,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Sonucun nasıl hesaplandığını görün",
       groups: [
-        { kind: "new", items: ["Akım, kademe gerilimi ve kademe gücünün nasıl hesaplandığını görmek ve anma değerleriyle karşılaştırmak için «Hesaplama» bölümünü açın.", "Anma akımı 131,2 A iken seçim neden 145,8 A üzerinden yapılıyor? İkinci adımda en düşük kademedeki akımın hesabını görebilirsiniz."] },
+        { kind: "new", items: ["Akım, kademe gerilimi ve kademe gücünün nasıl hesaplandığını görmek ve anma değerleriyle karşılaştırmak için «Hesaplama» bölümünü açın."] },
         { kind: "imp", items: [
           "Üçgen sargıda artık konumlar arasında Nötr görünmüyor.",
           "Telefonda bilgisayardaki listeler daha geniş aralıklarla gösterilir.",
@@ -2376,7 +2375,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Lihat cara hasil dihitung",
       groups: [
-        { kind: "new", items: ["Buka «Perhitungan» untuk melihat cara menghitung arus, tegangan dan kapasitas per tap serta membandingkannya dengan nilai pengenal.", "Mengapa pemilihan memakai 145,8 A jika arus pengenalnya 131,2 A? Langkah kedua menunjukkan cara menghitung arus pada tap terendah."] },
+        { kind: "new", items: ["Buka «Perhitungan» untuk melihat cara menghitung arus, tegangan dan kapasitas per tap serta membandingkannya dengan nilai pengenal."] },
         { kind: "imp", items: [
           "Pada belitan delta, Netral tidak lagi muncul dalam daftar posisi.",
           "Ponsel memakai daftar yang sama dengan komputer dengan jarak lebih lebar.",
