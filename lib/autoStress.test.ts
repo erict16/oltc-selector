@@ -109,6 +109,12 @@ it("a stated earth withstand sets an autotransformer's class and is not called m
   const r = (await client.callTool({ name: "select_tap_changer", arguments: { line: "120MVA 230±10x1%/115kV YNa0", kind: "auto", tap: "junction", earth_li: 550, earth_ac: 230, lang: "en" } })).structuredContent as Result;
   expect(r.modelExport).toBe("3xCM2I-500/126C-12233W");
   expect(JSON.stringify(r.cautions)).not.toMatch(/no earth insulation/i);
+  // The page link sizes the same class (it took 170 before 2026-12-21).
+  const argv = selectArgv({ line: "120MVA 230±10x1%/115kV YNa0", kind: "auto", tap: "junction", earth_li: 550, earth_ac: 230, naming: "export" });
+  expect(pageModel(webHashFromArgv(argv))).toBe("3xCM2I-500/126C-12233W");
+  const argv2 = selectArgv({ mva: 120, kind: "auto", hv: 230, mv: 115, tap: "junction", earth_li: 550, earth_ac: 230, naming: "export" });
+  const r2 = (await client.callTool({ name: "select_tap_changer", arguments: { mva: 120, kind: "auto", hv: 230, mv: 115, tap: "junction", earth_li: 550, earth_ac: 230, lang: "en" } })).structuredContent as Result;
+  expect(pageModel(webHashFromArgv(argv2))).toBe(r2.modelExport);
   // The tie-in note follows the 230 kV transformer, not the 126 kV switch.
   expect(JSON.stringify(r.cautions)).toMatch(/tie-in resistor/);
 });

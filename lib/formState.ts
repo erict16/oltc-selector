@@ -8,6 +8,7 @@
  * winding's range, the OCTC ±2 on the way back to 有载). Each transition
  * here returns the whole next form; the page applies only what changed.
  */
+import { umForEarthInsulation } from "./catalog";
 import { DEFAULT_WINDING_RATED_KV } from "./deriveUm";
 import { conflictingDuty } from "./transformer";
 import {
@@ -222,7 +223,13 @@ export function formSpec(f: FormState): TransformerSpec {
     stepFractionStated: f.stepStated === true,
     safetyK: f.safetyK,
     currentBasis: f.currentBasis,
-    ...(f.earthUm > 0 ? { earthUmKv: f.earthUm } : {}),
+    ...(f.earthUm > 0
+      ? { earthUmKv: f.earthUm }
+      : f.kind === "auto" && ((f.input.bilKv ?? 0) > 0 || (f.input.pfKv ?? 0) > 0)
+        ? // As the CLI: an autotransformer's stated earth withstand alone sets
+          // its class (550/230 at a junction is 126, not the 170 floor).
+          { earthUmKv: umForEarthInsulation(0, f.input.bilKv, f.input.pfKv) ?? undefined }
+        : {}),
     ...(f.currentMode === "capacity" && f.osImaxA > 0 ? { statedMaxA: f.osImaxA } : {}),
     ...(f.currentMode === "capacity" && f.osUstV > 0 ? { statedStepV: f.osUstV } : {}),
     ...(f.market ? { market: f.market } : {}),
