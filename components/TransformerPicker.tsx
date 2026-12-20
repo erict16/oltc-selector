@@ -19,7 +19,7 @@ function cx(...parts: Array<string | false | null | undefined>) {
  * are in a 240 × 236 box; the main column runs at X.
  */
 const X = 104;
-// One face for Latin and Chinese labels; Latin-script pages give Noto Serif (--sketch-font in globals.css).
+// One system face for Latin and Chinese labels.
 const SKETCH_FONT = 'var(--sketch-font, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif)';
 const TAP_N = 5; // tap leads drawn on the regulating winding
 const TAP_PITCH = 8;

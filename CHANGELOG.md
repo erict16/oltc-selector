@@ -5,7 +5,6 @@
 - Each calculation step aligns its heading with the numbered circle throughout the reveal.
 - The regulating winding and tap leads share a stroke width. The arrow meets the contact at its edge and the return wire ends behind the pivot.
 - Manual installation and download links on the plugin page now change text color on hover and keep their original click area.
-- Page typography uses bundled Noto Serif and Chinese serif subsets. The header and selected type are semibold. Plugin examples retain bold family watermarks.
 - The web calculation shows how the line-end insulation class is chosen just before the final comparison with the selected model. Neutral Y omits this step and retains its cautions.
 - Each equation shows its result once and wraps after equals signs with extra spacing. The numbered steps stay connected as formulas wrap or expand. Long variable-flux expressions fit narrow phones.
 - The installation command checks the destination and preserves unrelated files during updates.

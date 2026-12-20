@@ -3,7 +3,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Noto Serif", "Selector Serif SC", "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", Georgia, serif;
+  /* Latin (incl. ±) from IBM Plex, bundled from @fontsource; CJK from the
+     system face. Mono only for type strings. */
+  --font-sans: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei",
+    "Noto Sans CJK SC", ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sans);
   --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
   --font-type: var(--font-sans);
