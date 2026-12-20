@@ -1554,8 +1554,13 @@ export function selectOltc(input: SelectInput): SelectOutput {
           // Change-over selector recovery voltage: 35 kV combined, 15 kV CV2.
           if (
             tap.changeOver !== "0" &&
+            // 2026-12-21: an auto goes by its HV voltage, as a two-winding
+            // job by its winding: a stated withstand that sets Um 126 kept
+            // the 230 kV job but dropped the note. Um only without the HV.
             (input.transformerKind === "auto"
-              ? (input.umKv ?? 0) > 126
+              ? input.autoHvKv != null
+                ? input.autoHvKv > 121
+                : (input.umKv ?? 0) > 126
               : (input.tapWindingKv ?? 0) > 121)
           ) {
             cautionsEn.push(

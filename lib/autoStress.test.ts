@@ -58,6 +58,7 @@ const CASES: [string, string, Record<string, unknown>, Want][] = [
   ["S34", "OSFSZ-200000/220, 220±8x1.25%/121/38.5 kV, junction; company rule: switch current = 1.2 × rated", {"line":"200MVA 220±8x1.25%/121/38.5kV YNa0d11","kind":"auto","tap":"junction","basis":"rated","k":1.2}, {"model":"3xCM2I-800/170C-10193W","A":629.8,"V":1587.7}],
   ["S35", "120 MVA 230±10x1%/115 kV auto, junction, OLTC earth BIL 550 / AC 230", {"line":"120MVA 230±10x1%/115kV YNa0","kind":"auto","tap":"junction","earth_um":126}, {"model":"3xCM2I-500/126C-12233W","A":334.7,"V":1327.9}],
   ["S36", "180 MVA 230±8x1.25%/115 kV auto, regulating winding at the HV line end of the series winding", {"iu":502,"ust":1659.9,"um":252,"pm":8,"phases":"I","conn":"D","reg":"W"}, {"model":"CM2I-600/252D-10193W","A":502,"V":1659.9}],
+  ["S36b", "S36 as the plugin skill enters it: the YNa0 line kept, as a two-winding line-end tap", {"line":"180MVA 230±8x1.25%/115kV YNa0","kind":"two","kv":230,"tap":"line","winding":"star"}, {"model":"3xCM2I-600/252D-10193W","A":502,"V":1659.9}],
   ["S37", "12 MVA 3-ph YNa0 auto 35 kV, −20/+6x1%, 27 positions, Imax 300 A (stated), Ust 202 V, earth/a1/b 70/170", {"iu":300,"ust":202,"um":40.5,"range":"+6/-20x1%","phases":"III","conn":"D","kind":"auto","medium":"oil"}, {"model":"CVIII-350D/40.5-14271W","A":300,"V":202}],
   ["S38", "7 MVA YNa0 auto 22 kV, OLTC on 22 kV side, −17/+5 %, 23 steps (step % implied 1 %)", {"line":"7MVA 22+5/-17x1%/11kV YNa0","kind":"auto","tap":"junction"}, {"model":"CV2III-350D/40.5-12231W","A":221.3,"V":127}],
   ["S39", "400 A SVR 15.25 MVA, YNa0 but ’separate winding’ ticked, 22 kV −17/+5x1.18%, 400 A, Ust 260 V, positions 1/10/ · ask first", {"iu":400,"ust":260,"um":40.5,"range":"+5/-17x1.18%","phases":"III","conn":"D","medium":"oil"}, {"model":"SVIII-500D/40.5-12231W","A":400,"V":260}],
@@ -88,7 +89,7 @@ const pageModel = (hash: string) => {
   return s.ok ? (selectOltc(s.input).results[0]?.model ?? null) : null;
 };
 
-describe("autotransformer stress bench (48 duties)", () => {
+describe("autotransformer stress bench (48 duties, S36 entered two ways)", () => {
   it.each(CASES)("%s: %s", async (_id, _why, args, want) => {
     const r = (await client.callTool({ name: "select_tap_changer", arguments: { ...args, lang: "en" } })).structuredContent as Result;
     expect(r.modelExport ?? r.model ?? null).toBe(want.model);
@@ -108,6 +109,8 @@ it("a stated earth withstand sets an autotransformer's class and is not called m
   const r = (await client.callTool({ name: "select_tap_changer", arguments: { line: "120MVA 230±10x1%/115kV YNa0", kind: "auto", tap: "junction", earth_li: 550, earth_ac: 230, lang: "en" } })).structuredContent as Result;
   expect(r.modelExport).toBe("3xCM2I-500/126C-12233W");
   expect(JSON.stringify(r.cautions)).not.toMatch(/no earth insulation/i);
+  // The tie-in note follows the 230 kV transformer, not the 126 kV switch.
+  expect(JSON.stringify(r.cautions)).toMatch(/tie-in resistor/);
 });
 
 it("a stated 95/38 kV neutral on 400 kV draws no below-rule note and no country aside", async () => {

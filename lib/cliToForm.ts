@@ -64,6 +64,9 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   // page dropped the whole link as inconsistent (2026-12-12).
   const own = (flag: string) => !line || (args.typed?.has(flag) ?? true);
 
+  // An a0 in --line made the form an autotransformer; an explicit --kind two
+  // (an HV line-end tap entered as two-winding) keeps it two-winding.
+  if (args.kind !== "auto" && f.kind === "auto") f = pickKind(f, "two_winding");
   if (args.kind === "auto") {
     f = pickKind(f, "auto");
     if (args.hv != null) f = setField(f, "hvKv", args.hv);

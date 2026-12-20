@@ -1243,6 +1243,7 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     // for the 330 kV grade step (2026-12-21: every auto neutral sold on
     // 330–500 kV took C or D). Junction and MV-line taps have no such winding.
     ...(duty?.ok && (args.kind !== "auto" || cliTapPoint(args) === "neutral") ? { tapWindingKv: duty.umSystemKv } : {}),
+    ...(duty?.ok && args.kind === "auto" ? { autoHvKv: duty.umSystemKv } : {}),
     // 2026-11-04 r3 ORDERS-11: buyer practice on the grade (TR 72.5C neutrals).
     throughCurrentA: iu,
     umKv: um,
@@ -1466,7 +1467,7 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
     // +4/−12 → ±8 (10193W); +7/−10 → 18 档 (10181W).
     const pm = cliPlusMinus(args);
     items.push(
-      `${uneven} 档 → ${args.positions != null && !pmGiven(args) ? `${args.positions} 档` : `±${pm?.n ?? args.pm}`}（最低档按 −${cliMinusSteps(args)}）`,
+      `${uneven} 级 → ${args.positions != null && !pmGiven(args) ? `${args.positions} 档` : `±${pm?.n ?? args.pm}`}（最低档按 −${cliMinusSteps(args)}）`,
     );
   } else if (args.positions != null && !args.given.has("pm")) {
     const pm = cliPlusMinus(args);
@@ -1569,6 +1570,7 @@ const ASSUMPTION_EN: Array<[RegExp | string, string]> = [
   [/（最低档按 −(\d+)）/, " (lowest tap at −$1)"],
   ["档数未指定", "positions not stated"],
   [/^±([\d.]+) 档/, "±$1 steps"],
+  [/^([+−\-\d/]+) 级 → /, "$1 steps → "],
   [/ 档/g, " positions"],
   ["W 正反调", "W reversing"],
   ["G 粗细调", "G coarse/fine"],
