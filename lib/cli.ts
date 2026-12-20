@@ -25,6 +25,7 @@ import {
   type TenderLine,
 } from "./nameplate";
 import { commercialTypeExists } from "./typeExists";
+import { umForEarthInsulation } from "./catalog";
 import { bothNames, displayModel, displayNote, type Naming } from "./domesticModel";
 import type {
   Connection,
@@ -1039,12 +1040,18 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     args.winding ?? (tap === "neutral" || args.conn === "Y" ? "star" : "delta");
   const pct =
     args.stepPct != null && args.stepPct > 0 ? args.stepPct / 100 : 0.0125;
+  // An autotransformer's stated earth withstand alone sets its class: 550/230
+  // at a junction is 126, not the 170 floor the rule gives with none stated.
+  const earthFromWithstand =
+    args.kind === "auto" && ((args.earthLi ?? 0) > 0 || (args.earthAc ?? 0) > 0)
+      ? (umForEarthInsulation(0, args.earthLi, args.earthAc) ?? undefined)
+      : undefined;
   const earth =
     args.earthUm != null && args.earthUm > 0
       ? args.earthUm
       : args.um != null && args.um > 0
         ? args.um
-        : undefined;
+        : earthFromWithstand;
   return deriveDuty({
     kind: args.kind,
     tapPoint: tap,
@@ -1231,7 +1238,10 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     connection: conn,
     ...(args.kind === "auto" ? { transformerKind: "auto" as const } : {}),
     ...(duty?.combinedOnly ? { combinedOnly: true } : {}),
-    ...(duty?.ok && args.kind !== "auto" ? { tapWindingKv: duty.umSystemKv } : {}),
+    // An autotransformer's neutral sits in the HV winding: its class counts
+    // for the 330 kV grade step (2026-12-21: every auto neutral sold on
+    // 330–500 kV took C or D). Junction and MV-line taps have no such winding.
+    ...(duty?.ok && (args.kind !== "auto" || cliTapPoint(args) === "neutral") ? { tapWindingKv: duty.umSystemKv } : {}),
     // 2026-11-04 r3 ORDERS-11: buyer practice on the grade (TR 72.5C neutrals).
     throughCurrentA: iu,
     umKv: um,

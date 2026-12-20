@@ -45,7 +45,7 @@ const CASES: [number, string, Record<string, unknown>, Want][] = [
   [26, "订货表与计算一致，对地绝缘没给 → 自动按 170 kV 选", {"line": "125MVA 225±8x1,25%/115/35kV YNa0d11", "kind": "auto", "tap": "junction", "os_imax": 357, "ust": 1624}, {"model": "3xCM2I-500/170C-10193W", "A": 357, "V": 1624}],
   [27, "缺容量和调压范围，应要求补资料，不能给型号", {"kind": "auto", "hv": 230, "mv": 115}, {"model": null}],
   [28, "没写开关位置按串联端算，对地绝缘没给 → 自动按 170 kV 选", {"line": "125MVA 225±8x1,25%/115/35kV YNa0d11"}, {"model": "3xCM2I-500/170C-10193W", "A": 356.4, "V": 1623.8}],
-  [29, "公共绕组 I2/0.9−I1 = 852.9 A，III Y 中性点 Um 72.5/126 假定；SHZVIII-1000Y 或 SHZVGIII-1300Y", {"line": "240MVA 330/121±8x1.25%/35kV YNa0d11", "kind": "auto", "tap": "neutral", "regulates": "mv"}, {"model": "SHZVIII-1000Y/72.5B-10193W", "A": 852.5, "V": 1463.5}],
+  [29, "公共绕组 I2/0.9−I1 = 852.9 A，III Y 中性点 Um 72.5/126 假定；SHZVIII-1000Y 或 SHZVGIII-1300Y", {"line": "240MVA 330/121±8x1.25%/35kV YNa0d11", "kind": "auto", "tap": "neutral", "regulates": "mv"}, {"model": "SHZVIII-1000Y/72.5C-10193W", "A": 852.5, "V": 1463.5}],
   [30, "电流/级电压够，对地绝缘没给 → 自动按 170 kV 选（实供 252，结果列出 252 可选）", {"line": "125MVA 225±8x1,25%/115/35kV YNa0d11", "kind": "auto", "tap": "junction"}, {"model": "3xCM2I-500/170C-10193W", "A": 356.4, "V": 1623.8}],
 ];
 

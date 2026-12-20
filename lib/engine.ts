@@ -1262,7 +1262,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
         const classBump =
           !octc &&
           s.usesSelectorSize &&
-          input.transformerKind !== "auto" &&
+          // An autotransformer passes tapWindingKv only for a neutral tap.
           (input.tapWindingKv ?? 0) >= 330 &&
           att.um <= 126 + 0.1 &&
           // One stated value alone does not settle the grade (ENGINE-1).

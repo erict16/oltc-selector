@@ -136,8 +136,9 @@ describe("ORDERS-1 330 kV-class neutral one grade above the Um default", () => {
     const high = selectOltc({ ...duty, tapWindingKv: 400 }).results[0]!;
     expect(high.selectorSize).toBe("C");
     expect(high.cautionsEn).toContain("Selector grade raised one step to C: winding of 330 kV class or above.");
-    // An autotransformer, a typed grade or a stated stress is left alone.
-    expect(selectOltc({ ...duty, tapWindingKv: 400, transformerKind: "auto" }).results[0]!.selectorSize).toBe("B");
+    // An autotransformer neutral steps up too (2026-12-21: auto neutrals sold
+    // on 330–500 kV were all C or D); a typed grade or a stated stress is left alone.
+    expect(selectOltc({ ...duty, tapWindingKv: 400, transformerKind: "auto" }).results[0]!.selectorSize).toBe("C");
     expect(selectOltc({ ...duty, tapWindingKv: 400, selectorSize: "B" }).results[0]!.selectorSize).toBe("B");
   });
 

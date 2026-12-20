@@ -289,7 +289,7 @@ export function formSelectInput(f: FormState): FormSizing {
     connection: d.connection,
     transformerKind: f.kind,
     combinedOnly: d.combinedOnly,
-    ...(f.kind !== "auto" ? { tapWindingKv: d.umSystemKv } : {}),
+    ...(f.kind !== "auto" || f.tapPoint === "neutral" ? { tapWindingKv: d.umSystemKv } : {}),
     // 2026-11-04 r3 ORDERS-11: buyer practice on the grade, as the CLI.
     ...(f.market ? { market: f.market } : {}),
     umKv: d.umKv,
