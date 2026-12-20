@@ -61,7 +61,7 @@ export const SELECT_SHAPE = {
     .optional(),
   regulates: z
     .enum(["hv", "mv"])
-    .describe("Autotransformer tapped at the neutral or the junction (kind='auto' + tap='neutral'|'junction'): which voltage the ± range regulates. Junction default hv (MV held); mv = HV held, MV regulated (variable flux). --regulates")
+    .describe("Autotransformer (kind='auto'): which voltage the ± range regulates, the other held. Neutral and junction default hv; junction mv = HV held, MV regulated (variable flux). tap='mv-line' default mv; hv = tap winding in the MV lead regulating HV with MV held (variable flux). --regulates")
     .optional(),
   winding: z.enum(["star", "delta"]).describe("Tapped winding connection (two-winding). --winding").optional(),
   hv: num("Autotransformer HV rated voltage (kV). --hv").optional(),

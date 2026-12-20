@@ -13,6 +13,7 @@ export type FormulaStepId =
   | "rated"
   | "lowest_stated"
   | "lowest_held"
+  | "lowest_held_mv"
   | "lowest"
   | "duty_rated"
   | "duty_lowest"
@@ -90,6 +91,8 @@ export function formulaSteps(
       const div = d.currentDivisor === "three" ? "3" : "\\sqrt{3}";
       eq("rated", "额定电流", "Rated current", "I_N", [`\\frac{S}{${div}\\,U}`, `\\frac{${u(c.mva * 1000, "kVA")}}{${div} \\times ${u(d.currentKv, "kV")}}`, u(d.ratedA, "A")], ["S", "U"]);
       if (d.maxRule === "stated") eq("lowest_stated", "最负分接电流", "Lowest-tap current", "I_{max}", ["I_{OS}", u(d.maxA, "A")], ["I_{OS}"]);
+      else if (d.junctionMv?.held === "mv")
+        eq("lowest_held_mv", "最负分接电流（中压不变，各档相同）", "Lowest-tap current (MV held: same on every tap)", "I_{max}", ["I_N", u(d.maxA, "A")]);
       else if (d.junctionMv)
         eq("lowest_held", "最负分接电流（高压不变，各档相同）", "Lowest-tap current (HV held: same on every tap)", "I_{max}", ["I_N", u(d.maxA, "A")]);
       else if (c.maxStepFraction != null && c.minusSteps > 0)
@@ -113,7 +116,22 @@ export function formulaSteps(
   if (d?.ok && d.stepV != null && c && !d.common) {
     const jm = d.junctionMv;
     if (c.stepRule === "stated") eq("step_stated", "级电压", "Step voltage", "U_{st}", ["U_{st,OS}", u(d.stepV, "V")], ["U_{st,OS}"]);
-    else if (jm) {
+    else if (jm?.held === "mv") {
+      // MV-line taps, HV on the range: r = 1, so no ratio in the chain.
+      const mv = round1((c.stepBaseV * Math.sqrt(3)) / 1000);
+      eq(
+        "step_jm",
+        "最大级电压（变磁通，最高档）",
+        "Largest step voltage (variable flux, top tap)",
+        "U_{st}",
+        [
+          "\\frac{U_{MV}}{\\sqrt{3}}\\,\\frac{1 + x_+}{N}\\left(\\frac{1}{1 - x_-} - \\frac{1}{1 + x_+}\\right)",
+          `\\frac{${u(mv, "kV")}}{\\sqrt{3}} \\times \\frac{${Math.round((1 + jm.xPlus) * 1e4) / 1e4}}{${jm.steps}} \\left(\\frac{1}{${Math.round((1 - jm.xMinus) * 1e4) / 1e4}} - \\frac{1}{${Math.round((1 + jm.xPlus) * 1e4) / 1e4}}\\right)`,
+          u(d.stepV, "V"),
+        ],
+        ["U_{MV}", "x_+", "x_-", "N"],
+      );
+    } else if (jm) {
       const mv = round1((c.stepBaseV * Math.sqrt(3)) / 1000);
       eq(
         "step_jm",

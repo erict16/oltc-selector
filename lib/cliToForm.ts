@@ -67,7 +67,7 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     f = pickKind(f, "auto");
     if (args.hv != null) f = setField(f, "hvKv", args.hv);
     if (args.mv != null) f = setField(f, "mvKv", args.mv);
-    if (args.regulates) f = setField(f, "autoReg", args.regulates);
+    if (args.regulates) f = setField(f, cliTapPoint(args) === "auto_mv_line" ? "autoRegLine" : "autoReg", args.regulates);
   }
 
   if (args.mva != null) {

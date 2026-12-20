@@ -241,9 +241,21 @@ describe("oltc CLI tap range and tap point", () => {
     expect(JSON.parse(line.out).basis.common.regulates).toBe("mv");
   });
 
-  it("--regulates without an autotransformer neutral or junction tap is an error", () => {
-    expect(capture(["--mva", "125", "--kv", "110", "--regulates", "mv"]).err).toContain("--kind auto --tap neutral|junction");
-    expect(capture(["--mva", "125", "--kind", "auto", "--hv", "225", "--mv", "115", "--tap", "mv-line", "--regulates", "hv"]).code).toBe(1);
+  it("--regulates without an autotransformer is an error", () => {
+    expect(capture(["--mva", "125", "--kv", "110", "--regulates", "mv"]).err).toContain("--kind auto --tap neutral|junction|mv-line");
+  });
+
+  // Tap winding in the MV lead regulating HV, MV held (IEC 60214-2 §5.2,
+  // fig. 4b): the MV current on every tap, variable-flux step (2026-12-21).
+  it("--tap mv-line --regulates hv: constant MV current, variable-flux step", () => {
+    const base = ["--mva", "230", "--kind", "auto", "--hv", "230", "--mv", "115", "--tap", "mv-line", "--pm", "8", "--step-pct", "1.25"];
+    const mv = JSON.parse(capture([...base, "--json"]).out);
+    const hv = JSON.parse(capture([...base, "--regulates", "hv", "--json"]).out);
+    expect(mv.resolved.throughCurrentA).toBeCloseTo(1283.0, 1);
+    expect(mv.resolved.stepVoltageV).toBeCloseTo(829.9, 1);
+    expect(hv.resolved.throughCurrentA).toBeCloseTo(1154.7, 1);
+    expect(hv.resolved.stepVoltageV).toBeCloseTo(922.2, 1);
+    expect(hv.modelExport).toBe("3xCM2I-1200/170C-10193W");
   });
 
   // Series winding's MV end, HV held, MV on the range (2026-12-19 Eric): the

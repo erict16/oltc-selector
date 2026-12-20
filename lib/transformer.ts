@@ -82,8 +82,9 @@ export interface TransformerSpec {
   /** Plus steps, when the range is uneven. Unset = same as minus. */
   plusSteps?: number;
   /**
-   * Autotransformer with neutral-end taps: which voltage carries the ± range
-   * (the other one stays constant). Unset = HV, as tender lines write it.
+   * Autotransformer: which voltage carries the ± range (the other one stays
+   * constant). Unset = HV at the neutral and junction; MV-line taps vary flux
+   * only when this says HV.
    */
   regulates?: RegulatedSide;
   /** Step as a fraction (0.0125). Null when not given. */
@@ -199,8 +200,12 @@ export interface DutyBasis {
     /** stated: the OS Ust was the larger and was used as it is. */
     stepRule: "derived" | "stated";
   };
-  /** Series winding's MV end with MV on the range: the figures behind stepV. */
-  junctionMv?: { r: number; xPlus: number; xMinus: number; steps: number };
+  /**
+   * Variable flux with one voltage held, the figures behind stepV: series
+   * winding's MV end with MV on the range (held hv, r = HV/MV), or a tap
+   * winding in the MV line with HV on the range (held mv, r = 1).
+   */
+  junctionMv?: { r: number; xPlus: number; xMinus: number; steps: number; held: "hv" | "mv" };
   /** Autotransformer tap off the neutral, Ust from the rated tap (none given). */
   autoStepEstimate?: boolean;
   /** Compound (CV/CV2/SV) excluded. */
@@ -282,7 +287,11 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
   let stepBaseV: number;
   const autoNeutral = auto && spec.tapPoint === "neutral";
   // Series winding's MV end with HV held and MV on the range (2026-12-19 Eric).
-  const junctionMv = auto && spec.tapPoint === "auto_junction" && spec.regulates === "mv";
+  const junctionMvOnly = auto && spec.tapPoint === "auto_junction" && spec.regulates === "mv";
+  // Tap winding in the MV line, MV held, HV on the range (IEC 60214-2 §5.2,
+  // fig. 4b: variable flux). The switch carries the MV current on every tap.
+  const lineHv = auto && spec.tapPoint === "auto_mv_line" && spec.regulates === "hv";
+  const junctionMv = junctionMvOnly || lineHv;
   const stepFr = spec.stepFraction != null && spec.stepFraction > 0 ? spec.stepFraction : 0;
   if (autoNeutral) {
     currentKv = spec.mvKv;
@@ -292,7 +301,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     currentKv = spec.tapPoint === "auto_junction" ? spec.hvKv : spec.mvKv;
     currentDivisor = "sqrt3";
     // The ± range sits on the voltage the switch regulates.
-    stepBaseV = ((junctionMv ? spec.mvKv : currentKv) * 1000) / SQRT3;
+    stepBaseV = ((junctionMvOnly ? spec.mvKv : currentKv) * 1000) / SQRT3;
   } else if (spec.winding === "delta") {
     currentKv = spec.tapKv;
     currentDivisor = "three";
@@ -378,15 +387,17 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
    * The switch carries the HV current, the same on every tap at constant MVA.
    * Largest step at the top MV tap: MV/√3 · (1+x₊) · r · (1/(1−x₋) − 1/(1+x₊)) / steps.
    * 250 MVA 220/115 kV ±8×1.25 % MV: 656 A on every tap, 1764 V a step.
+   * MV-line taps with HV on the range are the same with r = 1 (MV turns
+   * 1/(1+x), MV held): 230 MVA 230/115 kV ±8×1.25 % HV: 1155 A, 922 V.
    */
   let junctionMvDuty: { maxA: number; stepV: number | null; junctionMv: NonNullable<DutyBasis["junctionMv"]> } | null = null;
   if (junctionMv) {
-    const r = spec.hvKv / spec.mvKv;
+    const r = lineHv ? 1 : spec.hvKv / spec.mvKv;
     const nMinus = spec.minusSteps > 0 ? spec.minusSteps : 0;
     const nPlus = spec.plusSteps != null && spec.plusSteps >= 0 ? spec.plusSteps : nMinus;
     const xPlus = nPlus * stepFr;
     const xMinus = nMinus * stepFr;
-    if (xMinus >= 1 || !(r / (1 + xPlus) > 1)) {
+    if (xMinus >= 1 || (!lineHv && !(r / (1 + xPlus) > 1))) {
       return fail(
         "调压范围太大：最高档中压已不低于高压。",
         "Range too wide: at the highest tap MV is no longer below HV.",
@@ -394,7 +405,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     }
     const steps = nPlus + nMinus;
     junctionMvDuty = {
-      junctionMv: { r, xPlus, xMinus, steps },
+      junctionMv: { r, xPlus, xMinus, steps, held: lineHv ? "mv" : "hv" },
       maxA: ratedA,
       stepV:
         stepFr > 0 && steps > 0

@@ -39,8 +39,8 @@ export function TransformerSection({
   form: FormState;
   actions: FormActions;
 }) {
-  const { kind, tapPoint, winding, hvKv, mvKv, autoReg, windingRatedKv, earthUm } = form;
-  const { pickKind, pickTap, pickWinding, setHvKv, setMvKv, setAutoReg, setVoltageKv, setEarthUm } = actions;
+  const { kind, tapPoint, winding, hvKv, mvKv, autoReg, autoRegLine, windingRatedKv, earthUm } = form;
+  const { pickKind, pickTap, pickWinding, setHvKv, setMvKv, setAutoReg, setAutoRegLine, setVoltageKv, setEarthUm } = actions;
   const isOctc = formIsOctc(form);
   return (
     <section aria-label={t(lang, "transformer")} className="sheet-section">
@@ -81,12 +81,14 @@ export function TransformerSection({
             </FieldSelect>
           </Field>
           {/* Right under the tap point it depends on (2026-12-19 Eric). */}
-          {kind === "auto" && (tapPoint === "neutral" || tapPoint === "auto_junction") ? (
+          {kind === "auto" && (tapPoint === "neutral" || tapPoint === "auto_junction" || tapPoint === "auto_mv_line") ? (
             <Field label={t(lang, "autoReg")}>
               <FieldSelect
                 className={controlClass}
-                value={autoReg}
-                onChange={(e) => setAutoReg(e.target.value as RegulatedSide)}
+                value={tapPoint === "auto_mv_line" ? autoRegLine : autoReg}
+                onChange={(e) =>
+                  (tapPoint === "auto_mv_line" ? setAutoRegLine : setAutoReg)(e.target.value as RegulatedSide)
+                }
               >
                 <option value="hv">{t(lang, "autoRegHv")}</option>
                 <option value="mv">{t(lang, "autoRegMv")}</option>

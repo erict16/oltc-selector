@@ -840,9 +840,10 @@ Flags:
                      MV end; MV line after the junction; or the neutral end of
                      the common winding). Default neutral; junction with
                      --kind auto. With --mva it replaces --conn.
-  --regulates hv|mv  Autotransformer with --tap neutral or junction: the voltage
-                     the ± range is on (the other stays constant). Default hv.
-                     Variable flux: current and Ust are taken at the worst tap.
+  --regulates hv|mv  Autotransformer: the voltage the ± range is on (the other
+                     stays constant). Default hv; mv with --tap mv-line.
+                     Variable flux (neutral; junction mv; mv-line hv): current
+                     and Ust are taken at the worst tap.
   --winding star|delta  Tapped winding connection (two-winding). Sets the current
                      formula: star I = S/(√3U), delta I = S/(3U).
   --hv kV --mv kV    Autotransformer HV / MV rated voltage (with --kind auto).
@@ -1053,10 +1054,11 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     hvKv: args.hv ?? 0,
     mvKv: args.mv ?? 0,
     minusSteps: cliMinusSteps(args),
-    ...(auto && (tap === "neutral" || tap === "auto_junction")
+    ...(auto && (tap === "neutral" || tap === "auto_junction" || tap === "auto_mv_line")
       ? {
           plusSteps: args.range ? args.range.plus : pmGiven(args) ? args.pm! : cliMinusSteps(args),
-          regulates: args.regulates ?? "hv",
+          // MV line: the range sits on MV unless HV is said (variable flux).
+          regulates: args.regulates ?? (tap === "auto_mv_line" ? "mv" : "hv"),
         }
       : {}),
     stepFraction: pct,
@@ -1127,8 +1129,8 @@ function checkConflicts(args: CliArgs): void {
   if (args.kind !== "auto" && (typed("--hv") || typed("--mv"))) {
     throw new CliError("--hv and --mv are autotransformer voltages: add --kind auto (a two-winding transformer takes --kv)");
   }
-  if (typed("--regulates") && !(args.kind === "auto" && ["neutral", "auto_junction"].includes(cliTapPoint(args)))) {
-    throw new CliError("--regulates is for an autotransformer tapped at the neutral or the junction: add --kind auto --tap neutral|junction");
+  if (typed("--regulates") && !(args.kind === "auto" && ["neutral", "auto_junction", "auto_mv_line"].includes(cliTapPoint(args)))) {
+    throw new CliError("--regulates is for an autotransformer: add --kind auto --tap neutral|junction|mv-line");
   }
   if (typed("--minus") && args.mva == null) {
     throw new CliError("--minus sets the lowest-tap current on the --mva path; with --iu give the current itself");
@@ -1319,8 +1321,9 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
     items.push(`${args.kind === "auto" ? "自耦变" : "双绕组"}${mark("kind")}`);
     if (!args.given.has("mva")) items.push(`容量 ${args.mva} MVA（默认）`);
     items.push(`开关在${tapZh[tap]}${tapGiven ? "" : "（默认）"}`);
-    if (args.kind === "auto" && (tap === "neutral" || tap === "auto_junction")) {
-      items.push(`调压侧${(args.regulates ?? "hv") === "hv" ? "高压" : "中压"}${mark("regulates")}`);
+    if (args.kind === "auto" && (tap === "neutral" || tap === "auto_junction" || tap === "auto_mv_line")) {
+      const side = args.regulates ?? (tap === "auto_mv_line" ? "mv" : "hv");
+      items.push(`调压侧${side === "hv" ? "高压" : "中压"}${mark("regulates")}`);
     }
     if (args.kind !== "auto") {
       const w = args.winding ?? (tap === "neutral" || args.conn === "Y" ? "star" : "delta");

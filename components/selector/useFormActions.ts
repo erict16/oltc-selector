@@ -48,6 +48,7 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       setHvKv: (kv: number) => run((f) => setField(f, "hvKv", kv)),
       setMvKv: (kv: number) => run((f) => setField(f, "mvKv", kv)),
       setAutoReg: (side: RegulatedSide) => run((f) => setField(f, "autoReg", side)),
+      setAutoRegLine: (side: RegulatedSide) => run((f) => setField(f, "autoRegLine", side)),
       setVoltageKv: (kv: number) => run((f) => setVoltageKv(f, kv)),
       setEarthUm: (um: number) =>
         run((f) => ({

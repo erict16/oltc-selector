@@ -85,8 +85,10 @@ export interface FormState {
   tapForced: boolean;
   hvKv: number;
   mvKv: number;
-  /** Autotransformer tapped at the neutral: the voltage the ± range is on. */
+  /** Autotransformer tapped at the neutral or junction: the voltage the ± range is on. */
   autoReg: RegulatedSide;
+  /** The same for a tap winding in the MV line: MV unless HV is picked. */
+  autoRegLine: RegulatedSide;
   earthUm: number;
   osImaxA: number;
   osUstV: number;
@@ -147,6 +149,7 @@ export const INITIAL_FORM: FormState = {
   hvKv: 220,
   mvKv: 110,
   autoReg: "hv",
+  autoRegLine: "mv",
   earthUm: 0,
   osImaxA: 0,
   osUstV: 0,
@@ -212,7 +215,9 @@ export function formSpec(f: FormState): TransformerSpec {
     minusSteps: formMinusSteps(f),
     ...(f.kind === "auto" && (f.tapPoint === "neutral" || f.tapPoint === "auto_junction")
       ? { plusSteps: formPlusSteps(f), regulates: f.autoReg }
-      : {}),
+      : f.kind === "auto" && f.tapPoint === "auto_mv_line"
+        ? { plusSteps: formPlusSteps(f), regulates: f.autoRegLine }
+        : {}),
     stepFraction: formStepFraction(f),
     stepFractionStated: f.stepStated === true,
     safetyK: f.safetyK,
@@ -505,7 +510,8 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings): FormState {
         }),
     tapPoint: s.tapPoint,
     tapForced: false,
-    autoReg: s.regulates ?? INITIAL_FORM.autoReg,
+    autoReg: s.tapPoint !== "auto_mv_line" ? (s.regulates ?? INITIAL_FORM.autoReg) : INITIAL_FORM.autoReg,
+    autoRegLine: s.tapPoint === "auto_mv_line" ? (s.regulates ?? INITIAL_FORM.autoRegLine) : INITIAL_FORM.autoRegLine,
     earthUm: s.earthUm ?? 0,
     // 2026-11-04 (UI-1): an OS Imax / Ust belongs to one transformer. A 346 A
     // typed for 59 MVA sized the next 61 MVA line (355.7 A) on a 350 A switch.
