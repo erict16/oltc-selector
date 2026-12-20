@@ -15,7 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
-  "3.5.3": { day: "2026-12-20", image: "/changelog/v3.5.3.webp", size: [1600, 1000] },
+  "3.5.3": { day: "2026-12-20", image: "/changelog/v3.5.3.webp", size: [2314, 1472] },
   "3.5.1": { day: "2026-12-19", image: "/changelog/v3.5.1.webp", size: [1600, 849] },
   "3.5.0": { day: "2026-12-18" },
   "3.4.1": { day: "2026-12-16" },
