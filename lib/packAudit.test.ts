@@ -24,7 +24,10 @@ describe("selection-only pack", () => {
     expect(packedPkg.name).toBe("oltc-selector");
     expect(packedPkg.version).toBe(APP_VERSION);
     expect(packedPkg.bin).toEqual({ "oltc-mcp": "bin/oltc-mcp.js" });
-    expect(packedPkg.files).toEqual(["bin/oltc-mcp.js", "README.md", "LICENSE"]);
+    // market/: the plugin for `oltc-mcp setup <agent>` (#149).
+    expect(packedPkg.files).toEqual(["bin/oltc-mcp.js", "market", "README.md", "LICENSE"]);
+    expect(existsSync(path.join(root, "pack", "market", "plugins", "oltc-selector", "skills", "tap-changer-selection", "SKILL.md"))).toBe(true);
+    expect(existsSync(path.join(root, "pack", "market", ".claude-plugin", "marketplace.json"))).toBe(true);
     const js = readFileSync(bin, "utf8");
     expect(js).not.toMatch(/listRmb|basePrices\.data\.json|quoteCases/);
   }, 20_000);

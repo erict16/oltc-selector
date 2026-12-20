@@ -58,7 +58,7 @@ const CATALOGUE_UM = [12, 17.5, 40.5, 72.5, 126, 145, 170, 252, 300, 363] as con
  * 400 and 500 take a 5% window: 420 → 400 (Um 420, not 550), while 440 kV
  * (Brazil, Um 460, not an IEC value) still rounds up to 550 (audit UM-8).
  */
-function nominalSystemKv(ratedKv: number): number {
+export function nominalSystemKv(ratedKv: number): number {
   let best = ratedKv;
   for (const u of [...SNAP_UN, 400, 500]) {
     const win = u >= 400 ? 0.05 : 0.12;
@@ -66,6 +66,8 @@ function nominalSystemKv(ratedKv: number): number {
   }
   return best;
 }
+
+export const UM_LOOKUP_FACTOR = 1.04;
 
 /**
  * Actual Um of the system the tap side sits on, before any snap to a
@@ -75,7 +77,7 @@ function nominalSystemKv(ratedKv: number): number {
 export function iecUmFromRatedKv(ratedKv: number): number {
   if (!(ratedKv > 0)) return NaN;
   const un = nominalSystemKv(ratedKv);
-  return IEC_UM.find((u) => u >= un * 1.04) ?? NaN;
+  return IEC_UM.find((u) => u >= un * UM_LOOKUP_FACTOR) ?? NaN;
 }
 
 /** Lowest catalogue class covering the actual Um (22 kV → 40.5). */

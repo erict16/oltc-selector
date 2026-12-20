@@ -15,9 +15,6 @@ import type { DshGuideCopy } from "@/lib/i18nDsh";
 import { RELEASE_TAG, DSH_FILE, DSH_PACKAGE, MCP_FILES, mcpFileUrl } from "@/lib/mcpRelease";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const REPO = "erict16/oltc-selector";
-const ID = "oltc-selector@oltc-selector";
-const NPX = "npx -y -p oltc-selector@latest oltc-mcp";
 
 const LOCAL_JSON = `{
   "mcpServers": {
@@ -28,61 +25,72 @@ const LOCAL_JSON = `{
   }
 }`;
 
-const MARKET_ZH = `帮我安装 OLTC 选型插件：添加插件市场 ${REPO}，然后安装 ${ID}。`;
-const MARKET_EN = `Install the OLTC Selector plugin: add marketplace ${REPO}, then install ${ID}.`;
+/**
+ * Each sentence names the one command the agent runs (#149). The plugin comes
+ * from npm (`oltc-mcp setup`, scripts/oltc-setup.ts): no git, no github.com,
+ * and npm mirrors work. An agent cannot type /plugin commands, and the tools
+ * load in a new chat, so every sentence says both.
+ */
+const SETUP = (agent: string) => `npx -y oltc-selector@latest setup ${agent}`;
+const setupZh = (agent: string, extra = "") =>
+  `在终端运行 ${SETUP(agent)}，安装 OLTC 选型插件${extra}。装好后提醒我新开一个对话。`;
+const setupEn = (agent: string, extra = "") =>
+  `Run ${SETUP(agent)} in a terminal to install the OLTC Selector plugin${extra}, then remind me to start a new chat.`;
 
 /** The agents, the ones Chinese users reach for first. */
 export const PLUGIN_HOSTS = [
   {
     id: "dsh",
     name: "DeepSeek Harness",
-    sayZh: `帮我安装 DeepSeek Harness 插件 ${DSH_PACKAGE}，装好后启用它。`,
-    sayEn: `Install the DeepSeek Harness plugin ${DSH_PACKAGE} for me and enable it.`,
-    manual: `dsh plugin --profile <profile> add ${DSH_PACKAGE}`,
-    howZh: "或在命令行（终端）里运行，把 <profile> 换成你的 DSH 配置名：",
-    howEn: "Or run this in a terminal, with <profile> set to your DSH profile:",
+    // The DSH agent installs with its own plugin_manager tool, straight from npm.
+    sayZh: `用 plugin_manager 安装 DeepSeek Harness 插件 ${DSH_PACKAGE}，装好后启用它。`,
+    sayEn: `Use plugin_manager to install the DeepSeek Harness plugin ${DSH_PACKAGE}, then enable it.`,
+    manual: SETUP("dsh"),
+    howZh: "或先完全退出 DeepSeek Harness，再在命令行（终端）里运行：",
+    howEn: "Or quit DeepSeek Harness fully, then run this in a terminal:",
   },
   {
     id: "workbuddy",
     name: "WorkBuddy",
-    sayZh: MARKET_ZH,
-    sayEn: MARKET_EN,
-    manual: `/plugin marketplace add ${REPO}\n/plugin install ${ID}`,
-    howZh: "在 WorkBuddy 的对话框里逐行输入：",
-    howEn: "Type these in the WorkBuddy chat, one line at a time:",
+    sayZh: `在终端运行 ${SETUP("workbuddy")}，把它输出的两行命令发给我，我在对话框里逐行输入。`,
+    sayEn: `Run ${SETUP("workbuddy")} in a terminal and show me the two lines it prints, so I can type them in this chat.`,
+    manual: SETUP("workbuddy"),
+    howZh: "在命令行（终端）里运行，再把它输出的两行逐行输入 WorkBuddy 的对话框：",
+    howEn: "Run this in a terminal, then type the two lines it prints in the WorkBuddy chat:",
   },
   {
     id: "claude",
     name: "Claude Code",
-    sayZh: MARKET_ZH,
-    sayEn: MARKET_EN,
-    manual: `/plugin marketplace add ${REPO}\n/plugin install ${ID}`,
-    howZh: "在 Claude Code 的对话框里逐行输入：",
-    howEn: "Type these in the Claude Code chat, one line at a time:",
+    sayZh: setupZh("claude"),
+    sayEn: setupEn("claude"),
+    manual: SETUP("claude"),
+    howZh: "在命令行（终端）里运行，然后新开一个对话：",
+    howEn: "Run this in a terminal, then start a new chat:",
   },
   {
     id: "codex",
     name: "Codex",
-    sayZh: MARKET_ZH,
-    sayEn: MARKET_EN,
-    manual: `codex plugin marketplace add ${REPO}\ncodex plugin add ${ID}`,
-    howZh: "在命令行（终端）里逐行运行：",
-    howEn: "Run these in a terminal, one line at a time:",
+    // Codex's sandbox has no network and cannot write ~/.codex: the agent must ask.
+    sayZh: setupZh("codex", "（要联网并写入 ~/.codex，请先向我申请权限）"),
+    sayEn: setupEn("codex", " (it needs the network and writes to ~/.codex, so ask me for permission first)"),
+    manual: SETUP("codex"),
+    howZh: "在命令行（终端）里运行，然后新开一个对话：",
+    howEn: "Run this in a terminal, then start a new chat:",
   },
   {
     id: "antigravity",
     name: "Antigravity",
-    sayZh: `帮我安装 OLTC 选型插件：从 https://github.com/${REPO} 下载并安装 plugins/oltc-selector，装好后告诉我。`,
-    sayEn: `Install the OLTC Selector plugin from https://github.com/${REPO} (folder plugins/oltc-selector) and tell me when it is ready.`,
-    manual: `git clone https://github.com/${REPO}\ncd oltc-selector\nagy plugin install plugins/oltc-selector`,
-    howZh: "在命令行（终端）里逐行运行：",
-    howEn: "Run these in a terminal, one line at a time:",
+    sayZh: setupZh("antigravity"),
+    sayEn: setupEn("antigravity"),
+    manual: SETUP("antigravity"),
+    howZh: "在命令行（终端）里运行，然后新开一个对话：",
+    howEn: "Run this in a terminal, then start a new chat:",
   },
   {
     id: "mcp",
     name: "MCP",
-    sayZh: `帮我配置 OLTC 选型 MCP：用 ${NPX} 启动服务，配好后告诉我。`,
-    sayEn: `Configure the OLTC Selector MCP server with "${NPX}" and tell me when it is ready.`,
+    sayZh: `把 OLTC 选型 MCP 服务加到你的 MCP 配置里：名称 oltc-selector，命令 npx，参数 -y -p oltc-selector@latest oltc-mcp。配好后提醒我重启。`,
+    sayEn: `Add the OLTC Selector MCP server to your MCP config: name oltc-selector, command npx, arguments -y -p oltc-selector@latest oltc-mcp. Then remind me to restart.`,
     manual: LOCAL_JSON,
     howZh: "把这段加到 AI 工具的 MCP 配置文件（mcp.json）里：",
     howEn: "Add this to your AI tool's MCP config file (mcp.json):",

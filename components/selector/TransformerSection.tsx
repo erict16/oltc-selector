@@ -68,30 +68,17 @@ export function TransformerSection({
             <FieldSelect
               className={controlClass}
               value={tapPoint}
-              aria-describedby={
-                kind === "two_winding" && winding === "delta"
-                  ? "delta-no-neutral"
-                  : undefined
-              }
               onChange={(e) => pickTap(e.target.value as TapPoint)}
             >
-              {TAP_POINTS_FOR[kind].map((p) => (
-                <option
-                  key={p}
-                  value={p}
-                  disabled={
-                    kind === "two_winding" && winding === "delta" && p === "neutral"
-                  }
-                >
-                  {t(lang, `tap_${p}`)}
-                </option>
-              ))}
+              {/* A delta winding has no neutral: the point is not offered at all (#148). */}
+              {TAP_POINTS_FOR[kind]
+                .filter((p) => !(kind === "two_winding" && winding === "delta" && p === "neutral"))
+                .map((p) => (
+                  <option key={p} value={p}>
+                    {t(lang, `tap_${p}`)}
+                  </option>
+                ))}
             </FieldSelect>
-            {kind === "two_winding" && winding === "delta" ? (
-              <span id="delta-no-neutral" className="sr-only">
-                {t(lang, "deltaNoNeutral")}
-              </span>
-            ) : null}
           </Field>
           {/* Right under the tap point it depends on (2026-12-19 Eric). */}
           {kind === "auto" && (tapPoint === "neutral" || tapPoint === "auto_junction") ? (

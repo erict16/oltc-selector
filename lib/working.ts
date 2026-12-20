@@ -1,0 +1,259 @@
+import { AUTO_MV_UM_FLOOR, type DutyBasis } from "./transformer";
+import { catalogueUmFromRatedKv, nominalSystemKv, UM_LOOKUP_FACTOR } from "./deriveUm";
+import type { ModelResult, SelectInput } from "./types";
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+const signedPct = (x: number): string => `${x < 0 ? "\u2212" : "+"}${Math.round(Math.abs(x) * 10000) / 100}%`;
+
+/** One line of the working: a named equation chain, the type check, or the Um rule. */
+export type FormulaStepId =
+  | "common"
+  | "max_stated"
+  | "worst"
+  | "rated"
+  | "lowest_stated"
+  | "lowest_held"
+  | "lowest"
+  | "duty_rated"
+  | "duty_lowest"
+  | "step_stated"
+  | "step_jm"
+  | "step"
+  | "step_worst"
+  | "psin"
+  | "check"
+  | "um";
+
+export interface FormulaStep {
+  id: FormulaStepId;
+  zh: string;
+  en: string;
+  /** Equation: lhs = rhs[0] = rhs[1] = …; the last is the result. */
+  equation?: string;
+  lhs?: string;
+  rhs?: string[];
+  /** The check: left ≤ right, with the share of the rating used. */
+  rows?: { left: string; right: string; share: number | null }[];
+  /** Symbols the equation uses, for a legend in the page's language. */
+  syms?: string[];
+  /** Figures the label needs (worst tap, flux). */
+  vars?: Record<string, string>;
+  /** The insulation rule. */
+  um?: {
+    rule: "explicit" | "neutral" | "junction" | "line";
+    umKv: number;
+    mvKv?: number;
+    mvClassKv?: number;
+    systemKv?: number;
+    actualUmKv?: number;
+    text: { zh: string; en: string };
+  };
+}
+
+/**
+ * The working behind a type, step by step: what the MCP gives as Markdown
+ * with LaTeX and the page shows folded under the result.
+ */
+export function formulaSteps(
+  d: DutyBasis | null,
+  input: Pick<SelectInput, "throughCurrentA" | "stepVoltageV">,
+  r: Pick<ModelResult, "currentA" | "maxStepVoltageV" | "stepCapacityKva" | "umKv"> | null,
+): FormulaStep[] {
+  const out: FormulaStep[] = [];
+  const eq = (
+    id: FormulaStepId,
+    zh: string,
+    en: string,
+    lhs: string,
+    rhs: string[],
+    syms: string[] = [],
+    vars?: Record<string, string>,
+  ) => out.push({ id, zh, en, lhs, rhs, syms, vars });
+  const n = (x: number) => {
+    const [i, f] = String(round1(x)).split(".");
+    return i!.replace(/\B(?=(\d{3})+(?!\d))/g, "\\,") + (f ? `.${f}` : "");
+  };
+  const u = (x: number, unit: string) => `${n(x)}\\ \\mathrm{${unit}}`;
+  const pct = (x: number) => `${Math.round(x * 1e4) / 100}\\,\\%`;
+  if (d?.ok && d.ratedA > 0) {
+    const c = d.calc;
+    if (d.common) {
+      const k = d.common;
+      eq("common", "公共绕组电流", "Common-winding current", "I_c", ["I_{MV} - I_{HV}", `${u(k.mvA, "A")} - ${u(k.hvA, "A")}`, u(d.ratedA, "A")], ["I_{MV}", "I_{HV}"]);
+      if (d.maxRule === "stated") eq("max_stated", "最大电流", "Maximum current", "I_{max}", ["I_{OS}", u(d.maxA, "A")], ["I_{OS}"]);
+      else {
+        const tap = signedPct(k.worstTap);
+        const flux = String(Math.round(k.fluxFactor * 100));
+        eq("worst", `最不利档 ${tap}，磁通 ${flux} %`, `Worst tap ${tap}, flux ${flux} %`, "I_{max}", [u(d.maxA, "A")], [], { tap, flux });
+      }
+    } else if (c && c.mva > 0) {
+      const div = d.currentDivisor === "three" ? "3" : "\\sqrt{3}";
+      eq("rated", "额定电流", "Rated current", "I_N", [`\\frac{S}{${div}\\,U}`, `\\frac{${u(c.mva * 1000, "kVA")}}{${div} \\times ${u(d.currentKv, "kV")}}`, u(d.ratedA, "A")], ["S", "U"]);
+      if (d.maxRule === "stated") eq("lowest_stated", "最负分接电流", "Lowest-tap current", "I_{max}", ["I_{OS}", u(d.maxA, "A")], ["I_{OS}"]);
+      else if (d.junctionMv)
+        eq("lowest_held", "最负分接电流（高压不变，各档相同）", "Lowest-tap current (HV held: same on every tap)", "I_{max}", ["I_N", u(d.maxA, "A")]);
+      else if (c.maxStepFraction != null && c.minusSteps > 0)
+        eq(
+          "lowest",
+          "最负分接电流",
+          "Lowest-tap current",
+          "I_{max}",
+          [
+            "\\frac{I_N}{1 - n\\,\\delta}",
+            `\\frac{${u(d.ratedA, "A")}}{1 - ${c.minusSteps} \\times ${pct(c.maxStepFraction)}}`,
+            u(d.maxA, "A"),
+          ],
+          ["n", "\\delta"],
+        );
+    }
+    if (d.currentBasis === "rated") eq("duty_rated", "选型电流", "Selection current", "I", ["k\\,I_N", `${d.safetyK} \\times ${u(d.ratedA, "A")}`, u(d.dutyA, "A")], ["k"]);
+    else if (d.safetyK !== 1) eq("duty_lowest", "选型电流", "Selection current", "I", ["k\\,I_{max}", `${d.safetyK} \\times ${u(d.maxA, "A")}`, u(d.dutyA, "A")], ["k"]);
+  }
+  const c = d?.ok ? d.calc : undefined;
+  if (d?.ok && d.stepV != null && c && !d.common) {
+    const jm = d.junctionMv;
+    if (c.stepRule === "stated") eq("step_stated", "级电压", "Step voltage", "U_{st}", ["U_{st,OS}", u(d.stepV, "V")], ["U_{st,OS}"]);
+    else if (jm) {
+      const mv = round1((c.stepBaseV * Math.sqrt(3)) / 1000);
+      eq(
+        "step_jm",
+        "最大级电压（变磁通，最高档）",
+        "Largest step voltage (variable flux, top tap)",
+        "U_{st}",
+        [
+          "\\frac{U_{MV}}{\\sqrt{3}}\\,(1 + x_+)\\,\\frac{r}{N}\\left(\\frac{1}{1 - x_-} - \\frac{1}{1 + x_+}\\right)",
+          `\\frac{${u(mv, "kV")}}{\\sqrt{3}} \\times ${Math.round((1 + jm.xPlus) * 1e4) / 1e4} \\times \\frac{${Math.round(jm.r * 1000) / 1000}}{${jm.steps}} \\left(\\frac{1}{${Math.round((1 - jm.xMinus) * 1e4) / 1e4}} - \\frac{1}{${Math.round((1 + jm.xPlus) * 1e4) / 1e4}}\\right)`,
+          u(d.stepV, "V"),
+        ],
+        ["U_{MV}", "x_+", "x_-", "r", "N"],
+      );
+    } else if (c.stepFraction != null) {
+      const star = d.currentDivisor !== "three";
+      const kv = round1((star ? c.stepBaseV * Math.sqrt(3) : c.stepBaseV) / 1000);
+      eq(
+        "step",
+        "级电压",
+        "Step voltage",
+        "U_{st}",
+        star
+          ? ["\\frac{U}{\\sqrt{3}}\\,\\delta", `\\frac{${u(kv, "kV")}}{\\sqrt{3}} \\times ${pct(c.stepFraction)}`, u(d.stepV, "V")]
+          : ["U\\,\\delta", `${u(kv, "kV")} \\times ${pct(c.stepFraction)}`, u(d.stepV, "V")],
+        ["U", "\\delta"],
+      );
+    }
+  } else if (d?.ok && d.stepV != null && d.common) {
+    eq("step_worst", "最不利档级电压", "Step voltage at the worst tap", "U_{st}", [u(d.stepV, "V")]);
+  }
+  const I = input.throughCurrentA;
+  const U = input.stepVoltageV;
+  const P = (U * I) / 1000;
+  if (I > 0 && U > 0) eq("psin", "级容量", "Step capacity", "P_{st}", ["U_{st}\\,I", `${u(U, "V")} \\times ${u(I, "A")}`, u(P, "kVA")]);
+  if (r) {
+    const rows: NonNullable<FormulaStep["rows"]> = [];
+    const share = (a: number, b: number) => (b > 0 ? a / b : null);
+    if (I > 0) rows.push({ left: `I = ${u(I, "A")}`, right: `I_{um} = ${u(r.currentA, "A")}`, share: share(I, r.currentA) });
+    if (U > 0 && r.maxStepVoltageV)
+      rows.push({ left: `U_{st} = ${u(U, "V")}`, right: `U_{st,max} = ${u(r.maxStepVoltageV, "V")}`, share: share(U, r.maxStepVoltageV) });
+    if (I > 0 && U > 0 && r.stepCapacityKva)
+      rows.push({ left: `P_{st} = ${u(P, "kVA")}`, right: `P_{st,max} = ${u(r.stepCapacityKva, "kVA")}`, share: share(P, r.stepCapacityKva) });
+    if (rows.length)
+      out.push({ id: "check", zh: "校核", en: "Check against the type", rows, syms: rows.map((x) => x.right.split(" ")[0]!) });
+  }
+  if (d?.ok) {
+    const base = { umKv: d.umKv };
+    const um: NonNullable<FormulaStep["um"]> =
+      d.umRule === "explicit"
+        ? { ...base, rule: "explicit", text: { zh: `Um ${d.umKv} kV（指定）`, en: `Um ${d.umKv} kV (stated)` } }
+        : d.umRule === "neutral_assumed" || d.umRule === "neutral_full"
+          ? { ...base, rule: "neutral", text: { zh: `中性点 Um ${d.umKv} kV`, en: `neutral Um ${d.umKv} kV` } }
+          : d.junctionUm
+            ? {
+                ...base,
+                rule: "junction",
+                mvKv: d.junctionUm.mvKv,
+                mvClassKv: d.junctionUm.mvClassKv,
+                text: {
+                  zh: `串联中压端按中压 ${d.junctionUm.mvKv} kV（${d.junctionUm.mvClassKv} kV 级），至少 170 kV、不超过高压等级，取 ${d.umKv} kV 级`,
+                  en: `series winding MV end: MV ${d.junctionUm.mvKv} kV is class ${d.junctionUm.mvClassKv} kV; at least 170 kV, not above the HV class, so ${d.umKv} kV`,
+                },
+              }
+            : {
+                ...base,
+                rule: "line",
+                systemKv: d.umSystemKv,
+                actualUmKv: d.actualUmKv,
+                text: {
+                  zh: `${d.umSystemKv} kV 系统，Um ${d.actualUmKv} kV，取 ${d.umKv} kV 级`,
+                  en: `${d.umSystemKv} kV system, Um ${d.actualUmKv} kV, so class ${d.umKv} kV`,
+                },
+              };
+    out.push({ id: "um", zh: "对地绝缘", en: "Insulation to earth", um });
+  }
+  return out;
+}
+
+/** Web-only presentation. Y means the switch is at the common neutral.
+ * Keep the CLI's insulation explanation and all selection cautions intact. */
+export function webFormulaSteps(
+  d: DutyBasis,
+  input: Pick<SelectInput, "throughCurrentA" | "stepVoltageV">,
+  model: Pick<ModelResult, "currentA" | "maxStepVoltageV" | "stepCapacityKva" | "umKv">,
+): FormulaStep[] {
+  const steps = formulaSteps(d, input, model).filter((s) => !s.um);
+  if (!d.ok || d.connection === "Y") return steps;
+
+  const tc = "U_{m,TC}";
+  const rating = '\\htmlClass{wk-res}{' + model.umKv + '\\ \\mathrm{kV}}';
+  const kv = (v: number) => String(v) + '\\ \\mathrm{kV}';
+  const required = "U_{m,req}";
+  let equation: string;
+  let syms: string[];
+  if (d.umRule === "explicit") {
+    equation = '{U_{m,OS} = ' + kv(d.umKv) + '} \\le {' + tc + ' = ' + rating + '}';
+    syms = ["U_{m,OS}", tc];
+  } else if (d.umRule === "auto_hv") {
+    // The MV lead and the junction share the same floor and HV cap.
+    const hv = catalogueUmFromRatedKv(d.umSystemKv);
+    const mv = d.junctionUm?.mvClassKv ?? catalogueUmFromRatedKv(d.currentKv);
+    if (![hv, mv].every(Number.isFinite)) return steps;
+    const rule = '\\min(' + hv + ',\\max(' + mv + ',' + AUTO_MV_UM_FLOOR + '))\\ \\mathrm{kV}';
+    equation = required + ' = {' + rule + '} = {' + kv(d.umKv) + '} \\le {' + tc + ' = ' + rating + '}';
+    syms = [required, tc];
+  } else {
+    // The 4% is the selector's lookup threshold, not a conversion from
+    // nominal voltage straight to an equipment rating.
+    const un = nominalSystemKv(d.umSystemKv);
+    if (![un, d.actualUmKv].every(Number.isFinite)) return steps;
+    const floor = Number((un * UM_LOOKUP_FACTOR).toFixed(6));
+    equation = '{' + UM_LOOKUP_FACTOR + '\\times ' + kv(un) + '} = {' + kv(floor) +
+      '} \\le {U_m = ' + kv(d.actualUmKv) + '} \\le {' + tc + ' = ' + rating + '}';
+    syms = ["U_m", tc];
+  }
+  // Keep the comparison with the chosen type as the final step.
+  const check = steps.findIndex((s) => s.id === "check");
+  steps.splice(check < 0 ? steps.length : check, 0, {
+    id: "um", zh: "对地绝缘", en: "Insulation to earth", equation, syms,
+  });
+  return steps;
+}
+
+export function formulaLines(
+  d: DutyBasis | null,
+  input: Pick<SelectInput, "throughCurrentA" | "stepVoltageV">,
+  r: Pick<ModelResult, "currentA" | "maxStepVoltageV" | "stepCapacityKva" | "umKv"> | null,
+  en: boolean,
+): string[] {
+  // Markdown with LaTeX (2026-12-19 Eric: 要 md 里专业的 LaTeX 公式): a bold
+  // name, then the formula as a display equation with the figures put in.
+  return formulaSteps(d, input, r).map((s) => {
+    const name = en ? s.en : s.zh;
+    if (s.um) return en ? `**${name}**: ${s.um.text.en}` : `**${name}**：${s.um.text.zh}`;
+    if (s.rows) {
+      const rows = s.rows.map(
+        (x) => `${x.left} &\\le ${x.right}${x.share != null ? `\\quad(${Math.round(x.share * 100)}\\,\\%)` : ""}`,
+      );
+      return `**${name}**\n$$\\begin{aligned}${rows.join(" \\\\ ")}\\end{aligned}$$`;
+    }
+    return `**${name}**\n$$${[s.lhs, ...s.rhs!].join(" = ")}$$`;
+  });
+}

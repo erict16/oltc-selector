@@ -136,6 +136,8 @@ export type UmRule =
   | "neutral_assumed"
   | "auto_hv";
 
+export const AUTO_MV_UM_FLOOR = 170;
+
 export interface DutyBasis {
   ok: boolean;
   errorZh?: string;
@@ -523,14 +525,14 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     // classes stay offered (umChoices) and the card asks to confirm.
     if (spec.tapPoint === "auto_junction") {
       junctionUm = { mvKv: spec.mvKv, mvClassKv: catalogueUmFromRatedKv(spec.mvKv) };
-      umKv = Math.min(umKv, Math.max(junctionUm.mvClassKv, 170));
+      umKv = Math.min(umKv, Math.max(junctionUm.mvClassKv, AUTO_MV_UM_FLOOR));
     }
     // Orders split: junction taps 252 (Vietnam 2026-10-27, HMR 230 kV) and
     // 170 (buyer 250 MVA 225 kV, training 230/115 kV). MV-lead taps were 170
     // on all four HMR autotransformers (121 and 158 kV MV), never the HV
     // class. The maker's tap-point insulation decides, so it stays assumed.
     if (spec.tapPoint === "auto_mv_line") {
-      umKv = Math.min(umKv, Math.max(catalogueUmFromRatedKv(spec.mvKv), 170));
+      umKv = Math.min(umKv, Math.max(catalogueUmFromRatedKv(spec.mvKv), AUTO_MV_UM_FLOOR));
     }
     umAssumed = true;
   } else if (spec.tapPoint === "neutral") {
@@ -622,10 +624,10 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
   }
   if (umRule === "neutral_assumed") {
     if (neutralMarket === "IT") {
-      cautionsZh.push(`未填中性点绝缘强度，已按意大利惯例取 ${umKv} kV，部分项目用 72.5 kV。`);
+      cautionsZh.push(`未填中性点绝缘强度，已自动按意大利惯例 ${umKv} kV 选，部分项目用 72.5 kV。`);
       cautionsEn.push(`No neutral insulation: Um ${umKv} kV, as usual in Italy (some use 72.5 kV).`);
     } else if (neutralMarket === "TR") {
-      cautionsZh.push(`未填中性点绝缘强度，已按土耳其惯例自动取开关设备电压 ${umKv} kV。`);
+      cautionsZh.push(`未填中性点绝缘强度，已自动按土耳其惯例 ${umKv} kV 选。`);
       cautionsEn.push(`No neutral insulation: Um ${umKv} kV, as usual in Turkey.`);
     } else if (umKv === NEUTRAL_400KV_UM) {
       cautionsZh.push(`未填中性点绝缘强度，已自动按开关设备电压 ${umKv} kV 选（巴西常用 72.5 kV）。`);
@@ -652,12 +654,12 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     if (spec.tapPoint === "auto_mv_line" && umRule === "auto_hv") {
       // 2026-11-04 audit UM-4: the HMR note printed on 400/220 at Um 252.
       // 2026-12-18 plugin test: the 170 kV line named 230/121 kV on any MV line.
-      cautionsZh.push(`未填开关对地绝缘，已按开关设备电压 ${umKv} kV 自动选择。`);
+      cautionsZh.push(`未填开关对地绝缘，已自动按开关设备电压 ${umKv} kV 选。`);
       cautionsEn.push(`MV line: no earth insulation given, Um ${umKv} kV auto-filled.`);
     } else if (spec.tapPoint === "auto_junction" && umRule === "auto_hv") {
       // 2026-11-04 (r3 UI-11): 132/33 at Um 145 is assumed, but the card
       // said so nowhere since the basis-row flag went (8b4bc64).
-      cautionsZh.push(`未填开关对地绝缘，已按开关设备电压 ${umKv} kV 自动选择。`);
+      cautionsZh.push(`未填开关对地绝缘，已自动按开关设备电压 ${umKv} kV 选。`);
       cautionsEn.push(`Series winding MV end: no earth insulation given, Um ${umKv} kV auto-filled.`);
     }
     // 2026-11-04 audit D5 (IEC 60214-2 §7.2.1.4.2): HMR MV-line OS Ust ran

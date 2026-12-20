@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.5.3": { day: "2026-12-20", image: "/changelog/v3.5.3.webp", size: [1600, 1000] },
   "3.5.1": { day: "2026-12-19", image: "/changelog/v3.5.1.webp", size: [1600, 849] },
   "3.5.0": { day: "2026-12-18" },
   "3.4.1": { day: "2026-12-16" },
@@ -60,6 +61,24 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.5.3",
+      date: "2026-12",
+      title: "网页选型可以查看计算过程了",
+      groups: [
+        { kind: "new", items: ["选好型号后，展开「计算过程」，可以看到额定电流、最负分接电流、级电压和级容量是怎么算出来的，并与开关额定值逐项校核。", "图中额定电流是 131.2 A，为什么按 145.8 A 选型？看第二步。"] },
+        { kind: "imp", items: [
+          "调压绕组为角形时，「开关位置」只显示绕组中部和线端。",
+          "手机上的选项和电脑统一了，间距也调大了一点，方便点选。",
+          "换型号时，电流、级电压和级容量的数值变化更平滑。",
+          "中文改用宋体，其他五种语言改用 Noto Serif。",
+          "网址后面不再带一长串参数，刷新网页仍保留已填的内容。",
+          "AI 选型插件简化了安装步骤，选型后附上计算过程的链接。",
+          "接线简图里，调压绕组和分接引线的粗细统一了。",
+          "鼠标移到手动安装或下载链接上时，只高亮文字。",
+        ] },
+      ],
+    },
     {
       version: "3.5.1",
       date: "2026-12",
@@ -501,6 +520,27 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.5.3",
+      date: "2026-12",
+      title: "You can now see how your result is calculated",
+      groups: [
+        { kind: "new", items: [
+          "Open “How it is calculated” to follow each step and compare the current, step voltage and step capacity with the tap changer’s ratings.",
+          "Why use 145.8 A when the rated current is 131.2 A? Step 2 shows how the current is calculated at the lowest tap.",
+        ] },
+        { kind: "imp", items: [
+          "For delta windings, you can choose the line end or mid-winding.",
+          "Mobile menus now match the desktop layout, with more room to tap.",
+          "Current, step voltage and step capacity update smoothly as you switch models.",
+          "Chinese text uses a Song typeface and all other languages use Noto Serif.",
+          "The page remembers your inputs on refresh without showing them in the URL.",
+          "The AI Agent Plugin is easier to install and links to your calculations.",
+          "The regulating winding and tap leads now use the same line weight.",
+          "Only the text changes color when you hover over install or download links.",
+        ] },
+      ],
+    },
     {
       version: "3.5.1",
       date: "2026-12",
@@ -947,6 +987,24 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.5.3",
+      date: "2026-12",
+      title: "Xem cách tính của kết quả",
+      groups: [
+        { kind: "new", items: ["Mở «Cách tính» để xem cách tính dòng điện, điện áp nấc và công suất nấc rồi so sánh với định mức của bộ chuyển nấc.", "Vì sao dòng điện định mức là 131,2 A mà lại chọn theo 145,8 A? Bước 2 cho thấy cách tính dòng điện ở nấc thấp nhất."] },
+        { kind: "imp", items: [
+          "Với cuộn tam giác, danh sách vị trí không còn hiện trung tính.",
+          "Điện thoại dùng cùng danh sách với máy tính nhưng có khoảng cách lớn hơn.",
+          "Khi đổi loại, chỉ những giá trị thay đổi mới chuyển động cùng tên loại.",
+          "Tiếng Trung dùng phông Tống, năm ngôn ngữ còn lại dùng Noto Serif.",
+          "Địa chỉ ẩn thông số và trang giữ dữ liệu khi tải lại.",
+          "Plugin AI có cách cài mới và kèm liên kết đến phép tính trong câu trả lời.",
+          "Cuộn điều chỉnh và dây dẫn ra các nấc được vẽ cùng độ dày.",
+          "Khi rê chuột lên liên kết cài đặt thủ công hoặc tải về, chỉ chữ đổi màu.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.1",
       date: "2026-12",
       title: "Plugin AI viết đầy đủ cách tính bằng công thức LaTeX",
@@ -1389,6 +1447,24 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.5.3",
+      date: "2026-12",
+      title: "Vea cómo se calcula el resultado",
+      groups: [
+        { kind: "new", items: ["Abra «Cálculo» para ver cómo se calculan la corriente, la tensión y la potencia de escalón y compararlas con los valores nominales.", "¿Por qué se usan 145,8 A si la corriente nominal es de 131,2 A? El paso 2 muestra cómo se calcula la corriente en la toma más baja."] },
+        { kind: "imp", items: [
+          "En triángulo ya no aparece Neutro entre las posiciones del cambiador.",
+          "El móvil usa las mismas listas que el ordenador, con más espacio al pulsar.",
+          "Al cambiar de tipo, solo se mueven con él los valores que cambian.",
+          "El chino usa la tipografía Song y los otros cinco idiomas usan Noto Serif.",
+          "La dirección oculta los datos y la página los conserva al recargar.",
+          "El complemento AI tiene nuevos pasos de instalación y enlaza los cálculos.",
+          "El devanado de regulación y las tomas se dibujan con el mismo grosor.",
+          "En los enlaces de instalación y descarga solo cambia el color del texto.",
+        ] },
+      ],
+    },
     {
       version: "3.5.1",
       date: "2026-12",
@@ -1835,6 +1911,24 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.5.3",
+      date: "2026-12",
+      title: "Sonucun nasıl hesaplandığını görün",
+      groups: [
+        { kind: "new", items: ["Akım, kademe gerilimi ve kademe gücünün nasıl hesaplandığını görmek ve anma değerleriyle karşılaştırmak için «Hesaplama» bölümünü açın.", "Anma akımı 131,2 A iken seçim neden 145,8 A üzerinden yapılıyor? İkinci adımda en düşük kademedeki akımın hesabını görebilirsiniz."] },
+        { kind: "imp", items: [
+          "Üçgen sargıda artık konumlar arasında Nötr görünmüyor.",
+          "Telefonda bilgisayardaki listeler daha geniş aralıklarla gösterilir.",
+          "Tip değişince yalnızca değişen değerler tiple birlikte hareket eder.",
+          "Çince için Song, diğer beş dil için Noto Serif kullanılır.",
+          "Girilen veriler adreste görünmez ve sayfa yenilendiğinde korunur.",
+          "AI eklentisinin kurulumu yenilendi ve yanıtlara hesap bağlantısı eklendi.",
+          "Ayar sargısı ve kademe uçları aynı çizgi kalınlığında gösterilir.",
+          "Elle kurulum ve indirme bağlantılarında yalnızca yazının rengi değişir.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.1",
       date: "2026-12",
       title: "AI eklentisi tüm hesabı LaTeX formülleriyle yazıyor",
@@ -2277,6 +2371,24 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.5.3",
+      date: "2026-12",
+      title: "Lihat cara hasil dihitung",
+      groups: [
+        { kind: "new", items: ["Buka «Perhitungan» untuk melihat cara menghitung arus, tegangan dan kapasitas per tap serta membandingkannya dengan nilai pengenal.", "Mengapa pemilihan memakai 145,8 A jika arus pengenalnya 131,2 A? Langkah kedua menunjukkan cara menghitung arus pada tap terendah."] },
+        { kind: "imp", items: [
+          "Pada belitan delta, Netral tidak lagi muncul dalam daftar posisi.",
+          "Ponsel memakai daftar yang sama dengan komputer dengan jarak lebih lebar.",
+          "Saat tipe berganti, hanya nilai yang berubah yang ikut bergerak.",
+          "Bahasa Mandarin memakai huruf Song dan lima bahasa lain memakai Noto Serif.",
+          "Alamat tidak memuat isian dan halaman menyimpannya saat dimuat ulang.",
+          "Plugin AI kini punya cara instalasi baru dan tautan ke perhitungan.",
+          "Belitan pengatur dan sadapan kini digambar dengan ketebalan yang sama.",
+          "Pada tautan instalasi dan unduhan, hanya warna teks yang berubah.",
+        ] },
+      ],
+    },
     {
       version: "3.5.1",
       date: "2026-12",
