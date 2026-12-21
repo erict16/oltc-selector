@@ -21,7 +21,7 @@ import type { TapPoint } from "@/lib/transformer";
 import { SwapArrows } from "./SwapArrows";
 import { CopyButton } from "./CopyButton";
 import { cx } from "./fields";
-import { BasisTable, ModelSpec, TypeSegments, modelDiffNodes, modelNodes, pageSettled } from "./resultParts";
+import { BasisTable, ModelSpec, TypeSegments, modelNodes, pageSettled } from "./resultParts";
 import type { Selection } from "./useSelection";
 import { webFormulaSteps } from "@/lib/working";
 import { Working } from "./Working";
@@ -251,14 +251,13 @@ export function ResultCard({
                 hairlines, and one control per row: 换用 and copy joined in a
                 single framed group, drawn like 复制型号. No count, no row hover,
                 no second pill style. */}
-            {/* Second look (2026-12-21 Eric, 问题出在这里 at the 600 A · 72.5 kV line):
-                that line only repeated the name. Now the name itself shows what
-                changes against the card's type; pointing at 换用 tints it. */}
+            {/* 2026-12-21 Eric: the 600 A · 72.5 kV line only repeated the name,
+                and a two-tone name (shared parts grey, change in ink) read as a
+                bug (这个600怎么颜色不一样). The name stands alone, in one ink. */}
             <h3 className="alts-head px-5 sm:px-8">{t(lang, "otherOptsTitle")}</h3>
                 <ul ref={altsListRef} className="alts-list px-5 sm:px-8">
                   {alts.map((r) => {
                     const shown = displayModel(r.model, naming);
-                    const primaryShown = primary ? displayModel(primary.model, naming) : null;
                     const safe = roomy.has(r.model);
                     return (
                       <li key={r.model}>
@@ -270,7 +269,7 @@ export function ResultCard({
                                 style={{ "--chars": shown.length } as CSSProperties}
                                 className="plate-type min-w-0 text-[0.9375rem] leading-snug text-[var(--color-ink)]"
                               >
-                                {modelDiffNodes(shown, primaryShown)}
+                                {modelNodes(shown)}
                               </span>
                               {r.model === firstModel || safe ? (
                                 <span

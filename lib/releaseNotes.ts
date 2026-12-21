@@ -75,8 +75,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "330 kV 级以上的中性点调压，自耦变也算在内，开关设备电压不超过 170 kV 时选择器等级自动上调一级，与已售订单一致。",
           "网页只用一种灰和一种蓝，深色模式的底色、文字和强调色都重新调过。",
           "用 AI 选型插件选自耦变时，单相组、高压线端和美标降容量都能正确填。",
-          "其他可选里，型号和当前不同的部分用深色标出，点「换用」即可换上。",
-          "AI 选型插件页面写明了「看演示」，点它跳到演示视频。",
+          "其他可选的每个型号旁边有「换用」，点它即可换成该型号。",
           "页面底色改为中性灰，不再偏蓝；黄色提醒框的颜色更淡。",
         ] },
         { kind: "fix", items: [
@@ -560,8 +559,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Neutral taps of 330 kV class and above, autotransformers included, get one selector grade higher up to Um 170 kV, as sold.",
           "The page uses one grey and one blue; dark mode has new surfaces, text and accent colors.",
           "With the AI Agent Plugin, single-phase banks, HV line-end taps and US reduced capacity are entered correctly.",
-          "Other options mark where each type differs from yours; “Use” switches.",
-          "On the AI Agent Plugin page, “See it in use” jumps to the demo video.",
+          "Each type in Other options has a “Use” button that switches to it.",
           "Page greys are neutral, no blue tint; the yellow notes are paler.",
         ] },
         { kind: "fix", items: [
@@ -1049,8 +1047,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Điều áp ở trung tính từ cấp 330 kV trở lên, kể cả máy tự ngẫu, được nâng bộ chọn một cấp khi Um đến 170 kV, như các đơn đã bán.",
           "Trang chỉ dùng một màu xám và một màu xanh; chế độ tối có nền, chữ và màu nhấn mới.",
           "Với Plugin AI, bộ ba máy một pha, nấc ở đầu cao áp và giảm công suất kiểu Mỹ đều nhập đúng.",
-          "Lựa chọn khác tô đậm phần khác với mã hiện tại; “Dùng” để đổi sang.",
-          "Trên trang Plugin AI, “Xem minh họa” đưa tới video minh họa.",
+          "Mỗi mã trong Lựa chọn khác có nút “Dùng” để đổi sang mã đó.",
           "Nền trang dùng xám trung tính, hết ánh xanh; ô lưu ý vàng nhạt hơn.",
         ] },
         { kind: "fix", items: [
@@ -1536,8 +1533,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Las tomas en el neutro de 330 kV o más, autotransformadores incluidos, suben un grado de selector hasta Um 170 kV, como en los pedidos.",
           "La página usa un gris y un azul; el modo oscuro tiene nuevos fondos, textos y acentos.",
           "Con el complemento AI, bancos monofásicos, tomas en el extremo AT y capacidad reducida de EE. UU. se introducen bien.",
-          "Otras opciones resalta en qué difiere cada tipo; «Usar» cambia a él.",
-          "En la página del complemento AI, «Ver la demostración» lleva al vídeo.",
+          "Cada tipo en Otras opciones tiene «Usar» para cambiar a él.",
           "Grises neutros sin tinte azul; los avisos amarillos son más suaves.",
         ] },
         { kind: "fix", items: [
@@ -2025,8 +2021,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "330 kV ve üzeri nötr kademelerinde, ototransformatörler dahil, Um 170 kV’a kadar seçici sınıfı satılanlar gibi bir kademe yükselir.",
           "Sayfa tek bir gri ve tek bir mavi kullanır; koyu modun zemin, yazı ve vurgu renkleri yenilendi.",
           "AI eklentisiyle tek fazlı gruplar, YG hat ucu kademeleri ve ABD tipi azaltılmış güç doğru girilir.",
-          "Diğer seçenekler tipin farklı kısmını koyu gösterir; «Kullan» geçer.",
-          "AI eklentisi sayfasında «Tanıtımı izle» tanıtım videosuna götürür.",
+          "Diğer seçeneklerdeki her tipin yanında o tipe geçen «Kullan» var.",
           "Sayfa grileri nötr, mavi ton yok; sarı uyarılar daha soluk.",
         ] },
         { kind: "fix", items: [
@@ -2512,8 +2507,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Tap netral kelas 330 kV ke atas, termasuk autotrafo, naik satu tingkat selektor hingga Um 170 kV, sesuai pesanan yang terjual.",
           "Halaman hanya memakai satu abu-abu dan satu biru; mode gelap punya latar, teks, dan aksen baru.",
           "Dengan Plugin AI, bank satu fasa, tap di ujung TT, dan kapasitas berkurang ala AS diisi dengan benar.",
-          "Opsi lain menebalkan bagian yang beda dari tipe ini; “Pakai” beralih.",
-          "Di halaman plugin AI, “Lihat peragaan” membawa ke video peragaan.",
+          "Tiap tipe di Opsi lain punya tombol “Pakai” untuk beralih ke tipe itu.",
           "Abu-abu halaman kini netral tanpa rona biru; catatan kuning lebih pucat.",
         ] },
         { kind: "fix", items: [

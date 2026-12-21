@@ -2094,19 +2094,6 @@ select.row-control,
 .alt-row {
   padding-block: 0.75rem;
 }
-/* The name against the card's type: shared parts quiet, the change in ink.
-   Pointing at 换用 tints the change, the part that would move to the card. */
-.alt-same {
-  color: var(--color-muted);
-}
-.alt-diff {
-  color: var(--color-ink);
-  transition: color 150ms ease;
-}
-.alt-row:has(.alt-use:hover) .alt-diff,
-.alt-row:has(.alt-use:focus-visible) .alt-diff {
-  color: var(--color-accent);
-}
 .alt-actions {
   display: inline-flex;
   flex: none;

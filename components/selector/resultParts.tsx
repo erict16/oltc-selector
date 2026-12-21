@@ -1,6 +1,5 @@
 "use client";
 
-import { modelDiff } from "@/lib/modelDiff";
 import { useEffect, useState, type ReactNode } from "react";
 import { SERIES } from "@/lib/catalog";
 import { t, type Lang } from "@/lib/i18n";
@@ -183,18 +182,6 @@ export function round1(n: number): string {
 }
 
 /** Break a type string after "-" and "/", never in the middle of a token. */
-/**
- * A type set against the card's type: shared parts quiet, changed parts in
- * ink (其他可选, 2026-12-21). Breaks after - and / as modelNodes does.
- */
-export function modelDiffNodes(model: string, against: string | null | undefined) {
-  return modelDiff(model, against).map((p, i) => (
-    <span key={i} className={p.changed ? "alt-diff" : "alt-same"}>
-      {modelNodes(p.text)}
-    </span>
-  ));
-}
-
 export function modelNodes(model: string) {
   return model.split(/([-/])/).map((part, i) =>
     part === "-" || part === "/" ? (
