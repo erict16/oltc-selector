@@ -1264,7 +1264,9 @@ export function selectOltc(input: SelectInput): SelectOutput {
           s.usesSelectorSize &&
           // An autotransformer passes tapWindingKv only for a neutral tap.
           (input.tapWindingKv ?? 0) >= 330 &&
-          att.um <= 126 + 0.1 &&
+          // 2026-12-21 reference lists 2007–2026: 330–500 kV star neutrals at
+          // Um 170 went D or DE on 58 of 65 units (C on 5), as 126 went D.
+          att.um <= 170 + 0.1 &&
           // One stated value alone does not settle the grade (ENGINE-1).
           !((input.acrossTapBilKv ?? 0) > 0 && (input.acrossTapPfKv ?? 0) > 0)
             ? SIZE_ORDER[SIZE_ORDER.indexOf(umDefault) + 1]

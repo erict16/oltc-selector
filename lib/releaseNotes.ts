@@ -72,7 +72,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "自耦变填了对地耐压，就按耐压定开关设备电压，不再一律按 170 kV。",
-          "330 kV 级以上自耦变中性点调压，选择器等级自动上调一级，与已售订单一致。",
+          "330 kV 级以上的中性点调压，自耦变也算在内，开关设备电压不超过 170 kV 时选择器等级自动上调一级，与已售订单一致。",
           "网页只用一种灰和一种蓝，深色模式的底色、文字和强调色都重新调过。",
           "用 AI 选型插件选自耦变时，单相组、高压线端和美标降容量都能正确填。",
         ] },
@@ -553,7 +553,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "A stated earth withstand on an autotransformer now sets its Um, instead of 170 kV every time.",
-          "Autotransformer neutrals of 330 kV class and above get one selector grade higher, as sold.",
+          "Neutral taps of 330 kV class and above, autotransformers included, get one selector grade higher up to Um 170 kV, as sold.",
           "The page uses one grey and one blue; dark mode has new surfaces, text and accent colors.",
           "With the AI Agent Plugin, single-phase banks, HV line-end taps and US reduced capacity are entered correctly.",
         ] },
@@ -1038,7 +1038,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Máy tự ngẫu có ghi cách điện chịu đựng với đất thì Um lấy theo đó, không còn luôn là 170 kV.",
-          "Trung tính máy tự ngẫu từ cấp 330 kV trở lên được nâng bộ chọn một cấp, như các đơn đã bán.",
+          "Điều áp ở trung tính từ cấp 330 kV trở lên, kể cả máy tự ngẫu, được nâng bộ chọn một cấp khi Um đến 170 kV, như các đơn đã bán.",
           "Trang chỉ dùng một màu xám và một màu xanh; chế độ tối có nền, chữ và màu nhấn mới.",
           "Với Plugin AI, bộ ba máy một pha, nấc ở đầu cao áp và giảm công suất kiểu Mỹ đều nhập đúng.",
         ] },
@@ -1521,7 +1521,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "En un autotransformador, el aislamiento a tierra indicado fija ahora la Um, en vez de 170 kV siempre.",
-          "Los neutros de autotransformador de 330 kV o más suben un grado de selector, como en los pedidos.",
+          "Las tomas en el neutro de 330 kV o más, autotransformadores incluidos, suben un grado de selector hasta Um 170 kV, como en los pedidos.",
           "La página usa un gris y un azul; el modo oscuro tiene nuevos fondos, textos y acentos.",
           "Con el complemento AI, bancos monofásicos, tomas en el extremo AT y capacidad reducida de EE. UU. se introducen bien.",
         ] },
@@ -2006,7 +2006,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Ototransformatörde belirtilen toprağa karşı dayanım artık Um’yi belirler, her seferinde 170 kV değil.",
-          "330 kV ve üzeri ototransformatör nötrlerinde seçici sınıfı, satılanlar gibi bir kademe yükselir.",
+          "330 kV ve üzeri nötr kademelerinde, ototransformatörler dahil, Um 170 kV’a kadar seçici sınıfı satılanlar gibi bir kademe yükselir.",
           "Sayfa tek bir gri ve tek bir mavi kullanır; koyu modun zemin, yazı ve vurgu renkleri yenilendi.",
           "AI eklentisiyle tek fazlı gruplar, YG hat ucu kademeleri ve ABD tipi azaltılmış güç doğru girilir.",
         ] },
@@ -2489,7 +2489,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Ketahanan isolasi ke tanah yang disebut kini menentukan Um autotrafo, bukan selalu 170 kV.",
-          "Netral autotrafo kelas 330 kV ke atas naik satu tingkat selektor, sesuai pesanan yang terjual.",
+          "Tap netral kelas 330 kV ke atas, termasuk autotrafo, naik satu tingkat selektor hingga Um 170 kV, sesuai pesanan yang terjual.",
           "Halaman hanya memakai satu abu-abu dan satu biru; mode gelap punya latar, teks, dan aksen baru.",
           "Dengan Plugin AI, bank satu fasa, tap di ujung TT, dan kapasitas berkurang ala AS diisi dengan benar.",
         ] },

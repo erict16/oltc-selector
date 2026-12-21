@@ -24,6 +24,7 @@ Rules from Eric. Each holds until he says otherwise.
 ## Selector form
 
 - **开关位置** two-winding: 中性点 / 绕组中部 / 线端. 绕组中部 (`winding_mid`, `--tap mid`) carries line-end current and step voltage; earth insulation defaults to the line-end class with a caution, a lower stated class is normal.
+- **Autotransformer insulation defaults** (2026-12-21, checked against the 2007–2026 reference lists and maker material): MV-end taps on 220–245 kV autos stay 170 C (sold ~3:1 over 126; 126 stays a choice and a stated withstand sets it); 500/230 kV MV-end taps stay 252 (a stated 170 keeps its check); 330 kV-class and higher neutrals go one grade up through Um 170.
 - **需要提供更多参数**: a type with an assumed value that could change it carries this tag beside the badge. Autotransformer junction with no earth Um: MV class, at least 170, never above the HV class (`deriveDuty`), tagged — never a red error on switching to 自耦变.
 
 - **工况** rows in order: 选型方式 (plain select 按容量 / 按电流, no tabs), 选型电流 (额定 / 最负分接), capacity or current, the range rows, 相数, 电流安全系数 last. A typed current is the picked basis current × k (`typedDutyA`, `lib/safetyK.ts`; the CLI's `--iu` takes `--basis` / `--k` the same way); the factor never switches the entry. One name per current: 额定电流, 最负分接电流; the result adds ×k only when k ≠ 1.

@@ -123,3 +123,30 @@ it("a stated 95/38 kV neutral on 400 kV draws no below-rule note and no country 
   const r = (await client.callTool({ name: "select_tap_changer", arguments: { line: "315MVA 400/132±8x1.25%/33kV YNa0d11", kind: "auto", tap: "neutral", regulates: "mv", earth_li: 95, earth_ac: 38, lang: "en" } })).structuredContent as Result;
   expect(JSON.stringify(r.cautions)).not.toMatch(/below|Brazil/);
 });
+
+it("a 330 kV-class neutral at a stated Um 170 takes grade D, as sold (400/110 kV, 300 MVA)", async () => {
+  const r = (await client.callTool({ name: "select_tap_changer", arguments: { line: "300MVA 400/110±8x1.25%/35kV YNa0d11", kind: "auto", tap: "neutral", regulates: "hv", earth_um: 170, lang: "en" } })).structuredContent as Result;
+  expect(r.modelExport).toBe("SHZVGIII-1300Y/170D-10193W");
+});
+
+// 2026-12-21 policy check against the reference lists and maker material:
+// 220–245 kV autos tapped at the MV end were sold at 170 on ~3 of 4 units
+// (126 kept as a choice); 500/230 kV single-phase autos at 252 on ~95 %.
+it("230/115 kV junction defaults to 170 C and offers 126; a stated 126 draws no caution", async () => {
+  const a = { line: "75MVA 230/√3±10x1%/115/√3kV single-phase", kind: "auto", tap: "junction", lang: "en" };
+  const r = (await client.callTool({ name: "select_tap_changer", arguments: a })).structuredContent as Result & { umChoices?: Array<{ um: number }> };
+  expect(r.modelExport).toBe("CM2I-800/170C-12233W");
+  expect((r.umChoices ?? []).map((c) => c.um)).toContain(126);
+  const s = (await client.callTool({ name: "select_tap_changer", arguments: { ...a, earth_um: 126 } })).structuredContent as Result;
+  expect(s.modelExport).toBe("CM2I-800/126C-12233W");
+  expect(JSON.stringify(s.cautions)).not.toMatch(/below/i);
+});
+
+it("500/230 kV single-phase MV-line tap defaults to 252; a stated 170 is kept with a check", async () => {
+  const a = { line: "200MVA 500/√3/230/√3±8x1.25%/35kV single-phase", kind: "auto", tap: "mv-line", lang: "en" };
+  const r = (await client.callTool({ name: "select_tap_changer", arguments: a })).structuredContent as Result;
+  expect(r.modelExport).toBe("SHZVI-2400/252D-10193W");
+  const s = (await client.callTool({ name: "select_tap_changer", arguments: { ...a, earth_um: 170 } })).structuredContent as Result;
+  expect(s.modelExport).toBe("SHZVI-2400/170C-10193W");
+  expect(JSON.stringify(s.cautions)).toMatch(/252/);
+});
