@@ -18,6 +18,7 @@
 - Second pass: 其他可选 drops the count and row hover; each row has one framed group (换用 | copy) drawn like 复制型号. The 计算过程 comparison bars stop at 8 rem with room before them. The plugin page keeps its chevron to the demo; hover only darkens it, no disc. The links under the install box are centred.
 - 其他可选 drops the Iu / Um line (it repeated the name); the name stands alone in one ink.
 - Terms and Privacy rewritten in plain words (six languages) and checked against the code: the AI plugin and its update check are covered, the retired command-line tool is gone. New layout: lead, three key points, sections with a sticky contents list.
+- 其他可选 on phones: two bare icons instead of the framed pair. Step 5 legend drops 开关 / switch (the step title already says the type's ratings).
 - Greys are neutral in light and dark (the slate-blue tint is gone; cobalt is the only colour that marks something). The 3.5.4 and 3.5.x test notes no longer cite orders.
 
 ## 3.5.3 (2026-12-20)

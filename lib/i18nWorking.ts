@@ -52,9 +52,10 @@ const zh: WorkingWords = {
     "x_-": "负调范围",
     r: "高压与中压之比",
     N: "总级数",
-    "I_{um}": "开关额定电流",
-    "U_{st,max}": "开关最大级电压",
-    "P_{st,max}": "开关额定级容量",
+    // Step 5 already says 和型号额定值比较, so no 开关 in front (2026-12-21 Eric).
+    "I_{um}": "额定电流",
+    "U_{st,max}": "最大级电压",
+    "P_{st,max}": "额定级容量",
   },
 };
 
@@ -98,9 +99,9 @@ const en: WorkingWords = {
     "x_-": "minus range",
     r: "HV to MV ratio",
     N: "total steps",
-    "I_{um}": "switch rated current",
-    "U_{st,max}": "switch max step voltage",
-    "P_{st,max}": "switch rated step capacity",
+    "I_{um}": "rated current",
+    "U_{st,max}": "max step voltage",
+    "P_{st,max}": "rated step capacity",
   },
 };
 
