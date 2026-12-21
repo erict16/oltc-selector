@@ -1,6 +1,6 @@
 "use client";
 
-import { autoFilledNotes, overloadNote } from "./autoFilled";
+import { autoFilledNotes, dutyReminder } from "./autoFilled";
 import { reviewDuty } from "@/lib/dutyReview";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
@@ -102,7 +102,7 @@ export function ResultCard({
   const review = primary && sized && !isOctc
     ? reviewDuty(sized, primary.model, lang, duty.umAssumed, !!duty.common)
     : null;
-  const overload = overloadNote(lang, review);
+  const { show: needsData, overload } = dutyReminder(lang, review, form, duty);
   const alerts = [
     ...cautions,
     ...autoFilledNotes(lang, form, primary?.model, cautions, isOctc, sized?.umKv),
@@ -144,12 +144,15 @@ export function ResultCard({
           ) : (
             <>
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
-                  {showsMinimumLabel(loose) ? null : (
-                    <ShieldCheckIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
-                  )}
-                  {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
-                </span>
+                <div className="result-badges">
+                  <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
+                    {showsMinimumLabel(loose) ? null : (
+                      <ShieldCheckIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
+                    )}
+                    {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
+                  </span>
+                  {needsData && <span className="result-data-note">{t(lang, "needMore")}</span>}
+                </div>
                 <span className="no-print flex flex-wrap items-center gap-2">
                   <CopyButton
                     lang={lang}

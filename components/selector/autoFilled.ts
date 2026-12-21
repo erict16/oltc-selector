@@ -1,3 +1,4 @@
+import type { DutyBasis } from "@/lib/transformer";
 import type { reviewDuty } from "@/lib/dutyReview";
 import { parseTypeString } from "@/lib/parseType";
 import type { FormState } from "@/lib/formState";
@@ -57,9 +58,17 @@ const OVERLOAD: Record<Lang, string> = {
   id: "Arus mendekati nilai pengenal. Periksa arus beban lebih dan durasinya.",
 };
 
-// The existing cautions already cover assumed insulation and neutral taps.
-export function overloadNote(lang: Lang, review: ReturnType<typeof reviewDuty>) {
-  return review?.nearLimit && review.status !== "outside" && review.status !== "screened"
-    ? OVERLOAD[lang]
-    : null;
+/** Keep the summary beside the rating and the details in the caution list. */
+export function dutyReminder(
+  lang: Lang,
+  review: ReturnType<typeof reviewDuty>,
+  form: FormState,
+  duty: DutyBasis,
+) {
+  const eligible = review && review.status !== "outside" && review.status !== "screened";
+  const assumedEarth = form.kind === "auto" && form.tapPoint !== "neutral" && duty.umAssumed;
+  return {
+    show: !!eligible && (review.nearLimit || !!duty.common || assumedEarth),
+    overload: eligible && review.nearLimit ? OVERLOAD[lang] : null,
+  };
 }
