@@ -10,6 +10,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { useEffect, useRef, useState } from "react";
 import { useAppLang } from "@/components/LangProvider";
+import { Streamed, streamTokens } from "@/components/Landing";
 import { type CopyProps } from "@/components/AgentsGuide";
 import type { DshGuideCopy } from "@/lib/i18nDsh";
 import { RELEASE_TAG, DSH_FILE, DSH_PACKAGE, MCP_FILES, mcpFileUrl } from "@/lib/mcpRelease";
@@ -175,6 +176,9 @@ export function OtherPlugins({
   }, [pickerOpen]);
 
   const isCopied = copied === sayId;
+  // Only the sentence shown on arrival streams in, and only until it changes.
+  const [firstSay, setFirstSay] = useState<string | null>(sayId);
+  if (firstSay && firstSay !== sayId) setFirstSay(null);
   const hostName = (host: (typeof PLUGIN_HOSTS)[number]) =>
     host.id === "mcp" ? copy.otherMcp : host.name;
 
@@ -182,7 +186,20 @@ export function OtherPlugins({
     <section className="pa" aria-label={copy.plugT}>
       <div className="pa-install">
         <div className="pa-composer">
-          <p className="pa-prompt" key={cur} translate="no">{sayText}</p>
+          {/* On arrival the sentence streams in as an assistant's reply would,
+              once; switching assistant just rises the new one in. */}
+          {firstSay === sayId ? (
+            <p className="pa-prompt is-streaming" key={cur} translate="no">
+              <Streamed
+                text={sayText}
+                step={Math.min(48, 820 / Math.max(1, streamTokens(sayText).filter((x) => x.trim()).length))}
+                start={980}
+                cls="pa-tok"
+              />
+            </p>
+          ) : (
+            <p className="pa-prompt" key={cur} translate="no">{sayText}</p>
+          )}
           <div className="pa-tools">
             <div
               className={`pa-picker${pickerOpen ? " is-open" : ""}${opensUp ? " opens-up" : ""}`}

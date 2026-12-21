@@ -487,13 +487,16 @@ const RULES: Rule[] = [
   ],
 
   [
-    /^Change-over selector above 110 kV: ask an engineer about a tie-in resistor\.$/,
-    () => ({
-      vi: `Bộ chọn đảo chiều trên 110 kV: hỏi kỹ sư về điện trở ghim thế.`,
-      es: `Preselector sobre 110 kV: consulte a ingeniería la resistencia de fijación.`,
-      tr: `110 kV üzeri ön seçici: potansiyel direncini bir mühendise sorun.`,
-      id: `Pemilih pembalik di atas 110 kV: tanyakan insinyur soal resistor pengikat.`,
-    }),
+    /^(Reversing|Coarse-fine): a tie-in resistor depends on the winding capacitances; give the regulating winding layout and capacitances with the order\.$/,
+    (m) => {
+      const rev = m[1] === "Reversing";
+      return {
+        vi: `${rev ? "Điều chỉnh thuận nghịch" : "Điều chỉnh thô–tinh"}: cần điện trở ghim thế hay không tùy điện dung cuộn dây; khi đặt hàng hãy gửi bố trí và điện dung cuộn điều chỉnh.`,
+        es: `${rev ? "Inversión" : "Grueso-fino"}: la resistencia de fijación depende de las capacitancias del devanado; indique en el pedido la disposición y las capacitancias del devanado de regulación.`,
+        tr: `${rev ? "Ters çevirme" : "Kaba-ince"}: potansiyel direnci sargı kapasitanslarına bağlıdır; siparişte kademe sargısının yerleşimini ve kapasitanslarını verin.`,
+        id: `${rev ? "Pembalik" : "Kasar-halus"}: perlu tidaknya resistor pengikat tergantung kapasitansi belitan; sertakan susunan dan kapasitansi belitan regulasi saat memesan.`,
+      };
+    },
   ],
 
   [

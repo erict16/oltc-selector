@@ -90,6 +90,18 @@ describe("autotransformer tapped at the series/common junction", () => {
     expect(zh(run(tonight, { regulation: "linear", plusMinusSteps: 0 }).out)).toBe(false);
   });
 
+  // 2026-12-21 Eric: not every job above 110 kV needs one, and a reminder
+  // says what to do: give the winding layout and capacitances.
+  it("tells what the tie-in check needs, by regulation", () => {
+    const delta132 = spec({ winding: "delta", tapPoint: "line_end", mva: 120, tapKv: 132 });
+    const note = (r: { cautionsZh?: string[] }) => (r.cautionsZh ?? []).find((c) => c.includes("电位电阻")) ?? "";
+    const w = run(delta132, { tapWindingKv: 132 }).out;
+    expect(w.ok).toBe(true);
+    expect(note(w.results[0])).toBe("正反调是否要加电位电阻需按绕组电容核算，订货时请提供调压绕组布置和电容。");
+    const g = run(delta132, { tapWindingKv: 132, regulation: "coarse_fine" }).out;
+    if (g.ok) expect(note(g.results[0])).toMatch(/^粗细调是否要加电位电阻/);
+  });
+
   it("keeps only the cautions the user must act on", () => {
     const d = deriveDuty(tonight);
     expect(d.cautionsZh.join()).not.toContain("只能用组合式");
