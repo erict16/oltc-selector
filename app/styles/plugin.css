@@ -982,6 +982,10 @@ body:has(.land.dsh) {
   --plugin-gutter: clamp(1rem, 3vw, 2rem);
 }
 
+/* Keep the title, install actions and demo chevron on one centreline
+   with either a classic or an overlay scrollbar. */
+.plugin-page .doc-scroll { scrollbar-gutter: stable both-edges; }
+
 .plugin-page .land.dsh {
   width: 100%;
   max-width: calc(var(--plugin-width) + 2 * var(--plugin-gutter));
@@ -1145,14 +1149,7 @@ html[data-theme="dark"] #plugin-gradient {
 
 .dsh .land-lead { color: var(--color-ink-2); margin: 1.125rem auto 0; font-size: clamp(.94rem, 1.45vw, 1.125rem); text-wrap: balance; }
 
-.pa-install { max-width: 42rem; margin: auto; position: relative; z-index: 2; }
-
-@media (min-width: 681px) {
-  /* Compensate the right scrollbar track and left-aligned prompt text so the
-     hero and composer card sit optically centered on desktop (2026-12-16 Eric). */
-  .plugin-page .land.dsh { padding-left: calc(var(--plugin-gutter) + 9px); }
-  .pa-install { max-width: 42.75rem; transform: translateX(.75rem); }
-}
+.pa-install { max-width: 42.75rem; margin: auto; position: relative; z-index: 2; }
 
 .pa-composer {
   padding: 1.375rem 1.125rem 1rem;

@@ -522,7 +522,7 @@ select:open {
   background: var(--surface-3);
   padding: 0 0.5rem;
   font-size: 0.6875rem;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--color-muted);
   transition: background-color 150ms ease, color 150ms ease;
 }
@@ -717,7 +717,7 @@ html[data-theme="dark"] .theme-btn .theme-on-dark {
   font-weight: var(--selector-weight, 400) !important;
 }
 
-/* The name is semibold and the version bold. Navigation stays regular. */
+/* Only the name is semibold. The version and navigation stay regular. */
 .page .topbar .brand-name {
   font-weight: 600;
 }

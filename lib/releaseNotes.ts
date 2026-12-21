@@ -78,6 +78,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "其他可选的每个型号旁边有「换用」，点它即可换成该型号。",
           "页面底色改为中性灰，不再偏蓝。",
           "「需要更多工况参数」与选型裕度并列显示，具体说明在下方。",
+          "AI 选型插件的安装说明和下载链接已与标题居中对齐。",
         ] },
         { kind: "fix", items: [
           "电位电阻的提醒改成说清要提供什么：调压绕组布置和电容。",
@@ -565,6 +566,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Each type in Other options has a “Use” button that switches to it.",
           "Page greys are neutral now, with no blue tint.",
           "Missing duty data appears beside the margin, with details below.",
+          "The AI plugin setup instructions and download link now align with the title.",
         ] },
         { kind: "fix", items: [
           "The tie-in resistor note now asks for the winding layout and capacitances.",
@@ -1056,6 +1058,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Mỗi mã trong Lựa chọn khác có nút “Dùng” để đổi sang mã đó.",
           "Nền trang dùng xám trung tính, hết ánh xanh.",
           "Thông số còn thiếu được báo cạnh mức dự phòng, chi tiết ở bên dưới.",
+          "Hướng dẫn cài plugin AI và liên kết tải được căn giữa theo tiêu đề.",
         ] },
         { kind: "fix", items: [
           "Nhắc điện trở ghim thế nói rõ cần gửi gì: bố trí và điện dung cuộn dây.",
@@ -1545,6 +1548,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Cada tipo en Otras opciones tiene «Usar» para cambiar a él.",
           "Los grises de la página son neutros, sin tinte azul.",
           "El aviso de datos pendientes aparece junto al margen, con detalles debajo.",
+          "La instalación y la descarga del plugin de IA se centran bajo el título.",
         ] },
         { kind: "fix", items: [
           "La nota de resistencia de fijación pide la disposición y las capacitancias.",
@@ -2036,6 +2040,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Diğer seçeneklerdeki her tipin yanında o tipe geçen «Kullan» var.",
           "Sayfa grileri artık nötr, mavi ton yok.",
           "Eksik veri uyarısı marjın yanında, ayrıntılar aşağıda gösterilir.",
+          "AI eklentisi kurulum bilgileri ve indirme bağlantısı başlıkla ortalandı.",
         ] },
         { kind: "fix", items: [
           "Potansiyel direnci notu sargı yerleşimini ve kapasitansları istiyor.",
@@ -2525,6 +2530,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Tiap tipe di Opsi lain punya tombol “Pakai” untuk beralih ke tipe itu.",
           "Abu-abu halaman kini netral tanpa rona biru.",
           "Peringatan data yang kurang muncul di samping margin, rinciannya di bawah.",
+          "Petunjuk instalasi dan tautan unduh plugin AI kini sejajar dengan judul.",
         ] },
         { kind: "fix", items: [
           "Catatan resistor pengikat kini meminta susunan dan kapasitansi belitan.",
