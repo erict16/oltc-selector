@@ -70,7 +70,7 @@ export function parseTapRange(raw: string): ParsedTapRange | null {
   return null;
 }
 
-export type TapGeometry = {
+type TapGeometry = {
   plusMinus: number;
   pitch: number;
   positions: number;
@@ -218,37 +218,20 @@ export function midControl(
   return { show: options.length > 0, options };
 }
 
-/** Re-export ± options derived from Fig. 3-3 */
-export const PM_STEP_OPTIONS_W = [
+/** ± options derived from Fig. 3-3 */
+const PM_STEP_OPTIONS_W = [
   4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
 ] as const;
 
-export const PM_STEP_OPTIONS_G = [
+const PM_STEP_OPTIONS_G = [
   8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
 ] as const;
-
-export const PM_STEP_OPTIONS = PM_STEP_OPTIONS_W;
 
 export function pmStepOptionsFor(regulation: Regulation): readonly number[] {
   if (regulation === "coarse_fine") return PM_STEP_OPTIONS_G;
   if (regulation === "reversing") return PM_STEP_OPTIONS_W;
   return [];
 }
-
-/**
- * Default geometry when user only gives ±N (mid = brochure preferred).
- * Kept as PM_TAP_MAP for callers that key by N alone.
- */
-export const PM_TAP_MAP: Record<
-  number,
-  { pitch: number; positions: number; mid: 0 | 1 | 3 }
-> = Object.fromEntries(
-  PM_STEP_OPTIONS_W.map((n) => {
-    const mid = preferredMid(n, "reversing");
-    const row = lookupDiagram(n, mid, "reversing")!;
-    return [n, { pitch: row.pitch, positions: row.positions, mid: row.mid }];
-  }),
-);
 
 export function positionsFromPlusMinus(n: number, mid?: 1 | 3): number {
   if (n <= 0) return 0;
@@ -309,7 +292,7 @@ export function defaultPitch(positions: number, regulation: Regulation): number 
   return 18;
 }
 
-export function defaultMid(
+function defaultMid(
   positions: number,
   regulation: Regulation,
 ): 0 | 1 | 3 {
@@ -328,7 +311,7 @@ export function defaultMid(
   return 1;
 }
 
-export function changeOverOf(regulation: Regulation): ChangeOver {
+function changeOverOf(regulation: Regulation): ChangeOver {
   if (regulation === "linear") return "0";
   if (regulation === "reversing") return "W";
   return "G";

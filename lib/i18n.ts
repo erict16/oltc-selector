@@ -100,10 +100,6 @@ export function getAppLang(): Lang {
   return appLang;
 }
 
-export function getServerLang(): Lang {
-  return "zh";
-}
-
 export function subscribeAppLang(fn: () => void) {
   langSubs.add(fn);
   return () => {

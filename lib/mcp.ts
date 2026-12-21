@@ -212,8 +212,8 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
 }
 
 /** The public page on this job, where 计算过程 shows the working. */
-export const PAGE_URL = "https://oltc-selector.vercel.app/";
-export function pageLink(web: string, lang: Lang): string {
+const PAGE_URL = "https://oltc-selector.vercel.app/";
+function pageLink(web: string, lang: Lang): string {
   return `${PAGE_URL}?lang=${lang}#${web}`;
 }
 
@@ -357,7 +357,7 @@ function checkExistingType(raw:string, duty:SelectArgs, lang:Lang) {
   return {review:details.review ?? {status:"unverified"},assumptions:result.assumptions};
 }
 
-export const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selector ${APP_VERSION}). No prices.
+const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selector ${APP_VERSION}). No prices.
 Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
 When status is unresolved, show the scenarios and ask for missing data. Never guess a tap or issue a type. For a proposed type pass duty to explain_type and report review.pending, failures and wiring exceptions. Otherwise give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present, then the page link (page) once: its 计算过程 / "How it is calculated" shows the full working. Do not write out formulas or the calculation yourself. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
 Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
@@ -397,7 +397,7 @@ const APP_PANE_META = {
   },
 };
 
-export const READ_PANEL_SHAPE = {
+const READ_PANEL_SHAPE = {
   web: z.string().describe('The form hash from the selector panel ("web=..." from the user\'s message).'),
   lang: z.enum(["zh", "en"]).describe("Language of the reasons and notes. Default zh.").optional(),
   naming: z.enum(["domestic", "export"]).describe("Which name comes first. Default follows lang.").optional(),
@@ -422,7 +422,7 @@ function getPanelHtml(): string {
   return "<!doctype html><html><body><p>OLTC Selector panel requires the bundled build (npm run pack:mcp).</p></body></html>";
 }
 
-export function readSelectorPanel(args: { web: string; lang?: Lang; naming?: Naming }): Record<string, unknown> {
+function readSelectorPanel(args: { web: string; lang?: Lang; naming?: Naming }): Record<string, unknown> {
   const lang: Lang = args.lang === "en" ? "en" : "zh";
   const naming: Naming = isNaming(args.naming) ? args.naming : lang === "en" ? "export" : "domestic";
   const { form } = decodeForm(args.web === "default" ? "" : args.web.replace(/^#/, ""));

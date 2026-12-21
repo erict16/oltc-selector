@@ -95,7 +95,7 @@ export interface Selection {
  * disagree. A throw anywhere in the sizing becomes a visible state, not a
  * blank page.
  */
-export function selectionFor(
+function selectionFor(
   form: FormState,
   lang: Lang,
   /** A type picked from 其他可选 while `first` led. It lapses once the

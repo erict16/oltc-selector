@@ -26,7 +26,7 @@ export function pageSettled(): boolean {
  * changed): the old text rises and fades out while the new one rises in.
  * An unchanged value stays still; nothing is remounted.
  */
-export function Swap({ text, children }: { text: string; children?: ReactNode }) {
+function Swap({ text, children }: { text: string; children?: ReactNode }) {
   const [s, setS] = useState<{ now: string; old: string | null; n: number }>({ now: text, old: null, n: 0 });
   if (s.now !== text) setS({ now: text, old: pageSettled() ? s.now : null, n: s.n + 1 });
   useEffect(() => {
@@ -175,7 +175,7 @@ export function BasisTable({
   );
 }
 
-export function round1(n: number): string {
+function round1(n: number): string {
   if (!Number.isFinite(n)) return "—";
   const r = Math.round(n * 10) / 10;
   return Number.isInteger(r) ? String(r) : r.toFixed(1);

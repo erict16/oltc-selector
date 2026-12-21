@@ -3,7 +3,6 @@ import { APP_VERSION } from "./appVersion";
 import { parseDecimal } from "./decimal";
 import { typedDutyA } from "./safetyK";
 import { formulaLines } from "./working";
-export { formulaLines, formulaSteps, type FormulaStep } from "./working";
 import { octcRoman, optionsWithInsurance, selectOltc } from "./engine";
 import {
   deriveDuty,
@@ -810,7 +809,7 @@ function applyTenderLine(out: CliArgs, raw: string): void {
 }
 
 
-export const CLI_HELP = `oltc — OLTC/OCTC type selection (package: oltc-selector, no prices)
+const CLI_HELP = `oltc — OLTC/OCTC type selection (package: oltc-selector, no prices)
 
 Usage:
   oltc --iu 400 --um 72.5 --conn Y --reg W --pm 8
@@ -943,7 +942,7 @@ function tapSetsConnection(args: CliArgs): boolean {
 }
 
 /** Y/D the engine actually gets. */
-export function cliConnection(args: CliArgs): Connection {
+function cliConnection(args: CliArgs): Connection {
   if (!tapSetsConnection(args)) return args.conn;
   return cliTapPoint(args) === "neutral" ? "Y" : "D";
 }
@@ -1505,7 +1504,7 @@ const QUIET_ASSUMPTIONS: RegExp[] = [
 ];
 
 /** The assumed items worth a line of text, without the （默认） mark the title already carries. */
-export function assumptionsShown(args: CliArgs, family?: string): string[] {
+function assumptionsShown(args: CliArgs, family?: string): string[] {
   // Assumed (a default, not stated, guessed from the line) or worked out
   // from another flag (a tap point from --winding, positions from ±N). What
   // the user typed as it stands is not repeated.
@@ -1582,7 +1581,7 @@ const ASSUMPTION_EN: Array<[RegExp | string, string]> = [
   ["，", ", "],
 ];
 
-export function assumptionEn(item: string): string {
+function assumptionEn(item: string): string {
   let s = item;
   for (const [from, to] of ASSUMPTION_EN) s = typeof from === "string" ? s.split(from).join(to) : s.replace(from, to);
   return s;
@@ -1592,7 +1591,7 @@ export function assumptionEn(item: string): string {
 const signedPct = (x: number): string => `${x < 0 ? "−" : "+"}${Math.round(Math.abs(x) * 10000) / 100}%`;
 
 /** --lang en form of basisLineZh. */
-export function basisLineEn(d: DutyBasis): string {
+function basisLineEn(d: DutyBasis): string {
   const div = d.currentDivisor === "three" ? "3" : "√3";
   const um =
     d.umRule === "explicit"
@@ -1619,7 +1618,7 @@ export function basisLineEn(d: DutyBasis): string {
 }
 
 /** One line: where the current, Ust and Um came from. */
-export function basisLineZh(d: DutyBasis): string {
+function basisLineZh(d: DutyBasis): string {
   const div = d.currentDivisor === "three" ? "3" : "√3";
   const um =
     d.umRule === "explicit"
@@ -1655,7 +1654,7 @@ export function basisLineZh(d: DutyBasis): string {
  * Notes the CLI adds beside the engine's: a stated Um below the rule, a Um
  * that is not a catalogue class.
  */
-export function cliNotes(
+function cliNotes(
   args: CliArgs | undefined,
   input: SelectInput,
   primaryUmKv: number | null,
@@ -1894,7 +1893,7 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
 }
 
 /** The primary type at each open Um class (empty when Um is settled). */
-export function umChoicesFor(
+function umChoicesFor(
   args: CliArgs,
   input: SelectInput,
 ): Array<{ um: number; model: string | null }> {

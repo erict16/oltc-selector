@@ -16,8 +16,8 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { APP_VERSION } from "../lib/appVersion";
 
-export const SETUP_AGENTS = ["claude", "codex", "workbuddy", "antigravity", "dsh"] as const;
-export type SetupAgent = (typeof SETUP_AGENTS)[number];
+const SETUP_AGENTS = ["claude", "codex", "workbuddy", "antigravity", "dsh"] as const;
+type SetupAgent = (typeof SETUP_AGENTS)[number];
 
 const MARKET = "oltc-selector";
 const PLUGIN = `oltc-selector@${MARKET}`;
@@ -31,7 +31,7 @@ export const MARKET_ENTRIES = [
   "plugins/oltc-selector",
 ] as const;
 
-export const SETUP_HELP = `oltc-mcp setup ${APP_VERSION}: install the OLTC Selector plugin from npm (no git, no GitHub)
+const SETUP_HELP = `oltc-mcp setup ${APP_VERSION}: install the OLTC Selector plugin from npm (no git, no GitHub)
 
   npx -y oltc-selector@latest setup claude        Claude Code
   npx -y oltc-selector@latest setup codex         Codex
@@ -68,14 +68,14 @@ export function copyMarket(src: string, dest: string): void {
 }
 
 /** The packaged `market/` beside `bin/`, or the repository when run from source. */
-export function marketSource(binFile: string): string {
+function marketSource(binFile: string): string {
   const packed = path.join(path.dirname(binFile), "..", "market");
   if (existsSync(path.join(packed, "plugins", "oltc-selector"))) return packed;
   return path.join(path.dirname(binFile), "..");
 }
 
-export type Step = { cmd: string; args: string[]; okIf?: RegExp };
-export type Plan = { steps: Step[]; manual?: string[]; after: string[] };
+type Step = { cmd: string; args: string[]; okIf?: RegExp };
+type Plan = { steps: Step[]; manual?: string[]; after: string[] };
 
 /**
  * The commands for one agent. Pure: tests check it. `removeFirst` is true

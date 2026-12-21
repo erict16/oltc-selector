@@ -1557,7 +1557,7 @@ function neutralFromList(text: string): number | null {
  * on a pitch-10 row drops one position: +7/−10 → 10181W, +8/−7 → 10183W.
  * The lowest-tap current still uses the real minus steps. Linear stays S + 1.
  */
-export type RangeGeometry = {
+type RangeGeometry = {
   positions: number;
   mid: 0 | 1 | 3;
   pitch: 10 | 12 | 14 | 16 | 18;
@@ -1623,7 +1623,7 @@ export type LineSettings = {
   octcWinding: boolean;
 };
 
-export type LineRefusal = "no_mva_kv" | "auto_needs_mv";
+type LineRefusal = "no_mva_kv" | "auto_needs_mv";
 
 /**
  * One mapping from a read line to the form, for the page and the CLI

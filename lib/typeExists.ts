@@ -137,7 +137,7 @@ const WSL_CONTACTS_BY_ROMAN: Record<string, Set<string>> = {
  * contacts covering 2–17 operating positions with matching cage diameter A/B/D/E,
  * and legal Y/D.
  */
-export function wslBrochureTypeExists(model: string): boolean {
+function wslBrochureTypeExists(model: string): boolean {
   const parsed = parseTypeString(compactTypeKey(model));
   if (!parsed) return false;
   if (parsed.family !== "WSL" && parsed.family !== "WDL") return false;

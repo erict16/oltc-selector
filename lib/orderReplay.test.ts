@@ -6,10 +6,10 @@ import {
   ORDER_REPLAY,
   ORDER_REPLAY_SKIPPED,
   commercialMatch,
-  parseTypeString,
   replaySummary,
   runOrderReplay,
 } from "./orderReplay";
+import { parseTypeString } from "./parseType";
 
 describe("order-replay parse / match", () => {
   it("parses combined, compound, and 3× strings", () => {

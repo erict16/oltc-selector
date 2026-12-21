@@ -11,7 +11,7 @@ import {
 } from "./engine";
 import { FIXTURES } from "./engine.fixtures";
 import { maxThroughCurrent, throughCurrentFromRated } from "./deriveUm";
-import { parseTypeString } from "./orderReplay";
+import { parseTypeString } from "./parseType";
 import {
   SERIES,
   CURRENT_MENU,

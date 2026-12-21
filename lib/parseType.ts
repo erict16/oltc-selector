@@ -1,4 +1,4 @@
-export type TypeParts = {
+type TypeParts = {
   unitCount: number;
   family: string;
   phases: string;

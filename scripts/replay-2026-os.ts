@@ -9,10 +9,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { selectOltc } from "../lib/engine";
-import {
-  commercialMatch,
-  parseTypeString,
-} from "../lib/orderReplay";
+import { commercialMatch } from "../lib/orderReplay";
+import { parseTypeString } from "../lib/parseType";
 import { catalogueUmFromRatedKv } from "../lib/deriveUm";
 import { buildOsHonestOctcInput } from "../lib/osReplay";
 import { osLowestTapCurrent, osMarket, truncatedTapCode, unevenTapGeometry } from "./replayTap";

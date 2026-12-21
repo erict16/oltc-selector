@@ -35,7 +35,7 @@ export const EARTH_INSULATION: Record<
  * Off-circuit (OCTC) earth insulation differences from OLTC (WSL brochure Table 4
  * and drum OCTC brochure Table 4: 40.5 kV is 85/200, 72.5 kV is 140/325).
  */
-export const OCTC_EARTH_INSULATION: Record<number, { pf: number; bil: number }> = {
+const OCTC_EARTH_INSULATION: Record<number, { pf: number; bil: number }> = {
   ...EARTH_INSULATION,
   40.5: { pf: 85, bil: 200 },
   72.5: { pf: 140, bil: 325 },
@@ -80,7 +80,7 @@ export const UM_OPTIONS_KV = [
 ] as const;
 
 /** UI menu row. Labels are the catalogue number + unit — no ≤ / ≥ / >. */
-export type CatalogueMenuItem = {
+type CatalogueMenuItem = {
   value: number;
   labelZh: string;
   labelEn: string;
@@ -125,14 +125,13 @@ export const STEP_VOLTAGE_MENU: CatalogueMenuItem[] = catalogueMenu(
 );
 
 /** Re-export ± options (brochure W/G geometry lives in tapCode) */
-export { PM_STEP_OPTIONS } from "./tapCode";
 
 /**
  * Selector sizes per Um.
  * Price-list headers + 2025 shipments (e.g. CM2III-500Y/72.5DE exists in 2025 sales).
  * Auto still picks the *smallest* that meets stress.
  */
-export const SELECTOR_SIZES_BY_UM: Record<number, SelectorSize[]> = {
+const SELECTOR_SIZES_BY_UM: Record<number, SelectorSize[]> = {
   40.5: ["B", "C"],
   72.5: ["B", "C", "D", "DE"],
   126: ["B", "C", "D", "DE"],
@@ -148,7 +147,7 @@ export const SELECTOR_SIZES_BY_UM: Record<number, SelectorSize[]> = {
 /** Rank selector sizes weakest → strongest */
 export const SIZE_ORDER: SelectorSize[] = ["B", "C", "D", "DE"];
 
-export type InternalInsulation = {
+type InternalInsulation = {
   a_li: number;
   a_pf: number;
   b_li: number;
@@ -167,7 +166,7 @@ export type InternalInsulation = {
  *   c1 change-over selector (−) contact to the take-off terminal, same phase
  *   c2 change-over selector (−) contacts of different phases
  */
-export const INTERNAL_DISTANCES = ["a", "b", "c1", "c2"] as const;
+const INTERNAL_DISTANCES = ["a", "b", "c1", "c2"] as const;
 export type InternalDistance = (typeof INTERNAL_DISTANCES)[number];
 
 /** Stated withstand a transformer design needs on each distance (kV). */
@@ -197,7 +196,7 @@ const NO_INSULATION = ins([0, 0], [0, 0], [0, 0], [0, 0]);
  * Default for every combined family; see INTERNAL_INSULATION_BY_FAMILY for
  * brochure overrides.
  */
-export const INTERNAL_INSULATION: Record<SelectorSize, InternalInsulation> = {
+const INTERNAL_INSULATION: Record<SelectorSize, InternalInsulation> = {
   "": NO_INSULATION,
   A: NO_INSULATION,
   B: ins([265, 50], [265, 50], [500, 145], [500, 145]),
@@ -223,7 +222,7 @@ const CM_INSULATION: Partial<Record<SelectorSize, InternalInsulation>> = {
  *  - SHZVG Table 4-3 (HM0.154.7201): C b = 365 kV LI (SHZV 350).
  * SHZV / SDZV keep the default table.
  */
-export const INTERNAL_INSULATION_BY_FAMILY: Record<
+const INTERNAL_INSULATION_BY_FAMILY: Record<
   string,
   Partial<Record<SelectorSize, InternalInsulation>>
 > = {
@@ -1130,7 +1129,7 @@ export function coversAcrossTap(
   return coversInternal(size, { ...more, a: { li: needALi, pf: needAPf } }, seriesId);
 }
 
-export type SelectorSizePick = {
+type SelectorSizePick = {
   /** Null when no grade on this Um row covers the across-tap stress. */
   size: SelectorSize | null;
   /** The typed grade, when the engine had to raise it. */

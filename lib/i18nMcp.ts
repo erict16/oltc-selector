@@ -1,7 +1,7 @@
 import type { Lang } from "./i18n";
 
 /** Shared plugin examples and the compatibility section at /plugin/#server. */
-export type McpGuideCopy = {
+type McpGuideCopy = {
   serverT: string;
   serverB: string;
   download: string;

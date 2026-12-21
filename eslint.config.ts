@@ -8,7 +8,8 @@ const compat = new FlatCompat({
 
 const config = [
   {
-    ignores: [".next/**", "out/**", "pack/**", "pack-dsh/**", "node_modules/**", "docs/**", "next-env.d.ts"],
+    // Dot folders (.audit, .claude, .next …) hold local tools and caches, not source.
+    ignores: [".*/**", "out/**", "pack/**", "pack-dsh/**", "node_modules/**", "docs/**", "next-env.d.ts"],
   },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {

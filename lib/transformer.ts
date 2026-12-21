@@ -794,7 +794,7 @@ export function conflictingDuty(base:DutyBasis|null, current?:number, step?:numb
  * maximum, +5.7 %). Silent when the type covers 6 % more; otherwise names the
  * step voltage where it stops (2026-12-19 Eric: 彻底理解逻辑再写).
  */
-export const AUTO_STEP_SPREAD = 1.06;
+const AUTO_STEP_SPREAD = 1.06;
 export function autoStepNote(
   duty: Pick<DutyBasis, "ok" | "autoStepEstimate" | "stepV">,
   row: { maxStepVoltageV: number | null; stepCapacityKva: number | null } | null | undefined,

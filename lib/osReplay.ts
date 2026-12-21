@@ -4,7 +4,8 @@
  */
 import { SERIES, stepCapacityKva } from "./catalog";
 import { selectOltc } from "./engine";
-import { commercialMatch, parseTypeString } from "./orderReplay";
+import { commercialMatch } from "./orderReplay";
+import { parseTypeString } from "./parseType";
 import { deriveDuty } from "./transformer";
 import { commercialTypeExists } from "./typeExists";
 import type {
@@ -401,7 +402,7 @@ export function soldTypeInResults(sold: string, models: string[]): boolean {
   });
 }
 
-export type OsReplayRow = {
+type OsReplayRow = {
   serial: string;
   sold: string;
   skip?: string;

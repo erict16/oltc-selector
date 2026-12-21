@@ -4,7 +4,7 @@
  * `1,200` is ambiguous — 1.2 or 1200 — so it is refused, not guessed.
  * No hex, exponent, sign, or thousands separators.
  */
-export type DecimalParse =
+type DecimalParse =
   | { ok: true; value: number }
   | { ok: false; reason: "empty" | "invalid" | "ambiguous" };
 

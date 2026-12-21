@@ -1,6 +1,6 @@
 import type { Lang } from "./i18n";
 
-export type AgentGuideCopy = {
+type AgentGuideCopy = {
   copy: string;
   copied: string;
   limit: string;

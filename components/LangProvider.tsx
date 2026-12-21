@@ -11,7 +11,7 @@ import {
 const ServerLang = createContext<Lang>("zh");
 
 /** BCP 47 tag for <html lang> and lang attributes. */
-export function htmlLang(lang: Lang): string {
+function htmlLang(lang: Lang): string {
   return lang === "zh" ? "zh-CN" : lang;
 }
 

@@ -8,7 +8,7 @@
  */
 const LATEST_RELEASE = "https://api.github.com/repos/erict16/oltc-selector/releases/latest";
 const NPM_LATEST = "https://registry.npmjs.org/oltc-selector/latest";
-export const UPDATE_PAGE = "https://oltc-selector.vercel.app/plugin/";
+const UPDATE_PAGE = "https://oltc-selector.vercel.app/plugin/";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 let latestSeen: string | null = null;

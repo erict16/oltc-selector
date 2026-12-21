@@ -354,8 +354,6 @@ export const ORDER_REPLAY_SKIPPED: Array<{
   ...QUOTE_REPLAY_SKIPPED,
 ];
 
-export type { TypeParts } from "./parseType";
-export { normalizeType, parseTypeString } from "./parseType";
 
 /**
  * Criterion 2: family, phase, through-current rating, Y/D (when the type
@@ -383,7 +381,7 @@ export function commercialMatch(
   return true;
 }
 
-export type ReplayRow = {
+type ReplayRow = {
   id: string;
   source: string;
   tag: ReplayTag;

@@ -106,7 +106,7 @@ export interface FormState {
   oltcRegulation: Regulation;
 }
 
-export const DEFAULT_INPUT: SelectInput = {
+const DEFAULT_INPUT: SelectInput = {
   mounting: "in_tank",
   medium: "oil_vacuum",
   preferVacuum: true,
@@ -177,7 +177,7 @@ const isLinear = (f: FormState): boolean => isOctc(f) || f.input.regulation === 
 /** The +/− range drives the duty only while its selects are on screen. */
 const rangeLive = (f: FormState): boolean => isLinear(f) || !f.pm;
 
-export function formStepFraction(f: FormState): number | null {
+function formStepFraction(f: FormState): number | null {
   if (rangeLive(f) && f.tapRange?.stepPercent && f.tapRange.stepPercent > 0) {
     return f.tapRange.stepPercent;
   }
@@ -185,7 +185,7 @@ export function formStepFraction(f: FormState): number | null {
   return null;
 }
 
-export function formMinusSteps(f: FormState): number {
+function formMinusSteps(f: FormState): number {
   // Never below the read line's real minus (+4/−12 sized on −8 otherwise).
   const floor = lineMinusSteps(f.lineRead, isOctc(f));
   if (rangeLive(f) && f.tapRange && f.tapRange.minus > 0) return Math.max(f.tapRange.minus, floor);
@@ -196,7 +196,7 @@ export function formMinusSteps(f: FormState): number {
 }
 
 /** Plus steps: an uneven range's own, else the same as minus. */
-export function formPlusSteps(f: FormState): number {
+function formPlusSteps(f: FormState): number {
   if (rangeLive(f) && f.tapRange && f.tapRange.plus >= 0 && f.tapRange.minus > 0) return f.tapRange.plus;
   const r = f.lineRead ? tenderLineSettings(f.lineRead, { octc: isOctc(f) }) : null;
   if (r?.ok && r.s.plus != null && r.s.minus != null && r.s.plus !== r.s.minus) return r.s.plus;
@@ -236,7 +236,7 @@ export function formSpec(f: FormState): TransformerSpec {
   };
 }
 
-export function withOctcSeries(duty: SelectInput): SelectInput {
+function withOctcSeries(duty: SelectInput): SelectInput {
   if ((duty.dutyKind ?? "oltc") !== "octc") {
     // 2026-11-04: reactor (HWDK) is oil. A kept preferVacuum filtered it out.
     return duty.mounting === "reactor"
@@ -253,7 +253,7 @@ export function withOctcSeries(duty: SelectInput): SelectInput {
   };
 }
 
-export type FormSizing =
+type FormSizing =
   | { ok: true; input: SelectInput; duty: DutyBasis }
   | { ok: false; msgKey: "kBelowOne" | "needMva" }
   | { ok: false; duty: DutyBasis; held?: true; need?: true };

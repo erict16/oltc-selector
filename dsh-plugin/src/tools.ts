@@ -129,7 +129,7 @@ const PANEL_SHAPE = {
 };
 
 /** The type for the form the user left in the panel. */
-export function readPanel(web: string, naming: Naming = "domestic"): Json {
+function readPanel(web: string, naming: Naming = "domestic"): Json {
   // "default": the panel sent the untouched form, whose link is empty.
   const { form } = decodeForm(web === "default" ? "" : web.replace(/^#/, ""));
   const sized = formSelectInput(form);

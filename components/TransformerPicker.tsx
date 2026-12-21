@@ -35,7 +35,7 @@ const SLOT_AT: Record<TapPoint, { x: number; y: number; dir: "down" | "right" }>
   winding_mid: { x: X, y: 94, dir: "down" },
   neutral: { x: X, y: 160, dir: "down" },
   auto_junction: { x: X, y: 64, dir: "down" },
-  auto_mv_line: { x: 150, y: 116, dir: "right" },
+  auto_mv_line: { x: 140, y: 116, dir: "right" },
 };
 
 function fmtKv(kv: number): string {
@@ -240,13 +240,11 @@ function SlotWire({ slot, on }: { slot: TapPoint; on: boolean }) {
 
 /** Fitted view boxes, by what is drawn: see TransformerSketch. */
 const FITTED = new Map<string, string>();
-/** Keep star, delta and auto at the same visual scale (coil & label size). */
-const MIN_BOX_W = 204;
 
 function defaultBox(kind: TransformerKind, winding: WindingConnection): string {
-  if (kind === "auto") return "36 -2 204 240";
-  if (winding === "delta") return "17 -2 204 240";
-  return "2 -2 204 240";
+  if (kind === "auto") return "34 -2 190 240";
+  if (winding === "delta") return "34 -2 170 240";
+  return "24 -2 160 240";
 }
 
 export function TransformerSketch({
@@ -297,11 +295,11 @@ export function TransformerSketch({
         <Wire d={`M${X} ${row} H${SLOT_AT.auto_mv_line.x}`} />
         <SlotWire slot="auto_mv_line" on={on("auto_mv_line")} />
         {on("auto_mv_line") ? (
-          <Wire d={`M${pv.x} ${pv.y} H220 V${row - 4.5}`} />
+          <Wire d={`M${pv.x} ${pv.y} H202 V${row - 4.5}`} />
         ) : (
-          <Wire d={`M${mvEnd} ${row} H215.5`} />
+          <Wire d={`M${mvEnd} ${row} H197.5`} />
         )}
-        <Terminal x={220} y={row} label={`Am ${fmtKv(mvKv)} kV`} lx={234} ly={row + 22} anchor="end" />
+        <Terminal x={202} y={row} label={`Am ${fmtKv(mvKv)} kV`} lx={208} ly={row + 34} anchor="end" />
         <Node x={on("auto_junction") ? pv.x : X} y={row} />
         <Wire d={`M${X} ${row} V122`} />
         <Winding y={122} loops={3} />
@@ -320,7 +318,7 @@ export function TransformerSketch({
     );
     labels = {
       auto_junction: { x: X - 16, y: 88, anchor: "end" },
-      auto_mv_line: { x: 164, y: row + 22, anchor: "end" },
+      auto_mv_line: { x: 156, y: row + 22, anchor: "end" },
       neutral: { x: X - 16, y: 184, anchor: "end" },
     };
   } else {
@@ -418,7 +416,7 @@ export function TransformerSketch({
       // Delta and auto have a second column: equal margins both sides.
       const spine = kind !== "auto" && winding !== "delta";
       const cxm = spine ? X : (x0 + x1) / 2;
-      const half = Math.max(MIN_BOX_W / 2, cxm - x0 + pad, x1 - cxm + pad);
+      const half = Math.max(cxm - x0, x1 - cxm) + pad;
       const next = [cxm - half, y0 - pad, 2 * half, y1 - y0 + 2 * pad].map((v) => Math.round(v * 10) / 10).join(" ");
       setBox((prev) => (prev === next ? prev : next));
       const fonts = typeof document === "undefined" ? undefined : document.fonts;

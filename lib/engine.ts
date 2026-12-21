@@ -56,7 +56,7 @@ function normOctcContact(raw: string | undefined): string {
 }
 
 /** Positions a DETC contact covers: the first number; 4x5 / 5x5 / 4x2 / 5x2 cover 5. */
-export function octcContactPositions(contact: string): number {
+function octcContactPositions(contact: string): number {
   const c = normOctcContact(contact);
   if (c === "4x5" || c === "5x5" || c === "4x2" || c === "5x2") return 5;
   return Number(c.split("x")[0]) || 0;
@@ -279,7 +279,7 @@ function familyEarthCoveringUms(s: SeriesDef, input: SelectInput): number[] {
 }
 
 /** The stated across-tap (a) pair, as the grade functions take it. */
-export type InsulationInput = Pick<
+type InsulationInput = Pick<
   SelectInput,
   | "acrossTapBilKv"
   | "acrossTapPfKv"
@@ -2185,7 +2185,7 @@ const STEP_CAPACITY_LINE = 0.95;
 const INSULATION_LINE = 0.95;
 const LINE_EPS = 1e-9;
 
-export type MarginNeed = InsulationInput & {
+type MarginNeed = InsulationInput & {
   /** Linear regulation has no change-over selector: c1 / c2 do not count. */
   regulation?: SelectInput["regulation"];
 };

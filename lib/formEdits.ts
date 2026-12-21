@@ -24,7 +24,7 @@ import {
 import type { CurrentBasis } from "./transformer";
 import type { SelectInput } from "./types";
 
-export function mediumFor(
+function mediumFor(
   mounting: SelectInput["mounting"],
   preferVacuum: boolean,
 ): SelectInput["medium"] {

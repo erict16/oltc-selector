@@ -36,7 +36,7 @@ function swapLead(model: string, from: 0 | 1): string {
 }
 
 /** The domestic spelling; a type with no domestic name comes back as it is. */
-export function toDomestic(model: string): string {
+function toDomestic(model: string): string {
   return swapLead(model, 0);
 }
 

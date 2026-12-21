@@ -12,7 +12,7 @@ const EDGE = 12;
 const MAX_HEIGHT = 352;
 
 /** Height the whole list wants: frame and pinned row, plus every row. */
-export function fullHeight(list: HTMLElement): number {
+function fullHeight(list: HTMLElement): number {
   const rows = list.querySelector<HTMLElement>(".menu-scroll");
   if (!rows) return list.scrollHeight;
   return list.scrollHeight - rows.clientHeight + rows.scrollHeight;
@@ -59,7 +59,7 @@ export function scrollToItem(list: HTMLElement | null, id: string, center = fals
 }
 
 /** How long a closing list stays on screen to fold away (CSS: menu-list-out). */
-export const MENU_OUT_MS = 110;
+const MENU_OUT_MS = 110;
 
 /**
  * Keeps a list drawn for a moment after it closes, so it can fold away

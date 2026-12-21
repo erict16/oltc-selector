@@ -10,9 +10,9 @@ import type { Lang } from "@/lib/i18n";
  *  A section whose `mail` is true ends with the contact address. Change the
  *  date when the text changes. */
 export type LegalIcon = "person" | "check" | "scale" | "noAds" | "local" | "chart";
-export type LegalPoint = { icon: LegalIcon; text: string };
-export type LegalSection = { h: string; p: string[]; mail?: boolean };
-export type LegalDoc = { title: string; lead: string; summary: LegalPoint[]; sections: LegalSection[] };
+type LegalPoint = { icon: LegalIcon; text: string };
+type LegalSection = { h: string; p: string[]; mail?: boolean };
+type LegalDoc = { title: string; lead: string; summary: LegalPoint[]; sections: LegalSection[] };
 
 export const LEGAL_UPDATED = "2026-12-21";
 export const LEGAL_MAIL = "eric.tan.dev@outlook.com";
