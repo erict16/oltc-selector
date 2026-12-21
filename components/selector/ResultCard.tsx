@@ -1,13 +1,12 @@
 "use client";
 
-import { autoFilledNotes, dataTag } from "./autoFilled";
+import { autoFilledNotes, overloadNote } from "./autoFilled";
 import { reviewDuty } from "@/lib/dutyReview";
 import Link from "next/link";
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import {
   ArrowRightIcon,
   CheckCircleIcon,
-  ChevronDownIcon,
   ExclamationTriangleIcon,
   PencilSquareIcon,
   ShieldCheckIcon,
@@ -103,19 +102,12 @@ export function ResultCard({
   const review = primary && sized && !isOctc
     ? reviewDuty(sized, primary.model, lang, duty.umAssumed, !!duty.common)
     : null;
-  const tag = dataTag(
-    lang,
-    review,
-    !!duty.common,
-    form.kind === "auto" && form.tapPoint !== "neutral" && !!duty.umAssumed,
-  );
-  const noteId = useId();
-  const [showNeeds, setShowNeeds] = useState(false);
-  const hasNeeds = !!tag;
-  useEffect(() => {
-    if (!hasNeeds) setShowNeeds(false);
-  }, [hasNeeds]);
-  const alerts = [...cautions, ...autoFilledNotes(lang, form, primary?.model, cautions, isOctc, sized?.umKv)];
+  const overload = overloadNote(lang, review);
+  const alerts = [
+    ...cautions,
+    ...autoFilledNotes(lang, form, primary?.model, cautions, isOctc, sized?.umKv),
+    ...(overload ? [overload] : []),
+  ];
   const waiting = !primary && emptyKey === "needInput";
   const steps = useMemo(() => (primary && sized ? webFormulaSteps(duty, sized, primary) : []), [duty, sized, primary]);
   return (
@@ -151,27 +143,13 @@ export function ResultCard({
             </div>
           ) : (
             <>
-              <div className={cx("flex flex-wrap items-center justify-between gap-x-3 gap-y-2", tag && "result-with-note")}>
-                <div className="result-badges">
-                  <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
-                    {showsMinimumLabel(loose) ? null : (
-                      <ShieldCheckIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
-                    )}
-                    {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
-                  </span>
-                  {tag && (
-                    <button
-                      type="button"
-                      className="result-data-note"
-                      aria-expanded={showNeeds}
-                      aria-controls={noteId}
-                      onClick={() => setShowNeeds((open) => !open)}
-                    >
-                      {tag.text}
-                      <ChevronDownIcon strokeWidth={1.8} aria-hidden />
-                    </button>
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
+                  {showsMinimumLabel(loose) ? null : (
+                    <ShieldCheckIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
                   )}
-                </div>
+                  {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
+                </span>
                 <span className="no-print flex flex-wrap items-center gap-2">
                   <CopyButton
                     lang={lang}
@@ -181,20 +159,6 @@ export function ResultCard({
                   />
                 </span>
               </div>
-              {tag && (
-                <div id={noteId} className={cx("row-reveal", showNeeds && "is-open")} inert={!showNeeds}>
-                  <div>
-                    <dl className="result-needs">
-                      {tag.rows.map(({ item, parameter, purpose }) => (
-                        <div key={item}>
-                          <dt>{parameter}</dt>
-                          <dd>{purpose}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                </div>
-              )}
               <RollingType
                 text={displayModel(primary.model, naming)}
                 picked={pickedModel === primary.model}

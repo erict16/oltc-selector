@@ -48,50 +48,18 @@ export function autoFilledNotes(
   return out;
 }
 
-const TAGS: Record<Lang, string> = {
-  zh: "需要更多工况参数",
-  en: "More duty data needed",
-  vi: "Cần thêm thông số vận hành",
-  es: "Faltan datos de servicio",
-  tr: "Ek işletme verisi gerekli",
-  id: "Perlu data kondisi kerja",
+const OVERLOAD: Record<Lang, string> = {
+  zh: "选型电流接近额定上限，请核对过载电流和持续时间。",
+  en: "Current is near the rating. Check the overload current and duration.",
+  vi: "Dòng điện gần mức định mức. Hãy kiểm tra dòng quá tải và thời gian quá tải.",
+  es: "La corriente se acerca a la nominal. Compruebe la corriente de sobrecarga y su duración.",
+  tr: "Akım anma değerine yakın. Aşırı yük akımını ve süresini kontrol edin.",
+  id: "Arus mendekati nilai pengenal. Periksa arus beban lebih dan durasinya.",
 };
 
-// The result page uses the same terms as the insulation and load fields.
-const PURPOSE_ZH: Partial<Record<number, string>> = {
-  0: "确认开关位置和通过电流",
-  1: "核对各档电流和级电压是否超限",
-  2: "确定开关设备电压等级",
-  4: "核对开关的过载能力",
-};
-
-/** Show just the checks that triggered the note. The full review also asks
- * for routine verification data, which need not change the selected type. */
-export function dataTag(
-  lang: Lang,
-  review: ReturnType<typeof reviewDuty>,
-  neutralEstimate: boolean,
-  assumedAutoEarth: boolean,
-) {
-  if (!review || review.status === "outside" || review.status === "screened") return null;
-  const rows = review.requirements.filter(({ item }) => {
-    switch (item) {
-      case 0: // Winding diagram
-      case 1: // Tap table
-        return neutralEstimate;
-      case 2: // Earth withstand
-        return assumedAutoEarth;
-      case 4: // Overload
-        return review.nearLimit;
-      default:
-        return false;
-    }
-  });
-  if (!rows.length) return null;
-  return {
-    text: TAGS[lang],
-    rows: lang === "zh"
-      ? rows.map((row) => ({ ...row, purpose: PURPOSE_ZH[row.item] ?? row.purpose }))
-      : rows,
-  };
+// The existing cautions already cover assumed insulation and neutral taps.
+export function overloadNote(lang: Lang, review: ReturnType<typeof reviewDuty>) {
+  return review?.nearLimit && review.status !== "outside" && review.status !== "screened"
+    ? OVERLOAD[lang]
+    : null;
 }
