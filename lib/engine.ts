@@ -1553,7 +1553,12 @@ export function selectOltc(input: SelectInput): SelectOutput {
             cautionsEn.push(`Maker review needed: ${review.join(", ")}.`);
             cautionsZh.push(`须厂家技术评审：${reviewZh.join("，")}。`);
           }
-          // Change-over selector recovery voltage: 35 kV combined, 15 kV CV2.
+          // Change-over selector recovery (bias) voltage, from the technical
+          // data: 35 kV for the combined types (CM/CM2/CMD/SHZV), 15 kV for
+          // the compound ones (CV/CV2/SV). A tie-in resistor is needed only
+          // past that limit, which the winding capacitances decide; 110 kV is
+          // only where it starts to matter (2026-12-21 Eric: 不一定是所有的
+          // 110 以上都需要电位电阻). The limits stay here, not in the note.
           if (
             tap.changeOver !== "0" &&
             // 2026-12-21: an auto goes by its HV voltage, as a two-winding
@@ -1565,10 +1570,17 @@ export function selectOltc(input: SelectInput): SelectOutput {
                 : (input.umKv ?? 0) > 126
               : (input.tapWindingKv ?? 0) > 121)
           ) {
+            // A reminder says what to do, not the theory (2026-12-21 Eric:
+            // 这是给用户看的吗？我们这是提醒). The maker works it out from the
+            // winding data the order gives (technical data, "parameters must
+            // be specified during OLTC selection").
+            const rev = tap.changeOver === "W";
             cautionsEn.push(
-              "Change-over selector above 110 kV: ask an engineer about a tie-in resistor.",
+              `${rev ? "Reversing" : "Coarse-fine"}: a tie-in resistor depends on the winding capacitances; give the regulating winding layout and capacitances with the order.`,
             );
-            cautionsZh.push("110 kV 以上正反调或粗细调可能要加电位电阻，请按绕组电容核算。");
+            cautionsZh.push(
+              `${rev ? "正反调" : "粗细调"}是否要加电位电阻需按绕组电容核算，订货时请提供调压绕组布置和电容。`,
+            );
           }
         }
         if (wide) {

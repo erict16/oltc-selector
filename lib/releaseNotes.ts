@@ -82,6 +82,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "重写了使用条款和隐私：开头三句说清要点，补上 AI 选型插件的说明。",
         ] },
         { kind: "fix", items: [
+          "电位电阻的提醒改成说清要提供什么：调压绕组布置和电容。",
           "下拉菜单打开时直接停在当前值，不再先跳一下，展开收起更顺滑。",
           "按电流填写的自耦变，打开选型链接时型号与 AI 选型插件的回答一致了。",
           "填 123 kV 等 IEC 电压时，按所属等级比较，不再误报低于系统等级。",
@@ -570,6 +571,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Terms and Privacy rewritten: three key points first; the AI plugin covered.",
         ] },
         { kind: "fix", items: [
+          "The tie-in resistor note now asks for the winding layout and capacitances.",
           "Dropdowns open on the current value without a jump, and move smoothly.",
           "Autotransformers entered by current now open the same type on the page as in the AI Agent Plugin’s answer.",
           "A stated IEC Um such as 123 kV is compared by its class and no longer reported as too low.",
@@ -1062,6 +1064,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Viết lại Điều khoản và Quyền riêng tư: ba ý chính trước, thêm Plugin AI.",
         ] },
         { kind: "fix", items: [
+          "Nhắc điện trở ghim thế nói rõ cần gửi gì: bố trí và điện dung cuộn dây.",
           "Menu thả xuống mở ngay ở giá trị hiện tại, không còn giật, đóng mở mượt hơn.",
           "Máy tự ngẫu nhập theo dòng điện nay mở trên trang đúng loại mà Plugin AI đã trả lời.",
           "Um theo IEC như 123 kV được so theo cấp của nó, không còn báo thấp sai.",
@@ -1552,6 +1555,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Términos y Privacidad reescritos: tres puntos clave y el complemento AI.",
         ] },
         { kind: "fix", items: [
+          "La nota de resistencia de fijación pide la disposición y las capacitancias.",
           "Los menús se abren en el valor actual, sin saltos y con más suavidad.",
           "Los autotransformadores introducidos por corriente abren en la página el mismo tipo que da el complemento AI.",
           "Una Um IEC como 123 kV se compara por su clase y ya no se señala como baja.",
@@ -2044,6 +2048,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Koşullar ve Gizlilik yenilendi: önce üç ana nokta, AI eklentisi de var.",
         ] },
         { kind: "fix", items: [
+          "Potansiyel direnci notu sargı yerleşimini ve kapasitansları istiyor.",
           "Açılır menüler geçerli değerde sıçramadan açılıyor, daha akıcı kapanıyor.",
           "Akımla girilen ototransformatörler sayfada AI eklentisinin verdiği tipi açar.",
           "123 kV gibi bir IEC Um’si sınıfına göre karşılaştırılır, artık yanlışlıkla düşük denmez.",
@@ -2534,6 +2539,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Ketentuan dan Privasi ditulis ulang: tiga poin utama, plugin AI dibahas.",
         ] },
         { kind: "fix", items: [
+          "Catatan resistor pengikat kini meminta susunan dan kapasitansi belitan.",
           "Menu tarik-turun terbuka di nilai saat ini tanpa lompatan, lebih halus.",
           "Autotrafo yang diisi menurut arus kini membuka tipe yang sama di halaman dengan jawaban Plugin AI.",
           "Um IEC seperti 123 kV dibandingkan menurut kelasnya dan tak lagi disebut terlalu rendah.",
