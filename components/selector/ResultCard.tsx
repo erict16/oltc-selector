@@ -21,7 +21,7 @@ import type { TapPoint } from "@/lib/transformer";
 import { SwapArrows } from "./SwapArrows";
 import { CopyButton } from "./CopyButton";
 import { cx } from "./fields";
-import { BasisTable, ModelSpec, TypeSegments, modelNodes, pageSettled } from "./resultParts";
+import { BasisTable, ModelSpec, TypeSegments, modelDiffNodes, modelNodes, pageSettled } from "./resultParts";
 import type { Selection } from "./useSelection";
 import { webFormulaSteps } from "@/lib/working";
 import { Working } from "./Working";
@@ -251,27 +251,26 @@ export function ResultCard({
                 hairlines, and one control per row: 换用 and copy joined in a
                 single framed group, drawn like 复制型号. No count, no row hover,
                 no second pill style. */}
+            {/* Second look (2026-12-21 Eric, 问题出在这里 at the 600 A · 72.5 kV line):
+                that line only repeated the name. Now the name itself shows what
+                changes against the card's type; pointing at 换用 tints it. */}
             <h3 className="alts-head px-5 sm:px-8">{t(lang, "otherOptsTitle")}</h3>
                 <ul ref={altsListRef} className="alts-list px-5 sm:px-8">
                   {alts.map((r) => {
                     const shown = displayModel(r.model, naming);
+                    const primaryShown = primary ? displayModel(primary.model, naming) : null;
                     const safe = roomy.has(r.model);
-                    const meta = [
-                      ...(primary && r.seriesCode !== primary.seriesCode ? [{ k: "s", v: r.seriesCode, d: true }] : []),
-                      { k: "a", v: `${r.currentA} A`, d: !!primary && r.currentA !== primary.currentA },
-                      { k: "u", v: `${r.umKv} kV`, d: !!primary && r.umKv !== primary.umKv },
-                    ];
                     return (
                       <li key={r.model}>
                         <div className="alt-row flex items-center gap-4">
-                          <div className="flex min-w-0 flex-1 flex-col gap-1">
+                          <div className="min-w-0 flex-1">
                             <span className="alt-fit flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
                               <span
                                 translate="no"
                                 style={{ "--chars": shown.length } as CSSProperties}
                                 className="plate-type min-w-0 text-[0.9375rem] leading-snug text-[var(--color-ink)]"
                               >
-                                {modelNodes(shown)}
+                                {modelDiffNodes(shown, primaryShown)}
                               </span>
                               {r.model === firstModel || safe ? (
                                 <span
@@ -287,13 +286,6 @@ export function ResultCard({
                                   </span>
                                 </span>
                               ) : null}
-                            </span>
-                            <span className="alt-meta num" translate="no">
-                              {meta.map((m) => (
-                                <span key={m.k} className={m.d ? "is-diff" : undefined}>
-                                  {m.v}
-                                </span>
-                              ))}
                             </span>
                           </div>
                           <div className="alt-actions">
