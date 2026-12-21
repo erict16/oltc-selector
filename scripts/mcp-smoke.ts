@@ -1,30 +1,38 @@
-#!/usr/bin/env node
 /**
  * Smoke test for a running oltc-mcp over HTTP (CI: the Docker image).
- *   node scripts/mcp-smoke.mjs http://127.0.0.1:8787 [token] [expected-version]
+ *   npx vite-node scripts/mcp-smoke.ts http://127.0.0.1:8787 [token] [expected-version]
  * Checks /healthz, a refused request without the token, the tool list and one
  * selection. Exit 0 when all pass. No dependencies.
  */
 const [base = "http://127.0.0.1:8787", token, version] = process.argv.slice(2);
-const fail = (msg) => {
+const fail = (msg: string): never => {
   console.error(`mcp-smoke: ${msg}`);
   process.exit(1);
 };
 
-async function waitHealthy() {
+type Health = { ok?: boolean; version?: string };
+type RpcBody = {
+  result?: {
+    serverInfo?: { name?: string };
+    tools?: { name: string }[];
+    structuredContent?: { model?: string };
+  };
+};
+
+async function waitHealthy(): Promise<Health> {
   for (let i = 0; i < 60; i++) {
     try {
       const r = await fetch(`${base}/healthz`);
-      if (r.ok) return r.json();
+      if (r.ok) return (await r.json()) as Health;
     } catch {
       // not up yet
     }
     await new Promise((res) => setTimeout(res, 1000));
   }
-  fail(`no answer from ${base}/healthz`);
+  return fail(`no answer from ${base}/healthz`);
 }
 
-async function rpc(method, params, withToken = true) {
+async function rpc(method: string, params: object, withToken = true): Promise<{ status: number; body: RpcBody | null }> {
   const r = await fetch(`${base}/mcp`, {
     method: "POST",
     headers: {
@@ -34,7 +42,7 @@ async function rpc(method, params, withToken = true) {
     },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
   });
-  return { status: r.status, body: r.status === 200 ? await r.json() : null };
+  return { status: r.status, body: r.status === 200 ? ((await r.json()) as RpcBody) : null };
 }
 
 const health = await waitHealthy();
@@ -65,3 +73,5 @@ const model = call.body?.result?.structuredContent?.model;
 if (model !== "VCV-GIII-350D/40.5-10193W") fail(`select_tap_changer gave ${model}`);
 
 console.log(`mcp-smoke: ok (${health.version}, ${model})`);
+
+export {};

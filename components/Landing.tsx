@@ -45,19 +45,6 @@ export function useReveal(root: RefObject<HTMLElement | null>) {
   }, [root]);
 }
 
-/** One of three quiet facts under the steps, side by side on a wide screen. */
-export function LandFact({ icon, title, body }: { icon: ReactNode; title: string; body: string }) {
-  return (
-    <li className="land-fact">
-      <span className="land-fact-icon" aria-hidden>
-        {icon}
-      </span>
-      <p className="land-fact-t">{title}</p>
-      <p className="land-fact-b">{body}</p>
-    </li>
-  );
-}
-
 /** Edge cases it also sizes (2026-12-12 Eric: a small section of its own,
  *  "…也能选，一笔带过"). Real CLI runs, `npm run oltc --` with, in order:
  *  `--kind auto --tap junction --hv 220 --mv 115 --mva 180 --pm 8 --step-pct 1.25 --earth-um 252`;

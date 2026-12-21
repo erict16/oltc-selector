@@ -33,7 +33,7 @@ Installed from npm, DeepSeek Harness handles updates: **Refresh** on the Plugins
 ## Build
 
 ```bash
-npm run pack:dsh   # OLTC_EMBED=1 next build, then scripts/pack-dsh.mjs
+npm run pack:dsh   # OLTC_EMBED=1 next build, then scripts/pack-dsh.ts
 ```
 
 The package is `pack-dsh/oltc-selector-dsh/`; publish it by hand after the release (`npm publish ./pack-dsh/oltc-selector-dsh`). The zip is `pack-dsh/oltc-selector-dsh-<version>.zip`; the release workflow builds and uploads it with the MCP files.

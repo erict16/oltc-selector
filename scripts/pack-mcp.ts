@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Bundle the plugin MCP runtime into pack/ for npm publish.
  * Must not include list RMB, coefficients, or quote fixtures.
@@ -7,6 +6,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, buildSync } from "esbuild";
+import { MARKET_ENTRIES } from "./oltc-setup";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const packDir = path.join(root, "pack");
@@ -170,13 +170,6 @@ writeFileSync(path.join(packDir, "README.md"),
   "Install the plugin without git or GitHub: `npx -y oltc-selector@latest setup claude` (or codex, workbuddy, antigravity, dsh).\n\n" +
   readFileSync(path.join(root, "docs", "mcp.md"), "utf8"));
 // The plugin as a marketplace root, for `oltc-mcp setup <agent>` (#149): no git, no GitHub.
-// Same entries as MARKET_ENTRIES in scripts/oltc-setup.ts.
-const MARKET_ENTRIES = [
-  ".claude-plugin/marketplace.json",
-  ".codebuddy-plugin/marketplace.json",
-  ".agents/plugins/marketplace.json",
-  "plugins/oltc-selector",
-];
 const marketDir = path.join(packDir, "market");
 rmSync(marketDir, { recursive: true, force: true });
 for (const e of MARKET_ENTRIES) {
@@ -184,7 +177,7 @@ for (const e of MARKET_ENTRIES) {
   cpSync(path.join(root, e), path.join(marketDir, e), { recursive: true });
 }
 /** Every file under a folder, for the leak check. */
-function walk(dir) {
+function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
     const p = path.join(dir, f);
     return statSync(p).isDirectory() ? walk(p) : [p];

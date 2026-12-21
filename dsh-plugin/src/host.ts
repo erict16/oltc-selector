@@ -1,5 +1,5 @@
 /**
- * DeepSeek Harness plugin, Host entry (#113). Bundled by scripts/pack-dsh.mjs
+ * DeepSeek Harness plugin, Host entry (#113). Bundled by scripts/pack-dsh.ts
  * into the plugin's index.js, engine included, so it runs offline with no
  * dependencies. Exports only what the Harness reads: inject and apply.
  */

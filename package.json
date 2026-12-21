@@ -12,10 +12,9 @@
     "test": "vitest run",
     "lint": "eslint .",
     "mcp": "npx vite-node scripts/oltc-mcp.ts",
-    "pack:mcp": "node scripts/pack-mcp.mjs",
-    "pack:dsh": "OLTC_EMBED=1 next build && node scripts/pack-dsh.mjs",
-    "gen:activity": "node scripts/gen-activity.mjs",
-    "os:excel": "python scripts/os-to-excel.py"
+    "pack:mcp": "vite-node scripts/pack-mcp.ts",
+    "pack:dsh": "OLTC_EMBED=1 next build && vite-node scripts/pack-dsh.ts",
+    "gen:activity": "vite-node scripts/gen-activity.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",
@@ -39,6 +38,7 @@
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
+    "jiti": "^2.7.0",
     "postcss": "^8.5.0",
     "tailwindcss": "^4.1.0",
     "typescript": "~5.8.3",
@@ -49,6 +49,11 @@
   "overrides": {
     "next": {
       "postcss": "^8.5.32"
+    }
+  },
+  "postcss": {
+    "plugins": {
+      "@tailwindcss/postcss": {}
     }
   }
 }

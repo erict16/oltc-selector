@@ -50,7 +50,7 @@ jobs:
           for ARCH in amd64 arm64; do
             docker buildx build --platform "linux/$ARCH" -t "oltc-mcp:$V" --load .
             docker run -d --platform "linux/$ARCH" --name "t-$ARCH" -p 8787:8787 -e OLTC_MCP_TOKEN=ci "oltc-mcp:$V"
-            node scripts/mcp-smoke.mjs http://127.0.0.1:8787 ci "$V" || { docker logs "t-$ARCH"; exit 1; }
+            npx vite-node scripts/mcp-smoke.ts http://127.0.0.1:8787 ci "$V" || { docker logs "t-$ARCH"; exit 1; }
             docker rm -f "t-$ARCH"
             docker save "oltc-mcp:$V" | gzip -9 > "dist/oltc-mcp-$V-docker-$ARCH.tar.gz"
           done

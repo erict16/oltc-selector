@@ -1,5 +1,5 @@
 /**
- * DeepSeek Harness plugin, Client half (#113). Bundled by scripts/pack-dsh.mjs
+ * DeepSeek Harness plugin, Client half (#113). Bundled by scripts/pack-dsh.ts
  * into the plugin's client.js, with React taken from the Harness.
  *
  *  - A right-sidebar tab, "OLTC selector": the web page itself, opened on the

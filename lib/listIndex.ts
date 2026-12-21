@@ -22,12 +22,6 @@ type IndexFile = {
 
 const file = data as IndexFile;
 
-export const LIST_INDEX_META = {
-  source: file.source,
-  generatedOn: file.generatedOn,
-  keyCount: file.keyCount,
-};
-
 const KEYS = new Set(file.keys);
 
 export const exactListRow = (model: string) => KEYS.has(compactTypeKey(model));

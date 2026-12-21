@@ -6,14 +6,27 @@
  * error. Only the version number is asked for; nothing about the duty leaves.
  * OLTC_NO_UPDATE_CHECK=1 (or NO_UPDATE_NOTIFIER / CI) turns it off.
  */
-import { isNewer } from "./updateCheck";
-
 const LATEST_RELEASE = "https://api.github.com/repos/erict16/oltc-selector/releases/latest";
 const NPM_LATEST = "https://registry.npmjs.org/oltc-selector/latest";
 export const UPDATE_PAGE = "https://oltc-selector.vercel.app/plugin/";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 let latestSeen: string | null = null;
+
+/** True when `latest` is a higher x.y.z than `current`. Anything unparsable is not newer. */
+export function isNewer(latest: string, current: string): boolean {
+  const parse = (v: string) => {
+    const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v.trim());
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+  };
+  const a = parse(latest);
+  const b = parse(current);
+  if (!a || !b) return false;
+  for (let i = 0; i < 3; i++) {
+    if (a[i]! !== b[i]!) return a[i]! > b[i]!;
+  }
+  return false;
+}
 
 async function fetchLatestRelease(timeoutMs: number): Promise<string | null> {
   try {

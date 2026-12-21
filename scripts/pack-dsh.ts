@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Build the DeepSeek Harness plugin (#113) into pack-dsh/oltc-selector-dsh/
  * and zip it as pack-dsh/oltc-selector-dsh-<version>.zip.
@@ -23,7 +22,9 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const src = path.join(root, "dsh-plugin");
 const outRoot = path.join(root, "pack-dsh");
 const dir = path.join(outRoot, "oltc-selector-dsh");
-const version = /APP_VERSION = "([^"]+)"/.exec(readFileSync(path.join(root, "lib/appVersion.ts"), "utf8"))[1];
+const versionMatch = /APP_VERSION = "([^"]+)"/.exec(readFileSync(path.join(root, "lib/appVersion.ts"), "utf8"));
+if (!versionMatch) throw new Error("pack: APP_VERSION not found in lib/appVersion.ts");
+const version = versionMatch[1];
 
 /** Harness versions the plugin was tried on: 0.2.2-rc.5 (2026-12-11) and
  *  0.3.0-rc.1 (2026-12-13; it refused to run 3.2.0, whose range stopped
@@ -142,7 +143,7 @@ writeFileSync(
   ) + "\n",
 );
 
-const size = (p) => {
+const size = (p: string): number => {
   const st = statSync(p);
   return st.isDirectory() ? readdirSync(p).reduce((n, f) => n + size(path.join(p, f)), 0) : st.size;
 };

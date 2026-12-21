@@ -34,6 +34,6 @@ jobs:
       - run: npm run pack:mcp
       - run: docker build -t oltc-mcp:ci .
       - run: docker run -d --name oltc-mcp -p 8787:8787 -e OLTC_MCP_TOKEN=ci oltc-mcp:ci
-      - run: node scripts/mcp-smoke.mjs http://127.0.0.1:8787 ci
+      - run: npx vite-node scripts/mcp-smoke.ts http://127.0.0.1:8787 ci
       - if: failure()
         run: docker logs oltc-mcp

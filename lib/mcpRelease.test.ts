@@ -59,8 +59,8 @@ describe("MCP page and release", () => {
     expect(yml).toContain("npm run pack:dsh");
     expect(yml).toContain(`pack-dsh/${DSH_FILE.replace(DOWNLOAD_VERSION, "$V")}`);
     const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
-    expect(pkg.scripts["pack:dsh"]).toMatch(/OLTC_EMBED=1 next build && node scripts\/pack-dsh\.mjs/);
-    const pack = readFileSync(path.join(root, "scripts", "pack-dsh.mjs"), "utf8");
+    expect(pkg.scripts["pack:dsh"]).toMatch(/OLTC_EMBED=1 next build && vite-node scripts\/pack-dsh\.ts/);
+    const pack = readFileSync(path.join(root, "scripts", "pack-dsh.ts"), "utf8");
     expect(pack).toContain("oltc-selector-dsh-${version}.zip");
   });
 

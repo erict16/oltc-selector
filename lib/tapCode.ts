@@ -218,17 +218,6 @@ export function midControl(
   return { show: options.length > 0, options };
 }
 
-/** Keep the current mid across a ±N change when it is still a brochure pair. */
-export function nextMidForPm(
-  n: number,
-  regulation: Regulation,
-  current?: 0 | 1 | 3,
-): 1 | 3 {
-  const opts = midOptionsFor(n, regulation);
-  if ((current === 1 || current === 3) && opts.includes(current)) return current;
-  return preferredMid(n, regulation);
-}
-
 /** Re-export ± options derived from Fig. 3-3 */
 export const PM_STEP_OPTIONS_W = [
   4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
@@ -514,19 +503,3 @@ export function resolveTapFields(input: {
   };
 }
 
-/** Well-known codes for tests / quick picks */
-export const COMMON_TAP_CODES = [
-  { code: "10070", label: "7 pos linear" },
-  { code: "10091W", label: "±4 reversing mid1" },
-  { code: "18171W", label: "±8 reversing mid1" },
-  { code: "10191W", label: "±9 reversing mid1" },
-  { code: "10193W", label: "±8 reversing mid3 (most common)" },
-  { code: "12233W", label: "±10 reversing mid3" },
-  { code: "14271W", label: "±13 reversing mid1" },
-  { code: "14273W", label: "±12 reversing mid3" },
-  { code: "18353W", label: "±16 reversing mid3" },
-  { code: "10191G", label: "±9 coarse-fine mid1" },
-  { code: "10193G", label: "±8 coarse-fine mid3 (most common G)" },
-  { code: "12233G", label: "±10 coarse-fine mid3" },
-  { code: "18353G", label: "±16 coarse-fine mid3" },
-] as const;

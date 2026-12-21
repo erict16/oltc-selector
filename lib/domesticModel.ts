@@ -57,11 +57,6 @@ export function bothNames(model: string): { modelExport: string; modelDomestic: 
   return { modelExport, modelDomestic: d === modelExport ? null : d };
 }
 
-/** True when this type has a domestic name that differs. */
-export function hasDomesticName(model: string): boolean {
-  return bothNames(model).modelDomestic != null;
-}
-
 const NOTE_FAMILY = new RegExp(
   `(?<![A-Za-z0-9])(${PAIRS.map((p) => p[0]).join("|")})(?=(?:III|II|I)?(?![A-Za-z0-9]))`,
   "g",

@@ -74,8 +74,8 @@ describe("oltc-mcp setup (#149)", () => {
   });
 
   it("pack-mcp ships the same entries", () => {
-    const pack = readFileSync(path.join(root, "scripts/pack-mcp.mjs"), "utf8");
-    for (const e of MARKET_ENTRIES) expect(pack).toContain(`"${e}"`);
+    const pack = readFileSync(path.join(root, "scripts/pack-mcp.ts"), "utf8");
+    expect(pack).toContain('import { MARKET_ENTRIES } from "./oltc-setup";');
   });
 
   it("the /plugin/ sentences use the npm setup, not GitHub", () => {

@@ -12,7 +12,8 @@ const bin = path.join(root, "pack", "bin", "oltc-mcp.js");
 
 describe("selection-only pack", () => {
   it("exports only the plugin runtime", () => {
-    const pack = spawnSync(process.execPath, [path.join(root, "scripts", "pack-mcp.mjs")], {
+    const viteNode = path.join(root, "node_modules", "vite-node", "dist", "cli.mjs");
+    const pack = spawnSync(process.execPath, [viteNode, path.join(root, "scripts", "pack-mcp.ts")], {
       cwd: root,
       encoding: "utf8",
     });

@@ -127,14 +127,6 @@ export const STEP_VOLTAGE_MENU: CatalogueMenuItem[] = catalogueMenu(
 /** Re-export ± options (brochure W/G geometry lives in tapCode) */
 export { PM_STEP_OPTIONS } from "./tapCode";
 
-/** Linear service positions (no change-over) — brochure maxima vary by family */
-export const LINEAR_POSITION_OPTIONS = [7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 30, 32, 34] as const;
-
-/** Service positions with change-over (W/G) */
-export const POSITION_OPTIONS = [
-  9, 10, 12, 14, 16, 17, 18, 19, 21, 23, 27, 31, 33, 35,
-] as const;
-
 /**
  * Selector sizes per Um.
  * Price-list headers + 2025 shipments (e.g. CM2III-500Y/72.5DE exists in 2025 sales).

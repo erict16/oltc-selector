@@ -1520,12 +1520,6 @@ export function assumptionsShown(args: CliArgs, family?: string): string[] {
     .map((i) => i.replace(/（默认）$/, ""));
 }
 
-/** One-line 假定 block; null when nothing worth saying was assumed. */
-export function assumptionsLine(args: CliArgs, family?: string): string | null {
-  const shown = assumptionsShown(args, family);
-  return shown.length ? `假定：${shown.join(" · ")}` : null;
-}
-
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /** --lang en: the 假定 items in English (same facts, same order). */
