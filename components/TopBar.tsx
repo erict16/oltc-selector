@@ -64,8 +64,11 @@ export function TopBar({
         el.dataset.scrolling = "hover";
         return;
       }
-      el.dataset.scrolling = "1";
-      scheduleHide();
+      // As the selector's panes: a mouse move alone does not show the bar.
+      if (el.dataset.scrolling === "hover") {
+        el.dataset.scrolling = "1";
+        scheduleHide();
+      }
     };
     const onLeave = () => {
       if (!el.dataset.scrolling) return;

@@ -247,14 +247,26 @@ export function ResultCard({
             room from the sketch. */}
         {hasAlts ? (
           <div className="plate-alts">
-            <h3 className="alts-head px-5 sm:px-8">{t(lang, "otherOpts", { n: alts.length })}</h3>
+            {/* 2026-12-21 Eric (交给你有审美的判断): a list in the card's own
+                rhythm, no box inside the card. Each row says what it is
+                (family when it differs, Iu, Um) and shows its action at rest:
+                换用 and copy, so a click needs no hover to be found. */}
+            <h3 className="alts-head px-5 sm:px-8">
+              <span>{t(lang, "otherOptsTitle")}</span>
+              <span className="alts-count num">{alts.length}</span>
+            </h3>
                 <ul ref={altsListRef} className="alts-list px-5 sm:px-8">
                   {alts.map((r) => {
                     const shown = displayModel(r.model, naming);
                     const safe = roomy.has(r.model);
+                    const meta = [
+                      ...(primary && r.seriesCode !== primary.seriesCode ? [{ k: "s", v: r.seriesCode, d: true }] : []),
+                      { k: "a", v: `${r.currentA} A`, d: !!primary && r.currentA !== primary.currentA },
+                      { k: "u", v: `${r.umKv} kV`, d: !!primary && r.umKv !== primary.umKv },
+                    ];
                     return (
                       <li key={r.model}>
-                        <div className="alt-row flex items-center gap-2 rounded-[10px] pr-1 pl-3.5">
+                        <div className="alt-row flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => {
@@ -262,31 +274,43 @@ export function ResultCard({
                               onPickModel(r.model);
                             }}
                             title={t(lang, "useThisType")}
-                            className="alt-pick flex min-h-11 min-w-0 flex-1 items-center gap-3.5 py-2 text-left"
+                            className="alt-pick flex min-h-11 min-w-0 flex-1 items-center gap-3 py-2.5 text-left"
                           >
-                            <SwapArrows className="alt-pick-icon h-4 w-4 shrink-0" strokeWidth={1.75} />
-                            <span className="alt-fit flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
-                              <span
-                                translate="no"
-                                style={{ "--chars": shown.length } as CSSProperties}
-                                className="plate-type min-w-0 text-[0.9375rem] leading-snug text-[var(--color-ink)]"
-                              >
-                                {modelNodes(shown)}
-                              </span>
-                              {r.model === firstModel || safe ? (
+                            <span className="flex min-w-0 flex-1 flex-col gap-1">
+                              <span className="alt-fit flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
                                 <span
-                                  className={cx("plate-badge plate-badge-sm shrink-0", safe && "is-roomy")}
-                                  title={safe ? t(lang, "allRound") : undefined}
+                                  translate="no"
+                                  style={{ "--chars": shown.length } as CSSProperties}
+                                  className="plate-type min-w-0 text-[0.9375rem] leading-snug text-[var(--color-ink)]"
                                 >
-                                  {safe ? (
-                                    <ShieldCheckIcon className="h-[13px] w-[13px]" strokeWidth={2} aria-hidden />
-                                  ) : null}
-                                  {/* Phones keep the shield and its ground only (2026-12-12 Eric). */}
-                                  <span className={safe ? "max-sm:sr-only" : undefined}>
-                                    {t(lang, safe ? "allRound" : "recommended")}
-                                  </span>
+                                  {modelNodes(shown)}
                                 </span>
-                              ) : null}
+                                {r.model === firstModel || safe ? (
+                                  <span
+                                    className={cx("plate-badge plate-badge-sm shrink-0", safe && "is-roomy")}
+                                    title={safe ? t(lang, "allRound") : undefined}
+                                  >
+                                    {safe ? (
+                                      <ShieldCheckIcon className="h-[13px] w-[13px]" strokeWidth={2} aria-hidden />
+                                    ) : null}
+                                    {/* Phones keep the shield and its ground only (2026-12-12 Eric). */}
+                                    <span className={safe ? "max-sm:sr-only" : undefined}>
+                                      {t(lang, safe ? "allRound" : "recommended")}
+                                    </span>
+                                  </span>
+                                ) : null}
+                              </span>
+                              <span className="alt-meta num" translate="no">
+                                {meta.map((m) => (
+                                  <span key={m.k} className={m.d ? "is-diff" : undefined}>
+                                    {m.v}
+                                  </span>
+                                ))}
+                              </span>
+                            </span>
+                            <span className="alt-go">
+                              <span className="max-sm:sr-only">{t(lang, "switchShort")}</span>
+                              <SwapArrows className="alt-pick-icon h-4 w-4 shrink-0" strokeWidth={1.75} />
                             </span>
                           </button>
                           <CopyButton

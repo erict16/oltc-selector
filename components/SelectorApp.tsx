@@ -98,8 +98,13 @@ export function SelectorApp() {
       el.dataset.scrolling = "hover";
       return;
     }
-    el.dataset.scrolling = "1";
-    scheduleHideScrollbar(el);
+    // Moving over the form no longer brings the bar back: it showed in the
+    // gap between the cards at every mouse move (2026-12-21 Eric). Only
+    // scrolling or the pointer on the bar itself shows it.
+    if (el.dataset.scrolling === "hover") {
+      el.dataset.scrolling = "1";
+      scheduleHideScrollbar(el);
+    }
   };
   const leaveScrollbar = (e: PointerEvent<HTMLElement>) => {
     const el = e.currentTarget;

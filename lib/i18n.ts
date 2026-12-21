@@ -262,6 +262,8 @@ const en: Dict = {
   disclaimer:
     "For reference only. Confirm with engineering before the OS.",
   otherOpts: "Other options ({n})",
+  otherOptsTitle: "Other options",
+  switchShort: "Use",
   useThisType: "Use this type",
   copy: "Copy",
   why: "{code}, {i} A, Um {um} kV{sel}{multi}. Lowest catalogue rating that covers this duty.",
@@ -451,6 +453,8 @@ const zh: Dict = {
   copied: "已复制",
   disclaimer: "仅供参考，订货规范以工程确认为准。",
   otherOpts: "其他可选（{n}）",
+  otherOptsTitle: "其他可选",
+  switchShort: "换用",
   useThisType: "换成这个型号",
   copy: "复制",
   why: "{code}，{i} A，Um {um} kV{sel}{multi}。满足工况的最低目录档。",
@@ -641,6 +645,8 @@ const vi: Dict = {
   disclaimer:
     "Chỉ tham khảo. Xác nhận kỹ thuật trước khi lập OS.",
   otherOpts: "Lựa chọn khác ({n})",
+  otherOptsTitle: "Lựa chọn khác",
+  switchShort: "Dùng",
   useThisType: "Dùng loại này",
   copy: "Chép",
   why: "{code}, {i} A, Um {um} kV{sel}{multi}. Mức danh mục thấp nhất đủ cho nhiệm vụ này.",
@@ -832,6 +838,8 @@ const es: Dict = {
   disclaimer:
     "Solo referencia. Confirme con ingeniería antes de la OS.",
   otherOpts: "Otras opciones ({n})",
+  otherOptsTitle: "Otras opciones",
+  switchShort: "Usar",
   useThisType: "Usar este tipo",
   copy: "Copiar",
   why: "{code}, {i} A, Um {um} kV{sel}{multi}. Menor valor de catálogo que cubre este régimen.",
@@ -1022,6 +1030,8 @@ const tr: Dict = {
   disclaimer:
     "Yalnızca referans. OS öncesi mühendislik onayı alın.",
   otherOpts: "Diğer seçenekler ({n})",
+  otherOptsTitle: "Diğer seçenekler",
+  switchShort: "Kullan",
   useThisType: "Bu tipi kullan",
   copy: "Kopyala",
   why: "{code}, {i} A, Um {um} kV{sel}{multi}. Bu işletmeyi karşılayan en düşük katalog değeri.",
@@ -1212,6 +1222,8 @@ const idn: Dict = {
   disclaimer:
     "Hanya referensi. Konfirmasi ke engineering sebelum OS.",
   otherOpts: "Opsi lain ({n})",
+  otherOptsTitle: "Opsi lain",
+  switchShort: "Pakai",
   useThisType: "Pakai tipe ini",
   copy: "Salin",
   why: "{code}, {i} A, Um {um} kV{sel}{multi}. Rating katalog terendah yang memenuhi kondisi kerja ini.",

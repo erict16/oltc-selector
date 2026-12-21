@@ -137,6 +137,19 @@ export function Field({
     <Tag
       className={cx("row", className)}
       {...(group ? { role: "group", "aria-labelledby": labelId } : {})}
+      // Only the control itself opens: a <label> passes a click on its text or
+      // blank space to the control, which opened the menu (2026-12-21 Eric:
+      // "为什么我点这里也能打开 dropdown menu"). The label still names it.
+      {...(group
+        ? {}
+        : {
+            onClick: (e: React.MouseEvent) => {
+              const hit = (e.target as Element).closest?.(
+                "input, select, textarea, button, a, .combo, [role=combobox], [role=button]",
+              );
+              if (!hit) e.preventDefault();
+            },
+          })}
     >
       <span id={labelId} className="row-label">
         {label.split("ᵤ").map((part, i, arr) =>
