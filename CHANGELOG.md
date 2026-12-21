@@ -16,6 +16,7 @@
 - Page font back to IBM Plex Sans with the system Chinese face.
 - Polish: header links, language, version and the 裕度充足 badge at body weight; only the app name stays semibold. A click on a field's label or blank space no longer opens its menu (only the control does). 计算过程 and the card foot line up with the card's text edge. 其他可选 is a captioned list on hairlines: each type with family (when it differs), Iu and Um, 换用 shown at rest, copy beside it. Pane scrollbars show while scrolling or with the pointer on the bar, not at every mouse move. Badge green clearer, control frames and dot paper lighter. Release-note kinds keep their green / blue / orange marks.
 - Second pass: 其他可选 drops the count and row hover; each row has one framed group (换用 | copy) drawn like 复制型号. The 计算过程 comparison bars stop at 8 rem with room before them. The plugin page's jump to the demo is a caption over a hairline with a running bead, no disc on hover.
+- Greys are neutral in light and dark (the slate-blue tint is gone; cobalt is the only colour that marks something). The yellow caution box is paler with a faint amber edge. The 3.5.4 and 3.5.x test notes no longer cite orders.
 
 ## 3.5.3 (2026-12-20)
 

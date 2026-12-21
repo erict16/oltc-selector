@@ -15,22 +15,22 @@
      badges, the working, the changelog) takes ink tints or the accent.
      Text on white: ink 17.3, ink-2 10.8, muted 5.7, accent 6.0, warn 5.7,
      danger 6.5. */
-  --color-paper: #f4f6f8;
-  --color-field: #f9fafc;
-  --color-card-rule: #e3e6ea;
-  --color-ink: #151b23;
-  --color-ink-2: #373e48;
-  --color-muted: #5f6772;
-  --color-caption: #5f6772;
-  --color-rule: #e6e9ec;
-  --color-rule-2: #dadee3;
-  --color-soft: #f1f3f5;
+  --color-paper: #f4f4f5;
+  --color-field: #fafafa;
+  --color-card-rule: #e4e4e7;
+  --color-ink: #18181b;
+  --color-ink-2: #3a3a41;
+  --color-muted: #62626b;
+  --color-caption: #62626b;
+  --color-rule: #e7e7e9;
+  --color-rule-2: #dcdcdf;
+  --color-soft: #f2f2f3;
   --color-accent: #2864a8;
   --color-accent-ink: #fff;
-  --color-graphite: #151b23;
+  --color-graphite: #18181b;
   --color-ok: #23744d;
   --color-warn: #8d5d1c;
-  --color-warn-bg: #fdf6e8;
+  --color-warn-bg: #fcf7ef;
   --color-danger: #a83630;
   --color-err: #a83630;
   --radius-sm: 6px;
@@ -38,26 +38,29 @@
   --radius-lg: 10px;
 }
 
-/* Light and dark (2026-12-13 Eric). Surfaces and the few fixed tints go
+/* Neutral greys (2026-12-21 Eric: 背景的淡淡蓝色合理吗): the surfaces carry no
+   blue, so the one cobalt (accent, bars, winding) is the only colour that
+   marks something. Same lightness steps as the cool scale before.
+   Light and dark (2026-12-13 Eric). Surfaces and the few fixed tints go
    through these roles; html[data-theme="dark"] at the end of the file gives
    each its dark value. lib/theme.ts sets the attribute before paint. */
 :root {
   --surface: #fff;
   --surface-rgb: 255 255 255;
-  --surface-2: #f9fafc;
-  --surface-3: #f1f3f5;
-  --surface-hover: #e7eaee;
+  --surface-2: #fafafa;
+  --surface-3: #f2f2f3;
+  --surface-hover: #e8e8ea;
   --doc-bg: #fff;
-  --ink-rgb: 21 27 35;
-  --shadow-rgb: 21 27 35;
+  --ink-rgb: 24 24 27;
+  --shadow-rgb: 24 24 27;
   --on-ink: #fff;
-  --ink-hover: #2c333d;
-  --icon-soft: #7c848f;
-  --control-hover-line: #a9b0b9;
-  --sketch-dot: #e2e5e9;
-  --land-band-end: #f6f7f9;
-  --land-title-end: #3b4757;
-  --caution-ink: #5e411d;
+  --ink-hover: #2f2f35;
+  --icon-soft: #81818a;
+  --control-hover-line: #acacb3;
+  --sketch-dot: #e3e3e6;
+  --land-band-end: #f6f6f7;
+  --land-title-end: #3f3f46;
+  --caution-ink: #5a3f1d;
   --now-bg: color-mix(in srgb, var(--color-accent) 9%, var(--surface));
   --now-ink: var(--color-accent);
   --pulse-hi: var(--color-accent);
@@ -128,7 +131,7 @@ input[type="text"] {
 }
 
 select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%234a5568' d='M3 4.5L6 8l3-3.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%234b4b53' d='M3 4.5L6 8l3-3.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.7rem center;
   padding-right: 2rem;
@@ -587,10 +590,10 @@ select:open {
    One result card on the right: the type, what each coded part means,
    the loads as bars, the winding on dot paper. */
 :root {
-  --color-page: #f4f6f8;
-  --color-line: #e6e9ec;
-  --color-line-2: #dadee3;
-  --color-control-line: #d3d8de;
+  --color-page: #f4f4f5;
+  --color-line: #e7e7e9;
+  --color-line-2: #dcdcdf;
+  --color-control-line: #d5d5d9;
   --color-accent-strong: #195392;
   --shadow-control: 0 1px 2px rgb(var(--shadow-rgb) / 0.05);
 }
@@ -709,7 +712,7 @@ select.row-control,
   /* The rows scroll inside (.menu-scroll); a pinned 自定义 stays outside. */
   overflow: hidden;
   padding: 0.3125rem;
-  border: 1px solid var(--color-line-2, #d3dae4);
+  border: 1px solid var(--color-line-2, #d5d5d9);
   border-radius: 12px;
   background: var(--surface);
   box-shadow:
@@ -1250,7 +1253,7 @@ select.row-control,
   flex-direction: column;
   gap: 1px;
   padding: 0.3125rem;
-  border: 1px solid var(--color-line, #e3e8ef);
+  border: 1px solid var(--color-line, #e4e4e7);
   border-radius: 12px;
   background: var(--surface);
   box-shadow:
@@ -1312,22 +1315,22 @@ select.row-control,
 .page,
 .result-dock {
   --color-accent: #2864a8;
-  --color-ink: #151b23;
-  --color-ink-2: #373e48;
+  --color-ink: #18181b;
+  --color-ink-2: #3a3a41;
   /* Contrast (2026-11-13), measured on white / on the page grey:
      muted and caption 5.44 / 5.08 (caption was #94a3b8, 2.56);
      ok 5.02 (was #16a34a, 3.3); badge text 5.82 on its tint (was 4.49);
      Card hairlines stay light.
      Control border (2026-11-14, Eric): #c6cdd8, 1.6. At 3.23 and then 2.1
      the thirteen boxes read as black; the chevron and shadow mark a control. */
-  --color-muted: #5f6772;
-  --color-caption: #5f6772;
+  --color-muted: #62626b;
+  --color-caption: #62626b;
   --color-ok: #23744d;
   --color-accent-strong: #195392;
-  --color-page: #f4f6f8;
-  --color-line: #e6e9ec;
-  --color-line-2: #dadee3;
-  --color-control-line: #d3d8de;
+  --color-page: #f4f4f5;
+  --color-line: #e7e7e9;
+  --color-line-2: #dcdcdf;
+  --color-control-line: #d5d5d9;
 }
 .page .plate-hero {
   background: var(--surface-2);
@@ -1529,7 +1532,7 @@ select.row-control,
   }
   .page .plate {
     margin: 0;
-    border: 1px solid #c8ccd2;
+    border: 1px solid #cbcbd0;
     box-shadow: none;
     overflow: visible;
   }
@@ -1983,10 +1986,10 @@ select.row-control,
    colours, or its selected option takes the old steel blue. */
 .menu-list {
   --color-accent: #2864a8;
-  --color-ink: #151b23;
-  --color-ink-2: #373e48;
-  --color-caption: #5f6772;
-  --color-line-2: #dadee3;
+  --color-ink: #18181b;
+  --color-ink-2: #3a3a41;
+  --color-caption: #62626b;
+  --color-line-2: #dcdcdf;
 }
 
 /* Header: solid, so the form does not show through as it scrolls under
@@ -2040,6 +2043,9 @@ select.row-control,
 }
 .page .caution-list {
   padding: 0.75rem 1rem;
+  /* A faint amber edge (2026-12-21): the paler ground still reads as a
+     caution on white and on charcoal, without a yellow block. */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-warn) 16%, transparent);
 }
 /* Phones: a little less inside, so a one-line caution stays one line on a
    375 px screen (2026-12-12 Eric). */
@@ -5063,66 +5069,66 @@ html.lang-wait body {
    muted 6.4, accent 7.7, warn 9.1, danger 6.8. */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-paper: #101317;
-  --color-field: #15171b;
-  --color-card-rule: #292d32;
-  --color-ink: #e9ebef;
-  --color-ink-2: #c3c8ce;
-  --color-muted: #999fa7;
-  --color-caption: #999fa7;
-  --color-rule: #292d32;
-  --color-rule-2: #33373d;
-  --color-soft: #212429;
+  --color-paper: #111113;
+  --color-field: #161618;
+  --color-card-rule: #2a2a2e;
+  --color-ink: #ececee;
+  --color-ink-2: #c7c7cc;
+  --color-muted: #9d9da5;
+  --color-caption: #9d9da5;
+  --color-rule: #2a2a2e;
+  --color-rule-2: #343439;
+  --color-soft: #222225;
   --color-accent: #86b1e6;
-  --color-accent-ink: #101317;
-  --color-graphite: #e9ebef;
+  --color-accent-ink: #111113;
+  --color-graphite: #ececee;
   --color-ok: #84bd9e;
   --color-warn: #e0b67b;
-  --color-warn-bg: rgb(224 182 123 / 0.08);
+  --color-warn-bg: rgb(224 182 123 / 0.07);
   --color-danger: #ea8881;
   --color-err: #ea8881;
-  --color-page: #101317;
-  --color-line: #292d32;
-  --color-line-2: #33373d;
-  --color-control-line: #40454d;
+  --color-page: #111113;
+  --color-line: #2a2a2e;
+  --color-line-2: #343439;
+  --color-control-line: #424248;
   --color-accent-strong: #a0c4f1;
   --shadow-control: 0 1px 2px rgb(0 0 0 / 0.35);
 
-  --surface: #191c20;
-  --surface-rgb: 25 28 32;
-  --surface-2: #15171b;
-  --surface-3: #212429;
-  --surface-hover: #292d33;
-  --doc-bg: #121418;
-  --ink-rgb: 233 235 239;
+  --surface: #1a1a1d;
+  --surface-rgb: 26 26 29;
+  --surface-2: #161618;
+  --surface-3: #222225;
+  --surface-hover: #2b2b2f;
+  --doc-bg: #131315;
+  --ink-rgb: 236 236 238;
   --shadow-rgb: 0 0 0;
-  --on-ink: #101317;
+  --on-ink: #111113;
   --ink-hover: #ffffff;
-  --icon-soft: #747b85;
-  --control-hover-line: #545a63;
-  --sketch-dot: #2b2f35;
-  --land-band-end: #15171b;
-  --land-title-end: #aab4c1;
+  --icon-soft: #77777f;
+  --control-hover-line: #56565e;
+  --sketch-dot: #2c2c30;
+  --land-band-end: #161618;
+  --land-title-end: #b0b0b8;
   --caution-ink: #e8cda1;
-  --step-line: #33373d;
+  --step-line: #343439;
 }
 html[data-theme="dark"] .page,
 html[data-theme="dark"] .result-dock,
 html[data-theme="dark"] .menu-list {
   --color-accent: #86b1e6;
-  --color-ink: #e9ebef;
-  --color-ink-2: #c3c8ce;
-  --color-muted: #999fa7;
-  --color-caption: #999fa7;
+  --color-ink: #ececee;
+  --color-ink-2: #c7c7cc;
+  --color-muted: #9d9da5;
+  --color-caption: #9d9da5;
   --color-ok: #84bd9e;
   --color-accent-strong: #a0c4f1;
-  --color-page: #101317;
-  --color-line: #292d32;
-  --color-line-2: #33373d;
-  --color-control-line: #40454d;
+  --color-page: #111113;
+  --color-line: #2a2a2e;
+  --color-line-2: #343439;
+  --color-control-line: #424248;
 }
 html[data-theme="dark"] .cli {
-  --cli-term-bg: #0c0e11;
+  --cli-term-bg: #0d0d0f;
   --cli-accent-soft: rgb(134 177 230 / 0.08);
   --cli-accent-line: rgb(134 177 230 / 0.3);
 }
@@ -5175,7 +5181,7 @@ html[data-theme="dark"] ::selection {
 }
 /* The plain select's arrow is a picture: give it the dark muted ink. */
 html[data-theme="dark"] select:not(.row-control) {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999fa7' d='M3 4.5L6 8l3-3.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239d9da5' d='M3 4.5L6 8l3-3.5'/%3E%3C/svg%3E");
 }
 
 
