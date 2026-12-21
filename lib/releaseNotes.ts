@@ -66,14 +66,11 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.5.5",
       date: "2026-12",
-      title: "插件面板字体修复",
+      title: "AI 选型插件回复更简洁，演示视频更新",
       groups: [
-        { kind: "fix", items: [
-          "AI 选型插件的侧边面板带上了自己的字体，型号不再显示成宋体。",
-          "插件面板里的计算过程公式和网页一样显示，根号不再缺横线。",
-        ] },
         { kind: "imp", items: [
-          "AI 插件页换了新演示视频：自耦变和 SHZVIII 各选一台。",
+          "AI 选型插件选完不再附带网页链接，计算过程在面板或网页里看。",
+          "AI 插件助手页换了新演示视频：把 DeepSeek Harness 换成了 Antigravity，并增加了计算过程的展示。",
         ] },
       ],
     },
@@ -564,14 +561,11 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.5.5",
       date: "2026-12",
-      title: "Plugin panel fonts fixed",
+      title: "Shorter AI plugin replies and a new demo",
       groups: [
-        { kind: "fix", items: [
-          "The AI plugin panel ships its own fonts, so types no longer show in SimSun.",
-          "Plugin panel formulas look as on the web page; roots keep their bar.",
-        ] },
         { kind: "imp", items: [
-          "New AI plugin demo: an autotransformer and an SHZVIII, working opened.",
+          "AI plugin replies drop the web link; view the working on the panel or web.",
+          "The new AI plugin demo uses Antigravity instead of DeepSeek Harness and shows how each result is calculated.",
         ] },
       ],
     },
@@ -1066,14 +1060,11 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.5.5",
       date: "2026-12",
-      title: "Sửa phông chữ bảng plugin",
+      title: "Plugin AI trả lời ngắn gọn hơn và có video mới",
       groups: [
-        { kind: "fix", items: [
-          "Bảng plugin AI có sẵn phông chữ riêng, mã loại không còn hiện bằng SimSun.",
-          "Công thức trong bảng plugin hiển thị như trên web; dấu căn đủ gạch ngang.",
-        ] },
         { kind: "imp", items: [
-          "Video demo mới: một MBA tự ngẫu và một SHZVIII, mở phần cách tính.",
+          "Plugin AI bỏ liên kết web trong câu trả lời; xem cách tính ở bảng hoặc web.",
+          "Video mới trên trang plugin AI chuyển từ DeepSeek Harness sang Antigravity và trình bày thêm các bước tính toán.",
         ] },
       ],
     },
@@ -1566,14 +1557,11 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.5.5",
       date: "2026-12",
-      title: "Fuentes del panel del plugin corregidas",
+      title: "Respuestas más breves del plugin de IA y nuevo vídeo",
       groups: [
-        { kind: "fix", items: [
-          "El panel del plugin de IA trae sus fuentes; los tipos ya no salen en SimSun.",
-          "Las fórmulas del panel se ven como en la web; las raíces tienen su barra.",
-        ] },
         { kind: "imp", items: [
-          "Nuevo vídeo del plugin: un autotransformador y un SHZVIII, con el cálculo.",
+          "El plugin de IA omite el enlace web; el cálculo se ve en el panel o la web.",
+          "El nuevo vídeo del plugin de IA usa Antigravity en lugar de DeepSeek Harness y muestra los pasos del cálculo.",
         ] },
       ],
     },
@@ -2068,14 +2056,11 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.5.5",
       date: "2026-12",
-      title: "Eklenti paneli yazı tipleri düzeltildi",
+      title: "Yapay zekâ eklentisinde daha kısa yanıtlar ve yeni video",
       groups: [
-        { kind: "fix", items: [
-          "AI eklenti paneli kendi yazı tiplerini taşıyor; tipler artık SimSun değil.",
-          "Eklenti panelindeki formüller web sayfasındaki gibi; kök işareti tam.",
-        ] },
         { kind: "imp", items: [
-          "Yeni eklenti videosu: bir ototransformatör ve bir SHZVIII, hesap açık.",
+          "AI eklentisi yanıtlarda web bağlantısı vermez; hesap panelde veya webde.",
+          "Yeni yapay zekâ eklentisi videosunda DeepSeek Harness yerine Antigravity kullanılıyor ve hesaplama adımları da gösteriliyor.",
         ] },
       ],
     },
@@ -2568,14 +2553,11 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.5.5",
       date: "2026-12",
-      title: "Font panel plugin diperbaiki",
+      title: "Jawaban plugin AI lebih ringkas dan video demo baru",
       groups: [
-        { kind: "fix", items: [
-          "Panel plugin AI membawa font sendiri, tipe tidak lagi tampil dengan SimSun.",
-          "Rumus di panel plugin tampil seperti di web; tanda akar kini lengkap.",
-        ] },
         { kind: "imp", items: [
-          "Video plugin baru: satu autotrafo dan satu SHZVIII, hitungan terbuka.",
+          "Plugin AI tidak lagi menyertakan tautan web; lihat hitungan di panel / web.",
+          "Video baru di halaman plugin AI beralih dari DeepSeek Harness ke Antigravity dan kini menampilkan langkah perhitungan.",
         ] },
       ],
     },

@@ -2,177 +2,235 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
+<br>
+
 # OLTC Selector
 
-**Type in the transformer. Get the tap-changer type.**
+### Enter the transformer nameplate. Get the exact tap-changer type.
 
-On-load and off-circuit tap changers, from the catalogue and technical brochures. Six languages. No prices.
+On-load (OLTC) and off-circuit (OCTC) tap-changer sizing straight from the catalogue and technical brochures.<br>
+Same engine in the browser and inside your AI assistant. Six languages. No prices.
 
-[![npm](https://img.shields.io/npm/v/oltc-selector?color=2f6bff&label=npm)](https://www.npmjs.com/package/oltc-selector)
-[![build](https://github.com/erict16/oltc-selector/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/erict16/oltc-selector/actions/workflows/deploy-pages.yml)
-[![license](https://img.shields.io/badge/license-MIT-0f172a)](LICENSE)
+<br>
 
-### [Open it →](https://oltc-selector.vercel.app/)
+[![Open Web App](https://img.shields.io/badge/Open_Web_App-oltc--selector.vercel.app-2864a8?style=for-the-badge)](https://oltc-selector.vercel.app/)
+[![AI Plugin](https://img.shields.io/badge/AI_Plugin-Setup_Guide-18181b?style=for-the-badge)](https://oltc-selector.vercel.app/plugin/)
 
-<a href="https://oltc-selector.vercel.app/"><img src="docs/assets/desktop.webp" alt="The selector: transformer and duty on the left, the type with its loads and winding sketch on the right" width="100%"></a>
+[![npm](https://img.shields.io/npm/v/oltc-selector?style=flat-square&color=2864a8&label=npm)](https://www.npmjs.com/package/oltc-selector)
+[![build](https://img.shields.io/github/actions/workflow/status/erict16/oltc-selector/deploy-pages.yml?style=flat-square&label=build)](https://github.com/erict16/oltc-selector/actions/workflows/deploy-pages.yml)
+[![languages](https://img.shields.io/badge/languages-6-52525b?style=flat-square)](https://oltc-selector.vercel.app/)
+[![license](https://img.shields.io/badge/license-MIT-52525b?style=flat-square)](LICENSE)
+
+<br>
+
+<a href="https://oltc-selector.vercel.app/">
+  <img src="docs/assets/desktop.webp" alt="OLTC Selector: transformer parameters on the left; selected type, load bars, and winding sketch on the right" width="100%">
+</a>
 
 </div>
 
-<br>
+---
 
-## What it does
+## Why use it
 
-You give it what is on the transformer's nameplate or in the tender: capacity, voltage, the tap range, where the tap changer sits. It works out the current, the step voltage and the insulation level, then picks **the smallest type in the catalogue that covers them**, and says why.
+Give it what is on the nameplate or tender line — MVA, kV, tap range, and where the tap changer sits. It calculates the through-current, step voltage, step capacity, and insulation level, then picks **the smallest real catalogue type that covers the duty** and explains every step.
 
-- **Only real types.** Every type it gives is in the brochure or the catalogue list. It never makes one up.
-- **It shows its work.** Each load as a bar against the type's rating, a sketch of the winding, and a note for anything you must check.
-- **Same answer everywhere.** The web page, and the AI tools run the same code.
-- **Nothing leaves your machine.** No account, no prices, no data sent anywhere.
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Only real catalogue types**<br>
+Every output is verified against the technical brochures and catalogue lists. It never invents a combination that cannot be built.
+
+</td>
+<td width="50%" valign="top">
+
+**Shows the full working**<br>
+Load bars against switch ratings, an interactive winding sketch, step-by-step formulas, and plain cautions for anything you still need to confirm.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**One engine, web + AI**<br>
+The web app and every AI plugin run the exact same sizing code — and can also decode or check a proposed type string against a duty.
+
+</td>
+<td width="50%" valign="top">
+
+**Local, fast, no prices**<br>
+Sizing runs locally in your browser or on your machine. No account, no pricing data, light & dark themes, and full offline support in plugins.
+
+</td>
+</tr>
+</table>
 
 > [!NOTE]
-> A private helper, not a manufacturer's site. The type is a starting point: get engineering confirmation before an order.
+> Independent engineering helper, not an official manufacturer tool. Treat the selected type as a starting point and confirm with engineering before placing an order.
 
-<br>
+---
 
-## Three ways to use it
+## Use it in the browser
 
-### 1 · In the browser, or on your phone
+Open **[oltc-selector.vercel.app](https://oltc-selector.vercel.app/)** ([GitHub Pages mirror](https://erict16.github.io/oltc-selector/)).
 
-Open **[oltc-selector.vercel.app](https://oltc-selector.vercel.app/)** ([mirror](https://erict16.github.io/oltc-selector/)). The type changes as you type. On a phone the result comes first, and the type stays at the bottom while you edit.
+- **Live sizing** — the type, load bars, and winding diagram update as you edit.
+- **Full coverage** — two-winding and autotransformers, neutral / mid-winding / line-end / series-winding / MV-line taps, dry-type transformers, shunt reactors, and off-circuit cage or drum switches.
+- **Custom withstands** — enter stated lightning impulse and AC withstand values (`a`, `a1`, `b`, `c1`, `c2`) when a tender calls for them.
+- **Six languages** — English · 中文 · Tiếng Việt · Español · Türkçe · Bahasa Indonesia.
 
-<p align="center"><img src="docs/assets/phones.webp" alt="On a phone: the result first; while you edit the form, the type stays at the bottom" width="640"></p>
+<p align="center">
+  <img src="docs/assets/phones.webp" alt="Mobile layout: result on top, sticky type bar at the bottom while editing" width="640">
+</p>
 
-Send the page's address to a colleague and they see the same selection.
+---
 
-### 2 · Ask your AI assistant
+## Use it in your AI assistant
 
-Works with Claude Code, Codex, WorkBuddy, ChatGPT and any other app that takes MCP. Paste this into its MCP settings:
+Install once from npm — no git, no GitHub access required. Works offline after install.
 
-```json
-{ "mcpServers": { "oltc-selector": { "command": "npx", "args": ["-y", "-p", "oltc-selector@latest", "oltc-mcp"] } } }
-```
+| Assistant | Install command | Experience |
+|-----------|-----------------|------------|
+| **Claude Code** | `npx -y oltc-selector@latest setup claude` | Chat tools + live selector in the sidebar |
+| **Codex** | `npx -y oltc-selector@latest setup codex` | Chat tools + tap-changer skill |
+| **Antigravity** | `npx -y oltc-selector@latest setup antigravity` | Chat tools + interactive offline side panel |
+| **WorkBuddy** | `npx -y oltc-selector@latest setup workbuddy` | Chat tools + tap-changer skill |
+| **DeepSeek Harness** | `npx -y oltc-selector@latest setup dsh` | Chat tools + offline side panel with **Send to chat** |
+| **Any MCP client** | Paste the JSON snippet below | Standard stdio or HTTP MCP server |
 
-Then ask in your own words:
+Then just ask in plain language:
 
-> Pick an on-load tap changer: 25 MVA 110±8×1.25%/10.5 kV YNd11, at the HV neutral.
-
-Step-by-step setup: [the MCP page](https://oltc-selector.vercel.app/plugin/). For a company network without internet, see [docs/mcp.md](docs/mcp.md).
-
-### 3 · Beside the chat in DeepSeek Harness
-
-The plugin opens the selector next to the chat. The AI fills it in; you change anything there and send it back. Works offline. Add `oltc-selector-dsh` under Plugins ([plugin page](https://oltc-selector.vercel.app/plugin/)).
-
-<br>
-
-## Reading a type
-
-| Part | In `CV2III-350Y/72.5-10193W` | Means |
-|------|:----:|---------|
-| Family | `CV2` | Vacuum, compound, inside the tank |
-| Phases | `III` | One three-phase unit (`3x…I` is three single-phase units) |
-| Current | `350` | Rated through-current, A |
-| Connection | `Y` | Star point (`D` is delta) |
-| Um | `72.5` | Highest voltage for equipment, kV |
-| Tap code | `10193W` | Contact pitch 10, 19 positions, 3 mid positions, reversing |
-
-The Chinese page uses the domestic names: `CV2` is `VCV-G`, `CM2` is `VCM`, `SHZVG` is `CHVT`.
+> *"Pick an on-load tap changer for 240 MVA 220±8×1.25%/15.75 kV YNd11, regulation at the HV neutral."*
+>
+> *"Check whether CV2III-350Y/72.5-10193W covers 40 MVA 110±8×1.25%/10.5 kV YNd11."*
 
 <details>
-<summary><b>Every family it knows</b></summary>
+<summary><b>Manual MCP config (ChatGPT, Cursor, Kimi Code, or air-gapped intranet)</b></summary>
 
 <br>
 
-| Family | Kind | Mounting |
-|--------|------|----------|
-| `CV2` | Vacuum, compound | In tank |
-| `CM2` · `SHZV` · `SDZV` · `SHZVG` | Vacuum, combined | In tank |
-| `HWV` | Vacuum, combined | On tank |
-| `CV` · `SV` | Oil, compound | In tank |
-| `CM` · `CMD` | Oil, combined | In tank |
-| `CVT` · `CZ` | Vacuum, dry-type transformers | Dry-type |
-| `HWDK` | Oil, shunt reactors | Reactor |
-| `WSL` | Off-circuit, cage | In tank |
-| `WDG` · `WLG` · `WSG` | Off-circuit, drum | In tank |
+Add this to your client's MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "oltc-selector": {
+      "command": "npx",
+      "args": ["-y", "-p", "oltc-selector@latest", "oltc-mcp"]
+    }
+  }
+}
+```
+
+Step-by-step guides and offline packages: **[oltc-selector.vercel.app/plugin](https://oltc-selector.vercel.app/plugin/)** · Intranet HTTP mode: [docs/mcp.md](docs/mcp.md).
 
 </details>
 
+---
+
+## Anatomy of a type string
+
+Every segment maps directly to a physical or electrical rating:
+
+```text
+CV2   III   -   350   Y   /   72.5   -   10193W
+│     │         │     │       │          └─ Tap code: pitch 10, 19 positions, 3 mid, reversing (W)
+│     │         │     │       └──────────── Highest voltage for equipment Um (kV)
+│     │         │     └──────────────────── Connection: Y = star point, D = delta / line end
+│     │         └────────────────────────── Rated through-current Iu (A)
+│     └──────────────────────────────────── Phases: III = one 3-phase unit (3x…I = three 1-phase units)
+└────────────────────────────────────────── Series: vacuum, compound, in-tank
+```
+
+Domestic Chinese naming is supported automatically when using Chinese: `CV2` → `VCV-G`, `CM2` → `VCM`, `SHZVG` → `CHVT`.
+
+<details>
+<summary><b>All 18 supported tap-changer families</b></summary>
+
 <br>
 
-## How it picks
+| Family (Export / Domestic) | Medium & Construction | Mounting |
+|----------------------------|-----------------------|----------|
+| `CV2` (`VCV-G`) | Vacuum · Compound | In tank |
+| `CM2` (`VCM`) · `SHZV` · `SDZV` · `SHZVG` (`CHVT`) | Vacuum · Combined | In tank |
+| `HWV` | Vacuum · Combined | On tank |
+| `CV` · `SV` | Oil · Compound | In tank |
+| `CM` · `CMD` | Oil · Combined | In tank |
+| `CVT` · `CZ` | Vacuum · Dry-type transformers | Dry-type |
+| `HWDK` | Oil · Regulating shunt reactors | Reactor |
+| `WSL` · `WDL` | Off-circuit · Cage | In tank |
+| `WDG` · `WLG` · `WSG` | Off-circuit · Drum | In tank |
+
+</details>
+
+---
+
+## How it picks a type
 
 ```mermaid
 flowchart LR
-  A["Transformer<br/>MVA · kV · tap point"] --> B["Duty<br/>current · step voltage · Um"]
-  B --> C["Types that cover it,<br/>smallest first"]
-  C --> D{"In the brochure<br/>or the catalogue list?"}
-  D -- yes --> E["Type · reasons · notes"]
-  D -- no --> F["Next type"]
+  A["Transformer<br/>MVA · kV · tap point"] --> B["Duty<br/>Iu · Ust · Um · withstand"]
+  B --> C["Candidate types<br/>smallest rating first"]
+  C --> D{"Exists in brochure<br/>or catalogue?"}
+  D -- yes --> E["Type · working · cautions"]
+  D -- no --> F["Next candidate"]
   F --> D
 ```
 
-Where the tap changer sits decides the current, the step voltage and Um.
-
 <details>
-<summary><b>The rules in detail</b></summary>
+<summary><b>Engineering rules in detail</b></summary>
 
 <br>
 
-1. **Smallest that covers it.** Order: **CV2 → CM2 → SHZV → SDZV → SHZVG**. SDZV (double break, Ust 6000 V) only when SHZV is short on step voltage or step capacity. One three-phase unit before three single-phase ones, when the III type exists.
-2. **On-load types come from the brochure and catalogue** (`lib/catalog.ts`), not from price-list rows. A list row that prices `CM2III-…D` like Y does not make `CM2III-…D` a type.
-3. **No CV2-500.** CV2 III comes in 350 and 600 A only.
-4. **Combined three-phase types are star point (Y).** CM / CM2 / CMD / SHZV / SDZV / SHZVG cover delta with three single-phase `3x…I-` units where that type exists. Compound CV / CV2 / SV and on-tank HWV do have III D. No SDZV II, I-1200/1500 or III-1300.
-5. **Compound types have no selector grade letter.** Combined in-tank types may carry B / C / D / DE after Um.
-6. **WSL / WDL types follow the brochure and catalogue list.** Cage diameter (A / B / D / E) follows operating positions and across-tap withstand (a); stated phase-to-phase withstand (b) upgrades star neutral (Y) to full phase insulation (D) when needed. Missing non-brochure combinations are not given.
-7. **Drum off-circuit types are the sold WDG / WLG** (single-phase, `3x` per three-phase set). WDG IV is 5x5 up to 5 positions, V is 6x5 up to 6, none on delta. WSG follows the catalogue (II / IV / V, up to 6 positions).
-8. **A typed current is taken as the basis current** times the safety factor you set.
-9. **Um follows the tap point** (`lib/transformer.ts`). Line end: the winding's class (132 kV → 145, 220 kV → 252). Neutral: the full class up to 72.5, above that 72.5 is assumed and flagged. Autotransformers: combined types only.
-10. **Tapped windings of 220 kV and above take combined types only.**
-11. **When Um is open, each choice is listed.** The tender's insulation picks one.
+1. **Smallest that covers it.** On-load vacuum order: `CV2 → CM2 → SHZV → SDZV → SHZVG`. `SDZV` (double break, Ust 6000 V) is picked only when `SHZV` is short on step voltage or step capacity. One three-phase unit is preferred over three single-phase units when the `III` type exists.
+2. **Catalogue-backed only.** On-load types come from the brochure and catalogue (`lib/catalog.ts`), not from price-list rows.
+3. **No CV2-500.** `CV2 III` is manufactured in 350 A and 600 A only.
+4. **Combined three-phase types are star point (Y).** `CM`, `CM2`, `CMD`, `SHZV`, `SDZV`, and `SHZVG` cover delta with three single-phase `3x…I-` units where available. Compound `CV` / `CV2` / `SV` and on-tank `HWV` offer `III D`. No `SDZV II`, `I-1200/1500`, or `III-1300`.
+5. **Selector grades.** Compound types carry no grade letter; combined in-tank types carry `B / C / D / DE` after `Um` as required by insulation.
+6. **WSL / WDL types follow the brochure and catalogue list.** Cage size (`A / B / D / E`) follows operating positions and across-tap withstand (`a`); stated phase-to-phase withstand (`b`) upgrades star neutral (`Y`) to full phase insulation (`D`) when required.
+7. **Off-circuit drum (`WDG` / `WLG` / `WSG`).** Sold single-phase `WDG` / `WLG` (`3x` per three-phase set): `WDG IV` is `5x5` up to 5 positions, `V` is `6x5` up to 6, none on delta. `WSG` follows catalogue series `II / IV / V` up to 6 positions.
+8. **Typed current.** Taken as the selected basis current multiplied by the safety factor `k`.
+9. **Um follows the tap point** (`lib/transformer.ts`). Line end uses the winding's Um class (`132 kV → 145`, `220 kV → 252`). Neutral uses the full class up to `72.5 kV`; above that, `72.5 kV` is assumed and flagged with a caution. Autotransformers use combined types only.
+10. **220 kV and above.** Tapped windings rated 220 kV and up use combined types only.
+11. **Open Um.** When neutral or tap-point insulation is not fixed by the input, all valid Um options are listed for confirmation.
 
 </details>
 
-<br>
+---
 
-## Develop
+## Development
 
 <details>
-<summary><b>Run, test, build</b></summary>
+<summary><b>Build, test, and package from source</b></summary>
 
 <br>
 
-Node.js 22.12 or later for the repository (the MCP runtime runs on 20).
+Requires **Node.js 22.12+** for development (the packaged MCP server runs on **Node.js 20+**).
 
 ```bash
 npm install
-npm run dev              # http://127.0.0.1:3000
-npm test
-npm run lint
-npm run build            # static site in out/
-npm run mcp -- --http    # the MCP server from source
-npm run pack:mcp         # the npm package, in pack/
+npm run dev              # Local web app at http://127.0.0.1:3000
+npm test                 # Unit & catalogue regression suite (Vitest)
+npm run lint             # ESLint
+npm run build            # Static export to out/
+npm run mcp -- --http    # Run MCP server over HTTP from source
+npm run pack:mcp         # Build npm package in pack/
+npm run pack:dsh         # Build DeepSeek Harness plugin in pack-dsh/
 ```
 
-| Path | Holds |
-|------|-------|
-| `lib/` | The engine (`selectOltc`), catalogue data, tap codes, translations, tests |
-| `lib/cli.ts` | Internal argument validation and selection adapter |
-| `lib/mcp.ts`, `scripts/oltc-mcp.ts`, `Dockerfile` | The MCP server |
-| `dsh-plugin/` | The DeepSeek Harness plugin |
-| `lib/formState.ts`, `lib/formEdits.ts`, `lib/formUrl.ts` | The form: state, edits, link format |
-| `components/SelectorApp.tsx`, `components/selector/` | The selector page |
-| `components/ChangelogView.tsx`, `lib/releaseNotes.ts` | Release notes (`npm run gen:activity` before a release) |
-| `app/globals.css`, `app/styles/`, `app/fonts.css` | Tailwind entry, theme and styles by area, bundled fonts |
+| Path | Purpose |
+|------|---------|
+| `lib/` | Core sizing engine (`selectOltc`), catalogue data, tap codes, i18n, tests |
+| `lib/mcp.ts`, `scripts/oltc-mcp.ts` | MCP server (stdio & HTTP) and `setup` installer |
+| `plugins/oltc-selector/` | Plugin manifests, skill, and Claude Code sidebar hook |
+| `dsh-plugin/` | DeepSeek Harness offline sidebar plugin |
+| `components/SelectorApp.tsx`, `components/selector/` | Interactive web selector UI |
+| `app/globals.css`, `app/styles/`, `app/fonts.css` | Tailwind v4 styles, light/dark tokens, bundled IBM Plex fonts |
 
-Every push to `master` deploys to Vercel and GitHub Pages after `npm test`. Other branches and pull requests run lint, the type check, the tests and the build.
+Pushes to `master` run `npm test` and deploy to Vercel and GitHub Pages automatically.
 
-</details>
-
-<details>
-<summary><b>Order regression data</b></summary>
-
-<br>
-
-`docs/replay/` is not in the repository: it holds sold-order data and stays on the maintainer's disk. With it there, `npm test` runs every complete sold order through `selectOltc`: no illegal type may come out, and a legal sold type that covers the duty must be among the results. Without it, these tests skip.
+> **Order regression data:** `docs/replay/` (sold-order validation data) is kept local and never committed. When present, `npm test` replays every complete order through `selectOltc` to guarantee zero illegal types; when absent, those tests skip cleanly.
 
 </details>
 
@@ -180,6 +238,8 @@ Every push to `master` deploys to Vercel and GitHub Pages after `npm test`. Othe
 
 <div align="center">
 
-[Release notes](https://oltc-selector.vercel.app/changelog/) · [Terms](https://oltc-selector.vercel.app/terms/) · [Privacy](https://oltc-selector.vercel.app/privacy/) · MIT · For reference only
+[Release Notes](https://oltc-selector.vercel.app/changelog/) · [AI Plugins](https://oltc-selector.vercel.app/plugin/) · [Terms](https://oltc-selector.vercel.app/terms/) · [Privacy](https://oltc-selector.vercel.app/privacy/) · [MIT License](LICENSE)
+
+<sub>For engineering reference only — confirm final tap-changer selection with the manufacturer before ordering.</sub>
 
 </div>
