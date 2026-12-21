@@ -144,7 +144,7 @@ export function ResultCard({
             </div>
           ) : (
             <>
-              <div className={cx("flex flex-wrap items-center justify-between gap-x-3 gap-y-2", needsData && "result-status-pair")}>
+              <div className={cx("result-status", needsData && "result-status-pair")}>
                 <div className="result-badges">
                   <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
                     {showsMinimumLabel(loose) ? null : (
@@ -152,12 +152,10 @@ export function ResultCard({
                     )}
                     {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
                   </span>
-                  {needsData && (
-                    <span className="plate-badge result-data-note">
-                      <ExclamationCircleIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
-                      {t(lang, "needMore")}
-                    </span>
-                  )}
+                  <span className="plate-badge result-data-note" hidden={!needsData}>
+                    <ExclamationCircleIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
+                    {t(lang, "needMore")}
+                  </span>
                 </div>
                 <span className="no-print flex flex-wrap items-center gap-2">
                   <CopyButton

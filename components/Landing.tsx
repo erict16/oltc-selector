@@ -39,7 +39,7 @@ export function LandHero({ title, lead, children }: { title: string; lead: strin
       {/* The title rises piece by piece out of a blur (2026-12-21 Eric: 进这个
           网页要有 wow 的感觉). */}
       <h1 className="cli-title land-title">
-        <Streamed text={title} step={55} start={120} cls="land-title-tok" />
+        <Streamed text={title} step={43} start={90} cls="land-title-tok" />
       </h1>
       <p className="cli-lead land-lead">{lead}</p>
       {children ? <div className="land-cta">{children}</div> : null}

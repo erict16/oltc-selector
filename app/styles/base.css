@@ -522,7 +522,7 @@ select:open {
   background: var(--surface-3);
   padding: 0 0.5rem;
   font-size: 0.6875rem;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--color-muted);
   transition: background-color 150ms ease, color 150ms ease;
 }
@@ -717,12 +717,11 @@ html[data-theme="dark"] .theme-btn .theme-on-dark {
   font-weight: var(--selector-weight, 400) !important;
 }
 
-/* Only the name is bold; the version, links and language read at the
-   body weight (2026-12-21 Eric: 这几个不用粗体). */
+/* The name is semibold and the version bold. Navigation stays regular. */
 .page .topbar .brand-name {
   font-weight: 600;
 }
 
-.page .topbar :is(.topbar-version, .topbar-nav a, .lang-short, .lang-btn) {
+.page .topbar :is(.topbar-nav a, .lang-short, .lang-btn) {
   font-weight: 400;
 }

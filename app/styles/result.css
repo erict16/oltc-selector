@@ -1443,7 +1443,14 @@ html[data-theme="dark"] .result-dock {
   box-shadow: 0 -1px 0 var(--color-line), 0 -10px 30px rgb(0 0 0 / 0.45);
 }
 
-/* Rating and duty status share the same shape and icon size. */
+/* The reminder can come and go without moving the margin badge. */
+.result-status {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: .75rem;
+}
+
 .result-badges {
   display: flex;
   align-items: center;
@@ -1452,35 +1459,77 @@ html[data-theme="dark"] .result-dock {
   min-width: 0;
 }
 
+.result-badges .plate-badge {
+  height: 1.75rem;
+  padding-inline: .625rem .75rem;
+}
+
 .plate-badge.result-data-note {
   background: color-mix(in srgb, var(--color-warn) 8%, var(--surface));
   color: var(--color-warn);
 }
 
-.result-status-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+.result-data-note[hidden] { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (transition-behavior: allow-discrete) {
+    .result-data-note {
+      transition: opacity 240ms ease-out, transform 320ms cubic-bezier(.2,.8,.2,1), display 320ms allow-discrete;
+    }
+    .result-data-note[hidden] {
+      opacity: 0;
+      transform: translateY(2px);
+      transition-duration: 140ms;
+    }
+    @starting-style {
+      .result-data-note:not([hidden]) {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+    }
+  }
+}
+
+@media (max-width: 639px) {
+  .result-status .copy-btn {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+  }
+  .result-status .copy-swap-words {
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 9em;
+  }
+  .result-status-pair { grid-template-columns: minmax(0, 1fr) 2.75rem; }
+  .result-status-pair .copy-btn { padding-inline: .5rem; gap: 0; }
+  .result-status-pair .copy-swap-words { max-width: 0; opacity: 0; }
+  .result-status > .no-print { justify-self: end; }
+}
+
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+  /* Let the copy label make room before the reminder arrives. */
+  .result-status .copy-btn {
+    transition: padding 200ms ease-out, gap 200ms ease-out, color 150ms ease, border-color 150ms ease, transform 120ms ease;
+  }
+  .result-status .copy-swap-words {
+    transition: max-width 200ms ease-out, opacity 140ms ease-out;
+  }
+  .result-status-pair .result-data-note { transition-delay: 100ms, 100ms, 0ms; }
 }
 
 @media (max-width: 399px) {
-  .result-status-pair { column-gap: .5rem; }
+  .result-status { column-gap: .5rem; }
   .result-badges { column-gap: .375rem; }
-  .result-status-pair .plate-badge {
-    padding-inline: .375rem;
+  .result-badges .plate-badge {
+    padding-inline: .5rem;
     gap: .25rem;
     font-size: .75rem;
   }
 }
 
-@media (max-width: 639px) {
-  .result-status-pair .copy-swap-words {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .result-status-pair .copy-btn { min-width: 2.75rem; min-height: 2.75rem; padding-inline: .5rem; }
+@media (max-width: 335px) {
+  .result-badges .plate-badge { padding-inline: .375rem; }
 }
 
 /* Swap: a changed value on the card glides over with the type's roll

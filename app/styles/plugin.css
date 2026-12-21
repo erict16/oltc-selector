@@ -1684,21 +1684,21 @@ html[data-theme="dark"] .plug-mark img.is-dark {
 
 @media (prefers-reduced-motion: no-preference) {
   /* Arrival (2026-12-21 Eric: 进这个网页要有 wow 的感觉). One sequence of
-     about two seconds: the halftone surfaces, the title rises piece by piece
+     about 2.4 seconds: the halftone surfaces, the title rises piece by piece
      out of a blur, the lead follows, the install box lifts in, its sentence
      streams in like an assistant's reply, a light crosses the copy button,
      then the links and the chevron. Nothing loops. */
-  .plugin-field { animation: plugin-field-in 1.6s cubic-bezier(.2,.7,.2,1) both; }
+  .plugin-field { animation: plugin-field-in 1.24s cubic-bezier(.2,.7,.2,1) both; }
   .dsh .land-hero > .land-title { animation: none; }
   .land-title-tok {
     display: inline-block;
-    animation: plugin-tok-rise .95s cubic-bezier(.16,1,.3,1) backwards;
+    animation: plugin-tok-rise .74s cubic-bezier(.16,1,.3,1) backwards;
   }
-  .dsh .land-hero > .land-lead { animation: plugin-rise .8s .62s var(--flow) backwards; }
-  .pa-install { animation: plugin-lift 1s .78s cubic-bezier(.16,1,.3,1) backwards; }
+  .dsh .land-hero > .land-lead { animation: plugin-rise .62s .48s var(--flow) backwards; }
+  .pa-install { animation: plugin-lift .77s .60s cubic-bezier(.16,1,.3,1) backwards; }
   .pa-prompt.is-streaming { animation: none; }
-  .pa-tok { animation: plugin-tok-in .55s var(--flow) backwards; }
-  .pa-tools > * { animation: plugin-rise .6s 1.05s var(--flow) backwards; }
+  .pa-tok { animation: plugin-tok-in .43s var(--flow) backwards; }
+  .pa-tools > * { animation: plugin-rise .46s .81s var(--flow) backwards; }
   .pa-copy:not([data-done=true])::after {
     content: "";
     position: absolute;
@@ -1708,11 +1708,11 @@ html[data-theme="dark"] .plug-mark img.is-dark {
     background-size: 250% 100%;
     background-position: 130% 0;
     pointer-events: none;
-    animation: plugin-sheen 1.1s 2.05s cubic-bezier(.4,0,.2,1) backwards;
+    animation: plugin-sheen .85s 1.58s cubic-bezier(.4,0,.2,1) backwards;
     opacity: 0;
   }
-  .pa-extras { animation: plugin-rise .7s 1.85s var(--flow) backwards; }
-  .plugin-next { animation: plugin-fade .8s 2.3s ease backwards; }
+  .pa-extras { animation: plugin-rise .55s 1.40s var(--flow) backwards; }
+  .plugin-next { animation: plugin-fade .62s 1.76s ease backwards; }
   .dsh .land-more[open] > :not(summary) { animation: plugin-rise .32s var(--flow); }
   .pa-prompt, .sample-text > p, .sample-diagram svg { animation: plugin-rise .52s var(--flow); }
   .sample-answer { animation: plugin-rise .65s .22s var(--flow) backwards; }
@@ -1739,12 +1739,12 @@ html[data-theme="dark"] .plug-mark img.is-dark {
 
 @keyframes plugin-field-in { from { opacity: 0; transform: translateX(-50%) scale(1.06); } }
 
-@keyframes plugin-tok-rise { from { opacity: 0; transform: translateY(.42em); filter: blur(10px); } }
+@keyframes plugin-tok-rise { from { opacity: 0; transform: translateY(.34em); filter: blur(7px); } }
 
-@keyframes plugin-tok-in { from { opacity: 0; filter: blur(4px); } }
+@keyframes plugin-tok-in { from { opacity: 0; filter: blur(3px); } }
 
 @keyframes plugin-lift {
-  from { opacity: 0; transform: translateY(26px) scale(.965); filter: blur(6px); }
+  from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(4px); }
 }
 
 @keyframes plugin-sheen {

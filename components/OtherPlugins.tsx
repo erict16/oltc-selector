@@ -192,8 +192,8 @@ export function OtherPlugins({
             <p className="pa-prompt is-streaming" key={cur} translate="no">
               <Streamed
                 text={sayText}
-                step={Math.min(48, 820 / Math.max(1, streamTokens(sayText).filter((x) => x.trim()).length))}
-                start={980}
+                step={Math.min(37, 635 / Math.max(1, streamTokens(sayText).filter((x) => x.trim()).length))}
+                start={755}
                 cls="pa-tok"
               />
             </p>
