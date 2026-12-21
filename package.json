@@ -12,7 +12,7 @@
     "test": "vitest run",
     "lint": "eslint .",
     "mcp": "npx vite-node scripts/oltc-mcp.ts",
-    "pack:mcp": "next build && vite-node scripts/pack-mcp.ts",
+    "pack:mcp": "vite-node scripts/pack-mcp.ts",
     "pack:dsh": "OLTC_EMBED=1 next build && vite-node scripts/pack-dsh.ts",
     "gen:activity": "vite-node scripts/gen-activity.ts"
   },
@@ -30,7 +30,6 @@
     "@eslint/eslintrc": "^3.3.7",
     "@modelcontextprotocol/ext-apps": "^2.0.4",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
@@ -38,8 +37,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
     "jiti": "^2.7.0",
-    "postcss": "^8.5.0",
-    "tailwindcss": "^4.1.0",
+    "lightningcss": "^1.33.0",
     "typescript": "~5.8.3",
     "vite-node": "^6.0.0",
     "vitest": "^5.0.5",
@@ -48,11 +46,6 @@
   "overrides": {
     "next": {
       "postcss": "^8.5.32"
-    }
-  },
-  "postcss": {
-    "plugins": {
-      "@tailwindcss/postcss": {}
     }
   }
 }

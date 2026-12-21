@@ -1,12 +1,16 @@
-/* Colour, type and radius tokens: one light set (@theme and :root) and one dark
-   set (html[data-theme="dark"]). lib/theme.ts sets the attribute before paint. */
+import { css } from "./css";
 
-@theme {
-  /* Latin (incl. ±) from IBM Plex, bundled from @fontsource; CJK from the
-     system face. Mono only for type strings. */
-  --font-sans: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei",
+/**
+ * Colour, type and radius tokens: one light set (:root) and one dark
+ * set (html[data-theme="dark"]). lib/theme.ts sets the attribute before paint.
+ */
+export const tokens = css`
+:root {
+  /* Latin (incl. ±) from IBM Plex (app/fonts.ts sets --font-plex-*); CJK
+     from the system face. Mono only for type strings. */
+  --font-sans: var(--font-plex-sans, "IBM Plex Sans"), "PingFang SC", "Microsoft YaHei",
     "Noto Sans CJK SC", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", "JetBrains Mono", "Cascadia Mono", Consolas,
+  --font-mono: var(--font-plex-mono, "IBM Plex Mono"), "JetBrains Mono", "Cascadia Mono", Consolas,
     "SF Mono", Menlo, ui-monospace, monospace;
   --font-type: var(--font-sans);
   /* Colour (2026-12-21): one cool ink scale, one cobalt accent, and the
@@ -114,3 +118,4 @@ html[data-theme="dark"] {
   --land-title-end: #b0b0b8;
   --caution-ink: #e8cda1;
 }
+`;

@@ -8,7 +8,7 @@ import { cx } from "./fields";
  * Copy, then 已复制 for a moment. Both states stay in the button and cross
  * over (2026-12-12 Eric: "复制icon变成已复制要加过度动画"): the copy icon
  * shrinks out as the tick grows in, and the words widen in or swap with a
- * fade (`.copy-swap` in app/styles/result.css).
+ * fade (`.copy-swap` in app/styles/result.ts).
  */
 function SwapIcon({ copied, small }: { copied: boolean; small?: boolean }) {
   return (
@@ -71,7 +71,7 @@ export function CopyButton({
         small
           ? "h-11 min-w-11 rounded-[8px] lg:h-9 lg:min-w-9"
           : touch
-            ? "dock-btn"
+            ? ""
             : "h-9 min-w-9",
         copied
           ? "text-[var(--color-accent)]"

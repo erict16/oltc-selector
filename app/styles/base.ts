@@ -1,6 +1,10 @@
-/* The page frame every route shares: elements, focus, native controls, the
-   header with its language and theme menus, the footer links, print basics. */
+import { css } from "./css";
 
+/**
+ * The page frame every route shares: elements, focus, native controls, the
+ * header with its language and theme menus, the footer links, print basics.
+ */
+export const base = css`
 html,
 body {
   min-height: 100dvh;
@@ -725,3 +729,4 @@ html[data-theme="dark"] .theme-btn .theme-on-dark {
 .page .topbar :is(.topbar-nav a, .lang-short, .lang-btn) {
   font-weight: 400;
 }
+`;

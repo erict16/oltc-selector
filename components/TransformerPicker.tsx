@@ -135,7 +135,7 @@ function Regulator({ slot }: { slot: TapPoint }) {
   const transform =
     s.dir === "down" ? `translate(${s.x} ${s.y})` : `translate(${s.x} ${s.y}) rotate(-90)`;
   return (
-    <g transform={transform} className="regulator text-[var(--color-accent)]" fill="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+    <g transform={transform} className="text-[var(--color-accent)]" fill="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
       <path d={d} fill="none" stroke="currentColor" />
       {taps.map((ty) => (
         <circle key={ty} cx={CONTACT_X} cy={ty} r={CONTACT_R} />

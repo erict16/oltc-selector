@@ -78,7 +78,7 @@ export function DutySection({
   return (
     <section aria-label={t(lang, "cardDuty")} className="sheet-section">
       <CardHead title={t(lang, "cardDuty")} />
-      <div className="rows rows-2">
+      <div className="rows">
     {/* A plain select, like every other row (2026-12-12 Eric: "不喜欢这个pill"). */}
     <Field label={t(lang, "entryMode")}>
       <FieldSelect

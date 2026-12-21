@@ -1,5 +1,9 @@
-/* 计算过程: the step-by-step working under the cautions (KaTeX). */
+import { css } from "./css";
 
+/**
+ * 计算过程: the step-by-step working under the cautions (KaTeX).
+ */
+export const working = css`
 /* 计算过程 (2026-12-20 Eric: 好看一点 wow 一点; 公式易读易懂): folded under the
    cautions. Open, the steps come down one by one on a thin line, each a
    textbook chain (formula, figures, result) with the = signs lined up and the
@@ -349,3 +353,4 @@
 .wk-eq.is-wrapped .katex-html > .base {
   margin-block: 0.25em;
 }
+`;

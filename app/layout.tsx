@@ -3,8 +3,8 @@ import { LangProvider, SkipLink } from "@/components/LangProvider";
 import { LANG_OPTIONS, LANG_STORAGE_KEY } from "@/lib/i18n";
 import { THEME_BAR, THEME_INIT } from "@/lib/theme";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import "./fonts.css";
-import "./globals.css";
+import { fontVars } from "./fonts";
+import { appCssHash } from "./styles";
 
 export const metadata: Metadata = {
   title: "OLTC Selector · 有载开关选型",
@@ -51,6 +51,9 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
+        {/* app/styles, served as /app.css (app/app.css/route.ts); the hash busts caches. */}
+        <link rel="stylesheet" href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/app.css?v=${appCssHash}`} />
+        <style dangerouslySetInnerHTML={{ __html: fontVars }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <script dangerouslySetInnerHTML={{ __html: LANG_WAIT }} />
         {process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_EMBED && (

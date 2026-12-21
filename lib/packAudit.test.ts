@@ -20,8 +20,7 @@ describe("selection-only pack", () => {
     const pack = spawnSync(process.execPath, [viteNode, path.join(root, "scripts", "pack-mcp.ts")], {
       cwd: root,
       encoding: "utf8",
-      // OLTC_PACK_TEST: no page CSS needed (CI tests run before the build); lib/panelCss.test.ts covers it.
-      env: { ...process.env, OLTC_PACK_DIR: packDir, OLTC_PACK_TEST: "1" },
+      env: { ...process.env, OLTC_PACK_DIR: packDir },
     });
     expect(pack.status, pack.stderr + pack.stdout).toBe(0);
     expect(existsSync(bin)).toBe(true);

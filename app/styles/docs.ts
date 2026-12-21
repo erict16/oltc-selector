@@ -1,5 +1,9 @@
-/* Document pages: release notes (/changelog/), terms and privacy. */
+import { css } from "./css";
 
+/**
+ * Document pages: release notes (/changelog/), terms and privacy.
+ */
+export const docs = css`
 /* ── Content pages: release notes and CLI (2026-11-17 redesign) ────────
    White ground, one wide column, big quiet headings, hairlines instead of
    cards. Modelled on Linear, Cursor and Vercel's changelog and docs. */
@@ -898,3 +902,4 @@ body:has(.page.doc-page) {
     overflow: visible;
   }
 }
+`;

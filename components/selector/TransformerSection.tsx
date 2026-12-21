@@ -50,7 +50,7 @@ export function TransformerSection({
         </p>
       ) : null}
       <CardHead title={t(lang, "transformer")} />
-      <div className="rows rows-2">
+      <div className="rows">
           <Field label={t(lang, "kindLabel")}>
             <FieldSelect
               className={controlClass}

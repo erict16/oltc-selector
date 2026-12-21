@@ -1,6 +1,5 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { SHEETS } from "../app/styles";
 
 import { isThemePref, THEME_INIT, THEME_PREFS } from "./theme";
 
@@ -32,12 +31,7 @@ describe("theme", () => {
   });
 
   it("surfaces go through the theme roles, so dark mode reaches them", () => {
-    const app = path.join(process.cwd(), "app");
-    const entry = readFileSync(path.join(app, "globals.css"), "utf8");
-    const sheets = Array.from(entry.matchAll(/@import\s+["'](\.\/[^"']+\.css)["']/g), ([, file]) =>
-      readFileSync(path.join(app, file), "utf8"),
-    );
-    const css = [entry, ...sheets].join("\n");
+    const css = Object.values(SHEETS).join("\n");
     // A white card or menu must be var(--surface), not a fixed white.
     const fixed = css.split("\n").filter((l) => /^\s*background(-color)?:\s*#fff\b/.test(l));
     expect(fixed).toEqual([]);

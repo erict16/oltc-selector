@@ -1,6 +1,10 @@
-/* The selector form: the cards of rows, menus, typed numbers, the two-column
-   layout and the phone result dock. */
+import { css } from "./css";
 
+/**
+ * The selector form: the cards of rows, menus, typed numbers, the two-column
+ * layout and the phone result dock.
+ */
+export const selector = css`
 /* The form is one card; sections inside it are split by a hairline. */
 .sheet {
   border: 1px solid var(--color-card-rule);
@@ -911,3 +915,4 @@ html[data-theme="dark"] .sheet {
 .menu-list * {
   font-weight: var(--selector-weight, 400) !important;
 }
+`;

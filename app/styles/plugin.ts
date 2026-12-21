@@ -1,5 +1,10 @@
-/* The AI 选型插件 page (/plugin/) and the moved /mcp/ and /dsh/ parts it reuses. */
+import { css } from "./css";
+import { SWELL_ECHO_MASK, SWELL_MASK } from "./swell";
 
+/**
+ * The AI 选型插件 page (/plugin/) and the moved /mcp/ and /dsh/ parts it reuses.
+ */
+export const plugin = css`
 /* ── CLI page (2026-11-20 redesign) ───────────────────────────────────
    The release notes' narrow column: a numbered timeline (send this line,
    send the data, get the type), then real questions as a list, then the
@@ -1077,7 +1082,7 @@ body:has(.land.dsh) {
 .plugin-swell {
   transform: translateY(1.375rem);
   height: 100%;
-  mask-image: url("../plugin/swell.svg"), url("../plugin/swell-echo.svg");
+  mask-image: ${SWELL_MASK}, ${SWELL_ECHO_MASK};
   mask-size: 200% 100%, 150% 86%;
   mask-position: 0 center, 0 62%;
   mask-repeat: repeat-x;
@@ -1762,3 +1767,4 @@ html[data-theme="dark"] .plug-mark img.is-dark {
 }
 
 @keyframes plugin-fade { from { opacity: 0; } }
+`;

@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
+  // app/styles builds the page CSS at render time with lightningcss (native).
+  serverExternalPackages: ["lightningcss"],
   basePath,
   assetPrefix: basePath ? `${basePath}/` : undefined,
   env: { NEXT_PUBLIC_BASE_PATH: basePath, NEXT_PUBLIC_EMBED: embed ? "1" : "" },

@@ -39,7 +39,7 @@ export function SwitchSection({
   return (
     <section aria-label={t(lang, "cardSwitch")} className="sheet-section">
       <CardHead title={t(lang, "cardSwitch")} />
-      <div id="switch-fields" className="rows rows-2">
+      <div id="switch-fields" className="rows">
           <Field label={t(lang, "dutyKind")}>
             <FieldSelect
               className={controlClass}

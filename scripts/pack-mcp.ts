@@ -13,8 +13,6 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // OLTC_PACK_DIR: lib/packAudit.test.ts packs into a temp folder, so a test
 // run never overwrites the pack/ that `npm publish ./pack` sends.
 const packDir = process.env.OLTC_PACK_DIR ? path.resolve(process.env.OLTC_PACK_DIR) : path.join(root, "pack");
-// Only that test may pack without the page CSS (CI tests run before the build).
-const testPack = process.env.OLTC_PACK_TEST === "1" && Boolean(process.env.OLTC_PACK_DIR);
 const binDir = path.join(packDir, "bin");
 
 const FORBIDDEN = [
@@ -36,8 +34,8 @@ mkdirSync(binDir, { recursive: true });
 // Bundle the standalone MCP runtime for Node.js 20+.
 /** Build the offline single-file HTML for the MCP App side panel. */
 async function buildPanelHtml() {
-  // Page CSS with IBM Plex inlined; throws when out/ is missing or stale.
-  const appCss = testPack ? "" : panelCss(root);
+  // Page CSS from app/styles with IBM Plex inlined; checked (scripts/panelCss.ts).
+  const appCss = panelCss(root);
   const panelRes = await build({
     entryPoints: [path.join(root, "scripts", "mcp-panel.tsx")],
     bundle: true,

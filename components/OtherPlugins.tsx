@@ -111,7 +111,7 @@ const MARK: Partial<Record<HostId, string>> = {
 function Mark({ id }: { id: HostId }) {
   if (id === "mcp") {
     return (
-      <span className="plug-mark plug-mark-mcp" aria-hidden>
+      <span className="plug-mark" aria-hidden>
         <WrenchScrewdriverIcon className="h-4 w-4" />
       </span>
     );
@@ -183,7 +183,7 @@ export function OtherPlugins({
     host.id === "mcp" ? copy.otherMcp : host.name;
 
   return (
-    <section className="pa" aria-label={copy.plugT}>
+    <section aria-label={copy.plugT}>
       <div className="pa-install">
         <div className="pa-composer">
           {/* On arrival the sentence streams in as an assistant's reply would,

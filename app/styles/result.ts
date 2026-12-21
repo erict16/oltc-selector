@@ -1,6 +1,10 @@
-/* The result card: the type, its coded parts, loads, sketch, cautions,
-   其他可选 and the type's roll and swap motion. */
+import { css } from "./css";
 
+/**
+ * The result card: the type, its coded parts, loads, sketch, cautions,
+ * 其他可选 and the type's roll and swap motion.
+ */
+export const result = css`
 /* Transformer sketch: tap points. */
 .tap-spot:hover .tap-spot-dot,
 .tap-spot:focus-visible .tap-spot-dot {
@@ -1615,3 +1619,4 @@ html[data-theme="dark"] .result-dock {
 .alt-fit > .plate-type {
   font-weight: 500;
 }
+`;

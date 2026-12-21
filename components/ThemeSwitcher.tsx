@@ -67,7 +67,7 @@ export function ThemeSwitcher({ lang }: { lang: Lang }) {
   };
 
   return (
-    <div ref={rootRef} className="lang-switch theme-switch">
+    <div ref={rootRef} className="lang-switch">
       <button
         ref={btnRef}
         type="button"

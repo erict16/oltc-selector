@@ -4,7 +4,7 @@
  * the bottom one left (2026-12-12 Eric). The geometry is Heroicons' own.
  *
  * Each arrow is its own <svg>, stacked, so each can sit on a layer of its
- * own (app/styles/result.css): Safari moved the whole row to a new layer for the
+ * own (app/styles/result.ts): Safari moved the whole row to a new layer for the
  * length of the hover when a path inside one svg moved, and redrew the
  * row's text, which read as the whole row jumping (2026-12-12 Eric).
  */
