@@ -12,6 +12,8 @@ export type DshGuideCopy = {
   title: string;
   lead: string;
   shotAlt: string;
+  /** The cue under the install box that scrolls to the demo video. */
+  demoCue: string;
   copyName: string;
   /** The sentence the top button copies for an AI agent (2026-12-13 Eric). */
   s1t: string;
@@ -48,6 +50,7 @@ const zh: DshGuideCopy = {
   title: "在 AI 助手里选型",
   lead: "把变压器参数发给 AI 助手，查看推荐型号和选型依据",
   shotAlt: "DeepSeek Harness 右侧面板里的选型网页",
+  demoCue: "看演示",
   copyName: "复制安装指令",
   s1t: "添加插件",
   s1b: "在 DeepSeek Harness 的插件页，按名称添加这个插件。",
@@ -82,6 +85,7 @@ const en: DshGuideCopy = {
   title: "OLTC Selector for AI agents",
   lead: "Choose your AI agent and send it the install prompt to start selecting tap changers.",
   shotAlt: "The selector's web page in the DeepSeek Harness side panel",
+  demoCue: "See it in use",
   copyName: "Copy install prompt",
   s1t: "Add the plugin",
   s1b: "On the Plugins page of DeepSeek Harness, add this plugin by name.",
@@ -116,6 +120,7 @@ const vi: DshGuideCopy = {
   title: "OLTC Selector cho trợ lý AI",
   lead: "Chọn trợ lý AI và gửi yêu cầu cài đặt để bắt đầu chọn bộ đổi nấc.",
   shotAlt: "Trang chọn kiểu trong bảng bên của DeepSeek Harness",
+  demoCue: "Xem minh họa",
   copyName: "Sao chép lời nhắn cài đặt",
   s1t: "Thêm plugin",
   s1b: "Trên trang Plugins của DeepSeek Harness, thêm plugin này theo tên.",
@@ -150,6 +155,7 @@ const es: DshGuideCopy = {
   title: "OLTC Selector para agentes AI",
   lead: "Elija su asistente y envíele la instrucción de instalación para seleccionar cambiadores de tomas.",
   shotAlt: "La página del selector en el panel lateral de DeepSeek Harness",
+  demoCue: "Ver la demostración",
   copyName: "Copiar instrucción de instalación",
   s1t: "Añadir el plugin",
   s1b: "En la página de plugins de DeepSeek Harness, añádalo por su nombre.",
@@ -184,6 +190,7 @@ const tr: DshGuideCopy = {
   title: "AI ajanları için OLTC Selector",
   lead: "Kademe değiştirici seçmek için yapay zekâ asistanınıza kurulum isteğini gönderin.",
   shotAlt: "DeepSeek Harness yan panelinde seçici sayfası",
+  demoCue: "Tanıtımı izle",
   copyName: "Kurulum istemini kopyala",
   s1t: "Eklentiyi ekleyin",
   s1b: "DeepSeek Harness eklenti sayfasında bu eklentiyi adıyla ekleyin.",
@@ -218,6 +225,7 @@ const id: DshGuideCopy = {
   title: "OLTC Selector untuk agen AI",
   lead: "Pilih asisten AI dan kirim permintaan instalasi untuk mulai memilih pengubah tap.",
   shotAlt: "Halaman pemilih di panel samping DeepSeek Harness",
+  demoCue: "Lihat peragaan",
   copyName: "Salin perintah pemasangan",
   s1t: "Tambahkan plugin",
   s1b: "Di halaman plugin DeepSeek Harness, tambahkan plugin ini dengan namanya.",

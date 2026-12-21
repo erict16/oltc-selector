@@ -76,6 +76,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "网页只用一种灰和一种蓝，深色模式的底色、文字和强调色都重新调过。",
           "用 AI 选型插件选自耦变时，单相组、高压线端和美标降容量都能正确填。",
           "其他可选的型号下面写出电流和开关设备电压，点「换用」即可换成该型号。",
+          "AI 选型插件页面写明了「看演示」，点它跳到演示视频。",
         ] },
         { kind: "fix", items: [
           "按电流填写的自耦变，打开选型链接时型号与 AI 选型插件的回答一致了。",
@@ -559,6 +560,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "The page uses one grey and one blue; dark mode has new surfaces, text and accent colors.",
           "With the AI Agent Plugin, single-phase banks, HV line-end taps and US reduced capacity are entered correctly.",
           "Other options show each type’s current and Um; “Use” switches to it.",
+          "On the AI Agent Plugin page, “See it in use” jumps to the demo video.",
         ] },
         { kind: "fix", items: [
           "Autotransformers entered by current now open the same type on the page as in the AI Agent Plugin’s answer.",
@@ -1046,6 +1048,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Trang chỉ dùng một màu xám và một màu xanh; chế độ tối có nền, chữ và màu nhấn mới.",
           "Với Plugin AI, bộ ba máy một pha, nấc ở đầu cao áp và giảm công suất kiểu Mỹ đều nhập đúng.",
           "Lựa chọn khác ghi dòng điện và Um từng loại; chọn “Dùng” để đổi sang.",
+          "Trên trang Plugin AI, “Xem minh họa” đưa tới video minh họa.",
         ] },
         { kind: "fix", items: [
           "Máy tự ngẫu nhập theo dòng điện nay mở trên trang đúng loại mà Plugin AI đã trả lời.",
@@ -1531,6 +1534,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "La página usa un gris y un azul; el modo oscuro tiene nuevos fondos, textos y acentos.",
           "Con el complemento AI, bancos monofásicos, tomas en el extremo AT y capacidad reducida de EE. UU. se introducen bien.",
           "Otras opciones muestra corriente y Um de cada tipo; «Usar» cambia a él.",
+          "En la página del complemento AI, «Ver la demostración» lleva al vídeo.",
         ] },
         { kind: "fix", items: [
           "Los autotransformadores introducidos por corriente abren en la página el mismo tipo que da el complemento AI.",
@@ -2018,6 +2022,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Sayfa tek bir gri ve tek bir mavi kullanır; koyu modun zemin, yazı ve vurgu renkleri yenilendi.",
           "AI eklentisiyle tek fazlı gruplar, YG hat ucu kademeleri ve ABD tipi azaltılmış güç doğru girilir.",
           "Diğer seçenekler tip başına akım ve Um gösterir; «Kullan» o tipe geçer.",
+          "AI eklentisi sayfasında «Tanıtımı izle» tanıtım videosuna götürür.",
         ] },
         { kind: "fix", items: [
           "Akımla girilen ototransformatörler sayfada AI eklentisinin verdiği tipi açar.",
@@ -2503,6 +2508,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Halaman hanya memakai satu abu-abu dan satu biru; mode gelap punya latar, teks, dan aksen baru.",
           "Dengan Plugin AI, bank satu fasa, tap di ujung TT, dan kapasitas berkurang ala AS diisi dengan benar.",
           "Opsi lain menampilkan arus dan Um tiap tipe; “Pakai” beralih ke tipe itu.",
+          "Di halaman plugin AI, “Lihat peragaan” membawa ke video peragaan.",
         ] },
         { kind: "fix", items: [
           "Autotrafo yang diisi menurut arus kini membuka tipe yang sama di halaman dengan jawaban Plugin AI.",

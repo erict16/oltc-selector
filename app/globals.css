@@ -2066,59 +2066,27 @@ select.row-control,
   padding-bottom: 1.25rem;
 }
 
-/* 其他可选 (2026-12-21 redesign): a list in the card's own rhythm. A small
-   caption with its count, then rows on hairlines, no box inside the card.
-   Each row shows its action at rest (换用 in the accent, then copy), so it
-   reads as clickable without a hover (the 2026-12-12 point). */
+/* 其他可选 (2026-12-21, second pass: 不要重复设计). One muted caption, rows
+   on hairlines with no hover fill, and one control per row: 换用 and copy
+   joined in a framed group drawn like 复制型号 (same line, radius, shadow). */
 .alts-head {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
   padding-top: 1.125rem;
-  padding-bottom: 0.25rem;
+  padding-bottom: 0.125rem;
   font-size: 0.75rem;
   font-weight: 400;
   letter-spacing: 0.02em;
   color: var(--color-muted);
 }
-.alts-count {
-  display: inline-flex;
-  min-width: 1.25rem;
-  height: 1.125rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: var(--surface-3);
-  padding: 0 0.375rem;
-  font-size: 0.6875rem;
-  color: var(--color-ink-2);
-}
 .alts-list {
   display: flex;
   flex-direction: column;
-  padding-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
 }
 .alts-list > li + li {
   border-top: 1px solid var(--color-line);
 }
 .alt-row {
-  position: relative;
-  margin-inline: -0.75rem;
-  padding-inline: 0.75rem 0.25rem;
-  border-radius: 10px;
-  transition: background-color 150ms ease;
-}
-.alt-row:hover {
-  background: var(--surface-2);
-}
-.alt-row:has(.alt-pick:active) {
-  background: var(--surface-3);
-}
-.alt-pick:focus-visible {
-  outline: none;
-}
-.alt-row:has(.alt-pick:focus-visible) {
-  box-shadow: 0 0 0 2px var(--color-accent);
+  padding-block: 0.75rem;
 }
 .alt-meta {
   display: flex;
@@ -2136,26 +2104,59 @@ select.row-control,
 .alt-meta .is-diff {
   color: var(--color-ink-2);
 }
-.alt-go {
+.alt-actions {
   display: inline-flex;
   flex: none;
+  align-items: stretch;
+  height: 2rem;
+  border: 1px solid var(--color-control-line);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow-control);
+  transition: border-color 150ms ease;
+}
+.alt-actions:hover {
+  border-color: var(--color-muted);
+}
+.alt-use {
+  display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  border-radius: 8px;
-  padding: 0.375rem 0.5rem;
+  padding: 0 0.75rem 0 0.625rem;
+  border-radius: 8px 0 0 8px;
   font-size: 0.8125rem;
-  color: var(--color-accent);
-  transition: background-color 150ms ease;
+  color: var(--color-ink-2);
+  transition: color 150ms ease;
 }
-.alt-row:hover .alt-go {
-  background: color-mix(in srgb, var(--color-accent) 8%, var(--surface));
+.alt-use:hover {
+  color: var(--color-ink);
+}
+.alt-use:active {
+  transform: scale(0.97);
+}
+.alt-use:focus-visible,
+.alt-actions .copy-swap:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+.alt-actions .copy-swap {
+  height: auto;
+  min-width: 2.25rem;
+  border-left: 1px solid var(--color-line);
+  border-radius: 0 8px 8px 0;
+}
+@media (max-width: 639px) {
+  .alt-use {
+    min-width: 2.75rem;
+    justify-content: center;
+    padding: 0;
+  }
+  .alt-actions {
+    height: 2.75rem;
+  }
 }
 .alt-pick-icon {
   color: currentColor;
-}
-.alt-row:hover .alt-pick-icon,
-.alt-pick:focus-visible .alt-pick-icon {
-  color: var(--color-accent);
 }
 /* On hover each swap arrow reaches out a little, the top one right and
    the bottom one left, and goes back on leave (2026-12-12 Eric). */
@@ -2176,12 +2177,12 @@ select.row-control,
   will-change: transform;
   transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.alt-row:hover .alt-pick-icon .swap-r,
-.alt-pick:focus-visible .alt-pick-icon .swap-r {
+.alt-use:hover .alt-pick-icon .swap-r,
+.alt-use:focus-visible .alt-pick-icon .swap-r {
   transform: translateX(2.5px);
 }
-.alt-row:hover .alt-pick-icon .swap-l,
-.alt-pick:focus-visible .alt-pick-icon .swap-l {
+.alt-use:hover .alt-pick-icon .swap-l,
+.alt-use:focus-visible .alt-pick-icon .swap-l {
   transform: translateX(-2.5px);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -5324,14 +5325,46 @@ body:has(.land.dsh) {
   bottom: clamp(1.25rem, 4vh, 3rem);
   left: 50%;
   transform: translateX(-50%);
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
   color: var(--color-muted);
-  border-radius: 50%;
+  transition: color 200ms ease;
 }
-.plugin-next:hover { color: var(--color-ink); background: var(--surface-3); }
+/* The line, and a bead that runs down it. */
+.plugin-next i {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 2.5rem;
+  overflow: hidden;
+  background: rgb(var(--ink-rgb) / 0.14);
+  transition: background-color 200ms ease;
+}
+.plugin-next i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 0.875rem;
+  background: currentColor;
+}
+.plugin-next:hover { color: var(--color-ink); }
+.plugin-next:hover i { background: rgb(var(--ink-rgb) / 0.24); }
+.plugin-next:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+@keyframes demo-bead {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(2.875rem); }
+}
 .plugin-demo {
   scroll-margin-top: clamp(5rem, 12vh, 9rem);
   view-timeline-name: --demo-entry;
@@ -5340,11 +5373,8 @@ body:has(.land.dsh) {
   from { opacity: 0; transform: perspective(85rem) translateY(.75rem) rotateX(-4deg) scale(.96); }
   to { opacity: 1; transform: none; }
 }
-@keyframes demo-hint {
-  50% { transform: translateY(.45rem); }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .plugin-next svg { animation: demo-hint 4.2s ease-in-out infinite; }
+  .plugin-next i::after { animation: demo-bead 2.4s cubic-bezier(.45,0,.25,1) infinite; }
   @supports (animation-timeline: view()) {
     .plugin-demo .dsh-show {
       animation: demo-enter cubic-bezier(.2,.65,.35,1) both;
@@ -6363,17 +6393,21 @@ html[data-theme="dark"] .plug-mark img.is-dark {
   font-variant-numeric: tabular-nums;
   letter-spacing: normal;
 }
-/* The share bar takes the room left in a check row, the figure at its end. */
+/* The share bar sits at the row's end, at most 8 rem, with room between it
+   and the comparison (2026-12-21 Eric: bar 占比少一点，留一点 padding). */
+.wk-share {
+  justify-content: flex-end;
+  padding-left: 2rem;
+}
 .wk-share-bar {
-  flex: 1;
+  flex: 0 1 8rem;
   min-width: 2.5rem;
-  max-width: none;
+  max-width: 8rem;
   width: auto;
 }
 .wk-share .num {
   min-width: 2.5rem;
   text-align: right;
-  margin-left: auto;
 }
 @container (max-width: 31rem) {
   .wk-share-bar {
