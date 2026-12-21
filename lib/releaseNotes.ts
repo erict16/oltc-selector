@@ -76,7 +76,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "网页只用一种灰和一种蓝，深色模式的底色、文字和强调色都重新调过。",
           "用 AI 选型插件选自耦变时，单相组、高压线端和美标降容量都能正确填。",
           "其他可选的每个型号旁边有「换用」，点它即可换成该型号。",
-          "页面底色改为中性灰，不再偏蓝；黄色提醒框的颜色更淡。",
+          "页面底色改为中性灰，不再偏蓝。",
         ] },
         { kind: "fix", items: [
           "按电流填写的自耦变，打开选型链接时型号与 AI 选型插件的回答一致了。",
@@ -560,7 +560,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "The page uses one grey and one blue; dark mode has new surfaces, text and accent colors.",
           "With the AI Agent Plugin, single-phase banks, HV line-end taps and US reduced capacity are entered correctly.",
           "Each type in Other options has a “Use” button that switches to it.",
-          "Page greys are neutral, no blue tint; the yellow notes are paler.",
+          "Page greys are neutral now, with no blue tint.",
         ] },
         { kind: "fix", items: [
           "Autotransformers entered by current now open the same type on the page as in the AI Agent Plugin’s answer.",
@@ -1048,7 +1048,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Trang chỉ dùng một màu xám và một màu xanh; chế độ tối có nền, chữ và màu nhấn mới.",
           "Với Plugin AI, bộ ba máy một pha, nấc ở đầu cao áp và giảm công suất kiểu Mỹ đều nhập đúng.",
           "Mỗi mã trong Lựa chọn khác có nút “Dùng” để đổi sang mã đó.",
-          "Nền trang dùng xám trung tính, hết ánh xanh; ô lưu ý vàng nhạt hơn.",
+          "Nền trang dùng xám trung tính, hết ánh xanh.",
         ] },
         { kind: "fix", items: [
           "Máy tự ngẫu nhập theo dòng điện nay mở trên trang đúng loại mà Plugin AI đã trả lời.",
@@ -1534,7 +1534,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "La página usa un gris y un azul; el modo oscuro tiene nuevos fondos, textos y acentos.",
           "Con el complemento AI, bancos monofásicos, tomas en el extremo AT y capacidad reducida de EE. UU. se introducen bien.",
           "Cada tipo en Otras opciones tiene «Usar» para cambiar a él.",
-          "Grises neutros sin tinte azul; los avisos amarillos son más suaves.",
+          "Los grises de la página son neutros, sin tinte azul.",
         ] },
         { kind: "fix", items: [
           "Los autotransformadores introducidos por corriente abren en la página el mismo tipo que da el complemento AI.",
@@ -2022,7 +2022,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Sayfa tek bir gri ve tek bir mavi kullanır; koyu modun zemin, yazı ve vurgu renkleri yenilendi.",
           "AI eklentisiyle tek fazlı gruplar, YG hat ucu kademeleri ve ABD tipi azaltılmış güç doğru girilir.",
           "Diğer seçeneklerdeki her tipin yanında o tipe geçen «Kullan» var.",
-          "Sayfa grileri nötr, mavi ton yok; sarı uyarılar daha soluk.",
+          "Sayfa grileri artık nötr, mavi ton yok.",
         ] },
         { kind: "fix", items: [
           "Akımla girilen ototransformatörler sayfada AI eklentisinin verdiği tipi açar.",
@@ -2508,7 +2508,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Halaman hanya memakai satu abu-abu dan satu biru; mode gelap punya latar, teks, dan aksen baru.",
           "Dengan Plugin AI, bank satu fasa, tap di ujung TT, dan kapasitas berkurang ala AS diisi dengan benar.",
           "Tiap tipe di Opsi lain punya tombol “Pakai” untuk beralih ke tipe itu.",
-          "Abu-abu halaman kini netral tanpa rona biru; catatan kuning lebih pucat.",
+          "Abu-abu halaman kini netral tanpa rona biru.",
         ] },
         { kind: "fix", items: [
           "Autotrafo yang diisi menurut arus kini membuka tipe yang sama di halaman dengan jawaban Plugin AI.",

@@ -30,7 +30,7 @@
   --color-graphite: #18181b;
   --color-ok: #23744d;
   --color-warn: #8d5d1c;
-  --color-warn-bg: #fcf7ef;
+  --color-warn-bg: #fdf6e8;
   --color-danger: #a83630;
   --color-err: #a83630;
   --radius-sm: 6px;
@@ -60,7 +60,7 @@
   --sketch-dot: #e3e3e6;
   --land-band-end: #f6f6f7;
   --land-title-end: #3f3f46;
-  --caution-ink: #5a3f1d;
+  --caution-ink: #5e411d;
   --now-bg: color-mix(in srgb, var(--color-accent) 9%, var(--surface));
   --now-ink: var(--color-accent);
   --pulse-hi: var(--color-accent);
@@ -2043,9 +2043,8 @@ select.row-control,
 }
 .page .caution-list {
   padding: 0.75rem 1rem;
-  /* A faint amber edge (2026-12-21): the paler ground still reads as a
-     caution on white and on charcoal, without a yellow block. */
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-warn) 16%, transparent);
+  /* Warm ground, no edge: an amber hairline made it a box in a box and
+     Eric found it uglier (2026-12-21). */
 }
 /* Phones: a little less inside, so a one-line caution stays one line on a
    375 px screen (2026-12-12 Eric). */
@@ -5068,7 +5067,7 @@ html[data-theme="dark"] {
   --color-graphite: #ececee;
   --color-ok: #84bd9e;
   --color-warn: #e0b67b;
-  --color-warn-bg: rgb(224 182 123 / 0.07);
+  --color-warn-bg: rgb(224 182 123 / 0.08);
   --color-danger: #ea8881;
   --color-err: #ea8881;
   --color-page: #111113;
