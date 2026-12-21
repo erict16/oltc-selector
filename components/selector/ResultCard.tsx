@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import {
   ArrowRightIcon,
   CheckCircleIcon,
+  ExclamationCircleIcon,
   ExclamationTriangleIcon,
   PencilSquareIcon,
   ShieldCheckIcon,
@@ -143,7 +144,7 @@ export function ResultCard({
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <div className={cx("flex flex-wrap items-center justify-between gap-x-3 gap-y-2", needsData && "result-status-pair")}>
                 <div className="result-badges">
                   <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
                     {showsMinimumLabel(loose) ? null : (
@@ -151,7 +152,12 @@ export function ResultCard({
                     )}
                     {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
                   </span>
-                  {needsData && <span className="result-data-note">{t(lang, "needMore")}</span>}
+                  {needsData && (
+                    <span className="plate-badge result-data-note">
+                      <ExclamationCircleIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
+                      {t(lang, "needMore")}
+                    </span>
+                  )}
                 </div>
                 <span className="no-print flex flex-wrap items-center gap-2">
                   <CopyButton
