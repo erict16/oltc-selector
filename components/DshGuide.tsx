@@ -30,7 +30,7 @@ import { DOWNLOAD_VERSION, MCP_FILE_SIZE, MCP_DOCS_URL, MCP_FILES, MCP_IMAGE, mc
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const DEMO_W = 1600;
-const DEMO_H = 1026;
+const DEMO_H = 1040;
 
 const URL_EXAMPLE = "http://<server>:8787/mcp";
 const TOKEN = "change-me";

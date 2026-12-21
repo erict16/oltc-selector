@@ -71,6 +71,9 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "AI 选型插件的侧边面板带上了自己的字体，型号不再显示成宋体。",
         ] },
+        { kind: "imp", items: [
+          "AI 插件页换了新演示视频：自耦变和 SHZVIII 各选一台。",
+        ] },
       ],
     },
     {
@@ -564,6 +567,9 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "The AI plugin panel ships its own fonts, so types no longer show in SimSun.",
+        ] },
+        { kind: "imp", items: [
+          "New AI plugin demo: an autotransformer and an SHZVIII, working opened.",
         ] },
       ],
     },
@@ -1063,6 +1069,9 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Bảng plugin AI có sẵn phông chữ riêng, mã loại không còn hiện bằng SimSun.",
         ] },
+        { kind: "imp", items: [
+          "Video demo mới: một MBA tự ngẫu và một SHZVIII, mở phần cách tính.",
+        ] },
       ],
     },
     {
@@ -1558,6 +1567,9 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "El panel del plugin de IA trae sus fuentes; los tipos ya no salen en SimSun.",
+        ] },
+        { kind: "imp", items: [
+          "Nuevo vídeo del plugin: un autotransformador y un SHZVIII, con el cálculo.",
         ] },
       ],
     },
@@ -2057,6 +2069,9 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "AI eklenti paneli kendi yazı tiplerini taşıyor; tipler artık SimSun değil.",
         ] },
+        { kind: "imp", items: [
+          "Yeni eklenti videosu: bir ototransformatör ve bir SHZVIII, hesap açık.",
+        ] },
       ],
     },
     {
@@ -2552,6 +2567,9 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "Panel plugin AI membawa font sendiri, tipe tidak lagi tampil dengan SimSun.",
+        ] },
+        { kind: "imp", items: [
+          "Video plugin baru: satu autotrafo dan satu SHZVIII, hitungan terbuka.",
         ] },
       ],
     },

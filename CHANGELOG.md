@@ -2,6 +2,7 @@
 
 ## 3.5.5 (2026-12-21)
 
+- `/plugin/` demo video remade in Antigravity (DeepSeek Harness is not on this machine): SFZ-240000/220 → SHZVIII-1000Y/72.5B-10193W, then OSFSZ-240000/220 autotransformer → 3xVCMI-800/170C-10193W, 计算过程 opened in the side panel each time; Chinese 55 s, English 58 s, 1600×1040 (`DEMO_H`), posters re-made, alt text names Antigravity.
 - 计算过程 toggle icon: Heroicons `VariableIcon` (x in brackets) instead of `CalculatorIcon`, whose keypad blurred at 18 px.
 - Styles in TypeScript, no Tailwind or PostCSS build: each area's sheet is a `css` string in `app/styles/*.ts`; `app/styles/index.ts` lowers and minifies them with lightningcss (Tailwind 4's own browser targets) and the site serves them as `/app.css` (`app/app.css/route.ts`, static at build, hashed link). `app/styles/tailwind.ts` keeps the reset and only the utilities in use, as Tailwind 4.3.3 compiled them; `lib/styles.test.ts` fails on any class a component names that no sheet defines (it found six dead ones, removed). The swell masks are data URLs from `app/styles/swell.ts`. 40 views (8 pages, light/dark, 1440/390, menu and 计算过程 open) match the Tailwind build pixel for pixel.
 - IBM Plex through next/font (`app/fonts.ts`): same subsets and unicode-ranges, Latin Sans preloaded, hashed and cached with the build. The MCP panel takes its CSS from `app/styles` directly, so `pack:mcp` no longer needs a page build.
