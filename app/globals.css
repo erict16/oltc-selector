@@ -2259,24 +2259,20 @@ select.row-control,
   color: var(--color-ink);
   white-space: nowrap;
 }
-/* The version as an edition mark on the name (2026-12-21 Eric: 做的 wow
-   一点): no pill, Plex Mono, raised to the name's cap line, in the accent.
-   It still opens the release notes; hover takes it to ink. */
 .page .topbar-version {
-  position: relative;
-  top: -0.3125rem;
-  margin-left: -0.5rem;
-  padding: 0.125rem 0.1875rem;
-  border-radius: 4px;
-  font-family: var(--font-mono);
+  display: inline-flex;
+  height: 1.375rem;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--surface-3);
+  padding: 0 0.5rem;
   font-size: 0.6875rem;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: var(--color-accent);
-  transition: color 150ms ease;
+  font-weight: 500;
+  color: var(--color-muted);
+  transition: background-color 150ms ease, color 150ms ease;
 }
 .page .topbar-version:hover {
+  background: var(--surface-hover);
   color: var(--color-ink);
 }
 .page .topbar-nav a {
@@ -2313,6 +2309,7 @@ select.row-control,
   /* Keep the name and version together without clipping the last letters. */
   .page .topbar > div,
   .page .topbar > div > :first-child { gap: .375rem; }
+  .page .topbar-version { padding-inline: .375rem; }
   .lang-btn.has-label { padding-inline: .375rem; gap: .25rem; }
   .brand-name { font-size: .9375rem; }
 }

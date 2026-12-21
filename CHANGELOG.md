@@ -23,7 +23,6 @@
 - 需要提供更多参数 is now 需要更多工况参数 (all six languages): a warm pill beside the badge that slides in and pings its dot three times.
 - The AI plugin page has an arrival sequence: the background surfaces, the title rises piece by piece out of a blur, the install box lifts in, its sentence streams in, a light crosses the copy button, then the links and the chevron.
 - Dropdowns open already on the current value (the scroll is set before paint; it used to show the top for a frame and jump). The frame unrolls from the control, rows ripple out from the value, and the list folds away on close.
-- The version beside the name is an edition mark: no pill, Plex Mono, raised to the cap line, in the accent; it still opens the release notes.
 - Greys are neutral in light and dark (the slate-blue tint is gone; cobalt is the only colour that marks something). The 3.5.4 and 3.5.x test notes no longer cite orders.
 
 ## 3.5.3 (2026-12-20)
