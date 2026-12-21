@@ -1,3 +1,4 @@
+import type { reviewDuty } from "@/lib/dutyReview";
 import { parseTypeString } from "@/lib/parseType";
 import type { FormState } from "@/lib/formState";
 import type { Lang } from "@/lib/types";
@@ -56,14 +57,41 @@ const TAGS: Record<Lang, string> = {
   id: "Perlu data kondisi kerja",
 };
 
-/** The tag beside the margin badge: only 需要更多工况参数 (2026-12-21 Eric renamed it from 需要提供更多参数). 请核对订货表和接线图
- *  and 不满足工况 were dropped (2026-12-18 Eric): most people selecting have
- *  no OS or wiring diagram yet, and a type that does not fit is simply not
- *  given. The MCP still reports those statuses for explain_type. */
+// The result page uses the same terms as the insulation and load fields.
+const PURPOSE_ZH: Partial<Record<number, string>> = {
+  0: "确认开关位置和通过电流",
+  1: "核对各档电流和级电压是否超限",
+  2: "确定开关设备电压等级",
+  4: "核对开关的过载能力",
+};
+
+/** Show just the checks that triggered the note. The full review also asks
+ * for routine verification data, which need not change the selected type. */
 export function dataTag(
   lang: Lang,
-  r: { status: "screened" | "conditional" | "outside" | "verify_wiring"; atRisk: boolean } | null,
-): { level: "data"; text: string } | null {
-  if (!r || r.status === "outside" || r.status === "screened" || !r.atRisk) return null;
-  return { level: "data", text: TAGS[lang] ?? TAGS.en };
+  review: ReturnType<typeof reviewDuty>,
+  neutralEstimate: boolean,
+  assumedAutoEarth: boolean,
+) {
+  if (!review || review.status === "outside" || review.status === "screened") return null;
+  const rows = review.requirements.filter(({ item }) => {
+    switch (item) {
+      case 0: // Winding diagram
+      case 1: // Tap table
+        return neutralEstimate;
+      case 2: // Earth withstand
+        return assumedAutoEarth;
+      case 4: // Overload
+        return review.nearLimit;
+      default:
+        return false;
+    }
+  });
+  if (!rows.length) return null;
+  return {
+    text: TAGS[lang],
+    rows: lang === "zh"
+      ? rows.map((row) => ({ ...row, purpose: PURPOSE_ZH[row.item] ?? row.purpose }))
+      : rows,
+  };
 }

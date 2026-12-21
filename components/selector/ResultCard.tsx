@@ -3,10 +3,11 @@
 import { autoFilledNotes, dataTag } from "./autoFilled";
 import { reviewDuty } from "@/lib/dutyReview";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import {
   ArrowRightIcon,
   CheckCircleIcon,
+  ChevronDownIcon,
   ExclamationTriangleIcon,
   PencilSquareIcon,
   ShieldCheckIcon,
@@ -102,19 +103,18 @@ export function ResultCard({
   const review = primary && sized && !isOctc
     ? reviewDuty(sized, primary.model, lang, duty.umAssumed, !!duty.common)
     : null;
-  // Beside the margin badge (2026-12-18 Eric). 需要更多工况参数
-  // only when the missing data could change the type: current near the
-  // rating or a neutral estimate. Short-circuit data is missing on nearly
-  // every duty and would make the tag meaningless.
-  const tag = dataTag(lang, review && {
-    status: review.status,
-    // An autotransformer tap with no stated earth insulation: orders of the
-    // same voltages took 170 and 252, so the class may change the type.
-    atRisk:
-      review.nearLimit ||
-      !!duty.common ||
-      (form.kind === "auto" && form.tapPoint !== "neutral" && !!duty.umAssumed),
-  });
+  const tag = dataTag(
+    lang,
+    review,
+    !!duty.common,
+    form.kind === "auto" && form.tapPoint !== "neutral" && !!duty.umAssumed,
+  );
+  const noteId = useId();
+  const [showNeeds, setShowNeeds] = useState(false);
+  const hasNeeds = !!tag;
+  useEffect(() => {
+    if (!hasNeeds) setShowNeeds(false);
+  }, [hasNeeds]);
   const alerts = [...cautions, ...autoFilledNotes(lang, form, primary?.model, cautions, isOctc, sized?.umKv)];
   const waiting = !primary && emptyKey === "needInput";
   const steps = useMemo(() => (primary && sized ? webFormulaSteps(duty, sized, primary) : []), [duty, sized, primary]);
@@ -151,7 +151,7 @@ export function ResultCard({
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <div className={cx("flex flex-wrap items-center justify-between gap-x-3 gap-y-2", tag && "result-with-note")}>
                 <div className="result-badges">
                   <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
                     {showsMinimumLabel(loose) ? null : (
@@ -160,9 +160,16 @@ export function ResultCard({
                     {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
                   </span>
                   {tag && (
-                    <span className="result-data-note" data-level={tag.level}>
+                    <button
+                      type="button"
+                      className="result-data-note"
+                      aria-expanded={showNeeds}
+                      aria-controls={noteId}
+                      onClick={() => setShowNeeds((open) => !open)}
+                    >
                       {tag.text}
-                    </span>
+                      <ChevronDownIcon strokeWidth={1.8} aria-hidden />
+                    </button>
                   )}
                 </div>
                 <span className="no-print flex flex-wrap items-center gap-2">
@@ -174,6 +181,20 @@ export function ResultCard({
                   />
                 </span>
               </div>
+              {tag && (
+                <div id={noteId} className={cx("row-reveal", showNeeds && "is-open")} inert={!showNeeds}>
+                  <div>
+                    <dl className="result-needs">
+                      {tag.rows.map(({ item, parameter, purpose }) => (
+                        <div key={item}>
+                          <dt>{parameter}</dt>
+                          <dd>{purpose}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                </div>
+              )}
               <RollingType
                 text={displayModel(primary.model, naming)}
                 picked={pickedModel === primary.model}

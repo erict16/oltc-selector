@@ -20,7 +20,7 @@
 - Terms and Privacy rewritten in plain words (six languages) and checked against the code: the AI plugin and its update check are covered, the retired command-line tool is gone. New layout: lead, three key points, sections with a sticky contents list.
 - 其他可选 on phones: two bare icons instead of the framed pair. Step 5 legend drops 开关 / switch (the step title already says the type's ratings).
 - Tie-in resistor caution is a reminder, not theory (2026-12-21 Eric): "正反调/粗细调是否要加电位电阻需按绕组电容核算，订货时请提供调压绕组布置和电容。" The limits from the technical data (35 kV combined, 15 kV compound) stay in the engine comment; 110 kV only gates where it shows.
-- 需要提供更多参数 is now 需要更多工况参数 (all six languages): a warm pill beside the badge that slides in and pings its dot three times.
+- 需要提供更多参数 is now 需要更多工况参数 (all six languages): open the note beside the rating to see which parameters could affect the type and why they matter.
 - The AI plugin page has an arrival sequence: the background surfaces, the title rises piece by piece out of a blur, the install box lifts in, its sentence streams in, a light crosses the copy button, then the links and the chevron.
 - Dropdowns open already on the current value (the scroll is set before paint; it used to show the top for a frame and jump). The frame unrolls from the control, rows ripple out from the value, and the list folds away on close.
 - Greys are neutral in light and dark (the slate-blue tint is gone; cobalt is the only colour that marks something). The 3.5.4 and 3.5.x test notes no longer cite orders.
