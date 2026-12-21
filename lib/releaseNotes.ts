@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.5.5": { day: "2026-12-21" },
   "3.5.4": { day: "2026-12-21" },
   "3.5.3": { day: "2026-12-20", image: "/changelog/v3.5.3.webp", size: [2314, 1472] },
   "3.5.1": { day: "2026-12-19", image: "/changelog/v3.5.1.webp", size: [1600, 849] },
@@ -62,6 +63,16 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.5.5",
+      date: "2026-12",
+      title: "插件面板字体修复",
+      groups: [
+        { kind: "fix", items: [
+          "AI 选型插件的侧边面板带上了自己的字体，型号不再显示成宋体。",
+        ] },
+      ],
+    },
     {
       version: "3.5.4",
       date: "2026-12",
@@ -546,6 +557,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.5.5",
+      date: "2026-12",
+      title: "Plugin panel fonts fixed",
+      groups: [
+        { kind: "fix", items: [
+          "The AI plugin panel ships its own fonts, so types no longer show in SimSun.",
+        ] },
+      ],
+    },
     {
       version: "3.5.4",
       date: "2026-12",
@@ -1035,6 +1056,16 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.5.5",
+      date: "2026-12",
+      title: "Sửa phông chữ bảng plugin",
+      groups: [
+        { kind: "fix", items: [
+          "Bảng plugin AI có sẵn phông chữ riêng, mã loại không còn hiện bằng SimSun.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.4",
       date: "2026-12",
       title: "Chọn cho máy tự ngẫu chính xác hơn, trang gọn màu hơn",
@@ -1520,6 +1551,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.5.5",
+      date: "2026-12",
+      title: "Fuentes del panel del plugin corregidas",
+      groups: [
+        { kind: "fix", items: [
+          "El panel del plugin de IA trae sus fuentes; los tipos ya no salen en SimSun.",
+        ] },
+      ],
+    },
     {
       version: "3.5.4",
       date: "2026-12",
@@ -2009,6 +2050,16 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.5.5",
+      date: "2026-12",
+      title: "Eklenti paneli yazı tipleri düzeltildi",
+      groups: [
+        { kind: "fix", items: [
+          "AI eklenti paneli kendi yazı tiplerini taşıyor; tipler artık SimSun değil.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.4",
       date: "2026-12",
       title: "Daha isabetli ototransformatör seçimi, daha sade bir sayfa",
@@ -2494,6 +2545,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.5.5",
+      date: "2026-12",
+      title: "Font panel plugin diperbaiki",
+      groups: [
+        { kind: "fix", items: [
+          "Panel plugin AI membawa font sendiri, tipe tidak lagi tampil dengan SimSun.",
+        ] },
+      ],
+    },
     {
       version: "3.5.4",
       date: "2026-12",

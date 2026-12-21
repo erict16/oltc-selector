@@ -2,14 +2,19 @@
  * Bundle the plugin MCP runtime into pack/ for npm publish.
  * Must not include list RMB, coefficients, or quote fixtures.
  */
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, buildSync } from "esbuild";
 import { MARKET_ENTRIES } from "./oltc-setup";
+import { panelCss } from "./panelCss";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const packDir = path.join(root, "pack");
+// OLTC_PACK_DIR: lib/packAudit.test.ts packs into a temp folder, so a test
+// run never overwrites the pack/ that `npm publish ./pack` sends.
+const packDir = process.env.OLTC_PACK_DIR ? path.resolve(process.env.OLTC_PACK_DIR) : path.join(root, "pack");
+// Only that test may pack without the page CSS (CI tests run before the build).
+const testPack = process.env.OLTC_PACK_TEST === "1" && Boolean(process.env.OLTC_PACK_DIR);
 const binDir = path.join(packDir, "bin");
 
 const FORBIDDEN = [
@@ -31,15 +36,8 @@ mkdirSync(binDir, { recursive: true });
 // Bundle the standalone MCP runtime for Node.js 20+.
 /** Build the offline single-file HTML for the MCP App side panel. */
 async function buildPanelHtml() {
-  const cssDir = path.join(root, "out", "_next", "static", "css");
-  let appCss = "";
-  if (existsSync(cssDir)) {
-    appCss = readdirSync(cssDir)
-      .filter((f) => f.endsWith(".css"))
-      .map((f) => readFileSync(path.join(cssDir, f), "utf8"))
-      .join("\n")
-      .replace(/@font-face\{[^}]*\}/g, "");
-  }
+  // Page CSS with IBM Plex inlined; throws when out/ is missing or stale.
+  const appCss = testPack ? "" : panelCss(root);
   const panelRes = await build({
     entryPoints: [path.join(root, "scripts", "mcp-panel.tsx")],
     bundle: true,
@@ -82,7 +80,7 @@ async function buildPanelHtml() {
 #root{height:100%}
 .mcp-panel-wrap{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;background:var(--bg,var(--color-background-primary,#fff))}
 .mcp-panel-bar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border,var(--color-border-primary,#e5e7eb));background:var(--surface,var(--color-background-secondary,#f9fafb));flex-shrink:0}
-.mcp-panel-model{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;color:var(--ink,var(--color-text-primary,#1f1f1f));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcp-panel-model{font-family:var(--font-mono,"Cascadia Mono",Consolas,ui-monospace,monospace);font-size:12px;font-weight:600;color:var(--ink,var(--color-text-primary,#1f1f1f));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mcp-panel-note{font-size:12px;color:var(--muted,var(--color-text-tertiary,#6b7280))}
 .mcp-panel-send{margin-left:auto;font:inherit;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--border,var(--color-border-primary,#d1d5db));background:var(--surface,var(--color-background-primary,#fff));color:var(--ink,var(--color-text-primary,#1f1f1f));cursor:pointer;flex-shrink:0}
 .mcp-panel-send:hover{opacity:.85}
@@ -116,8 +114,10 @@ const panelHtml = await buildPanelHtml();
     format: "esm",
     target: "node20",
     outfile: outFile,
-    define: { __MCP_PANEL_HTML__: JSON.stringify(panelHtml) },
-    banner: { js: 'import { createRequire as __cr } from "node:module"; const require = __cr(import.meta.url);' },
+    // The panel once, in the banner: a define of the string itself is pasted at
+    // every use in lib/mcp.ts (twice), doubling the inlined fonts.
+    define: { __MCP_PANEL_HTML__: "__oltcPanelHtml" },
+    banner: { js: 'import { createRequire as __cr } from "node:module"; const require = __cr(import.meta.url);\nconst __oltcPanelHtml = ' + JSON.stringify(panelHtml) + ";" },
     legalComments: "none",
   });
 
@@ -126,6 +126,8 @@ const panelHtml = await buildPanelHtml();
     bundled = "#!/usr/bin/env node\n" + bundled;
     writeFileSync(outFile, bundled);
   }
+  const panels = bundled.split("<title>OLTC Selector</title>").length - 1;
+  if (panels !== 1) throw new Error(`pack: ${file} holds the panel ${panels} times, not once`);
   for (const needle of FORBIDDEN) {
     if (bundled.includes(needle)) {
       throw new Error(`pack leak: bundled ${file} contains ${needle}`);

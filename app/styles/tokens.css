@@ -6,7 +6,8 @@
      system face. Mono only for type strings. */
   --font-sans: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei",
     "Noto Sans CJK SC", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", "Cascadia Mono", Consolas,
+    "SF Mono", Menlo, ui-monospace, monospace;
   --font-type: var(--font-sans);
   /* Colour (2026-12-21): one cool ink scale, one cobalt accent, and the
      status hues only where the user must act. Every other place (bars,

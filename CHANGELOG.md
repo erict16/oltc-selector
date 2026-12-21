@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.5.5 (2026-12-21)
+
+- MCP App panel fonts: `scripts/pack-mcp.ts` stripped every `@font-face` from the page CSS, so the offline panel had no IBM Plex and Chinese Windows drew type strings in SimSun (wide gaps after the decimal point). `scripts/panelCss.ts` now inlines the Plex woff2 files and every other url() (the `/plugin/` swell masks) as data URLs (KaTeX faces stay out; the panel uses MathML) and refuses to pack when out/ is missing or older than `app/` and `components/`, a face is missing, any url() is not a data URL, or `--font-mono` lacks a Windows fallback. `pack:mcp` runs `next build` first; the release workflow used to pack with no out/ at all, which left the panel without page CSS.
+- `--font-mono` falls back to Cascadia Mono / Consolas / SF Mono / Menlo before `monospace` (the generic maps to SimSun on Chinese Windows).
+- The panel HTML sits once in `oltc-mcp.js` (a banner constant; the define pasted it at both uses in `lib/mcp.ts`): 4.2 MB with fonts, was 5.5 MB without. The pack stops if it appears more than once.
+- `lib/packAudit.test.ts` packs into a temp folder (`OLTC_PACK_DIR`), so `npm test` no longer overwrites the `pack/` that `npm publish ./pack` sends; `lib/panelCss.test.ts` covers the checks.
+
 ## 3.5.4 (2026-12-21)
 
 - Autotransformer stress bench (`lib/autoStress.test.ts`): 48 duties written as customer inquiries from IEC 60214-2, published maker guides and tenders, and 13 own orders (no names); hand-worked keys, then five blind agents answered through the plugin. Every row also checks the page link opens the same type.

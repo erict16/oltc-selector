@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -9,7 +10,9 @@ import { APP_VERSION } from "./appVersion";
 import { commercialTypeExists } from "./typeExists";
 
 const root = process.cwd();
-const bin = path.join(root, "pack", "bin", "oltc-mcp.js");
+// A temp folder, never pack/: a test run must not replace what `npm publish ./pack` sends.
+const packDir = mkdtempSync(path.join(tmpdir(), "oltc-pack-"));
+const bin = path.join(packDir, "bin", "oltc-mcp.js");
 
 describe("selection-only pack", () => {
   it("exports only the plugin runtime", () => {
@@ -17,20 +20,22 @@ describe("selection-only pack", () => {
     const pack = spawnSync(process.execPath, [viteNode, path.join(root, "scripts", "pack-mcp.ts")], {
       cwd: root,
       encoding: "utf8",
+      // OLTC_PACK_TEST: no page CSS needed (CI tests run before the build); lib/panelCss.test.ts covers it.
+      env: { ...process.env, OLTC_PACK_DIR: packDir, OLTC_PACK_TEST: "1" },
     });
     expect(pack.status, pack.stderr + pack.stdout).toBe(0);
     expect(existsSync(bin)).toBe(true);
     const packedPkg = JSON.parse(
-      readFileSync(path.join(root, "pack", "package.json"), "utf8"),
+      readFileSync(path.join(packDir, "package.json"), "utf8"),
     );
     expect(packedPkg.name).toBe("oltc-selector");
     expect(packedPkg.version).toBe(APP_VERSION);
     expect(packedPkg.bin).toEqual({ "oltc-mcp": "bin/oltc-mcp.js" });
     // market/: the plugin for `oltc-mcp setup <agent>` (#149).
     expect(packedPkg.files).toEqual(["bin/oltc-mcp.js", "market", "README.md", "LICENSE"]);
-    expect(existsSync(path.join(root, "pack", "market", "plugins", "oltc-selector", "skills", "tap-changer-selection", "SKILL.md"))).toBe(true);
+    expect(existsSync(path.join(packDir, "market", "plugins", "oltc-selector", "skills", "tap-changer-selection", "SKILL.md"))).toBe(true);
     for (const entry of MARKET_ENTRIES) {
-      expect(existsSync(path.join(root, "pack", "market", entry)), entry).toBe(true);
+      expect(existsSync(path.join(packDir, "market", entry)), entry).toBe(true);
     }
     const js = readFileSync(bin, "utf8");
     expect(js).not.toMatch(/listRmb|basePrices\.data\.json|quoteCases/);
@@ -38,7 +43,7 @@ describe("selection-only pack", () => {
 
   // Runs after the test above has packed. The MCP file stands alone: no node_modules beside it.
   it("bundles oltc-mcp.js, which answers over stdio for OLTC and OCTC", async () => {
-    const mcpBin = path.join(root, "pack", "bin", "oltc-mcp.js");
+    const mcpBin = bin;
     expect(existsSync(mcpBin)).toBe(true);
     const js = readFileSync(mcpBin, "utf8");
     expect(js.includes("listRmb")).toBe(false);
@@ -47,7 +52,7 @@ describe("selection-only pack", () => {
     expect(v.stdout.trim()).toBe(`oltc-mcp ${APP_VERSION}`);
 
     const client = new Client({ name: "pack-audit", version: "0" });
-    await client.connect(new StdioClientTransport({ command: process.execPath, args: [mcpBin], cwd: path.join(root, "pack"), env: { ...process.env, OLTC_NO_UPDATE_CHECK: "1" } as Record<string, string> }));
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: [mcpBin], cwd: packDir, env: { ...process.env, OLTC_NO_UPDATE_CHECK: "1" } as Record<string, string> }));
     const r = await client.callTool({
       name: "select_tap_changer",
       arguments: { iu: 350, um: 40.5, conn: "D", reg: "W", pm: 8 },

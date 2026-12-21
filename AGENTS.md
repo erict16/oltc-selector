@@ -61,7 +61,7 @@ The standalone CLI was retired in 3.4.0. The npm package exposes only `oltc-mcp`
 
 `lib/mcp.ts` and `scripts/oltc-mcp.ts` (stdio / `--http`) only wrap `runCli` and `parseTypeString`. A new CLI flag needs a snake_case parameter in `SELECT_SHAPE` (a test fails otherwise). Its one network call: the latest release number from GitHub at start and daily (`lib/mcpUpdate.ts`), adding `update` to results; silent offline, off with `OLTC_NO_UPDATE_CHECK=1`; never installs.
 
-Release: merge the version commit, then push tag `v<APP_VERSION>`; `.github/workflows/release.yml` tests, builds and smoke-tests the images and uploads the files the `/plugin/` page links to (404 until the tag). npm by hand: `npm run pack:mcp && npm publish ./pack` (the `./` matters).
+Release: merge the version commit, then push tag `v<APP_VERSION>`; `.github/workflows/release.yml` tests, builds and smoke-tests the images and uploads the files the `/plugin/` page links to (404 until the tag). npm by hand: `npm run pack:mcp && npm publish ./pack` (the `./` matters). `pack:mcp` builds the page first: the MCP App panel is one offline HTML string, so `scripts/panelCss.ts` inlines IBM Plex as data URLs and stops the pack when out/ is missing or stale, a face is missing, a url() points outside, or `--font-mono` lacks Consolas (2026-12-21: the 3.5.3 panel had no fonts and drew types in SimSun). Never strip `@font-face` from the panel CSS. `npm test` packs into a temp folder, never `pack/`.
 
 ## DeepSeek Harness plugin (#113)
 
