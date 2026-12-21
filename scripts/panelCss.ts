@@ -6,13 +6,16 @@
  * (no `next build` needed); IBM Plex is inlined from @fontsource under the
  * plain family names tokens.ts falls back to. 2026-12-21: the 3.5.3 panel
  * carried no fonts and drew type strings in SimSun on Chinese Windows.
+ * KaTeX's stylesheet and the faces our formulas use come in the same way, so
+ * 计算过程 looks as on the page: the host's own MathML had no math font in
+ * some agents (sans digits, a radical with no bar; Eric 2026-12-21).
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { appCss } from "../app/styles";
 
 /** Faces the panel must carry, and one Windows monospace fallback. */
-const REQUIRED_FACES = ["IBM Plex Sans", "IBM Plex Mono"];
+const REQUIRED_FACES = ["IBM Plex Sans", "IBM Plex Mono", "KaTeX_Main", "KaTeX_Math", "KaTeX_Size1"];
 const WINDOWS_MONO = "Consolas";
 /** As on the page (app/fonts.ts): Chinese comes from the system face. */
 const SUBSETS = ["latin", "latin-ext", "vietnamese"];
@@ -22,6 +25,20 @@ const FONTS = [
 ];
 
 const FONT_FACE = /@font-face\s*\{[^}]*\}/g;
+
+/** KaTeX faces the 计算过程 formulas draw with; the rest (Fraktur, Script...) stay out. */
+const KATEX_FACES = ["AMS-Regular", "Main-Regular", "Main-Bold", "Main-Italic", "Math-Italic", "Size1-Regular", "Size2-Regular", "Size3-Regular", "Size4-Regular"];
+
+/** KaTeX's stylesheet with its used faces as data URLs and the others dropped. */
+export function katexCss(root: string): string {
+  const dir = path.join(root, "node_modules", "katex", "dist");
+  return readFileSync(path.join(dir, "katex.min.css"), "utf8").replace(FONT_FACE, (face) => {
+    const name = /url\(fonts\/KaTeX_([\w-]+)\.woff2\)/.exec(face)?.[1];
+    if (!name || !KATEX_FACES.includes(name)) return "";
+    const data = readFileSync(path.join(dir, "fonts", `KaTeX_${name}.woff2`)).toString("base64");
+    return face.replace(/src:[^}]*/, `src:url(data:font/woff2;base64,${data}) format("woff2")`);
+  });
+}
 
 /** @font-face rules for the page's Plex subsets, each file as a data URL. */
 export function plexFaces(root: string): string {
@@ -56,9 +73,9 @@ export function checkPanelCss(css: string): void {
   }
 }
 
-/** The panel's whole stylesheet: Plex faces, then the page CSS. Checked. */
+/** The panel's whole stylesheet: Plex faces, the page CSS, then KaTeX's (as on the page). Checked. */
 export function panelCss(root: string): string {
-  const css = `${plexFaces(root)}\n${appCss}`;
+  const css = `${plexFaces(root)}\n${appCss}\n${katexCss(root)}`;
   checkPanelCss(css);
   return css;
 }

@@ -5,9 +5,7 @@ export function tex(s: string): string {
   return katex.renderToString(s, {
     throwOnError: false,
     strict: "ignore",
-    // The MCP App panel is one offline file without KaTeX's fonts: the
-    // browser draws MathML there.
-    output: process.env.OLTC_MATHML === "1" ? "mathml" : "htmlAndMathml",
+    output: "htmlAndMathml",
     trust: (c) => c.command === "\\htmlClass",
   });
 }

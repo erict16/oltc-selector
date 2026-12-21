@@ -70,6 +70,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "AI 选型插件的侧边面板带上了自己的字体，型号不再显示成宋体。",
+          "插件面板里的计算过程公式和网页一样显示，根号不再缺横线。",
         ] },
         { kind: "imp", items: [
           "AI 插件页换了新演示视频：自耦变和 SHZVIII 各选一台。",
@@ -567,6 +568,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "The AI plugin panel ships its own fonts, so types no longer show in SimSun.",
+          "Plugin panel formulas look as on the web page; roots keep their bar.",
         ] },
         { kind: "imp", items: [
           "New AI plugin demo: an autotransformer and an SHZVIII, working opened.",
@@ -1068,6 +1070,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "Bảng plugin AI có sẵn phông chữ riêng, mã loại không còn hiện bằng SimSun.",
+          "Công thức trong bảng plugin hiển thị như trên web; dấu căn đủ gạch ngang.",
         ] },
         { kind: "imp", items: [
           "Video demo mới: một MBA tự ngẫu và một SHZVIII, mở phần cách tính.",
@@ -1567,6 +1570,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "El panel del plugin de IA trae sus fuentes; los tipos ya no salen en SimSun.",
+          "Las fórmulas del panel se ven como en la web; las raíces tienen su barra.",
         ] },
         { kind: "imp", items: [
           "Nuevo vídeo del plugin: un autotransformador y un SHZVIII, con el cálculo.",
@@ -2068,6 +2072,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "AI eklenti paneli kendi yazı tiplerini taşıyor; tipler artık SimSun değil.",
+          "Eklenti panelindeki formüller web sayfasındaki gibi; kök işareti tam.",
         ] },
         { kind: "imp", items: [
           "Yeni eklenti videosu: bir ototransformatör ve bir SHZVIII, hesap açık.",
@@ -2567,6 +2572,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "Panel plugin AI membawa font sendiri, tipe tidak lagi tampil dengan SimSun.",
+          "Rumus di panel plugin tampil seperti di web; tanda akar kini lengkap.",
         ] },
         { kind: "imp", items: [
           "Video plugin baru: satu autotrafo dan satu SHZVIII, hitungan terbuka.",

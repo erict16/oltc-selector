@@ -49,17 +49,8 @@ async function buildPanelHtml() {
       "process.env.NEXT_PUBLIC_EMBED": '"1"',
       "process.env.NEXT_PUBLIC_BASE_PATH": '""',
       "process.env.NODE_ENV": '"production"',
-      "process.env.OLTC_MATHML": '"1"',
     },
     plugins: [
-      {
-        // KaTeX's stylesheet and fonts stay out of the offline panel (MathML there).
-        name: "no-katex-css",
-        setup(build) {
-          build.onResolve({ filter: /^katex\/dist\/katex(\.min)?\.css$/ }, () => ({ path: "katex-css", namespace: "empty-css" }));
-          build.onLoad({ filter: /.*/, namespace: "empty-css" }, () => ({ contents: "", loader: "js" }));
-        },
-      },
       {
         name: "next-link-shim",
         setup(build) {
