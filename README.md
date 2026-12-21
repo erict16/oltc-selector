@@ -161,7 +161,7 @@ npm run pack:mcp         # the npm package, in pack/
 | `lib/formState.ts`, `lib/formEdits.ts`, `lib/formUrl.ts` | The form: state, edits, link format |
 | `components/SelectorApp.tsx`, `components/selector/` | The selector page |
 | `components/ChangelogView.tsx`, `lib/releaseNotes.ts` | Release notes (`npm run gen:activity` before a release) |
-| `app/globals.css`, `app/fonts.css` | Styles and fonts |
+| `app/globals.css`, `app/styles/`, `app/fonts.css` | Tailwind entry, theme and styles by area, bundled fonts |
 
 Every push to `master` deploys to Vercel and GitHub Pages after `npm test`. Other branches and pull requests run lint, the type check, the tests and the build.
 

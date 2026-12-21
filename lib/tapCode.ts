@@ -502,4 +502,3 @@ export function resolveTapFields(input: {
     standard: isStandard(positions, mid, pitch),
   };
 }
-

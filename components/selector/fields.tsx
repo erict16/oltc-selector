@@ -113,7 +113,7 @@ export function DecimalInput({
   );
 }
 
-/** Shared field and segment styles live in globals.css (UI kit). */
+/** Shared field and segment styles live in app/styles/selector.css (UI kit). */
 export const controlClass = "row-control";
 
 export function Field({

@@ -18,7 +18,7 @@ Rules from Eric. Each holds until he says otherwise.
 ## Light and dark
 
 - The header has a theme switch after the language button: 跟随系统 / 浅色 / 深色 (`components/ThemeSwitcher.tsx`, kept in localStorage like the language). `THEME_INIT` in `lib/theme.ts` sets `html[data-theme]` before paint, so no flash.
-- Colours go through the roles at the top of `app/globals.css` (`--surface`, `--surface-2`, `--surface-3`, `--ink-rgb`, `--shadow-rgb`, `--on-ink`, …); `html[data-theme="dark"]` at the end gives each its dark value. Never a fixed white background (a test fails), never a new fixed tint without its dark value. Text on an ink background uses `--on-ink`.
+- Colours go through the roles in `app/styles/tokens.css` (`--surface`, `--surface-2`, `--surface-3`, `--ink-rgb`, `--shadow-rgb`, `--on-ink`, …); `html[data-theme="dark"]` at the end gives each its dark value. Never a fixed white background (a test fails), never a new fixed tint without its dark value. Text on an ink background uses `--on-ink`.
 - The DSH panel follows the Harness: the plugin passes `?theme=` from `body[data-ds-dark-theme]` and posts `THEME_MESSAGE` when it changes (no reload). The address theme is never stored. Printing is always light.
 
 ## Selector form

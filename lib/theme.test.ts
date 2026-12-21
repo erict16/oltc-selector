@@ -32,7 +32,12 @@ describe("theme", () => {
   });
 
   it("surfaces go through the theme roles, so dark mode reaches them", () => {
-    const css = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8");
+    const app = path.join(process.cwd(), "app");
+    const entry = readFileSync(path.join(app, "globals.css"), "utf8");
+    const sheets = Array.from(entry.matchAll(/@import\s+["'](\.\/[^"']+\.css)["']/g), ([, file]) =>
+      readFileSync(path.join(app, file), "utf8"),
+    );
+    const css = [entry, ...sheets].join("\n");
     // A white card or menu must be var(--surface), not a fixed white.
     const fixed = css.split("\n").filter((l) => /^\s*background(-color)?:\s*#fff\b/.test(l));
     expect(fixed).toEqual([]);

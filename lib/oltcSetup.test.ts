@@ -11,7 +11,7 @@ import {
 } from "../scripts/oltc-setup";
 
 const root = path.join(__dirname, "..");
-const dir = "/home/u/.oltc-selector/market";
+const dir = path.resolve("/home/u/.oltc-selector/market");
 
 describe("oltc-mcp setup (#149)", () => {
   it("installs from a local folder, never from GitHub", () => {
@@ -71,11 +71,6 @@ describe("oltc-mcp setup (#149)", () => {
     } finally {
       rmSync(dest, { recursive: true, force: true });
     }
-  });
-
-  it("pack-mcp ships the same entries", () => {
-    const pack = readFileSync(path.join(root, "scripts/pack-mcp.ts"), "utf8");
-    expect(pack).toContain('import { MARKET_ENTRIES } from "./oltc-setup";');
   });
 
   it("the /plugin/ sentences use the npm setup, not GitHub", () => {

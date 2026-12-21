@@ -4,6 +4,7 @@ import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { describe, expect, it } from "vitest";
+import { MARKET_ENTRIES } from "../scripts/oltc-setup";
 import { APP_VERSION } from "./appVersion";
 import { commercialTypeExists } from "./typeExists";
 
@@ -28,7 +29,9 @@ describe("selection-only pack", () => {
     // market/: the plugin for `oltc-mcp setup <agent>` (#149).
     expect(packedPkg.files).toEqual(["bin/oltc-mcp.js", "market", "README.md", "LICENSE"]);
     expect(existsSync(path.join(root, "pack", "market", "plugins", "oltc-selector", "skills", "tap-changer-selection", "SKILL.md"))).toBe(true);
-    expect(existsSync(path.join(root, "pack", "market", ".claude-plugin", "marketplace.json"))).toBe(true);
+    for (const entry of MARKET_ENTRIES) {
+      expect(existsSync(path.join(root, "pack", "market", entry)), entry).toBe(true);
+    }
     const js = readFileSync(bin, "utf8");
     expect(js).not.toMatch(/listRmb|basePrices\.data\.json|quoteCases/);
   }, 20_000);

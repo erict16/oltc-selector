@@ -1,2 +1,3 @@
 # Kept for the CI image build (test.yml, release.yml); left out of the language bar.
 Dockerfile linguist-detectable=false
+.dockerignore linguist-detectable=false
