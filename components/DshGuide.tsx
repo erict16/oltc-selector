@@ -187,12 +187,10 @@ export function DshGuide() {
           <div id="install">
             <OtherPlugins key={String(legacyServer)} legacyServer={legacyServer} copy={c} {...copyProps} />
           </div>
-          {/* 2026-12-21 Eric (不要这种廉价的 hover effect): a caption over a
-              hairline with a bead running down it; hover darkens the words
-              and the line, no disc behind it. */}
-          <a className="plugin-next" href="#demo">
-            <span>{c.demoCue}</span>
-            <i aria-hidden />
+          {/* The chevron again (2026-12-21 Eric: 改回那个下拉的 icon); hover only
+              darkens it, no disc behind it (不要这种廉价的 hover effect). */}
+          <a className="plugin-next" href="#demo" aria-label={c.shotAlt}>
+            <ChevronDownIcon className="h-5 w-5" aria-hidden />
           </a>
         </div>
 

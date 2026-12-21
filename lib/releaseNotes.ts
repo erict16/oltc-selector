@@ -77,6 +77,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "用 AI 选型插件选自耦变时，单相组、高压线端和美标降容量都能正确填。",
           "其他可选的每个型号旁边有「换用」，点它即可换成该型号。",
           "页面底色改为中性灰，不再偏蓝。",
+          "重写了使用条款和隐私：开头三句说清要点，补上 AI 选型插件的说明。",
         ] },
         { kind: "fix", items: [
           "按电流填写的自耦变，打开选型链接时型号与 AI 选型插件的回答一致了。",
@@ -561,6 +562,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "With the AI Agent Plugin, single-phase banks, HV line-end taps and US reduced capacity are entered correctly.",
           "Each type in Other options has a “Use” button that switches to it.",
           "Page greys are neutral now, with no blue tint.",
+          "Terms and Privacy rewritten: three key points first; the AI plugin covered.",
         ] },
         { kind: "fix", items: [
           "Autotransformers entered by current now open the same type on the page as in the AI Agent Plugin’s answer.",
@@ -1049,6 +1051,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Với Plugin AI, bộ ba máy một pha, nấc ở đầu cao áp và giảm công suất kiểu Mỹ đều nhập đúng.",
           "Mỗi mã trong Lựa chọn khác có nút “Dùng” để đổi sang mã đó.",
           "Nền trang dùng xám trung tính, hết ánh xanh.",
+          "Viết lại Điều khoản và Quyền riêng tư: ba ý chính trước, thêm Plugin AI.",
         ] },
         { kind: "fix", items: [
           "Máy tự ngẫu nhập theo dòng điện nay mở trên trang đúng loại mà Plugin AI đã trả lời.",
@@ -1535,6 +1538,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Con el complemento AI, bancos monofásicos, tomas en el extremo AT y capacidad reducida de EE. UU. se introducen bien.",
           "Cada tipo en Otras opciones tiene «Usar» para cambiar a él.",
           "Los grises de la página son neutros, sin tinte azul.",
+          "Términos y Privacidad reescritos: tres puntos clave y el complemento AI.",
         ] },
         { kind: "fix", items: [
           "Los autotransformadores introducidos por corriente abren en la página el mismo tipo que da el complemento AI.",
@@ -2023,6 +2027,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "AI eklentisiyle tek fazlı gruplar, YG hat ucu kademeleri ve ABD tipi azaltılmış güç doğru girilir.",
           "Diğer seçeneklerdeki her tipin yanında o tipe geçen «Kullan» var.",
           "Sayfa grileri artık nötr, mavi ton yok.",
+          "Koşullar ve Gizlilik yenilendi: önce üç ana nokta, AI eklentisi de var.",
         ] },
         { kind: "fix", items: [
           "Akımla girilen ototransformatörler sayfada AI eklentisinin verdiği tipi açar.",
@@ -2509,6 +2514,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Dengan Plugin AI, bank satu fasa, tap di ujung TT, dan kapasitas berkurang ala AS diisi dengan benar.",
           "Tiap tipe di Opsi lain punya tombol “Pakai” untuk beralih ke tipe itu.",
           "Abu-abu halaman kini netral tanpa rona biru.",
+          "Ketentuan dan Privasi ditulis ulang: tiga poin utama, plugin AI dibahas.",
         ] },
         { kind: "fix", items: [
           "Autotrafo yang diisi menurut arus kini membuka tipe yang sama di halaman dengan jawaban Plugin AI.",

@@ -3674,21 +3674,32 @@ html.lang-wait body {
   color: var(--color-muted);
 }
 
-/* Terms and Privacy (2026-11-18 redesign): the release-notes column, in
-   the page's language. Pills switch the two pages; numbered sections with
-   hairlines between them. */
+/* Terms and Privacy (2026-12-21 Eric: 说人话…页面做好看 wow 一点). A wide
+   column: the title with a one-line lead, three points in plain words on
+   one soft panel, then the text with the contents beside it on a wide
+   screen. Hairlines, no boxes around sections; one panel, one accent. */
+.legal {
+  max-width: 68rem;
+  padding: 0 1.25rem 4rem;
+}
+@media (min-width: 640px) {
+  .legal {
+    padding-inline: 2rem;
+  }
+}
 .legal-hero {
+  max-width: 44rem;
   padding: 3rem 0 2rem;
 }
 @media (min-width: 640px) {
   .legal-hero {
-    padding: 4.5rem 0 2.5rem;
+    padding: 5rem 0 2.75rem;
   }
 }
 .legal-tabs {
   display: inline-flex;
   gap: 0.25rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
   padding: 0.25rem;
   border-radius: 9px;
   background: var(--surface-3);
@@ -3697,7 +3708,6 @@ html.lang-wait body {
   padding: 0.3125rem 0.75rem;
   border-radius: 6px;
   font-size: 0.8125rem;
-  font-weight: 500;
   color: var(--color-muted);
   transition: color 120ms ease, background-color 120ms ease;
 }
@@ -3713,10 +3723,147 @@ html.lang-wait body {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+.legal-title {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: var(--color-ink);
+}
+@media (min-width: 640px) {
+  .legal-title {
+    font-size: 3.25rem;
+  }
+}
+.legal-lead {
+  margin: 1rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--color-ink-2);
+}
+@media (min-width: 640px) {
+  .legal-lead {
+    font-size: 1.1875rem;
+  }
+}
 .legal-date {
   margin: 0.75rem 0 0;
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
   color: var(--color-muted);
+}
+.legal-caption {
+  margin: 0 0 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
+/* The three points: one soft panel, split in three by hairlines. */
+.legal-short {
+  margin-bottom: 3.5rem;
+}
+.legal-short ul {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 16px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.legal-short li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 1rem 1.125rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--color-ink);
+}
+.legal-short li + li {
+  border-top: 1px solid var(--color-line);
+}
+@media (min-width: 768px) {
+  .legal-short ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .legal-short li {
+    flex-direction: column;
+    padding: 1.5rem 1.625rem 1.75rem;
+  }
+  .legal-short li + li {
+    border-top: 0;
+    border-left: 1px solid var(--color-line);
+  }
+}
+.legal-short-icon {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--color-accent);
+  stroke-width: 1.5;
+}
+
+/* The text, with the contents beside it on a wide screen. */
+.legal-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.legal-toc {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .legal-body {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    column-gap: 4.5rem;
+  }
+  .legal-toc {
+    display: block;
+    position: sticky;
+    top: 2rem;
+    align-self: start;
+    padding-top: 1.75rem;
+  }
+}
+.legal-toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--color-line);
+}
+.legal-toc a {
+  display: flex;
+  gap: 0.625rem;
+  margin-left: -1px;
+  padding: 0.375rem 0 0.375rem 0.875rem;
+  border-left: 1px solid transparent;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-muted);
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.legal-toc a .num {
+  flex: none;
+  color: var(--icon-soft);
+  transition: color 150ms ease;
+}
+.legal-toc a:hover {
+  color: var(--color-ink);
+}
+.legal-toc a[aria-current="true"] {
+  border-left-color: var(--color-accent);
+  color: var(--color-ink);
+}
+.legal-toc a[aria-current="true"] .num {
+  color: var(--color-accent);
+}
+.legal-toc a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 .legal-list {
   margin: 0;
@@ -3724,52 +3871,72 @@ html.lang-wait body {
   list-style: none;
 }
 .legal-sec {
-  padding: 1.5rem 0;
+  padding: 1.75rem 0;
   border-top: 1px solid var(--color-line);
+  scroll-margin-top: 1.5rem;
 }
 .legal-sec h2 {
   display: flex;
   align-items: baseline;
-  gap: 0.75rem;
-  margin: 0 0 0.5rem;
-  font-size: 1.0625rem;
+  gap: 0.875rem;
+  margin: 0 0 0.625rem;
+  font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: -0.015em;
   color: var(--color-ink);
 }
 .legal-num {
-  min-width: 1.25rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-muted);
+  min-width: 1.5rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--icon-soft);
 }
 .legal-sec p {
-  margin: 0 0 0 2rem;
+  margin: 0 0 0 2.375rem;
   font-size: 0.9375rem;
-  line-height: 1.75;
+  line-height: 1.8;
   color: var(--color-ink-2);
 }
 .legal-sec p + p {
-  margin-top: 0.5rem;
-}
-.legal-sec a {
-  color: var(--color-accent);
-}
-.legal-sec a:hover {
-  text-decoration: underline;
+  margin-top: 0.625rem;
 }
 .legal-sec code {
-  padding: 0 0.25rem;
-  border-radius: 4px;
+  padding: 0.0625rem 0.3125rem;
+  border-radius: 5px;
   background: var(--surface-3);
   font-family: var(--font-mono);
   font-size: 0.85em;
   color: var(--color-ink);
   white-space: nowrap;
 }
+.legal-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.875rem 0 0 2.375rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--color-control-line);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow-control);
+  font-size: 0.875rem;
+  color: var(--color-ink);
+  transition: border-color 150ms ease;
+}
+.legal-mail svg {
+  color: var(--color-muted);
+}
+.legal-mail:hover {
+  border-color: var(--color-muted);
+}
+.legal-mail:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
 @media (max-width: 479px) {
-  .legal-sec p {
+  .legal-sec p,
+  .legal-mail {
     margin-left: 0;
   }
 }
@@ -5314,45 +5481,22 @@ body:has(.land.dsh) {
   bottom: clamp(1.25rem, 4vh, 3rem);
   left: 50%;
   transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
   color: var(--color-muted);
   transition: color 200ms ease;
 }
-/* The line, and a bead that runs down it. */
-.plugin-next i {
-  position: relative;
-  display: block;
-  width: 1px;
-  height: 2.5rem;
-  overflow: hidden;
-  background: rgb(var(--ink-rgb) / 0.14);
-  transition: background-color 200ms ease;
-}
-.plugin-next i::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1px;
-  height: 0.875rem;
-  background: currentColor;
-}
+/* Hover darkens the chevron only: no disc (2026-12-21 Eric). */
 .plugin-next:hover { color: var(--color-ink); }
-.plugin-next:hover i { background: rgb(var(--ink-rgb) / 0.24); }
 .plugin-next:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 50%;
 }
-@keyframes demo-bead {
-  0% { transform: translateY(-100%); }
-  60%, 100% { transform: translateY(2.875rem); }
+@keyframes demo-hint {
+  50% { transform: translateY(.45rem); }
 }
 .plugin-demo {
   scroll-margin-top: clamp(5rem, 12vh, 9rem);
@@ -5363,7 +5507,7 @@ body:has(.land.dsh) {
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .plugin-next i::after { animation: demo-bead 2.4s cubic-bezier(.45,0,.25,1) infinite; }
+  .plugin-next svg { animation: demo-hint 4.2s ease-in-out infinite; }
   @supports (animation-timeline: view()) {
     .plugin-demo .dsh-show {
       animation: demo-enter cubic-bezier(.2,.65,.35,1) both;
@@ -5545,8 +5689,9 @@ html[data-theme="dark"] #plugin-gradient {
   color: var(--color-muted);
   margin-top: .5rem;
   padding-inline: .25rem;
-  justify-content: flex-end;
-  gap: .375rem;
+  /* Centred under the centred box and title (2026-12-21 Eric: 左右对称). */
+  justify-content: center;
+  gap: .75rem;
   flex-wrap: wrap;
 }
 .pa-extra-btn,
