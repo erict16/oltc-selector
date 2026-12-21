@@ -15,27 +15,21 @@ import { NumberCombo } from "./NumberCombo";
 import type { FormActions } from "./useFormActions";
 import type { Selection } from "./useSelection";
 
-/**
- * Usual ratings: the IEC R10 steps plus the 180 / 240 / 360 MVA units the
- * list already had. 自定义 stays pinned at the foot, so the list may scroll
- * (#133, 2026-12-15; before, eight so it showed without scrolling).
- */
+/** Twelve common transformer ratings; any other is typed. */
 const MVA_OPTIONS = [
-  10, 12.5, 16, 20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 180, 200, 240,
-  250, 360, 400, 500,
+  10, 20, 31.5, 40, 50, 63, 100, 150, 180, 240, 360, 500,
 ] as const;
-/** Round currents up to the catalogue's 3000 A; any other is typed (#133). */
+/** Twelve round currents up to the catalogue's 3000 A; any other is typed. */
 const CURRENT_MENU_A = [
-  100, 200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500, 3000,
+  100, 200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 3000,
 ] as const;
 const SAFETY_K_OPTIONS = [
   1, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6, 1.7, 1.8,
 ] as const;
 /**
- * Six usual steps, so 自定义 shows without scrolling the list; any other is
- * typed (2026-12-14 Eric: "选项稍微少一点…自定义一直要显示…改成6个吧").
+ * Eight usual steps (including IEEE 0.625 % and GB 1.78 %); any other is typed.
  */
-const STEP_PERCENT_OPTIONS = [1, 1.25, 1.5, 2, 2.5, 5] as const;
+const STEP_PERCENT_OPTIONS = [0.625, 1, 1.25, 1.5, 1.78, 2, 2.5, 5] as const;
 const TAP_SIDE_OPTIONS = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
 ] as const;

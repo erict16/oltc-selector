@@ -22,6 +22,7 @@
 - The missing data reminder matches the margin badge in size and shape, with an amber outline icon and a soft amber background. Both badges have more padding. The reminder fades in gently and details stay in the cautions below the result. Near the current rating, the cautions also ask for the overload current and duration.
 - Dropdowns open already on the current value (the scroll is set before paint; it used to show the top for a frame and jump). The frame unrolls from the control, rows ripple out from the value, and the list folds away on close.
 - Greys are neutral in light and dark (the slate-blue tint is gone; cobalt is the only colour that marks something). The 3.5.4 and 3.5.x test notes no longer cite orders.
+- Pre-release polish: snappier native-feel dropdowns (160 ms open / 110 ms close, viewport clamp, NumberCombo Home/End/PageUp/PageDown); unified wiring-diagram scale (MIN_BOX_W 204) and eliminated initial load size jump; tightened step-5 bar gap; medium weight (500) on alternative types; calmer dark-mode cobalt (#6096d4); trimmed MVA and current menus to 12 options and added 0.625 % / 1.78 % step presets; smooth WebGL fade-in on `/plugin/` background; tie-in resistor note asks for layout and capacitances with the inquiry.
 
 ## 3.5.3 (2026-12-20)
 

@@ -1576,10 +1576,10 @@ export function selectOltc(input: SelectInput): SelectOutput {
             // be specified during OLTC selection").
             const rev = tap.changeOver === "W";
             cautionsEn.push(
-              `${rev ? "Reversing" : "Coarse-fine"}: a tie-in resistor depends on the winding capacitances; give the regulating winding layout and capacitances with the order.`,
+              `${rev ? "Reversing" : "Coarse-fine"}: a tie-in resistor depends on the winding capacitances; give the regulating winding layout and capacitances with the inquiry.`,
             );
             cautionsZh.push(
-              `${rev ? "正反调" : "粗细调"}是否要加电位电阻需按绕组电容核算，订货时请提供调压绕组布置和电容。`,
+              `${rev ? "正反调" : "粗细调"}是否加装电位电阻需按绕组电容核算，询价时请提供调压绕组布置和电容。`,
             );
           }
         }

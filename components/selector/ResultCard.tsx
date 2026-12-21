@@ -77,8 +77,10 @@ export function ResultCard({
   const altsListRef = useRef<HTMLUListElement | null>(null);
   // A type picked from 其他可选 rises into place (2026-12-12 Eric: "点击之后也有个动画").
   const [pickedModel, setPickedModel] = useState<string | null>(null);
-  const [altsExtra, setAltsExtra] = useState(0);
   const hasAlts = primary != null && alts.length > 0;
+  // Estimate SSR height (~57 px per row + 8 px bottom padding) so the sketch
+  // box already starts at its final height on first paint instead of growing.
+  const [altsExtra, setAltsExtra] = useState(() => (hasAlts ? alts.length * 57 + 8 : 0));
   useLayoutEffect(() => {
     const el = altsListRef.current;
     if (!hasAlts || !el) {

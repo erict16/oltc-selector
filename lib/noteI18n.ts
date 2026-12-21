@@ -487,14 +487,14 @@ const RULES: Rule[] = [
   ],
 
   [
-    /^(Reversing|Coarse-fine): a tie-in resistor depends on the winding capacitances; give the regulating winding layout and capacitances with the order\.$/,
+    /^(Reversing|Coarse-fine): a tie-in resistor depends on the winding capacitances; give the regulating winding layout and capacitances with the inquiry\.$/,
     (m) => {
       const rev = m[1] === "Reversing";
       return {
-        vi: `${rev ? "Điều chỉnh thuận nghịch" : "Điều chỉnh thô–tinh"}: cần điện trở ghim thế hay không tùy điện dung cuộn dây; khi đặt hàng hãy gửi bố trí và điện dung cuộn điều chỉnh.`,
-        es: `${rev ? "Inversión" : "Grueso-fino"}: la resistencia de fijación depende de las capacitancias del devanado; indique en el pedido la disposición y las capacitancias del devanado de regulación.`,
-        tr: `${rev ? "Ters çevirme" : "Kaba-ince"}: potansiyel direnci sargı kapasitanslarına bağlıdır; siparişte kademe sargısının yerleşimini ve kapasitanslarını verin.`,
-        id: `${rev ? "Pembalik" : "Kasar-halus"}: perlu tidaknya resistor pengikat tergantung kapasitansi belitan; sertakan susunan dan kapasitansi belitan regulasi saat memesan.`,
+        vi: `${rev ? "Điều chỉnh thuận nghịch" : "Điều chỉnh thô–tinh"}: cần điện trở ghim thế hay không tùy điện dung cuộn dây; khi hỏi giá hãy gửi bố trí và điện dung cuộn điều chỉnh.`,
+        es: `${rev ? "Inversión" : "Grueso-fino"}: la resistencia de fijación depende de las capacitancias del devanado; indique en la consulta la disposición y las capacitancias del devanado de regulación.`,
+        tr: `${rev ? "Ters çevirme" : "Kaba-ince"}: potansiyel direnci sargı kapasitanslarına bağlıdır; sorguda kademe sargısının yerleşimini ve kapasitanslarını verin.`,
+        id: `${rev ? "Pembalik" : "Kasar-halus"}: perlu tidaknya resistor pengikat tergantung kapasitansi belitan; sertakan susunan dan kapasitansi belitan regulasi saat mengajukan permintaan.`,
       };
     },
   ],

@@ -87,14 +87,14 @@ html[data-theme="dark"] {
   --color-muted: #9d9da5;
   --color-rule: #2a2a2e;
   --color-rule-2: #343439;
-  --color-accent: #86b1e6;
+  --color-accent: #6096d4;
   --color-accent-ink: #111113;
   --color-ok: #84bd9e;
   --color-warn: #e0b67b;
   --color-warn-bg: rgb(224 182 123 / 0.08);
   --color-danger: #ea8881;
   --color-control-line: #424248;
-  --color-accent-strong: #a0c4f1;
+  --color-accent-strong: #78aae2;
   --shadow-control: 0 1px 2px rgb(0 0 0 / 0.35);
 
   --surface: #1a1a1d;

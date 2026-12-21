@@ -240,6 +240,14 @@ function SlotWire({ slot, on }: { slot: TapPoint; on: boolean }) {
 
 /** Fitted view boxes, by what is drawn: see TransformerSketch. */
 const FITTED = new Map<string, string>();
+/** Keep star, delta and auto at the same visual scale (coil & label size). */
+const MIN_BOX_W = 204;
+
+function defaultBox(kind: TransformerKind, winding: WindingConnection): string {
+  if (kind === "auto") return "36 -2 204 240";
+  if (winding === "delta") return "17 -2 204 240";
+  return "2 -2 204 240";
+}
 
 export function TransformerSketch({
   lang,
@@ -378,7 +386,7 @@ export function TransformerSketch({
   // once and remembered; fonts still loading are measured again when ready.
   const fitKey = [kind, tapPoint, winding, tapKv, hvKv, mvKv, lang, octc ? 1 : 0].join("|");
   const svgRef = useRef<SVGSVGElement>(null);
-  const [box, setBox] = useState(() => FITTED.get(fitKey) ?? "0 0 240 236");
+  const [box, setBox] = useState(() => FITTED.get(fitKey) ?? defaultBox(kind, winding));
   useLayoutEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
@@ -410,7 +418,7 @@ export function TransformerSketch({
       // Delta and auto have a second column: equal margins both sides.
       const spine = kind !== "auto" && winding !== "delta";
       const cxm = spine ? X : (x0 + x1) / 2;
-      const half = Math.max(cxm - x0, x1 - cxm) + pad;
+      const half = Math.max(MIN_BOX_W / 2, cxm - x0 + pad, x1 - cxm + pad);
       const next = [cxm - half, y0 - pad, 2 * half, y1 - y0 + 2 * pad].map((v) => Math.round(v * 10) / 10).join(" ");
       setBox((prev) => (prev === next ? prev : next));
       const fonts = typeof document === "undefined" ? undefined : document.fonts;

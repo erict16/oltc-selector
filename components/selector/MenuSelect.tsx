@@ -11,7 +11,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { CheckIcon } from "@heroicons/react/24/outline";
-import { fullHeight, rowDelay, scrollToItem, useMenuPresence } from "./menuScroll";
+import { placeMenu, scrollToItem, useMenuPresence } from "./menuScroll";
 
 type Opt = {
   value: string;
@@ -74,10 +74,6 @@ export function MenuSelect(props: Props) {
   const { labelId, ownLabelId, ...rest } = props;
   return <OwnMenu {...rest} labelId={ownLabelId ?? labelId} />;
 }
-
-const GAP = 6;
-const EDGE = 12;
-const MAX_HEIGHT = 352;
 
 function OwnMenu({
   value,
@@ -145,18 +141,7 @@ function OwnMenu({
       // also cleared max-height here to measure, which threw the list back
       // to its top on every wheel step: a long list could not be scrolled.)
       if (e?.target instanceof Node && list.contains(e.target)) return;
-      const r = btn.getBoundingClientRect();
-      const below = window.innerHeight - r.bottom - GAP - EDGE;
-      const above = r.top - GAP - EDGE;
-      // The full content height, whatever max-height is.
-      const want = Math.min(fullHeight(list) + 2, MAX_HEIGHT);
-      const up = below < want && above > below;
-      list.style.left = `${r.left}px`;
-      list.style.minWidth = `${r.width}px`;
-      list.style.maxHeight = `${Math.max(96, Math.min(MAX_HEIGHT, up ? above : below))}px`;
-      list.style.top = up ? "" : `${r.bottom + GAP}px`;
-      list.style.bottom = up ? `${window.innerHeight - r.top + GAP}px` : "";
-      list.dataset.side = up ? "top" : "bottom";
+      placeMenu(btn, list);
     };
     place();
     const outside = (e: PointerEvent) => {
@@ -201,8 +186,6 @@ function OwnMenu({
     opened.current = true;
   }, [open, activeId]);
   const { mounted, closing } = useMenuPresence(open);
-  const from = useRef(-1);
-  if (open && !opened.current) from.current = active;
 
   const find = (char: string) => {
     const now = Date.now();
@@ -283,7 +266,6 @@ function OwnMenu({
       aria-selected={i === selected}
       aria-disabled={o.disabled || undefined}
       data-active={(open && i === active) || undefined}
-      style={rowDelay(i, from.current)}
       onMouseMove={() => {
         if (open && !o.disabled && i !== active) setActive(i);
       }}

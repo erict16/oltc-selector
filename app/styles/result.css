@@ -806,7 +806,6 @@
        so the sketch stays generous and 其他可选 scrolls cleanly. */
     flex: 0 0 auto;
     min-height: calc(100dvh - var(--topbar-h) - 1.25rem - var(--below-columns) + var(--alts-extra, 0px));
-    transition: min-height 200ms ease-out;
   }
   .plate-body {
     display: flex;
@@ -1597,7 +1596,7 @@ html[data-theme="dark"] .result-dock {
 }
 
 .wk-share .num {
-  min-width: 2.5rem;
+  min-width: 2.1rem;
   text-align: right;
 }
 
@@ -1611,4 +1610,8 @@ html[data-theme="dark"] .result-dock {
 .dock-type {
   --selector-weight: 600;
   font-weight: 600;
+}
+
+.alt-fit > .plate-type {
+  font-weight: 500;
 }

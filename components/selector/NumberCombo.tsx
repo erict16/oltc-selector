@@ -6,11 +6,7 @@ import { CheckIcon, ChevronUpDownIcon } from "@heroicons/react/24/outline";
 import { t, type Lang } from "@/lib/i18n";
 import { WINDING_RATED_KV } from "@/lib/deriveUm";
 import { DecimalInput, Field } from "./fields";
-import { fullHeight, rowDelay, scrollToItem, useMenuPresence } from "./menuScroll";
-
-const GAP = 6;
-const EDGE = 12;
-const MAX_HEIGHT = 352;
+import { placeMenu, scrollToItem, useMenuPresence } from "./menuScroll";
 
 /**
  * A number typed straight into the box, its unit inside, and an arrow that
@@ -102,17 +98,7 @@ export function NumberCombo({
       const input = boxRef.current?.querySelector("input");
       const list = listRef.current;
       if (!input || !list || (e?.target instanceof Node && list.contains(e.target))) return;
-      const r = input.getBoundingClientRect();
-      const below = window.innerHeight - r.bottom - GAP - EDGE;
-      const above = r.top - GAP - EDGE;
-      const want = Math.min(fullHeight(list) + 2, MAX_HEIGHT);
-      const up = below < want && above > below;
-      list.style.left = `${r.left}px`;
-      list.style.minWidth = `${r.width}px`;
-      list.style.maxHeight = `${Math.max(96, Math.min(MAX_HEIGHT, up ? above : below))}px`;
-      list.style.top = up ? "" : `${r.bottom + GAP}px`;
-      list.style.bottom = up ? `${window.innerHeight - r.top + GAP}px` : "";
-      list.dataset.side = up ? "top" : "bottom";
+      placeMenu(input, list);
     };
     place();
     const outside = (e: PointerEvent) => {
@@ -158,8 +144,6 @@ export function NumberCombo({
     opened.current = true;
   }, [open, activeId]);
   const { mounted, closing } = useMenuPresence(open);
-  const from = useRef(-1);
-  if (open && !opened.current) from.current = active;
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     const k = e.key;
@@ -173,6 +157,18 @@ export function NumberCombo({
             options.length,
           ),
         );
+    } else if (open && k === "Home") {
+      e.preventDefault();
+      setActive(0);
+    } else if (open && k === "End") {
+      e.preventDefault();
+      setActive(options.length);
+    } else if (open && k === "PageDown") {
+      e.preventDefault();
+      setActive((a) => Math.min(a + 8, options.length));
+    } else if (open && k === "PageUp") {
+      e.preventDefault();
+      setActive((a) => Math.max(a - 8, 0));
     } else if (open && k === "Enter") {
       e.preventDefault();
       pick(active);
@@ -303,7 +299,6 @@ export function NumberCombo({
       {mounted ? (
         <ComboList
           closing={closing}
-          from={from.current}
           refEl={listRef}
           id={listId}
           options={options}
@@ -334,10 +329,8 @@ function ComboList({
   customLabel,
   customOn,
   closing,
-  from,
 }: {
   closing: boolean;
-  from: number;
   customLabel: string;
   customOn: boolean;
   refEl: React.RefObject<HTMLDivElement | null>;
@@ -369,7 +362,6 @@ function ComboList({
           className="menu-item"
           aria-selected={i === selected}
           data-active={(!closing && i === active) || undefined}
-          style={rowDelay(i, from)}
           onMouseMove={() => {
             if (!closing && i !== active) onActive(i);
           }}

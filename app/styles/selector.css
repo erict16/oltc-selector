@@ -196,14 +196,14 @@ select.row-control,
   background: var(--surface);
   box-shadow:
     0 1px 2px rgb(var(--shadow-rgb) / 0.06),
-    0 12px 28px -8px rgb(var(--shadow-rgb) / 0.2);
+    0 10px 26px -6px rgb(var(--shadow-rgb) / 0.18);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   transform-origin: top;
-  /* Opening (2026-12-21 Eric: 过渡动画做的 wow 一点): the frame unrolls from
-     the control's edge while it settles, and the rows come in from the
-     current value outward (rowDelay). Closing folds back in 140 ms. */
-  animation: menu-list-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+  /* Crisp native-app feel: fast single-surface pop without clipping the shadow
+     or staggering rows across 400 ms. */
+  animation: menu-list-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .menu-list[data-side="top"] {
@@ -211,21 +211,13 @@ select.row-control,
   animation-name: menu-list-in-up;
 }
 
-.menu-list .menu-item {
-  animation: menu-row-in 300ms cubic-bezier(0.16, 1, 0.3, 1) var(--menu-row-delay, 0ms) both;
-}
-
 .menu-list[data-closing] {
   pointer-events: none;
-  animation: menu-list-out 140ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: menu-list-out 110ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 .menu-list[data-side="top"][data-closing] {
   animation-name: menu-list-out-up;
-}
-
-.menu-list[data-closing] .menu-item {
-  animation: none;
 }
 
 .menu-scroll {
@@ -269,43 +261,28 @@ select.row-control,
 @keyframes menu-list-in {
   from {
     opacity: 0;
-    clip-path: inset(0 0 calc(100% - 2.75rem) 0 round 12px);
-    transform: translateY(-6px) scale(0.97);
-  }
-  to {
-    clip-path: inset(0 0 0 0 round 12px);
+    transform: translateY(-4px) scale(0.985);
   }
 }
 
 @keyframes menu-list-in-up {
   from {
     opacity: 0;
-    clip-path: inset(calc(100% - 2.75rem) 0 0 0 round 12px);
-    transform: translateY(6px) scale(0.97);
-  }
-  to {
-    clip-path: inset(0 0 0 0 round 12px);
-  }
-}
-
-@keyframes menu-row-in {
-  from {
-    opacity: 0;
-    transform: translateY(-3px);
+    transform: translateY(4px) scale(0.985);
   }
 }
 
 @keyframes menu-list-out {
   to {
     opacity: 0;
-    transform: translateY(-4px) scale(0.98);
+    transform: translateY(-2px) scale(0.985);
   }
 }
 
 @keyframes menu-list-out-up {
   to {
     opacity: 0;
-    transform: translateY(4px) scale(0.98);
+    transform: translateY(2px) scale(0.985);
   }
 }
 
@@ -319,6 +296,12 @@ select.row-control,
   border-radius: 8px;
   color: var(--color-ink-2);
   cursor: pointer;
+  user-select: none;
+  transition: background-color 60ms ease, color 60ms ease, transform 80ms ease;
+}
+
+.menu-item:not([aria-disabled]):active {
+  transform: scale(0.99);
 }
 
 .menu-item[data-active] {
@@ -344,9 +327,10 @@ select.row-control,
 
 @media (prefers-reduced-motion: reduce) {
   .menu-list,
-  .menu-list .menu-item,
-  .menu-list[data-closing] {
+  .menu-list[data-closing],
+  .menu-item {
     animation: none;
+    transition: none;
   }
 }
 

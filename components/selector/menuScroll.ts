@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * A menu list is a frame (`.menu-list`) holding the scrolling rows
@@ -7,11 +7,34 @@ import { useEffect, useState, type CSSProperties } from "react";
  * leak above it while scrolling (2026-12-15 Eric).
  */
 
+const GAP = 6;
+const EDGE = 12;
+const MAX_HEIGHT = 352;
+
 /** Height the whole list wants: frame and pinned row, plus every row. */
 export function fullHeight(list: HTMLElement): number {
   const rows = list.querySelector<HTMLElement>(".menu-scroll");
   if (!rows) return list.scrollHeight;
   return list.scrollHeight - rows.clientHeight + rows.scrollHeight;
+}
+
+/**
+ * Place the list directly under (or above) its anchor at least as wide as the
+ * anchor, clamped inside the viewport horizontally so wide labels never clip.
+ */
+export function placeMenu(anchor: HTMLElement, list: HTMLElement) {
+  const r = anchor.getBoundingClientRect();
+  const below = window.innerHeight - r.bottom - GAP - EDGE;
+  const above = r.top - GAP - EDGE;
+  const want = Math.min(fullHeight(list) + 2, MAX_HEIGHT);
+  const up = below < want && above > below;
+  list.style.minWidth = `${r.width}px`;
+  list.style.maxHeight = `${Math.max(96, Math.min(MAX_HEIGHT, up ? above : below))}px`;
+  list.style.top = up ? "" : `${r.bottom + GAP}px`;
+  list.style.bottom = up ? `${window.innerHeight - r.top + GAP}px` : "";
+  const maxLeft = Math.max(EDGE, window.innerWidth - list.offsetWidth - EDGE);
+  list.style.left = `${Math.max(EDGE, Math.min(r.left, maxLeft))}px`;
+  list.dataset.side = up ? "top" : "bottom";
 }
 
 /**
@@ -36,7 +59,7 @@ export function scrollToItem(list: HTMLElement | null, id: string, center = fals
 }
 
 /** How long a closing list stays on screen to fold away (CSS: menu-list-out). */
-export const MENU_OUT_MS = 140;
+export const MENU_OUT_MS = 110;
 
 /**
  * Keeps a list drawn for a moment after it closes, so it can fold away
@@ -52,10 +75,4 @@ export function useMenuPresence(open: boolean) {
     return () => window.clearTimeout(timer);
   }, [open, mounted]);
   return { mounted: mounted || open, closing: mounted && !open };
-}
-
-/** Rows come in from the current value outward, a step of 14 ms per row. */
-export function rowDelay(i: number, from: number): CSSProperties {
-  const d = Math.min(Math.abs(i - Math.max(from, 0)), 8);
-  return { "--menu-row-delay": `${d * 14}ms` } as CSSProperties;
 }

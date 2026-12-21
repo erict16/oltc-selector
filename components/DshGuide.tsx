@@ -390,7 +390,7 @@ function PluginBackground() {
       // Broader noise: fewer, larger tones inside the one swell.
       const freq = gradient.uniforms.u_global.value.noiseFreq;
       freq.value = [freq.value[0] * 0.55, freq.value[1] * 0.55];
-      canvas.classList.add("isLoaded");
+      requestAnimationFrame(() => canvas.classList.add("isLoaded"));
     };
     gradient.initGradient("#plugin-gradient");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
