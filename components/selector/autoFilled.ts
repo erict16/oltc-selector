@@ -48,15 +48,15 @@ export function autoFilledNotes(
 }
 
 const TAGS: Record<Lang, string> = {
-  zh: "需要提供更多参数",
-  en: "More data needed",
-  vi: "Cần thêm thông số",
-  es: "Faltan datos",
-  tr: "Ek veri gerekli",
-  id: "Perlu data tambahan",
+  zh: "需要更多工况参数",
+  en: "More duty data needed",
+  vi: "Cần thêm thông số vận hành",
+  es: "Faltan datos de servicio",
+  tr: "Ek işletme verisi gerekli",
+  id: "Perlu data kondisi kerja",
 };
 
-/** The tag beside the margin badge: only 需要提供更多参数. 请核对订货表和接线图
+/** The tag beside the margin badge: only 需要更多工况参数 (2026-12-21 Eric renamed it from 需要提供更多参数). 请核对订货表和接线图
  *  and 不满足工况 were dropped (2026-12-18 Eric): most people selecting have
  *  no OS or wiring diagram yet, and a type that does not fit is simply not
  *  given. The MCP still reports those statuses for explain_type. */

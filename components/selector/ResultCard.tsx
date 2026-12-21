@@ -102,7 +102,7 @@ export function ResultCard({
   const review = primary && sized && !isOctc
     ? reviewDuty(sized, primary.model, lang, duty.umAssumed, !!duty.common)
     : null;
-  // Beside the margin badge (2026-12-18 Eric). 需要提供更多参数
+  // Beside the margin badge (2026-12-18 Eric). 需要更多工况参数
   // only when the missing data could change the type: current near the
   // rating or a neutral estimate. Short-circuit data is missing on nearly
   // every duty and would make the tag meaningless.

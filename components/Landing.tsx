@@ -7,10 +7,40 @@ import type { Lang } from "@/lib/i18n";
  *  ("landing 炫技的感觉，但是不 overwhelming"): the hero and its showcase come
  *  in on load (CSS only, so the static page never flashes), and each step
  *  rises in as it scrolls into view. Reduced motion: no movement at all. */
+/** Words, and each CJK character on its own: the pieces a line comes in by. */
+export function streamTokens(text: string): string[] {
+  return text.match(/[\u3000-\u9fff\uff00-\uffef]|[^\s\u3000-\u9fff\uff00-\uffef]+|\s+/g) ?? [];
+}
+
+/** The text drawn piece by piece for the entrance, read once as a whole. */
+export function Streamed({ text, step, start = 0, cls }: { text: string; step: number; start?: number; cls: string }) {
+  let n = 0;
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>
+        {streamTokens(text).map((tok, i) =>
+          /^\s+$/.test(tok) ? (
+            tok
+          ) : (
+            <span key={i} className={cls} style={{ animationDelay: `${start + step * n++}ms` }}>
+              {tok}
+            </span>
+          ),
+        )}
+      </span>
+    </>
+  );
+}
+
 export function LandHero({ title, lead, children }: { title: string; lead: string; children?: ReactNode }) {
   return (
     <header className="land-hero">
-      <h1 className="cli-title land-title">{title}</h1>
+      {/* The title rises piece by piece out of a blur (2026-12-21 Eric: 进这个
+          网页要有 wow 的感觉). */}
+      <h1 className="cli-title land-title">
+        <Streamed text={title} step={55} start={120} cls="land-title-tok" />
+      </h1>
       <p className="cli-lead land-lead">{lead}</p>
       {children ? <div className="land-cta">{children}</div> : null}
     </header>

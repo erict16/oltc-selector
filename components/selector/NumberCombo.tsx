@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CheckIcon, ChevronUpDownIcon } from "@heroicons/react/24/outline";
 import { t, type Lang } from "@/lib/i18n";
 import { WINDING_RATED_KV } from "@/lib/deriveUm";
 import { DecimalInput, Field } from "./fields";
-import { fullHeight, scrollToItem } from "./menuScroll";
+import { fullHeight, rowDelay, scrollToItem, useMenuPresence } from "./menuScroll";
 
 const GAP = 6;
 const EDGE = 12;
@@ -145,10 +145,21 @@ export function NumberCombo({
     };
   }, [open]);
 
+  // Centred as the list opens, then only nudged; before paint, so the list
+  // never shows its top first and jumps (2026-12-21 Eric).
   const activeId = open && active >= 0 ? optId(active) : undefined;
-  useEffect(() => {
-    if (activeId) scrollToItem(listRef.current, activeId);
-  }, [activeId]);
+  const opened = useRef(false);
+  useLayoutEffect(() => {
+    if (!open) {
+      opened.current = false;
+      return;
+    }
+    if (activeId) scrollToItem(listRef.current, activeId, !opened.current);
+    opened.current = true;
+  }, [open, activeId]);
+  const { mounted, closing } = useMenuPresence(open);
+  const from = useRef(-1);
+  if (open && !opened.current) from.current = active;
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     const k = e.key;
@@ -289,8 +300,10 @@ export function NumberCombo({
           <ChevronUpDownIcon className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
         </button>
       </span>
-      {open ? (
+      {mounted ? (
         <ComboList
+          closing={closing}
+          from={from.current}
           refEl={listRef}
           id={listId}
           options={options}
@@ -320,7 +333,11 @@ function ComboList({
   onPick,
   customLabel,
   customOn,
+  closing,
+  from,
 }: {
+  closing: boolean;
+  from: number;
   customLabel: string;
   customOn: boolean;
   refEl: React.RefObject<HTMLDivElement | null>;
@@ -339,6 +356,8 @@ function ComboList({
       id={id}
       role="listbox"
       className="menu-list"
+      data-closing={closing || undefined}
+      aria-hidden={closing || undefined}
       onMouseDown={(e) => e.preventDefault()}
     >
       <div className="menu-scroll" role="presentation">
@@ -349,9 +368,10 @@ function ComboList({
           role="option"
           className="menu-item"
           aria-selected={i === selected}
-          data-active={i === active || undefined}
+          data-active={(!closing && i === active) || undefined}
+          style={rowDelay(i, from)}
           onMouseMove={() => {
-            if (i !== active) onActive(i);
+            if (!closing && i !== active) onActive(i);
           }}
           onClick={() => onPick(i)}
         >
@@ -369,9 +389,9 @@ function ComboList({
         role="option"
         className="menu-item menu-item-custom"
         aria-selected={customOn}
-        data-active={active === options.length || undefined}
+        data-active={(!closing && active === options.length) || undefined}
         onMouseMove={() => {
-          if (active !== options.length) onActive(options.length);
+          if (!closing && active !== options.length) onActive(options.length);
         }}
         onClick={() => onPick(options.length)}
       >

@@ -4,7 +4,6 @@ import {
   Children,
   Fragment,
   isValidElement,
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -12,7 +11,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { CheckIcon } from "@heroicons/react/24/outline";
-import { fullHeight, scrollToItem } from "./menuScroll";
+import { fullHeight, rowDelay, scrollToItem, useMenuPresence } from "./menuScroll";
 
 type Opt = {
   value: string;
@@ -189,11 +188,21 @@ function OwnMenu({
     };
   }, [open]);
 
-  // Keep the highlighted option inside the list's own scroll.
+  // Keep the highlighted option inside the list's own scroll: centred as the
+  // list opens, then only nudged. Before paint, so nothing jumps.
   const activeId = open && active >= 0 ? optId(active) : undefined;
-  useEffect(() => {
-    if (activeId) scrollToItem(listRef.current, activeId);
-  }, [activeId]);
+  const opened = useRef(false);
+  useLayoutEffect(() => {
+    if (!open) {
+      opened.current = false;
+      return;
+    }
+    if (activeId) scrollToItem(listRef.current, activeId, !opened.current);
+    opened.current = true;
+  }, [open, activeId]);
+  const { mounted, closing } = useMenuPresence(open);
+  const from = useRef(-1);
+  if (open && !opened.current) from.current = active;
 
   const find = (char: string) => {
     const now = Date.now();
@@ -273,9 +282,10 @@ function OwnMenu({
       className={o.custom ? "menu-item menu-item-custom" : "menu-item"}
       aria-selected={i === selected}
       aria-disabled={o.disabled || undefined}
-      data-active={i === active || undefined}
+      data-active={(open && i === active) || undefined}
+      style={rowDelay(i, from.current)}
       onMouseMove={() => {
-        if (!o.disabled && i !== active) setActive(i);
+        if (open && !o.disabled && i !== active) setActive(i);
       }}
       onClick={() => pick(i)}
     >
@@ -320,13 +330,15 @@ function OwnMenu({
       >
         <span className="menu-value">{shown?.label ?? current}</span>
       </button>
-      {open
+      {mounted
         ? createPortal(
             <div
               ref={listRef}
               id={listId}
               role="listbox"
               className="menu-list"
+              data-closing={closing || undefined}
+              aria-hidden={closing || undefined}
               aria-label={ariaLabel}
               aria-labelledby={ariaLabel ? undefined : (labelId ?? undefined)}
               // The button keeps focus, so the keys keep working.
