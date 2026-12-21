@@ -14,6 +14,7 @@
 - Skill: `regulates` with junction and mv-line, one unit's MVA for a bank, HV line end as two-winding line end, maker figures in `os_imax` / `ust`, US reduced capacity as `basis rated` (not at a neutral), loaded tertiary asks for the worst-tap current.
 - Palette: one cool grey scale and one cobalt (#2864a8) with status colours only where the user acts; 裕度充足 keeps its green, calmer; dark mode rebuilt on charcoal layers with softer text and accent; the select arrow, language-menu shadow, phone dock button and changelog chart follow the theme.
 - Page font back to IBM Plex Sans with the system Chinese face.
+- Polish: header links, language, version and the 裕度充足 badge at body weight; only the app name stays semibold. A click on a field's label or blank space no longer opens its menu (only the control does). 计算过程 and the card foot line up with the card's text edge. 其他可选 is a captioned list on hairlines: each type with family (when it differs), Iu and Um, 换用 shown at rest, copy beside it. Pane scrollbars show while scrolling or with the pointer on the bar, not at every mouse move. Badge green clearer, control frames and dot paper lighter. Release-note kinds keep their green / blue / orange marks.
 
 ## 3.5.3 (2026-12-20)
 
