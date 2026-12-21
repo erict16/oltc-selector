@@ -19,6 +19,7 @@
 - 其他可选 drops the Iu / Um line (it repeated the name); the name stands alone in one ink.
 - Terms and Privacy rewritten in plain words (six languages) and checked against the code: the AI plugin and its update check are covered, the retired command-line tool is gone. New layout: lead, three key points, sections with a sticky contents list.
 - 其他可选 on phones: two bare icons instead of the framed pair. Step 5 legend drops 开关 / switch (the step title already says the type's ratings).
+- The version beside the name is an edition mark: no pill, Plex Mono, raised to the cap line, in the accent; it still opens the release notes.
 - Greys are neutral in light and dark (the slate-blue tint is gone; cobalt is the only colour that marks something). The 3.5.4 and 3.5.x test notes no longer cite orders.
 
 ## 3.5.3 (2026-12-20)
