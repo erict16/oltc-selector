@@ -193,8 +193,10 @@ export const result = css`
     overflow-wrap: normal;
     font-size: min(1.875rem, calc((100cqi - 4rem) / (var(--chars) * var(--type-advance, 0.64))));
   }
-  .page .stage-sketch svg {
-    max-height: 15rem;
+  @container (max-width: 39.99rem) {
+    .page .stage-sketch svg {
+      max-height: 15rem;
+    }
   }
 }
 
@@ -696,6 +698,27 @@ export const result = css`
     /* The sketch column widens as the window gets taller, so the box that
        takes the spare height keeps a sane shape and the drawing grows. */
     grid-template-columns: minmax(0, 1fr) clamp(14.5rem, calc((100dvh - 34rem) * 0.8), 20rem);
+  }
+  @media (max-width: 1023px) {
+    /* Medium single-column screens: give the side-by-side sketch a balanced
+       share of the card and let the drawing fill its box cleanly without
+       pushing the card taller. */
+    .plate-mid {
+      grid-template-columns: minmax(0, 1fr) clamp(16.5rem, 36cqi, 22rem);
+    }
+    .plate-body .stage-sketch {
+      position: relative;
+      min-height: 15rem;
+    }
+    .plate-body .stage-sketch svg {
+      position: absolute;
+      inset: 1rem;
+      margin: auto;
+      width: calc(100% - 2rem);
+      height: calc(100% - 2rem);
+      max-width: 22rem;
+      max-height: 24rem;
+    }
   }
 }
 

@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.5.7": { day: "2026-12-22" },
   "3.5.6": { day: "2026-12-22" },
   "3.5.5": { day: "2026-12-21" },
   "3.5.4": { day: "2026-12-21" },
@@ -64,6 +65,17 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.5.7",
+      date: "2026-12",
+      title: "中等宽屏接线图放大，负荷占比颜色更柔和",
+      groups: [
+        { kind: "imp", items: [
+          "中等宽度屏幕下，接线图会自动放大填满右侧空间，比例更协调。",
+          "调淡了负荷占比的蓝色，不再抢过主型号和数值。",
+        ] },
+      ],
+    },
     {
       version: "3.5.6",
       date: "2026-12",
@@ -571,6 +583,17 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.5.7",
+      date: "2026-12",
+      title: "Larger wiring diagram on medium screens and calmer load bars",
+      groups: [
+        { kind: "imp", items: [
+          "The wiring diagram now scales up cleanly beside the loads on medium screens.",
+          "Load bars use a softer cobalt so the type and duty figures lead.",
+        ] },
+      ],
+    },
     {
       version: "3.5.6",
       date: "2026-12",
@@ -1083,6 +1106,17 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.5.7",
+      date: "2026-12",
+      title: "Sơ đồ đấu dây lớn hơn trên màn hình vừa và màu thanh tải dịu hơn",
+      groups: [
+        { kind: "imp", items: [
+          "Trên màn hình cỡ vừa, sơ đồ đấu dây tự phóng to vừa vặn bên phải.",
+          "Màu xanh của thanh tải được làm dịu để nổi bật kiểu và thông số.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.6",
       date: "2026-12",
       title: "Sửa lỗi kẹt cấp bộ chọn, giật khi cuộn điện thoại và lệch công thức",
@@ -1591,6 +1625,17 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.5.7",
+      date: "2026-12",
+      title: "Esquema más grande en pantallas medianas y barras de carga más suaves",
+      groups: [
+        { kind: "imp", items: [
+          "En pantallas medianas, el esquema crece para llenar bien el lado derecho.",
+          "Las barras de carga usan un azul más suave para que destaquen el tipo y las cifras.",
+        ] },
+      ],
+    },
     {
       version: "3.5.6",
       date: "2026-12",
@@ -2103,6 +2148,17 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.5.7",
+      date: "2026-12",
+      title: "Orta ekranlarda daha büyük şema ve daha sakin yük çubukları",
+      groups: [
+        { kind: "imp", items: [
+          "Orta genişlikte bağlantı şeması sağ alanı dengeli biçimde dolduracak kadar büyür.",
+          "Yük çubuklarının mavisi yumuşatıldı, tip ve değerler daha önde durur.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.6",
       date: "2026-12",
       title: "Seçici sınıfı, mobil kaydırma takılması ve formül hizası düzeltildi",
@@ -2611,6 +2667,17 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.5.7",
+      date: "2026-12",
+      title: "Skema lebih besar di layar sedang dan warna batang beban lebih lembut",
+      groups: [
+        { kind: "imp", items: [
+          "Di layar sedang, skema belitan membesar rapi mengisi sisi kanan.",
+          "Warna biru batang beban dibuat lebih lembut agar tipe dan angka lebih menonjol.",
+        ] },
+      ],
+    },
     {
       version: "3.5.6",
       date: "2026-12",
