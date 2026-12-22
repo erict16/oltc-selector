@@ -7,7 +7,7 @@ import { css } from "./css";
 export const base = css`
 html,
 body {
-  min-height: 100dvh;
+  min-height: 100svh;
   background: var(--color-paper);
   color: var(--color-ink-2);
   font-family: var(--font-sans);
@@ -102,10 +102,14 @@ select:open {
   background: var(--surface);
 }
 
-/* Focused fields are not scrolled in behind the dock. */
+/* Focused fields are not scrolled in behind the dock. Use svh on narrow
+   screens so iOS Safari's collapsing toolbar never relayouts the page mid-scroll. */
 @media (max-width: 1023px) {
   html {
     scroll-padding-bottom: 6rem;
+  }
+  .min-h-dvh {
+    min-height: 100svh;
   }
 }
 

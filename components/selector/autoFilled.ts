@@ -1,7 +1,7 @@
 import type { DutyBasis } from "@/lib/transformer";
 import type { reviewDuty } from "@/lib/dutyReview";
 import { parseTypeString } from "@/lib/parseType";
-import type { FormState } from "@/lib/formState";
+import { supportsSelectorGrade, type FormState } from "@/lib/formState";
 import type { Lang } from "@/lib/types";
 
 const TEXT: Record<Lang, { um: string; grade: string }> = {
@@ -41,7 +41,7 @@ export function autoFilledNotes(
   }
   const input = form.input as unknown as Record<string, number | string | undefined>;
   const stated = WITHSTANDS.some((k) => Number(input[k] ?? 0) > 0);
-  const picked = (form.input.selectorSize ?? "auto") !== "auto";
+  const picked = supportsSelectorGrade(form) && (form.input.selectorSize ?? "auto") !== "auto";
   const parsed = parseTypeString(model);
   const grade = parsed?.selectorSize;
   const gradeSaid = cautions.some((c) => /选择器等级|selector grade/i.test(c));

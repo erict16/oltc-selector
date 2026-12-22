@@ -1,6 +1,6 @@
 "use client";
 
-import { isOctc as formIsOctc, type FormState } from "@/lib/formState";
+import { isOctc as formIsOctc, supportsSelectorGrade, type FormState } from "@/lib/formState";
 import { t, type Lang } from "@/lib/i18n";
 import type { SelectInput, SelectorSize } from "@/lib/types";
 import { CardHead, Field, FieldSelect, controlClass } from "./fields";
@@ -28,14 +28,10 @@ export function SwitchSection({
       ? input.preferStructure
       : "auto";
   // 选择器等级 (2026-12-18 Eric): a property of the switch, so it sits here,
-  // not with the transformer. Combined on-load types only; compound, dry-type
-  // and reactor switches carry no grade letter.
+  // not with the transformer. In-tank combined on-load types only; compound,
+  // on-tank/external (HWV), dry-type and reactor switches carry no grade letter.
   const grade = GRADES.includes(input.selectorSize as SelectorSize) ? input.selectorSize! : "auto";
-  const showGrade =
-    !isOctc &&
-    structVal !== "compound" &&
-    input.mounting !== "dry_type" &&
-    input.mounting !== "reactor";
+  const showGrade = supportsSelectorGrade(form);
   return (
     <section aria-label={t(lang, "cardSwitch")} className="sheet-section">
       <CardHead title={t(lang, "cardSwitch")} />

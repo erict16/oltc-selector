@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { ArrowUpIcon, ShieldCheckIcon } from "@heroicons/react/24/outline";
 import { displayModel } from "@/lib/domesticModel";
 import { useTypeNaming } from "@/lib/typeNaming";
@@ -19,20 +19,61 @@ import type { Selection } from "./useSelection";
 export function ResultDock({
   lang,
   sel,
-  hidden,
+  cardRef,
   onJump,
 }: {
   lang: Lang;
   sel: Selection;
-  /** The full result card is on screen. */
-  hidden: boolean;
+  /** Result card measured on narrow screens so toggling the dock never re-renders the whole page. */
+  cardRef: RefObject<HTMLElement | null>;
   onJump: () => void;
 }) {
   const { primary, loose, sized, calcFailed, emptyKey } = sel;
   const naming = useTypeNaming(lang);
   const minimum = primary ? showsMinimumLabel(loose) : false;
   const barRef = useRef<HTMLDivElement>(null);
+  // Phones: the dock hides while the full result card is on screen. The
+  // result comes first, so it starts hidden: no bar rising and falling as
+  // the page opens. Kept inside ResultDock so crossing the threshold never
+  // re-renders SelectorApp, the form cards, or ResultCard mid-scroll.
+  const [inView, setInView] = useState(true);
   const [typing, setTyping] = useState(false);
+  // Measured on scroll and resize, not with an IntersectionObserver: inside
+  // the DeepSeek Harness panel the observer reported the result as off
+  // screen while it was in view, so the bar sat over it (2026-12-12).
+  // The card, not its pane: on a phone the pane stretches to the page's
+  // height and always counted as on screen.
+  useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      if (window.innerWidth >= 1024) {
+        setInView(true);
+        return;
+      }
+      const el = cardRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+      setInView(seen >= Math.min(120, r.height * 0.15));
+    };
+    const schedule = (e?: Event) => {
+      if (e?.target instanceof Element && e.target.closest(".menu-scroll")) return;
+      if (window.innerWidth >= 1024) return;
+      if (frame) return;
+      frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true, capture: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("hashchange", schedule);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("hashchange", schedule);
+    };
+  }, [cardRef]);
   // iOS 26 Safari sometimes draws a bottom-fixed bar below the visible
   // screen after the toolbar shrinks and grows (WebKit bug 312149), so it
   // looks cut off. Measure against the visible viewport and lift it by the
@@ -73,7 +114,7 @@ export function ResultDock({
       vv.removeEventListener("resize", fit);
     };
   }, []);
-  const away = hidden || typing;
+  const away = inView || typing;
   return (
     <div ref={barRef} className={cx("result-dock", away && "is-hidden")} {...(away ? { inert: true } : {})}>
       <button type="button" onClick={onJump} className="dock-fit">

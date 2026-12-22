@@ -345,12 +345,26 @@ export const working = css`
   white-space: normal;
 }
 
+/* Safari/WebKit shifts inline-block .base spans containing a fraction down
+   ~1-2 px relative to adjacent = and result terms. Keeping .base inline
+   shares one baseline across every term while white-space: nowrap on .base
+   still prevents breaks inside a term; a zero-width break opportunity
+   between bases lets long chains wrap after =. */
+.wk-eq .katex-html > .base {
+  display: inline;
+}
+
+.wk-eq .katex-html > .base:not(:last-child)::after {
+  content: "\200B";
+  white-space: normal;
+}
+
 .wk-eq.is-wrapped {
   padding-block: 1.125rem;
   line-height: 2.25;
 }
 
-.wk-eq.is-wrapped .katex-html > .base {
-  margin-block: 0.25em;
+.wk-eq.is-wrapped > .katex {
+  line-height: 2.6;
 }
 `;
