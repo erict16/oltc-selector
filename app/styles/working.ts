@@ -354,7 +354,7 @@ export const working = css`
   display: inline;
 }
 
-.wk-eq .katex-html > .base + .base::before {
+.wk-eq .katex-html > .base:not(:last-child)::after {
   content: "\200B";
   white-space: normal;
 }
