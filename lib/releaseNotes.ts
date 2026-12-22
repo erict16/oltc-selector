@@ -73,6 +73,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "imp", items: [
           "中等宽度屏幕下，接线图会自动放大填满右侧空间，比例更协调。",
           "调淡了负荷占比的蓝色，不再抢过主型号和数值。",
+          "收紧了主型号上方的留白，底部浮条内容上下完全居中。",
         ] },
       ],
     },
@@ -591,6 +592,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "imp", items: [
           "The wiring diagram now scales up cleanly beside the loads on medium screens.",
           "Load bars use a softer cobalt so the type and duty figures lead.",
+          "Tightened spacing above the type and centered the bottom bar vertically.",
         ] },
       ],
     },
@@ -1113,6 +1115,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "imp", items: [
           "Trên màn hình cỡ vừa, sơ đồ đấu dây tự phóng to vừa vặn bên phải.",
           "Màu xanh của thanh tải được làm dịu để nổi bật kiểu và thông số.",
+          "Thu gọn khoảng trống trên kiểu chọn và căn giữa dọc thanh nổi dưới.",
         ] },
       ],
     },
@@ -1633,6 +1636,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "imp", items: [
           "En pantallas medianas, el esquema crece para llenar bien el lado derecho.",
           "Las barras de carga usan un azul más suave para que destaquen el tipo y las cifras.",
+          "Se ajustó el espacio sobre el tipo y se centró en vertical la barra inferior.",
         ] },
       ],
     },
@@ -2155,6 +2159,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "imp", items: [
           "Orta genişlikte bağlantı şeması sağ alanı dengeli biçimde dolduracak kadar büyür.",
           "Yük çubuklarının mavisi yumuşatıldı, tip ve değerler daha önde durur.",
+          "Tip üstündeki boşluk daraltıldı, alt çubuk içeriği dikey ortalandı.",
         ] },
       ],
     },
@@ -2675,6 +2680,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "imp", items: [
           "Di layar sedang, skema belitan membesar rapi mengisi sisi kanan.",
           "Warna biru batang beban dibuat lebih lembut agar tipe dan angka lebih menonjol.",
+          "Jarak di atas tipe dirapikan dan isi bilah bawah kini rata tengah vertikal.",
         ] },
       ],
     },

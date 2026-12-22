@@ -226,10 +226,10 @@ export const result = css`
    right. Its text starts where the cards' text starts (25 px). */
 .result-dock {
   gap: 0.75rem;
-  /* 16 px over the tag's letters; a little more under the type (2026-12-12
-     Eric: "下方再增加一点padding"), so the bar does not sit on the edge. */
-  padding: 0.75rem max(1.5625rem, env(safe-area-inset-right))
-    max(1rem, env(safe-area-inset-bottom)) max(1.5625rem, env(safe-area-inset-left));
+  /* Equal top and bottom padding so the text and round arrow sit vertically
+     centred in the bar; safe-area-inset-bottom still clears the home bar. */
+  padding: 0.875rem max(1.5625rem, env(safe-area-inset-right))
+    max(0.875rem, env(safe-area-inset-bottom)) max(1.5625rem, env(safe-area-inset-left));
   border-top: 1px solid var(--color-line);
   /* Plain white, no blur: a blurred layer redrawn on every frame of the
      slide made it stutter on the iPhone. */
@@ -373,6 +373,18 @@ export const result = css`
 .plate-hero {
   border-bottom: 1px solid var(--color-line);
   background: var(--surface-2);
+}
+
+@media (min-width: 640px) {
+  .plate-top.plate-hero {
+    padding-top: 1.375rem;
+  }
+  .plate-hero .plate-type.plate-fit {
+    margin-top: 0.875rem;
+  }
+  .plate-hero .type-segs {
+    margin-top: 1rem;
+  }
 }
 
 .plate-badge {

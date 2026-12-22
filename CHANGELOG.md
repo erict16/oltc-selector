@@ -4,6 +4,7 @@
 
 - Medium-width result card (`640–1023 px`, side-by-side `@container (min-width: 40rem)`): lift the phone-only `15 rem` SVG height cap, widen the sketch column to `clamp(16.5rem, 36cqi, 22rem)`, and let the wiring diagram fill its box cleanly without pushing the card taller.
 - Soften `--bar-fill` (load bars and step-5 share bars) to a calmer cobalt tint (`72%` light / `78%` dark) so the bars stay subordinate to the type and duty figures while keeping WCAG graphic contrast.
+- Tighten `.plate-hero` vertical spacing on `≥640 px` screens (`padding-top: 1.375rem`, type `margin-top: 0.875rem`, segments `margin-top: 1rem`) and equalize `.result-dock` top/bottom padding (`0.875rem`) so the bottom bar text and jump button sit vertically centered.
 
 ## 3.5.6 (2026-12-22)
 
