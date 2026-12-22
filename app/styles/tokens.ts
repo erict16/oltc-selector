@@ -61,9 +61,9 @@ export const tokens = css`
   --caution-ink: #5e411d;
   --now-bg: color-mix(in srgb, var(--color-accent) 9%, var(--surface));
   --now-ink: var(--color-accent);
-  --pulse-hi: var(--color-accent);
-  --pulse-lo: color-mix(in srgb, var(--color-accent) 22%, var(--surface));
-  --bar-fill: var(--color-accent);
+  --pulse-hi: #0369a1;
+  --pulse-lo: #bae6fd;
+  --bar-fill: #4788c7;
   --bar-tight: var(--color-warn);
   --step-line: var(--color-line-2);
   /* Page roles (2026-11-11 redesign). */
@@ -117,5 +117,8 @@ html[data-theme="dark"] {
   --sketch-dot: #2c2c30;
   --land-title-end: #b0b0b8;
   --caution-ink: #e8cda1;
+  --pulse-hi: #4fb6f0;
+  --pulse-lo: #17324a;
+  --bar-fill: #4f8ec9;
 }
 `;

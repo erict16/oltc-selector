@@ -193,8 +193,8 @@ function Activity({ lang, releases }: { lang: Lang; releases: Release[] }) {
         <svg className="pulse-line" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden>
           <defs>
             <linearGradient id="pulse-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" style={{ stopColor: "var(--pulse-hi)" }} stopOpacity="0.14" />
-              <stop offset="1" style={{ stopColor: "var(--pulse-hi)" }} stopOpacity="0" />
+              <stop offset="0" stopColor="#0284c7" stopOpacity="0.16" />
+              <stop offset="1" stopColor="#0284c7" stopOpacity="0" />
             </linearGradient>
           </defs>
           <path d={area} fill="url(#pulse-fill)" className="pulse-area" />

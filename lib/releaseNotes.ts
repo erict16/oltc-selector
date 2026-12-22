@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.5.7": { day: "2026-12-22" },
   "3.5.6": { day: "2026-12-22" },
   "3.5.5": { day: "2026-12-21" },
   "3.5.4": { day: "2026-12-21" },
@@ -64,6 +65,22 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.5.7",
+      date: "2026-12",
+      title: "中等宽屏接线图与配色优化，修正耐压校验问题",
+      groups: [
+        { kind: "imp", items: [
+          "中等宽度屏幕下，接线图会自动放大填满右侧空间，比例更协调。",
+          "调淡了负荷占比的蓝色，更新记录图表恢复之前的天蓝配色。",
+          "收紧了主型号上方的留白，其他可选只保留换用，底部浮条上下居中。",
+        ] },
+        { kind: "fix", items: [
+          "切离粗细调时自动清掉 c1 和 c2 耐压，不再隐藏继续生效。",
+          "两相开关的耐压填写和校验补上了相间 b 与 c2，切单相时自动清空。",
+        ] },
+      ],
+    },
     {
       version: "3.5.6",
       date: "2026-12",
@@ -571,6 +588,22 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.5.7",
+      date: "2026-12",
+      title: "Larger diagram, refined colors, and withstand fixes",
+      groups: [
+        { kind: "imp", items: [
+          "The wiring diagram scales up cleanly beside the loads on medium screens.",
+          "Load bars use a softer cobalt, and the changelog chart restores sky blue.",
+          "Tightened top spacing, kept only Use on alternatives, centered the footer.",
+        ] },
+        { kind: "fix", items: [
+          "Leaving coarse/fine clears c1 and c2 withstand so neither stays hidden.",
+          "Two-phase units now check b and c2 withstand; single-phase clears them.",
+        ] },
+      ],
+    },
     {
       version: "3.5.6",
       date: "2026-12",
@@ -1083,6 +1116,22 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.5.7",
+      date: "2026-12",
+      title: "Tối ưu sơ đồ, màu sắc và sửa kiểm tra điện áp chịu đựng",
+      groups: [
+        { kind: "imp", items: [
+          "Trên màn hình vừa, sơ đồ đấu dây tự phóng to vừa vặn bên phải.",
+          "Màu xanh thanh tải dịu hơn và biểu đồ lịch sử khôi phục xanh da trời.",
+          "Thu gọn khoảng trống trên kiểu, giữ lại Chọn cho phương án khác, căn giữa.",
+        ] },
+        { kind: "fix", items: [
+          "Rời chế độ thô/tinh tự xóa điện áp c1 và c2, không còn ngầm giữ lại.",
+          "Bộ chuyển mạch hai pha đã kiểm tra b và c2; chuyển một pha sẽ tự xóa.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.6",
       date: "2026-12",
       title: "Sửa lỗi kẹt cấp bộ chọn, giật khi cuộn điện thoại và lệch công thức",
@@ -1591,6 +1640,22 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.5.7",
+      date: "2026-12",
+      title: "Esquema y colores mejorados, y corrección de tensiones soportadas",
+      groups: [
+        { kind: "imp", items: [
+          "En pantallas medianas, el esquema crece para llenar bien el lado derecho.",
+          "Las barras usan un azul más suave y el gráfico recupera el azul cielo.",
+          "Se ajustó el espacio superior, se dejó solo Usar en opciones y se centró.",
+        ] },
+        { kind: "fix", items: [
+          "Al salir de grueso/fino se borran c1 y c2 y dejan de aplicarse ocultos.",
+          "Los equipos bifásicos ya verifican b y c2; en monofásico se borran solos.",
+        ] },
+      ],
+    },
     {
       version: "3.5.6",
       date: "2026-12",
@@ -2103,6 +2168,22 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.5.7",
+      date: "2026-12",
+      title: "Şema ve renk iyileştirmeleri, dayanım gerilimi düzeltmeleri",
+      groups: [
+        { kind: "imp", items: [
+          "Orta genişlikte bağlantı şeması sağ alanı dengeli biçimde doldurur.",
+          "Yük çubukları daha sakin mavidir, sürüm grafiği gök mavisine döndü.",
+          "Üst boşluk daraltıldı, alternatiflerde yalnız Kullan kaldı, alt kısım ortalandı.",
+        ] },
+        { kind: "fix", items: [
+          "Kaba/ince dışına çıkınca c1 ve c2 temizlenir, gizli biçimde etkide kalmaz.",
+          "İki fazlı üniteler artık b ve c2 denetler; tek faza geçince temizlenir.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.6",
       date: "2026-12",
       title: "Seçici sınıfı, mobil kaydırma takılması ve formül hizası düzeltildi",
@@ -2611,6 +2692,22 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.5.7",
+      date: "2026-12",
+      title: "Perbaikan skema, warna, dan pemeriksaan tegangan ketahanan",
+      groups: [
+        { kind: "imp", items: [
+          "Di layar sedang, skema belitan membesar rapi mengisi sisi kanan.",
+          "Warna batang beban lebih lembut dan grafik riwayat kembali biru langit.",
+          "Jarak atas dirapikan, opsi lain hanya sisakan Pakai, bagian bawah rata tengah.",
+        ] },
+        { kind: "fix", items: [
+          "Keluar dari kasar/halus menghapus c1 dan c2 agar tidak aktif tersembunyi.",
+          "Unit dua fase kini memeriksa b dan c2; beralih ke satu fase menghapusnya.",
+        ] },
+      ],
+    },
     {
       version: "3.5.6",
       date: "2026-12",

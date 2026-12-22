@@ -257,11 +257,11 @@ export function reviewDuty(
     internal === null ||
     !i.acrossTapBilKv ||
     !i.acrossTapPfKv ||
-    (i.regulation !== "linear" && (!i.insulC1BilKv || !i.insulC1PfKv)) ||
-    (p.phases === "III" &&
+    (i.regulation === "coarse_fine" && (!i.insulC1BilKv || !i.insulC1PfKv)) ||
+    ((p.phases === "III" || p.phases === "II") &&
       (!i.insulBBilKv ||
         !i.insulBPfKv ||
-        (i.regulation !== "linear" && (!i.insulC2BilKv || !i.insulC2PfKv))))
+        (i.regulation === "coarse_fine" && (!i.insulC2BilKv || !i.insulC2PfKv))))
   )
     missing.add(3);
   if (nearLimit) missing.add(4);

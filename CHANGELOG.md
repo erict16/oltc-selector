@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.5.7 (2026-12-22)
+
+- Medium-width result card (`640–1023 px`, side-by-side `@container (min-width: 40rem)`): lift the phone-only `15 rem` SVG height cap, widen the sketch column to `clamp(16.5rem, 36cqi, 22rem)`, and let the wiring diagram fill its box cleanly without pushing the card taller.
+- Soften `--bar-fill` (load bars and step-5 share bars) to a cleaner light cobalt (`#4788c7` light / `#4f8ec9` dark) so the bars stay subordinate to the type and duty figures while keeping WCAG graphic contrast; restore the pre-`2faddc0` sky-blue palette on the `/changelog/` activity chart (`#0369a1` / `#bae6fd` light, `#4fb6f0` / `#17324a` dark, and `#0284c7` area gradient).
+- Tighten `.plate-hero` vertical spacing on `≥640 px` screens (`padding-top: 1.375rem`, type `margin-top: 0.875rem`, segments `margin-top: 1rem`), equalize `.result-dock` top/bottom padding (`0.875rem`) for vertical centering, and remove the redundant copy action from `其他可选` so each alternative shows only `换用 / Use`.
+- Withstand voltage checks (`c1 / c2` and two-phase `b / c2`): align `statedDistances`, `dutyReview`, and `formSelectInput` with the brochures so `c1 / c2` apply only to coarse/fine (`G`) regulation and clear when switching away from coarse/fine; include phase-to-phase `b` and `c2` for two-phase (`II`) units and clear them when switching to single-phase (`I`).
+
 ## 3.5.6 (2026-12-22)
 
 - Selector grade: hide on non-in-tank mountings (on-tank / external compartment HWV carry no grade letter), clear `selectorSize` when switching to compound or non-in-tank mounting, and ignore stale hidden grades in `formSelectInput` (`supportsSelectorGrade`).

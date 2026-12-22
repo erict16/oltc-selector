@@ -40,17 +40,17 @@ export function WithstandRows({
   const clearWithstand = () => DISTANCES.forEach((d) => (patch(d.li, undefined), patch(d.pf, undefined)));
   const isOctc = formIsOctc(form);
   const [open, setOpen] = useState(false);
-  // b is between phases (three-phase OLTC and OCTC); a1 is on-load only;
+  // b is between phases (multi-phase OLTC and OCTC); a1 is on-load only;
   // c1 and c2 sit on the coarse change-over selector.
-  const threePhase = input.phases === "III";
+  const multiPhase = input.phases === "III" || input.phases === "II";
   const coarse = !isOctc && input.regulation === "coarse_fine";
   const distances = DISTANCES.filter(
     (d) =>
       d.id === "a" ||
       (d.id === "a1" && !isOctc) ||
-      (d.id === "b" && threePhase) ||
+      (d.id === "b" && multiPhase) ||
       (d.id === "c1" && coarse) ||
-      (d.id === "c2" && threePhase && coarse),
+      (d.id === "c2" && multiPhase && coarse),
   );
   const stated = distances.some((d) => (input[d.li] ?? 0) > 0 || (input[d.pf] ?? 0) > 0);
   const fill = open || stated;

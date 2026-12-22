@@ -180,7 +180,7 @@ for (const [key, limit] of Object.entries({
   earth_li: 350,
   earth_ac: 140,
 }))
-  edge(key, limit);
+  edge(key, limit, key.startsWith("c") ? { reg: "G" } : {});
 for (const [key, limit] of Object.entries({
   b_li: 170,
   earth_li: 325,

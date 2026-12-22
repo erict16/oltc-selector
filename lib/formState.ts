@@ -46,17 +46,31 @@ import type { Regulation, SelectInput } from "./types";
  * The selector grade and stated insulation of one transformer. A new line or
  * a new winding starts without them (2026-11-04 r3 UI-8).
  */
-export const NO_STATED_INSULATION = {
-  acrossTapBilKv: undefined,
-  acrossTapPfKv: undefined,
-  insulBBilKv: undefined,
-  insulBPfKv: undefined,
-  insulA1BilKv: undefined,
-  insulA1PfKv: undefined,
+const NO_COARSE_INSULATION = {
   insulC1BilKv: undefined,
   insulC1PfKv: undefined,
   insulC2BilKv: undefined,
   insulC2PfKv: undefined,
+} satisfies Partial<SelectInput>;
+
+const NO_PHASE_INSULATION = {
+  insulBBilKv: undefined,
+  insulBPfKv: undefined,
+  insulC2BilKv: undefined,
+  insulC2PfKv: undefined,
+} satisfies Partial<SelectInput>;
+
+const NO_A1_INSULATION = {
+  insulA1BilKv: undefined,
+  insulA1PfKv: undefined,
+} satisfies Partial<SelectInput>;
+
+export const NO_STATED_INSULATION = {
+  acrossTapBilKv: undefined,
+  acrossTapPfKv: undefined,
+  ...NO_PHASE_INSULATION,
+  ...NO_A1_INSULATION,
+  ...NO_COARSE_INSULATION,
 } satisfies Partial<SelectInput>;
 
 type Pitch = 10 | 12 | 14 | 16 | 18;
@@ -292,12 +306,17 @@ export function formSelectInput(f: FormState): FormSizing {
   }
   if (!d.ok) return { ok: false, duty: d };
   const ust = d.stepV != null && d.stepV > 0 ? d.stepV : null;
+  const octc = isOctc(f);
   const sized: SelectInput = {
     ...f.input,
     // 2026-12-18 Eric: 绕组绝缘水平 offers B / C / D / DE again, beside 自动
     // and 填耐压值 (2026-12-11 had dropped the hand pick, #109). A grade below
     // the Um default is kept with a caution, as the CLI's --grade.
     selectorSize: supportsSelectorGrade(f) ? (f.input.selectorSize ?? "auto") : "auto",
+    // Drop hidden withstand fields (e.g. from stale links) so they never apply silently.
+    ...(octc ? NO_A1_INSULATION : {}),
+    ...(octc || f.input.regulation !== "coarse_fine" ? NO_COARSE_INSULATION : {}),
+    ...(f.input.phases === "I" ? NO_PHASE_INSULATION : {}),
     connection: d.connection,
     transformerKind: f.kind,
     combinedOnly: d.combinedOnly,
@@ -727,12 +746,10 @@ export function toOctc(f: FormState): FormState {
       ...next.input,
       dutyKind: "octc",
       preferStructure: "auto",
-      // B…DE and c1 / c2 are on-load selector terms; a and phase-to-phase b stay.
+      // B…DE, a1 and c1 / c2 are on-load selector terms; a and phase-to-phase b stay.
       selectorSize: "auto",
-      insulC1BilKv: undefined,
-      insulC1PfKv: undefined,
-      insulC2BilKv: undefined,
-      insulC2PfKv: undefined,
+      ...NO_A1_INSULATION,
+      ...NO_COARSE_INSULATION,
       octcSeries: next.input.octcSeries ?? "auto",
     },
   };
@@ -811,17 +828,20 @@ export function pickPm(f: FormState, raw: string): FormState {
  */
 export function pickRegulation(f: FormState, reg: Regulation): FormState {
   if (isOctc(f)) return f;
-  const live = !f.pm && f.tapRange ? f.tapRange : null;
+  // c1 / c2 exist only on coarse / fine windings; drop them when switching away.
+  const base: FormState =
+    reg === "coarse_fine" ? f : { ...f, input: { ...f.input, ...NO_COARSE_INSULATION } };
+  const live = !base.pm && base.tapRange ? base.tapRange : null;
   if (reg === "linear") {
-    const n = Number(f.pm) > 0 ? Number(f.pm) : 0;
-    const plus = n || (live ? live.plus : f.tapPlus > 0 ? f.tapPlus : 4);
-    const minus = n || (live ? live.minus : f.tapMinus > 0 ? f.tapMinus : 4);
+    const n = Number(base.pm) > 0 ? Number(base.pm) : 0;
+    const plus = n || (live ? live.plus : base.tapPlus > 0 ? base.tapPlus : 4);
+    const minus = n || (live ? live.minus : base.tapMinus > 0 ? base.tapMinus : 4);
     const positions = plus + minus + 1;
-    return withRange(f, {
+    return withRange(base, {
       pm: "",
       tapPlus: plus,
       tapMinus: minus,
-      tapRange: { plus, minus, positions, stepPercent: f.stepPercentPct > 0 ? f.stepPercentPct / 100 : null },
+      tapRange: { plus, minus, positions, stepPercent: base.stepPercentPct > 0 ? base.stepPercentPct / 100 : null },
       regulation: "linear",
       plusMinusSteps: undefined,
       positions,
@@ -832,7 +852,7 @@ export function pickRegulation(f: FormState, reg: Regulation): FormState {
   // Any live range, even or uneven, keeps its steps on the Fig. 3-3 row (as commitRange).
   if (live) {
     const g = geometryForRange(live.plus, live.minus, reg);
-    return withRange(f, {
+    return withRange(base, {
       pm: "",
       tapPlus: live.plus,
       tapMinus: live.minus,
@@ -846,18 +866,26 @@ export function pickRegulation(f: FormState, reg: Regulation): FormState {
   }
   // G brochure set starts at ±8; clamp small W-only steps when switching to G.
   const allowed = pmStepOptionsFor(reg);
-  let n = Number(f.pm) > 0 ? Number(f.pm) : 8;
+  let n = Number(base.pm) > 0 ? Number(base.pm) : 8;
   if (!allowed.includes(n)) n = allowed[0] ?? 8;
   return {
-    ...f,
+    ...base,
     pm: String(n),
-    input: { ...f.input, regulation: reg, ...geometryForPm(n, reg) },
+    input: { ...base.input, regulation: reg, ...geometryForPm(n, reg) },
   };
 }
 
-/** 相数 picked by hand: no longer the line's. */
+/** 相数 picked by hand: no longer the line's. Single-phase drops b and c2. */
 export function pickPhases(f: FormState, phases: SelectInput["phases"]): FormState {
-  return { ...f, phasesByLine: false, input: { ...f.input, phases } };
+  return {
+    ...f,
+    phasesByLine: false,
+    input: {
+      ...f.input,
+      phases,
+      ...(phases === "I" ? NO_PHASE_INSULATION : {}),
+    },
+  };
 }
 
 /**

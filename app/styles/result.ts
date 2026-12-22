@@ -193,8 +193,10 @@ export const result = css`
     overflow-wrap: normal;
     font-size: min(1.875rem, calc((100cqi - 4rem) / (var(--chars) * var(--type-advance, 0.64))));
   }
-  .page .stage-sketch svg {
-    max-height: 15rem;
+  @container (max-width: 39.99rem) {
+    .page .stage-sketch svg {
+      max-height: 15rem;
+    }
   }
 }
 
@@ -224,10 +226,10 @@ export const result = css`
    right. Its text starts where the cards' text starts (25 px). */
 .result-dock {
   gap: 0.75rem;
-  /* 16 px over the tag's letters; a little more under the type (2026-12-12
-     Eric: "下方再增加一点padding"), so the bar does not sit on the edge. */
-  padding: 0.75rem max(1.5625rem, env(safe-area-inset-right))
-    max(1rem, env(safe-area-inset-bottom)) max(1.5625rem, env(safe-area-inset-left));
+  /* Equal top and bottom padding so the text and round arrow sit vertically
+     centred in the bar; safe-area-inset-bottom still clears the home bar. */
+  padding: 0.875rem max(1.5625rem, env(safe-area-inset-right))
+    max(0.875rem, env(safe-area-inset-bottom)) max(1.5625rem, env(safe-area-inset-left));
   border-top: 1px solid var(--color-line);
   /* Plain white, no blur: a blurred layer redrawn on every frame of the
      slide made it stutter on the iPhone. */
@@ -371,6 +373,18 @@ export const result = css`
 .plate-hero {
   border-bottom: 1px solid var(--color-line);
   background: var(--surface-2);
+}
+
+@media (min-width: 640px) {
+  .plate-top.plate-hero {
+    padding-top: 1.375rem;
+  }
+  .plate-hero .plate-type.plate-fit {
+    margin-top: 0.875rem;
+  }
+  .plate-hero .type-segs {
+    margin-top: 1rem;
+  }
 }
 
 .plate-badge {
@@ -696,6 +710,27 @@ export const result = css`
     /* The sketch column widens as the window gets taller, so the box that
        takes the spare height keeps a sane shape and the drawing grows. */
     grid-template-columns: minmax(0, 1fr) clamp(14.5rem, calc((100dvh - 34rem) * 0.8), 20rem);
+  }
+  @media (max-width: 1023px) {
+    /* Medium single-column screens: give the side-by-side sketch a balanced
+       share of the card and let the drawing fill its box cleanly without
+       pushing the card taller. */
+    .plate-mid {
+      grid-template-columns: minmax(0, 1fr) clamp(16.5rem, 36cqi, 22rem);
+    }
+    .plate-body .stage-sketch {
+      position: relative;
+      min-height: 15rem;
+    }
+    .plate-body .stage-sketch svg {
+      position: absolute;
+      inset: 1rem;
+      margin: auto;
+      width: calc(100% - 2rem);
+      height: calc(100% - 2rem);
+      max-width: 22rem;
+      max-height: 24rem;
+    }
   }
 }
 
@@ -1037,34 +1072,24 @@ export const result = css`
   padding-block: 0.75rem;
 }
 
-.alt-actions {
-  display: inline-flex;
-  flex: none;
-  align-items: stretch;
-  height: 2rem;
-  border: 1px solid var(--color-control-line);
-  border-radius: 9px;
-  background: var(--surface);
-  box-shadow: var(--shadow-control);
-  transition: border-color 150ms ease;
-}
-
-.alt-actions:hover {
-  border-color: var(--color-muted);
-}
-
 .alt-use {
   display: inline-flex;
+  flex: none;
+  height: 2rem;
   align-items: center;
   gap: 0.375rem;
   padding: 0 0.75rem 0 0.625rem;
-  border-radius: 8px 0 0 8px;
+  border: 1px solid var(--color-control-line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-control);
   font-size: 0.8125rem;
   color: var(--color-ink-2);
-  transition: color 150ms ease;
+  transition: border-color 150ms ease, color 150ms ease;
 }
 
 .alt-use:hover {
+  border-color: var(--color-muted);
   color: var(--color-ink);
 }
 
@@ -1072,43 +1097,27 @@ export const result = css`
   transform: scale(0.97);
 }
 
-.alt-use:focus-visible,
-.alt-actions .copy-swap:focus-visible {
+.alt-use:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
 
-.alt-actions .copy-swap {
-  height: auto;
-  min-width: 2.25rem;
-  border-left: 1px solid var(--color-line);
-  border-radius: 0 8px 8px 0;
-}
-
-/* Phones (2026-12-21 Eric: 手机端这里还是不行): a 44 px framed pair
-   outweighed a one-line name. Two bare icons instead, each still a 44 px
-   target, drawn like the other icon buttons on the phone. */
+/* Phones (2026-12-21 Eric: 手机端这里还是不行): a bare 44 px icon target
+   keeps one-line room for long model strings. */
 @media (max-width: 639px) {
-  .alt-actions {
+  .alt-use {
     height: 2.75rem;
-    gap: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    margin-right: -0.75rem;
-  }
-  .alt-use,
-  .alt-actions .copy-swap {
     min-width: 2.75rem;
     justify-content: center;
+    margin-right: -0.75rem;
     padding: 0;
     border: 0;
     border-radius: 10px;
+    background: none;
+    box-shadow: none;
     color: var(--icon-soft);
   }
-  .alt-use:hover,
-  .alt-actions .copy-swap:hover {
+  .alt-use:hover {
     color: var(--color-ink);
   }
 }
