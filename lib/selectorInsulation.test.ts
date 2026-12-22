@@ -3,7 +3,15 @@ import { coversInternal, internalInsulation, internalPeak, resolveSelectorSize }
 import { runCli } from "./cli";
 import { selectOltc, statedDistances } from "./engine";
 import { patchInput, pickSelectorGrade, setMounting } from "./formEdits";
-import { INITIAL_FORM, formSelectInput, readLine, supportsSelectorGrade, toOctc } from "./formState";
+import {
+  INITIAL_FORM,
+  formSelectInput,
+  pickPhases,
+  pickRegulation,
+  readLine,
+  supportsSelectorGrade,
+  toOctc,
+} from "./formState";
 import { decodeForm, encodeForm } from "./formUrl";
 import { localizeNote } from "./noteI18n";
 import type { SelectInput } from "./types";
@@ -97,42 +105,55 @@ describe("which distances a unit has", () => {
     insulC1PfKv: 150,
     insulC2PfKv: 200,
   };
-  it("single-phase: no b, no c2", () => {
-    expect(statedDistances(all, "I", "reversing")).toEqual({ c1: { li: 520, pf: 150 } });
+  it("single-phase: no b, no c2 (and c1 on coarse / fine only)", () => {
+    expect(statedDistances(all, "I", "coarse_fine")).toEqual({ c1: { li: 520, pf: 150 } });
+    expect(statedDistances(all, "I", "reversing")).toEqual({});
   });
-  it("linear: no c1, no c2", () => {
+  it("linear and reversing: no c1, no c2", () => {
     expect(statedDistances(all, "III", "linear")).toEqual({ b: { li: 300, pf: 0 } });
+    expect(statedDistances(all, "III", "reversing")).toEqual({ b: { li: 300, pf: 0 } });
   });
-  it("three-phase with a change-over selector: all three", () => {
+  it("two-phase and three-phase on coarse / fine: all three", () => {
     expect(Object.keys(statedDistances(all, "III", "coarse_fine"))).toEqual(["b", "c1", "c2"]);
+    expect(Object.keys(statedDistances(all, "II", "coarse_fine"))).toEqual(["b", "c1", "c2"]);
+    expect(Object.keys(statedDistances(all, "II", "reversing"))).toEqual(["b"]);
   });
 });
 
 describe("engine", () => {
   const top = (more: Partial<SelectInput>) => selectOltc({ ...BASE, ...more });
 
-  it("c1 LI 560 takes 72.5 from B to D and the reason names it", () => {
-    expect(top({}).results[0]!.model).toMatch(/\/72\.5B-/);
-    const r = top({ insulC1BilKv: 560 }).results[0]!;
+  it("c1 LI 560 takes 72.5 from B to D on coarse / fine and the reason names it", () => {
+    expect(top({ regulation: "coarse_fine" }).results[0]!.model).toMatch(/\/72\.5B-/);
+    const r = top({ regulation: "coarse_fine", insulC1BilKv: 560 }).results[0]!;
     expect(r.model).toMatch(/\/72\.5D-/);
     expect(r.reasonsEn.join(" ")).toContain("c1 LI 560 kV");
     expect(r.reasonsZh.join(" ")).toContain("c1 雷电 560 kV");
   });
 
-  it("linear regulation ignores c1", () => {
-    const r = top({ regulation: "linear", plusMinusSteps: undefined, positions: 9, insulC1BilKv: 560 });
-    expect(r.results[0]!.model).toMatch(/\/72\.5B-/);
+  it("linear and reversing regulation ignore c1 and c2", () => {
+    const lin = top({ regulation: "linear", plusMinusSteps: undefined, positions: 9, insulC1BilKv: 560 });
+    expect(lin.results[0]!.model).toMatch(/\/72\.5B-/);
+    const rev = top({ regulation: "reversing", insulC1BilKv: 560, insulC2PfKv: 300 });
+    expect(rev.results[0]!.model).toMatch(/\/72\.5B-/);
+  });
+
+  it("two-phase units check phase-to-phase b and c2", () => {
+    const bBump = top({ phases: "II", connection: "any", insulBBilKv: 300 });
+    expect(bBump.results[0]!.model).toMatch(/^CM2II-600\/72\.5C-/);
+    const c2Bump = top({ phases: "II", connection: "any", regulation: "coarse_fine", insulC2PfKv: 200 });
+    expect(c2Bump.results[0]!.model).toMatch(/^CM2II-600\/72\.5D-/);
   });
 
   it("above DE on every distance: says the stated insulation is too high", () => {
-    const r = top({ insulC1PfKv: 300 });
+    const r = top({ regulation: "coarse_fine", insulC1PfKv: 300 });
     expect(r.ok).toBe(false);
     expect(r.errorsEn[0]).toMatch(/^Stated insulation \(a \/ b \/ c1 \/ c2\)/);
     expect(localizeNote(r.errorsEn[0]!, "es")).toMatch(/^El aislamiento indicado/);
   });
 
-  it("c2 above DE: three single-phase units, which have no c2 inside", () => {
-    expect(top({ insulC2PfKv: 300 }).results[0]!.model).toMatch(/^3xCM2I-600\/72\.5B-/);
+  it("c2 above DE on coarse / fine: three single-phase units, which have no c2 inside", () => {
+    expect(top({ regulation: "coarse_fine", insulC2PfKv: 300 }).results[0]!.model).toMatch(/^3xCM2I-600\/72\.5B-/);
   });
 
   it("a picked letter keeps to the families that carry one", () => {
@@ -161,7 +182,14 @@ describe("engine", () => {
     const compD = top({ preferStructure: "compound", throughCurrentA: 350, umKv: 40.5, connection: "D", insulBBilKv: 300 });
     expect(compD.results[0]!.model).toMatch(/^CV2III-350D\/72\.5-/);
     // CV2 12-contact a AC is 60 kV (10-contact is 50 kV); c1 at 72.5 is 400/100, at 126 is 470/120.
-    const c1Bump = top({ preferStructure: "compound", throughCurrentA: 350, umKv: 40.5, connection: "D", insulC1BilKv: 450 });
+    const c1Bump = top({
+      preferStructure: "compound",
+      throughCurrentA: 350,
+      umKv: 40.5,
+      connection: "D",
+      regulation: "coarse_fine",
+      insulC1BilKv: 450,
+    });
     expect(c1Bump.results[0]!.model).toMatch(/^CV2III-350D\/126-/);
   });
 
@@ -325,9 +353,9 @@ describe("CLI matches the form", () => {
 
   it("--c1-li / --b-ac set the grade", () => {
     expect(first(duty)).toMatch(/\/72\.5B-/);
-    expect(first(`${duty} --c1-li 560`)).toMatch(/\/72\.5D-/);
+    expect(first(`${duty} --reg G --c1-li 560`)).toMatch(/\/72\.5D-/);
     expect(first(`${duty} --b-ac 82`)).toMatch(/\/72\.5C-/);
-    expect(cli(`${duty} --c1-li 560 --json`).out).toContain('"c1 LI 560 kV"');
+    expect(cli(`${duty} --reg G --c1-li 560 --json`).out).toContain('"c1 LI 560 kV"');
   });
 
   it("--grade keeps a letter that covers and raises one that does not", () => {
@@ -401,6 +429,46 @@ describe("form", () => {
       expect(sized.ok, mounting).toBe(true);
       if (sized.ok) expect(sized.input.selectorSize, mounting).toBe("auto");
     }
+  });
+
+  it("switching regulation away from coarse_fine clears c1 / c2 and single-phase clears b / c2", () => {
+    const coarse = {
+      ...pickRegulation(INITIAL_FORM, "coarse_fine"),
+      input: {
+        ...pickRegulation(INITIAL_FORM, "coarse_fine").input,
+        acrossTapBilKv: 300,
+        insulBBilKv: 320,
+        insulC1BilKv: 560,
+        insulC2PfKv: 200,
+      },
+    };
+    const rev = pickRegulation(coarse, "reversing");
+    expect(rev.input.insulC1BilKv).toBeUndefined();
+    expect(rev.input.insulC2PfKv).toBeUndefined();
+    expect(rev.input.acrossTapBilKv).toBe(300);
+    expect(rev.input.insulBBilKv).toBe(320);
+
+    const lin = pickRegulation(coarse, "linear");
+    expect(lin.input.insulC1BilKv).toBeUndefined();
+    expect(lin.input.insulC2PfKv).toBeUndefined();
+
+    // Even a stale URL carrying c1/c2 on reversing drops them before sizing.
+    const staleRev = { ...rev, input: { ...rev.input, insulC1BilKv: 560, insulC2PfKv: 200 } };
+    const sizedRev = formSelectInput(staleRev);
+    expect(sizedRev.ok).toBe(true);
+    if (sizedRev.ok) {
+      expect(sizedRev.input.insulC1BilKv).toBeUndefined();
+      expect(sizedRev.input.insulC2PfKv).toBeUndefined();
+    }
+
+    // Two-phase keeps b and c2; single-phase clears them.
+    const two = pickPhases(coarse, "II");
+    expect(two.input.insulBBilKv).toBe(320);
+    expect(two.input.insulC2PfKv).toBe(200);
+    const one = pickPhases(coarse, "I");
+    expect(one.input.insulBBilKv).toBeUndefined();
+    expect(one.input.insulC2PfKv).toBeUndefined();
+    expect(one.input.insulC1BilKv).toBe(560);
   });
 });
 

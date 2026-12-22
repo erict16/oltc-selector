@@ -292,25 +292,24 @@ type InsulationInput = Pick<
 >;
 
 /**
- * Stated b / c1 / c2 that exist on this unit. b and c2 are between phases:
- * a single-phase unit has neither. c1 and c2 sit on the change-over
- * selector: linear regulation has neither. The page shows them only for
- * coarse / fine (2026-12-18), where the brochures draw them.
+ * Stated b / c1 / c2 that exist on this unit. b and c2 are between phases
+ * (II and III units; a single-phase unit has neither). c1 and c2 sit on the
+ * coarse change-over selector (coarse / fine only, brochure Fig. 6 / 7).
  */
 export function statedDistances(
   input: InsulationInput,
   phases: string | undefined,
   regulation: SelectInput["regulation"] | undefined,
 ): InternalNeed {
-  const threePhase = phases === "III";
-  const changeOver = regulation !== "linear";
+  const multiPhase = phases === "III" || phases === "II";
+  const coarse = regulation === "coarse_fine";
   const pair = (li?: number, pf?: number) =>
     (li ?? 0) > 0 || (pf ?? 0) > 0 ? { li: li ?? 0, pf: pf ?? 0 } : undefined;
   const need: InternalNeed = {};
-  const b = threePhase ? pair(input.insulBBilKv, input.insulBPfKv) : undefined;
-  const c1 = changeOver ? pair(input.insulC1BilKv, input.insulC1PfKv) : undefined;
+  const b = multiPhase ? pair(input.insulBBilKv, input.insulBPfKv) : undefined;
+  const c1 = coarse ? pair(input.insulC1BilKv, input.insulC1PfKv) : undefined;
   const c2 =
-    threePhase && changeOver ? pair(input.insulC2BilKv, input.insulC2PfKv) : undefined;
+    multiPhase && coarse ? pair(input.insulC2BilKv, input.insulC2PfKv) : undefined;
   if (b) need.b = b;
   if (c1) need.c1 = c1;
   if (c2) need.c2 = c2;
@@ -1137,14 +1136,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
   let a1Short = false;
   const a1LiNeed = input.insulA1BilKv ?? 0;
   const a1PfNeed = input.insulA1PfKv ?? 0;
-  const moreStated = [
-    input.insulBBilKv,
-    input.insulBPfKv,
-    input.insulC1BilKv,
-    input.insulC1PfKv,
-    input.insulC2BilKv,
-    input.insulC2PfKv,
-  ].some((v) => (v ?? 0) > 0);
+  const moreStated =
+    Object.keys(statedDistances(input, input.phases, input.regulation)).length > 0;
   /** r3 ORDERS-11: results raised by the TR practice, with the Um-default letter. */
   const trRaised = new Map<ModelResult, SelectorSize>();
 
@@ -1346,8 +1339,9 @@ export function selectOltc(input: SelectInput): SelectOutput {
         if (octc) {
           const needALi = input.acrossTapBilKv ?? 0;
           const needAPf = input.acrossTapPfKv ?? 0;
-          const needBLi = att.phases === "III" ? (input.insulBBilKv ?? 0) : 0;
-          const needBPf = att.phases === "III" ? (input.insulBPfKv ?? 0) : 0;
+          const multiPhase = att.phases === "III" || att.phases === "II";
+          const needBLi = multiPhase ? (input.insulBBilKv ?? 0) : 0;
+          const needBPf = multiPhase ? (input.insulBPfKv ?? 0) : 0;
           if (s.id === "wsl" || s.id === "wdl") {
             const roman = octcRoman(conn, contact, input.octcSeries, s.code);
             const wslPick = resolveWslCageSize(

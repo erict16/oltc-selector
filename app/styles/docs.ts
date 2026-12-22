@@ -70,6 +70,7 @@ export const docs = css`
   border: 1px solid var(--color-line);
   border-radius: 16px;
   background:
+    radial-gradient(120% 80% at 100% 0%, rgb(2 132 199 / 0.06), transparent 60%),
     var(--surface);
   box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04), 0 24px 48px -32px rgb(var(--shadow-rgb) / 0.25);
 }

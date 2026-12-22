@@ -281,27 +281,19 @@ export function ResultCard({
                               ) : null}
                             </span>
                           </div>
-                          <div className="alt-actions">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setPickedModel(r.model);
-                                onPickModel(r.model);
-                              }}
-                              title={t(lang, "useThisType")}
-                              aria-label={`${t(lang, "useThisType")} ${shown}`}
-                              className="alt-use"
-                            >
-                              <SwapArrows className="alt-pick-icon h-4 w-4 shrink-0" strokeWidth={1.75} />
-                              <span className="max-sm:sr-only">{t(lang, "switchShort")}</span>
-                            </button>
-                            <CopyButton
-                              lang={lang}
-                              small
-                              copied={copiedModel === shown}
-                              onCopy={() => copyModel(shown)}
-                            />
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPickedModel(r.model);
+                              onPickModel(r.model);
+                            }}
+                            title={t(lang, "useThisType")}
+                            aria-label={`${t(lang, "useThisType")} ${shown}`}
+                            className="alt-use"
+                          >
+                            <SwapArrows className="alt-pick-icon h-4 w-4 shrink-0" strokeWidth={1.75} />
+                            <span className="max-sm:sr-only">{t(lang, "switchShort")}</span>
+                          </button>
                         </div>
                       </li>
                     );

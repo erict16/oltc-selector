@@ -1072,34 +1072,24 @@ export const result = css`
   padding-block: 0.75rem;
 }
 
-.alt-actions {
-  display: inline-flex;
-  flex: none;
-  align-items: stretch;
-  height: 2rem;
-  border: 1px solid var(--color-control-line);
-  border-radius: 9px;
-  background: var(--surface);
-  box-shadow: var(--shadow-control);
-  transition: border-color 150ms ease;
-}
-
-.alt-actions:hover {
-  border-color: var(--color-muted);
-}
-
 .alt-use {
   display: inline-flex;
+  flex: none;
+  height: 2rem;
   align-items: center;
   gap: 0.375rem;
   padding: 0 0.75rem 0 0.625rem;
-  border-radius: 8px 0 0 8px;
+  border: 1px solid var(--color-control-line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-control);
   font-size: 0.8125rem;
   color: var(--color-ink-2);
-  transition: color 150ms ease;
+  transition: border-color 150ms ease, color 150ms ease;
 }
 
 .alt-use:hover {
+  border-color: var(--color-muted);
   color: var(--color-ink);
 }
 
@@ -1107,43 +1097,27 @@ export const result = css`
   transform: scale(0.97);
 }
 
-.alt-use:focus-visible,
-.alt-actions .copy-swap:focus-visible {
+.alt-use:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
 
-.alt-actions .copy-swap {
-  height: auto;
-  min-width: 2.25rem;
-  border-left: 1px solid var(--color-line);
-  border-radius: 0 8px 8px 0;
-}
-
-/* Phones (2026-12-21 Eric: 手机端这里还是不行): a 44 px framed pair
-   outweighed a one-line name. Two bare icons instead, each still a 44 px
-   target, drawn like the other icon buttons on the phone. */
+/* Phones (2026-12-21 Eric: 手机端这里还是不行): a bare 44 px icon target
+   keeps one-line room for long model strings. */
 @media (max-width: 639px) {
-  .alt-actions {
+  .alt-use {
     height: 2.75rem;
-    gap: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    margin-right: -0.75rem;
-  }
-  .alt-use,
-  .alt-actions .copy-swap {
     min-width: 2.75rem;
     justify-content: center;
+    margin-right: -0.75rem;
     padding: 0;
     border: 0;
     border-radius: 10px;
+    background: none;
+    box-shadow: none;
     color: var(--icon-soft);
   }
-  .alt-use:hover,
-  .alt-actions .copy-swap:hover {
+  .alt-use:hover {
     color: var(--color-ink);
   }
 }
