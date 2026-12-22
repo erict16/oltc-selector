@@ -94,11 +94,19 @@ export function NumberCombo({
 
   useLayoutEffect(() => {
     if (!open) return;
-    const place = (e?: Event) => {
+    let frame = 0;
+    const place = () => {
+      frame = 0;
       const input = boxRef.current?.querySelector("input");
       const list = listRef.current;
-      if (!input || !list || (e?.target instanceof Node && list.contains(e.target))) return;
+      if (!input || !list) return;
       placeMenu(input, list);
+    };
+    const onMove = (e?: Event) => {
+      const list = listRef.current;
+      if (e?.target instanceof Node && list?.contains(e.target)) return;
+      if (frame) return;
+      frame = requestAnimationFrame(place);
     };
     place();
     const outside = (e: PointerEvent) => {
@@ -121,12 +129,13 @@ export function NumberCombo({
         }
       }
     };
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", onMove, { passive: true });
+    window.addEventListener("scroll", onMove, { passive: true, capture: true });
     document.addEventListener("pointerdown", outside);
     return () => {
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("resize", onMove);
+      window.removeEventListener("scroll", onMove, true);
       document.removeEventListener("pointerdown", outside);
     };
   }, [open]);

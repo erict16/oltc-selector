@@ -51,6 +51,8 @@ export function patchInput<K extends keyof SelectInput>(
 ): FormState {
   const input = { ...f.input, [k]: v };
   if (k === "connection" && f.voltageMode === "winding") input.umKv = 0;
+  // Compound switches carry no selector grade: clear it when the control hides.
+  if (k === "preferStructure" && v === "compound") input.selectorSize = "auto";
   return { ...f, input };
 }
 
@@ -197,6 +199,12 @@ export function setArc(f: FormState, vacuum: boolean): FormState {
 export function setMounting(f: FormState, mounting: SelectInput["mounting"]): FormState {
   return {
     ...f,
-    input: { ...f.input, mounting, medium: mediumFor(mounting, f.input.preferVacuum) },
+    input: {
+      ...f.input,
+      mounting,
+      medium: mediumFor(mounting, f.input.preferVacuum),
+      // Only in-tank combined OLTC families carry a selector grade.
+      ...(mounting !== "in_tank" ? { selectorSize: "auto" } : {}),
+    },
   };
 }

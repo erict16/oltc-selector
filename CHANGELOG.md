@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.5.6 (2026-12-22)
+
+- Selector grade: hide on non-in-tank mountings (on-tank / external compartment HWV carry no grade letter), clear `selectorSize` when switching to compound or non-in-tank mounting, and ignore stale hidden grades in `formSelectInput` (`supportsSelectorGrade`).
+- Mobile scroll performance: move `ResultDock` visibility tracking out of `SelectorApp` into `ResultDock` so crossing the result card never re-renders the whole page mid-scroll; toggle `TopBar`'s `data-scrolled` attribute directly in a coalesced animation frame instead of running `querySelectorAll` and React state updates on every scroll event; skip desktop scrollbar pointer/scroll handlers on touch / narrow screens; stop locking `html`/`body` to `overflow: hidden; 100dvh` on mobile document pages and use `100svh` on narrow screens to avoid Safari toolbar relayouts; coalesce open-menu reposition on scroll.
+- Safari / WebKit KaTeX formula alignment: keep `.wk-eq .katex-html > .base` inline with a zero-width break point between bases so fractions, `=` signs, and results share one baseline instead of drifting 1–2 px on iOS Safari while still wrapping after `=`.
+
 ## 3.5.5 (2026-12-21)
 
 - MCP plugin replies no longer return a parameterised `page` URL (`?lang=...#...`) or instruct the assistant to append a 「完整计算过程」 web link in chat (`lib/mcp.ts`, `tap-changer-selection` skill); the side panel and web page already show 计算过程 (`web` stays in `structuredContent` and the Claude Code sidebar block).

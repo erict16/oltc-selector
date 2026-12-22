@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.5.6": { day: "2026-12-22" },
   "3.5.5": { day: "2026-12-21" },
   "3.5.4": { day: "2026-12-21" },
   "3.5.3": { day: "2026-12-20", image: "/changelog/v3.5.3.webp", size: [2314, 1472] },
@@ -63,6 +64,18 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.5.6",
+      date: "2026-12",
+      title: "修复选择器等级卡住、手机滚动卡顿和公式错位",
+      groups: [
+        { kind: "fix", items: [
+          "改选复合式、箱外、干式或电抗开关时，自动清掉已选的选择器等级。",
+          "手机上下翻页时不再重复计算整个页面，滑动更顺畅。",
+          "带分数的计算公式在苹果手机上等号和结果不再上下错位。",
+        ] },
+      ],
+    },
     {
       version: "3.5.5",
       date: "2026-12",
@@ -558,6 +571,18 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.5.6",
+      date: "2026-12",
+      title: "Fix stuck selector grade, mobile scroll stutter, and formula alignment",
+      groups: [
+        { kind: "fix", items: [
+          "Switching to compound, on-tank, dry, or reactor clears the selector grade.",
+          "Scrolling on phones skips full-page rerenders and document-height locks.",
+          "Fractions, equals signs, and results now share one baseline on Safari.",
+        ] },
+      ],
+    },
     {
       version: "3.5.5",
       date: "2026-12",
@@ -1058,6 +1083,18 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.5.6",
+      date: "2026-12",
+      title: "Sửa lỗi kẹt cấp bộ chọn, giật khi cuộn điện thoại và lệch công thức",
+      groups: [
+        { kind: "fix", items: [
+          "Chuyển sang kiểu ghép, gắn ngoài, khô hay kháng tự xóa cấp bộ chọn đã chọn.",
+          "Cuộn trang trên điện thoại không còn vẽ lại cả trang nên mượt hơn.",
+          "Phân số, dấu bằng và kết quả trong bước tính đã thẳng hàng trên Safari.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.5",
       date: "2026-12",
       title: "Plugin AI trả lời ngắn gọn hơn và có video mới",
@@ -1554,6 +1591,18 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.5.6",
+      date: "2026-12",
+      title: "Corrección de clase del selector, desplazamiento móvil y fórmulas",
+      groups: [
+        { kind: "fix", items: [
+          "Cambiar a compacto, externo, seco o reactor borra la clase del selector.",
+          "El desplazamiento en móvil evita redibujar toda la página y va más fluido.",
+          "Las fracciones, signos igual y resultados comparten línea base en Safari.",
+        ] },
+      ],
+    },
     {
       version: "3.5.5",
       date: "2026-12",
@@ -2054,6 +2103,18 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.5.6",
+      date: "2026-12",
+      title: "Seçici sınıfı, mobil kaydırma takılması ve formül hizası düzeltildi",
+      groups: [
+        { kind: "fix", items: [
+          "Kompakt, dıştan, kuru veya reaktör seçilince seçici sınıfı otomatik silinir.",
+          "Telefonda kaydırırken tüm sayfa yeniden çizilmez, akış daha pürüzsüzdür.",
+          "Safari'de kesirler, eşittir işaretleri ve sonuçlar aynı taban çizgisindedir.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.5",
       date: "2026-12",
       title: "Yapay zekâ eklentisinde daha kısa yanıtlar ve yeni video",
@@ -2550,6 +2611,18 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.5.6",
+      date: "2026-12",
+      title: "Perbaikan kelas selector, gulir ponsel patah-patah, dan perataan rumus",
+      groups: [
+        { kind: "fix", items: [
+          "Beralih ke kompak, luar tangki, kering, atau reaktor menghapus kelas selector.",
+          "Menggulir di ponsel tidak lagi merender ulang seluruh halaman.",
+          "Pecahan, tanda sama dengan, dan hasil kini sejajar pada garis dasar Safari.",
+        ] },
+      ],
+    },
     {
       version: "3.5.5",
       date: "2026-12",

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { LangSwitcher } from "@/components/LangSwitcher";
 import { APP_VERSION } from "@/lib/appVersion";
@@ -18,19 +18,42 @@ export function TopBar({
   lang: Lang;
   current: "home" | "mcp" | "cli" | "dsh" | "changelog" | "legal";
 }) {
-  /** A hairline shadow once the page or either desktop column moves under it. */
-  const [scrolled, setScrolled] = useState(false);
+  /** A hairline shadow once the page or either desktop column moves under it.
+   *  Toggled straight on the header node in a coalesced frame so scrolling
+   *  never triggers React re-renders or per-event DOM queries on phones. */
+  const headerRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    const on = () => {
-      const colScrolled = [...document.querySelectorAll<HTMLElement>(".col-scroll, .doc-scroll")].some(
-        (el) => el.scrollTop > 4,
-      );
-      setScrolled(window.scrollY > 4 || colScrolled);
+    let frame = 0;
+    let was = false;
+    const apply = () => {
+      frame = 0;
+      const header = headerRef.current;
+      if (!header) return;
+      let next = window.scrollY > 4;
+      if (!next && window.innerWidth >= 1024) {
+        const panes = document.querySelectorAll<HTMLElement>(".col-scroll, .doc-scroll");
+        for (let i = 0; i < panes.length; i++) {
+          if (panes[i]!.scrollTop > 4) {
+            next = true;
+            break;
+          }
+        }
+      }
+      if (next !== was) {
+        was = next;
+        header.toggleAttribute("data-scrolled", next);
+      }
     };
-    on();
+    const on = (e?: Event) => {
+      if (e?.target instanceof Element && e.target.closest(".menu-scroll")) return;
+      if (frame) return;
+      frame = requestAnimationFrame(apply);
+    };
+    apply();
     window.addEventListener("scroll", on, { passive: true, capture: true });
     window.addEventListener("resize", on, { passive: true });
     return () => {
+      if (frame) cancelAnimationFrame(frame);
       window.removeEventListener("scroll", on, true);
       window.removeEventListener("resize", on);
     };
@@ -52,11 +75,13 @@ export function TopBar({
       }, 700);
     };
     const onScroll = () => {
+      if (window.innerWidth < 1024) return;
       if (el.scrollHeight <= el.clientHeight) return;
       if (el.dataset.scrolling !== "hover") el.dataset.scrolling = "1";
       scheduleHide();
     };
     const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch" || window.innerWidth < 1024) return;
       if (el.scrollHeight <= el.clientHeight) return;
       const rect = el.getBoundingClientRect();
       if (e.clientX >= rect.right - 14) {
@@ -100,7 +125,7 @@ export function TopBar({
   );
 
   return (
-    <header className="topbar sticky top-0 z-30" data-scrolled={scrolled || undefined}>
+    <header ref={headerRef} className="topbar sticky top-0 z-30">
       <div className="mx-auto flex h-14 w-full max-w-[1280px] items-center gap-3 px-4 sm:px-8">
         <div className="flex min-w-0 items-center gap-2.5">
           {current === "home" ? (

@@ -65,7 +65,7 @@ export function LegalView({ page }: { page: "terms" | "privacy" }) {
   const secRefs = useRef<(HTMLLIElement | null)[]>([]);
 
   useEffect(() => {
-    const root = document.querySelector<HTMLElement>(".doc-scroll");
+    const root = window.innerWidth >= 1024 ? document.querySelector<HTMLElement>(".doc-scroll") : null;
     const els = secRefs.current.filter((e): e is HTMLLIElement => !!e);
     if (!els.length || typeof IntersectionObserver === "undefined") return;
     const seen = new Map<Element, boolean>();

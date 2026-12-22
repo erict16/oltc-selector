@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { coversInternal, internalInsulation, internalPeak, resolveSelectorSize } from "./catalog";
 import { runCli } from "./cli";
 import { selectOltc, statedDistances } from "./engine";
-import { pickSelectorGrade } from "./formEdits";
-import { INITIAL_FORM, readLine, toOctc } from "./formState";
+import { patchInput, pickSelectorGrade, setMounting } from "./formEdits";
+import { INITIAL_FORM, formSelectInput, readLine, supportsSelectorGrade, toOctc } from "./formState";
 import { decodeForm, encodeForm } from "./formUrl";
 import { localizeNote } from "./noteI18n";
 import type { SelectInput } from "./types";
@@ -375,6 +375,32 @@ describe("form", () => {
     expect(off.input.insulC1BilKv).toBeUndefined();
     expect(off.input.acrossTapBilKv).toBe(350);
     expect(off.input.insulBPfKv).toBe(82);
+  });
+
+  it("switching to compound or non-in-tank mounting clears a picked selector grade", () => {
+    const picked = patchInput(INITIAL_FORM, "selectorSize", "C");
+    expect(supportsSelectorGrade(picked)).toBe(true);
+
+    const comp = patchInput(picked, "preferStructure", "compound");
+    expect(supportsSelectorGrade(comp)).toBe(false);
+    expect(comp.input.selectorSize).toBe("auto");
+    const compSized = formSelectInput(comp);
+    expect(compSized.ok).toBe(true);
+    if (compSized.ok) {
+      expect(compSized.input.selectorSize).toBe("auto");
+      expect(selectOltc(compSized.input).ok).toBe(true);
+    }
+
+    for (const mounting of ["on_tank", "external_compartment", "dry_type", "reactor"] as const) {
+      const moved = setMounting(picked, mounting);
+      expect(supportsSelectorGrade(moved), mounting).toBe(false);
+      expect(moved.input.selectorSize, mounting).toBe("auto");
+      // Even a stale URL carrying sz=C with a hidden grade falls back to auto.
+      const stale = { ...moved, input: { ...moved.input, selectorSize: "C" as const } };
+      const sized = formSelectInput(stale);
+      expect(sized.ok, mounting).toBe(true);
+      if (sized.ok) expect(sized.input.selectorSize, mounting).toBe("auto");
+    }
   });
 });
 

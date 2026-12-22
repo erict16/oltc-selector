@@ -133,15 +133,22 @@ function OwnMenu({
   // Under the control, at its width; above it when the room below is short.
   useLayoutEffect(() => {
     if (!open) return;
-    const place = (e?: Event) => {
+    let frame = 0;
+    const place = () => {
+      frame = 0;
       const btn = btnRef.current;
       const list = listRef.current;
       if (!btn || !list) return;
+      placeMenu(btn, list);
+    };
+    const onMove = (e?: Event) => {
+      const list = listRef.current;
       // The list's own scroll moves nothing on the page. (The first version
       // also cleared max-height here to measure, which threw the list back
       // to its top on every wheel step: a long list could not be scrolled.)
-      if (e?.target instanceof Node && list.contains(e.target)) return;
-      placeMenu(btn, list);
+      if (e?.target instanceof Node && list?.contains(e.target)) return;
+      if (frame) return;
+      frame = requestAnimationFrame(place);
     };
     place();
     const outside = (e: PointerEvent) => {
@@ -163,12 +170,13 @@ function OwnMenu({
         }
       }
     };
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", onMove, { passive: true });
+    window.addEventListener("scroll", onMove, { passive: true, capture: true });
     document.addEventListener("pointerdown", outside);
     return () => {
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("resize", onMove);
+      window.removeEventListener("scroll", onMove, true);
       document.removeEventListener("pointerdown", outside);
     };
   }, [open]);

@@ -173,6 +173,11 @@ export function geometryForPm(n: number, regulation: Regulation, mid?: 1 | 3): G
 }
 
 export const isOctc = (f: FormState): boolean => (f.input.dutyKind ?? "oltc") === "octc";
+/** Only in-tank combined on-load families carry a selector grade letter (B/C/D/DE). */
+export const supportsSelectorGrade = (f: Pick<FormState, "input">): boolean =>
+  (f.input.dutyKind ?? "oltc") !== "octc" &&
+  f.input.preferStructure !== "compound" &&
+  f.input.mounting === "in_tank";
 const isLinear = (f: FormState): boolean => isOctc(f) || f.input.regulation === "linear";
 /** The +/− range drives the duty only while its selects are on screen. */
 const rangeLive = (f: FormState): boolean => isLinear(f) || !f.pm;
@@ -292,7 +297,7 @@ export function formSelectInput(f: FormState): FormSizing {
     // 2026-12-18 Eric: 绕组绝缘水平 offers B / C / D / DE again, beside 自动
     // and 填耐压值 (2026-12-11 had dropped the hand pick, #109). A grade below
     // the Um default is kept with a caution, as the CLI's --grade.
-    selectorSize: isOctc(f) ? "auto" : (f.input.selectorSize ?? "auto"),
+    selectorSize: supportsSelectorGrade(f) ? (f.input.selectorSize ?? "auto") : "auto",
     connection: d.connection,
     transformerKind: f.kind,
     combinedOnly: d.combinedOnly,
