@@ -82,7 +82,7 @@ const en: WorkingWords = {
   },
   syms: {
     "U_m": "system equipment voltage (table)",
-    "U_{m,TC}": "switch voltage class",
+    "U_{m,TC}": "tap changer Um",
     "U_{m,req}": "required class",
     "U_{m,OS}": "specified class",
     S: "transformer capacity",
@@ -90,13 +90,13 @@ const en: WorkingWords = {
     "I_{MV}": "MV current",
     "I_{HV}": "HV current",
     "I_{OS}": "current in the order specification",
-    n: "minus steps",
+    n: "negative steps",
     "\\delta": "step size",
     k: "current safety factor",
     "U_{st,OS}": "step voltage in the order specification",
     "U_{MV}": "MV rated voltage",
-    "x_+": "plus range",
-    "x_-": "minus range",
+    "x_+": "positive tapping range",
+    "x_-": "negative tapping range",
     r: "HV to MV ratio",
     N: "total steps",
     "I_{um}": "rated current",
@@ -145,9 +145,9 @@ const vi: WorkingWords = {
     "x_-": "dải điều chỉnh âm",
     r: "tỉ số cao áp / trung áp",
     N: "tổng số nấc",
-    "I_{um}": "dòng định mức của bộ chuyển nấc",
-    "U_{st,max}": "điện áp nấc lớn nhất của bộ chuyển nấc",
-    "P_{st,max}": "công suất nấc định mức của bộ chuyển nấc",
+    "I_{um}": "dòng định mức",
+    "U_{st,max}": "điện áp nấc lớn nhất",
+    "P_{st,max}": "công suất nấc định mức",
   },
 };
 
@@ -191,9 +191,9 @@ const es: WorkingWords = {
     "x_-": "rango negativo",
     r: "relación AT / MT",
     N: "escalones totales",
-    "I_{um}": "corriente asignada del cambiador",
-    "U_{st,max}": "tensión de escalón máxima del cambiador",
-    "P_{st,max}": "potencia de escalón asignada del cambiador",
+    "I_{um}": "corriente nominal",
+    "U_{st,max}": "tensión de escalón máxima",
+    "P_{st,max}": "potencia de escalón nominal",
   },
 };
 
@@ -237,9 +237,9 @@ const tr: WorkingWords = {
     "x_-": "eksi aralık",
     r: "YG / OG oranı",
     N: "toplam kademe",
-    "I_{um}": "değiştiricinin anma akımı",
-    "U_{st,max}": "değiştiricinin en büyük kademe gerilimi",
-    "P_{st,max}": "değiştiricinin anma kademe gücü",
+    "I_{um}": "anma akımı",
+    "U_{st,max}": "azami kademe gerilimi",
+    "P_{st,max}": "anma kademe gücü",
   },
 };
 
@@ -283,9 +283,9 @@ const id: WorkingWords = {
     "x_-": "rentang minus",
     r: "rasio TT / TM",
     N: "jumlah tap total",
-    "I_{um}": "arus pengenal pengubah tap",
-    "U_{st,max}": "tegangan per tap maksimum pengubah tap",
-    "P_{st,max}": "kapasitas per tap pengenal pengubah tap",
+    "I_{um}": "arus pengenal",
+    "U_{st,max}": "tegangan per tap maksimum",
+    "P_{st,max}": "kapasitas per tap pengenal",
   },
 };
 

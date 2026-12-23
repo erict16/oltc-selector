@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { runSelect, explainType } from "./mcp";
+import { reviewDuty } from "./dutyReview";
 import { decodeForm } from "./formUrl";
 import { formSelectInput } from "./formState";
 const line =
@@ -64,5 +65,44 @@ describe("selector page holds a conflicting OS duty", () => {
   it("still selects when the OS matches the calculation", () => {
     const { form } = decodeForm(hash + "&tap=auto_junction&oi=591.4&ou=1985");
     expect(formSelectInput(form).ok).toBe(true);
+  });
+  it("localizes the review request opening in every language", () => {
+    const { form } = decodeForm(hash + "&tap=auto_junction&oi=591.4&ou=1985");
+    const sized = formSelectInput(form);
+    expect(sized.ok).toBe(true);
+    if (!sized.ok) return;
+    for (const [lang, expected] of [
+      ["vi", "Vui lòng cung cấp"],
+      ["es", "Por favor, envíenos"],
+      ["tr", "Kademe değiştirici seçimini"],
+      ["id", "Mohon kirimkan"],
+    ] as const) {
+      const rev = reviewDuty(sized.input, "SHZVI-600/170C-10191W", lang, true, false);
+      expect(rev?.request).toContain(expected);
+      expect(rev?.request).not.toContain("Could you please send");
+    }
+  });
+  it("derives Um from stated earth withstand on two-winding duties too", () => {
+    const neutral = runSelect({
+      mva: 120,
+      kv: 220,
+      tap: "neutral",
+      earth_li: 550,
+      earth_ac: 230,
+      lang: "en",
+    }) as { resolved?: { umKv?: number }; cautions?: string[] };
+    expect(neutral.resolved?.umKv).toBe(126);
+    expect((neutral.cautions ?? []).join(" ")).not.toContain("not specified");
+    const mid = runSelect({
+      mva: 25,
+      kv: 132,
+      tap: "mid",
+      winding: "star",
+      earth_li: 350,
+      earth_ac: 140,
+      lang: "en",
+    }) as { resolved?: { umKv?: number }; cautions?: string[] };
+    expect(mid.resolved?.umKv).toBe(72.5);
+    expect((mid.cautions ?? []).join(" ")).not.toContain("not specified");
   });
 });

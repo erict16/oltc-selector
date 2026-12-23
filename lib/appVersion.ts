@@ -1,2 +1,2 @@
 /** Result-pane version and CLI pack must stay on this number. */
-export const APP_VERSION = "3.5.7";
+export const APP_VERSION = "3.5.8";

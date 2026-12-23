@@ -94,11 +94,11 @@ describe("ENGINE-6 OCTC auto falls back to the covering Ums when the duty Um has
     const out = selectOltc({ ...base, throughCurrentA: 300, umKv: 40.5, positions: 5 });
     expect(out.ok).toBe(true);
     expect(out.results[0]!.umKv).toBe(40.5);
-    expect(out.results.some((r) => r.cautionsEn.some((c) => c.startsWith("No 40.5 kV list row")))).toBe(false);
+    expect(out.results.some((r) => r.cautionsEn.some((c) => c.startsWith("No 40.5 kV catalogue model")))).toBe(false);
   });
 
   it("the caution has every translation", () => {
-    expect(translated("No 40.5 kV list row covers this duty: next class 72.5 kV.")).toBe(true);
+    expect(translated("No 40.5 kV catalogue model covers this duty; stepped up to Um 72.5 kV.")).toBe(true);
   });
 });
 
@@ -138,13 +138,13 @@ describe("ENGINE-7 the drum Y-only line only when the drum fits on Y", () => {
       preferStructure: "drum",
     });
     expect(out.ok).toBe(false);
-    expect(out.errorsEn[0]).toBe("WDG drum OCTC is sold for star (Y) points only.");
+    expect(out.errorsEn[0]).toBe("WDG drum-type OCTC is available for star-point (Y) connections only.");
     expect(out.errorsEn.length).toBeGreaterThan(1);
     expect(selectOltc({ ...base, connection: "D", positions: 5, octcContact: "5x5", preferStructure: "cage" }).ok).toBe(false);
   });
 
   it("the short line has every translation", () => {
-    expect(translated("WDG drum OCTC is sold for star (Y) points only.")).toBe(true);
+    expect(translated("WDG drum-type OCTC is available for star-point (Y) connections only.")).toBe(true);
   });
 });
 
@@ -182,15 +182,15 @@ describe("ENGINE-8 the lowest-tap current is not capped at −45%", () => {
     const d = deriveDuty(spec({}));
     expect(d.ok).toBe(true);
     expect(d.maxA).toBeGreaterThanOrEqual(519);
-    expect(d.cautionsEn).toContain("Minus range 48% is unusually large: lowest-tap current 519.2 A, check the OS.");
+    expect(d.cautionsEn).toContain("Negative tapping range (48%) is unusually wide, giving a lowest-tap current of 519.2 A; verify against the order specification.");
     const bad = deriveDuty(spec({ minusSteps: 40, stepFraction: 0.025 }));
     expect(bad.ok).toBe(false);
     expect(bad.errorEn).toBe("Minus range ≥ 100%.");
-    expect(deriveDuty(spec({ minusSteps: 8, stepFraction: 0.0125 })).cautionsEn.join(" ")).not.toContain("Minus range");
+    expect(deriveDuty(spec({ minusSteps: 8, stepFraction: 0.0125 })).cautionsEn.join(" ")).not.toContain("Negative tapping range");
   });
 
   it("both notes have every translation", () => {
-    expect(translated("Minus range 48% is unusually large: lowest-tap current 519.2 A, check the OS.")).toBe(true);
+    expect(translated("Negative tapping range (48%) is unusually wide, giving a lowest-tap current of 519.2 A; verify against the order specification.")).toBe(true);
     expect(translated("Minus range ≥ 100%.")).toBe(true);
   });
 });
@@ -240,7 +240,7 @@ describe("ENGINE-10 a stress step above the 330 kV-class step is named", () => {
   });
 
   it("the stress caution has every translation", () => {
-    expect(translated("Selector grade DE from the stated across-tap LI 500 kV (330 kV-class step gives D).")).toBe(true);
+    expect(translated("Selector grade DE selected from the specified across-tap withstand (LI 500 kV; 330 kV class alone gives D).")).toBe(true);
   });
 });
 
@@ -279,7 +279,7 @@ describe("ORDERS-11 Turkish 110 kV-class star neutrals take 72.5C (buyer practic
     const b = out.results.find((r) => r.model === "CM2III-500Y/72.5B-14273G");
     expect(b).toBeDefined();
     expect(models.indexOf(b!.model)).toBeGreaterThan(0);
-    expect(b!.cautionsEn.some((c) => c.startsWith("Selector grade raised to"))).toBe(false);
+    expect(b!.cautionsEn.some((c) => c.startsWith("Selector grade automatically set to"))).toBe(false);
     expect(selectOltc({ ...tr, market: "IT" }).results[0]!.model).toBe("CM2III-500Y/72.5B-14273G");
     expect(selectOltc({ ...tr, tapWindingKv: 66 }).results[0]!.model).toBe("CM2III-500Y/72.5B-14273G");
     expect(selectOltc({ ...tr, connection: "D" }).results[0]!.model).not.toMatch(/\/72\.5C-/);
@@ -289,7 +289,7 @@ describe("ORDERS-11 Turkish 110 kV-class star neutrals take 72.5C (buyer practic
   it("the caution has every translation", () => {
     expect(
       translated(
-        "Selector grade raised to C: C is usual on Turkish 110 kV-class neutrals (B also fits).",
+        "Selector grade automatically set to C per Turkish 110 kV neutral practice (grade B also meets the duty).",
       ),
     ).toBe(true);
   });

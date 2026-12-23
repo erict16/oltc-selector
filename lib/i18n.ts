@@ -119,6 +119,8 @@ const en: Dict = {
   changelogTitle: "Release notes",
   /** Under the current in the coded parts of the type. */
   segAmps: "Current",
+  segConnY: "Star-point",
+  segConnD: "Phase-insulated",
   /** Short words for the links under the page on a phone (one line). */
   footChangelog: "Release notes",
   footPrivacy: "Privacy",
@@ -246,17 +248,17 @@ const en: Dict = {
   insulC2: "c2 · change-over, between phases",
   insulLi: "LI",
   insulAc: "AC",
-  selectorTip: "Auto follows Um and across-tap values. Override only if the OS requires a letter.",
+  selectorTip: "Auto follows Um and across-tap values. Override only if the order specification requires a specific grade.",
   auto: "Auto",
   noMatch: "No matching type",
   recommended: "Close to the rating",
   allRound: "Ample margin",
-  earthBelowRule: "Chosen insulation to earth, Um {um} kV, is below the {rule} kV the winding voltage gives. Check the order specification (OS).",
+  earthBelowRule: "Specified insulation to earth (Um {um} kV) is below the {rule} kV class derived from the winding voltage; verify against the order specification.",
   stepUp: "One step up",
   copyType: "Copy type",
   copied: "Copied",
   disclaimer:
-    "For reference only. Confirm with engineering before the OS.",
+    "For reference only. Confirm with engineering before finalizing the order specification.",
   otherOpts: "Other options ({n})",
   otherOptsTitle: "Other options",
   switchShort: "Use",
@@ -311,6 +313,8 @@ const zh: Dict = {
   changelogTitle: "更新记录",
   /** Under the current in the coded parts of the type. */
   segAmps: "电流",
+  segConnY: "星点",
+  segConnD: "分相绝缘",
   /** Short words for the links under the page on a phone (one line). */
   footChangelog: "更新记录",
   footPrivacy: "隐私",
@@ -502,6 +506,8 @@ const vi: Dict = {
   changelogTitle: "Ghi chú phát hành",
   /** Under the current in the coded parts of the type. */
   segAmps: "Dòng điện",
+  segConnY: "Điểm sao",
+  segConnD: "Cách ly pha",
   /** Short words for the links under the page on a phone (one line). */
   footChangelog: "Cập nhật",
   footPrivacy: "Bảo mật",
@@ -634,12 +640,12 @@ const vi: Dict = {
   noMatch: "Không có kiểu phù hợp",
   recommended: "Sát định mức",
   allRound: "Dư địa rộng",
-  earthBelowRule: "Cách điện với đất đã chọn, Um {um} kV, thấp hơn mức {rule} kV theo điện áp cuộn dây. Kiểm tra quy cách đặt hàng (OS).",
+  earthBelowRule: "Cách điện với đất đã nhập (Um {um} kV) thấp hơn cấp {rule} kV theo điện áp cuộn dây; vui lòng kiểm tra quy cách đặt hàng.",
   stepUp: "Cao hơn một cấp",
   copyType: "Sao chép kiểu",
   copied: "Đã sao chép",
   disclaimer:
-    "Chỉ tham khảo. Xác nhận kỹ thuật trước khi lập OS.",
+    "Chỉ tham khảo. Xác nhận kỹ thuật trước khi lập quy cách đặt hàng.",
   otherOpts: "Lựa chọn khác ({n})",
   otherOptsTitle: "Lựa chọn khác",
   switchShort: "Dùng",
@@ -695,6 +701,8 @@ const es: Dict = {
   changelogTitle: "Notas de versión",
   /** Under the current in the coded parts of the type. */
   segAmps: "Corriente",
+  segConnY: "Punto estrella",
+  segConnD: "Fases aisladas",
   /** Short words for the links under the page on a phone (one line). */
   footChangelog: "Novedades",
   footPrivacy: "Privacidad",
@@ -827,12 +835,12 @@ const es: Dict = {
   noMatch: "Ningún tipo compatible",
   recommended: "Cerca del valor nominal",
   allRound: "Margen holgado",
-  earthBelowRule: "El aislamiento a tierra elegido, Um {um} kV, es inferior a los {rule} kV que da la tensión del devanado. Revise la especificación de pedido (OS).",
+  earthBelowRule: "El aislamiento a tierra indicado (Um {um} kV) es inferior a la clase de {rule} kV derivada de la tensión del devanado; verifique la especificación de pedido.",
   stepUp: "Un calibre más",
   copyType: "Copiar tipo",
   copied: "Copiado",
   disclaimer:
-    "Solo referencia. Confirme con ingeniería antes de la OS.",
+    "Solo referencia. Confirme con ingeniería antes de cerrar la especificación de pedido.",
   otherOpts: "Otras opciones ({n})",
   otherOptsTitle: "Otras opciones",
   switchShort: "Usar",
@@ -887,6 +895,8 @@ const tr: Dict = {
   changelogTitle: "Sürüm notları",
   /** Under the current in the coded parts of the type. */
   segAmps: "Akım",
+  segConnY: "Yıldız noktası",
+  segConnD: "Fazlar yalıtımlı",
   /** Short words for the links under the page on a phone (one line). */
   footChangelog: "Sürüm notları",
   footPrivacy: "Gizlilik",
@@ -1019,12 +1029,12 @@ const tr: Dict = {
   noMatch: "Uygun tip yok",
   recommended: "Anma değerine yakın",
   allRound: "Geniş pay",
-  earthBelowRule: "Seçilen toprağa yalıtım, Um {um} kV, sargı geriliminin verdiği {rule} kV değerinin altında. Sipariş şartnamesini (OS) kontrol edin.",
+  earthBelowRule: "Belirtilen toprağa yalıtım (Um {um} kV), sargı geriliminden türetilen {rule} kV sınıfının altındadır; sipariş şartnamesini kontrol edin.",
   stepUp: "Bir kademe üst",
   copyType: "Tipi kopyala",
   copied: "Kopyalandı",
   disclaimer:
-    "Yalnızca referans. OS öncesi mühendislik onayı alın.",
+    "Yalnızca referans amaçlıdır. Sipariş şartnamesini kesinleştirmeden önce mühendislik onayı alın.",
   otherOpts: "Diğer seçenekler ({n})",
   otherOptsTitle: "Diğer seçenekler",
   switchShort: "Kullan",
@@ -1079,6 +1089,8 @@ const idn: Dict = {
   changelogTitle: "Catatan rilis",
   /** Under the current in the coded parts of the type. */
   segAmps: "Arus",
+  segConnY: "Titik bintang",
+  segConnD: "Fasa terisolasi",
   /** Short words for the links under the page on a phone (one line). */
   footChangelog: "Catatan rilis",
   footPrivacy: "Privasi",
@@ -1211,12 +1223,12 @@ const idn: Dict = {
   noMatch: "Tidak ada tipe yang cocok",
   recommended: "Mendekati nilai pengenal",
   allRound: "Margin longgar",
-  earthBelowRule: "Isolasi ke tanah yang dipilih, Um {um} kV, di bawah {rule} kV menurut tegangan belitan. Periksa spesifikasi pesanan (OS).",
+  earthBelowRule: "Isolasi ke tanah yang diisi (Um {um} kV) di bawah kelas {rule} kV dari tegangan belitan; periksa spesifikasi pesanan.",
   stepUp: "Satu tingkat di atas",
   copyType: "Salin tipe",
   copied: "Tersalin",
   disclaimer:
-    "Hanya referensi. Konfirmasi ke engineering sebelum OS.",
+    "Hanya untuk referensi. Konfirmasikan dengan bagian teknik sebelum menetapkan spesifikasi pesanan.",
   otherOpts: "Opsi lain ({n})",
   otherOptsTitle: "Opsi lain",
   switchShort: "Pakai",

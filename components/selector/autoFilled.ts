@@ -6,11 +6,11 @@ import type { Lang } from "@/lib/types";
 
 const TEXT: Record<Lang, { um: string; grade: string }> = {
   zh: { um: "未填开关对地绝缘，已自动按开关设备电压 {um} kV 选。", grade: "未填绕组绝缘水平，选择器等级已自动按开关设备电压选 {g} 级。" },
-  en: { um: "No earth insulation given: Um {um} kV auto-filled.", grade: "No winding insulation level given: selector grade {g} auto-set from Um {um} kV." },
-  vi: { um: "Chưa nhập cách điện với đất: tự điền Um {um} kV.", grade: "Chưa nhập mức cách điện cuộn dây: tự đặt cấp bộ chọn {g} theo Um {um} kV." },
-  es: { um: "Sin aislamiento a tierra: Um {um} kV rellenado automáticamente.", grade: "Sin nivel de aislamiento del devanado: selector clase {g} por Um {um} kV." },
-  tr: { um: "Toprağa yalıtım girilmedi: Um {um} kV otomatik dolduruldu.", grade: "Sargı yalıtım seviyesi girilmedi: seçici {g} sınıfı Um {um} kV'ye göre seçildi." },
-  id: { um: "Isolasi ke tanah belum diisi: Um {um} kV diisi otomatis.", grade: "Level isolasi belitan belum diisi: kelas selector {g} otomatis dari Um {um} kV." },
+  en: { um: "Insulation to earth not specified; Um {um} kV selected automatically.", grade: "Winding insulation not specified; selector grade {g} selected automatically from Um {um} kV." },
+  vi: { um: "Chưa nhập cách điện với đất; đã tự động chọn Um {um} kV.", grade: "Chưa nhập cách điện cuộn dây; cấp bộ chọn {g} đã tự động chọn theo Um {um} kV." },
+  es: { um: "Aislamiento a tierra no indicado; se seleccionó automáticamente Um {um} kV.", grade: "Aislamiento del devanado no indicado; clase del selector {g} seleccionada automáticamente según Um {um} kV." },
+  tr: { um: "Toprağa yalıtım belirtilmedi; otomatik olarak Um {um} kV seçildi.", grade: "Sargı yalıtımı belirtilmedi; seçici sınıfı {g}, Um {um} kV'ye göre otomatik seçildi." },
+  id: { um: "Isolasi ke tanah tidak diisi; Um {um} kV dipilih otomatis.", grade: "Isolasi belitan tidak diisi; kelas selektor {g} dipilih otomatis berdasarkan Um {um} kV." },
 };
 
 const WITHSTANDS = [
@@ -44,18 +44,20 @@ export function autoFilledNotes(
   const picked = supportsSelectorGrade(form) && (form.input.selectorSize ?? "auto") !== "auto";
   const parsed = parseTypeString(model);
   const grade = parsed?.selectorSize;
-  const gradeSaid = cautions.some((c) => /选择器等级|selector grade/i.test(c));
+  const gradeSaid = cautions.some((c) =>
+    /选择器等级|selector grade|cấp bộ chọn|clase del selector|seçici sınıfı|kelas selektor/i.test(c),
+  );
   if (!octc && !stated && !picked && !gradeSaid && grade) out.push(tx.grade.replace("{g}", grade).replace("{um}", String(parsed?.umKv ?? umKv ?? "")));
   return out;
 }
 
 const OVERLOAD: Record<Lang, string> = {
   zh: "选型电流接近额定上限，请核对过载电流和持续时间。",
-  en: "Current is near the rating. Check the overload current and duration.",
-  vi: "Dòng điện gần mức định mức. Hãy kiểm tra dòng quá tải và thời gian quá tải.",
-  es: "La corriente se acerca a la nominal. Compruebe la corriente de sobrecarga y su duración.",
-  tr: "Akım anma değerine yakın. Aşırı yük akımını ve süresini kontrol edin.",
-  id: "Arus mendekati nilai pengenal. Periksa arus beban lebih dan durasinya.",
+  en: "Selection current is close to the rated limit; verify overload current and duration.",
+  vi: "Dòng điện chọn gần chạm giới hạn định mức; vui lòng kiểm tra dòng quá tải và thời gian duy trì.",
+  es: "La corriente de selección se acerca al límite nominal; verifique la corriente de sobrecarga y su duración.",
+  tr: "Seçim akımı anma sınırına yakın; aşırı yük akımını ve süresini doğrulayın.",
+  id: "Arus pemilihan mendekati batas pengenal; periksa arus beban lebih dan durasinya.",
 };
 
 /** Keep the summary beside the rating and the details in the caution list. */

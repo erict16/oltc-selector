@@ -46,7 +46,7 @@ const phrases = {
   en: [
     "Winding diagram and flux regulation",
     "Current and step voltage at each tap",
-    "Earth insulation (Um, AC, LI)",
+    "Insulation to earth (Um, AC, LI)",
     "Internal winding withstand levels",
     "Overload current and duration",
     "Special wiring and operating positions",
@@ -125,7 +125,7 @@ const purposes: Record<Lang, string[]> = {
     "Checks the overload rating",
     "Confirms the positions can be wired",
     "Checks short-circuit withstand",
-    "Decides on a tie-in resistor",
+    "Determines whether a tie-in resistor is needed",
     "Confirms the type ordered",
   ],
   vi: [
@@ -310,9 +310,14 @@ export function reviewDuty(
     // Ready to send to the customer, in the reply's language (2026-12-21:
     // Chinese answers carried an English request).
     request:
-      (lang === "zh"
-        ? "请提供以下资料，以便我们核对分接开关：\n"
-        : "Could you please send us the following information so we can check the tap changer?\n") +
+      ({
+        zh: "请提供以下资料，以便我们核对分接开关：\n",
+        en: "Please provide the following details so we can verify the tap-changer selection:\n",
+        vi: "Vui lòng cung cấp các thông tin sau để chúng tôi kiểm tra lựa chọn bộ chuyển nấc:\n",
+        es: "Por favor, envíenos la siguiente información para verificar la selección del cambiador de tomas:\n",
+        tr: "Kademe değiştirici seçimini doğrulayabilmemiz için lütfen aşağıdaki bilgileri iletin:\n",
+        id: "Mohon kirimkan informasi berikut agar kami dapat memverifikasi pemilihan pengubah tap:\n",
+      }[lang]) +
       ids
         .filter((n) => n !== 9)
         .map((n) => "- " + phrases[lang][n])

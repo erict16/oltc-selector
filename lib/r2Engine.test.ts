@@ -85,7 +85,7 @@ describe("ENGINE-2 a typed WSL contact must cover the positions", () => {
   it("6x5 for 17 positions on D: no 6x5 type, the error names positions", () => {
     const out = selectOltc(octc({ throughCurrentA: 800, connection: "D", positions: 17, octcContact: "6x5" }));
     expect(out.results.some((r) => r.model.includes("6x5"))).toBe(false);
-    expect(out.errorsEn[0]).toBe("Contact 6x5 covers 5 positions; 17 were asked.");
+    expect(out.errorsEn[0]).toBe("Contact 6x5 covers up to 5 positions; 17 requested.");
   });
 
   it("6x5 for ±4 at 126 kV: no 6x5 string", () => {
@@ -106,7 +106,7 @@ describe("ENGINE-3 drum OCTC on D names the connection", () => {
     const r = cli(["--iu", "300", "--um", "72.5", "--octc", "--structure", "drum", "--pos", "5", "--phases", "I", "--conn", "D"]);
     expect(r.code).not.toBe(0);
     const text = r.out + r.err;
-    expect(text).toContain("star (Y) points only");
+    expect(text).toContain("star-point (Y) connections only");
     expect(text).not.toContain("40.5 kV, WSG");
     expect(first(["--iu", "300", "--um", "72.5", "--octc", "--structure", "drum", "--pos", "5", "--phases", "I", "--conn", "Y"])).toBe("WDGIV-300/72.5-5x5B");
   });
@@ -135,7 +135,7 @@ describe("ORDERS-1 330 kV-class neutral one grade above the Um default", () => {
     expect(low.model).toBe("CM2III-500Y/72.5B-10193W");
     const high = selectOltc({ ...duty, tapWindingKv: 400 }).results[0]!;
     expect(high.selectorSize).toBe("C");
-    expect(high.cautionsEn).toContain("Selector grade raised one step to C: winding of 330 kV class or above.");
+    expect(high.cautionsEn).toContain("Selector grade automatically raised to C for a tapped winding of 330 kV class or above.");
     // An autotransformer neutral steps up too (2026-12-21: auto neutrals sold
     // on 330–500 kV were all C or D); a typed grade or a stated stress is left alone.
     expect(selectOltc({ ...duty, tapWindingKv: 400, transformerKind: "auto" }).results[0]!.selectorSize).toBe("C");
@@ -200,10 +200,10 @@ describe("r2 engine notes are translated", () => {
   ];
   it("collects the new notes", () => {
     expect(notes.some((n) => n.startsWith("Contact 6x5"))).toBe(true);
-    expect(notes.some((n) => n.includes("drum OCTC is sold for star"))).toBe(true);
+    expect(notes.some((n) => n.includes("drum-type OCTC is available for star-point"))).toBe(true);
     expect(notes.some((n) => n.startsWith("Positions must be"))).toBe(true);
-    expect(notes.some((n) => n.includes("(Um 252 kV default: D)"))).toBe(true);
-    expect(notes.some((n) => n.includes("raised one step"))).toBe(true);
+    expect(notes.some((n) => n.includes("below the standard grade D for Um 252 kV"))).toBe(true);
+    expect(notes.some((n) => n.includes("automatically raised to C"))).toBe(true);
   });
   it.each(["vi", "es", "tr", "id"] as const)("every note has a %s translation", (lang) => {
     expect(notes.filter((n) => localizeNote(n, lang) === n)).toEqual([]);

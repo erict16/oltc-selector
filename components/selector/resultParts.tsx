@@ -257,7 +257,7 @@ export function TypeSegments({
     cells.push({
       id: "yd",
       code: m[1],
-      says: t(lang, m[1] === "Y" ? "windingStar" : "windingDelta"),
+      says: t(lang, m[1] === "Y" ? "segConnY" : "segConnD"),
     });
   }
   // The withstand levels are in the spec list below (2026-12-11 Eric), so

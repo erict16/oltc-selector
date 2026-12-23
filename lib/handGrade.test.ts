@@ -27,7 +27,7 @@ describe("hand-picked grade below the Um default (#109)", () => {
     const r = selectOltc({ ...base, selectorSize: "C" }).results[0];
     expect(r.model).toMatch(/\/252C-/);
     expect(handNote(r.cautionsZh)).toBe(true);
-    expect(r.cautionsEn.join(" ")).toMatch(/picked by hand.*usual D for Um 252 kV/);
+    expect(r.cautionsEn.join(" ")).toMatch(/Manually selected.*standard grade D for Um 252 kV/);
   });
   it("says nothing for D or auto", () => {
     for (const g of ["D", "auto"] as const) {

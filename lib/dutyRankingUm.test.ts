@@ -105,7 +105,7 @@ describe("D1 OS Imax on the capacity path", () => {
   it("a stated Imax far above the full range is used, with a data caution", () => {
     const d = deriveDuty(spec({ mva: 63, tapKv: 115, minusSteps: 9, stepFraction: 0.0178, statedMaxA: 600 }));
     expect(d.maxA).toBe(600);
-    expect(d.cautionsEn.join()).toContain("line current or typo");
+    expect(d.cautionsEn.join()).toContain("far above the calculated");
   });
 
   it("a stated Imax above full range but within 25% is taken as is (E-M260122)", () => {
@@ -114,7 +114,7 @@ describe("D1 OS Imax on the capacity path", () => {
     );
     expect(d.ratedA).toBeCloseTo(1192.9, 1);
     expect(d.maxA).toBe(1269);
-    expect(d.cautionsEn.some((c) => c.startsWith("OS Imax"))).toBe(false);
+    expect(d.cautionsEn.some((c) => c.startsWith("Specified maximum current"))).toBe(false);
   });
 
   it("--imax alone is still the --iu alias; --os-imax needs --mva", () => {
@@ -322,7 +322,7 @@ describe("UM-2 market (optional, off by default)", () => {
     expect(n(230, "IT").umKv).toBe(252);
     expect(n(400, "IT").umKv).toBe(126);
     expect(n(150, "IT").umAssumed).toBe(true);
-    expect(n(150, "IT").cautionsEn.join()).toContain("as usual in Italy (some use 72.5 kV)");
+    expect(n(150, "IT").cautionsEn.join()).toContain("per Italian practice (some projects use 72.5 kV)");
   });
 
   it("Turkey 225 → 126; Russia 220 → 72.5; no market = today", () => {
@@ -351,7 +351,7 @@ describe("UM-4 400 kV-class autotransformer junction", () => {
   it("a stated 252 passes; a stated 170 warns", () => {
     expect(auto({ earthUmKv: 252 }).ok).toBe(true);
     expect(auto({ earthUmKv: 252 }).cautionsEn.join()).not.toContain("below the system class");
-    expect(auto({ earthUmKv: 170 }).cautionsEn.join()).toContain("below the system class Um 252");
+    expect(auto({ earthUmKv: 170 }).cautionsEn.join()).toContain("below the system class (Um 252 kV)");
   });
 
   it("HMR 170 note only where Um is 170", () => {
@@ -360,7 +360,7 @@ describe("UM-4 400 kV-class autotransformer junction", () => {
     expect(mv400.cautionsEn.join()).not.toContain("230/121");
     const mv230 = auto({ tapPoint: "auto_mv_line", hvKv: 230, mvKv: 121, mva: 250 });
     expect(mv230.umKv).toBe(170);
-    expect(mv230.cautionsEn.join()).toContain("MV line: no earth insulation given, Um 170 kV auto-filled.");
+    expect(mv230.cautionsEn.join()).toContain("MV line: insulation to earth not specified; Um 170 kV selected automatically.");
   });
 });
 
@@ -370,7 +370,7 @@ describe("UM-5 35 kV neutral caution", () => {
     const d = deriveDuty(s);
     expect(d.umKv).toBe(40.5);
     expect(d.umAssumed).toBe(true);
-    expect(d.cautionsEn.join()).toContain("many projects ask for 72.5 kV");
+    expect(d.cautionsEn.join()).toContain("many projects require 72.5 kV");
     expect(d.cautionsEn.join()).not.toContain("Turkey");
     expect(umChoices(d, s)).toEqual([40.5, 72.5]);
   });

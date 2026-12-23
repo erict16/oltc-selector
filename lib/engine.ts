@@ -957,7 +957,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
   // NaN / undefined used to pass and skip the Ust and step-capacity checks.
   // 0 is allowed: it means not given, and every card says so.
   if (!Number.isFinite(input.stepVoltageV) || input.stepVoltageV < 0) {
-    errorsEn.push("Step voltage must be a number ≥ 0 (0 = not given).");
+    errorsEn.push("Step voltage must be a number ≥ 0 (use 0 if unspecified).");
     errorsZh.push("级电压须为 ≥ 0 的数字（0 表示未给）。");
   }
   // 2026-11-04 r2 ORDERS-9: 1 position gave CV2III-350D/40.5-10010 (no regulation).
@@ -1072,8 +1072,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
         results: [],
         errorsEn: [
           autoKind
-            ? "Autotransformers take combined types only: compound types (CV/CV2/SV) stop at 200 kV across the tap winding."
-            : "Tapped windings of 220 kV class and above take combined types only: compound types (CV/CV2/SV) stop at 200 kV across the tap winding.",
+            ? "Autotransformers require combined tap-changers; compound types (CV/CV2/SV) are limited to 200 kV across the tap winding."
+            : "Tapped windings of 220 kV class and above require combined tap-changers; compound types (CV/CV2/SV) are limited to 200 kV across the tap winding.",
         ],
         errorsZh: [
           autoKind
@@ -1098,8 +1098,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
         results: [],
         errorsEn: [
           compound
-            ? `Compound types carry no selector grade: set the grade ${input.selectorSize} back to Auto, or pick the combined construction.`
-            : `No type with a selector grade fits this mounting / medium: set the grade ${input.selectorSize} back to Auto.`,
+            ? `Compound types do not use a selector grade; set selector grade ${input.selectorSize} to Auto or choose combined construction.`
+            : `No model with a selector grade fits this mounting and switching medium; set selector grade ${input.selectorSize} to Auto.`,
         ],
         errorsZh: [
           compound
@@ -1504,14 +1504,14 @@ export function selectOltc(input: SelectInput): SelectOutput {
 
         if (!octc && !(input.stepVoltageV > 0)) {
           cautionsEn.push(
-            "Step voltage not given: step-voltage and step-capacity limits were not checked.",
+            "Step voltage not specified; step-voltage and step-capacity limits were not checked.",
           );
           cautionsZh.push("未给级电压，级电压和级容量没有校验，请按订货表补上。");
         }
         // CVT, CZ and HWDK write their own count, not the Fig. 3-3 code.
         if (!octc && !tap.standard && !["cvt", "cz", "hwdk"].includes(s.id)) {
           cautionsEn.push(
-            `Tap code ${tap.tapCode} is not a standard brochure diagram: an engineer must confirm it.`,
+            `Tap code ${tap.tapCode} is not a standard connection diagram; engineering confirmation is required.`,
           );
           cautionsZh.push(
             `分接代码 ${tap.tapCode} 不在样本标准接线内，请工程师确认接线方式。`,
@@ -1520,7 +1520,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
         // 2026-11-13: the CVT brochure is linear only (…-0909). A ± range on a
         // dry transformer still gets it, as sold, but says so.
         if (s.id === "cvt" && input.regulation !== "linear") {
-          cautionsEn.push("CVT is a linear-regulation type (brochure). Engineering must confirm it for this range.");
+          cautionsEn.push("CVT is catalogued for linear regulation only; engineering confirmation is required for this regulation mode.");
           cautionsZh.push("CVT 样本只有线性调，正反调或粗细调须请工程师确认。");
         }
         if (!octc) {
@@ -1544,7 +1544,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
             reviewZh.push(`开关设备电压 ${att.um} kV`);
           }
           if (review.length) {
-            cautionsEn.push(`Maker review needed: ${review.join(", ")}.`);
+            cautionsEn.push(`Factory technical review required: ${review.join(", ")}.`);
             cautionsZh.push(`须厂家技术评审：${reviewZh.join("，")}。`);
           }
           // Change-over selector recovery (bias) voltage, from the technical
@@ -1570,7 +1570,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
             // be specified during OLTC selection").
             const rev = tap.changeOver === "W";
             cautionsEn.push(
-              `${rev ? "Reversing" : "Coarse-fine"}: a tie-in resistor depends on the winding capacitances; give the regulating winding layout and capacitances with the inquiry.`,
+              `${rev ? "Reversing" : "Coarse-fine"}: whether a tie-in resistor is required depends on winding capacitances; include the regulating winding layout and capacitances with your inquiry.`,
             );
             cautionsZh.push(
               `${rev ? "正反调" : "粗细调"}是否加装电位电阻需按绕组电容核算，询价时请提供调压绕组布置和电容。`,
@@ -1580,13 +1580,13 @@ export function selectOltc(input: SelectInput): SelectOutput {
         if (wide) {
           const from = nearestUm(input.umKv, s.umKv);
           if (from != null && att.um > from + 0.1) {
-            cautionsEn.push(`No ${from} kV list row covers this duty: next class ${att.um} kV.`);
+            cautionsEn.push(`No ${from} kV catalogue model covers this duty; stepped up to Um ${att.um} kV.`);
             cautionsZh.push(`${from} kV 级没有满足此工况的型号，开关设备电压已自动上靠到 ${att.um} kV。`);
           }
         }
         if (gradePick?.raisedFrom) {
           cautionsEn.push(
-            `Selector grade raised from ${gradePick.raisedFrom} to ${selectorSize} (Um ${att.um} kV / stated insulation).`,
+            `Selector grade automatically raised from ${gradePick.raisedFrom} to ${selectorSize} to meet the insulation requirements.`,
           );
           cautionsZh.push(
             `选择器等级已按绝缘要求自动由 ${gradePick.raisedFrom} 级升为 ${selectorSize} 级。`,
@@ -1598,7 +1598,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           !gradePick?.raisedFrom && (input.selectorSize ?? "auto") === "auto";
         if (gradeAuto && classBump && selectorSize === classBump) {
           cautionsEn.push(
-            `Selector grade raised one step to ${selectorSize}: winding of 330 kV class or above.`,
+            `Selector grade automatically raised to ${selectorSize} for a tapped winding of 330 kV class or above.`,
           );
           cautionsZh.push(`调压绕组为 330 kV 级及以上，选择器等级已自动上调为 ${selectorSize} 级。`);
         } else if (
@@ -1612,14 +1612,14 @@ export function selectOltc(input: SelectInput): SelectOutput {
           const ac = input.acrossTapPfKv ?? 0;
           const en = [li > 0 ? `LI ${li}` : "", ac > 0 ? `AC ${ac}` : ""].filter(Boolean).join(" / ");
           cautionsEn.push(
-            `Selector grade ${selectorSize} from the stated across-tap ${en} kV (330 kV-class step gives ${classBump}).`,
+            `Selector grade ${selectorSize} selected from the specified across-tap withstand (${en} kV; 330 kV class alone gives ${classBump}).`,
           );
           cautionsZh.push(`选择器按给定的调压绕组间耐压定为 ${selectorSize} 级，330 kV 级已上调为 ${classBump} 级。`);
         }
         const trRaise = gradeAuto && trBump != null && selectorSize === trBump;
         if (trRaise) {
           cautionsEn.push(
-            `Selector grade raised to ${selectorSize}: ${selectorSize} is usual on Turkish 110 kV-class neutrals (${umDefault} also fits).`,
+            `Selector grade automatically set to ${selectorSize} per Turkish 110 kV neutral practice (grade ${umDefault} also meets the duty).`,
           );
           cautionsZh.push(
             `按土耳其 110 kV 级惯例，选择器等级已自动取 ${selectorSize} 级（${umDefault} 级也满足）。`,
@@ -1628,7 +1628,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
         // 2026-11-04 r2 ENGINE-1: a grade below the Um default rests on the stated values.
         if (gradePick?.loweredFrom) {
           cautionsEn.push(
-            `Selector grade ${selectorSize} from the stated across-tap values (Um ${att.um} kV default: ${gradePick.loweredFrom}).`,
+            `Selector grade ${selectorSize} selected from the specified across-tap insulation, below the standard grade ${gradePick.loweredFrom} for Um ${att.um} kV.`,
           );
           cautionsZh.push(
             `选择器按调压绕组间绝缘取 ${selectorSize} 级，低于开关设备电压 ${att.um} kV 默认的 ${gradePick.loweredFrom} 级。`,
@@ -1646,7 +1646,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           !((input.acrossTapBilKv ?? 0) > 0 && (input.acrossTapPfKv ?? 0) > 0)
         ) {
           cautionsEn.push(
-            `Selector grade ${selectorSize}, picked by hand, is below the usual ${umDefault} for Um ${att.um} kV.`,
+            `Manually selected selector grade ${selectorSize} is below the standard grade ${umDefault} for Um ${att.um} kV.`,
           );
           cautionsZh.push(
             `选择器等级 ${selectorSize} 级为手动指定，低于开关设备电压 ${att.um} kV 常规的 ${umDefault} 级。`,
@@ -1659,7 +1659,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           ((input.acrossTapBilKv ?? 0) > 0 || (input.acrossTapPfKv ?? 0) > 0)
         ) {
           cautionsEn.push(
-            `${s.code} across-tap withstand is not in the catalogue data: across-tap stress not checked.`,
+            `Catalogue across-tap withstand data is not available for ${s.code}; across-tap insulation was not checked and requires engineering confirmation.`,
           );
           cautionsZh.push(
             `${s.code} 缺少调压绕组间耐受数据，这项绝缘没有校验，请工程师确认。`,
@@ -1667,13 +1667,13 @@ export function selectOltc(input: SelectInput): SelectOutput {
         }
 
         if (!octc && !a1Withstand(s.id) && (a1LiNeed > 0 || a1PfNeed > 0)) {
-          cautionsEn.push(`${s.code} brochure gives no a1 withstand: the stated a1 was not checked.`);
+          cautionsEn.push(`Catalogue data does not specify adjacent-tap (a1) withstand for ${s.code}; the entered a1 value was not checked and requires engineering confirmation.`);
           cautionsZh.push(`${s.code} 样本没有给调压级间（a1）耐压，给定的 a1 没有校验，请工程师确认。`);
         }
         if (!octc && !s.usesSelectorSize && !fixedTable && Object.keys(moreNeed).length > 0) {
           const names = Object.keys(moreNeed).join(" / ");
           cautionsEn.push(
-            `${s.code} carries no selector grade: stated ${names} insulation not checked.`,
+            `${s.code} does not use a selector grade; specified ${names} insulation was not checked and requires engineering confirmation.`,
           );
           cautionsZh.push(`${s.code} 没有选择器等级，给定的 ${names} 绝缘没有校验，请工程师确认。`);
         }
@@ -1726,7 +1726,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           );
           if (octcPhaseBNote) {
             cautionsEn.push(
-              `Phase-to-phase insulation above Y neutral (${octcPhaseBNote.yPf}/${octcPhaseBNote.yLi} kV): switched to D (${octcPhaseBNote.dPf}/${octcPhaseBNote.dLi} kV).`,
+              `Phase-to-phase insulation exceeds the star-point (Y) limit (${octcPhaseBNote.yPf}/${octcPhaseBNote.yLi} kV); switched to delta (D) insulation (${octcPhaseBNote.dPf}/${octcPhaseBNote.dLi} kV).`,
             );
             cautionsZh.push(
               `相间耐压超过 Y 接中性点上限 ${octcPhaseBNote.yPf}/${octcPhaseBNote.yLi} kV，已改用 D 分相绝缘。`,
@@ -1872,7 +1872,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
     )
       continue;
     seen.add(model);
-    const keep = r.cautionsEn.map((c) => !c.startsWith("Selector grade raised to "));
+    const keep = r.cautionsEn.map((c) => !c.startsWith("Selector grade automatically set to "));
     results.push({
       ...r,
       model,
@@ -1944,7 +1944,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
       return {
         ok: false,
         results: [],
-        errorsEn: [`Contact ${hinted} covers ${cov} positions; ${asked} were asked.`, ...(why?.en ?? [])],
+        errorsEn: [`Contact ${hinted} covers up to ${cov} positions; ${asked} requested.`, ...(why?.en ?? [])],
         errorsZh: [`触头 ${hinted} 只覆盖 ${cov} 个工作位置，要求 ${asked} 个。`, ...(why?.zh ?? [])],
       };
     }
@@ -1976,7 +1976,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           return {
             ok: false,
             results: [],
-            errorsEn: [`${codes} drum OCTC is sold for star (Y) points only; for delta (D) use a cage type.`],
+            errorsEn: [`${codes} drum-type OCTC is available for star-point (Y) connections only; use a cage type for delta (D).`],
             errorsZh: [`${codes} 鼓式无载只用于星点（Y）；角接（D）请用笼式。`],
           };
         }
@@ -1984,7 +1984,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           ok: false,
           results: [],
           errorsEn: [
-            `${codes} drum OCTC is sold for star (Y) points only.`,
+            `${codes} drum-type OCTC is available for star-point (Y) connections only.`,
             ...(why?.en ?? ["Parameters out of catalogue range (current, Um, step voltage, or positions)."]),
           ],
           errorsZh: [

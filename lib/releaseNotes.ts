@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.5.8": { day: "2026-12-23" },
   "3.5.7": { day: "2026-12-22" },
   "3.5.6": { day: "2026-12-22" },
   "3.5.5": { day: "2026-12-21" },
@@ -65,6 +66,22 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.5.8",
+      date: "2026-12",
+      title: "多语种选型文案重写，修正型号标识与多项选型细节",
+      groups: [
+        { kind: "imp", items: [
+          "重写英文、越语、西语、土语和印尼语的选型提醒、报错和底部说明。",
+          "型号拆解里的 Y 和 D 改为星点与分相绝缘，不再和绕组接法冲突。",
+        ] },
+        { kind: "fix", items: [
+          "双绕组只填对地耐压时也能自动反推开关设备电压，不再误报未填写。",
+          "绕组中部标记为对地绝缘假定值，插件会同步列出各绝缘等级型号。",
+          "单相和两相按容量选型增加换算提醒，补齐漏翻报错及小语种图例。",
+        ] },
+      ],
+    },
     {
       version: "3.5.7",
       date: "2026-12",
@@ -588,6 +605,22 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.5.8",
+      date: "2026-12",
+      title: "Rewritten multi-language copy and selection logic fixes",
+      groups: [
+        { kind: "imp", items: [
+          "Rewrote cautions, errors, and disclaimers in English and four languages.",
+          "Labeled Y and D in the type breakdown as Star-point and Phase-insulated.",
+        ] },
+        { kind: "fix", items: [
+          "Two-winding duties now derive Um directly from stated earth withstands.",
+          "Mid-winding marks Um as assumed and lists alternate Um classes in MCP.",
+          "Added capacity-mode cautions for 1- and 2-phase duties and missing i18n.",
+        ] },
+      ],
+    },
     {
       version: "3.5.7",
       date: "2026-12",
@@ -1116,6 +1149,22 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.5.8",
+      date: "2026-12",
+      title: "Viết lại văn bản đa ngôn ngữ và sửa logic chọn nấc",
+      groups: [
+        { kind: "imp", items: [
+          "Viết lại cảnh báo, báo lỗi và ghi chú bằng tiếng Anh và 4 ngôn ngữ khác.",
+          "Đổi nhãn Y và D trong mã thành Điểm sao và Cách ly pha cho rõ nghĩa.",
+        ] },
+        { kind: "fix", items: [
+          "Máy hai cuộn dây tự suy ra Um từ điện áp chịu đựng với đất đã nhập.",
+          "Giữa cuộn dây đánh dấu Um giả định và liệt kê các cấp Um tương ứng.",
+          "Thêm cảnh báo nhập công suất cho 1 pha, 2 pha và bổ sung bản dịch thiếu.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.7",
       date: "2026-12",
       title: "Tối ưu sơ đồ, màu sắc và sửa kiểm tra điện áp chịu đựng",
@@ -1640,6 +1689,22 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.5.8",
+      date: "2026-12",
+      title: "Textos reescritos en cinco idiomas y mejoras de selección",
+      groups: [
+        { kind: "imp", items: [
+          "Se reescribieron avisos, errores y notas en inglés y otros cuatro idiomas.",
+          "Y y D en el desglose ahora figuran como Punto estrella y Fases aisladas.",
+        ] },
+        { kind: "fix", items: [
+          "En dos devanados, Um ahora se deriva de las tensiones soportadas a tierra.",
+          "Centro del devanado marca Um asumida y lista las clases Um alternativas.",
+          "Se añadieron avisos por potencia en 1 y 2 fases y traducciones faltantes.",
+        ] },
+      ],
+    },
     {
       version: "3.5.7",
       date: "2026-12",
@@ -2168,6 +2233,22 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.5.8",
+      date: "2026-12",
+      title: "Beş dilde metinler yenilendi ve seçim mantığı düzeltildi",
+      groups: [
+        { kind: "imp", items: [
+          "İngilizce ve dört dildeki uyarı, hata ve alt bilgi metinleri yenilendi.",
+          "Model ayrımında Y ve D, Yıldız noktası ve Fazlar yalıtımlı olarak yazıldı.",
+        ] },
+        { kind: "fix", items: [
+          "İki sargılılarda toprağa dayanım değerlerinden Um doğrudan belirlenir.",
+          "Sargı ortasında Um varsayılan sayılır ve diğer Um sınıfları listelenir.",
+          "1 ve 2 fazlı güç girişine uyarılar eklendi, eksik çeviriler tamamlandı.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.7",
       date: "2026-12",
       title: "Şema ve renk iyileştirmeleri, dayanım gerilimi düzeltmeleri",
@@ -2692,6 +2773,22 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.5.8",
+      date: "2026-12",
+      title: "Teks lima bahasa ditulis ulang dan perbaikan logika",
+      groups: [
+        { kind: "imp", items: [
+          "Peringatan, galat, dan catatan kaki ditulis ulang dalam lima bahasa.",
+          "Label Y/D pada rincian tipe diubah ke Titik bintang dan Fasa terisolasi.",
+        ] },
+        { kind: "fix", items: [
+          "Trafo dua belitan kini menurunkan Um langsung dari uji ketahanan tanah.",
+          "Tengah belitan menandai Um asumsi dan menampilkan pilihan kelas Um lain.",
+          "Ditambahkan peringatan kapasitas 1/2 fasa serta terjemahan yang kurang.",
+        ] },
+      ],
+    },
     {
       version: "3.5.7",
       date: "2026-12",

@@ -66,13 +66,13 @@ describe("engine: tap codes outside the brochure", () => {
   it("CV2 ±3 (10071W) carries the not-in-Fig.-3-3 caution", () => {
     const r = selectOltc({ ...oltc, plusMinusSteps: 3 }).results[0]!;
     expect(r.model).toBe("CV2III-350Y/40.5-10071W");
-    expect(r.cautionsEn.join(" ")).toMatch(/not a standard brochure diagram/i);
+    expect(r.cautionsEn.join(" ")).toMatch(/not a standard connection diagram/i);
   });
 
   it("the guide's pitch-10 ladder (±6 … ±9 mid 1) stays standard", () => {
     for (const n of [6, 7, 8, 9]) {
       const r = selectOltc({ ...oltc, plusMinusSteps: n, midPositions: 1 }).results[0]!;
-      expect(r.cautionsEn.join(" "), `±${n}`).not.toMatch(/not a brochure/i);
+      expect(r.cautionsEn.join(" "), `±${n}`).not.toMatch(/not a standard connection diagram/i);
     }
   });
 
@@ -93,9 +93,9 @@ describe("engine: dry-type CVT follows its brochure", () => {
   it("a ± range still gets the sold CVT, with a note that it is a linear type", () => {
     const r = selectOltc({ ...dry, plusMinusSteps: 4 }).results[0]!;
     expect(r.model).toBe("CVTIII-160Y/12-0909");
-    expect(r.cautionsEn.join(" ")).toContain("linear-regulation type");
+    expect(r.cautionsEn.join(" ")).toContain("linear regulation only");
     expect(selectOltc({ ...dry, regulation: "linear", positions: 9 }).results[0]!.cautionsEn.join(" ")).not.toContain(
-      "linear-regulation type",
+      "linear regulation only",
     );
   });
 
@@ -201,8 +201,8 @@ describe("CLI: flags that used to be dropped are errors", () => {
 
   it("an off-circuit duty moved one class up says so once", () => {
     const out = cli("--octc", "--iu", "300", "--um", "40.5", "--conn", "D", "--pm", "8").out;
-    expect(out).toContain("next class 72.5 kV");
-    expect(out).not.toContain("This type has no Um");
+    expect(out).toContain("stepped up to Um 72.5 kV");
+    expect(out).not.toContain("This model is not offered at Um");
   });
 });
 
@@ -328,11 +328,11 @@ describe("CLI: --json", () => {
 describe("CLI: notes", () => {
   it("a stated Um below the rule is flagged, as on the page", () => {
     const r = cli("--mva", "25", "--kv", "110", "--um", "40.5");
-    expect(r.out).toContain("is below the 72.5 kV the winding voltage gives");
+    expect(r.out).toContain("is below the 72.5 kV class derived from the winding voltage");
   });
 
   it("a Um that is not a class says where it went", () => {
-    expect(cli("--iu", "400", "--um", "73").out).toContain("the next class, 126 kV, is used");
+    expect(cli("--iu", "400", "--um", "73").out).toContain("stepped up to Um 126 kV");
   });
 
   it("an autotransformer no longer carries a reference type of another family", () => {

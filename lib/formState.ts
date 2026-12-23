@@ -228,6 +228,7 @@ export function formSpec(f: FormState): TransformerSpec {
     kind: f.kind,
     tapPoint: f.tapPoint,
     winding: f.winding,
+    phases: f.input.phases,
     mva: f.currentMode === "capacity" ? f.transformerMva : 0,
     tapKv: f.windingRatedKv,
     hvKv: f.hvKv,
@@ -244,10 +245,10 @@ export function formSpec(f: FormState): TransformerSpec {
     currentBasis: f.currentBasis,
     ...(f.earthUm > 0
       ? { earthUmKv: f.earthUm }
-      : f.kind === "auto" && ((f.input.bilKv ?? 0) > 0 || (f.input.pfKv ?? 0) > 0)
-        ? // As the CLI: an autotransformer's stated earth withstand alone sets
-          // its class (550/230 at a junction is 126, not the 170 floor).
-          { earthUmKv: umForEarthInsulation(0, f.input.bilKv, f.input.pfKv) ?? undefined }
+      : f.input.mounting !== "reactor" && ((f.input.bilKv ?? 0) > 0 || (f.input.pfKv ?? 0) > 0)
+        ? // Stated earth withstand alone sets the earth Um class (reactor HWDK
+          // has its own 400 kV LI @ 72.5 kV table checked in the engine).
+          { earthUmKv: umForEarthInsulation(0, f.input.bilKv, f.input.pfKv, isOctc(f)) ?? undefined }
         : {}),
     ...(f.currentMode === "capacity" && f.osImaxA > 0 ? { statedMaxA: f.osImaxA } : {}),
     ...(f.currentMode === "capacity" && f.osUstV > 0 ? { statedStepV: f.osUstV } : {}),
@@ -299,7 +300,7 @@ export function formSelectInput(f: FormState): FormSizing {
           ...d,
           ok: false,
           errorZh: `订货表的 ${os} 与计算值 ${calc} 对不上，请核对接线图和分接表。`,
-          errorEn: `The OS gives ${os}, the calculation ${calc}. Check the winding diagram and tap table.`,
+          errorEn: `Order specification values (${os}) conflict with calculated values (${calc}); verify the winding diagram and tap table.`,
         },
       };
     }

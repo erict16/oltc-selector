@@ -5,15 +5,42 @@ description: Pick or check an on-load (OLTC) or off-circuit (OCTC) tap-changer t
 
 # Tap-changer selection
 
-Call the `select_tap_changer` tool of the oltc-selector MCP server. Never work the type out yourself, from memory or from a catalogue on the web: only the tool's answer counts.
+Call the `select_tap_changer` tool of the oltc-selector MCP server. Never work the type out yourself, from memory, or from a catalogue on the web: only the tool's answer counts.
 
-1. Pass a tender line with MVA and kV as `line` (e.g. `25MVA 110±8x1.25%/10.5kV YNd11`); do not put prose without MVA into `line` (use `iu` + `um` instead). Add `tap` (neutral / line / junction / mv-line), `winding` (star / delta), and anything else the user said: `octc`, `mount` (dry / on-tank / reactor), `medium` (oil), `series` for off-circuit wiring (`II`=正反调, `IV`=线性, `V`=单桥跨接, `VI`=Y-D转换, `VII`=双桥跨接, `VIII`=串并联), `phases` (I / II / III).
-2. Withstand values: pass earth insulation LI/AC as `earth_li` / `earth_ac` (or Um class as `earth_um`; on an autotransformer the stated LI/AC set the class), across-tap-winding (`a`) as `across_li` / `across_ac`, phase-to-phase (`b`, OLTC & OCTC) as `b_li` / `b_ac`, and on-load change-over (`c1`/`c2`, never OCTC) as `c1_li`/`c1_ac`/`c2_li`/`c2_ac`.
-3. Keep path-specific parameters clean: on the `iu` path do not pass `minus`, and do not combine `conn` with `tap`; pass `regulates` only with `kind="auto"`: at the neutral, the side the range is on; with `tap="junction"`, `mv` when HV is held and MV regulated; with `tap="mv-line"`, `hv` when the tap winding in the MV lead regulates HV with MV held.
-4. A single-phase transformer: write "single-phase" in `line` with the line-to-line kV (`75MVA 230/√3±8x1.25%/13.8kV single-phase`).
-5. A shunt reactor above 72.5 kV: leave `mount` out, Mvar as `mva`, `tap` neutral.
-6. If the tool refuses, read its error: it names the flag to change. Fix that one parameter and call again.
+## Passing parameters
 
-Answer with the type (both names, as the tool gives them), why, every caution and every assumption (do not write out formulas, calculation steps, or web links), then ask about any assumption that may be wrong. If the tool result includes `update.available`, add one short note at the end telling the user a newer version (`update.latest`) is out with the link (`update.url`). Use `explain_type` to read or check a type string. No prices. End with: the type is a starting point; get engineering confirmation before an order.
+1. Pass a tender line with MVA and kV as `line` (e.g. `25MVA 110±8x1.25%/10.5kV YNd11`); do not put prose without MVA into `line` (use `iu` + `um` instead). Add `tap` (`neutral` / `mid` / `line` / `junction` / `mv-line`), `winding` (`star` / `delta`), and any other stated options: `octc`, `mount` (`dry` / `on-tank` / `reactor`), `medium` (`oil`), `series` for off-circuit wiring (`II`=正反调, `IV`=线性, `V`=单桥跨接, `VI`=Y-D转换, `VII`=双桥跨接, `VIII`=串并联), and `phases` (`I` / `II` / `III`).
+2. Withstand values:
+   - Insulation to earth: pass LI/AC as `earth_li` / `earth_ac`, or Um class as `earth_um`. On two-winding transformers and autotransformers (except HWDK reactors), stated `earth_li` / `earth_ac` directly determine the earth Um class.
+   - Internal winding withstands: pass across-tap (`a`) as `across_li` / `across_ac`, adjacent-tap (`a1`, on-load only) as `a1_li` / `a1_ac`, phase-to-phase (`b`, multi-phase `II` / `III` OLTC and OCTC) as `b_li` / `b_ac`, and change-over (`c1` / `c2`, on-load coarse-fine `G` only, never OCTC; `c2` multi-phase `II` / `III` only) as `c1_li` / `c1_ac` / `c2_li` / `c2_ac`.
+3. Keep path-specific parameters clean: on the `iu` path do not pass `minus`, and never combine `conn` with `tap` or `mva`. Pass `regulates` only with `kind="auto"`: at the neutral, the side carrying the ± range; with `tap="junction"`, `mv` when HV is held and MV regulated; with `tap="mv-line"`, `hv` when the tap winding in the MV lead regulates HV with MV held.
+4. Single-phase and two-phase duties:
+   - Single-phase via `line`: include `"single-phase"` with the line-to-line kV (e.g. `75MVA 230/√3±8x1.25%/13.8kV single-phase`).
+   - Single-phase via `mva` + `phases="I"`: pass the 3-phase bank MVA (single-phase unit MVA × 3) with system line voltage, or switch to the `iu` path.
+   - Two-phase (`phases="II"`, e.g. V/V or Scott): use the `iu` path rather than `mva`.
+5. Shunt reactor above 72.5 kV: omit `mount`, pass Mvar as `mva`, and set `tap="neutral"`.
+6. If the tool refuses, read its error: it names the parameter to change. Fix that parameter and call again.
 
-For an autotransformer, give the MVA of one unit (a bank of three single-phase units: one unit's MVA, "single-phase" in `line`). If the inquiry does not say where the tap changer sits, or which side a neutral tap regulates, the tool assumes the series winding's MV end and HV: say so, and ask. A tap at the HV line end is entered as a two-winding line-end tap: `kv` = HV, `tap="line"`, `winding="star"`. Maker's figures win: a stated tap-changer current goes in `os_imax`, a stated step voltage in `ust`. US practice with rated current below the rated tap (reduced capacity) is `basis="rated"` with `k=1` (rated alone sets k 1.2, the 按额定 margin), except at a neutral tap, and a loaded tertiary at a neutral tap changes the common-winding current: there, ask the maker for the worst-tap current and pass it as `os_imax`. "Primary at the neutral side" alone does not establish the tap point. Preserve the text in line and omit tap until confirmed. If status is unresolved, stop, show the separate scenarios and stated data, and ask for the winding diagram and tap table. Never fill a missing field to force a result. Neutral estimates assume average turns per step. For an existing OLTC pass type and duty to explain_type. Report failed checks, pending data and request. Catalogue spelling and standard position counts do not override an approved special diagram. A historical match is only a reference.
+## Autotransformers and special duties
+
+- **Single-phase autotransformer bank:** pass one unit's MVA with `"single-phase"` in `line`.
+- **Missing tap position or regulated side:** if the inquiry does not say where the tap changer sits or which side a neutral tap regulates, the tool defaults to `junction` (series winding MV end) and `hv`; state this assumption and ask the user to confirm.
+- **HV line-end tap on an autotransformer:** enter it as a two-winding line-end tap (`kv` = HV, `tap="line"`, `winding="star"`).
+- **Manufacturer figures win:** pass a stated tap-changer maximum current in `os_imax` and a stated step voltage in `ust`.
+- **Reduced capacity (US practice):** when rated current applies below the rated tap, pass `basis="rated"` with `k=1` (setting `basis="rated"` alone defaults `k` to `1.2`, the rated-current safety margin), except at a neutral tap.
+- **Loaded tertiary on a neutral-end autotransformer:** this changes the common-winding current; ask the transformer manufacturer for the worst-tap current and pass it as `os_imax`.
+- **Neutral-end variable-flux estimates:** note that neutral step-voltage estimates assume average turns per step; confirm against the transformer tap table.
+
+## Checking an existing type and unresolved inquiries
+
+- **"Primary at the neutral side" alone does not establish the tap point:** preserve the wording in `line` and omit `tap` until confirmed.
+- **When `status` is `unresolved`:** stop, show the separate scenarios and stated data, and ask for the winding diagram and tap table. Never guess a missing field to force a result.
+- **Checking a proposed OLTC:** pass both `type` and `duty` to `explain_type`, then report failed checks, pending data, and the customer information request (`review.request`). Catalogue spelling and standard position counts do not override an approved special diagram; a historical match is only a reference.
+
+## Formatting the answer
+
+- Report the selected type (both domestic and export names as the tool returns them), why it was chosen, every caution, every assumption, and `umChoices` (alternate Um classes) when present.
+- Do not write out formulas, calculation steps, or web links yourself.
+- Ask the user about any assumption that may be wrong.
+- If the tool result includes `update.available`, add one short note at the end with `update.latest` and `update.url`.
+- No prices. End with: for reference only; confirm with engineering before finalizing the order specification.

@@ -33,7 +33,7 @@ type Lang = "zh" | "en";
 
 const DISCLAIMER: Record<Lang, string> = {
   zh: "型号仅供参考，下单前须经工程确认。",
-  en: "The type is a starting point. Get engineering confirmation before an order.",
+  en: "For reference only. Confirm with engineering before finalizing the order specification.",
 };
 
 const num = (d: string) => z.number().describe(d);
@@ -111,7 +111,7 @@ export const SELECT_SHAPE = {
   c1_ac: num("Stated AC withstand, distance c1 (kV). On-load coarse/fine (G) only (never OCTC). --c1-ac").optional(),
   c2_li: num("Stated LI withstand between change-over selectors of different phases, distance c2 (kV). On-load multi-phase (II/III) coarse/fine (G) only (never OCTC). --c2-li").optional(),
   c2_ac: num("Stated AC withstand, distance c2 (kV). On-load multi-phase (II/III) coarse/fine (G) only (never OCTC). --c2-ac").optional(),
-  grade: z.enum(["B", "C", "D", "DE"]).describe("Selector grade picked by hand. On-load only. --grade").optional(),
+  grade: z.enum(["B", "C", "D", "DE"]).describe("Manually selected selector grade. On-load only. --grade").optional(),
   lang: z.enum(["zh", "en"]).describe("Language of the reasons and notes: the language the user writes in. Default zh.").optional(),
   naming: z
     .enum(["export", "domestic"])

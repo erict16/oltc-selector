@@ -233,7 +233,7 @@ describe("UI-11: an assumed auto-junction Um is said on the card", () => {
     expect(d.ok).toBe(true);
     expect(d.umKv).toBe(um);
     expect(d.umAssumed).toBe(true);
-    const en = `Series winding MV end: no earth insulation given, Um ${um} kV auto-filled.`;
+    const en = `Series winding MV end: insulation to earth not specified; Um ${um} kV selected automatically.`;
     expect(d.cautionsEn).toContain(en);
     expect(d.cautionsZh).toContain(`未填开关对地绝缘，已自动按开关设备电压 ${um} kV 选。`);
     for (const lang of ["vi", "es", "tr", "id"] as const) {
@@ -244,7 +244,7 @@ describe("UI-11: an assumed auto-junction Um is said on the card", () => {
   });
 
   it("the 252 junction says its Um is assumed too; a stated Um has no such note", () => {
-    const note = /^Series winding MV end: no earth insulation given/;
+    const note = /^Series winding MV end: insulation to earth not specified/;
     // 2026-11-13: 252 used to carry a reference type of another family instead.
     // 2026-12-18: 225/115 kV now defaults to 170 (MV class, at least 170).
     expect(deriveDuty(auto(225, 115)).umKv).toBe(170);

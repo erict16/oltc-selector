@@ -352,7 +352,7 @@ describe("OCTC WSL brochure insulation (a & b) and 6-11 pos D cage (2026-12-15)"
   it("8 positions at Um 72.5 Y with b=325/140 upgrades to D with caution", () => {
     const out = run({ umKv: 72.5, throughCurrentA: 600, connection: "Y", positions: 8, insulBBilKv: 325, insulBPfKv: 140 });
     expect(out.results[0]?.model).toBe("WSLIV-600D/72.5-9x8D");
-    expect(out.results[0]?.cautionsEn.join(" ")).toMatch(/switched to D \(140\/325 kV\)/);
+    expect(out.results[0]?.cautionsEn.join(" ")).toMatch(/switched to delta \(D\) insulation \(140\/325 kV\)/);
   });
 
   it("b=550/230 at Um 72.5 steps up to Um 126 D", () => {

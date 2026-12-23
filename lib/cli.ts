@@ -1040,11 +1040,11 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     args.winding ?? (tap === "neutral" || args.conn === "Y" ? "star" : "delta");
   const pct =
     args.stepPct != null && args.stepPct > 0 ? args.stepPct / 100 : 0.0125;
-  // An autotransformer's stated earth withstand alone sets its class: 550/230
-  // at a junction is 126, not the 170 floor the rule gives with none stated.
+  // Stated earth withstand alone sets the earth Um class (reactor HWDK has
+  // its own 400 kV LI @ 72.5 kV table checked in the engine).
   const earthFromWithstand =
-    args.kind === "auto" && ((args.earthLi ?? 0) > 0 || (args.earthAc ?? 0) > 0)
-      ? (umForEarthInsulation(0, args.earthLi, args.earthAc) ?? undefined)
+    args.mount !== "reactor" && ((args.earthLi ?? 0) > 0 || (args.earthAc ?? 0) > 0)
+      ? (umForEarthInsulation(0, args.earthLi, args.earthAc, args.octc) ?? undefined)
       : undefined;
   const earth =
     args.earthUm != null && args.earthUm > 0
@@ -1056,6 +1056,7 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     kind: args.kind,
     tapPoint: tap,
     winding,
+    phases: args.phases,
     mva: args.mva ?? 0,
     tapKv: args.kv ?? 0,
     hvKv: args.hv ?? 0,
@@ -1665,21 +1666,21 @@ function cliNotes(
   const notes: string[] = [];
   const duty = cliDuty(args);
   if (duty?.ok && duty.ruleUmKv != null && catalogueClassOfUm(duty.umKv) < duty.ruleUmKv - 0.01) {
-    const already = duty.cautionsEn.some((c) => c.startsWith("Stated Um"));
+    const already = duty.cautionsEn.some((c) => c.startsWith("Specified insulation to earth"));
     if (!already) {
       notes.push(
         en
-          ? `Stated insulation to earth, Um ${duty.umKv} kV, is below the ${duty.ruleUmKv} kV the winding voltage gives. Check the order specification (OS).`
+          ? `Specified insulation to earth (Um ${duty.umKv} kV) is below the ${duty.ruleUmKv} kV class derived from the winding voltage; verify against the order specification.`
           : `填写的开关对地绝缘 ${duty.umKv} kV 低于按绕组电压得出的开关设备电压 ${duty.ruleUmKv} kV，请核对。`,
       );
     }
   }
   // The engine already says so when it moved an off-circuit duty one class up.
-  const classSaid = engineNotes.some((c) => /next class|上一级|下一级/.test(c));
+  const classSaid = engineNotes.some((c) => /stepped up to Um|next class|上一级|下一级/.test(c));
   if (primaryUmKv != null && primaryUmKv > input.umKv + 0.01 && !classSaid) {
     notes.push(
       en
-        ? `This type has no Um ${input.umKv} kV class: the next class, ${primaryUmKv} kV, is used.`
+        ? `This model is not offered at Um ${input.umKv} kV; stepped up to Um ${primaryUmKv} kV.`
         : `该型号没有 ${input.umKv} kV 等级，已取上一级 ${primaryUmKv} kV。`,
     );
   }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.5.8 (2026-12-23)
+
+- Rewrite all non-Chinese selection cautions, error messages, and footer disclaimers across English, Vietnamese, Spanish, Turkish, and Indonesian (`lib/engine.ts`, `lib/transformer.ts`, `lib/cli.ts`, `lib/formState.ts`, `lib/noteI18n.ts`, `components/selector/autoFilled.ts`, `lib/i18n.ts`) in consistent transformer-engineering language matching the form labels (removing internal terms like `list row`, `picked by hand`, `auto-filled`, `stops at`, `(CLI: --earth-um)`, and bare `OS`).
+- Relabel `Y` and `D` in the result card's type breakdown (`components/selector/resultParts.tsx`) to `星点 / 分相绝缘` (`Star-point / Phase-insulated` in all six languages) so a star winding tapped at mid-winding or line-end no longer contradicts a `Delta / 角形` badge.
+- Selection logic fixes: derive `earthUmKv` from stated earth withstands (`--earth-li / --earth-ac`) on two-winding transformers as well as autotransformers (excluding HWDK reactors, which use their own 400 kV LI table); mark `winding_mid` Um as assumed (`umAssumed = true`) and expose `umChoices()` down to 72.5 kV; add clear capacity-mode cautions when `phases` is `I` (3-phase bank MVA vs single-phase unit MVA) or `II` (V/V, Scott, etc.).
+- Multi-language parity fixes: add missing `vi / es / tr / id` translations for `a1` withstand cautions/errors, `± steps`, kV validation, both-sides-above-363-kV errors, and `conflictingDuty`; localize the `reviewDuty.request` opening sentence across all six languages (`lib/dutyReview.ts`); remove the redundant tap-changer prefix from Step 5 working legends in `vi / es / tr / id` (`lib/i18nWorking.ts`); expand `autoFilledNotes` grade deduplication to all six languages.
+- Sync the plugin skill (`plugins/oltc-selector/skills/tap-changer-selection/SKILL.md`), `README.md`, and `lib/mcp.ts` with 3.5.7/3.5.8 rules: add `tap="mid"`, `a1_li`/`a1_ac`, two-winding `earth_li`/`earth_ac`, coarse-fine `c1`/`c2` and multi-phase `b`/`c2` scope, single-/two-phase capacity guidance, `umChoices` reporting, and Node 22.12+ requirement.
+
 ## 3.5.7 (2026-12-22)
 
 - Medium-width result card (`640–1023 px`, side-by-side `@container (min-width: 40rem)`): lift the phone-only `15 rem` SVG height cap, widen the sketch column to `clamp(16.5rem, 36cqi, 22rem)`, and let the wiring diagram fill its box cleanly without pushing the card taller.

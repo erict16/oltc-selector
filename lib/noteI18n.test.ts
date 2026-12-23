@@ -105,13 +105,21 @@ describe("note translations", () => {
   it("keeps numbers and type strings", () => {
     // The 1% over-rating note went with the tolerance (2026-11-04 audit D2).
     const n =
-      "OS Imax 334.0 A < 376.6 A calculated: read as capped below −5.3%, sized on the OS.";
+      "Specified maximum current (334.0 A) is below the calculated 376.6 A; treated as current-limited below −5.3% and sized on the specified value.";
     for (const lang of LANGS) {
       const out = localizeNote(n, lang);
       expect(out).not.toBe(n);
       expect(out).toContain("334.0");
       expect(out).toContain("376.6");
       expect(out).toContain("5.3");
+    }
+    const a1 =
+      "Catalogue data does not specify adjacent-tap (a1) withstand for CV; the entered a1 value was not checked and requires engineering confirmation.";
+    for (const lang of LANGS) {
+      const out = localizeNote(a1, lang);
+      expect(out).not.toBe(a1);
+      expect(out).toContain("CV");
+      expect(out).toContain("a1");
     }
   });
 });

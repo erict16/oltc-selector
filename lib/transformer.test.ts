@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { selectOltc } from "./engine";
-import { deriveDuty, tapAfterWinding, type TransformerSpec } from "./transformer";
+import { deriveDuty, tapAfterWinding, umChoices, type TransformerSpec } from "./transformer";
 import type { SelectInput } from "./types";
 
 const spec = (over: Partial<TransformerSpec>): TransformerSpec => ({
@@ -348,7 +348,7 @@ describe("stated Um below the point's system class", () => {
   it("warns on a 110 kV line end stated at Um 72.5", () => {
     const d = deriveDuty(spec({ tapPoint: "line_end", winding: "delta", tapKv: 110, earthUmKv: 72.5 }));
     expect(d.umKv).toBe(72.5);
-    expect(d.cautionsEn.join()).toContain("below the system class Um 126");
+    expect(d.cautionsEn.join()).toContain("below the system class (Um 126 kV)");
   });
   it("stays quiet on a 110 kV neutral stated at Um 72.5", () => {
     const d = deriveDuty(spec({ tapPoint: "neutral", tapKv: 110, earthUmKv: 72.5 }));
@@ -358,6 +358,29 @@ describe("stated Um below the point's system class", () => {
     const d = deriveDuty(
       spec({ kind: "auto", tapPoint: "auto_junction", mva: 125, hvKv: 225, mvKv: 115, earthUmKv: 72.5 }),
     );
-    expect(d.cautionsEn.join()).toContain("below the system class Um 126");
+    expect(d.cautionsEn.join()).toContain("below the system class (Um 126 kV)");
+  });
+});
+
+describe("mid-winding umAssumed and 1/2-phase capacity cautions (3.5.8)", () => {
+  it("marks mid-winding Um as assumed and offers lower Um choices until stated", () => {
+    const s = spec({ tapPoint: "winding_mid", winding: "star", tapKv: 132 });
+    const d = deriveDuty(s);
+    expect(d.umKv).toBe(145);
+    expect(d.umAssumed).toBe(true);
+    expect(umChoices(d, s)).toEqual([72.5, 126, 145]);
+    const stated = deriveDuty(spec({ tapPoint: "winding_mid", winding: "star", tapKv: 132, earthUmKv: 72.5 }));
+    expect(stated.umAssumed).toBe(false);
+    expect(umChoices(stated, s)).toEqual([]);
+  });
+  it("warns when single-phase or two-phase uses capacity mode", () => {
+    const one = deriveDuty(spec({ phases: "I", mva: 100, tapKv: 220 }));
+    expect(one.cautionsEn.join(" ")).toContain("3-phase bank MVA");
+    expect(one.cautionsZh.join(" ")).toContain("三相组总容量");
+    const two = deriveDuty(spec({ phases: "II", mva: 40, tapKv: 110 }));
+    expect(two.cautionsEn.join(" ")).toContain("Two-phase capacity mode");
+    expect(two.cautionsZh.join(" ")).toContain("两相按容量计算");
+    const noMva = deriveDuty(spec({ phases: "I", mva: 0, tapKv: 220 }));
+    expect(noMva.cautionsEn.join(" ")).not.toContain("3-phase bank MVA");
   });
 });
