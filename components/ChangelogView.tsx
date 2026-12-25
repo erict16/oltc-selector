@@ -106,31 +106,57 @@ export function ChangelogView() {
     [days, t(lang, "statDays")],
   ];
 
-  // Three major eras (v3 / v2 / v1) on the desktop side rail: no duplicate top pill;
-  // the active era displays the exact live version inline as you scroll.
+  // Group releases into major eras (v3.x / v2.x / v1.x) with their minor lines
+  // and localized month span. Only the active era unfolds its minor lines on the
+  // desktop side rail, keeping visual density balanced and completely symmetric.
   const eras = useMemo(() => {
-    const seen = new Set<string>();
-    const list: { major: string; firstVersion: string }[] = [];
+    const mf = new Intl.DateTimeFormat(locale(lang), { month: "short", timeZone: "UTC" });
+    const list: {
+      major: string;
+      firstVersion: string;
+      span: string;
+      minors: { minor: string; firstVersion: string }[];
+    }[] = [];
+    const byMajor = new Map<string, { firstVersion: string; dates: string[]; minors: { minor: string; firstVersion: string }[]; seenMinor: Set<string> }>();
     for (const r of releases) {
-      const major = r.version.split(".")[0]!;
-      if (seen.has(major)) continue;
-      seen.add(major);
-      list.push({ major, firstVersion: r.version });
+      const [maj, min] = r.version.split(".");
+      if (!maj || !min) continue;
+      let g = byMajor.get(maj);
+      if (!g) {
+        g = { firstVersion: r.version, dates: [], minors: [], seenMinor: new Set() };
+        byMajor.set(maj, g);
+      }
+      const day = RELEASE_META[r.version]?.day ?? `${r.date}-01`;
+      g.dates.push(day);
+      const minor = `${maj}.${min}`;
+      if (!g.seenMinor.has(minor)) {
+        g.seenMinor.add(minor);
+        g.minors.push({ minor, firstVersion: r.version });
+      }
+    }
+    for (const [major, g] of byMajor) {
+      const firstDate = g.dates[g.dates.length - 1] ?? "2026-01-01";
+      const lastDate = g.dates[0] ?? firstDate;
+      const m1 = mf.format(utc(firstDate));
+      const m2 = mf.format(utc(lastDate));
+      list.push({
+        major,
+        firstVersion: g.firstVersion,
+        span: m1 === m2 ? m1 : `${m1}–${m2}`,
+        minors: g.minors,
+      });
     }
     return list;
-  }, [releases]);
+  }, [releases, lang]);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const railLinkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const railLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const clickLock = useRef<{ version: string; until: number } | null>(null);
   const [activeVersion, setActiveVersion] = useState(releases[0]?.version ?? APP_VERSION);
   const [bar, setBar] = useState<{ top: number; height: number } | null>(null);
 
-  const activeMajor = activeVersion.split(".")[0]!;
-  const activeEraIdx = useMemo(
-    () => Math.max(0, eras.findIndex((e) => e.major === activeMajor)),
-    [eras, activeMajor],
-  );
+  const [activeMajor, activeMinorPart] = activeVersion.split(".");
+  const activeMinor = `${activeMajor}.${activeMinorPart}`;
 
   useEffect(() => {
     let frame = 0;
@@ -176,9 +202,9 @@ export function ChangelogView() {
   }, [releases]);
 
   useEffect(() => {
-    const link = railLinkRefs.current[activeEraIdx];
+    const link = railLinkRefs.current[activeMinor];
     if (link) setBar({ top: link.offsetTop, height: link.offsetHeight });
-  }, [activeEraIdx, eras]);
+  }, [activeMinor, eras]);
 
   const jumpVersion = (e: MouseEvent<HTMLAnchorElement>, version: string) => {
     e.preventDefault();
@@ -199,33 +225,51 @@ export function ChangelogView() {
       <div ref={scrollRef} className="doc-scroll">
       <div className="log-shell">
         <nav className="log-rail" aria-label={t(lang, "changelogTitle")}>
-          <ol>
-            {bar ? (
-              <span
-                className="log-rail-bar"
-                style={{ transform: `translateY(${bar.top}px)`, height: `${bar.height}px` }}
-                aria-hidden
-              />
-            ) : null}
-            {eras.map((era, i) => {
-              const isActive = activeEraIdx === i;
-              return (
-                <li key={era.major}>
-                  <a
-                    ref={(el) => {
-                      railLinkRefs.current[i] = el;
-                    }}
-                    href={`#${anchor(era.firstVersion)}`}
-                    className="num"
-                    aria-current={isActive ? "true" : undefined}
-                    onClick={(e) => jumpVersion(e, era.firstVersion)}
-                  >
-                    {isActive ? `v${activeVersion}` : `v${era.major}`}
-                  </a>
-                </li>
-              );
-            })}
-          </ol>
+          {eras.map((era) => {
+            const isOpen = era.major === activeMajor;
+            return (
+              <div key={era.major} className={`log-era${isOpen ? " is-open" : ""}`}>
+                <a
+                  href={`#${anchor(era.firstVersion)}`}
+                  className="log-era-head"
+                  aria-current={isOpen ? "true" : undefined}
+                  onClick={(e) => jumpVersion(e, era.firstVersion)}
+                >
+                  <span className="log-era-ver num">v{era.major}.x</span>
+                  <span className="log-era-span">{era.span}</span>
+                </a>
+                <div className="log-era-body">
+                  <ol>
+                    {isOpen && bar ? (
+                      <span
+                        className="log-rail-bar"
+                        style={{ transform: `translateY(${bar.top}px)`, height: `${bar.height}px` }}
+                        aria-hidden
+                      />
+                    ) : null}
+                    {era.minors.map((m) => {
+                      const isCur = m.minor === activeMinor;
+                      return (
+                        <li key={m.minor}>
+                          <a
+                            ref={(el) => {
+                              railLinkRefs.current[m.minor] = el;
+                            }}
+                            href={`#${anchor(m.firstVersion)}`}
+                            className="num"
+                            aria-current={isCur ? "true" : undefined}
+                            onClick={(e) => jumpVersion(e, m.firstVersion)}
+                          >
+                            {isCur ? `v${activeVersion}` : `v${m.minor}`}
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+              </div>
+            );
+          })}
         </nav>
 
         <div lang={lang} className="log mx-auto w-full">

@@ -33,12 +33,14 @@ export const docs = css`
   .log-rail {
     grid-column: 1;
     justify-self: end;
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
     position: sticky;
     top: 2.5rem;
-    margin-top: 4.75rem;
+    margin-top: 4.5rem;
     margin-right: 3rem;
-    width: 5.5rem;
+    width: 8.25rem;
   }
 
   .log {
@@ -46,9 +48,59 @@ export const docs = css`
   }
 }
 
-.log-rail ol {
+.log-era-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: 7px;
+  color: var(--color-muted);
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.log-era-head:hover {
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--surface-3) 60%, transparent);
+}
+
+.log-era.is-open .log-era-head {
+  color: var(--color-ink);
+}
+
+.log-era-ver {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.log-era-span {
+  font-size: 0.6875rem;
+  color: var(--icon-soft);
+  white-space: nowrap;
+}
+
+.log-era.is-open .log-era-span {
+  color: var(--color-muted);
+}
+
+.log-era-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.log-era.is-open .log-era-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-bottom: 0.375rem;
+}
+
+.log-era-body > ol {
   position: relative;
-  margin: 0;
+  overflow: hidden;
+  margin: 0.125rem 0 0 0.5rem;
   padding: 0;
   list-style: none;
   border-left: 1px solid var(--color-line);
@@ -66,33 +118,35 @@ export const docs = css`
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .log-rail-bar {
+  .log-rail-bar,
+  .log-era-body {
     transition: none;
   }
 }
 
-.log-rail a {
+.log-era-body a {
   display: block;
-  padding: 0.375rem 0.5rem 0.375rem 0.875rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.875rem;
   border-radius: 0 6px 6px 0;
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.4;
+  font-size: 0.75rem;
+  line-height: 1.45;
   color: var(--color-muted);
   transition: color 140ms ease, background-color 140ms ease;
 }
 
-.log-rail a:hover {
+.log-era-body a:hover {
   color: var(--color-ink);
   background: color-mix(in srgb, var(--surface-3) 55%, transparent);
 }
 
-.log-rail a[aria-current="true"] {
-  color: var(--color-ink);
+.log-era-body a[aria-current="true"] {
+  color: var(--color-accent);
   font-weight: 500;
 }
 
-.log-rail a:focus-visible {
+.log-era-head:focus-visible,
+.log-era-body a:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
