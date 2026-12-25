@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { ACTIVITY_FROM, ACTIVITY_TO, COMMITS_PER_DAY, COMMIT_TOTAL } from "@/lib/activity";
@@ -106,32 +106,152 @@ export function ChangelogView() {
     [days, t(lang, "statDays")],
   ];
 
+  // Quiet 3-era rail (v3 / v2 / v1) aligned to the timeline itself (not the hero):
+  // fixed 3 rows, zero jumping, active row expands inline to the live exact version.
+  const eras = useMemo(() => {
+    const seen = new Set<string>();
+    const list: { major: string; firstVersion: string }[] = [];
+    for (const r of releases) {
+      const major = r.version.split(".")[0]!;
+      if (seen.has(major)) continue;
+      seen.add(major);
+      list.push({ major, firstVersion: r.version });
+    }
+    return list;
+  }, [releases]);
+
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const railLinkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const clickLock = useRef<{ version: string; until: number } | null>(null);
+  const [activeVersion, setActiveVersion] = useState(releases[0]?.version ?? APP_VERSION);
+  const [bar, setBar] = useState<{ top: number; height: number } | null>(null);
+
+  const activeMajor = activeVersion.split(".")[0]!;
+  const activeEraIdx = useMemo(
+    () => Math.max(0, eras.findIndex((e) => e.major === activeMajor)),
+    [eras, activeMajor],
+  );
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (window.innerWidth < 1100) return;
+      const pane = scrollRef.current;
+      if (!pane) return;
+      if (clickLock.current && Date.now() < clickLock.current.until) {
+        setActiveVersion(clickLock.current.version);
+        return;
+      }
+      clickLock.current = null;
+
+      if (pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 8) {
+        const last = releases[releases.length - 1];
+        if (last) setActiveVersion(last.version);
+        return;
+      }
+
+      const readingLine = pane.getBoundingClientRect().top + 140;
+      let current = releases[0]?.version ?? APP_VERSION;
+      for (const r of releases) {
+        const el = document.getElementById(anchor(r.version));
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= readingLine) current = r.version;
+        else break;
+      }
+      setActiveVersion(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    const pane = scrollRef.current;
+    pane?.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      pane?.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [releases]);
+
+  useEffect(() => {
+    const link = railLinkRefs.current[activeEraIdx];
+    if (link) setBar({ top: link.offsetTop, height: link.offsetHeight });
+  }, [activeEraIdx, eras]);
+
+  const jumpEra = (e: MouseEvent<HTMLAnchorElement>, version: string) => {
+    e.preventDefault();
+    const el = document.getElementById(anchor(version));
+    const pane = scrollRef.current;
+    if (!el || !pane) return;
+    clickLock.current = { version, until: Date.now() + 700 };
+    setActiveVersion(version);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const top = el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 28;
+    pane.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+  };
+
   return (
     <div className="page doc-page flex w-full min-w-0 flex-1 flex-col">
       <TopBar lang={lang} current="changelog" />
 
-      <div className="doc-scroll">
-      <div lang={lang} className="log mx-auto w-full">
-        <header className="log-hero">
-          <h1 className="log-title">{t(lang, "changelogTitle")}</h1>
-          <p className="log-stats">
-            {stats.map(([n, label]) => (
-              <span key={label}>
-                <b>{nf.format(n)}</b> {label}
-              </span>
-            ))}
-          </p>
-          <Activity lang={lang} releases={releases} />
-        </header>
+      <div ref={scrollRef} className="doc-scroll">
+        <div lang={lang} className="log mx-auto w-full">
+          <header className="log-hero">
+            <h1 className="log-title">{t(lang, "changelogTitle")}</h1>
+            <p className="log-stats">
+              {stats.map(([n, label]) => (
+                <span key={label}>
+                  <b>{nf.format(n)}</b> {label}
+                </span>
+              ))}
+            </p>
+            <Activity lang={lang} releases={releases} />
+          </header>
+        </div>
 
-        <ol className="log-list">
-          {releases.map((rel) => (
-            <ReleaseEntry key={rel.version} rel={rel} lang={lang} />
-          ))}
-        </ol>
+        <div lang={lang} className="log-timeline-shell">
+          <nav className="log-rail" aria-label={t(lang, "changelogTitle")}>
+            <ol>
+              {bar ? (
+                <span
+                  className="log-rail-bar"
+                  style={{ transform: `translateY(${bar.top}px)`, height: `${bar.height}px` }}
+                  aria-hidden
+                />
+              ) : null}
+              {eras.map((era, i) => {
+                const isActive = activeEraIdx === i;
+                return (
+                  <li key={era.major}>
+                    <a
+                      ref={(el) => {
+                        railLinkRefs.current[i] = el;
+                      }}
+                      href={`#${anchor(era.firstVersion)}`}
+                      className="num"
+                      aria-current={isActive ? "true" : undefined}
+                      onClick={(e) => jumpEra(e, era.firstVersion)}
+                    >
+                      {isActive ? `v${activeVersion}` : `v${era.major}`}
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
 
-        <p className="log-born">{t(lang, "changelogBorn")}</p>
-      </div>
+          <div className="log log-body mx-auto w-full">
+            <ol className="log-list">
+              {releases.map((rel) => (
+                <ReleaseEntry key={rel.version} rel={rel} lang={lang} />
+              ))}
+            </ol>
+
+            <p className="log-born">{t(lang, "changelogBorn")}</p>
+          </div>
+        </div>
 
       <footer className="page-foot">
         <nav aria-label={t(lang, "title")}>

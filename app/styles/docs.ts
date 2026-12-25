@@ -17,7 +17,94 @@ export const docs = css`
    page's look carries a screenshot of that version. */
 .log {
   max-width: 42rem;
-  padding: 0 1.25rem 3rem;
+  padding: 0 1.25rem;
+}
+
+.log-body {
+  padding-bottom: 3rem;
+}
+
+.log-timeline-shell {
+  width: 100%;
+}
+
+.log-rail {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .log-timeline-shell {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 42rem) 1fr;
+    align-items: start;
+  }
+
+  .log-rail {
+    grid-column: 1;
+    justify-self: end;
+    display: block;
+    position: sticky;
+    top: 2.5rem;
+    margin-top: 2.5rem;
+    margin-right: 3rem;
+    width: 5.25rem;
+  }
+
+  .log-body {
+    grid-column: 2;
+  }
+}
+
+.log-rail ol {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--color-line);
+}
+
+.log-rail-bar {
+  position: absolute;
+  top: 0;
+  left: -1.5px;
+  width: 2px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  pointer-events: none;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), height 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .log-rail-bar {
+    transition: none;
+  }
+}
+
+.log-rail a {
+  display: block;
+  padding: 0.375rem 0.5rem 0.375rem 0.875rem;
+  border-radius: 0 6px 6px 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--color-muted);
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.log-rail a:hover {
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--surface-3) 50%, transparent);
+}
+
+.log-rail a[aria-current="true"] {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.log-rail a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .log-hero {
