@@ -588,7 +588,7 @@ html[data-theme="dark"] .page .plate {
 .page .caution-list {
   margin: 0 1.25rem 1.5rem;
   border-radius: 10px;
-  padding: 0.9375rem 1.125rem;
+  padding: 0.75rem 0.9375rem;
 }
 
 @media (min-width: 640px) {
@@ -1014,7 +1014,7 @@ html[data-theme="dark"] .page .plate {
 }
 
 .page .caution-list {
-  padding: 0.9375rem 1.125rem;
+  padding: 0.75rem 0.9375rem;
   /* Warm ground, no edge: an amber hairline made it a box in a box and
      Eric found it uglier (2026-12-21). */
 }
