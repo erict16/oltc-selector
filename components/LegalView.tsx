@@ -65,7 +65,6 @@ export function LegalView({ page }: { page: "terms" | "privacy" }) {
   const otherDoc = (otherPage === "terms" ? TERMS : PRIVACY)[lang];
   const ui = LEGAL_UI[lang];
   const [active, setActive] = useState(0);
-  const [progress, setProgress] = useState(0);
   const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const secRefs = useRef<(HTMLLIElement | null)[]>([]);
@@ -74,7 +73,6 @@ export function LegalView({ page }: { page: "terms" | "privacy" }) {
 
   useEffect(() => {
     setActive(0);
-    setProgress(0);
     clickLock.current = null;
     const scroller = window.innerWidth >= 1024 ? scrollRef.current : null;
     if (scroller) scroller.scrollTop = 0;
@@ -91,8 +89,6 @@ export function LegalView({ page }: { page: "terms" | "privacy" }) {
       const scrollTop = pane ? pane.scrollTop : window.scrollY;
       const clientH = pane ? pane.clientHeight : window.innerHeight;
       const scrollH = pane ? pane.scrollHeight : document.documentElement.scrollHeight;
-      const maxScroll = Math.max(1, scrollH - clientH);
-      setProgress(Math.min(1, Math.max(0, scrollTop / maxScroll)));
 
       if (clickLock.current && Date.now() < clickLock.current.until) {
         setActive(clickLock.current.idx);
@@ -165,12 +161,6 @@ export function LegalView({ page }: { page: "terms" | "privacy" }) {
   return (
     <div className="page doc-page flex w-full min-w-0 flex-1 flex-col">
       {embed ? null : <TopBar lang={lang} current="legal" />}
-      <div className="legal-progress" aria-hidden>
-        <div
-          className="legal-progress-fill"
-          style={{ transform: `scaleX(${progress})` }}
-        />
-      </div>
 
       <div ref={scrollRef} className="doc-scroll">
         <div key={page} lang={lang} className="legal mx-auto w-full">

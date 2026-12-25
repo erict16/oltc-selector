@@ -606,26 +606,8 @@ export const docs = css`
 }
 
 /* Terms and Privacy (2026-12-21 / 2026-12-25 Eric). Editorial layout with
-   reading progress hairline, elevated 3-card summary grid with icon badges,
-   sliding TOC indicator, active section numbering, and next-doc card. */
-.legal-progress {
-  position: relative;
-  height: 2px;
-  width: 100%;
-  flex-shrink: 0;
-  background: transparent;
-  overflow: hidden;
-}
-
-.legal-progress-fill {
-  height: 100%;
-  width: 100%;
-  transform-origin: left center;
-  background: var(--color-accent);
-  opacity: 0.72;
-  transition: transform 80ms linear;
-}
-
+   elevated 3-card summary grid with icon badges, sliding TOC indicator,
+   active section numbering, and next-doc card. */
 .legal {
   max-width: 68rem;
   padding: 0 1.25rem 4.5rem;
@@ -857,8 +839,7 @@ export const docs = css`
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .legal-toc-bar,
-  .legal-progress-fill {
+  .legal-toc-bar {
     transition: none;
   }
 }
