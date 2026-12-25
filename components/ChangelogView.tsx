@@ -111,27 +111,27 @@ export function ChangelogView() {
       <TopBar lang={lang} current="changelog" />
 
       <div className="doc-scroll">
-        <div lang={lang} className="log mx-auto w-full">
-          <header className="log-hero">
-            <h1 className="log-title">{t(lang, "changelogTitle")}</h1>
-            <p className="log-stats">
-              {stats.map(([n, label]) => (
-                <span key={label}>
-                  <b>{nf.format(n)}</b> {label}
-                </span>
-              ))}
-            </p>
-            <Activity lang={lang} releases={releases} />
-          </header>
-
-          <ol className="log-list">
-            {releases.map((rel) => (
-              <ReleaseEntry key={rel.version} rel={rel} lang={lang} />
+      <div lang={lang} className="log mx-auto w-full">
+        <header className="log-hero">
+          <h1 className="log-title">{t(lang, "changelogTitle")}</h1>
+          <p className="log-stats">
+            {stats.map(([n, label]) => (
+              <span key={label}>
+                <b>{nf.format(n)}</b> {label}
+              </span>
             ))}
-          </ol>
+          </p>
+          <Activity lang={lang} releases={releases} />
+        </header>
 
-          <p className="log-born">{t(lang, "changelogBorn")}</p>
-        </div>
+        <ol className="log-list">
+          {releases.map((rel) => (
+            <ReleaseEntry key={rel.version} rel={rel} lang={lang} />
+          ))}
+        </ol>
+
+        <p className="log-born">{t(lang, "changelogBorn")}</p>
+      </div>
 
       <footer className="page-foot">
         <nav aria-label={t(lang, "title")}>
@@ -296,36 +296,32 @@ function ReleaseEntry({ rel, lang }: { rel: Release; lang: Lang }) {
   const current = rel.version === APP_VERSION;
   return (
     <li id={id} className={["log-rel", image && "is-big", current && "is-now"].filter(Boolean).join(" ")}>
-      <div className="log-meta">
-        <div className="log-meta-top">
-          <a href={`#${id}`} className="log-ver">
-            v{rel.version}
+      <p className="log-meta">
+        <a href={`#${id}`} className="log-ver">
+          v{rel.version}
+        </a>
+        <span>{releaseDate(rel, lang)}</span>
+        {current ? <span className="log-now">{t(lang, "changelogNow")}</span> : null}
+      </p>
+      <h2 className="log-rel-title">{rel.title}</h2>
+      {image ? (
+        <figure className="log-shot">
+          <a href={image} target="_blank" rel="noreferrer">
+            <img src={image} alt={`v${rel.version} · ${rel.title}`} width={meta?.size?.[0] ?? 1600} height={meta?.size?.[1] ?? 1000} loading="lazy" decoding="async" />
           </a>
-          {current ? <span className="log-now">{t(lang, "changelogNow")}</span> : null}
-        </div>
-        <span className="log-date">{releaseDate(rel, lang)}</span>
-      </div>
-      <div className="log-content">
-        <h2 className="log-rel-title">{rel.title}</h2>
-        {image ? (
-          <figure className="log-shot">
-            <a href={image} target="_blank" rel="noreferrer">
-              <img src={image} alt={`v${rel.version} · ${rel.title}`} width={meta?.size?.[0] ?? 1600} height={meta?.size?.[1] ?? 1000} loading="lazy" decoding="async" />
-            </a>
-          </figure>
-        ) : null}
-        <div className="log-notes">
-          {groups.map((g) => (
-            <section key={g.kind}>
-              <h3 className={`log-kind log-kind-${g.kind}`}>{t(lang, KIND_KEY[g.kind])}</h3>
-              <ul>
-                {g.items.map((line) => (
-                  <li key={line}>{renderNoteLine(line)}</li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        </figure>
+      ) : null}
+      <div className="log-notes">
+        {groups.map((g) => (
+          <section key={g.kind}>
+            <h3 className={`log-kind log-kind-${g.kind}`}>{t(lang, KIND_KEY[g.kind])}</h3>
+            <ul>
+              {g.items.map((line) => (
+                <li key={line}>{renderNoteLine(line)}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
     </li>
   );

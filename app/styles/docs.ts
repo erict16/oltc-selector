@@ -20,16 +20,6 @@ export const docs = css`
   padding: 0 1.25rem 3rem;
 }
 
-@media (min-width: 1024px) {
-  .log {
-    max-width: 56rem;
-    padding-inline: 2rem;
-  }
-  .log-hero {
-    padding-left: 13.5rem;
-  }
-}
-
 .log-hero {
   padding: 3rem 0 2.5rem;
 }
@@ -363,63 +353,6 @@ export const docs = css`
   margin: 0;
   font-size: 0.8125rem;
   color: var(--color-muted);
-}
-
-.log-meta-top {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.log-date {
-  white-space: nowrap;
-}
-
-.log-content {
-  min-width: 0;
-}
-
-@media (min-width: 1024px) {
-  .log-rel {
-    display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
-    column-gap: 2.5rem;
-    padding: 0 0 3.25rem 0;
-  }
-
-  .log-rel::before {
-    left: 12.25rem;
-    top: 0.75rem;
-    bottom: -0.45rem;
-  }
-
-  .log-rel::after {
-    left: 12.25rem;
-    top: 0.45rem;
-  }
-
-  .log-meta {
-    position: sticky;
-    top: 2.25rem;
-    align-self: start;
-    flex-direction: column;
-    align-items: flex-end;
-    text-align: right;
-    gap: 0.35rem;
-    padding-top: 0.125rem;
-  }
-
-  .log-meta-top {
-    flex-direction: row-reverse;
-  }
-
-  .log-content .log-rel-title {
-    margin-top: 0;
-  }
-
-  .log-born {
-    padding-left: 13.5rem;
-  }
 }
 
 .log-ver {
