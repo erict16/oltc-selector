@@ -609,30 +609,39 @@ html.lang-wait body {
 
 .reset-toast {
   position: fixed;
-  top: calc(var(--topbar-h, 3.5rem) + 0.75rem);
+  top: calc(var(--topbar-h, 3.5rem) + 0.625rem);
   left: 50%;
   z-index: 40;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   max-width: calc(100vw - 2rem);
-  padding: 0.45rem 0.875rem;
+  padding: 0.5rem 0.95rem;
   border: 1px solid var(--color-line);
   border-radius: 999px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: var(--color-ink);
   font-size: 0.8125rem;
   line-height: 1.3;
-  box-shadow: 0 4px 16px -4px rgb(var(--shadow-rgb) / 0.14);
+  box-shadow:
+    0 1px 2px rgb(var(--shadow-rgb) / 0.06),
+    0 8px 24px -6px rgb(var(--shadow-rgb) / 0.14);
   pointer-events: none;
-  animation: reset-toast-life 1900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: reset-toast-life 2000ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .reset-toast.is-confirm {
-  gap: 0.625rem;
-  padding: 0.375rem 0.45rem 0.375rem 0.9rem;
+  gap: 0.75rem;
+  padding: 0.375rem 0.4375rem 0.375rem 1.05rem;
   pointer-events: auto;
-  animation: reset-confirm-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: reset-confirm-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.reset-toast.is-confirm.is-leaving {
+  pointer-events: none;
+  animation: reset-confirm-out 160ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
 .reset-actions {
@@ -646,7 +655,7 @@ html.lang-wait body {
 .reset-ok {
   border: none;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.25;
   white-space: nowrap;
@@ -654,10 +663,10 @@ html.lang-wait body {
 }
 
 .reset-cancel {
-  padding: 0.28rem 0.625rem;
+  padding: 0.3125rem 0.75rem;
   background: transparent;
   color: var(--color-muted);
-  transition: background-color 140ms ease, color 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
 }
 
 .reset-cancel:hover {
@@ -665,25 +674,44 @@ html.lang-wait body {
   color: var(--color-ink);
 }
 
+.reset-cancel:active {
+  transform: scale(0.96);
+}
+
 .reset-ok {
-  padding: 0.28rem 0.725rem;
+  padding: 0.3125rem 0.85rem;
   background: var(--color-accent);
   color: #fff;
-  transition: opacity 140ms ease;
+  transition: opacity 140ms ease, transform 120ms ease;
 }
 
 .reset-ok:hover {
   opacity: 0.88;
 }
 
+.reset-ok:active {
+  transform: scale(0.96);
+}
+
 @keyframes reset-confirm-in {
   0% {
     opacity: 0;
-    transform: translate(-50%, -6px) scale(0.97);
+    transform: translate(-50%, -8px) scale(0.96);
   }
   100% {
     opacity: 1;
     transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes reset-confirm-out {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(0.97);
   }
 }
 

@@ -44,29 +44,41 @@ export function SelectorApp() {
 
   const [copiedModel, setCopiedModel] = useState<string | null>(null);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [resetConfirm, setResetConfirm] = useState(false);
-  const [resetToast, setResetToast] = useState(0);
+  const [confirmPhase, setConfirmPhase] = useState<"closed" | "open" | "leaving">("closed");
+  const [resetToast, setResetToast] = useState<{ id: number; key: "resetDone" | "resetAlready" } | null>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const confirmRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     return () => {
       if (copiedTimer.current) clearTimeout(copiedTimer.current);
       if (resetTimer.current) clearTimeout(resetTimer.current);
+      if (leaveTimer.current) clearTimeout(leaveTimer.current);
     };
   }, []);
+  const closeConfirm = () => {
+    setConfirmPhase((phase) => {
+      if (phase !== "open") return phase;
+      if (leaveTimer.current) clearTimeout(leaveTimer.current);
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) return "closed";
+      leaveTimer.current = setTimeout(() => setConfirmPhase("closed"), 170);
+      return "leaving";
+    });
+  };
   useEffect(() => {
-    if (!resetConfirm) return;
+    if (confirmPhase !== "open") return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setResetConfirm(false);
+      if (e.key === "Escape") closeConfirm();
     };
     const onPointerDown = (e: globalThis.PointerEvent) => {
       const target = e.target;
       if (!(target instanceof Element)) return;
       if (confirmRef.current?.contains(target)) return;
       if (target.closest(".brand-reset")) return;
-      setResetConfirm(false);
+      closeConfirm();
     };
-    const timer = setTimeout(() => setResetConfirm(false), 6500);
+    const timer = setTimeout(closeConfirm, 6500);
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", onPointerDown);
     return () => {
@@ -74,26 +86,50 @@ export function SelectorApp() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [resetConfirm]);
-  const requestReset = () => {
-    setResetToast(0);
-    if (resetTimer.current) clearTimeout(resetTimer.current);
-    setResetConfirm((open) => !open);
+  }, [confirmPhase]);
+  const isAtDefault = () => {
+    if (choice !== null || readText !== "") return false;
+    for (const k of Object.keys(INITIAL_FORM) as (keyof FormState)[]) {
+      if (form[k] !== INITIAL_FORM[k]) return false;
+    }
+    return true;
   };
-  const confirmReset = () => {
-    setResetConfirm(false);
-    actions.replace(INITIAL_FORM);
-    setChoice(null);
-    setReadText("");
+  const scrollToTop = () => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
     window.scrollTo({ top: 0, behavior });
     document.querySelectorAll<HTMLElement>(".col-scroll").forEach((el) => {
       if (el.scrollTop > 0) el.scrollTo({ top: 0, behavior });
     });
-    setResetToast((n) => n + 1);
+  };
+  const showToast = (key: "resetDone" | "resetAlready") => {
+    setResetToast((prev) => ({ id: (prev?.id ?? 0) + 1, key }));
     if (resetTimer.current) clearTimeout(resetTimer.current);
-    resetTimer.current = setTimeout(() => setResetToast(0), 1900);
+    resetTimer.current = setTimeout(() => setResetToast(null), 2000);
+  };
+  const requestReset = () => {
+    if (confirmPhase === "open") {
+      closeConfirm();
+      return;
+    }
+    if (isAtDefault()) {
+      scrollToTop();
+      showToast("resetAlready");
+      return;
+    }
+    setResetToast(null);
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+    if (leaveTimer.current) clearTimeout(leaveTimer.current);
+    setConfirmPhase("open");
+  };
+  const confirmReset = () => {
+    if (leaveTimer.current) clearTimeout(leaveTimer.current);
+    setConfirmPhase("closed");
+    actions.replace(INITIAL_FORM);
+    setChoice(null);
+    setReadText("");
+    scrollToTop();
+    showToast("resetDone");
   };
   /** `mark` names what shows 已复制; the copied text itself by default. */
   const copyModel = async (text: string, mark: string = text) => {
@@ -177,10 +213,10 @@ export function SelectorApp() {
     <div className={`page selector-page flex w-full min-w-0 flex-1 flex-col${EMBED ? " is-embed" : ""}`}>
       {/* The plugin panel has the chat's language and its own title (2026-12-12 Eric). */}
       {EMBED ? null : <TopBar lang={lang} current="home" onReset={requestReset} />}
-      {resetConfirm ? (
+      {confirmPhase !== "closed" ? (
         <div
           ref={confirmRef}
-          className="reset-toast is-confirm"
+          className={`reset-toast is-confirm${confirmPhase === "leaving" ? " is-leaving" : ""}`}
           role="alertdialog"
           aria-label={t(lang, "resetConfirm")}
         >
@@ -189,7 +225,7 @@ export function SelectorApp() {
             <button
               type="button"
               className="reset-cancel"
-              onClick={() => setResetConfirm(false)}
+              onClick={closeConfirm}
             >
               {t(lang, "resetCancel")}
             </button>
@@ -202,10 +238,10 @@ export function SelectorApp() {
             </button>
           </span>
         </div>
-      ) : resetToast > 0 ? (
-        <div key={resetToast} className="reset-toast" role="status" aria-live="polite">
+      ) : resetToast ? (
+        <div key={resetToast.id} className="reset-toast" role="status" aria-live="polite">
           <CheckCircleIcon className="h-4 w-4 shrink-0 text-[var(--color-accent)]" strokeWidth={1.75} aria-hidden />
-          <span>{t(lang, "resetDone")}</span>
+          <span>{t(lang, resetToast.key)}</span>
         </div>
       ) : null}
       <div className="page-grid mx-auto grid w-full max-w-[1280px] flex-1 items-start gap-4 px-0 pt-4 pb-6 sm:gap-6 sm:px-8 sm:pt-8 lg:grid-cols-[minmax(25rem,2fr)_minmax(0,3fr)] lg:gap-8 lg:pb-10">

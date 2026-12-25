@@ -112,6 +112,7 @@ type Dict = Record<string, string>;
 const en: Dict = {
   title: "OLTC Selector",
   resetDone: "Reset to defaults",
+  resetAlready: "Already at defaults",
   resetConfirm: "Reset to defaults?",
   resetCancel: "Cancel",
   resetOk: "Reset",
@@ -317,6 +318,7 @@ const en: Dict = {
 const zh: Dict = {
   title: "有载开关选型",
   resetDone: "已恢复默认参数",
+  resetAlready: "已是默认参数",
   resetConfirm: "是否恢复默认参数？",
   resetCancel: "取消",
   resetOk: "恢复",
@@ -521,6 +523,7 @@ const zh: Dict = {
 const vi: Dict = {
   title: "Chọn OLTC",
   resetDone: "Đã đặt lại mặc định",
+  resetAlready: "Đang ở thông số mặc định",
   resetConfirm: "Đặt lại thông số mặc định?",
   resetCancel: "Hủy",
   resetOk: "Đặt lại",
@@ -727,6 +730,7 @@ const vi: Dict = {
 const es: Dict = {
   title: "Selector OLTC",
   resetDone: "Valores restablecidos",
+  resetAlready: "Ya está en los valores predeterminados",
   resetConfirm: "¿Restablecer valores predeterminados?",
   resetCancel: "Cancelar",
   resetOk: "Restablecer",
@@ -932,6 +936,7 @@ const es: Dict = {
 const tr: Dict = {
   title: "OLTC Seçici",
   resetDone: "Varsayılana döndü",
+  resetAlready: "Zaten varsayılan değerlerde",
   resetConfirm: "Varsayılan parametrelere dönülsün mü?",
   resetCancel: "İptal",
   resetOk: "Sıfırla",
@@ -1137,6 +1142,7 @@ const tr: Dict = {
 const idn: Dict = {
   title: "Pemilih OLTC",
   resetDone: "Kembali ke bawaan",
+  resetAlready: "Sudah pada parameter bawaan",
   resetConfirm: "Kembalikan ke parameter bawaan?",
   resetCancel: "Batal",
   resetOk: "Kembalikan",
