@@ -75,14 +75,6 @@ export const result = css`
   100% { transform: translateY(0); opacity: 1; }
 }
 
-@keyframes plate-fade {
-  from { transform: translateY(0.375rem); }
-}
-
-.plate-fade {
-  animation: plate-fade 360ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 .num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -98,7 +90,7 @@ export const result = css`
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plate-fade, .type-roll-old, .type-roll-new { animation: none; }
+  .type-roll-old, .type-roll-new { animation: none; }
   .type-roll-old { display: none; }
 }
 
@@ -702,14 +694,14 @@ export const result = css`
 
 .plate-mid {
   display: grid;
-  gap: 1.25rem 2rem;
+  gap: 1.25rem 1.75rem;
 }
 
 @container (min-width: 40rem) {
   .plate-mid {
-    /* The sketch column widens as the window gets taller, so the box that
-       takes the spare height keeps a sane shape and the drawing grows. */
-    grid-template-columns: minmax(0, 1fr) clamp(14.5rem, calc((100dvh - 34rem) * 0.8), 20rem);
+    /* Keep the classic ~2:1 balance between loads and sketch while giving the
+       unified schematic enough width to stay crisp on both two-winding and auto. */
+    grid-template-columns: minmax(0, 1fr) clamp(15.5rem, calc((100dvh - 32rem) * 0.78), 18.5rem);
   }
   @media (max-width: 1023px) {
     /* Medium single-column screens: give the side-by-side sketch a balanced
@@ -753,59 +745,6 @@ export const result = css`
 .tap-spot:focus-visible .tap-spot-ring {
   stroke: var(--color-accent);
   stroke-width: 2;
-}
-
-@media print {
-  .result-dock,
-  .page .plate button svg,
-  .page .plate li > div > button + button {
-    display: none !important;
-  }
-  .page .plate,
-  .plate-hero {
-    position: static !important;
-  }
-  .page .plate {
-    flex: none !important;
-    min-height: 0 !important;
-    margin-bottom: 0 !important;
-  }
-  .result-pane {
-    height: auto !important;
-  }
-  .plate-foot nav {
-    display: none !important;
-  }
-  .result-pane {
-    position: static !important;
-    max-height: none !important;
-    overflow: visible !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  .page .plate {
-    margin: 0;
-    border: 1px solid #cbcbd0;
-    box-shadow: none;
-    overflow: visible;
-  }
-  /* Alternatives print opened. */
-  .page .plate li,
-  .basis-row,
-  .caution-list li {
-    break-inside: avoid;
-  }
-  .basis-bar,
-  .basis-bar i,
-  .plate-badge,
-  .caution-list,
-  .stage-sketch {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-  .tap-spot-dot {
-    display: none;
-  }
 }
 
 /* ── Polish pass (2026-11-14) ───────────────────────────────────────────
@@ -865,14 +804,14 @@ export const result = css`
      push the card taller than the form. */
   .plate-body .stage-sketch {
     position: relative;
-    min-height: 15rem;
+    min-height: 18rem;
   }
   .plate-body .stage-sketch svg {
     position: absolute;
-    inset: 1rem;
+    inset: 0.75rem 0.5rem;
     margin: auto;
-    width: calc(100% - 2rem);
-    height: calc(100% - 2rem);
+    width: calc(100% - 1rem);
+    height: calc(100% - 1.5rem);
     max-width: 26rem;
     max-height: 30rem;
   }
@@ -1626,6 +1565,60 @@ html[data-theme="dark"] .result-dock {
 }
 
 .alt-fit > .plate-type {
+  --selector-weight: 500;
   font-weight: 500;
+}
+
+@media print {
+  .result-dock,
+  .page .plate button svg,
+  .page .plate li > div > button + button {
+    display: none !important;
+  }
+  .page .plate,
+  .plate-hero {
+    position: static !important;
+  }
+  .page .plate {
+    flex: none !important;
+    min-height: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  .result-pane {
+    height: auto !important;
+  }
+  .plate-foot nav {
+    display: none !important;
+  }
+  .result-pane {
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .page .plate {
+    margin: 0;
+    border: 1px solid #cbcbd0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  /* Alternatives print opened. */
+  .page .plate li,
+  .basis-row,
+  .caution-list li {
+    break-inside: avoid;
+  }
+  .basis-bar,
+  .basis-bar i,
+  .plate-badge,
+  .caution-list,
+  .stage-sketch {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .tap-spot-dot {
+    display: none;
+  }
 }
 `;

@@ -478,11 +478,9 @@ function adequacyScore(
   // FAM-4: single-phase duty takes combined CM2I, not compound CV2I
   // Oil single-phase CVI stays.
   if (input.phases === "I" && s.id === "cv2") score -= 3500;
-  // FAM-2: tapped winding of 400 kV class: SHZV on 15 of 17 orders (HMT,
-  // TAMINI, Brazil); EFACEC bought CM2 twice.
-  // FAM-3 (low confidence, fitted on 3 rows: E-SHZV250020-023 453 A,
-  // E-SHZV260095-098 571 A, E-SHZV260105 446 A): 220–275 kV class, one III
-  // unit above 430 A went SHZV. E-CM2260140 at 423 A stayed CM2. One III
+  // FAM-2: tapped winding of 400 kV class: SHZV on 15 of 17 reference orders; CM2 on 2.
+  // FAM-3 (fitted on 3 reference rows: 453 A, 571 A, 446 A): 220–275 kV class, one III
+  // unit above 430 A went SHZV, while 423 A stayed CM2. One III
   // unit only: 3× moved R02 to 3xSHZVI-1500, not in the SHZV data.
   const windUm = input.tapWindingKv ? catalogueUmFromRatedKv(input.tapWindingKv) : 0;
   if (
@@ -742,7 +740,8 @@ function familyMiss(s: SeriesDef, input: SelectInput, tap: TapFields): FamilyMis
       }
     }
     if (!octc && (input.phases === "III" || !legal)) {
-      for (const c of s.currents.I ?? []) ratings.push({ current: c, label: `3×${s.code}I-${c}` });
+      const mult = input.phases === "II" ? 2 : 3;
+      for (const c of s.currents.I ?? []) ratings.push({ current: c, label: `${mult}×${s.code}I-${c}` });
     }
   }
   if (!ratings.length) return null;
@@ -1247,8 +1246,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
           continue;
         }
         // 2026-11-04 r2 ORDERS-1: a 330 kV-class neutral at Um ≤ 126 was sold one
-        // grade above the Um default on 5 of 6 designs (HMT 400 kV 126D ×9 groups,
-        // Siemens Brazil 440 kV and HMR 330 kV 72.5C; EFACEC bought 126C). Held
+        // grade above the Um default on 5 of 6 reference designs (400 kV 126D,
+        // 440 kV and 330 kV 72.5C; 126C on one). Held
         // out: fit on 2025 it gains 8 / loses 0 on 2026; fit on 2026 it nets +1 on 2025.
         const umDefault = defaultSelectorSizeForUm(att.um);
         const moreNeed = statedDistances(input, att.phases, input.regulation);
@@ -1265,7 +1264,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
             ? SIZE_ORDER[SIZE_ORDER.indexOf(umDefault) + 1]
             : undefined;
         // 2026-11-04 r3 ORDERS-11: Turkish buyers take 72.5C on star neutrals of
-        // 110 kV class and up (sold 25 of 26 row groups; HMT-Green E-M250149 took B).
+        // 110 kV class and up (sold 25 of 26 row groups; one took B).
         // Buyer practice, not a limit: the B string stays in the alternatives.
         const trBump =
           !octc &&
@@ -1366,18 +1365,42 @@ export function selectOltc(input: SelectInput): SelectOutput {
               const covers = (w: { pf: number; li: number } | null) =>
                 Boolean(w && w.li >= needBLi && w.pf >= needBPf);
               if (!covers(curB)) {
-                if (conn === "Y") {
-                  const dB = wslPhaseBWithstand(att.um, "D", roman, selectorSize);
-                  if (covers(dB)) {
-                    conn = "D";
-                    if (curB && dB) octcPhaseBNote = { yPf: curB.pf, yLi: curB.li, dPf: dB.pf, dLi: dB.li };
+                const cageOrder: SelectorSize[] = ["A", "B", "D", "E"];
+                const startIdx = Math.max(0, cageOrder.indexOf(selectorSize) + 1);
+                let upgraded = false;
+                for (let ci = startIdx; ci < cageOrder.length; ci++) {
+                  const candSize = cageOrder[ci]!;
+                  const candPick = resolveWslCageSize(
+                    att.um,
+                    current,
+                    contact,
+                    candSize,
+                    needALi,
+                    needAPf,
+                    roman,
+                  );
+                  if (candPick.size !== candSize) continue;
+                  const candB = wslPhaseBWithstand(att.um, conn === "D" ? "D" : "Y", roman, candSize);
+                  if (covers(candB)) {
+                    selectorSize = candSize;
+                    upgraded = true;
+                    break;
+                  }
+                }
+                if (!upgraded) {
+                  if (conn === "Y") {
+                    const dB = wslPhaseBWithstand(att.um, "D", roman, selectorSize);
+                    if (covers(dB)) {
+                      conn = "D";
+                      if (curB && dB) octcPhaseBNote = { yPf: curB.pf, yLi: curB.li, dPf: dB.pf, dLi: dB.li };
+                    } else {
+                      acrossTapShort = true;
+                      continue;
+                    }
                   } else {
                     acrossTapShort = true;
                     continue;
                   }
-                } else {
-                  acrossTapShort = true;
-                  continue;
                 }
               }
             }
@@ -2192,19 +2215,35 @@ function pastLine(use: number, line: number): boolean {
 
 /** Stated insulation against this model's own withstand, fullest distance. No number → 0. */
 function insulationUse(row: ModelResult, need?: MarginNeed): number {
-  const bil = need?.acrossTapBilKv ?? 0;
-  const pf = need?.acrossTapPfKv ?? 0;
+  if (!need) return 0;
+  const bil = need.acrossTapBilKv ?? 0;
+  const pf = need.acrossTapPfKv ?? 0;
+  const fullNeed = { ...statedDistances(need, row.phases, need.regulation), a: { li: bil, pf } };
   const series = SERIES.find((s) => s.id === row.seriesId);
-  if (series?.structure === "compound") {
-    // Same fixed a-distance as compoundCoversAcrossTap.
-    return Math.max(bil > 0 ? bil / 200 : 0, pf > 0 ? pf / 50 : 0);
+  if (series && !series.usesSelectorSize) {
+    const fixed = fixedInternalInsulation(
+      row.seriesId,
+      row.umKv,
+      row.connection === "D" ? "D" : "Y",
+      row.pitch,
+    );
+    let peak = series.structure === "compound" ? Math.max(bil > 0 ? bil / 200 : 0, pf > 0 ? pf / 50 : 0) : 0;
+    if (fixed) {
+      for (const k of ["a", "b", "c1", "c2"] as const) {
+        const req = fullNeed[k];
+        if (!req) continue;
+        const limLi = fixed[`${k}_li`];
+        const limPf = fixed[`${k}_pf`];
+        const reqLi = req.li ?? 0;
+        const reqPf = req.pf ?? 0;
+        if (reqLi > 0 && limLi > 0) peak = Math.max(peak, reqLi / limLi);
+        if (reqPf > 0 && limPf > 0) peak = Math.max(peak, reqPf / limPf);
+      }
+    }
+    return peak;
   }
-  if (!need || !row.selectorSize) return 0;
-  const peak = internalPeak(
-    row.selectorSize,
-    { ...statedDistances(need, row.phases, need.regulation), a: { li: bil, pf } },
-    row.seriesId,
-  );
+  if (!row.selectorSize) return 0;
+  const peak = internalPeak(row.selectorSize, fullNeed, row.seriesId);
   return peak && Number.isFinite(peak.ratio) ? peak.ratio : 0;
 }
 

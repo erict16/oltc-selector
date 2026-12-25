@@ -8,11 +8,10 @@
  * winding's range, the OCTC ±2 on the way back to 有载). Each transition
  * here returns the whole next form; the page applies only what changed.
  */
-import { umForEarthInsulation } from "./catalog";
+import { minFamilyEarthUm } from "./catalog";
 import { DEFAULT_WINDING_RATED_KV } from "./deriveUm";
 import { conflictingDuty } from "./transformer";
 import {
-  defaultRegulationForRange,
   geometryForRange,
   lineMinusSteps,
   parseTenderLine,
@@ -76,8 +75,6 @@ export const NO_STATED_INSULATION = {
 type Pitch = 10 | 12 | 14 | 16 | 18;
 type Geometry = Pick<SelectInput, "plusMinusSteps" | "positions" | "midPositions" | "pitch">;
 
-export type LineFailure = false | "lineFail" | "lineFailAutoMv";
-
 export interface FormState {
   input: SelectInput;
   pm: string;
@@ -109,11 +106,6 @@ export interface FormState {
   osUstV: number;
   market: string;
   lineRead: TenderLine | null;
-  lineFailed: LineFailure;
-  /** A tender line was read (or tried) in this form: its range is not the user's. */
-  everRead?: boolean;
-  /** Phases I came from a read line (kept through a failed read, UI-13). */
-  phasesByLine?: boolean;
   /** The step % was typed, picked or read, not the 1.25 % default (ENGINE-12). */
   stepStated?: boolean;
   /** 调压方式 to put back on leaving 无载 (OCTC runs linear, as the CLI). */
@@ -170,7 +162,6 @@ export const INITIAL_FORM: FormState = {
   osUstV: 0,
   market: "",
   lineRead: null,
-  lineFailed: false,
   oltcRegulation: "reversing",
 };
 
@@ -207,7 +198,9 @@ function formStepFraction(f: FormState): number | null {
 function formMinusSteps(f: FormState): number {
   // Never below the read line's real minus (+4/−12 sized on −8 otherwise).
   const floor = lineMinusSteps(f.lineRead, isOctc(f));
-  if (rangeLive(f) && f.tapRange && f.tapRange.minus > 0) return Math.max(f.tapRange.minus, floor);
+  if (rangeLive(f) && f.tapRange && f.tapRange.minus >= 0 && f.tapRange.plus + f.tapRange.minus > 0) {
+    return Math.max(f.tapRange.minus, floor);
+  }
   const n = f.pm && Number(f.pm) > 0 ? Number(f.pm) : f.input.plusMinusSteps;
   if (n != null && n > 0) return Math.max(n, floor);
   // 2026-11-04: no range at all sizes on −8, as the CLI; 0 sized on rated current.
@@ -216,7 +209,9 @@ function formMinusSteps(f: FormState): number {
 
 /** Plus steps: an uneven range's own, else the same as minus. */
 function formPlusSteps(f: FormState): number {
-  if (rangeLive(f) && f.tapRange && f.tapRange.plus >= 0 && f.tapRange.minus > 0) return f.tapRange.plus;
+  if (rangeLive(f) && f.tapRange && f.tapRange.plus >= 0 && f.tapRange.minus >= 0 && f.tapRange.plus + f.tapRange.minus > 0) {
+    return f.tapRange.plus;
+  }
   const r = f.lineRead ? tenderLineSettings(f.lineRead, { octc: isOctc(f) }) : null;
   if (r?.ok && r.s.plus != null && r.s.minus != null && r.s.plus !== r.s.minus) return r.s.plus;
   return formMinusSteps(f);
@@ -248,7 +243,7 @@ export function formSpec(f: FormState): TransformerSpec {
       : f.input.mounting !== "reactor" && ((f.input.bilKv ?? 0) > 0 || (f.input.pfKv ?? 0) > 0)
         ? // Stated earth withstand alone sets the earth Um class (reactor HWDK
           // has its own 400 kV LI @ 72.5 kV table checked in the engine).
-          { earthUmKv: umForEarthInsulation(0, f.input.bilKv, f.input.pfKv, isOctc(f)) ?? undefined }
+          { earthUmKv: minFamilyEarthUm(f.input.bilKv, f.input.pfKv, isOctc(f)) ?? undefined }
         : {}),
     ...(f.currentMode === "capacity" && f.osImaxA > 0 ? { statedMaxA: f.osImaxA } : {}),
     ...(f.currentMode === "capacity" && f.osUstV > 0 ? { statedStepV: f.osUstV } : {}),
@@ -326,7 +321,7 @@ export function formSelectInput(f: FormState): FormSizing {
     // 2026-11-04 r3 ORDERS-11: buyer practice on the grade, as the CLI.
     ...(f.market ? { market: f.market } : {}),
     umKv: d.umKv,
-    ...(ust != null ? { stepVoltageV: ust } : {}),
+    stepVoltageV: ust ?? (f.stepPercentPct > 0 ? 0 : f.input.stepVoltageV),
   };
   if (f.currentMode === "capacity") {
     if (!(d.dutyA > 0)) return { ok: false, msgKey: "needMva" };
@@ -478,19 +473,6 @@ function rangeToOltc(f: FormState, reg: Regulation): RangeFields {
   return { pm: String(n), tapPlus: n, tapMinus: n, tapRange: null, regulation: r, ...geometryForPm(n, r) };
 }
 
-function sameRange(f: FormState, r: RangeFields): boolean {
-  return (
-    f.pm === r.pm &&
-    f.tapPlus === r.tapPlus &&
-    f.tapMinus === r.tapMinus &&
-    (f.tapRange?.plus ?? null) === (r.tapRange?.plus ?? null) &&
-    (f.tapRange?.minus ?? null) === (r.tapRange?.minus ?? null) &&
-    f.input.regulation === r.regulation &&
-    f.input.positions === r.positions &&
-    (f.input.midPositions ?? null) === (r.midPositions ?? null)
-  );
-}
-
 const lineStep = (s: LineSettings): number => (s.stepPct != null && s.stepPct > 0 ? s.stepPct : 1.25);
 const connFor = (p: TapPoint): SelectInput["connection"] => (p === "neutral" ? "Y" : "D");
 
@@ -508,26 +490,17 @@ export function pickKind(f: FormState, k: TransformerKind): FormState {
 }
 
 /** Fill the form from one read line (s = tenderLineSettings for the current mode). */
-function applyLine(f: FormState, tl: TenderLine, s: LineSettings): FormState {
+function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean): FormState {
   const step = lineStep(s);
-  // 2026-11-04 final UI-13: a failed read cleared lineRead, so a single-phase
-  // line's I stayed on every later three-phase line (CM2I-500 for YNd11).
-  const phases: SelectInput["phases"] =
-    s.phases ??
-    ((f.lineRead?.phases === "I" || f.phasesByLine) && f.input.phases === "I" ? "III" : f.input.phases);
+  const phases: SelectInput["phases"] = s.phases === "I" ? "I" : "III";
   const next: FormState = {
     ...f,
-    lineFailed: false,
     lineRead: tl,
     currentMode: "capacity",
     voltageMode: "winding",
-    // Single-phase: 3 × the unit MVA, on a single-phase switch.
     transformerMva: s.mva,
     mvaCustom: false,
     kind: s.kind,
-    // 2026-11-04 final property test: the other kind's hidden fields go back
-    // to first paint. An earlier line's 225/115 kV (or 220 kV winding) sized
-    // this one when 种类 was switched after the read.
     ...(s.kind === "auto"
       ? {
           hvKv: s.hvKv ?? f.hvKv,
@@ -546,23 +519,14 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings): FormState {
     autoReg: s.tapPoint !== "auto_mv_line" ? (s.regulates ?? INITIAL_FORM.autoReg) : INITIAL_FORM.autoReg,
     autoRegLine: s.tapPoint === "auto_mv_line" ? (s.regulates ?? INITIAL_FORM.autoRegLine) : INITIAL_FORM.autoRegLine,
     earthUm: s.earthUm ?? 0,
-    // 2026-11-04 (UI-1): an OS Imax / Ust belongs to one transformer. A 346 A
-    // typed for 59 MVA sized the next 61 MVA line (355.7 A) on a 350 A switch.
     osImaxA: 0,
     osUstV: 0,
-    // 2026-11-07 field test: the buyer's market and the safety factor belong
-    // to one enquiry too. TR from the last job turned an Indonesian 150 kV
-    // line into 72.5C; ×1.2 sized the next line. A line starts from the CLI
-    // defaults, as the CLI does on every run.
     market: INITIAL_FORM.market,
     safetyK: INITIAL_FORM.safetyK,
-    phasesByLine: s.phases === "I",
-    // A line with no step % or range takes the CLI defaults.
+    currentBasis: INITIAL_FORM.currentBasis,
     stepPercentPct: step,
     stepPctCustom: false,
     stepStated: s.stepPct != null && s.stepPct > 0,
-    // 2026-11-04 (r3 UI-8): across-tap LI/AC belong to one transformer too.
-    // T06's 320/80 kept on Q07 gave 72.5C where the CLI gives 72.5B.
     input: {
       ...f.input,
       connection: connFor(s.tapPoint),
@@ -572,8 +536,6 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings): FormState {
       bilKv: undefined,
       pfKv: undefined,
       selectorSize: "auto",
-      // Dry-type and reactor describe the last transformer, not this line:
-      // after a dry job an oil 25 MVA line found no type, then 3xCZI.
       ...(tl.dryType
         ? { mounting: "dry_type" as const, medium: "dry" as const }
         : f.input.mounting === "dry_type" || f.input.mounting === "reactor"
@@ -584,163 +546,28 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings): FormState {
           : {}),
     },
   };
-  // 2026-11-04 (r3 UI-7): a G / linear the previous line set is not the
-  // user's pick; a line that states none takes the CLI default W.
-  const base: Regulation = lineSet(f) ? "reversing" : f.input.regulation;
-  return withRange(next, lineRangeFields(s, isOctc(f), base, step));
+  return withRange(next, lineRangeFields(s, octc, "reversing", step));
 }
-
-/** The form's range and regulation came from a read (or failed) line. */
-// 2026-11-04 r3 check: typing clears lineFailed and a failed read clears
-// lineRead, so neither survives to the next good read; everRead does.
-const lineSet = (f: FormState): boolean => f.lineRead != null || f.lineFailed !== false || f.everRead === true;
 
 /**
- * 读取: map the typed line onto the form for the current mode, as the CLI
- * --line (with --octc in 无载).
+ * Map a tender line (from AI plugin `line` / CLI `--line`) onto a form.
+ * Returns `f0` unchanged when the line cannot be parsed.
  */
-export function readLine(f0: FormState, text: string): FormState {
-  const f: FormState = f0;
-  const done = (s: FormState): FormState => ({ ...s, everRead: true });
-  return done(readLineInner(f, text));
-}
-
-function readLineInner(f0: FormState, text: string): FormState {
+export function readLine(f0: FormState, text: string, octc?: boolean): FormState {
   const tl = parseTenderLine(text);
-  // 2026-11-07 field test: "…, off-circuit tap changer (DETC)" read in 有载 gave
-  // a CV2 on-load switch for a 1 MVA unit. The line's duty sets 无载.
-  const f = tl?.offCircuitOnly && !isOctc(f0) ? toOctc(f0) : f0;
-  const r = tl ? tenderLineSettings(tl, { octc: isOctc(f) }) : null;
-  if (tl && r && !r.ok && r.reason === "auto_needs_mv") {
-    // 2026-11-04 (UI-5): the error says to fill HV and MV below, so show
-    // them: autotransformer, the line's MVA, HV and range, MV empty. The
-    // untouched two-winding form kept showing its own type beside the error.
-    const plus = tl.plus;
-    const minus = tl.minus;
-    const s: LineSettings = {
-      kind: "auto",
-      kindStated: true,
-      mva: tl.mva == null ? f.transformerMva : tl.phases === "I" ? 3 * tl.mva : tl.mva,
-      phases: tl.phases,
-      hvKv: tl.hvKv ?? Math.max(...tl.voltagesKv),
-      mvKv: null,
-      tapKv: tl.tapKv,
-      tapKvStated: false,
-      winding: tl.winding,
-      windingStated: false,
-      tapPoint: "auto_junction",
-      tapPointStated: false,
-      plus,
-      minus,
-      stepPct: tl.stepPct,
-      regulation: tl.regulation ?? (plus != null && minus != null ? defaultRegulationForRange(plus, minus) : null),
-      regulationStated: tl.regulation != null,
-      earthUm: null,
-      octcWinding: false,
-    };
-    return { ...applyLine(f, tl, s), mvKv: 0, lineRead: null, lineFailed: "lineFailAutoMv" };
-  }
-  if (!tl || !r || !r.ok) {
-    // 2026-11-04 (r3 UI-9): the error says to fill the fields below, so the
-    // card must not keep the previous line's type: MVA empty (needMva), and
-    // the figures typed for the previous transformer go, as in applyLine.
-    const winding = f.voltageMode === "winding" && f.windingRatedKv > 0;
-    return {
-      ...f,
-      lineRead: null,
-      lineFailed: "lineFail",
-      currentMode: "capacity",
-      voltageMode: "winding",
-      windingRatedKv: winding ? f.windingRatedKv : DEFAULT_WINDING_RATED_KV,
-      transformerMva: 0,
-      mvaCustom: true,
-      // 2026-11-04 final UI-15: the earth Um from the previous line's neutral
-      // BIL sized the next hand-filled 115 kV job at Um 40.5 (CLI 72.5).
-      earthUm: 0,
-      osImaxA: 0,
-      osUstV: 0,
-      input: {
-        ...f.input,
-        ...(winding ? {} : { umKv: 0 }),
-        ...NO_STATED_INSULATION,
-        bilKv: undefined,
-        pfKv: undefined,
-        selectorSize: "auto",
-      },
-    };
-  }
-  const out = applyLine(f, tl, r.s);
-  if (isOctc(f)) {
-    // Read in 无载: the on-load 调压方式 to restore is the line's own, not
-    // the one saved before this line (a +2/−6 line is linear on-load).
-    // 2026-11-04 (r3 UI-7): a line that states none drops the previous
-    // line's (Q08 linear came back on A11); a G picked before any line stays.
-    const on = tenderLineSettings(tl, { octc: false });
-    const reg = on.ok && on.s.regulation ? on.s.regulation : lineSet(f) ? "reversing" : f.oltcRegulation;
-    return { ...out, oltcRegulation: reg };
-  }
-  return out;
+  if (!tl) return f0;
+  const wantOctc = octc ?? (tl.offCircuitOnly || isOctc(f0));
+  const f = wantOctc && !isOctc(f0) ? toOctc(f0) : f0;
+  const r = tenderLineSettings(tl, { octc: wantOctc });
+  if (!r.ok) return f0;
+  return applyLine(f, tl, r.s, wantOctc);
 }
 
-/**
- * 有载 ↔ 无载 with a read line: take the winding, range and regulation the
- * line gives for the new mode (the CLI with or without --octc). The user's
- * MVA and phases stay; a field the user changed after the read stays too,
- * unless the line moves the tap to another winding. Null: nothing to remap.
- */
-function remapLine(f: FormState, tl: TenderLine, octc: boolean): FormState | null {
-  const ra = tenderLineSettings(tl, { octc: !octc });
-  const rb = tenderLineSettings(tl, { octc });
-  if (!ra.ok || !rb.ok) return null;
-  const a = ra.s;
-  const b = rb.s;
-  let next: FormState = { ...f };
-  const windingMoved = a.tapKv !== b.tapKv || a.winding !== b.winding || a.tapPoint !== b.tapPoint;
-  if (windingMoved && b.kind !== "auto") {
-    next = {
-      ...next,
-      windingRatedKv: b.tapKv ?? f.windingRatedKv,
-      winding: b.winding,
-      tapPoint: b.tapPoint,
-      tapForced: false,
-      // An OS figure belongs to one winding (r3 UI-8: across-tap LI/AC too).
-      osImaxA: 0,
-      osUstV: 0,
-      input: {
-        ...next.input,
-        connection: connFor(b.tapPoint),
-        umKv: 0,
-        ...NO_STATED_INSULATION,
-        bilKv: undefined,
-        pfKv: undefined,
-        selectorSize: "auto",
-      },
-    };
-  }
-  if (f.earthUm === (a.earthUm ?? 0)) next.earthUm = b.earthUm ?? 0;
-  const step = windingMoved || f.stepPercentPct === lineStep(a) ? lineStep(b) : f.stepPercentPct;
-  if (step !== f.stepPercentPct) {
-    next.stepPercentPct = step;
-    next.stepPctCustom = false;
-    next.stepStated = b.stepPct != null && b.stepPct > 0;
-  }
-  // On-load regulation the line falls back to: the one in use before 无载.
-  const base = octc ? f.input.regulation : f.oltcRegulation;
-  const rangeMoved = a.plus !== b.plus || a.minus !== b.minus || a.regulation !== b.regulation;
-  const untouched = sameRange(f, lineRangeFields(a, !octc, base, lineStep(a)));
-  const bb = !octc && !b.regulationStated && f.oltcRegulation ? { ...b, regulation: f.oltcRegulation } : b;
-  if (rangeMoved || untouched || bb !== b) return withRange(next, lineRangeFields(bb, octc, base, step));
-  return withRange(next, octc ? rangeToOctc(next) : rangeToOltc(next, f.oltcRegulation));
-}
-
-/** 无载. Off-circuit is two-winding only (autoOctcNote). */
+/** 无载. */
 export function toOctc(f: FormState): FormState {
   if (isOctc(f)) return f;
-  // An autotransformer stays one and is refused, as the CLI --octc.
-  // 2026-11-04 final UI-14: a hand-entered one was forced two-winding on the
-  // hidden 110 kV and stayed so on 有载 (Um 72.5 for a 225/115 kV junction).
   let next: FormState = { ...f, oltcRegulation: f.input.regulation };
-  next = (next.lineRead ? remapLine(next, next.lineRead, true) : null) ?? withRange(next, rangeToOctc(next));
+  next = withRange(next, rangeToOctc(next));
   return {
     ...next,
     input: {
@@ -759,14 +586,13 @@ export function toOctc(f: FormState): FormState {
 /** 有载: put back the on-load 调压方式 and range. */
 export function toOltc(f: FormState): FormState {
   if (!isOctc(f)) return f;
-  const next =
-    (f.lineRead ? remapLine(f, f.lineRead, false) : null) ?? withRange(f, rangeToOltc(f, f.oltcRegulation));
+  const next = withRange(f, rangeToOltc(f, f.oltcRegulation));
   return { ...next, input: { ...next.input, dutyKind: "oltc", preferStructure: "auto" } };
 }
 
 /** +/− selects (and a step % change while they drive the duty). */
 export function commitRange(f: FormState, plus: number, minus: number, pct: number): FormState {
-  if (!(plus > 0) || !(minus > 0)) return { ...f, tapRange: null };
+  if (!(plus >= 0) || !(minus >= 0) || plus + minus <= 0) return { ...f, tapRange: null };
   const octc = isOctc(f);
   const reg = f.input.regulation;
   // A W/G custom +a/−b takes the Fig. 3-3 row the maker sells (+4/−12 → 10193W).
@@ -876,11 +702,10 @@ export function pickRegulation(f: FormState, reg: Regulation): FormState {
   };
 }
 
-/** 相数 picked by hand: no longer the line's. Single-phase drops b and c2. */
+/** 相数 picked by hand. Single-phase drops b and c2. */
 export function pickPhases(f: FormState, phases: SelectInput["phases"]): FormState {
   return {
     ...f,
-    phasesByLine: false,
     input: {
       ...f.input,
       phases,
@@ -894,7 +719,13 @@ export function pickPhases(f: FormState, phases: SelectInput["phases"]): FormSta
  * +/− range follows it (stepMovesRange).
  */
 export function editStepPct(f: FormState, pct: number, custom = f.stepPctCustom): FormState {
-  const next: FormState = { ...f, stepPercentPct: pct, stepPctCustom: custom, stepStated: pct > 0 };
+  const next: FormState = {
+    ...f,
+    stepPercentPct: pct,
+    stepPctCustom: custom,
+    stepStated: pct > 0,
+    ...(pct <= 0 ? { input: { ...f.input, stepVoltageV: 0 } } : {}),
+  };
   return stepMovesRange(next) ? commitRange(next, next.tapPlus, next.tapMinus, pct) : next;
 }
 

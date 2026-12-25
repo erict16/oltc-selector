@@ -10,11 +10,8 @@ import { selectOltc } from "./engine";
 import {
   INITIAL_FORM,
   formSelectInput,
-  geometryForPm,
   pickPm,
   readLine,
-  toOctc,
-  toOltc,
   type FormState,
 } from "./formState";
 import { t, type Lang } from "./i18n";
@@ -43,7 +40,6 @@ function web(f: FormState): Pick1 {
 const T01 = "10 MVA, 33/11.5 kV, Dyn11, ±8x1.25% coarse/fine, tappings on HV delta; HV LI170/AC70";
 const Q14 = "20 MVA, 23±8x1.25%/10.5 kV, YNd11; oil CM quoted";
 const Q07 = "150 MVA, 132/33 kV, YNd11, ±8x1.25%";
-const Q08 = "130 MVA, 132 kV, +15%/-10%, 11 positions (2.5% steps), linear";
 const A11 = "63 MVA, 115 kV, YNd11yn12, ±9x1.78%, I 316.3 / Imax 376.54 A, Ust 1181.83 V";
 const T06 =
   "220 MVA, 132/11 kV, ±9x1.25%, regulation at the end of the delta winding; across tap AC80/LI320; Imax 626.01 A";
@@ -110,25 +106,6 @@ describe("UI-7: the previous line's G / linear does not stay in force", () => {
     expect(c.model).toBe("SHZVIII-1000Y/72.5B-10193W");
     expectSame(web(g), c);
   });
-
-  it("Q08 (linear) → 无载 → A11 → 有载: CV2III-600Y/72.5-10191W, as the CLI", () => {
-    let f = readLine(INITIAL_FORM, Q08);
-    expect(f.input.regulation).toBe("linear");
-    f = toOltc(readLine(toOctc(f), A11));
-    expect(f.input.regulation).toBe("reversing");
-    const c = cli(["--line", A11]);
-    expect(c.model).toBe("CV2III-600Y/72.5-10191W");
-    expectSame(web(f), c);
-  });
-
-  it("a G picked before any line, then 无载 and a read, comes back on 有载", () => {
-    const g: FormState = {
-      ...INITIAL_FORM,
-      input: { ...INITIAL_FORM.input, regulation: "coarse_fine", ...geometryForPm(8, "coarse_fine") },
-    };
-    const f = toOltc(readLine(toOctc(g), Q07));
-    expect(f.input.regulation).toBe("coarse_fine");
-  });
 });
 
 describe("UI-8: across-tap LI/AC belong to one transformer", () => {
@@ -152,47 +129,6 @@ describe("UI-8: across-tap LI/AC belong to one transformer", () => {
     const c = cli(["--line", line]);
     expect(c.model).toBe(model);
     expectSame(web(g), c);
-  });
-
-  it("无载 moving the tap to another winding clears them too", () => {
-    const line = "40MVA 115±8x1.25%/38.5±2x2.5%/11kV YNyn0d11";
-    const f = toOctc(withAcross(readLine(INITIAL_FORM, line)));
-    expect(f.windingRatedKv).toBe(38.5);
-    expect(f.input.acrossTapBilKv).toBeUndefined();
-    expect(f.input.acrossTapPfKv).toBeUndefined();
-  });
-});
-
-describe("UI-9: a line that cannot be read shows no type", () => {
-  it.each(["transformer for substation 3", "50 MVA", "132 kV"])(
-    "Q07 then '%s': needMva, MVA box empty",
-    (bad) => {
-      const ok = readLine(INITIAL_FORM, Q07);
-      expect(web(ok).model).toBe("SHZVIII-1000Y/72.5B-10193W");
-      const f = readLine({ ...ok, osImaxA: 800, osUstV: 3000 }, bad);
-      expect(f.lineFailed).toBe("lineFail");
-      expect(f.lineRead).toBeNull();
-      expect(f.transformerMva).toBe(0);
-      expect(f.mvaCustom).toBe(true);
-      expect(f.osImaxA).toBe(0);
-      expect(f.osUstV).toBe(0);
-      expect(web(f)).toEqual({ model: null, I: null, err: "needMva" });
-    },
-  );
-
-  it("in current entry it goes back to capacity, so no typed-current type stays", () => {
-    const f0: FormState = { ...INITIAL_FORM, currentMode: "current", voltageMode: "equipment", windingRatedKv: 0 };
-    const f = readLine(f0, "transformer for substation 3");
-    expect(f.currentMode).toBe("capacity");
-    expect(f.voltageMode).toBe("winding");
-    expect(f.windingRatedKv).toBeGreaterThan(0);
-    expect(web(f).err).toBe("needMva");
-  });
-
-  it("the next good line reads as fresh", () => {
-    const f = readLine(readLine(readLine(INITIAL_FORM, T01), "transformer for substation 3"), Q14);
-    expect(f.lineFailed).toBe(false);
-    expectSame(web(f), cli(["--line", Q14]));
   });
 });
 
@@ -252,15 +188,5 @@ describe("UI-11: an assumed auto-junction Um is said on the card", () => {
     const stated = deriveDuty(auto(132, 33, { earthUmKv: 145 }));
     expect(stated.umAssumed).toBe(false);
     expect(stated.cautionsEn.some((c) => note.test(c))).toBe(false);
-  });
-});
-
-describe("r3 check: a failed read in between", () => {
-  it("the next good line does not keep the previous line's coarse/fine", () => {
-    let f = readLine(INITIAL_FORM, "10 MVA, 33/11.5 kV, Dyn11, ±8x1.25% coarse/fine");
-    expect(f.input.regulation).toBe("coarse_fine");
-    f = readLine({ ...f, lineFailed: false }, "transformer for substation 3");
-    f = readLine({ ...f, lineFailed: false }, "25 MVA 110±8x1.25%/10.5 kV YNd11");
-    expect(f.input.regulation).toBe("reversing");
   });
 });

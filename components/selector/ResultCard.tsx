@@ -103,7 +103,9 @@ export function ResultCard({
   // Each value the page filled in for the user gets its own line (2026-12-18
   // Eric: "每缺一个参数，都列一行…都要提醒这个是自动填的").
   const review = primary && sized && !isOctc
-    ? reviewDuty(sized, primary.model, lang, duty.umAssumed, !!duty.common)
+    ? reviewDuty(sized, primary.model, lang, duty.umAssumed, !!duty.common || !!duty.junctionMv, {
+        statedTapTable: form.osImaxA > 0 && form.osUstV > 0,
+      })
     : null;
   const { show: needsData, overload } = dutyReminder(lang, review, form, duty);
   const alerts = [
@@ -156,7 +158,7 @@ export function ResultCard({
                   </span>
                   <span className="plate-badge result-data-note" hidden={!needsData}>
                     <ExclamationCircleIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
-                    {t(lang, "needMore")}
+                    {t(lang, "confirmEarthUm")}
                   </span>
                 </div>
                 <span className="no-print flex flex-wrap items-center gap-2">
@@ -202,8 +204,8 @@ export function ResultCard({
             ) : null}
           </div>
           <div
-            className="stage-sketch plate-fade"
-            key={`${kind}-${tapPoint}-${winding}-${isOctc ? "octc" : "oltc"}`}
+            className="stage-sketch"
+            key={`${kind}-${winding}-${isOctc ? "octc" : "oltc"}`}
           >
             <TransformerSketch
               lang={lang}
@@ -289,7 +291,7 @@ export function ResultCard({
                             }}
                             title={t(lang, "useThisType")}
                             aria-label={`${t(lang, "useThisType")} ${shown}`}
-                            className="alt-use"
+                            className="alt-use no-print"
                           >
                             <SwapArrows className="alt-pick-icon h-4 w-4 shrink-0" strokeWidth={1.75} />
                             <span className="max-sm:sr-only">{t(lang, "switchShort")}</span>
@@ -305,10 +307,12 @@ export function ResultCard({
         )}
         <div className="plate-foot">
           <p>{t(lang, "disclaimer")}</p>
-          <nav className="no-print" aria-label={t(lang, "navTerms")}>
-            <Link href="/terms/">{t(lang, "navTerms")}</Link>
-            <Link href="/privacy/">{t(lang, "navPrivacy")}</Link>
-          </nav>
+          {process.env.NEXT_PUBLIC_OFFLINE_PANEL === "1" ? null : (
+            <nav className="no-print" aria-label={t(lang, "navTerms")}>
+              <Link href="/terms/">{t(lang, "navTerms")}</Link>
+              <Link href="/privacy/">{t(lang, "navPrivacy")}</Link>
+            </nav>
+          )}
         </div>
       </section>
     </>
@@ -344,7 +348,7 @@ function goToRow(label: string) {
   if (!row || !control) return;
   row.scrollIntoView({ block: "center", behavior: "smooth" });
   control.focus({ preventScroll: true });
-  if (control.tagName !== "INPUT") control.click();
+  if (control.tagName !== "INPUT" || control.getAttribute("role") === "combobox") control.click();
 }
 
 /**

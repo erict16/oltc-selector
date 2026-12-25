@@ -21,7 +21,7 @@ const FORBIDDEN = [
   "coefficients.ts",
   "quoteCases",
   "FOB Shanghai",
-  "vietnam\": 1.1",
+  "marketCoefficients",
 ];
 
 // No rm of pack/: a stray shell sitting in it (CWD lock) makes the delete
@@ -47,6 +47,7 @@ async function buildPanelHtml() {
     write: false,
     define: {
       "process.env.NEXT_PUBLIC_EMBED": '"1"',
+      "process.env.NEXT_PUBLIC_OFFLINE_PANEL": '"1"',
       "process.env.NEXT_PUBLIC_BASE_PATH": '""',
       "process.env.NODE_ENV": '"production"',
     },
@@ -56,7 +57,7 @@ async function buildPanelHtml() {
         setup(build) {
           build.onResolve({ filter: /^next\/link$/ }, () => ({ path: "next-link-shim", namespace: "shim" }));
           build.onLoad({ filter: /.*/, namespace: "shim" }, () => ({
-            contents: `import { createElement } from "react"; export default function Link({ href, children, ...rest }) { return createElement("a", { href, target: "_blank", rel: "noreferrer", ...rest }, children); }`,
+            contents: `import { createElement } from "react"; export default function Link({ href, children, ...rest }) { const url = typeof href === "string" && href.startsWith("/") ? "https://oltc-selector.vercel.app" + href : href; return createElement("a", { href: url, target: "_blank", rel: "noreferrer", ...rest }, children); }`,
             loader: "js",
             resolveDir: root,
           }));
@@ -67,11 +68,11 @@ async function buildPanelHtml() {
   const panelJs = panelRes.outputFiles[0].text;
   const barCss = `html,body{height:100%;margin:0;overflow:hidden}
 #root{height:100%}
-.mcp-panel-wrap{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;background:var(--bg,var(--color-background-primary,#fff))}
-.mcp-panel-bar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border,var(--color-border-primary,#e5e7eb));background:var(--surface,var(--color-background-secondary,#f9fafb));flex-shrink:0}
-.mcp-panel-model{font-family:var(--font-mono,"Cascadia Mono",Consolas,ui-monospace,monospace);font-size:12px;font-weight:600;color:var(--ink,var(--color-text-primary,#1f1f1f));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mcp-panel-note{font-size:12px;color:var(--muted,var(--color-text-tertiary,#6b7280))}
-.mcp-panel-send{margin-left:auto;font:inherit;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--border,var(--color-border-primary,#d1d5db));background:var(--surface,var(--color-background-primary,#fff));color:var(--ink,var(--color-text-primary,#1f1f1f));cursor:pointer;flex-shrink:0}
+.mcp-panel-wrap{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;background:var(--surface-2,var(--color-background-primary,#f4f4f6))}
+.mcp-panel-bar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--color-line,var(--color-border-primary,#e5e7eb));background:var(--surface,var(--color-background-secondary,#ffffff));flex-shrink:0}
+.mcp-panel-model{font-family:var(--font-mono,"Cascadia Mono",Consolas,ui-monospace,monospace);font-size:12px;font-weight:600;color:var(--color-ink,var(--color-text-primary,#1f1f1f));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcp-panel-note{font-size:12px;color:var(--color-muted,var(--color-text-tertiary,#6b7280))}
+.mcp-panel-send{margin-left:auto;font:inherit;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--color-line,var(--color-border-primary,#d1d5db));background:var(--surface,var(--color-background-primary,#ffffff));color:var(--color-ink,var(--color-text-primary,#1f1f1f));cursor:pointer;flex-shrink:0}
 .mcp-panel-send:hover{opacity:.85}
 .mcp-panel-send:disabled{opacity:.6;cursor:default}
 .mcp-panel-body{position:relative;flex:1;min-height:0;overflow:auto}`;

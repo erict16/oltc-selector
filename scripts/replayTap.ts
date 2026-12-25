@@ -39,7 +39,7 @@ export function unevenTapGeometry(
 /**
  * 2026-11-04 r3 ORDERS-10: the OS step as a fraction of the winding voltage,
  * read by the OS letter (Y: kV/√3, D: kV). Null when that Ust belongs to
- * another winding: the minus range would come out above 45% (E-CM2250007:
+ * another winding: the minus range would come out above 45% (reference row:
  * 924 V on a 22.4 kV star reads −93%).
  */
 export function osStepFraction(
@@ -59,7 +59,7 @@ export function osStepFraction(
  * 2026-11-04 r3 ORDERS-10: the app sizes on the lowest-tap current from the
  * nameplate (deriveDuty); the replays used the OS rated current when the OS
  * gave no Imax. The OS current is a floor and is never raised itself: some OS
- * rows already write the lowest-tap figure (E-CM2250045: 176 A = 154 A rated
+ * rows already write the lowest-tap figure (reference row: 176 A = 154 A rated
  * at −12.5%). An OS current that does not fit the rating (a delta's line
  * current, a kV from the other side) keeps the OS figure.
  */

@@ -1,7 +1,7 @@
 {
   "name": "oltc-selector",
   "private": true,
-  "version": "3.5.8",
+  "version": "3.5.9",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "mcp": "npx vite-node scripts/oltc-mcp.ts",
     "pack:mcp": "vite-node scripts/pack-mcp.ts",
-    "pack:dsh": "OLTC_EMBED=1 next build && vite-node scripts/pack-dsh.ts",
+    "pack:dsh": "vite-node scripts/pack-dsh.ts",
     "gen:activity": "vite-node scripts/gen-activity.ts"
   },
   "dependencies": {

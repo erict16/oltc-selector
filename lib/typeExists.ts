@@ -173,7 +173,12 @@ export function resolveOctcListModel(model: string): string | null {
     const exact = resolveOctcListKey(model);
     if (exact) {
       const ep = parseTypeString(exact);
-      if (ep && (!parsed.selectorSize || !ep.selectorSize || ep.selectorSize === parsed.selectorSize)) {
+      if (
+        ep &&
+        (!parsed.selectorSize ||
+          ep.selectorSize === parsed.selectorSize ||
+          (!ep.selectorSize && (parsed.selectorSize === "A" || parsed.selectorSize === "B")))
+      ) {
         return exact;
       }
     }

@@ -59,7 +59,7 @@ export function DecimalInput({
   const labelledBy = useContext(FieldLabelContext) ?? undefined;
   const errorId = useId();
   const [draft, setDraft] = useState(value > 0 ? String(value) : "");
-  const grouped = groupedError != null && /^\d{1,3}(\.\d{3})+$/.test(draft);
+  const grouped = groupedError != null && /^[1-9]\d{0,2}(\.\d{3})+$/.test(draft);
   useEffect(() => {
     // Follow outside changes (preset picked) without clobbering `1.`.
     const held = grouped ? 0 : (decimalDraft(draft).value ?? 0);
@@ -70,7 +70,7 @@ export function DecimalInput({
   const take = (next: string, n: number | null) => {
     setDraft(next);
     // 2026-11-07: "1.200" A in tr/id/es/vi meant 1200, not 1.2.
-    const isGrouped = groupedError != null && /^\d{1,3}(\.\d{3})+$/.test(next);
+    const isGrouped = groupedError != null && /^[1-9]\d{0,2}(\.\d{3})+$/.test(next);
     onValue(isGrouped ? 0 : (n ?? 0));
   };
   return (

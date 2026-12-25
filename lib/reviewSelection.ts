@@ -17,7 +17,7 @@ export function reviewSelection(
   // Most autotransformer lines are regulated at the series winding's MV end
   // and are sized that way with a caution. Stop only when the text speaks of
   // the neutral, which may mean the neutral itself or the winding's neutral
-  // side (PLN 83.3 MVA, 2026-12-18): the two give very different duties.
+  // side (e.g. 83.3 MVA reference): the two give very different duties.
   const lineIdx = argv.indexOf("--line");
   const lineText = lineIdx >= 0 ? (argv[lineIdx + 1] ?? "") : "";
   const uncertain = auto && !a.given.has("tap") && /neutral|中性点/i.test(lineText);
@@ -48,7 +48,9 @@ export function reviewSelection(
           ...(b.common
             ? {
                 regulates: b.common.regulates,
-                estimate: "average turns per step at extreme flux",
+                estimate: en
+                  ? "average turns per step at extreme flux"
+                  : "按极端磁通下的每级平均匝数估算",
               }
             : {}),
         },
@@ -85,8 +87,9 @@ export function reviewSelection(
       cautions: errors,
       scenarios,
       stated: { currentA: a.osImax, stepV: a.ust },
-      request:
-        "Please provide the winding connection diagram, flux regulation method, current and step voltage at each tap, and earth and internal insulation requirements (AC and LI).",
+      request: en
+        ? "Please provide the winding connection diagram, flux regulation method, current and step voltage at each tap, and earth and internal insulation requirements (AC and LI)."
+        : "请提供绕组接线图、调压方式、各分接电流和级电压，以及对地和纵绝缘耐压要求（工频与雷电冲击）。",
     };
   }
   if (!model) return {};
@@ -96,7 +99,8 @@ export function reviewSelection(
     model,
     en ? "en" : "zh",
     !!d?.umAssumed,
-    !!d?.common,
+    !!d?.common || !!d?.junctionMv,
+    { statedTapTable: a.osImax != null && a.osImax > 0 && a.ust != null && a.ust > 0 },
   );
   const history = review
     ? similarOrders(

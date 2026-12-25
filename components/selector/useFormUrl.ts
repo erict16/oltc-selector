@@ -8,6 +8,15 @@ import { decodeForm, encodeForm, type DecodedForm } from "@/lib/formUrl";
 /** Where the public page keeps the job for a reload in the same tab. */
 const SAVED_KEY = "oltc-selector-form";
 
+/** Latest encoded form hash, updated synchronously before the 300 ms debounce. */
+let latestFormHash = "";
+export function getLatestFormHash(): string {
+  return latestFormHash;
+}
+export function setLatestFormHash(h: string) {
+  latestFormHash = h.replace(/^#/, "");
+}
+
 /**
  * A plugin panel (the DSH sidebar, the MCP App frame) moves the page by its
  * hash and reads the form back from it, so there the form stays in the
@@ -45,6 +54,7 @@ export function useFormUrl(
   restore: (d: DecodedForm) => void,
 ): () => string {
   const hash = encodeForm(form, line);
+  latestFormHash = hash;
   const [ready, setReady] = useState(false);
   const restoreRef = useRef(restore);
   restoreRef.current = restore;
@@ -79,7 +89,18 @@ export function useFormUrl(
     }
     setReady(true);
     window.addEventListener("hashchange", read);
-    return () => window.removeEventListener("hashchange", read);
+    const onExternalHash = (e: Event) => {
+      const h = (e as CustomEvent<string>).detail;
+      if (typeof h === "string" && (h === "" || h.includes("="))) {
+        latestFormHash = h.replace(/^#/, "");
+        restoreRef.current(decodeForm(h));
+      }
+    };
+    window.addEventListener("oltc-selector:set-hash", onExternalHash);
+    return () => {
+      window.removeEventListener("hashchange", read);
+      window.removeEventListener("oltc-selector:set-hash", onExternalHash);
+    };
   }, []);
 
   useEffect(() => {
@@ -93,8 +114,8 @@ export function useFormUrl(
         /* blocked storage */
       }
     }
+    postFormToParent(hash);
     const id = setTimeout(() => {
-      postFormToParent(hash);
       if (!inFrame()) return;
       if (window.location.hash.replace(/^#/, "") === hash) return;
       const { pathname, search } = window.location;

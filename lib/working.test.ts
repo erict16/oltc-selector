@@ -76,13 +76,16 @@ describe("web calculation rendering", () => {
     return webFormulaSteps(d, input, primary!);
   }
 
-  it("hides only the neutral Y insulation step and retains the CLI explanation", () => {
+  it("hides automatic Y neutral insulation but shows an explicitly stated earth Um", () => {
     for (const index of [0, 5]) {
       const argv = DUTIES[index]!;
       const { steps } = stepsFor(argv);
       expect(steps.at(-1)?.id).toBe("um");
       expect(web(argv)).toEqual(steps.slice(0, -1));
     }
+    const statedNeutral = web([...DUTIES[0]!, "--earth-um", "126"]);
+    expect(statedNeutral.slice(-2).map((s) => s.id)).toEqual(["um", "check"]);
+    expect(statedNeutral.find((s) => s.id === "um")?.equation).toContain("126");
   });
 
   it("puts the insulation calculation immediately before the final rating check", () => {
@@ -100,7 +103,8 @@ describe("web calculation rendering", () => {
     const { args, input, primary } = stepsFor(delta);
     const d = cliDuty(args)!;
     const equation = web(delta).find((s) => s.id === "um")!.equation!;
-    for (const value of ["110", "114.4", "123", "126"]) expect(equation).toContain(value);
+    for (const value of ["110", "123", "126"]) expect(equation).toContain(value);
+    expect(equation).not.toContain("1.04");
     const higher = webFormulaSteps(d, input, { ...primary!, umKv: 170 }).find((s) => s.id === "um")!;
     expect(higher.equation).toContain("170");
     const stated = web([...delta, "--earth-um", "145"]).find((s) => s.id === "um")!.equation!;
@@ -108,9 +112,11 @@ describe("web calculation rendering", () => {
     expect(stated).not.toContain("1.04");
   });
 
-  it("uses the MV rule for both the junction and the MV lead", () => {
+  it("uses a clean required-class check for both the junction and the MV lead", () => {
     for (const i of [3, 4, 6]) {
-      expect(web(DUTIES[i]!).find((s) => s.id === "um")?.equation).toContain("\\max(");
+      const eq = web(DUTIES[i]!).find((s) => s.id === "um")?.equation ?? "";
+      expect(eq).toContain("U_{m,req}");
+      expect(eq).not.toContain("\\max(");
     }
   });
 

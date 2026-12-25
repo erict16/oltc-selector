@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type ComponentType } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType } from "react";
 import { ChevronDownIcon, VariableIcon } from "@heroicons/react/24/outline";
 import type { Lang } from "@/lib/i18n";
 import { WORKING_WORDS } from "@/lib/i18nWorking";
@@ -13,12 +13,13 @@ const loadBody = (): Promise<Body> =>
   body ? Promise.resolve(body) : import("./WorkingBody").then((m) => (body = m.default));
 
 const OPEN_KEY = "oltc-working-open";
+const WIDE_LANDSCAPE_MQ = "(min-width: 1280px) and (min-height: 760px)";
+const EMBED = process.env.NEXT_PUBLIC_EMBED === "1";
 
 /**
- * 计算过程 under the result (2026-12-20 Eric): folded, the same working the
- * AI plugin gives. The formula renderer loads only when the page is idle or
- * the fold is about to open, so the first paint carries none of it. Open or
- * closed is kept, like the language.
+ * 计算过程 under the result (2026-12-20 Eric): folded on narrow screens and
+ * embedded panels, open by default on wide landscape desktop unless the user
+ * explicitly closed it. The formula renderer loads on demand or idle.
  */
 export function Working({ lang, steps }: { lang: Lang; steps: FormulaStep[] }) {
   const [open, setOpen] = useState(false);
@@ -26,44 +27,111 @@ export function Working({ lang, steps }: { lang: Lang; steps: FormulaStep[] }) {
   const ready = Body != null;
   const setReady = () => setBody(() => body);
   const id = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const revealRef = useRef<HTMLDivElement>(null);
+  const scrollRaf = useRef<number | null>(null);
+  const touched = useRef(false);
   useEffect(() => {
-    let was = false;
+    let cancelled = false;
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    let stored: string | null = null;
     try {
-      was = localStorage.getItem(OPEN_KEY) === "1";
+      stored = localStorage.getItem(OPEN_KEY);
     } catch {
       /* blocked storage */
     }
-    if (was) {
-      void loadBody().then(() => {
-        setReady();
-        setOpen(true);
-      });
-      return;
+    const mq = !EMBED && typeof window.matchMedia === "function" ? window.matchMedia(WIDE_LANDSCAPE_MQ) : null;
+    const shouldOpen = stored === "1" || (stored === null && Boolean(mq?.matches));
+    const openWhenReady = () => {
+      void loadBody()
+        .then(() => {
+          if (cancelled) return;
+          setReady();
+          if (!touched.current) setOpen(true);
+        })
+        .catch(() => {});
+    };
+    const onMediaChange = (e: MediaQueryListEvent) => {
+      if (touched.current || stored !== null) return;
+      if (e.matches) openWhenReady();
+      else setOpen(false);
+    };
+    mq?.addEventListener("change", onMediaChange);
+    if (shouldOpen) {
+      openWhenReady();
+    } else {
+      // Load quietly once the page has settled, so opening never waits.
+      const go = () => {
+        void loadBody()
+          .then(() => {
+            if (!cancelled) setReady();
+          })
+          .catch(() => {});
+      };
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(go, { timeout: 4000 });
+      } else {
+        timerId = setTimeout(go, 1500);
+      }
     }
-    // Load quietly once the page has settled, so opening never waits.
-    const go = () => void loadBody().then(() => setReady());
-    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(go, { timeout: 4000 });
-    else setTimeout(go, 1500);
+    return () => {
+      cancelled = true;
+      mq?.removeEventListener("change", onMediaChange);
+      if (idleId != null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId != null) clearTimeout(timerId);
+      if (scrollRaf.current != null) cancelAnimationFrame(scrollRaf.current);
+    };
   }, []);
   const toggle = () => {
+    touched.current = true;
     const next = !open;
     try {
       localStorage.setItem(OPEN_KEY, next ? "1" : "0");
     } catch {
       /* blocked storage */
     }
+    if (!next) {
+      // Only ease scrollTop when the pane is scrolled past the collapsed
+      // maximum (`maxAfter`). If `scrollTop <= maxAfter`, leave scrollTop
+      // untouched so the toggle button stays pinned right under the cursor.
+      const pane = rootRef.current?.closest<HTMLElement>(".col-scroll");
+      const delta = revealRef.current?.offsetHeight ?? 0;
+      const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (pane && delta > 0 && !reduce) {
+        const maxAfter = Math.max(0, pane.scrollHeight - delta - pane.clientHeight);
+        const startTop = pane.scrollTop;
+        if (startTop > maxAfter + 1) {
+          if (scrollRaf.current != null) cancelAnimationFrame(scrollRaf.current);
+          const startAt = performance.now();
+          const dur = 200;
+          const step = (now: number) => {
+            const p = Math.min(1, (now - startAt) / dur);
+            const eased = 1 - Math.pow(1 - p, 3);
+            pane.scrollTop = startTop + (maxAfter - startTop) * eased;
+            if (p < 1) scrollRaf.current = requestAnimationFrame(step);
+            else scrollRaf.current = null;
+          };
+          scrollRaf.current = requestAnimationFrame(step);
+        }
+      }
+    }
     if (next && !ready) {
-      void loadBody().then(() => {
-        setReady();
-        setOpen(true);
-      });
+      void loadBody()
+        .then(() => {
+          setReady();
+          setOpen(true);
+        })
+        .catch(() => {});
       return;
     }
     setOpen(next);
   };
   if (!steps.length) return null;
   return (
-    <div className={cx("working no-print", open && "is-open")}>
+    <div ref={rootRef} className={cx("working no-print", open && "is-open")}>
       <button
         type="button"
         className="working-toggle"
@@ -77,7 +145,7 @@ export function Working({ lang, steps }: { lang: Lang; steps: FormulaStep[] }) {
         <span>{WORKING_WORDS[lang].title}</span>
         <ChevronDownIcon className="working-chev h-4 w-4" strokeWidth={2} aria-hidden />
       </button>
-      <div id={id} className={cx("row-reveal working-reveal", open && "is-open")} inert={!open}>
+      <div ref={revealRef} id={id} className={cx("row-reveal working-reveal", open && "is-open")} inert={!open}>
         <div>{Body ? <Body lang={lang} steps={steps} /> : null}</div>
       </div>
     </div>

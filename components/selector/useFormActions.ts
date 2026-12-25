@@ -23,7 +23,6 @@ import {
   pickPhases,
   pickPm,
   pickRegulation,
-  readLine,
   toOctc,
   toOltc,
   type FormState,
@@ -55,14 +54,6 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
           ...setField(f, "earthUm", um),
           input: { ...f.input, bilKv: undefined, pfKv: undefined },
         })),
-      /**
-       * 读取: fill the transformer and range fields from one tender line. The
-       * kind, tap point and winding come from the vector group, so a YNa0d11
-       * line cannot be sized as a two-winding job by a missed click. Same
-       * mapping as the CLI --line (lib/formState readLine).
-       */
-      readLine: (text: string) => run((f) => readLine(f, text)),
-      clearLineFailed: () => run((f) => setField(f, "lineFailed", false)),
       patch: <K extends keyof SelectInput>(k: K, v: SelectInput[K]) =>
         run((f) => patchInput(f, k, v)),
       pickSelectorGrade: (size: SelectInput["selectorSize"]) =>

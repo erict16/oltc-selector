@@ -108,7 +108,7 @@ export function DshGuide() {
   const [run, setRun] = useState<Run>("node");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const runRefs = useRef<Record<Run, HTMLButtonElement | null>>({ node: null, docker: null });
-  const main = useRef<HTMLElement>(null);
+  const main = useRef<HTMLDivElement>(null);
   const demo = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -127,20 +127,42 @@ export function DshGuide() {
       if (entry.isIntersecting) {
         tryPlay();
       } else if (!video.paused) {
+        video.dataset.autoPaused = "1";
         video.pause();
       }
     }, { threshold: [0, 0.15] });
     observer.observe(video);
-    const onPlay = () => { userPaused = false; };
-    const pause = () => { if (reduce.matches) video.pause(); };
+    const onPlay = () => {
+      userPaused = false;
+      delete video.dataset.autoPaused;
+    };
+    const onPause = () => {
+      if (video.dataset.autoPaused === "1") {
+        delete video.dataset.autoPaused;
+        return;
+      }
+      userPaused = true;
+    };
+    const pause = () => {
+      if (reduce.matches) {
+        video.dataset.autoPaused = "1";
+        video.pause();
+      }
+    };
     video.addEventListener("play", onPlay);
+    video.addEventListener("pause", onPause);
     reduce.addEventListener("change", pause);
     return () => {
       observer.disconnect();
       video.removeEventListener("play", onPlay);
+      video.removeEventListener("pause", onPause);
       reduce.removeEventListener("change", pause);
     };
   }, [DEMO]);
+
+  useEffect(() => {
+    document.title = `${c.tab} · ${t(lang, "title")}`;
+  }, [lang, c.tab]);
 
   const [legacyServer, setLegacyServer] = useState(false);
   useReveal(main);
@@ -180,7 +202,7 @@ export function DshGuide() {
       <TopBar lang={lang} current="dsh" />
 
       <div className="doc-scroll">
-      <main ref={main} lang={lang} className="cli mcp dsh land mx-auto w-full">
+      <div ref={main} lang={lang} className="cli mcp dsh land mx-auto w-full">
         <div className="plugin-intro">
           <PluginBackground />
           <LandHero title={c.title} lead={c.lead} />
@@ -362,7 +384,7 @@ export function DshGuide() {
             </a>
           </span>}
         </div>
-      </main>
+      </div>
 
       <footer className="page-foot">
         <nav aria-label={t(lang, "title")}>

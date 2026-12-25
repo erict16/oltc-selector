@@ -34,7 +34,7 @@ export const viewport: Viewport = {
  * the page until React has drawn it in that language (LangProvider lifts
  * it; 2.5 s at most, so a failed script never leaves it blank).
  */
-const LANG_WAIT = `(function(){try{var ids=${JSON.stringify(LANG_OPTIONS.map((o) => o.id))},k=${JSON.stringify(LANG_STORAGE_KEY)},v=null;try{v=localStorage.getItem(k)}catch(e){}if(ids.indexOf(v)<0){var c=("; "+document.cookie).split("; "+k+"=")[1];v=c?decodeURIComponent(c.split(";")[0]):null}if(ids.indexOf(v)<0){v="en";var L=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<L.length;i++){var t=String(L[i]).toLowerCase().split(/[-_]/)[0];if(t==="in")t="id";if(ids.indexOf(t)>=0){v=t;break}}}if(v!=="zh"){var d=document.documentElement;d.classList.add("lang-wait");setTimeout(function(){d.classList.remove("lang-wait")},2500)}}catch(e){}})();`;
+const LANG_WAIT = `(function(){try{var ids=${JSON.stringify(LANG_OPTIONS.map((o) => o.id))},k=${JSON.stringify(LANG_STORAGE_KEY)},v=null;try{v=new URLSearchParams(location.search).get("lang")}catch(e){}if(ids.indexOf(v)<0){try{v=localStorage.getItem(k)}catch(e){}}if(ids.indexOf(v)<0){var c=("; "+document.cookie).split("; "+k+"=")[1];v=c?decodeURIComponent(c.split(";")[0]):null}if(ids.indexOf(v)<0){v="en";var L=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<L.length;i++){var t=String(L[i]).toLowerCase().split(/[-_]/)[0];if(t==="in")t="id";if(ids.indexOf(t)>=0){v=t;break}}}if(v!=="zh"){var d=document.documentElement;d.classList.add("lang-wait");setTimeout(function(){d.classList.remove("lang-wait")},2500)}}catch(e){}})();`;
 
 /**
  * Microsoft Clarity visit statistics (2026-12-02 Eric). Production builds

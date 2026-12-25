@@ -915,6 +915,13 @@ export const plugin = css`
   }
 }
 
+@media print {
+  .rv {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 .mcp-end-links {
   display: inline-flex;
   flex-wrap: wrap;
@@ -1544,7 +1551,9 @@ html[data-theme="dark"] .plug-mark img.is-dark {
 /* 2026-12-13 Eric: in-page jumps (/mcp/ 内网部署 → #server) glide instead of
    cutting; off with reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.land-more) {
+  html:has(.land-more),
+  html:has(.plugin-page),
+  .plugin-page .doc-scroll {
     scroll-behavior: smooth;
   }
 }

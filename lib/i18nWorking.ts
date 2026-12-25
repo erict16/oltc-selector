@@ -53,9 +53,9 @@ const zh: WorkingWords = {
     r: "高压与中压之比",
     N: "总级数",
     // Step 5 already says 和型号额定值比较, so no 开关 in front (2026-12-21 Eric).
-    "I_{um}": "额定电流",
+    "I_{um}": "最大额定通过电流",
     "U_{st,max}": "最大级电压",
-    "P_{st,max}": "额定级容量",
+    "P_{st,max}": "最大级容量",
   },
 };
 
@@ -99,9 +99,9 @@ const en: WorkingWords = {
     "x_-": "negative tapping range",
     r: "HV to MV ratio",
     N: "total steps",
-    "I_{um}": "rated current",
+    "I_{um}": "max rated through-current",
     "U_{st,max}": "max step voltage",
-    "P_{st,max}": "rated step capacity",
+    "P_{st,max}": "max step capacity",
   },
 };
 
@@ -145,9 +145,9 @@ const vi: WorkingWords = {
     "x_-": "dải điều chỉnh âm",
     r: "tỉ số cao áp / trung áp",
     N: "tổng số nấc",
-    "I_{um}": "dòng định mức",
+    "I_{um}": "dòng thông qua định mức lớn nhất",
     "U_{st,max}": "điện áp nấc lớn nhất",
-    "P_{st,max}": "công suất nấc định mức",
+    "P_{st,max}": "công suất nấc lớn nhất",
   },
 };
 
@@ -191,9 +191,9 @@ const es: WorkingWords = {
     "x_-": "rango negativo",
     r: "relación AT / MT",
     N: "escalones totales",
-    "I_{um}": "corriente nominal",
+    "I_{um}": "corriente máxima de paso",
     "U_{st,max}": "tensión de escalón máxima",
-    "P_{st,max}": "potencia de escalón nominal",
+    "P_{st,max}": "potencia de escalón máxima",
   },
 };
 
@@ -237,9 +237,9 @@ const tr: WorkingWords = {
     "x_-": "eksi aralık",
     r: "YG / OG oranı",
     N: "toplam kademe",
-    "I_{um}": "anma akımı",
+    "I_{um}": "azami anma geçiş akımı",
     "U_{st,max}": "azami kademe gerilimi",
-    "P_{st,max}": "anma kademe gücü",
+    "P_{st,max}": "azami kademe gücü",
   },
 };
 
@@ -283,9 +283,9 @@ const id: WorkingWords = {
     "x_-": "rentang minus",
     r: "rasio TT / TM",
     N: "jumlah tap total",
-    "I_{um}": "arus pengenal",
+    "I_{um}": "arus lintas pengenal maksimum",
     "U_{st,max}": "tegangan per tap maksimum",
-    "P_{st,max}": "kapasitas per tap pengenal",
+    "P_{st,max}": "kapasitas per tap maksimum",
   },
 };
 

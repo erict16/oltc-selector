@@ -24,7 +24,7 @@ import {
   type TenderLine,
 } from "./nameplate";
 import { commercialTypeExists } from "./typeExists";
-import { umForEarthInsulation } from "./catalog";
+import { minFamilyEarthUm } from "./catalog";
 import { catalogueClassOfUm } from "./deriveUm";
 import { bothNames, displayModel, displayNote, type Naming } from "./domesticModel";
 import type {
@@ -1044,7 +1044,7 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
   // its own 400 kV LI @ 72.5 kV table checked in the engine).
   const earthFromWithstand =
     args.mount !== "reactor" && ((args.earthLi ?? 0) > 0 || (args.earthAc ?? 0) > 0)
-      ? (umForEarthInsulation(0, args.earthLi, args.earthAc, args.octc) ?? undefined)
+      ? (minFamilyEarthUm(args.earthLi, args.earthAc, args.octc) ?? undefined)
       : undefined;
   const earth =
     args.earthUm != null && args.earthUm > 0
@@ -1543,7 +1543,12 @@ const ASSUMPTION_EN: Array<[RegExp | string, string]> = [
   ["中压出线", "MV line"],
   ["开关在中性点", "tap at neutral"],
   ["开关在线端", "tap at line end"],
+  ["开关在绕组中部", "tap at mid-winding"],
   ["开关在", "tap at "],
+  ["绕组中部", "mid-winding"],
+  [/^选择器等级=([A-Z]+)\s*（指定）$/, "selector grade=$1 (specified)"],
+  ["选择器等级=", "selector grade="],
+  ["（指定）", " (specified)"],
   ["自耦变", "autotransformer"],
   ["双绕组", "two-winding"],
   [/^容量 /, "power "],
@@ -1599,7 +1604,9 @@ function basisLineEn(d: DutyBasis): string {
       ? `Um to earth ${d.umKv} (stated)`
       : d.umRule === "neutral_assumed" || d.umRule === "neutral_full"
         ? `neutral Um ${d.umKv}`
-        : `${d.umSystemKv} kV system Um ${d.actualUmKv} → class ${d.umKv}`;
+        : d.junctionUm
+          ? `MV ${d.junctionUm.mvKv} kV (class ${d.junctionUm.mvClassKv}, ≥170, ≤HV) → class ${d.umKv}`
+          : `${d.umSystemKv} kV system Um ${d.actualUmKv} → class ${d.umKv}`;
   const ust = d.stepV == null ? "" : ` · Ust ${round1(d.stepV)} V`;
   const max = d.maxRule === "stated" ? "OS Imax" : "lowest tap";
   const sized =
@@ -1626,7 +1633,9 @@ function basisLineZh(d: DutyBasis): string {
       ? `对地 Um ${d.umKv}（指定）`
       : d.umRule === "neutral_assumed" || d.umRule === "neutral_full"
         ? `中性点 Um ${d.umKv}`
-        : `${d.umSystemKv} kV 系统 Um ${d.actualUmKv} → ${d.umKv} 级`;
+        : d.junctionUm
+          ? `按中压 ${d.junctionUm.mvKv} kV（${d.junctionUm.mvClassKv} 级，不低于 170 且不超高压）→ ${d.umKv} 级`
+          : `${d.umSystemKv} kV 系统 Um ${d.actualUmKv} → ${d.umKv} 级`;
   const ust = d.stepV == null ? "" : ` · Ust ${round1(d.stepV)} V`;
   const max = d.maxRule === "stated" ? "OS Imax" : "最低档";
   const sized =

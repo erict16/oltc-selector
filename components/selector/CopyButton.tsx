@@ -52,8 +52,12 @@ export function CopyButton({
       >
         <SwapIcon copied={copied} />
         <span className="copy-swap-words" aria-live="polite">
-          <span data-on={copied ? undefined : ""}>{t(lang, "copyType")}</span>
-          <span data-on={copied ? "" : undefined}>{t(lang, "copied")}</span>
+          <span data-on={copied ? undefined : ""} aria-hidden={copied || undefined}>
+            {t(lang, "copyType")}
+          </span>
+          <span data-on={copied ? "" : undefined} aria-hidden={!copied || undefined}>
+            {t(lang, "copied")}
+          </span>
         </span>
       </button>
     );

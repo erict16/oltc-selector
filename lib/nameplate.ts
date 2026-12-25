@@ -1428,8 +1428,8 @@ export function parseTenderLine(raw: string): TenderLine | null {
     const mvKv = voltagesKv[1] ?? null;
     if (hvKv == null || mvKv == null) notes.push({ key: "auto_needs_mv" });
     // Range on the HV figure: the tap winding sits at the series/common
-    // junction and carries the HV current (Colin 2026-10-27). Range on the
-    // MV figure: regulating winding in the MV lead (HMR 230/121 kV).
+    // junction and carries the HV current. Range on the
+    // MV figure: regulating winding in the MV lead (e.g. 230/121 kV).
     // "Neutral-end regulation", 中性点调压: taps at the neutral of the common
     // winding (variable flux), one star-point switch. Stated, not guessed.
     const tapPoint: TapPoint = starTap ? "neutral" : tapIndex === 1 ? "auto_mv_line" : "auto_junction";
@@ -1666,7 +1666,9 @@ export function tenderLineSettings(
   }
   const uneven = plus != null && minus != null ? defaultRegulationForRange(plus, minus) : null;
   const earthUm =
-    tl.neutralBilKv != null && tapPoint === "neutral" ? umForEarthInsulation(0, tl.neutralBilKv) : null;
+    tl.neutralBilKv != null && tapPoint === "neutral"
+      ? umForEarthInsulation(0, tl.neutralBilKv, undefined, opts.octc)
+      : null;
   return {
     ok: true,
     s: {

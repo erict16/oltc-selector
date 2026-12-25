@@ -248,8 +248,8 @@ const NEUTRAL_DEFAULT_UM = 72.5;
 
 /**
  * Neutral of a 400 kV-class winding (line class above 363). 2026-11-04
- * audit UM-1: matched-current orders bought 126 on 11 of 13 rows (Turkey
- * BEST/ASTOR/GE/TEIAS, Portugal EFACEC); Brazil 440/500 kV bought 72.5.
+ * audit UM-1: matched-current reference orders took 126 on 11 of 13 rows
+ * (mostly European/Turkish practice); 440/500 kV South American practice took 72.5.
  */
 const NEUTRAL_400KV_UM = 126;
 
@@ -463,7 +463,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       cautionsZh.push(`OS 最大电流 ${fmtA(statedMaxA)} A 低于计算值 ${fmtA(derivedMaxA)} A，视为 −${capPct}% 以下限流，按 OS 值选。`);
       cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is below the calculated ${fmtA(derivedMaxA)} A; treated as current-limited below −${capPct}% and sized on the specified value.`);
     } else if (Number.isFinite(derivedMaxA) && statedMaxA > 1.25 * derivedMaxA) {
-      // E-M250148: OS Imax 577 A = 2.0× rated; delta rows give the line current.
+      // Reference delta row: OS Imax 577 A = 2.0× rated; delta rows give the line current.
       cautionsZh.push(`OS 最大电流 ${fmtA(statedMaxA)} A 远高于计算值 ${fmtA(derivedMaxA)} A，已按 OS 值选，请确认是否填错。`);
       cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is far above the calculated ${fmtA(derivedMaxA)} A; sized on the specified value. Verify against the order specification.`);
     }
@@ -538,33 +538,30 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     umKv = catalogueUmFromRatedKv(spec.hvKv);
     umRule = "auto_hv";
     // 2026-12-18: junction taps sold at 170 on 225 kV, 230/115 kV (training)
-    // and PLN 275/165 kV; one 230/115 kV order (Vietnam) took 252. The HV
-    // class picked a 300 kV DE switch needing a special review for PLN. So
+    // and 275/165 kV; one 230/115 kV reference took 252. The HV
+    // class picked a 300 kV DE switch needing a special review. So
     // the MV class, at least 170, never above the HV class; the other
     // classes stay offered (umChoices) and the card asks to confirm.
     if (spec.tapPoint === "auto_junction") {
       junctionUm = { mvKv: spec.mvKv, mvClassKv: catalogueUmFromRatedKv(spec.mvKv) };
       umKv = Math.min(umKv, Math.max(junctionUm.mvClassKv, AUTO_MV_UM_FLOOR));
     }
-    // Orders split: junction taps 252 (Vietnam 2026-10-27, HMR 230 kV) and
-    // 170 (buyer 250 MVA 225 kV, training 230/115 kV). MV-lead taps were 170
-    // on all four HMR autotransformers (121 and 158 kV MV), never the HV
-    // class. The maker's tap-point insulation decides, so it stays assumed.
     if (spec.tapPoint === "auto_mv_line") {
-      umKv = Math.min(umKv, Math.max(catalogueUmFromRatedKv(spec.mvKv), AUTO_MV_UM_FLOOR));
+      junctionUm = { mvKv: spec.mvKv, mvClassKv: catalogueUmFromRatedKv(spec.mvKv) };
+      umKv = Math.min(umKv, Math.max(junctionUm.mvClassKv, AUTO_MV_UM_FLOOR));
     }
     umAssumed = true;
   } else if (spec.tapPoint === "neutral") {
     umSystemKv = neutralKv;
     const lineClass = catalogueUmFromRatedKv(neutralKv);
-    if (lineClass <= NEUTRAL_DEFAULT_UM) {
+    if (Number.isFinite(lineClass) && lineClass <= NEUTRAL_DEFAULT_UM) {
       umKv = lineClass;
       umRule = "neutral_full";
       // 2026 OS: 36 of 45 star neutrals on 30–40.5 kV windings were sold at
       // 72.5 (Russian and Turkish makers). Keep 40.5 but do not state it as settled.
       if (lineClass === 40.5) umAssumed = true;
     } else {
-      umKv = lineClass > 363 ? NEUTRAL_400KV_UM : NEUTRAL_DEFAULT_UM;
+      umKv = !Number.isFinite(lineClass) || lineClass > 363 ? NEUTRAL_400KV_UM : NEUTRAL_DEFAULT_UM;
       umRule = "neutral_assumed";
       umAssumed = true;
       // The country evidence below is two-winding orders only.
@@ -607,7 +604,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     }
     // 2026-12-18 auto bench: an autotransformer tap at the junction or in the
     // MV line sits at MV potential, so a stated Um is checked against the MV
-    // class (the PLN 275/165 kV order took 170), not the HV class.
+    // class (e.g. 275/165 kV took 170), not the HV class.
     // An assumed neutral class is no rule to fall short of on an
     // autotransformer (a stated 95/38 kV neutral on 400 kV is normal) or
     // above 72.5 on a two-winding one; below 72.5 there still is.
@@ -683,8 +680,9 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
   // 2025–2026 OS: 67 tapped windings on 220 kV class and above, every one
   // CM / CM2 / SHZV, none compound. CV2's 200 kV across-tap limit does not
   // cover a 220 kV regulating winding, neutral end included.
-  const highWinding = !auto && catalogueUmFromRatedKv(spec.tapKv) >= 252;
-  if (neutralEnd) {
+  const tapClass = catalogueUmFromRatedKv(spec.tapKv);
+  const highWinding = !auto && (!Number.isFinite(tapClass) || tapClass >= 252);
+  if (neutralEnd && spec.mva > 0) {
     // The figures are already the worst tap; the flux is in the formulas.
     cautionsZh.push(`中性点调压为变磁通，已按最不利档计算，请用厂家分接表逐档核对。`);
     cautionsEn.push(`Neutral-end regulation operates under variable flux and is sized for the worst-case tap; verify each tap against the transformer tap table.`);
@@ -693,7 +691,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     cautionsEn.push(`Mid-winding: insulation to earth not specified; Um ${umKv} kV selected automatically from the line-end class.`);
   } else if (auto) {
     if (spec.tapPoint === "auto_mv_line" && umRule === "auto_hv") {
-      // 2026-11-04 audit UM-4: the HMR note printed on 400/220 at Um 252.
+      // 2026-11-04 audit UM-4: avoid printing a specific voltage example on any MV line.
       // 2026-12-18 plugin test: the 170 kV line named 230/121 kV on any MV line.
       cautionsZh.push(`未填开关对地绝缘，已自动按开关设备电压 ${umKv} kV 选。`);
       cautionsEn.push(`MV line: insulation to earth not specified; Um ${umKv} kV selected automatically.`);
@@ -703,7 +701,11 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       cautionsZh.push(`未填开关对地绝缘，已自动按开关设备电压 ${umKv} kV 选。`);
       cautionsEn.push(`Series winding MV end: insulation to earth not specified; Um ${umKv} kV selected automatically.`);
     }
-    // 2026-11-04 audit D5 (IEC 60214-2 §7.2.1.4.2): HMR MV-line OS Ust ran
+    if (junctionMvDuty && spec.mva > 0) {
+      cautionsZh.push("当前调压方式为变磁通，已按最不利档计算，请用厂家分接表逐档核对。");
+      cautionsEn.push("Variable flux: sized on the worst tap; check the maker's table.");
+    }
+    // 2026-11-04 audit D5 (IEC 60214-2 §7.2.1.4.2): MV-line OS Ust ran
     // −3.6…+5.7% around nominal. MR General Section 1800061 §2.1/§6.2: size
     // on the maximum Ust, which differs from the rated-tap figure only with
     // variable flux or unequal step turns (its autotransformer example 2
@@ -713,11 +715,12 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     if (!(statedStepV > 0) && derivedStepV != null && !junctionMv) autoStepEstimate = true;
   }
 
-  return {
+    const iec = iecUmFromRatedKv(umSystemKv);
+    return {
     ok: true,
     connection: spec.tapPoint === "neutral" ? "Y" : "D",
     umSystemKv,
-    actualUmKv: iecUmFromRatedKv(umSystemKv),
+    actualUmKv: Number.isFinite(iec) ? iec : Math.round(umSystemKv * 1.1),
     umKv,
     umRule,
     ...(ruleUmKv != null ? { ruleUmKv } : {}),
@@ -731,7 +734,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     dutyA: (basis === "rated" ? ratedA : maxA) * k,
     currentKv,
     currentDivisor,
-    ...(neutralEnd ? { common: neutralEnd.common } : {}),
+    ...(neutralEnd && spec.mva > 0 ? { common: neutralEnd.common } : {}),
     ...(junctionMvDuty ? { junctionMv: junctionMvDuty.junctionMv } : {}),
     stepV,
     calc: {
@@ -807,7 +810,7 @@ export function conflictingDuty(base:DutyBasis|null, current?:number, step?:numb
 /**
  * Autotransformer, junction or MV line, no Ust given. Constant flux, so in
  * theory every step equals the rated-tap figure; makers' tables still run a
- * few per cent over (E-M250131-132: 1397 V calculated, 1477 V maker's
+ * few per cent over (e.g. 1397 V calculated, 1477 V maker's
  * maximum, +5.7 %). Silent when the type covers 6 % more; otherwise names the
  * step voltage where it stops (2026-12-19 Eric: 彻底理解逻辑再写).
  */

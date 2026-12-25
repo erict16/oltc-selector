@@ -15,13 +15,13 @@ import { NumberCombo } from "./NumberCombo";
 import type { FormActions } from "./useFormActions";
 import type { Selection } from "./useSelection";
 
-/** Twelve common transformer ratings; any other is typed. */
+/** Common transformer ratings (including 25 MVA default & auto ratings); any other is typed. */
 const MVA_OPTIONS = [
-  10, 20, 31.5, 40, 50, 63, 100, 150, 180, 240, 360, 500,
+  10, 16, 20, 25, 31.5, 40, 50, 63, 80, 100, 120, 150, 180, 200, 240, 250, 360, 500, 750,
 ] as const;
-/** Twelve round currents up to the catalogue's 3000 A; any other is typed. */
+/** Common catalogue currents up to 3000 A; any other is typed. */
 const CURRENT_MENU_A = [
-  100, 200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 3000,
+  100, 200, 300, 350, 400, 500, 600, 800, 1000, 1200, 1500, 1600, 2000, 2400, 3000,
 ] as const;
 const SAFETY_K_OPTIONS = [
   1, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6, 1.7, 1.8,
@@ -31,7 +31,7 @@ const SAFETY_K_OPTIONS = [
  */
 const STEP_PERCENT_OPTIONS = [0.625, 1, 1.25, 1.5, 1.78, 2, 2.5, 5] as const;
 const TAP_SIDE_OPTIONS = [
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
 ] as const;
 
 /** Card 2: capacity or current, regulation, range, step, phases. */
@@ -106,7 +106,7 @@ export function DutySection({
     <Field
       label={
         currentMode === "capacity"
-          ? t(lang, "transformerMva")
+          ? t(lang, input.phases === "I" ? "transformerMvaBank" : "transformerMva")
           : t(lang, form.currentBasis === "rated" ? "basisRated" : "basisLowest")
       }
     >
@@ -205,14 +205,14 @@ export function DutySection({
       <>
         <Field
           as="div"
-          label={t(lang, "positions")}
+          label={t(lang, "tapSteps")}
         >
           <div className="flex min-w-0 flex-1 gap-1">
               <FieldSelect
                 className={controlClass}
                 value={String(Math.max(0, tapPlus))}
                 onChange={(e) => setTapSide("plus", Number(e.target.value))}
-                aria-label={`${t(lang, "positions")} +`}
+                aria-label={`${t(lang, "tapSteps")} +`}
               >
                 {!(TAP_SIDE_OPTIONS as readonly number[]).includes(Math.max(0, tapPlus)) ? (
                   <option value={String(Math.max(0, tapPlus))}>
@@ -229,7 +229,7 @@ export function DutySection({
                 className={controlClass}
                 value={String(Math.max(0, tapMinus))}
                 onChange={(e) => setTapSide("minus", Number(e.target.value))}
-                aria-label={`${t(lang, "positions")} −`}
+                aria-label={`${t(lang, "tapSteps")} −`}
               >
                 {!(TAP_SIDE_OPTIONS as readonly number[]).includes(Math.max(0, tapMinus)) ? (
                   <option value={String(Math.max(0, tapMinus))}>
@@ -330,7 +330,7 @@ export function DutySection({
     <Field label={t(lang, "safetyK")}>
       <PickOrType
         lang={lang}
-        value={form.safetyK > 0 ? form.safetyK : 1}
+        value={safetyKCustom ? form.safetyK : form.safetyK > 0 ? form.safetyK : 1}
         options={SAFETY_K_OPTIONS}
         optionLabel={(n) => `×${n}`}
         prefix="×"

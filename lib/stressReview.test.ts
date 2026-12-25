@@ -49,7 +49,7 @@ describe("across-tap above every grade", () => {
     expect(r.cautionsZh.join()).toContain("由 B 级升为 C 级");
   });
 
-  it("a typed 252 B with no stated stress stands (sold on E-CM2250216)", () => {
+  it("a typed 252 B with no stated stress stands", () => {
     const r = run({ umKv: 252, throughCurrentA: 500, stepVoltageV: 2500, selectorSize: "B" }).results[0]!;
     expect(r.selectorSize).toBe("B");
     expect(r.model).toBe("CM2III-500Y/252B-10193W");

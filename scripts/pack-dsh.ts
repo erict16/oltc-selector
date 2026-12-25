@@ -31,7 +31,20 @@ const version = versionMatch[1];
  *  below 0.3). A caret on 0.x stops at the next minor: add each one tried. */
 const DSH_RANGE = "^0.2.2-rc.5 || ^0.3.0-rc.1";
 
-const FORBIDDEN = ["listRmb", "basePrices.data.json", "coefficients.ts", "quoteCases", "FOB Shanghai", 'vietnam": 1.1'];
+const FORBIDDEN = ["listRmb", "basePrices.data.json", "coefficients.ts", "quoteCases", "FOB Shanghai", "marketCoefficients"];
+
+if (!process.env.OLTC_SKIP_EMBED_BUILD) {
+  execFileSync(
+    process.platform === "win32" ? "npx.cmd" : "npx",
+    ["next", "build"],
+    {
+      cwd: root,
+      env: { ...process.env, OLTC_EMBED: "1" },
+      stdio: "inherit",
+      shell: process.platform === "win32",
+    },
+  );
+}
 
 const web = path.join(root, "out");
 const embedded = existsSync(path.join(web, "index.html")) &&
@@ -149,5 +162,17 @@ const size = (p: string): number => {
 };
 const zip = path.join(outRoot, `oltc-selector-dsh-${version}.zip`);
 rmSync(zip, { force: true });
-execFileSync("zip", ["-qr", "-X", zip, "oltc-selector-dsh"], { cwd: outRoot });
+if (process.platform === "win32") {
+  execFileSync(
+    "powershell",
+    [
+      "-NoProfile",
+      "-Command",
+      `Compress-Archive -Path 'oltc-selector-dsh' -DestinationPath '${zip.replace(/'/g, "''")}' -Force`,
+    ],
+    { cwd: outRoot },
+  );
+} else {
+  execFileSync("zip", ["-qr", "-X", zip, "oltc-selector-dsh"], { cwd: outRoot });
+}
 console.log(`dsh plugin ${version}: ${(size(dir) / 1e6).toFixed(1)} MB → ${path.relative(root, zip)} (${(statSync(zip).size / 1e6).toFixed(1)} MB)`);

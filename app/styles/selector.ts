@@ -157,7 +157,7 @@ select.row-control,
   padding-right: 2rem;
   background-repeat: no-repeat;
   /* heroicons 24/outline chevron-up-down */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='%235d6b82'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8.25 15 12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='%2371717a'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8.25 15 12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9'/%3E%3C/svg%3E");
   background-size: 1rem;
   background-position: right 0.5rem center;
 }
@@ -314,6 +314,7 @@ select.row-control,
 }
 
 .menu-item[aria-selected="true"] {
+  --selector-weight: 600;
   color: var(--color-accent);
   font-weight: 600;
 }
@@ -444,6 +445,7 @@ select.row-control,
 /* Typed fields: the example text reads at 5.4:1, not Tailwind's half-ink. */
 .row-control::placeholder {
   color: var(--color-muted);
+  -webkit-text-fill-color: var(--color-muted);
   opacity: 1;
 }
 
@@ -650,9 +652,14 @@ select.row-control,
 select.row-control,
 .row-control.menu-btn {
   /* heroicons 24/outline chevron-up-down, quieter */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='%238793a6'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8.25 15 12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='%2371717a'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8.25 15 12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9'/%3E%3C/svg%3E");
   background-size: 0.875rem;
   background-position: right 0.625rem center;
+}
+
+html[data-theme="dark"] select.row-control,
+html[data-theme="dark"] .row-control.menu-btn {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='%23a1a1aa'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8.25 15 12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9'/%3E%3C/svg%3E");
 }
 
 @media (min-width: 640px) {

@@ -86,6 +86,7 @@ function Terminal({
   x,
   y,
   label,
+  subLabel,
   lx,
   ly,
   anchor = "start",
@@ -93,6 +94,7 @@ function Terminal({
   x: number;
   y: number;
   label: string;
+  subLabel?: string;
   lx: number;
   ly: number;
   anchor?: "start" | "end" | "middle";
@@ -107,6 +109,11 @@ function Terminal({
         className="fill-[var(--color-ink)] text-[11px] font-medium tabular-nums"
       >
         {label}
+        {subLabel ? (
+          <tspan x={lx} dy={13}>
+            {subLabel}
+          </tspan>
+        ) : null}
       </text>
     </g>
   );
@@ -241,10 +248,15 @@ function SlotWire({ slot, on }: { slot: TapPoint; on: boolean }) {
 /** Fitted view boxes, by what is drawn: see TransformerSketch. */
 const FITTED = new Map<string, string>();
 
+/** Unified viewBox minimum so two-winding and autotransformer render at the
+ *  exact same physical scale (coil radius, line weight, and font size). */
+const MIN_VIEW_W = 184;
+const MIN_VIEW_H = 236;
+
 function defaultBox(kind: TransformerKind, winding: WindingConnection): string {
-  if (kind === "auto") return "34 -2 190 240";
-  if (winding === "delta") return "34 -2 170 240";
-  return "24 -2 160 240";
+  if (kind === "auto") return `24 -2 ${MIN_VIEW_W} ${MIN_VIEW_H}`;
+  if (winding === "delta") return `18 -2 ${MIN_VIEW_W} ${MIN_VIEW_H}`;
+  return `${X - MIN_VIEW_W / 2} -2 ${MIN_VIEW_W} ${MIN_VIEW_H}`;
 }
 
 export function TransformerSketch({
@@ -279,6 +291,7 @@ export function TransformerSketch({
 
   if (kind === "auto") {
     const row = 116; // MV junction row
+    const mvX = 194; // compact MV terminal x so auto matches two-winding scale cleanly
     const mvEnd = toGlobal("auto_mv_line", 0, SLOT).x;
     body = (
       <>
@@ -295,11 +308,19 @@ export function TransformerSketch({
         <Wire d={`M${X} ${row} H${SLOT_AT.auto_mv_line.x}`} />
         <SlotWire slot="auto_mv_line" on={on("auto_mv_line")} />
         {on("auto_mv_line") ? (
-          <Wire d={`M${pv.x} ${pv.y} H202 V${row - 4.5}`} />
+          <Wire d={`M${pv.x} ${pv.y} H${mvX} V${row - 4.5}`} />
         ) : (
-          <Wire d={`M${mvEnd} ${row} H197.5`} />
+          <Wire d={`M${mvEnd} ${row} H${mvX - 4.5}`} />
         )}
-        <Terminal x={202} y={row} label={`Am ${fmtKv(mvKv)} kV`} lx={208} ly={row + 34} anchor="end" />
+        <Terminal
+          x={mvX}
+          y={row}
+          label="Am"
+          subLabel={`${fmtKv(mvKv)} kV`}
+          lx={mvX}
+          ly={row + 19}
+          anchor="middle"
+        />
         <Node x={on("auto_junction") ? pv.x : X} y={row} />
         <Wire d={`M${X} ${row} V122`} />
         <Winding y={122} loops={3} />
@@ -317,9 +338,9 @@ export function TransformerSketch({
       </>
     );
     labels = {
-      auto_junction: { x: X - 16, y: 88, anchor: "end" },
-      auto_mv_line: { x: 156, y: row + 22, anchor: "end" },
-      neutral: { x: X - 16, y: 184, anchor: "end" },
+      auto_junction: { x: X - 12, y: 88, anchor: "end" },
+      auto_mv_line: { x: 152, y: row + 19, anchor: "middle" },
+      neutral: { x: X - 12, y: 184, anchor: "end" },
     };
   } else {
     const delta = winding === "delta";
@@ -410,14 +431,16 @@ export function TransformerSketch({
         x1 = Math.max(x1, b.x); y1 = Math.max(y1, b.y);
       });
       if (!Number.isFinite(x0)) return;
-      const pad = 8;
+      const pad = 5;
       // A star winding is one spine with a short lead beside it: the spine
       // itself goes in the middle (2026-12-11 Eric, "视觉上还是没居中").
       // Delta and auto have a second column: equal margins both sides.
       const spine = kind !== "auto" && winding !== "delta";
       const cxm = spine ? X : (x0 + x1) / 2;
-      const half = Math.max(cxm - x0, x1 - cxm) + pad;
-      const next = [cxm - half, y0 - pad, 2 * half, y1 - y0 + 2 * pad].map((v) => Math.round(v * 10) / 10).join(" ");
+      const w = Math.max((Math.max(cxm - x0, x1 - cxm) + pad) * 2, MIN_VIEW_W);
+      const h = Math.max(y1 - y0 + 2 * pad, MIN_VIEW_H);
+      const cy = (y0 + y1) / 2;
+      const next = [cxm - w / 2, cy - h / 2, w, h].map((v) => Math.round(v * 10) / 10).join(" ");
       setBox((prev) => (prev === next ? prev : next));
       const fonts = typeof document === "undefined" ? undefined : document.fonts;
       if (!fonts || fonts.status === "loaded") FITTED.set(fitKey, next);

@@ -54,8 +54,10 @@ export function WithstandRows({
   );
   const stated = distances.some((d) => (input[d.li] ?? 0) > 0 || (input[d.pf] ?? 0) > 0);
   const fill = open || stated;
-  const typed = (k: (typeof DISTANCES)[number]["li" | "pf"], n: number) =>
+  const typed = (k: (typeof DISTANCES)[number]["li" | "pf"], n: number) => {
+    setOpen(true);
     patch(k, n > 0 ? n : undefined);
+  };
   return (
     <>
       <Field label={t(lang, "windingInsul")}>

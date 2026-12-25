@@ -8,7 +8,7 @@ import type { SelectInput } from "./types";
  * foot, so a longer list no longer hides it (#133, 2026-12-15).
  */
 export const WINDING_RATED_KV = [
-  33, 35, 66, 69, 110, 115, 132, 138, 150, 220, 230, 330,
+  10, 11, 13.8, 20, 22, 33, 35, 66, 69, 110, 115, 132, 138, 150, 220, 230, 275, 330, 345, 400, 500,
 ] as const;
 
 /** First-paint tap-side Un. 110 kV is the common HV class; star still → Um 72.5. */
@@ -77,7 +77,7 @@ export const UM_LOOKUP_FACTOR = 1.04;
 export function iecUmFromRatedKv(ratedKv: number): number {
   if (!(ratedKv > 0)) return NaN;
   const un = nominalSystemKv(ratedKv);
-  return IEC_UM.find((u) => u >= un * UM_LOOKUP_FACTOR) ?? NaN;
+  return IEC_UM.find((u) => u >= Math.max(ratedKv, un * UM_LOOKUP_FACTOR)) ?? NaN;
 }
 
 /** The catalogue class a stated Um belongs to: 123 → 126, 245 → 252, 24 → 40.5. */

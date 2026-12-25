@@ -40,22 +40,45 @@ export const working = css`
 
 .page .working-icon {
   color: var(--color-muted);
+  transition: color 240ms ease, transform 360ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.page .working.is-open .working-icon {
+  color: var(--color-accent);
+  transform: scale(1.06);
 }
 
 .page .working-chev {
   margin-left: auto;
   color: var(--color-muted);
-  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 380ms cubic-bezier(0.34, 1.36, 0.64, 1), color 200ms ease;
 }
 
 .page .working.is-open .working-chev {
+  color: var(--color-ink);
   transform: rotate(180deg);
 }
 
 .page .working-reveal {
   transition:
-    grid-template-rows 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 240ms ease;
+    grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease-out;
+}
+
+.page .working.is-open .working-reveal {
+  transition:
+    grid-template-rows 520ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 260ms ease;
+}
+
+.page .working-reveal > div {
+  transform: translateY(-12px);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page .working.is-open .working-reveal > div {
+  transform: none;
+  transition: transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .wk-steps {
@@ -227,21 +250,53 @@ export const working = css`
   color: var(--color-ink-2);
 }
 
-/* Keep each title level with its number throughout the reveal. */
+/* Choreographed reveal: dots pop, spine draws downward, formula cards glide up. */
+@keyframes wk-dot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+}
+
+@keyframes wk-spine-in {
+  from {
+    transform: scaleY(0);
+    opacity: 0.4;
+  }
+}
+
 @keyframes wk-in {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.working.is-open .wk-dot {
+  animation: wk-dot-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 55ms + 30ms);
+}
+
+.working.is-open .wk-step:not(:last-child)::before {
+  transform-origin: top center;
+  animation: wk-spine-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 55ms + 90ms);
 }
 
 .working.is-open .wk-main {
-  animation: wk-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i) * 55ms + 80ms);
+  animation: wk-in 440ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i) * 60ms + 65ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .page .working-reveal,
-  .page .working-chev {
+  .page .working-reveal > div,
+  .page .working-chev,
+  .page .working-icon {
     transition: none;
   }
+  .working.is-open .wk-dot,
+  .working.is-open .wk-step:not(:last-child)::before,
   .working.is-open .wk-main {
     animation: none;
   }
@@ -284,24 +339,31 @@ export const working = css`
   }
 }
 
-/* Fit the full comparison in a narrow desktop result column, too. */
-@container (max-width: 31rem) {
+/* Fit the full comparison in a narrow column or phone screen without
+   shrinking desktop formulas that still have plenty of horizontal room. */
+@container (max-width: 28rem) {
   .wk-check {
     padding-inline: .625rem;
   }
   @media (min-width: 640px) {
     .wk-check {
       column-gap: .375rem;
-      grid-template-columns: max-content max-content max-content minmax(5rem, 1fr);
+      grid-template-columns: max-content max-content max-content minmax(4.5rem, 1fr);
     }
     .wk-check .katex {
-      font-size: .9em;
+      font-size: .95em;
     }
   }
-  /* Keep the standard 25 MVA calculation on one line at 375 px.
-     Below that, wrap long chains instead of shrinking every equation. */
+  .wk-share-bar {
+    flex: none;
+    width: 2.5rem;
+  }
+}
+
+@container (max-width: 23rem) {
+  /* Keep the standard 25 MVA calculation on one line at 375 px phone width. */
   .wk-eq .katex {
-    font-size: clamp(.85em, 4.7cqi, .9em);
+    font-size: clamp(.85em, 4.7cqi, .92em);
   }
   .wk-eq {
     scrollbar-width: none;
@@ -326,13 +388,6 @@ export const working = css`
   min-width: 2.5rem;
   max-width: 8rem;
   width: auto;
-}
-
-@container (max-width: 31rem) {
-  .wk-share-bar {
-    flex: none;
-    width: 2.5rem;
-  }
 }
 
 /* One-line chains: wrap after an = sign; a chain that wraps gets more

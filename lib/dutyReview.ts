@@ -179,7 +179,8 @@ export function reviewDuty(
   raw: string,
   lang: Lang,
   assumedUm = false,
-  neutral = false,
+  variableFlux = false,
+  opts: { statedTapTable?: boolean } = {},
 ) {
   const { original, reference, exists } = lookupType(raw);
   const p = parseTypeString(reference ?? original);
@@ -247,11 +248,11 @@ export function reviewDuty(
     table && Object.keys(need).length ? coversInternalTable(table, need) : null;
   const special = !!expected && taps !== expected;
   const nearLimit =
-    i.throughCurrentA >= p.currentA * 0.95 && i.throughCurrentA <= p.currentA;
+    i.throughCurrentA > p.currentA * 0.95 && i.throughCurrentA <= p.currentA;
   const missing = new Set<number>();
   if (i.transformerKind === "auto") missing.add(0);
 
-  if (!i.stepVoltageV || i.transformerKind === "auto" || !kva) missing.add(1);
+  if (!i.stepVoltageV || (i.transformerKind === "auto" && !opts.statedTapTable) || !kva) missing.add(1);
   if (assumedUm || !i.pfKv || !i.bilKv) missing.add(2);
   if (
     internal === null ||
@@ -267,6 +268,7 @@ export function reviewDuty(
   if (nearLimit) missing.add(4);
   if (special || !expected) missing.add(5);
   if (reference) missing.add(8);
+  const noSuffixReg = s.id === "hwdk" || s.id === "cvt" || s.id === "cz";
   const reg = p.tapCode.endsWith("W")
     ? "reversing"
     : p.tapCode.endsWith("G")
@@ -274,7 +276,7 @@ export function reviewDuty(
       : "linear";
   const incompatible =
     i.medium !== s.medium ||
-    reg !== i.regulation ||
+    (!noSuffixReg && reg !== i.regulation) ||
     !s.mounting.includes(i.mounting) ||
     (p.connection && i.connection !== "any" && p.connection !== i.connection) ||
     (i.combinedOnly && s.structure !== "combined") ||
@@ -300,15 +302,13 @@ export function reviewDuty(
     nearLimit,
     reference,
     configurationFits: !incompatible,
-    estimate: neutral ? phrases[lang][9] : undefined,
+    estimate: variableFlux ? phrases[lang][9] : undefined,
     requirements: ids.map((n) => ({
       parameter: phrases[lang][n],
       item: n,
       purpose: purposes[lang][n],
     })),
     pending: ids.map((n) => phrases[lang][n]),
-    // Ready to send to the customer, in the reply's language (2026-12-21:
-    // Chinese answers carried an English request).
     request:
       ({
         zh: "请提供以下资料，以便我们核对分接开关：\n",

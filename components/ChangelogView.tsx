@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useState, type CSSProperties } from "react";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { ACTIVITY_FROM, ACTIVITY_TO, COMMITS_PER_DAY, COMMIT_TOTAL } from "@/lib/activity";
@@ -96,6 +96,9 @@ export function ChangelogView() {
   );
   const days = Math.round((utc(ACTIVITY_TO).getTime() - utc(ACTIVITY_FROM).getTime()) / DAY_MS) + 1;
   const nf = new Intl.NumberFormat(locale(lang));
+  useEffect(() => {
+    document.title = `${t(lang, "changelogTitle")} · ${t(lang, "title")}`;
+  }, [lang]);
   const stats: [number, string][] = [
     [releases.length, t(lang, "statReleases")],
     [COMMIT_TOTAL, t(lang, "statCommits")],
@@ -108,7 +111,7 @@ export function ChangelogView() {
       <TopBar lang={lang} current="changelog" />
 
       <div className="doc-scroll">
-      <main lang={lang} className="log mx-auto w-full">
+      <div lang={lang} className="log mx-auto w-full">
         <header className="log-hero">
           <h1 className="log-title">{t(lang, "changelogTitle")}</h1>
           <p className="log-stats">
@@ -128,7 +131,7 @@ export function ChangelogView() {
         </ol>
 
         <p className="log-born">{t(lang, "changelogBorn")}</p>
-      </main>
+      </div>
 
       <footer className="page-foot">
         <nav aria-label={t(lang, "title")}>

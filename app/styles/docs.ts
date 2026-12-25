@@ -204,7 +204,7 @@ export const docs = css`
 
 .pulse-tip-date {
   font-size: 0.75rem;
-  color: rgb(255 255 255 / 0.65);
+  color: color-mix(in srgb, var(--on-ink) 68%, transparent);
 }
 
 .pulse-tip-n {
@@ -228,7 +228,7 @@ export const docs = css`
   margin-right: 0.25rem;
   padding: 0 0.3125rem;
   border-radius: 4px;
-  background: rgb(255 255 255 / 0.14);
+  background: color-mix(in srgb, var(--on-ink) 14%, transparent);
   font-family: var(--font-mono);
   font-size: 0.75rem;
 }
@@ -737,7 +737,13 @@ export const docs = css`
 .legal-sec {
   padding: 1.75rem 0;
   border-top: 1px solid var(--color-line);
-  scroll-margin-top: 1.5rem;
+  scroll-margin-top: 4.5rem;
+}
+
+@media (min-width: 1024px) {
+  .legal-sec {
+    scroll-margin-top: 1.5rem;
+  }
 }
 
 .legal-sec h2 {

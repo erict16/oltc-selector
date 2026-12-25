@@ -1,5 +1,4 @@
-import { AUTO_MV_UM_FLOOR, type DutyBasis } from "./transformer";
-import { catalogueUmFromRatedKv, nominalSystemKv, UM_LOOKUP_FACTOR } from "./deriveUm";
+import { type DutyBasis } from "./transformer";
 import type { ModelResult, SelectInput } from "./types";
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -210,15 +209,15 @@ export function formulaSteps(
   return out;
 }
 
-/** Web-only presentation. Y means the switch is at the common neutral.
- * Keep the CLI's insulation explanation and all selection cautions intact. */
+/** Web-only presentation. Automatic Y neutral stays concise; explicit earth Um,
+ * D / line-end / mid-winding, and autotransformer taps show the insulation check. */
 export function webFormulaSteps(
   d: DutyBasis,
   input: Pick<SelectInput, "throughCurrentA" | "stepVoltageV">,
   model: Pick<ModelResult, "currentA" | "maxStepVoltageV" | "stepCapacityKva" | "umKv">,
 ): FormulaStep[] {
   const steps = formulaSteps(d, input, model).filter((s) => !s.um);
-  if (!d.ok || d.connection === "Y") return steps;
+  if (!d.ok || (d.connection === "Y" && d.umRule !== "explicit")) return steps;
 
   const tc = "U_{m,TC}";
   const rating = '\\htmlClass{wk-res}{' + model.umKv + '\\ \\mathrm{kV}}';
@@ -230,22 +229,13 @@ export function webFormulaSteps(
     equation = '{U_{m,OS} = ' + kv(d.umKv) + '} \\le {' + tc + ' = ' + rating + '}';
     syms = ["U_{m,OS}", tc];
   } else if (d.umRule === "auto_hv") {
-    // The MV lead and the junction share the same floor and HV cap.
-    const hv = catalogueUmFromRatedKv(d.umSystemKv);
-    const mv = d.junctionUm?.mvClassKv ?? catalogueUmFromRatedKv(d.currentKv);
-    if (![hv, mv].every(Number.isFinite)) return steps;
-    const rule = '\\min(' + hv + ',\\max(' + mv + ',' + AUTO_MV_UM_FLOOR + '))\\ \\mathrm{kV}';
-    equation = required + ' = {' + rule + '} = {' + kv(d.umKv) + '} \\le {' + tc + ' = ' + rating + '}';
+    equation = '{' + required + ' = ' + kv(d.umKv) + '} \\le {' + tc + ' = ' + rating + '}';
     syms = [required, tc];
   } else {
-    // The 4% is the selector's lookup threshold, not a conversion from
-    // nominal voltage straight to an equipment rating.
-    const un = nominalSystemKv(d.umSystemKv);
-    if (![un, d.actualUmKv].every(Number.isFinite)) return steps;
-    const floor = Number((un * UM_LOOKUP_FACTOR).toFixed(6));
-    equation = '{' + UM_LOOKUP_FACTOR + '\\times ' + kv(un) + '} = {' + kv(floor) +
-      '} \\le {U_m = ' + kv(d.actualUmKv) + '} \\le {' + tc + ' = ' + rating + '}';
-    syms = ["U_m", tc];
+    if (![d.umSystemKv, d.actualUmKv].every(Number.isFinite)) return steps;
+    equation = '{U = ' + kv(d.umSystemKv) + '} \\Rightarrow {U_m = ' + kv(d.actualUmKv) +
+      '} \\le {' + tc + ' = ' + rating + '}';
+    syms = ["U", "U_m", tc];
   }
   // Keep the comparison with the chosen type as the final step.
   const check = steps.findIndex((s) => s.id === "check");
@@ -267,9 +257,10 @@ export function formulaLines(
     const name = en ? s.en : s.zh;
     if (s.um) return en ? `**${name}**: ${s.um.text.en}` : `**${name}**：${s.um.text.zh}`;
     if (s.rows) {
-      const rows = s.rows.map(
-        (x) => `${x.left} &\\le ${x.right}${x.share != null ? `\\quad(${Math.round(x.share * 100)}\\,\\%)` : ""}`,
-      );
+      const rows = s.rows.map((x) => {
+        const op = x.share != null && x.share > 1 ? ">" : "\\le";
+        return `${x.left} &${op} ${x.right}${x.share != null ? `\\quad(${Math.round(x.share * 100)}\\,\\%)` : ""}`;
+      });
       return `**${name}**\n$$\\begin{aligned}${rows.join(" \\\\ ")}\\end{aligned}$$`;
     }
     return `**${name}**\n$$${[s.lhs, ...s.rhs!].join(" = ")}$$`;

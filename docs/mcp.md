@@ -4,7 +4,7 @@ For any agent that speaks MCP (ChatGPT, Claude Code, WorkBuddy, an in-house agen
 
 ### Get it
 
-The [MCP page](https://oltc-selector.vercel.app/plugin/) and each [GitHub release](https://github.com/erict16/oltc-selector/releases) have `oltc-mcp-<version>.js` and the Docker image for x86 (`-docker-amd64.tar.gz`) and ARM (`-docker-arm64.tar.gz`). With internet on the server: `docker pull ghcr.io/erict16/oltc-mcp:<version>`, or the npm package (`oltc-mcp` is its second command).
+The [MCP page](https://oltc-selector.vercel.app/plugin/) and each [GitHub release](https://github.com/erict16/oltc-selector/releases) have `oltc-mcp-<version>.js` and the Docker image for x86 (`-docker-amd64.tar.gz`) and ARM (`-docker-arm64.tar.gz`). With internet on the server: `docker pull ghcr.io/erict16/oltc-mcp:<version>`, or the npm package (`oltc-mcp`).
 
 ### Run it
 

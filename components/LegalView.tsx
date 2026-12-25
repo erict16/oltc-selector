@@ -81,12 +81,18 @@ export function LegalView({ page }: { page: "terms" | "privacy" }) {
     return () => io.disconnect();
   }, [page, lang]);
 
+  useEffect(() => {
+    document.title = `${doc.title} · ${t(lang, "title")}`;
+  }, [lang, doc.title]);
+
+  const embed = process.env.NEXT_PUBLIC_EMBED === "1";
+
   return (
     <div className="page doc-page flex w-full min-w-0 flex-1 flex-col">
-      <TopBar lang={lang} current="legal" />
+      {embed ? null : <TopBar lang={lang} current="legal" />}
 
       <div className="doc-scroll">
-        <main lang={lang} className="legal mx-auto w-full">
+        <div lang={lang} className="legal mx-auto w-full">
           <header className="legal-hero">
             <nav className="legal-tabs" aria-label={doc.title}>
               <Link href="/terms/" aria-current={page === "terms" ? "page" : undefined}>
@@ -158,17 +164,21 @@ export function LegalView({ page }: { page: "terms" | "privacy" }) {
               ))}
             </ol>
           </div>
-        </main>
+        </div>
 
         <footer className="page-foot">
           <nav aria-label={t(lang, "title")}>
             <Link href="/">{t(lang, "title")}</Link>
-            <Link href="/plugin/" className="foot-dup">
-              {dshGuide(lang).tab}
-            </Link>
-            <Link href="/changelog/" className="foot-dup">
-              {t(lang, "changelogTitle")}
-            </Link>
+            {embed ? null : (
+              <>
+                <Link href="/plugin/" className="foot-dup">
+                  {dshGuide(lang).tab}
+                </Link>
+                <Link href="/changelog/" className="foot-dup">
+                  {t(lang, "changelogTitle")}
+                </Link>
+              </>
+            )}
           </nav>
         </footer>
       </div>

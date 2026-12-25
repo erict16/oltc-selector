@@ -17,7 +17,7 @@ import type { FormActions } from "./useFormActions";
 import { WithstandRows } from "./WithstandRows";
 
 /** Catalogue Um classes offered when the OS states the switch insulation. */
-const EARTH_UM_OPTIONS = [40.5, 72.5, 126, 145, 170, 252, 300, 363] as const;
+const EARTH_UM_OPTIONS = [12, 17.5, 40.5, 72.5, 126, 145, 170, 252, 300, 363] as const;
 
 /**
  * One spelling for an insulation class everywhere it is picked: the Um plus
@@ -42,6 +42,12 @@ export function TransformerSection({
   const { kind, tapPoint, winding, hvKv, mvKv, autoReg, autoRegLine, windingRatedKv, earthUm } = form;
   const { pickKind, pickTap, pickWinding, setHvKv, setMvKv, setAutoReg, setAutoRegLine, setVoltageKv, setEarthUm } = actions;
   const isOctc = formIsOctc(form);
+  const mounting = form.input.mounting ?? "in_tank";
+  const visibleEarthUmOptions = EARTH_UM_OPTIONS.filter((u) => {
+    if (u === 12) return isOctc || mounting === "dry_type";
+    if (u === 17.5) return mounting === "on_tank";
+    return true;
+  });
   return (
     <section aria-label={t(lang, "transformer")} className="sheet-section">
       {isOctc ? (
@@ -59,7 +65,7 @@ export function TransformerSection({
               onChange={(e) => pickKind(e.target.value as TransformerKind)}
             >
               <option value="two_winding">{t(lang, "kindTwo")}</option>
-              <option value="auto" disabled={isOctc}>
+              <option value="auto">
                 {t(lang, "kindAuto")}
               </option>
             </FieldSelect>
@@ -141,10 +147,10 @@ export function TransformerSection({
               {/* Plain 自动 (2026-12-11 Eric): the Um it resolves to is on the
                   result card. */}
               <option value="0">{t(lang, "earthRuleNone")}</option>
-              {earthUm > 0 && !(EARTH_UM_OPTIONS as readonly number[]).includes(earthUm) ? (
+              {earthUm > 0 && !(visibleEarthUmOptions as readonly number[]).includes(earthUm) ? (
                 <option value={String(earthUm)}>{earthUmLabel(earthUm, isOctc)}</option>
               ) : null}
-              {EARTH_UM_OPTIONS.map((u) => (
+              {visibleEarthUmOptions.map((u) => (
                 <option key={u} value={String(u)}>
                   {earthUmLabel(u, isOctc)}
                 </option>

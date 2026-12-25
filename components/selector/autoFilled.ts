@@ -1,3 +1,4 @@
+import { catalogueUmFromRatedKv } from "@/lib/deriveUm";
 import type { DutyBasis } from "@/lib/transformer";
 import type { reviewDuty } from "@/lib/dutyReview";
 import { parseTypeString } from "@/lib/parseType";
@@ -60,7 +61,8 @@ const OVERLOAD: Record<Lang, string> = {
   id: "Arus pemilihan mendekati batas pengenal; periksa arus beban lebih dan durasinya.",
 };
 
-/** Keep the summary beside the rating and the details in the caution list. */
+/** Keep the top badge strictly for actionable earth-Um confirmation; engineering
+ *  review items (variable flux, overload duration) live in the caution list. */
 export function dutyReminder(
   lang: Lang,
   review: ReturnType<typeof reviewDuty>,
@@ -68,9 +70,14 @@ export function dutyReminder(
   duty: DutyBasis,
 ) {
   const eligible = review && review.status !== "outside" && review.status !== "screened";
-  const assumedEarth = form.kind === "auto" && form.tapPoint !== "neutral" && duty.umAssumed;
+  const hvClass = form.hvKv > 0 ? catalogueUmFromRatedKv(form.hvKv) : 0;
+  const assumedEarth =
+    form.kind === "auto" &&
+    form.tapPoint !== "neutral" &&
+    duty.umAssumed &&
+    (!Number.isFinite(hvClass) || duty.umKv < hvClass - 0.01);
   return {
-    show: !!eligible && (review.nearLimit || !!duty.common || assumedEarth),
+    show: !!eligible && assumedEarth,
     overload: eligible && review.nearLimit ? OVERLOAD[lang] : null,
   };
 }

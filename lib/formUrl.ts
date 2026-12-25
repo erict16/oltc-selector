@@ -85,7 +85,7 @@ const tapRange: Codec<ParsedTapRange | null> = {
   },
 };
 
-type TopKey = Exclude<keyof FormState, "input" | "lineRead" | "lineFailed">;
+type TopKey = Exclude<keyof FormState, "input" | "lineRead">;
 type TopSpec = { [K in TopKey]: [short: string, codec: Codec<FormState[K]>] };
 
 const REGULATION = oneOf("reversing", "coarse_fine", "linear");
@@ -116,8 +116,6 @@ const TOP: TopSpec = {
   osImaxA: ["oi", num(100000)],
   osUstV: ["ou", num(100000)],
   market: ["mk", text(/^[A-Z]{0,3}$/)],
-  everRead: ["er", optional(bool)],
-  phasesByLine: ["pl", optional(bool)],
   stepStated: ["ss", optional(bool)],
   oltcRegulation: ["or", REGULATION],
 };

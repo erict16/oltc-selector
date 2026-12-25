@@ -67,8 +67,9 @@ export function applyTheme(t: Theme): void {
   const d = document.documentElement;
   if (d.dataset.theme !== t) d.dataset.theme = t;
   d.style.colorScheme = t;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", THEME_BAR[t]);
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    meta.setAttribute("content", THEME_BAR[t]);
+  });
 }
 
 /**

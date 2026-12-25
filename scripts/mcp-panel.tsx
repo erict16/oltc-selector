@@ -7,9 +7,12 @@ import {
 } from "@modelcontextprotocol/ext-apps";
 import { LangProvider } from "@/components/LangProvider";
 import { SelectorApp } from "@/components/SelectorApp";
+import { getLatestFormHash, setLatestFormHash } from "@/components/selector/useFormUrl";
 import { APP_VERSION } from "@/lib/appVersion";
+import { isNaming } from "@/lib/domesticModel";
 import { setAppLang, type Lang } from "@/lib/i18n";
 import { applyTheme, type Theme } from "@/lib/theme";
+import { setTypeNaming } from "@/lib/typeNaming";
 
 const COPY = {
   zh: {
@@ -30,14 +33,21 @@ const COPY = {
 type PanelLang = keyof typeof COPY;
 
 function applyHash(web: string) {
-  const next = web ? `#${web.replace(/^#/, "")}` : "";
+  const clean = web.replace(/^#/, "");
+  const next = clean ? `#${clean}` : "";
+  setLatestFormHash(clean);
   if (window.location.hash !== next) {
     try {
       window.history.replaceState(null, "", next || window.location.pathname);
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
     } catch {
-      window.location.hash = next;
+      try {
+        window.location.hash = next;
+      } catch {
+        /* sandboxed srcdoc iframe */
+      }
+      window.dispatchEvent(new CustomEvent("oltc-selector:set-hash", { detail: clean }));
     }
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
   }
 }
 
@@ -56,11 +66,13 @@ function McpPanelRoot() {
         web?: unknown;
         model?: unknown;
         lang?: unknown;
+        naming?: unknown;
       } | null;
       if (!sc) return;
       const nextLang: PanelLang = sc.lang === "en" ? "en" : "zh";
       setLang(nextLang);
       setAppLang(nextLang as Lang);
+      setTypeNaming(isNaming(sc.naming) ? sc.naming : null);
       setModel(typeof sc.model === "string" ? sc.model : "");
       if (typeof sc.web === "string") {
         applyHash(sc.web);
@@ -93,7 +105,7 @@ function McpPanelRoot() {
 
   const send = async () => {
     if (!canSend || state === "sending") return;
-    const hash = window.location.hash.replace(/^#/, "");
+    const hash = getLatestFormHash() || window.location.hash.replace(/^#/, "");
     const c = COPY[lang];
     setState("sending");
     try {

@@ -120,7 +120,7 @@ describe("autotransformer tapped at the series/common junction", () => {
 });
 
 describe("autotransformer tapped in the MV line lead", () => {
-  // HMR-UETM / SVEL / PMTT: 121 kV and 158 kV MV-lead taps all sold Um 170.
+  // Reference MV-lead taps (121 kV and 158 kV) all sold Um 170.
   it("carries MV current and takes Um 170, assumed", () => {
     const d = deriveDuty(
       spec({ kind: "auto", tapPoint: "auto_mv_line", mva: 250, hvKv: 230, mvKv: 121 }),

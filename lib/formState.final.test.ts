@@ -13,7 +13,6 @@ import {
   editStepPct,
   formSelectInput,
   pickKind,
-  pickPhases,
   pickPm,
   pickRegulation,
   readLine,
@@ -100,42 +99,6 @@ describe("UI-12: 调压方式 keeps an even live range", () => {
   });
 });
 
-describe("UI-13: a failed read does not keep a single-phase line's phases", () => {
-  const ONE = "Type: single phase; rating 100 MVA; 400±8x1.25%/132 kV";
-  const BAD = "transformer for substation 3";
-
-  it.each([
-    ["40 MVA 132±8x1.25%/33 kV YNd11", "CV2III-350Y/72.5-10193W"],
-    ["20 MVA 33±8x1.25%/11 kV Dyn11", "CV2III-350D/40.5-10193W"],
-  ])("single-phase, failed, then '%s': phases III and %s, as the CLI", (L, model) => {
-    let f = readLine(INITIAL_FORM, ONE);
-    expect(f.input.phases).toBe("I");
-    expect(web(f).model).toBe("SHZVI-600/126D-10193W");
-    f = readLine(f, BAD);
-    expect(f.lineFailed).toBe("lineFail");
-    f = readLine(f, L);
-    expect(f.input.phases).toBe("III");
-    expect(web(f).model).toBe(model);
-    expectSame(web(f), cli(["--line", L]));
-  });
-
-  it("also after the 333 MVA single-phase line, and in 无载", () => {
-    const T05 =
-      "333 MVA single-phase 500/220 kV, 500 kV ±13x1.25%, regulation at the neutral point; OLTC to ground LI1050/AC460; Imax 1377.33 A";
-    const L = "40 MVA 132±8x1.25%/33 kV YNd11";
-    expect(readLine(readLine(readLine(INITIAL_FORM, T05), BAD), L).input.phases).toBe("III");
-    const off = readLine(readLine(readLine(toOctc(INITIAL_FORM), ONE), BAD), L);
-    expect(off.input.phases).toBe("III");
-  });
-
-  it("phases I picked by hand after a three-phase read stays I", () => {
-    let f = readLine(INITIAL_FORM, "40 MVA 132±8x1.25%/33 kV YNd11");
-    f = pickPhases(f, "I");
-    expect(f.phasesByLine).toBe(false);
-    expect(toOctc(f).input.phases).toBe("I");
-  });
-});
-
 describe("UI-14: a hand-entered autotransformer survives 无载 → 有载", () => {
   const auto125 = (): FormState => ({
     ...pickKind(INITIAL_FORM, "auto"),
@@ -167,21 +130,6 @@ describe("UI-14: a hand-entered autotransformer survives 无载 → 有载", () 
     const back = toOltc(toOctc(f));
     expect(back.kind).toBe("auto");
     expect(web(back)).toEqual(web(f));
-  });
-});
-
-describe("UI-15: a failed read drops the previous line's earth Um", () => {
-  it("neutral-BIL line, failed read, 25 MVA 115 kV by hand: CV2III-350Y/72.5-10193W, as the CLI (was 40.5)", () => {
-    let f = readLine(INITIAL_FORM, "40 MVA 132±8x1.25%/33 kV YNd11, neutral BIL 170 kV");
-    expect(f.earthUm).toBe(40.5);
-    expect(web(f).model).toBe("CV2III-350Y/40.5-10193W");
-    f = readLine(f, "Transformer T2: 115±8x1.25%/11 kV YNd11");
-    expect(f.lineFailed).toBe("lineFail");
-    expect(f.earthUm).toBe(0);
-    f = { ...f, transformerMva: 25, mvaCustom: true, windingRatedKv: 115 };
-    expect(web(f).model).toBe("CV2III-350Y/72.5-10193W");
-    expect(web(f).um).toBe(72.5);
-    expectSame(web(f), cli(["--line", "25 MVA 115±8x1.25%/11 kV YNd11"]));
   });
 });
 
@@ -217,20 +165,18 @@ describe("ENGINE-12 on the web: a picked or read step is stated", () => {
 // ── Property: never a stale value ─────────────────────────────────────────
 type Op =
   | { k: "read"; line: string }
-  | { k: "fail" }
   | { k: "toOctc" }
   | { k: "toOltc" }
   | { k: "kind"; kind: TransformerKind }
   | { k: "reg"; reg: Regulation }
   | { k: "step"; pct: number };
 
-const FAIL_LINE = "transformer for substation 3";
 const KINDS: TransformerKind[] = ["two_winding", "auto"];
 const REGS: Regulation[] = ["reversing", "coarse_fine", "linear"];
 const STEPS = [1, 1.25, 1.5, 1.78, 2, 2.5];
 const SPECIAL_LINES = AUDIT_CASE_LINES.filter((L) => {
   const f = readLine(INITIAL_FORM, L);
-  return f.lineFailed === false && (f.kind === "auto" || f.input.phases === "I");
+  return f.lineRead != null && (f.kind === "auto" || f.input.phases === "I");
 });
 
 function mulberry32(seed: number): () => number {
@@ -252,12 +198,11 @@ function randomOps(rnd: () => number): Op[] {
     const r = rnd();
     // Half the reads from the few lines that read as auto or single-phase:
     // they carry the fields a later line could inherit.
-    if (r < 0.3) ops.push({ k: "read", line: pick(rnd() < 0.5 ? SPECIAL_LINES : AUDIT_CASE_LINES) });
-    else if (r < 0.4) ops.push({ k: "fail" });
-    else if (r < 0.52) ops.push({ k: "toOctc" });
-    else if (r < 0.64) ops.push({ k: "toOltc" });
-    else if (r < 0.76) ops.push({ k: "kind", kind: pick(KINDS) });
-    else if (r < 0.88) ops.push({ k: "reg", reg: pick(REGS) });
+    if (r < 0.35) ops.push({ k: "read", line: pick(rnd() < 0.5 ? SPECIAL_LINES : AUDIT_CASE_LINES) });
+    else if (r < 0.48) ops.push({ k: "toOctc" });
+    else if (r < 0.61) ops.push({ k: "toOltc" });
+    else if (r < 0.74) ops.push({ k: "kind", kind: pick(KINDS) });
+    else if (r < 0.87) ops.push({ k: "reg", reg: pick(REGS) });
     else ops.push({ k: "step", pct: pick(STEPS) });
   }
   return ops;
@@ -267,8 +212,6 @@ function apply(f: FormState, op: Op): FormState {
   switch (op.k) {
     case "read":
       return readLine(f, op.line);
-    case "fail":
-      return readLine(f, FAIL_LINE);
     case "toOctc":
       return toOctc(f);
     case "toOltc":
@@ -299,8 +242,9 @@ describe("property: reads and switches never leave a stale value in the duty", (
       let f = INITIAL_FORM;
       let lastGood = -1;
       ops.forEach((op, i) => {
+        const prev = f;
         f = apply(f, op);
-        if (op.k === "read" && f.lineFailed === false && f.lineRead != null) lastGood = i;
+        if (op.k === "read" && f !== prev && f.lineRead != null) lastGood = i;
       });
       const got = formSelectInput(f);
       if (!got.ok) continue; // reports an error: allowed
@@ -308,7 +252,7 @@ describe("property: reads and switches never leave a stale value in the duty", (
       // line read, at the same point. No other line was ever in this form.
       let g = INITIAL_FORM;
       ops.forEach((op, i) => {
-        if (op.k === "read" || op.k === "fail") {
+        if (op.k === "read") {
           if (i === lastGood) g = apply(g, op);
           return;
         }

@@ -116,7 +116,8 @@ async function pageBase(): Promise<{ base: string }> {
 
 /** The page on a form, with the type names and the scheme it should use. */
 function pageUrl(base: string, naming: string, lang: string | null, theme: HostTheme, web: string): string {
-  return `${base}?${lang ? `lang=${lang}&` : ""}naming=${naming}&theme=${theme}#${web}`;
+  const from = base === PUBLIC_PAGE ? "from=plugin&" : "";
+  return `${base}?${from}${lang ? `lang=${lang}&` : ""}naming=${naming}&theme=${theme}#${web}`;
 }
 
 type HostTheme = "light" | "dark";

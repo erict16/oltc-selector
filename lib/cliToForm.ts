@@ -57,7 +57,7 @@ function rawValue(argv: readonly string[], ...flags: string[]): string | undefin
 export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState {
   let f: FormState = INITIAL_FORM;
   const line = rawValue(argv, "--line", "--nameplate");
-  if (line) f = readLine(f, line);
+  if (line) f = readLine(f, line, args.octc);
   const given = (k: string) => args.given.has(k);
   // A range the CLI read out of --line is already on the form from readLine:
   // laying it again went through the +a/−b path (±3 → the ±4 row) and the
@@ -78,10 +78,10 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     f = setCurrentEntry(f, "capacity");
     f = setField(setField(f, "transformerMva", args.mva), "mvaCustom", true);
     if (args.kind !== "auto" && args.kv != null) f = setVoltageKv(setVoltageEntry(f, "winding"), args.kv);
+    if (args.kind !== "auto" && args.winding) f = pickWinding(f, args.winding);
     if (given("tap") || given("winding") || args.kind === "auto") f = pickTap(f, cliTapPoint(args));
     // --um beside a capacity: the switch's Um to earth (dropped before 2026-12-12).
     if (args.um != null && own("--um") && given("um")) f = setField(f, "earthUm", args.um);
-    if (args.kind !== "auto" && args.winding) f = pickWinding(f, args.winding);
   } else if (args.iu != null) {
     // The page has no bare Um entry: a typed Um becomes the usual rated
     // voltage of that class, with the Um itself as the insulation to earth.
@@ -92,7 +92,9 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
       (args.um != null ? (RATED_FOR_UM[args.um] ?? Math.max(1, Math.round(args.um / 1.15))) : undefined);
     if (kv != null) f = setVoltageKv(setVoltageEntry(f, "winding"), kv);
     if (args.um != null && own("--um") && given("um")) f = setField(f, "earthUm", args.um);
-    if (args.kind !== "auto") {
+    if (args.kind === "auto") {
+      if (given("tap")) f = pickTap(f, cliTapPoint(args));
+    } else {
       const winding = args.winding ?? (args.conn === "D" ? "delta" : "star");
       f = pickTap(pickWinding(f, winding), cliTapPoint(args));
     }
@@ -104,18 +106,29 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   // Only a typed ±N: the CLI fills ±8 by default, which would undo the ±2
   // off-circuit default toOctc just laid (panel showed 18x17E, 2026-12-12).
   if (args.pm != null && own("--pm") && (given("pm") || !args.octc)) f = pickPm(f, String(args.pm));
-  if (args.positions != null && own("--positions")) {
-    // The ±N whose brochure row has these positions (27 on G is ±13), as the
-    // CLI reads --positions; a bare count left the ±8 row (10193G, 2026-12-12).
+  if (args.positions != null && (own("--pos") || own("--positions"))) {
+    // Match (positions, mid) across both mid=3 and mid=1; for linear/OCTC even
+    // counts, lay an asymmetric +ceil/−floor range so total positions stay exact.
     const pos = args.positions;
     const reg = f.input.regulation;
     const straight = isOctc(f) || reg === "linear";
-    const n = given("pm")
-      ? undefined
-      : straight
-        ? (pos - 1) / 2
-        : [...Array(40).keys()].find((k) => k > 0 && geometryForPm(k, reg).positions === pos);
-    if (n != null && Number.isInteger(n) && n > 0) f = pickPm(f, String(n));
+    if (straight && !given("pm")) {
+      if (pos >= 2) {
+        const plus = Math.ceil((pos - 1) / 2);
+        const minus = Math.floor((pos - 1) / 2);
+        f = commitRange({ ...f, pm: "" }, plus, minus, args.stepPct ?? f.stepPercentPct);
+      }
+    } else if (!given("pm")) {
+      const matchDefault = [...Array(40).keys()].find((k) => k > 0 && geometryForPm(k, reg).positions === pos);
+      if (matchDefault != null) {
+        f = pickPm(f, String(matchDefault));
+      } else {
+        const matchMid1 = [...Array(40).keys()].find((k) => k > 0 && geometryForPm(k, reg, 1).positions === pos);
+        if (matchMid1 != null) {
+          f = applyMid(pickPm(f, String(matchMid1)), "1");
+        }
+      }
+    }
     f = patchInput(f, "positions", pos);
   }
   if (args.mid != null && own("--mid")) f = applyMid(f, String(args.mid));
@@ -123,7 +136,9 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   if (args.range && own("--range")) f = commitRange({ ...f, pm: "" }, args.range.plus, args.range.minus, args.stepPct ?? f.stepPercentPct);
   else if (args.minus != null && own("--minus")) f = commitRange({ ...f, pm: "" }, f.tapPlus, args.minus, args.stepPct ?? f.stepPercentPct);
   if (args.ust != null) {
-    if (args.mva != null) f = setField(f, "osUstV", args.ust);
+    if (args.ust <= 0) {
+      f = editStepPct(f, 0, true);
+    } else if (args.mva != null) f = setField(f, "osUstV", args.ust);
     else if (f.windingRatedKv > 0) {
       // Current entry: the page derives Ust from the step % and its own
       // voltages (an autotransformer's HV/MV, not the rated kV: 500 V came
@@ -141,7 +156,14 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
         if (!(got > 0) || Math.abs(got - args.ust) < 0.05) break;
         pct *= args.ust / got;
       }
-      f = editStepPct(f, pct, true);
+      const candidate = editStepPct(f, pct, true);
+      if (formSelectInput(candidate).ok) {
+        f = candidate;
+      } else {
+        // High Ust on a low-kV --iu job (e.g. 3000 V at 40.5 kV) would push
+        // minusSteps * pct >= 100%; pass stepVoltageV directly with step % cleared.
+        f = patchInput(editStepPct(f, 0, true), "stepVoltageV", args.ust);
+      }
     }
   }
   if (args.osImax != null) f = setField(f, "osImaxA", args.osImax);
@@ -160,10 +182,14 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   }
   if (args.series) f = patchInput(f, "octcSeries", args.series);
   // The page has no contact field: it follows the ± range (6x5 = five positions, ±2).
-  const contact = args.contact?.match(/^\d+x(\d+)/);
+  const contact = args.contact?.trim().match(/^\d+[x×*✕](\d+)/i);
   if (args.octc && contact) {
-    const half = Math.floor((Number(contact[1]) - 1) / 2);
-    if (half > 0) f = commitRange(f, half, half, args.stepPct ?? f.stepPercentPct);
+    const pos = Number(contact[1]);
+    if (pos >= 2) {
+      const plus = Math.ceil((pos - 1) / 2);
+      const minus = Math.floor((pos - 1) / 2);
+      f = commitRange(f, plus, minus, args.stepPct ?? f.stepPercentPct);
+    }
   }
   // --grade is a choice under 绕组绝缘水平 again (2026-12-18).
   const insul: Array<[keyof CliArgs, Parameters<typeof patchInput>[1]]> = [

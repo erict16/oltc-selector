@@ -251,6 +251,7 @@ export function NumberCombo({
           // (2026-12-12 Eric: "为啥…必须要点后面的那个小icon").
           // A second click closes it and lets go, as a menu does.
           onClick: (e) => {
+            if (editing) return;
             if (closedOnDown.current) {
               closedOnDown.current = false;
               e.currentTarget.blur();

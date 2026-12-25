@@ -1755,7 +1755,7 @@ describe("2026 OS — other options + list axes", () => {
     );
   });
 
-  // 2026-11-04 audit D2: E-CV2260277 (603.75 A) shipped on CV2-600 under a
+  // 2026-11-04 audit D2: 603.75 A reference shipped on CV2-600 under a
   // 1% tolerance IEC does not give. It is one of only 2 such sales; the
   // engine now takes the next rating that covers.
   it("603.75 A / 72.5 Δ does not sit on CV2-600 (no 1% tolerance)", () => {

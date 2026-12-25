@@ -330,6 +330,8 @@ export function transformerTapsFromCode(tail: string): number | null {
   if (wg) return Number(wg[2]) - Number(wg[3]) + 1;
   const lin = /^(\d{2})(\d{2})0$/.exec(tail);
   if (lin) return Number(lin[2]);
+  const cvt = /^09(\d{2})$/.exec(tail);
+  if (cvt) return Number(cvt[1]);
   if (/^\d{1,2}$/.test(tail)) return Number(tail);
   return null;
 }
@@ -417,7 +419,7 @@ export function resolveTapFields(input: {
     const n = input.plusMinusSteps;
     const allowed = midOptionsFor(n, reg);
     // 2026-11-04: ±7 G has no Fig. 3-3 row. pitchFor gave 16151G; the maker sold
-    // 10173G (E-M260167-168, E-V260105-109, E-CV2260346). ±4…±6 G: no evidence.
+    // 10173G on reference orders. ±4…±6 G: no evidence.
     if (reg === "coarse_fine" && n === 7 && !allowed.length) {
       return {
         positions: 17,

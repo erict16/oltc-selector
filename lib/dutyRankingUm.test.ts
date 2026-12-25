@@ -89,7 +89,7 @@ describe("D1 OS Imax on the capacity path", () => {
     expect(cliJson(`${JOB_115} --os-imax 351 --oil`).model).not.toMatch(/-350Y/);
   });
 
-  it("vacuum gives CV2III-350Y, as sold (E-CV2250095-096)", () => {
+  it("vacuum gives CV2III-350Y, as sold", () => {
     expect(cliJson(`${JOB_115} --imax 334`).model).toBe("CV2III-350Y/72.5-10191W");
   });
 
@@ -130,7 +130,7 @@ describe("D2 no 1% over-rating tolerance", () => {
     expect(out.results.every((r) => r.currentA >= 351)).toBe(true);
   });
 
-  it("353 A Δ 40.5 G → CV2III-600D (E-CV2250480-487)", () => {
+  it("353 A Δ 40.5 G → CV2III-600D", () => {
     const r = cli("--iu 353 --um 40.5 --conn D --reg G --pm 9 --ust 350");
     expect(r.out.split("\n")[0]).toBe("CV2III-600D/40.5-10191G");
   });
@@ -148,7 +148,7 @@ describe("D3 OS Ust is a floor and the basis shows it", () => {
     expect(j.cautions.join()).toContain("像是线电压");
   });
 
-  it("69 kV line value 862.5 V: caution, primary unchanged (E-CV2250254)", () => {
+  it("69 kV line value 862.5 V: caution, primary unchanged", () => {
     const j = cliJson("--mva 20 --kv 69 --tap neutral --pm 8 --step-pct 1.25 --ust 862.5");
     expect(j.model).toBe("CV2III-350Y/72.5-10193W");
     expect(j.cautions.join()).toContain("像是线电压");
@@ -178,7 +178,7 @@ describe("D5 variable flux on autotransformers", () => {
     expect(cliJson(`${tight} --ust 3175`).cautions.join()).not.toContain("自耦变额定档级电压");
   });
 
-  it("--ust 1477 is the maker's Ust_max (E-M250131-132): used, caution gone", () => {
+  it("--ust 1477 is the maker's Ust_max: used, caution gone", () => {
     const j = cliJson(`${AUTO} --ust 1477`);
     expect(j.basis?.stepV).toBe(1477);
     expect(j.cautions.join()).not.toContain("自耦变额定档级电压");
@@ -243,7 +243,7 @@ describe("FAM-2 / FAM-3 SHZV on high tapped windings", () => {
     expect(run({ ...w225, throughCurrentA: 571 }).results[0]!.seriesCode).toBe("SHZV");
   });
 
-  it("423 A stays CM2III-500Y (E-CM2260140); 433 A (Q01 duty) is past the line", () => {
+  it("423 A stays CM2III-500Y; 433 A (Q01 duty) is past the line", () => {
     expect(run({ ...w225, throughCurrentA: 423 }).results[0]!.model).toMatch(/^CM2III-500Y/);
     expect(run({ ...w225, throughCurrentA: 433 }).results[0]!.seriesCode).toBe("SHZV");
   });
@@ -301,7 +301,7 @@ describe("UM-1 400 kV-class neutral → 126 assumed", () => {
     expect(umChoices(deriveDuty(s), s)[0]).toBe(72.5);
   });
 
-  it("CLI 125 MVA 400 kV ±13 G gives a /126 type (E-SHZV260107-108)", () => {
+  it("CLI 125 MVA 400 kV ±13 G gives a /126 type", () => {
     expect(cli("--mva 125 --kv 400 --tap neutral --pm 13 --reg G").out.split("\n")[0]).toMatch(/\/126/);
   });
 

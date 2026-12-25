@@ -137,8 +137,7 @@ const SELECTOR_SIZES_BY_UM: Record<number, SelectorSize[]> = {
   126: ["B", "C", "D", "DE"],
   145: ["C", "D", "DE"],
   170: ["B", "C", "D", "DE"],
-  // 252 B and 300 D: sold (3× 252B, e.g. CM2III-500Y/252B on E-CM2250216;
-  // 3xSHZVI-1200/300D on E-SHZV260102). The Um default stays the auto floor.
+  // 252 B and 300 D: sold in 3-phase and single-phase designs. The Um default stays the auto floor.
   252: ["B", "C", "D", "DE"],
   300: ["D", "DE"],
   363: ["DE"],
@@ -1216,6 +1215,29 @@ export function pickSelectorSize(
  * BIL / PF to earth. A neutral or line end above the class is a higher Um,
  * not a stronger selector grade. Null when nothing in the table covers it.
  */
+export function minFamilyEarthUm(
+  bilKv?: number,
+  pfKv?: number,
+  octc = false,
+): number | null {
+  const needBil = bilKv ?? 0;
+  const needPf = pfKv ?? 0;
+  const table = octc ? OCTC_EARTH_INSULATION : EARTH_INSULATION;
+  const classes = Object.keys(table)
+    .map(Number)
+    .sort((a, b) => a - b);
+  const fams = SERIES.filter((s) => (s.dutyKind === "octc") === octc);
+  for (const u of classes) {
+    if (fams.some((s) => {
+      const e = earthInsulationFor(u, octc, s.id);
+      return Boolean(e && e.bil >= needBil && e.pf >= needPf);
+    })) {
+      return u;
+    }
+  }
+  return null;
+}
+
 export function umForEarthInsulation(
   umKv: number,
   bilKv?: number,
@@ -1410,9 +1432,10 @@ export function resolveWslCageSize(
           : requested
       : null;
   const startIdx = typed ? Math.max(0, WSL_CAGE_ORDER.indexOf(typed)) : 0;
+  const tableUm = um === 145 ? 126 : um === 363 ? 252 : um === 40.5 ? 12 : um;
   for (let i = startIdx; i < WSL_CAGE_ORDER.length; i++) {
     const cand = WSL_CAGE_ORDER[i]!;
-    const w = wslAcrossTapWithstand(cand, pos, um, currentA, roman);
+    const w = wslAcrossTapWithstand(cand, pos, tableUm, currentA, roman);
     if (!w) continue;
     if (needALi > 0 && w.li < needALi) continue;
     if (needAPf > 0 && w.pf < needAPf) continue;

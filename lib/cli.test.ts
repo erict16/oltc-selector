@@ -370,7 +370,7 @@ describe("oltc CLI uneven ranges and tender lines", () => {
     const b = json(["--line", "65MVA 150+7-10x1.5%/20kV YNd11"]).basis;
     expect([b.maxA, b.stepV]).toEqual([294.3, 1299]);
     expect(json(["--line", "370MVA 275+12-8x1.25%/33kV YNd11"]).basis.maxA).toBe(863.1);
-    // E-CV2250412 (WEG): sold CV2III-600Y/40.5-10193W at OS 369.15 A
+    // Reference order: sold CV2III-600Y/40.5-10193W at OS 369.15 A
     const weg = json(["--line", "7.5MVA 13.8+4-12x1.25%/0.44kV YNd11"]);
     expect([weg.model, weg.basis.maxA]).toEqual(["CV2III-600Y/40.5-10193W", 369.1]);
   });
@@ -439,7 +439,7 @@ describe("oltc CLI uneven ranges and tender lines", () => {
     const a = json(["--line", "333 MVA single-phase 500/220 kV, 500 kV ±13x1.25%, regulation at the neutral point"]);
     // 500 kV-class neutral: Um 126 assumed (UM-1, 11 of 13 orders).
     // 2026-11-04 r2 ORDERS-1: 330 kV-class neutral one grade up, C → D (T05;
-    // E-SHZVG250001 HMR-PMTT single-phase was sold 126DE).
+    // Reference single-phase order was sold 126DE).
     expect(a.model).toBe("SHZVI-2400/126D-14271W");
     expect(a.basis.maxA).toBe(1377.4); // tender Imax 1377.33 A
   });

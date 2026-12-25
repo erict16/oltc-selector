@@ -12,14 +12,12 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { APP_VERSION } from "../../lib/appVersion";
 import { webHashFromArgv } from "../../lib/cliToForm";
-import { bothNames, displayModel, isNaming, type Naming } from "../../lib/domesticModel";
-import { selectOltc } from "../../lib/engine";
-import { formSelectInput } from "../../lib/formState";
-import { decodeForm } from "../../lib/formUrl";
+import { isNaming, type Naming } from "../../lib/domesticModel";
 import {
   EXPLAIN_DESCRIPTION,
   EXPLAIN_SHAPE,
   explainType,
+  readSelectorPanel,
   runSelect,
   SELECT_DESCRIPTION,
   SELECT_SHAPE,
@@ -129,32 +127,8 @@ const PANEL_SHAPE = {
 };
 
 /** The type for the form the user left in the panel. */
-function readPanel(web: string, naming: Naming = "domestic"): Json {
-  // "default": the panel sent the untouched form, whose link is empty.
-  const { form } = decodeForm(web === "default" ? "" : web.replace(/^#/, ""));
-  const sized = formSelectInput(form);
-  if (!sized.ok) {
-    const why = "msgKey" in sized ? sized.msgKey : (sized.duty.errorEn ?? "");
-    return { ok: false, version: APP_VERSION, errors: [why], web };
-  }
-  const out = selectOltc(sized.input);
-  const best = out.results[0];
-  const name = (m: string) => displayModel(m, naming);
-  return {
-    ok: best != null,
-    version: APP_VERSION,
-    naming,
-    model: best ? name(best.model) : null,
-    ...(best ? bothNames(best.model) : { modelExport: null, modelDomestic: null }),
-    alts: out.results.slice(1, 4).map((r) => name(r.model)),
-    throughCurrentA: sized.input.throughCurrentA,
-    umKv: sized.input.umKv,
-    stepVoltageV: sized.input.stepVoltageV ?? null,
-    why: best?.reasonsZh ?? [],
-    cautions: best?.cautionsZh ?? [],
-    errors: out.errorsZh,
-    web,
-  };
+function readPanel(web: string, naming: Naming = "domestic", lang: "zh" | "en" = "zh"): Json {
+  return readSelectorPanel({ web, naming, lang }, { includeUpdateCheck: false });
 }
 
 export const panelTool: ToolDef = {
@@ -180,7 +154,8 @@ export const panelTool: ToolDef = {
   isConcurrencySafe: () => true,
   async execute(args) {
     const a = parse(PANEL_SHAPE, args);
-    return readPanel(a.web, isNaming(a.naming) ? a.naming : "domestic");
+    const lang = a.lang === "en" ? "en" : "zh";
+    return readPanel(a.web, isNaming(a.naming) ? a.naming : lang === "en" ? "export" : "domestic", lang);
   },
 };
 
@@ -193,6 +168,7 @@ const TYPES: Record<string, string> = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".ico": "image/x-icon",
+  ".ttf": "font/ttf",
   ".webp": "image/webp",
   ".woff2": "font/woff2",
   ".woff": "font/woff",

@@ -96,7 +96,7 @@ select:open {
    scrollbar takes space on one route and a pane owns it on another.
    Keep the device safe areas already applied by body. */
 .topbar {
-  width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  width: 100%;
   flex-shrink: 0;
   border-bottom: 1px solid var(--color-card-rule);
   background: var(--surface);
@@ -405,7 +405,7 @@ select:open {
 @media (min-width: 1024px) {
   /* Terms and privacy sit in the card's foot here, so no row is left
      under the columns. */
-  .page-foot {
+  .page .page-foot {
     display: none;
   }
 }
@@ -600,7 +600,7 @@ html.lang-wait body {
   display: inline-flex;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .doc-page .page-foot .foot-dup {
     display: none;
   }

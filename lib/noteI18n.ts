@@ -35,6 +35,15 @@ const REVIEW_ITEM: Record<keyof Tr, Array<[string, string]>> = {
 
 const RULES: Rule[] = [
   [
+    /^Variable flux: sized on the worst tap; check the maker's table\.$/,
+    () => ({
+      vi: `Từ thông biến thiên: tính theo nấc bất lợi nhất; hãy đối chiếu bảng nấc của nhà sản xuất.`,
+      es: `Flujo variable: calculado en la toma más desfavorable; compruebe la tabla de tomas del fabricante.`,
+      tr: `Değişken akı: en elverişsiz kademeye göre hesaplandı; üreticinin kademe tablosunu kontrol edin.`,
+      id: `Fluks variabel: dihitung pada tap terberat; periksa tabel tap pabrikan.`,
+    }),
+  ],
+  [
     /^CVT is catalogued for linear regulation only; engineering confirmation is required for this regulation mode\.$/,
     () => ({
       vi: `CVT trong catalogue chỉ có kiểu điều chỉnh tuyến tính; cần bộ phận kỹ thuật xác nhận cho chế độ điều chỉnh này.`,

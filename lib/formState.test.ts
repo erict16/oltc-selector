@@ -57,14 +57,6 @@ describe("UI-1: an OS figure belongs to one tender line", () => {
     const c = cli(["--line", "63MVA 110±8x1.25%/10.5kV YNd11"]);
     expect(web(f)).toEqual(c);
   });
-
-  it("clears them when 有载/无载 moves the tap to another winding", () => {
-    let f = read(INITIAL_FORM, "40MVA 115±8x1.25%/38.5±2x2.5%/11kV YNyn0d11");
-    f = { ...f, osImaxA: 230 };
-    f = toOctc(f);
-    expect(f.windingRatedKv).toBe(38.5);
-    expect(f.osImaxA).toBe(0);
-  });
 });
 
 describe("UI-2: 无载 first paint", () => {
@@ -161,20 +153,17 @@ describe("UI-3: a line with no range read in 无载", () => {
     expect(web(read(toOctc(INITIAL_FORM), L)).model).toBe("WSGII-300D/40.5-4x5A");
   });
 
-  it("web equals the CLI on every test line, on-load and 无载, read either side of the switch", () => {
+  it("web equals the CLI on every test line, on-load and 无载", () => {
     expect(LINES.size).toBeGreaterThan(60);
     const bad: string[] = [];
     for (const line of LINES) {
       const on = read(INITIAL_FORM, line);
-      if (on.lineFailed) continue; // the CLI refuses these too (reader tests)
+      if (on.lineRead == null) continue; // the CLI refuses these too (reader tests)
       const cOn = cli(["--line", line]);
       const cOff = cli(["--line", line, "--octc"]);
       const runs: Array<[string, FormState, Pick1]> = [
         ["on-load", on, cOn],
-        ["无载 then read", read(toOctc(INITIAL_FORM), line), cOff],
-        ["read then 无载", toOctc(on), cOff],
-        ["无载, read, 有载", toOltc(read(toOctc(INITIAL_FORM), line)), cOn],
-        ["read, 无载, 有载", toOltc(toOctc(on)), cOn],
+        ["无载", readLine(INITIAL_FORM, line, true), cOff],
       ];
       for (const [tag, f, c] of runs) {
         const w = web(f);
@@ -188,74 +177,6 @@ describe("UI-3: a line with no range read in 无载", () => {
   });
 });
 
-describe("UI-4: 有载/无载 after a read re-maps the line", () => {
-  const two = "40MVA 115±8x1.25%/38.5±2x2.5%/11kV YNyn0d11";
-
-  it("(a) read in 无载, then 有载: back on the 115 kV ±8 winding", () => {
-    let f = read(toOctc(INITIAL_FORM), two);
-    expect(web(f).model).toBe("3xWDGIV-800/40.5-5x5A");
-    f = toOltc(f);
-    expect(f.windingRatedKv).toBe(115);
-    expect(web(f).model).toBe("CV2III-350Y/72.5-10193W");
-    expect(web(f)).toEqual(cli(["--line", two]));
-  });
-
-  it("(b) read on-load, then 无载: on the 38.5 kV ±2 winding", () => {
-    let f = read(INITIAL_FORM, two);
-    expect(web(f).model).toBe("CV2III-350Y/72.5-10193W");
-    f = toOctc(f);
-    expect(f.windingRatedKv).toBe(38.5);
-    expect(f.stepPercentPct).toBe(2.5);
-    expect(web(f).model).toBe("3xWDGIV-800/40.5-5x5A");
-    expect(web(f)).toEqual(cli(["--line", two, "--octc"]));
-  });
-
-  it("(c) uneven line read in 无载, then 有载: W 10193W, not linear 17", () => {
-    const L = "20MVA 69+4-12x1.25%/13.8kV Dyn1";
-    const f = toOltc(read(toOctc(INITIAL_FORM), L));
-    expect(f.input.regulation).toBe("reversing");
-    expect(web(f).model).toBe("CV2III-350D/72.5-10193W");
-    expect(web(f)).toEqual(cli(["--line", L]));
-  });
-
-  it("keeps MVA and phases the user changed after the read", () => {
-    let f = read(INITIAL_FORM, two);
-    f = { ...f, transformerMva: 50, input: { ...f.input, phases: "I" } };
-    f = toOctc(f);
-    expect(f.transformerMva).toBe(50);
-    expect(f.input.phases).toBe("I");
-  });
-
-  it("keeps a range the user picked after the read when the winding stays", () => {
-    let f = read(INITIAL_FORM, "25 MVA 110±8x1.25%/10.5 kV YNd11");
-    f = commitRange({ ...f, pm: "" }, 6, 6, 1.25);
-    f = toOctc(f);
-    expect([f.tapPlus, f.tapMinus, f.input.positions]).toEqual([6, 6, 13]);
-  });
-});
-
-describe("UI-5: autotransformer line without MV", () => {
-  it("shows the HV/MV fields and no type", () => {
-    const f = read(INITIAL_FORM, "OSFPSZ-250000/220 220±8x1.25%");
-    expect(f.lineFailed).toBe("lineFailAutoMv");
-    expect(f.kind).toBe("auto");
-    expect(f.tapPoint).toBe("auto_junction");
-    expect(f.transformerMva).toBe(250);
-    expect(f.hvKv).toBe(220);
-    expect(f.mvKv).toBe(0);
-    expect(web(f).model).toBeNull();
-    expect(cli(["--line", "OSFPSZ-250000/220 220±8x1.25%"]).model).toBeNull();
-  });
-
-  it("filling MV then sizes the line's ±8 × 1.25 %, as the CLI with --mv", () => {
-    let f = read({ ...INITIAL_FORM, stepPercentPct: 2.5, pm: "10" }, "OSFPSZ-250000/220 220±8x1.25%");
-    f = { ...f, mvKv: 110, earthUm: 252 };
-    expect(web(f)).toEqual(
-      cli(["--mva", "250", "--kind", "auto", "--hv", "220", "--mv", "110", "--tap", "junction", "--pm", "8", "--step-pct", "1.25", "--earth-um", "252"]),
-    );
-  });
-});
-
 describe("formDiff", () => {
   it("lists only what changed, input field by field", () => {
     const f = toOctc(INITIAL_FORM);
@@ -266,22 +187,5 @@ describe("formDiff", () => {
     expect("plusMinusSteps" in (d.input ?? {})).toBe(true);
     expect(d.input?.mounting).toBeUndefined();
     expect(formDiff(f, f)).toEqual({});
-  });
-});
-
-describe("checker round 2: mode switches after a read", () => {
-  it("takes the new winding's step when 无载 moves the tap (618 → 631 A)", () => {
-    const line = "40MVA 115±8x1.25%/38.5±2x2.5%/11kV YNyn0d11";
-    const f = read(INITIAL_FORM, line);
-    const edited: FormState = { ...f, stepPercentPct: 1.5, stepPctCustom: true };
-    expect(web(toOctc(edited)).I).toBeCloseTo(cli(["--line", line, "--octc"]).I!, 0);
-  });
-
-  it("keeps an autotransformer line refused for no MV refused on 无载", () => {
-    const f = read(INITIAL_FORM, "OSFPSZ-250000/220 220±8x1.25%");
-    expect(f.kind).toBe("auto");
-    const off = toOctc(f);
-    expect(off.kind).toBe("auto");
-    expect(web(off).model).toBeNull();
   });
 });

@@ -62,7 +62,7 @@ export function parseTypeString(raw: string): TypeParts | null {
     };
   }
   const re =
-    /^(?:(\d+)x)?([A-Z][A-Z0-9]*?)(III|II|I)-(\d+)([YD])?\/(\d+(?:\.\d+)?)([BCDE]+)?-(\d+[WG0]?)$/;
+    /^(?:(\d+)x)?([A-Z][A-Z0-9-]*?)(III|II|I)-(\d+)([YD])?\/(\d+(?:\.\d+)?)([BCDE]+)?-(\d+[WG0]?)$/;
   const m = t.match(re);
   if (!m) return null;
   return {

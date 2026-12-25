@@ -12,6 +12,7 @@
  * release number, so results can say a newer one is out (#114). OLTC_NO_UPDATE_CHECK=1
  * turns that off; offline it is silent.
  */
+import { timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -63,12 +64,25 @@ function sendJson(res: ServerResponse, status: number, body: unknown) {
   res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
 }
 
+class BodyTooLargeError extends Error {}
+
+function tokenMatches(got: string | undefined, expected: string): boolean {
+  const want = `Bearer ${expected}`;
+  if (!got) return false;
+  const a = Buffer.from(got, "utf8");
+  const b = Buffer.from(want, "utf8");
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 async function readBody(req: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const c of req) {
     size += (c as Buffer).length;
-    if (size > 1_000_000) throw new Error("body too large");
+    if (size > 1_000_000) {
+      req.destroy();
+      throw new BodyTooLargeError("body too large");
+    }
     chunks.push(c as Buffer);
   }
   const text = Buffer.concat(chunks).toString("utf8");
@@ -78,10 +92,15 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
 function serveHttp({ port, host }: Opts) {
   const token = process.env.OLTC_MCP_TOKEN;
   const http = createServer(async (req, res) => {
-    const url = new URL(req.url ?? "/", "http://localhost");
+    let url: URL;
+    try {
+      url = new URL(req.url ?? "/", "http://localhost");
+    } catch {
+      return sendJson(res, 400, { error: "malformed URL" });
+    }
     if (url.pathname === "/healthz") return sendJson(res, 200, { ok: true, version: APP_VERSION });
     if (url.pathname !== "/mcp") return sendJson(res, 404, { error: "not found; the endpoint is /mcp" });
-    if (token && req.headers.authorization !== `Bearer ${token}`) {
+    if (token && !tokenMatches(req.headers.authorization, token)) {
       return sendJson(res, 401, { jsonrpc: "2.0", error: { code: -32001, message: "Unauthorized" }, id: null });
     }
     // Stateless: one server and transport per request, nothing kept between calls.
@@ -91,7 +110,10 @@ function serveHttp({ port, host }: Opts) {
     let body: unknown;
     try {
       body = await readBody(req);
-    } catch {
+    } catch (e) {
+      if (e instanceof BodyTooLargeError) {
+        return sendJson(res, 413, { jsonrpc: "2.0", error: { code: -32000, message: "Payload too large" }, id: null });
+      }
       return sendJson(res, 400, { jsonrpc: "2.0", error: { code: -32700, message: "Parse error" }, id: null });
     }
     const server = createOltcServer();

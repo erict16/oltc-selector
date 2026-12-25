@@ -1,0 +1,187 @@
+import { earthInsulationFor } from "./catalog";
+import type { Lang } from "./types";
+
+export type SanityCheckInput = {
+  kind?: "two_winding" | "auto";
+  phases?: "I" | "II" | "III";
+  mva?: number;
+  hv?: number;
+  mv?: number;
+  kv?: number;
+  iu?: number;
+  osImax?: number;
+  ust?: number;
+  pm?: number;
+  plus?: number;
+  minus?: number;
+  stepPct?: number;
+  earthUm?: number;
+  earthLi?: number;
+  earthAc?: number;
+  acrossLi?: number;
+  acrossAc?: number;
+  a1Li?: number;
+  a1Ac?: number;
+  bLi?: number;
+  bAc?: number;
+  c1Li?: number;
+  c1Ac?: number;
+  c2Li?: number;
+  c2Ac?: number;
+  octc?: boolean;
+  /** Engine-derived rated & max current (when capacity path was used). */
+  calcRatedA?: number;
+  calcMaxA?: number;
+  calcStepV?: number | null;
+};
+
+export type DataWarning = {
+  code:
+    | "li_below_ac"
+    | "a1_above_a"
+    | "a_above_earth"
+    | "phase_bank_mismatch"
+    | "os_current_deviation"
+    | "ust_magnitude"
+    | "range_over_25pct"
+    | "earth_um_withstand_conflict"
+    | "auto_ratio_unusual";
+  zh: string;
+  en: string;
+};
+
+/**
+ * High-precision physics & engineering sanity checks on customer-supplied RFQ / OS
+ * parameters. Never alters the selection silently; returns actionable warnings so
+ * the AI agent can alert the user before quoting on bad customer data.
+ */
+export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
+  const out: DataWarning[] = [];
+
+  // 1. LI vs AC swapped (AC >= LI is physically impossible on any insulation distance).
+  const pairs: Array<[string, string, number | undefined, number | undefined]> = [
+    ["对地绝缘", "earth insulation", inp.earthLi, inp.earthAc],
+    ["调压绕组首末端间 a", "across-tap (a)", inp.acrossLi, inp.acrossAc],
+    ["调压级间 a1", "adjacent-step (a1)", inp.a1Li, inp.a1Ac],
+    ["相间 b", "phase-to-phase (b)", inp.bLi, inp.bAc],
+    ["粗细调同相 c1", "coarse-fine same-phase (c1)", inp.c1Li, inp.c1Ac],
+    ["粗细调相间 c2", "coarse-fine phase-to-phase (c2)", inp.c2Li, inp.c2Ac],
+  ];
+  for (const [zhName, enName, li, ac] of pairs) {
+    if (li != null && li > 0 && ac != null && ac > 0 && ac >= li) {
+      out.push({
+        code: "li_below_ac",
+        zh: `客户数据疑误：${zhName}的工频耐压（${ac} kV）不低于雷电冲击（${li} kV），疑似 LI 与 AC 填反，请向客户核实。`,
+        en: `Possible customer data error: ${enName} AC (${ac} kV) ≥ LI (${li} kV). LI and AC may be swapped — verify with the customer.`,
+      });
+    }
+  }
+
+  // 2. a1 (adjacent step) > a (entire tap winding) is physically impossible.
+  if (
+    (inp.a1Li && inp.acrossLi && inp.a1Li > inp.acrossLi) ||
+    (inp.a1Ac && inp.acrossAc && inp.a1Ac > inp.acrossAc)
+  ) {
+    out.push({
+      code: "a1_above_a",
+      zh: "客户数据疑误：调压级间耐压 a1 高于整个调压绕组首末端间耐压 a，疑似 a 与 a1 填反或填错，请向客户核实。",
+      en: "Possible customer data error: adjacent-step withstand (a1) exceeds across-tap withstand (a). Verify the order sheet.",
+    });
+  }
+
+  // 3. Across-tap withstand a higher than earth withstand (rare outside series transformers).
+  if (
+    (inp.acrossLi && inp.earthLi && inp.acrossLi > inp.earthLi) ||
+    (inp.acrossAc && inp.earthAc && inp.acrossAc > inp.earthAc)
+  ) {
+    out.push({
+      code: "a_above_earth",
+      zh: "客户数据疑误：调压绕组纵绝缘 a 高于对地绝缘耐压，常规电力变罕见，请向客户核实是否填串列。",
+      en: "Possible customer data error: across-tap withstand (a) exceeds earth withstand. Verify the order sheet columns.",
+    });
+  }
+
+  // 4. Single-phase vs 3-phase bank MVA / line-vs-phase voltage confusion (3× or √3× ratio).
+  if (inp.osImax && inp.osImax > 0 && inp.calcMaxA && inp.calcMaxA > 0) {
+    const ratio = inp.osImax / inp.calcMaxA;
+    const near = (x: number, target: number) => Math.abs(x - target) / target <= 0.12;
+    if (near(ratio, 3) || near(ratio, 1 / 3)) {
+      out.push({
+        code: "phase_bank_mismatch",
+        zh: `客户数据疑误：给定最大电流 ${inp.osImax} A 与容量推算值 ${Math.round(inp.calcMaxA)} A 相差约 3 倍，极可能是单相容量与三相组容量口径混淆，请先核实。`,
+        en: `Possible customer data error: stated Imax (${inp.osImax} A) differs by ~3× from calculated ${Math.round(inp.calcMaxA)} A — likely single-phase vs 3-phase bank MVA confusion.`,
+      });
+    } else if (near(ratio, Math.SQRT1_2 * Math.SQRT2 * Math.sqrt(3)) || near(ratio, 1 / Math.sqrt(3))) {
+      out.push({
+        code: "phase_bank_mismatch",
+        zh: `客户数据疑误：给定最大电流 ${inp.osImax} A 与容量推算值 ${Math.round(inp.calcMaxA)} A 相差约 √3 倍，疑似相电压与线电压口径混淆，请先核实。`,
+        en: `Possible customer data error: stated Imax (${inp.osImax} A) differs by ~√3× from calculated ${Math.round(inp.calcMaxA)} A — likely phase vs line voltage confusion.`,
+      });
+    } else if (inp.calcRatedA && inp.osImax < inp.calcMaxA * 0.88 && inp.osImax >= inp.calcRatedA * 0.95) {
+      out.push({
+        code: "os_current_deviation",
+        zh: `数据核对提示：客户给的电流 ${inp.osImax} A 接近额定电流（${Math.round(inp.calcRatedA)} A），但明显低于最负分接电流（${Math.round(inp.calcMaxA)} A），请确认客户给的是否为额定电流而非最大通过电流。`,
+        en: `Data check: stated current (${inp.osImax} A) is close to rated (${Math.round(inp.calcRatedA)} A) but well below lowest-tap (${Math.round(inp.calcMaxA)} A) — confirm whether the customer gave rated current instead of Imax.`,
+      });
+    }
+  }
+
+  // 5. Total regulation range > 25% (often customer typed total ±10% as per-step 10%).
+  if (inp.stepPct && inp.stepPct > 0) {
+    const plus = inp.plus ?? inp.pm ?? 0;
+    const minus = inp.minus ?? inp.pm ?? 0;
+    const maxSide = Math.max(plus, minus);
+    if (maxSide > 0 && maxSide * inp.stepPct > 25.5) {
+      out.push({
+        code: "range_over_25pct",
+        zh: `客户数据疑误：单边总调压幅度达 ${(maxSide * inp.stepPct).toFixed(1)}%（${maxSide} 级 × ${inp.stepPct}%），常规变压器罕见超 ±25%，请核实客户是否把总调压范围错填成了每级百分比。`,
+        en: `Possible customer data error: one-sided tap range is ${(maxSide * inp.stepPct).toFixed(1)}% (${maxSide} × ${inp.stepPct}%). Check if total range was entered as per-step %.`,
+      });
+    }
+  }
+
+  // 6. Step voltage obvious order-of-magnitude typo (e.g. 1.5 kV typed as 15 V or 15000 V).
+  if (!inp.octc && inp.ust && inp.ust > 0) {
+    if (inp.ust < 50 || inp.ust > 8000) {
+      out.push({
+        code: "ust_magnitude",
+        zh: `客户数据疑误：级电压 Ust = ${inp.ust} V 超出常规有载开关数量级（通常 100–6000 V），疑似单位（V / kV）或小数点填错，请核实。`,
+        en: `Possible customer data error: step voltage Ust = ${inp.ust} V is outside typical OLTC magnitude (100–6000 V). Check V vs kV or decimal point.`,
+      });
+    }
+  }
+
+  // 7. Earth Um vs stated Earth LI/AC mismatch (e.g. Um 72.5 with LI 550).
+  if (inp.earthUm && inp.earthUm > 0 && ((inp.earthLi ?? 0) > 0 || (inp.earthAc ?? 0) > 0)) {
+    const table = earthInsulationFor(inp.earthUm, !!inp.octc);
+    if (table) {
+      const liOver = inp.earthLi && inp.earthLi > table.bil * 1.15;
+      const acOver = inp.earthAc && inp.earthAc > table.pf * 1.15;
+      if (liOver || acOver) {
+        out.push({
+          code: "earth_um_withstand_conflict",
+          zh: `客户数据疑误：指定对地 Um ${inp.earthUm} kV（标准耐压 ${table.pf}/${table.bil} kV）与所填对地耐压（AC ${inp.earthAc ?? "—"} / LI ${inp.earthLi ?? "—"} kV）明显冲突，请向客户核实以哪项为准。`,
+          en: `Possible customer data error: stated earth Um ${inp.earthUm} kV (${table.pf}/${table.bil} kV) conflicts with stated earth withstand (AC ${inp.earthAc ?? "—"} / LI ${inp.earthLi ?? "—"} kV). Verify with the customer.`,
+        });
+      }
+    }
+  }
+
+  // 8. Autotransformer HV/MV ratio unusual (< 1.05 or > 5 — often tertiary LV voltage entered as MV).
+  if (inp.kind === "auto" && inp.hv && inp.hv > 0 && inp.mv && inp.mv > 0) {
+    const r = inp.hv / inp.mv;
+    if (r < 1.05 || r > 5) {
+      out.push({
+        code: "auto_ratio_unusual",
+        zh: `客户数据疑误：自耦变高/中压变比 ${inp.hv}/${inp.mv} kV（比值 ${r.toFixed(2)}）超出常规范围（1.1–4.5），请核实中压是否误填成了低压第三绕组电压。`,
+        en: `Possible customer data error: autotransformer HV/MV ratio ${inp.hv}/${inp.mv} kV (${r.toFixed(2)}) is unusual (typically 1.1–4.5) — check if tertiary LV voltage was entered as MV.`,
+      });
+    }
+  }
+
+  return out;
+}
+
+export function formatDataWarnings(warnings: DataWarning[], lang: Lang): string[] {
+  return warnings.map((w) => (lang === "zh" ? w.zh : w.en));
+}

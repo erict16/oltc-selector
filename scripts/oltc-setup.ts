@@ -132,17 +132,29 @@ export function planSetup(
 
 const isWin = process.platform === "win32";
 
+function quoteWin(arg: string): string {
+  const safe = arg.replace(/%/g, "%%");
+  return /[\s"&|<>^()%]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+}
+
 function run(cmd: string, args: string[], quiet = false) {
-  const r = spawnSync(cmd, args, {
-    encoding: "utf8",
-    shell: isWin,
-    stdio: quiet ? "pipe" : ["ignore", "inherit", "inherit"],
-  });
+  const r = spawnSync(
+    isWin ? quoteWin(cmd) : cmd,
+    isWin ? args.map(quoteWin) : args,
+    {
+      encoding: "utf8",
+      shell: isWin,
+      stdio: quiet ? "pipe" : ["ignore", "inherit", "inherit"],
+    },
+  );
   return { ok: r.status === 0, out: `${r.stdout ?? ""}${r.stderr ?? ""}`, missing: !!r.error || r.status === 127 };
 }
 
 function has(cmd: string): boolean {
-  const r = spawnSync(isWin ? "where" : "which", [cmd], { stdio: "ignore", shell: isWin });
+  const r = spawnSync(isWin ? "where" : "which", [isWin ? quoteWin(cmd) : cmd], {
+    stdio: "ignore",
+    shell: isWin,
+  });
   return r.status === 0;
 }
 
@@ -192,7 +204,14 @@ export async function runSetup(argv: string[], binFile: string): Promise<number>
       out(SETUP_HELP);
       return 0;
     }
-    if (a === "--profile") profile = argv[++i];
+    if (a === "--profile") {
+      const val = argv[++i];
+      if (!val || !/^[A-Za-z0-9._-]+$/.test(val)) {
+        err("--profile requires a valid profile name (letters, digits, ., _, -).");
+        return 1;
+      }
+      profile = val;
+    }
     else if ((SETUP_AGENTS as readonly string[]).includes(a.toLowerCase())) agent = a.toLowerCase() as SetupAgent;
     else if (a === "claude-code") agent = "claude";
     else if (a === "deepseek") agent = "dsh";

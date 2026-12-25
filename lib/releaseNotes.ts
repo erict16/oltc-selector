@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.5.9": { day: "2026-12-25" },
   "3.5.8": { day: "2026-12-23" },
   "3.5.7": { day: "2026-12-22" },
   "3.5.6": { day: "2026-12-22" },
@@ -67,6 +68,26 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
     {
+      version: "3.5.9",
+      date: "2026-12",
+      title: "自耦变对地绝缘提醒更精准，修复多处选型与交互问题",
+      groups: [
+        { kind: "new", items: [
+          "用 AI 选型插件选型时，会自动识别耐压倒挂、单三相容量不符等数据异常。",
+        ] },
+        { kind: "imp", items: [
+          "自耦变仅在未指定对地绝缘且低于高压等级时提示待确认，选定后立即消除。",
+          "补齐常用电压、25 MVA 与 350 A 选项，单相按容量时标明三相组容量。",
+          "横屏大屏下计算过程默认展开，步骤依次渐显；窄屏与插件侧边栏仍默认收起。",
+        ] },
+        { kind: "fix", items: [
+          "单边调压、无载中性点耐压及 AI 选型插件连续选型时的计算不再算偏。",
+          "AI 选型插件与侧边栏同步档数、自耦变位置、命名及深色配色，结果一致。",
+          "修正数值修改、清空耐压误收起、页面打印排版及接线图加载跳动。",
+        ] },
+      ],
+    },
+    {
       version: "3.5.8",
       date: "2026-12",
       title: "多语种选型文案重写，修正型号标识与多项选型细节",
@@ -90,7 +111,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "imp", items: [
           "中等宽度屏幕下，接线图会自动放大填满右侧空间，比例更协调。",
           "调淡了负荷占比的蓝色，更新记录图表恢复之前的天蓝配色。",
-          "收紧了主型号上方的留白，其他可选只保留换用，底部浮条上下居中。",
+          "收紧了主型号上方留白，其他可选只保留「换用」，底部型号上下居中。",
         ] },
         { kind: "fix", items: [
           "切离粗细调时自动清掉 c1 和 c2 耐压，不再隐藏继续生效。",
@@ -117,7 +138,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "imp", items: [
           "AI 选型插件选完不再附带网页链接，计算过程在面板或网页里看。",
-          "AI 插件助手页换了新演示视频：把 DeepSeek Harness 换成了 Antigravity，并增加了计算过程的展示。",
+          "AI 选型插件页换了新演示视频：演示环境从 DeepSeek Harness 换成了 Antigravity，并补充了计算过程的展示。",
         ] },
       ],
     },
@@ -138,7 +159,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "fix", items: [
           "电位电阻的提醒改成说清要提供什么：调压绕组布置和电容。",
-          "下拉菜单打开时直接停在当前值，不再先跳一下，展开收起更顺滑。",
+          "打开选项列表时直接停在当前值，不再先跳一下，展开收起更顺滑。",
           "按电流填写的自耦变，打开选型链接时型号与 AI 选型插件的回答一致了。",
           "填 123 kV 等 IEC 电压时，按所属等级比较，不再误报低于系统等级。",
           "用中文对话时，AI 选型插件列出的待补资料也用中文。",
@@ -606,6 +627,26 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   en: [
     {
+      version: "3.5.9",
+      date: "2026-12",
+      title: "Sharper autotransformer prompts, data checks, and bug fixes",
+      groups: [
+        { kind: "new", items: [
+          "The AI Agent Plugin flags bad input data such as swapped AC/LI or 3× MVA.",
+        ] },
+        { kind: "imp", items: [
+          "Autotransformer Um prompts show only below HV class and clear once chosen.",
+          "Added 10–22 and 275–500 kV, 25 MVA, 350 A, and 3-phase bank MVA on 1-phase.",
+          "Working opens by default on wide screens and stays folded on narrow panels.",
+        ] },
+        { kind: "fix", items: [
+          "Fixed unilateral taps, OCTC neutral BIL, and consecutive AI plugin runs.",
+          "The AI Agent Plugin and panel sync positions, naming, and dark theme colors.",
+          "Fixed number edits, withstand collapse, print layout, and diagram jump.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.8",
       date: "2026-12",
       title: "Rewritten multi-language copy and selection logic fixes",
@@ -617,7 +658,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Two-winding duties now derive Um directly from stated earth withstands.",
           "Mid-winding marks Um as assumed and lists alternate Um classes in MCP.",
-          "Added capacity-mode cautions for 1- and 2-phase duties and missing i18n.",
+          "Added 1- and 2-phase capacity cautions and filled in missing translations.",
         ] },
       ],
     },
@@ -644,7 +685,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "Switching to compound, on-tank, dry, or reactor clears the selector grade.",
-          "Scrolling on phones skips full-page rerenders and document-height locks.",
+          "Scrolling on phones skips full-page redraws, so pages glide smoothly.",
           "Fractions, equals signs, and results now share one baseline on Safari.",
         ] },
       ],
@@ -677,7 +718,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "fix", items: [
           "The tie-in resistor note now asks for the winding layout and capacitances.",
-          "Dropdowns open on the current value without a jump, and move smoothly.",
+          "Option lists now open directly on the current value without jumping.",
           "Autotransformers entered by current now open the same type on the page as in the AI Agent Plugin’s answer.",
           "A stated IEC Um such as 123 kV is compared by its class and no longer reported as too low.",
           "In Chinese chats, the AI Agent Plugin lists the missing data in Chinese.",
@@ -1149,6 +1190,26 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.5.9",
+      date: "2026-12",
+      title: "Nhắc Um tự ngẫu chính xác hơn, kiểm tra dữ liệu và sửa lỗi",
+      groups: [
+        { kind: "new", items: [
+          "Plugin AI tự cảnh báo dữ liệu bất thường như đảo AC/LI hay lệch 3× MVA.",
+        ] },
+        { kind: "imp", items: [
+          "Tự ngẫu chỉ nhắc Um đất khi chưa nhập và thấp hơn cao áp, tắt ngay khi chọn.",
+          "Thêm 10–22, 275–500 kV, 25 MVA, 350 A và ghi rõ công suất tổ 3 pha ở 1 pha.",
+          "Cách tính tự mở trên màn hình rộng và vẫn thu gọn trên màn hẹp, bảng bên.",
+        ] },
+        { kind: "fix", items: [
+          "Sửa sai lệch ở dải một phía, BIL trung tính OCTC và chọn liên tiếp bằng AI.",
+          "Plugin AI và bảng bên đồng bộ số nấc, vị trí tự ngẫu, tên mã và nền tối.",
+          "Sửa nhập số, tự gập khi xóa cách điện, bố cục in và lỗi giật sơ đồ khi tải.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.8",
       date: "2026-12",
       title: "Viết lại văn bản đa ngôn ngữ và sửa logic chọn nấc",
@@ -1186,7 +1247,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Sửa lỗi kẹt cấp bộ chọn, giật khi cuộn điện thoại và lệch công thức",
       groups: [
         { kind: "fix", items: [
-          "Chuyển sang kiểu ghép, gắn ngoài, khô hay kháng tự xóa cấp bộ chọn đã chọn.",
+          "Chuyển sang phức hợp, gắn ngoài, khô hay kháng tự xóa cấp bộ chọn đã chọn.",
           "Cuộn trang trên điện thoại không còn vẽ lại cả trang nên mượt hơn.",
           "Phân số, dấu bằng và kết quả trong bước tính đã thẳng hàng trên Safari.",
         ] },
@@ -1225,7 +1286,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Um theo IEC như 123 kV được so theo cấp của nó, không còn báo thấp sai.",
           "Khi trò chuyện bằng tiếng Trung, Plugin AI liệt kê dữ liệu còn thiếu bằng tiếng Trung.",
           "48 trường hợp máy tự ngẫu viết như yêu cầu thật, đã thử tải bộ chọn; mọi dòng và điện áp nấc khớp tính tay.",
-          "Máy tự ngẫu có ghi cách điện với đất không còn mất lưu ý điện trở nối trên 110 kV.",
+          "Tự ngẫu có chịu áp đất không còn mất nhắc điện trở ghim thế trên 110 kV.",
         ] },
       ],
     },
@@ -1309,7 +1370,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           items: [
             "Thêm giá trị thường dùng, Tùy chỉnh luôn hiện; khi đổi mã chỉ phần thay đổi trượt nhẹ.",
             "Trên màn hình rộng, phần nhập thông số và phần kết quả cuộn độc lập với nhau.",
-            "Kiểm tra cách điện bên trong và với đất nay áp dụng đủ cho mọi dòng theo catalogue riêng (hợp bộ, khô, gắn ngoài, kháng và không tải); không tải khớp cỡ lồng theo số vị trí và tự chuyển sang cách điện D khi cần.",
+            "Kiểm tra cách điện đủ mọi dòng theo catalogue (phức hợp, khô, gắn ngoài, kháng, không tải); không tải khớp cỡ lồng và tự lên cách điện D khi cần.",
           ],
         },
         {
@@ -1690,6 +1751,26 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   es: [
     {
+      version: "3.5.9",
+      date: "2026-12",
+      title: "Avisos precisos en autotransformadores, validación de datos y correcciones",
+      groups: [
+        { kind: "new", items: [
+          "El complemento AI detecta datos anómalos como AC/LI invertidos o 3× MVA.",
+        ] },
+        { kind: "imp", items: [
+          "Aviso de Um a tierra en autotrafo solo bajo clase AT; se borra al elegir.",
+          "Nuevos 10–22 y 275–500 kV, 25 MVA, 350 A y potencia de banco 3~ en 1 fase.",
+          "El cálculo se abre en pantallas anchas y queda plegado en vistas estrechas.",
+        ] },
+        { kind: "fix", items: [
+          "Corregidos rango unilateral, BIL neutro OCTC y cálculos seguidos del plugin.",
+          "El plugin AI y el panel sincronizan tomas, autotrafo, nombres y tema oscuro.",
+          "Corregidos edición numérica, cierre al borrar aislamiento, impresión y salto.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.8",
       date: "2026-12",
       title: "Textos reescritos en cinco idiomas y mejoras de selección",
@@ -1727,7 +1808,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Corrección de clase del selector, desplazamiento móvil y fórmulas",
       groups: [
         { kind: "fix", items: [
-          "Cambiar a compacto, externo, seco o reactor borra la clase del selector.",
+          "Cambiar a compuesto, externo, seco o reactor borra la clase del selector.",
           "El desplazamiento en móvil evita redibujar toda la página y va más fluido.",
           "Las fracciones, signos igual y resultados comparten línea base en Safari.",
         ] },
@@ -1766,7 +1847,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Una Um IEC como 123 kV se compara por su clase y ya no se señala como baja.",
           "En chats en chino, el complemento AI enumera en chino los datos que faltan.",
           "48 casos de autotransformador escritos como consultas reales, pusieron a prueba el selector; corrientes y escalones coinciden con el cálculo a mano.",
-          "Un autotransformador con aislamiento a tierra indicado ya no pierde el aviso de resistencia de enlace por encima de 110 kV.",
+          "Un autotransformador con aislamiento a tierra indicado ya no pierde el aviso de resistencia de fijación por encima de 110 kV.",
         ] },
       ],
     },
@@ -2233,6 +2314,26 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.5.9",
+      date: "2026-12",
+      title: "Ototrafo Um uyarısı netleştirildi, veri kontrolü ve düzeltmeler eklendi",
+      groups: [
+        { kind: "new", items: [
+          "AI eklentisi ters AC/LI veya 3× MVA gibi hatalı müşteri verilerini bildirir.",
+        ] },
+        { kind: "imp", items: [
+          "Ototrafo toprak Um uyarısı yalnız YG sınıfı altında çıkar, seçilince gider.",
+          "10–22 ve 275–500 kV, 25 MVA, 350 A ile tek fazda 3 fazlı grup gücü eklendi.",
+          "Hesap adımları geniş ekranda açık gelir; dar ekranda ve panelde kapalıdır.",
+        ] },
+        { kind: "fix", items: [
+          "Tek yönlü kademe, OCTC nötr BIL ve ardışık AI eklenti hesapları düzeltildi.",
+          "AI eklentisi ve yan panel kademe, ototrafo konumu, ad ve koyu temada eşit.",
+          "Sayı düzenleme, yalıtım silmede kapanma, yazdırma ve şema sıçraması giderildi.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.8",
       date: "2026-12",
       title: "Beş dilde metinler yenilendi ve seçim mantığı düzeltildi",
@@ -2270,7 +2371,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Seçici sınıfı, mobil kaydırma takılması ve formül hizası düzeltildi",
       groups: [
         { kind: "fix", items: [
-          "Kompakt, dıştan, kuru veya reaktör seçilince seçici sınıfı otomatik silinir.",
+          "Kompound, dıştan, kuru veya reaktör seçilince seçici sınıfı temizlenir.",
           "Telefonda kaydırırken tüm sayfa yeniden çizilmez, akış daha pürüzsüzdür.",
           "Safari'de kesirler, eşittir işaretleri ve sonuçlar aynı taban çizgisindedir.",
         ] },
@@ -2309,7 +2410,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "123 kV gibi bir IEC Um’si sınıfına göre karşılaştırılır, artık yanlışlıkla düşük denmez.",
           "Çince sohbetlerde AI eklentisi eksik bilgileri Çince listeler.",
           "Gerçek sorgular gibi yazılmış 48 ototransformatör durumu, seçiciyi zorladı; tüm akım ve kademe gerilimleri el hesabıyla uyuşuyor.",
-          "Toprağa karşı dayanımı belirtilen ototransformatör, 110 kV üstündeki bağlantı direnci notunu artık kaybetmez.",
+          "Toprağa karşı dayanımı belirtilen ototransformatör, 110 kV üstündeki potansiyel direnci notunu artık kaybetmez.",
         ] },
       ],
     },
@@ -2393,7 +2494,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           items: [
             "Daha çok sık kullanılan değer, Özel her zaman görünür; yeni tipte yalnızca değişen kısım yumuşakça kayar.",
             "Geniş ekranda giriş ve sonuç sütunları birbirini çekmeden ayrı ayrı kaydırılır.",
-            "İç ve toprak yalıtım denetimleri artık her aileyi kendi kataloğuna göre kapsar (kompakt, kuru tip, dış montaj, reaktörlü ve yüksüz); yüksüz tipler kafes çapını kademeye göre eşler ve gerektiğinde D yalıtımına geçer.",
+            "İç ve toprak yalıtım denetimleri tüm aileleri kapsar (kompound, kuru, dış, reaktör, yüksüz); yüksüzde kafes çapı ve D yalıtımı otomatik seçilir.",
           ],
         },
         {
@@ -2774,6 +2875,26 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   id: [
     {
+      version: "3.5.9",
+      date: "2026-12",
+      title: "Pengingat Um autotransformator lebih tepat, cek data, dan perbaikan",
+      groups: [
+        { kind: "new", items: [
+          "Plugin AI mendeteksi data janggal seperti AC/LI tertukar atau 3× MVA.",
+        ] },
+        { kind: "imp", items: [
+          "Info Um tanah autotrafo hanya tampil di bawah TT dan hilang saat dipilih.",
+          "Ditambah 10–22, 275–500 kV, 25 MVA, 350 A; 1 fasa kini memakai bank 3 fasa.",
+          "Perhitungan terbuka otomatis di layar lebar, tetap terlipat di layar sempit.",
+        ] },
+        { kind: "fix", items: [
+          "Memperbaiki rentang satu sisi, BIL netral OCTC, dan hitung beruntun Plugin AI.",
+          "Plugin AI dan panel samping sinkron di posisi, autotrafo, nama, dan tema.",
+          "Memperbaiki edit angka, lipat saat hapus isolasi, cetak, dan lompat diagram.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.8",
       date: "2026-12",
       title: "Teks lima bahasa ditulis ulang dan perbaikan logika",
@@ -2811,7 +2932,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Perbaikan kelas selector, gulir ponsel patah-patah, dan perataan rumus",
       groups: [
         { kind: "fix", items: [
-          "Beralih ke kompak, luar tangki, kering, atau reaktor menghapus kelas selector.",
+          "Memilih majemuk, luar tangki, kering, atau reaktor menghapus kelas selector.",
           "Menggulir di ponsel tidak lagi merender ulang seluruh halaman.",
           "Pecahan, tanda sama dengan, dan hasil kini sejajar pada garis dasar Safari.",
         ] },
@@ -2850,7 +2971,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Um IEC seperti 123 kV dibandingkan menurut kelasnya dan tak lagi disebut terlalu rendah.",
           "Dalam obrolan berbahasa Mandarin, Plugin AI menuliskan data yang kurang dalam bahasa Mandarin.",
           "48 kasus autotrafo yang ditulis seperti permintaan nyata, menguji pemilih; semua arus dan tegangan per tap cocok dengan hitungan tangan.",
-          "Autotrafo dengan ketahanan isolasi ke tanah yang disebut tak lagi kehilangan catatan resistor penghubung di atas 110 kV.",
+          "Autotrafo dengan ketahanan isolasi ke tanah yang disebut tak lagi kehilangan catatan resistor pengikat di atas 110 kV.",
         ] },
       ],
     },
@@ -2934,7 +3055,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           items: [
             "Lebih banyak nilai umum, Kustom selalu terlihat; saat tipe berganti hanya bagian yang berubah bergeser halus.",
             "Di layar lebar, kolom input dan hasil dapat digulir sendiri-sendiri tanpa saling menarik.",
-            "Pemeriksaan isolasi internal dan ke tanah kini mencakup semua seri sesuai brosur masing-masing (kompak, tipe kering, pasang luar, reaktor, dan tanpa beban); tipe tanpa beban mencocokkan diameter sangkar dengan posisi dan beralih ke isolasi D bila diperlukan.",
+            "Cek isolasi internal dan tanah mencakup semua seri (majemuk, kering, luar tangki, reaktor, OCTC); OCTC menyesuaikan sangkar dan naik ke isolasi D.",
           ],
         },
         {

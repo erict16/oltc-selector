@@ -23,6 +23,7 @@ import { updateField } from "./mcpUpdate";
 import { APP_VERSION } from "./appVersion";
 import { SERIES } from "./catalog";
 import { lookupType, reviewDuty } from "./dutyReview";
+import { checkInputSanity, formatDataWarnings } from "./inputSanity";
 import { reviewSelection } from "./reviewSelection";
 import { runCli } from "./cli";
 import { normalizeType, parseTypeString } from "./parseType";
@@ -201,9 +202,51 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
   // Eric): drop formulas and omit the parameterised web URL from the reply.
   const { formulas: _formulas, ...obj } = JSON.parse(out) as Record<string, unknown>;
   const extra = obj.resolved ? reviewSelection(argv, obj.modelExport as string|null, lang==="en") : {};
+  const basis = obj.basis as { ratedA?: number; maxA?: number; stepV?: number | null } | null | undefined;
+  const parsedRange = a.range ? /^(\d+)\s*[/,-]\s*(\d+)$/.exec(a.range.trim()) : null;
+  const warnings = checkInputSanity({
+    kind: a.kind === "auto" ? "auto" : "two_winding",
+    phases: a.phases,
+    mva: a.mva,
+    hv: a.hv,
+    mv: a.mv,
+    kv: a.kv,
+    iu: a.iu,
+    osImax: a.os_imax,
+    ust: a.ust,
+    pm: a.pm,
+    plus: parsedRange ? Number(parsedRange[1]) : undefined,
+    minus: a.minus ?? (parsedRange ? Number(parsedRange[2]) : undefined),
+    stepPct: a.step_pct,
+    earthUm: a.earth_um ?? a.um,
+    earthLi: a.earth_li,
+    earthAc: a.earth_ac,
+    acrossLi: a.across_li,
+    acrossAc: a.across_ac,
+    a1Li: a.a1_li,
+    a1Ac: a.a1_ac,
+    bLi: a.b_li,
+    bAc: a.b_ac,
+    c1Li: a.c1_li,
+    c1Ac: a.c1_ac,
+    c2Li: a.c2_li,
+    c2Ac: a.c2_ac,
+    octc: a.octc,
+    calcRatedA: basis?.ratedA,
+    calcMaxA: basis?.maxA,
+    calcStepV: basis?.stepV,
+  });
+  const dataWarnings = formatDataWarnings(warnings, lang);
+  const baseCautions = Array.isArray(obj.cautions) ? (obj.cautions as string[]) : [];
   return {
     ...obj,
     ...extra,
+    ...(dataWarnings.length
+      ? {
+          dataWarnings,
+          cautions: [...new Set([...dataWarnings, ...baseCautions])],
+        }
+      : {}),
     disclaimer: DISCLAIMER[lang],
     ...updateField(APP_VERSION),
   };
@@ -351,11 +394,12 @@ function checkExistingType(raw:string, duty:SelectArgs, lang:Lang) {
 
 const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selector ${APP_VERSION}). No prices.
 Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
+When dataWarnings is present, highlight every item first and tell the user the customer-supplied parameters may be wrong before relying on the type.
 When status is unresolved, show the scenarios and ask for missing data. Never guess a tap or issue a type. For a proposed type pass duty to explain_type and report review.pending, failures and wiring exceptions. Otherwise give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Do not write out formulas, calculation steps, or web links yourself. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
 Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
 Names follow the language, as on the web page: in Chinese (lang zh) the domestic name first with the export name in brackets, e.g. VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）; in English (lang en) the export name first with the domestic name in brackets, e.g. CV2III-350Y/72.5-10193W (domestic VCV-GIII-350Y/72.5-10193W). model is the first name; modelDomestic and modelExport give both. A type with only one name has one name (modelDomestic null); do not report that as missing. Never ask whether the job is domestic or export. Alternatives need only the first name. Set naming only when the user asks for the other name first.
 型号名字和网页版一致：中文对话国内型号在前、出口型号放括号里，例如 VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）；英文对话出口型号在前。只有一个名字的型号就给一个。不要问是国内还是出口项目。备选型号只给第一个名字。用户要求另一个名字在前时才设 naming。
-选型结果必须连同 why、cautions（须注意）、assumptions（假定）一起告诉用户；有 umChoices 时列出各 Um 档型号。不要自己写公式、计算过程或附带网页链接。不要自己编型号。不要把 cli（oltc 命令行）写给用户看，除非用户要求。`;
+选型结果必须连同 why、cautions（须注意）、assumptions（假定）一起告诉用户；若返回 dataWarnings（客户数据疑误），必须第一时间醒目提醒用户核实客户参数是否填错；有 umChoices 时列出各 Um 档型号。不要自己写公式、计算过程或附带网页链接。不要自己编型号。不要把 cli（oltc 命令行）写给用户看，除非用户要求。`;
 
 export const SELECT_DESCRIPTION =
   "Pick the smallest catalogue on-load (OLTC) or off-circuit (OCTC) tap-changer type that covers a transformer duty. " +
@@ -414,13 +458,28 @@ function getPanelHtml(): string {
   return "<!doctype html><html><body><p>OLTC Selector panel requires the bundled build (npm run pack:mcp).</p></body></html>";
 }
 
-function readSelectorPanel(args: { web: string; lang?: Lang; naming?: Naming }): Record<string, unknown> {
+export function readSelectorPanel(
+  args: { web: string; lang?: Lang; naming?: Naming },
+  opts: { includeUpdateCheck?: boolean } = {},
+): Record<string, unknown> {
+  const { includeUpdateCheck = true } = opts;
   const lang: Lang = args.lang === "en" ? "en" : "zh";
   const naming: Naming = isNaming(args.naming) ? args.naming : lang === "en" ? "export" : "domestic";
   const { form } = decodeForm(args.web === "default" ? "" : args.web.replace(/^#/, ""));
   const sized = formSelectInput(form);
   if (!sized.ok) {
-    const why = "msgKey" in sized ? sized.msgKey : (sized.duty.errorEn ?? "");
+    const why =
+      "msgKey" in sized
+        ? sized.msgKey === "kBelowOne"
+          ? lang === "en"
+            ? "Current safety factor must be at least 1."
+            : "电流安全系数须不小于 1。"
+          : lang === "en"
+            ? "Enter transformer power (MVA)."
+            : "请填写变压器容量（MVA）。"
+        : lang === "en"
+          ? (sized.duty.errorEn ?? "")
+          : (sized.duty.errorZh ?? sized.duty.errorEn ?? "");
     return {
       ok: false,
       version: APP_VERSION,
@@ -430,15 +489,26 @@ function readSelectorPanel(args: { web: string; lang?: Lang; naming?: Naming }):
       errors: [why || (lang === "zh" ? "面板参数不完整。" : "Incomplete selector panel form.")],
       web: args.web,
       disclaimer: DISCLAIMER[lang],
-      ...updateField(APP_VERSION),
+      ...(includeUpdateCheck ? updateField(APP_VERSION) : {}),
     };
   }
   const out = selectOltc(sized.input);
   const best = out.results[0];
   const name = (m: string) => displayModel(m, naming);
+  const dutyCautions = lang === "en" ? sized.duty.cautionsEn : sized.duty.cautionsZh;
+  const stepNote =
+    form.kind === "auto" &&
+    (form.tapPoint === "neutral" || form.tapPoint === "auto_junction" || form.tapPoint === "auto_mv_line") &&
+    !form.stepStated
+      ? lang === "en"
+        ? "Step size defaulted to 1.25%."
+        : "未填单次调节比例，已自动按 1.25% 计算。"
+      : null;
+  const bestCautions = best ? (lang === "en" ? best.cautionsEn : best.cautionsZh) : [];
+  const cautions = [...new Set([...dutyCautions, ...(stepNote ? [stepNote] : []), ...bestCautions])];
   return {
     ok: best != null,
-    ...(best && form.input.dutyKind!=="octc" ? {review:reviewDuty(sized.input,best.model,lang,sized.duty.umAssumed,!!sized.duty.common)} : {}),
+    ...(best && form.input.dutyKind!=="octc" ? {review:reviewDuty(sized.input,best.model,lang,sized.duty.umAssumed,!!sized.duty.common || !!sized.duty.junctionMv,{statedTapTable: form.osImaxA > 0 && form.osUstV > 0})} : {}),
     version: APP_VERSION,
     naming,
     lang,
@@ -449,11 +519,11 @@ function readSelectorPanel(args: { web: string; lang?: Lang; naming?: Naming }):
     umKv: sized.input.umKv,
     stepVoltageV: sized.input.stepVoltageV ?? null,
     why: best ? (lang === "en" ? best.reasonsEn : best.reasonsZh) : [],
-    cautions: best ? (lang === "en" ? best.cautionsEn : best.cautionsZh) : [],
+    cautions,
     errors: lang === "en" ? out.errorsEn : out.errorsZh,
     web: args.web,
     disclaimer: DISCLAIMER[lang],
-    ...updateField(APP_VERSION),
+    ...(includeUpdateCheck ? updateField(APP_VERSION) : {}),
   };
 }
 
