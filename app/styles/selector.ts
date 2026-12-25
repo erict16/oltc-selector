@@ -102,6 +102,10 @@ export const selector = css`
   padding: 1rem 1.25rem 0.75rem;
 }
 
+.card-head h2 {
+  --selector-weight: 600;
+}
+
 .rows {
   display: block;
 }
@@ -708,7 +712,7 @@ html[data-theme="dark"] .row-control.menu-btn {
    (2026-12-12 Eric: the last row sat tight). */
 .card-head {
   padding-top: 1.25rem;
-  padding-bottom: 0.25rem;
+  padding-bottom: 0.5rem;
 }
 
 .rows {
