@@ -229,14 +229,18 @@ export function ResultCard({
         </div>
 
         {alerts.length > 0 ? (
-          <ul className="caution-list">
+          <ul className={cx("caution-list", alerts.length > 1 && "is-multi")}>
             {alerts.map((c) => (
-              <li key={c} className="flex gap-2">
-                <ExclamationTriangleIcon
-                  className="mt-[2px] h-4 w-4 shrink-0 text-[var(--color-warn)]"
-                  strokeWidth={1.75}
-                  aria-hidden
-                />
+              <li key={c} className="caution-item">
+                {alerts.length === 1 ? (
+                  <ExclamationTriangleIcon
+                    className="mt-[2px] h-4 w-4 shrink-0 text-[var(--color-warn)]"
+                    strokeWidth={1.75}
+                    aria-hidden
+                  />
+                ) : (
+                  <span className="caution-dot" aria-hidden />
+                )}
                 <span>{c}</span>
               </li>
             ))}
