@@ -42,5 +42,15 @@ Call the `select_tap_changer` tool of the oltc-selector MCP server. Never work t
 - Report the selected type (both domestic and export names as the tool returns them), why it was chosen, every caution, every assumption, and `umChoices` (alternate Um classes) when present.
 - Do not write out formulas, calculation steps, or web links yourself.
 - Ask the user about any assumption that may be wrong.
-- If the tool result includes `update.available`, add one short note at the end with `update.latest` and `update.url`.
+- If the tool result includes `update.available`, add one short note at the end with `update.latest`, `update.url`, and the npm update command below.
 - No prices. End with: for reference only; confirm with engineering before finalizing the order specification.
+
+## Updating the plugin
+
+When `update.available` is reported or the user asks how to update (or reinstall) the plugin, give the npm command for their host (no git or GitHub needed; run the same command again to update, then start a new chat):
+
+- Claude Code: `npx -y oltc-selector@latest setup claude`
+- Codex: `npx -y oltc-selector@latest setup codex`
+- Antigravity: `npx -y oltc-selector@latest setup antigravity`
+- WorkBuddy / CodeBuddy: `npx -y oltc-selector@latest setup workbuddy` (then type the two printed `/plugin` lines in chat)
+- DeepSeek Harness: `npx -y oltc-selector@latest setup dsh`

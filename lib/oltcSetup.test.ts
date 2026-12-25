@@ -6,6 +6,7 @@ import {
   MARKET_ENTRIES,
   codexNeedsRemove,
   copyMarket,
+  installAntigravityDirect,
   pickDshProfile,
   planSetup,
 } from "../scripts/oltc-setup";
@@ -83,5 +84,27 @@ describe("oltc-mcp setup (#149)", () => {
     expect(src).toContain("装好后提醒我新开一个对话");
     expect(src).toContain("then remind me to start a new chat");
     expect(hosts).toContain("plugin_manager");
+  });
+
+  it("installAntigravityDirect copies plugin cleanly and refuses unrelated folders", () => {
+    const srcPlugin = path.join(root, "plugins", "oltc-selector");
+    const base = mkdtempSync(path.join(tmpdir(), "oltc-agy-"));
+    try {
+      const destPlugin = path.join(base, "oltc-selector");
+      installAntigravityDirect(srcPlugin, destPlugin);
+      expect(existsSync(path.join(destPlugin, ".antigravity-plugin", "plugin.json"))).toBe(true);
+      expect(existsSync(path.join(destPlugin, "skills", "tap-changer-selection", "SKILL.md"))).toBe(true);
+
+      const stale = path.join(destPlugin, "stale.txt");
+      writeFileSync(stale, "old");
+      installAntigravityDirect(srcPlugin, destPlugin);
+      expect(existsSync(stale)).toBe(false);
+
+      writeFileSync(path.join(base, "keep.txt"), "keep");
+      expect(() => installAntigravityDirect(srcPlugin, base)).toThrow(/unrelated directory/);
+      expect(readFileSync(path.join(base, "keep.txt"), "utf8")).toBe("keep");
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
   });
 });

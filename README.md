@@ -1,137 +1,67 @@
 <div align="center">
 
-**English** · [简体中文](README.zh-CN.md)
-
 <br>
+
+<a href="https://oltc-selector.vercel.app/">
+  <img src="plugins/oltc-selector/assets/icon.svg" width="56" height="56" alt="OLTC Selector">
+</a>
 
 # OLTC Selector
 
-### Enter the transformer nameplate. Get the exact tap-changer type.
+**Enter the transformer nameplate. Get the exact catalogue tap-changer type.**
 
-On-load (OLTC) and off-circuit (OCTC) tap-changer sizing straight from the catalogue and technical brochures.<br>
-Same engine in the browser and inside your AI assistant. Six languages. No prices.
+On-load (OLTC) and off-circuit (OCTC) sizing verified against technical brochures and catalogue tables.<br>
+One deterministic engine in your browser and inside your AI assistant · 6 languages · Zero pricing data.
 
 <br>
 
-[![Open Web App](https://img.shields.io/badge/Open_Web_App-oltc--selector.vercel.app-2864a8?style=for-the-badge)](https://oltc-selector.vercel.app/)
-[![AI Plugin](https://img.shields.io/badge/AI_Plugin-Setup_Guide-18181b?style=for-the-badge)](https://oltc-selector.vercel.app/plugin/)
-
-[![npm](https://img.shields.io/npm/v/oltc-selector?style=flat-square&color=2864a8&label=npm)](https://www.npmjs.com/package/oltc-selector)
-[![build](https://img.shields.io/github/actions/workflow/status/erict16/oltc-selector/deploy-pages.yml?style=flat-square&label=build)](https://github.com/erict16/oltc-selector/actions/workflows/deploy-pages.yml)
-[![languages](https://img.shields.io/badge/languages-6-52525b?style=flat-square)](https://oltc-selector.vercel.app/)
-[![license](https://img.shields.io/badge/license-MIT-52525b?style=flat-square)](LICENSE)
+**[Open Web App](https://oltc-selector.vercel.app/)** &nbsp;·&nbsp; **[AI Plugin Setup](https://oltc-selector.vercel.app/plugin/)** &nbsp;·&nbsp; **[Changelog](https://oltc-selector.vercel.app/changelog/)** &nbsp;·&nbsp; **[npm](https://www.npmjs.com/package/oltc-selector)** &nbsp;·&nbsp; **[简体中文](README.zh-CN.md)**
 
 <br>
 
 <a href="https://oltc-selector.vercel.app/">
-  <img src="docs/assets/desktop.webp" alt="OLTC Selector: transformer parameters on the left; selected type, load bars, and winding sketch on the right" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/desktop.webp">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/desktop.webp">
+    <img src="docs/assets/desktop.webp" alt="OLTC Selector — transformer parameters on the left; catalogue type, load margins, and interactive winding schematic on the right" width="100%">
+  </picture>
 </a>
 
 </div>
 
 ---
 
-## Why use it
+### What it solves
 
-Give it what is on the nameplate or tender line — MVA, kV, tap range, and where the tap changer sits. It calculates the through-current, step voltage, step capacity, and insulation level, then picks **the smallest real catalogue type that covers the duty** and explains every step.
+Sizing a tap changer from a tender line or order specification means juggling tap-point currents, variable-flux autotransformer turns, step voltages, selector grades (`B / C / D / DE`), and per-family insulation tables (`Um`, `a`, `a1`, `b`, `c1`, `c2`) — while avoiding catalogue combinations that do not exist.
 
-<table>
-<tr>
-<td width="50%" valign="top">
+OLTC Selector computes the duty locally and returns **the smallest real catalogue type that covers it**, with every formula, load ratio, and engineering caution laid out in the open.
 
-**Only real catalogue types**<br>
-Every output is verified against the technical brochures and catalogue lists. It never invents a combination that cannot be built.
-
-</td>
-<td width="50%" valign="top">
-
-**Shows the full working**<br>
-Load bars against switch ratings, an interactive winding sketch, step-by-step formulas, and plain cautions for anything you still need to confirm.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-**One engine, web + AI**<br>
-The web app and every AI plugin run the exact same sizing code — and can also decode or check a proposed type string against a duty.
-
-</td>
-<td width="50%" valign="top">
-
-**Local, fast, no prices**<br>
-Sizing runs locally in your browser or on your machine. No account, no pricing data, light & dark themes, and full offline support in plugins.
-
-</td>
-</tr>
-</table>
+- **Catalogue-exact** — every emitted designation is checked against technical brochures and catalogue tables; it never invents a buildable-looking phantom type.
+- **Full working, not a black box** — load bars against switch ratings, an interactive IEC winding schematic, step-by-step KaTeX formulas, and upfront sanity checks for swapped `LI / AC`, `a1 > a`, or 3× / √3× current mismatches.
+- **Transformer & switch cleanly separated** — enter the transformer's earth and winding withstands (`LI / AC kV`) directly; the engine maps them to each family's real table and checks them against any switch `Um` or selector grade floor.
+- **Same engine in web & AI** — runs offline in your browser or as a local MCP server across Claude Code, Codex, Antigravity, WorkBuddy, and DeepSeek Harness.
 
 > [!NOTE]
 > Independent engineering helper, not an official manufacturer tool. Treat the selected type as a starting point and confirm with engineering before placing an order.
 
 ---
 
-## Use it in the browser
+### Real example, end to end
 
-Open **[oltc-selector.vercel.app](https://oltc-selector.vercel.app/)** ([GitHub Pages mirror](https://erict16.github.io/oltc-selector/)).
-
-- **Live sizing** — the type, load bars, and winding diagram update as you edit.
-- **Full coverage** — two-winding and autotransformers, neutral / mid-winding / line-end / series-winding / MV-line taps, dry-type transformers, shunt reactors, and off-circuit cage or drum switches.
-- **Custom withstands** — enter stated lightning impulse and AC withstand values (`a`, `a1`, `b`, `c1`, `c2`) when a tender calls for them.
-- **Six languages** — English · 中文 · Tiếng Việt · Español · Türkçe · Bahasa Indonesia.
-
-<p align="center">
-  <img src="docs/assets/phones.webp" alt="Mobile layout: result on top, sticky type bar at the bottom while editing" width="640">
-</p>
-
----
-
-## Use it in your AI assistant
-
-Install once from npm — no git, no GitHub access required. Works offline after install.
-
-| Assistant | Install command | Experience |
-|-----------|-----------------|------------|
-| **Claude Code** | `npx -y oltc-selector@latest setup claude` | Chat tools + live selector in the sidebar |
-| **Codex** | `npx -y oltc-selector@latest setup codex` | Chat tools + tap-changer skill |
-| **Antigravity** | `npx -y oltc-selector@latest setup antigravity` | Chat tools + interactive offline side panel |
-| **WorkBuddy** | `npx -y oltc-selector@latest setup workbuddy` | Chat tools + tap-changer skill |
-| **DeepSeek Harness** | `npx -y oltc-selector@latest setup dsh` | Chat tools + offline side panel with **Send to chat** |
-| **Any MCP client** | Paste the JSON snippet below | Standard stdio or HTTP MCP server |
-
-Then just ask in plain language:
-
-> *"Pick an on-load tap changer for 240 MVA 220±8×1.25%/15.75 kV YNd11, regulation at the HV neutral."*
->
-> *"Check whether CV2III-350Y/72.5-10193W covers 40 MVA 110±8×1.25%/10.5 kV YNd11."*
-
-<details>
-<summary><b>Manual MCP config (ChatGPT, Cursor, Kimi Code, or air-gapped intranet)</b></summary>
-
-<br>
-
-Add this to your client's MCP settings:
-
-```json
-{
-  "mcpServers": {
-    "oltc-selector": {
-      "command": "npx",
-      "args": ["-y", "-p", "oltc-selector@latest", "oltc-mcp"]
-    }
-  }
-}
+```text
+Input      240 MVA · 220±8×1.25% / 15.75 kV · YNd11 · HV neutral
+           ──────────────────────────────────────────────────────
+Duty       Imax = 699.8 A  ·  Ust = 1588 V  ·  Pst = 1111 kVA  ·  Um = 72.5 kV (assumed)
+           ──────────────────────────────────────────────────────
+Selected   SHZVIII-1000Y/72.5B-10193W   (smallest catalogue type covering all limits)
+Cautions   Neutral Um assumed 72.5 kV (alternates: 126 / 170 / 252 kV)
+           Reversing > 121 kV: confirm tie-in resistor from winding capacitances
 ```
 
-Step-by-step guides and offline packages: **[oltc-selector.vercel.app/plugin](https://oltc-selector.vercel.app/plugin/)** · Intranet HTTP mode: [docs/mcp.md](docs/mcp.md).
-
-</details>
-
 ---
 
-## Anatomy of a type string
-
-Every segment maps directly to a physical or electrical rating:
+### Anatomy of a type string
 
 ```text
 CV2   III   -   350   Y   /   72.5   -   10193W
@@ -143,7 +73,7 @@ CV2   III   -   350   Y   /   72.5   -   10193W
 └────────────────────────────────────────── Series: vacuum, compound, in-tank
 ```
 
-Domestic Chinese naming is supported automatically when using Chinese: `CV2` → `VCV-G`, `CM2` → `VCM`, `SHZVG` → `CHVT`.
+Chinese mode automatically displays domestic designations first (`VCV-G` for `CV2`, `VCM` for `CM2`, `CHVT` for `SHZVG`); English mode displays export designations first.
 
 <details>
 <summary><b>All 18 supported tap-changer families</b></summary>
@@ -166,20 +96,51 @@ Domestic Chinese naming is supported automatically when using Chinese: `CV2` →
 
 ---
 
-## How it picks a type
+### Use it in your AI assistant
 
-```mermaid
-flowchart LR
-  A["Transformer<br/>MVA · kV · tap point"] --> B["Duty<br/>Iu · Ust · Um · withstand"]
-  B --> C["Candidate types<br/>smallest rating first"]
-  C --> D{"Exists in brochure<br/>or catalogue?"}
-  D -- yes --> E["Type · working · cautions"]
-  D -- no --> F["Next candidate"]
-  F --> D
-```
+Install or update with one npm command — no git, no GitHub access required. Works offline after install.
+
+| Assistant | Install / update command | Experience |
+|-----------|--------------------------|------------|
+| **Claude Code** | `npx -y oltc-selector@latest setup claude` | Chat tools + live selector in the sidebar |
+| **Codex** | `npx -y oltc-selector@latest setup codex` | Chat tools + tap-changer skill |
+| **Antigravity** | `npx -y oltc-selector@latest setup antigravity` | Chat tools + interactive offline side panel |
+| **WorkBuddy** | `npx -y oltc-selector@latest setup workbuddy` | Chat tools + tap-changer skill |
+| **DeepSeek Harness** | `npx -y oltc-selector@latest setup dsh` | Chat tools + offline side panel with **Send to chat** |
+| **Any MCP client** | Paste the JSON snippet below | Standard stdio or intranet HTTP MCP server |
+
+Then ask in plain language:
+
+> *"Pick an on-load tap changer for 240 MVA 220±8×1.25%/15.75 kV YNd11, regulation at the HV neutral."*
+>
+> *"Check whether CV2III-350Y/72.5-10193W covers 40 MVA 110±8×1.25%/10.5 kV YNd11."*
 
 <details>
-<summary><b>Engineering rules in detail</b></summary>
+<summary><b>Manual MCP config (Cursor, Kimi Code, or air-gapped intranet)</b></summary>
+
+<br>
+
+```json
+{
+  "mcpServers": {
+    "oltc-selector": {
+      "command": "npx",
+      "args": ["-y", "-p", "oltc-selector@latest", "oltc-mcp"]
+    }
+  }
+}
+```
+
+Full setup guide and offline zips: **[oltc-selector.vercel.app/plugin](https://oltc-selector.vercel.app/plugin/)** · Intranet HTTP mode: [docs/mcp.md](docs/mcp.md).
+
+</details>
+
+---
+
+### Engineering rules
+
+<details>
+<summary><b>All 11 catalogue & sizing rules</b></summary>
 
 <br>
 
@@ -199,7 +160,7 @@ flowchart LR
 
 ---
 
-## Development
+### Development
 
 <details>
 <summary><b>Build, test, and package from source</b></summary>
@@ -221,14 +182,12 @@ npm run pack:dsh         # Build DeepSeek Harness plugin in pack-dsh/
 
 | Path | Purpose |
 |------|---------|
-| `lib/` | Core sizing engine (`selectOltc`), catalogue data, tap codes, i18n, tests |
+| `lib/` | Core sizing engine (`selectOltc`), catalogue data, OCTC rules, tap codes, i18n, tests |
 | `lib/mcp.ts`, `scripts/oltc-mcp.ts` | MCP server (stdio & HTTP) and `setup` installer |
 | `plugins/oltc-selector/` | Plugin manifests, skill, and Claude Code sidebar hook |
 | `dsh-plugin/` | DeepSeek Harness offline sidebar plugin |
 | `components/SelectorApp.tsx`, `components/selector/` | Interactive web selector UI |
-| `app/globals.css`, `app/styles/`, `app/fonts.css` | Tailwind v4 styles, light/dark tokens, bundled IBM Plex fonts |
-
-Pushes to `master` run `npm test` and deploy to Vercel and GitHub Pages automatically.
+| `app/styles/`, `app/fonts.ts` | TypeScript CSS pipeline (lightningcss), light/dark tokens, bundled IBM Plex fonts |
 
 > **Order regression data:** `docs/replay/` (sold-order validation data) is kept local and never committed. When present, `npm test` replays every complete order through `selectOltc` to guarantee zero illegal types; when absent, those tests skip cleanly.
 
@@ -238,7 +197,7 @@ Pushes to `master` run `npm test` and deploy to Vercel and GitHub Pages automati
 
 <div align="center">
 
-[Release Notes](https://oltc-selector.vercel.app/changelog/) · [AI Plugins](https://oltc-selector.vercel.app/plugin/) · [Terms](https://oltc-selector.vercel.app/terms/) · [Privacy](https://oltc-selector.vercel.app/privacy/) · [MIT License](LICENSE)
+[Web App](https://oltc-selector.vercel.app/) · [GitHub Pages Mirror](https://erict16.github.io/oltc-selector/) · [AI Plugins](https://oltc-selector.vercel.app/plugin/) · [Changelog](https://oltc-selector.vercel.app/changelog/) · [Terms](https://oltc-selector.vercel.app/terms/) · [Privacy](https://oltc-selector.vercel.app/privacy/) · [MIT License](LICENSE)
 
 <sub>For engineering reference only — confirm final tap-changer selection with the manufacturer before ordering.</sub>
 

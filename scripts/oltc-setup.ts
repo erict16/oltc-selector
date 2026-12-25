@@ -67,6 +67,22 @@ export function copyMarket(src: string, dest: string): void {
   }
 }
 
+/** Copy the packaged Antigravity plugin directly into `~/.gemini/config/plugins/oltc-selector` when `agy` is not on PATH. */
+export function installAntigravityDirect(srcPlugin: string, destPlugin: string): void {
+  const manifest = path.join(srcPlugin, ".antigravity-plugin", "plugin.json");
+  if (!existsSync(manifest)) throw new Error(`setup: ${manifest} missing`);
+  if (path.resolve(srcPlugin) === path.resolve(destPlugin)) return;
+  if (existsSync(destPlugin)) {
+    const destManifest = path.join(destPlugin, ".antigravity-plugin", "plugin.json");
+    if (lstatSync(destPlugin).isSymbolicLink() || (readdirSync(destPlugin).length > 0 && !existsSync(destManifest))) {
+      throw new Error(`setup: refusing to overwrite unrelated directory ${destPlugin}`);
+    }
+    rmSync(destPlugin, { recursive: true, force: true });
+  }
+  mkdirSync(path.dirname(destPlugin), { recursive: true });
+  cpSync(srcPlugin, destPlugin, { recursive: true });
+}
+
 /** The packaged `market/` beside `bin/`, or the repository when run from source. */
 function marketSource(binFile: string): string {
   const packed = path.join(path.dirname(binFile), "..", "market");
@@ -255,6 +271,17 @@ export async function runSetup(argv: string[], binFile: string): Promise<number>
   }
 
   if (plan.steps.length && !has(plan.steps[0]!.cmd) && !existsSync(plan.steps[0]!.cmd)) {
+    if (agent === "antigravity") {
+      const destPlugin = path.resolve(
+        process.env.OLTC_ANTIGRAVITY_PLUGIN_DIR ||
+          path.join(homedir(), ".gemini", "config", "plugins", MARKET),
+      );
+      installAntigravityDirect(path.join(dir, "plugins", MARKET), destPlugin);
+      out(`agy command not found; synced OLTC Selector ${APP_VERSION} directly to ${destPlugin}.`);
+      for (const a of plan.after) out(a);
+      out("Then ask, for example: 25 MVA, 110±8×1.25%/10.5 kV, YNd11, which on-load tap changer?");
+      return 0;
+    }
     err(`The ${CLI_NAME[agent]} command was not found on this computer. Install it, or run these yourself once it is:`);
     for (const s of plan.steps) err(`  ${s.cmd} ${s.args.map((a) => (a.includes(" ") ? `"${a}"` : a)).join(" ")}`);
     return 1;
