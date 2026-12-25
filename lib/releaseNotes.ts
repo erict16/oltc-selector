@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.6.1": { day: "2026-12-26" },
   "3.6.0": { day: "2026-12-25", image: "/changelog/v3.6.0.gif", size: [1280, 811] },
   "3.5.9": { day: "2026-12-25" },
   "3.5.8": { day: "2026-12-23" },
@@ -68,6 +69,17 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.6.1",
+      date: "2026-12",
+      title: "选型参数重新分组，容量电流与调压分开填写",
+      groups: [
+        { kind: "imp", items: [
+          "参数分组重排：原本混在「工况」里的参数拆成「容量 / 电流」和「调压」两组，电流安全系数紧跟容量和电流填写，不再跨段来回找。",
+          "调压顺序与相数归位：原「单次调节比例」改称「每级调压」并紧跟级数、中间位放最后；「相数」移到「开关」组内，与有载 / 无载相邻。",
+        ] },
+      ],
+    },
     {
       version: "3.6.0",
       date: "2026-12",
@@ -650,6 +662,17 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.6.1",
+      date: "2026-12",
+      title: "Regrouped selector inputs: separate capacity/current and tapping",
+      groups: [
+        { kind: "imp", items: [
+          "Separate current and tapping — Former Duty inputs now split into Capacity / Current and Tapping, keeping the current safety factor right with capacity and current.",
+          "Tapping order and phases — Step size now follows ± steps with mid-positions placed last, and Phases moves under Tap changer alongside on-load / off-circuit.",
+        ] },
+      ],
+    },
     {
       version: "3.6.0",
       date: "2026-12",
@@ -1237,6 +1260,17 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.6.1",
+      date: "2026-12",
+      title: "Phân nhóm lại thông số chọn: tách công suất/dòng điện và phân nấc",
+      groups: [
+        { kind: "imp", items: [
+          "Tách dòng điện và phân nấc — Nhóm Chế độ làm việc cũ được tách thành Công suất / Dòng điện và Phân nấc, đặt hệ số an toàn ngay dưới công suất và dòng điện.",
+          "Thứ tự phân nấc và số pha — Bước % nay đứng ngay sau số cấp ±, vị trí giữa xuống cuối; mục Pha chuyển vào Bộ điều áp ngay cạnh chế độ có tải / không tải.",
+        ] },
+      ],
+    },
+    {
       version: "3.6.0",
       date: "2026-12",
       title: "Tách mức cách điện, kiểm tra dữ liệu và tinh chỉnh trang web",
@@ -1820,6 +1854,17 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.6.1",
+      date: "2026-12",
+      title: "Entradas reagrupadas: potencia/corriente y tomas por separado",
+      groups: [
+        { kind: "imp", items: [
+          "Corriente y tomas separadas — El antiguo grupo Servicio se divide en Potencia / Corriente y Tomas, manteniendo el factor de seguridad junto a potencia y corriente.",
+          "Orden de tomas y fases — Paso ahora sigue directamente a los pasos ± y las posiciones medias pasan al final; Fases se traslada a Cambiador junto a bajo carga / sin carga.",
+        ] },
+      ],
+    },
     {
       version: "3.6.0",
       date: "2026-12",
@@ -2407,6 +2452,17 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.6.1",
+      date: "2026-12",
+      title: "Girişler yeniden gruplandı: güç/akım ve kademe ayrı bölümlerde",
+      groups: [
+        { kind: "imp", items: [
+          "Güç/akım ve kademe ayrımı — Eski Görev grubu Güç / Akım ve Kademe olarak ayrıldı; akım güvenlik katsayısı artık güç ve akım girişlerinin hemen yanında yer alır.",
+          "Kademe sırası ve faz — Adım artık ± kademe sayısının hemen ardından gelir, orta konumlar sona alınır; Faz ise Kademe değiştirici grubuna taşınır.",
+        ] },
+      ],
+    },
+    {
       version: "3.6.0",
       date: "2026-12",
       title: "Ayrılmış yalıtım girişi, web veri kontrolü ve sayfa iyileştirmeleri",
@@ -2990,6 +3046,17 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.6.1",
+      date: "2026-12",
+      title: "Pengelompokan ulang input: kapasitas/arus dan pengaturan tap terpisah",
+      groups: [
+        { kind: "imp", items: [
+          "Arus dan tap dipisah — Grup Kondisi kerja lama dipecah menjadi Kapasitas / Arus dan Pengaturan tap, dengan faktor keamanan arus tepat di bawah kapasitas dan arus.",
+          "Urutan tap dan fasa — Persen per tap kini langsung mengikuti jumlah tap ± dengan posisi tengah di akhir; Fasa dipindah ke Pengubah tap bersama pilihan berbeban / tanpa beban.",
+        ] },
+      ],
+    },
     {
       version: "3.6.0",
       date: "2026-12",

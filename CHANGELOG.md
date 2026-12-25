@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.6.1 (2026-12-26)
+
+- Sidebar 4-card restructure (`components/SelectorApp.tsx`, `components/selector/CurrentSection.tsx`, `components/selector/RegulationSection.tsx`, `components/selector/SwitchSection.tsx`, `lib/i18n.ts`, `lib/i18nTransformer.ts`, `lib/i18nWorking.ts`): split the former Duty (`工况`) section into Capacity / Current (`容量 / 电流`: entry mode, current basis, MVA/A input, current safety factor) and Tapping (`调压`: regulation/wiring, ± steps, step size `每级调压`, mid-positions last); move Phases (`相数`) into Tap changer (`开关`) directly below on-load/off-circuit.
+- Form card heading polish (`app/styles/selector.ts`): restore real `600` semibold weight (`--selector-weight: 600`) and `0.5rem` bottom padding on `.card-head h2`, and place the tie-in resistor inquiry caution at the bottom of the alert list.
+
 ## 3.6.0 (2026-12-25)
 
 - Insulation separation & direct earth withstands (`components/selector/TransformerSection.tsx`, `components/selector/WithstandRows.tsx`, `components/selector/SwitchSection.tsx`, `lib/formState.ts`): unify transformer-side withstand entry under one `绝缘水平 / Insulation level` block (`对地` + `a / a1 / b / c1 / c2`), move `开关设备电压 / Switch Um` into the Switch card with explicit `LI / AC` labels, HWDK reactor 400 kV LI table lookup, and mounting-filtered Um options; treat Switch Um as a floor that higher transformer earth `LI / AC` automatically raises without clearing either side.
