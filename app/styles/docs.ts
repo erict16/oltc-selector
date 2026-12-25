@@ -862,53 +862,68 @@ html[data-theme="dark"] .log-shot img {
   }
 
   .page.doc-page .doc-scroll {
-    --pane-sb: 9px;
+    --pane-sb: 0px;
     flex: 1 1 0;
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
-    scrollbar-color: auto;
-    --pane-thumb: transparent;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .page.doc-page .doc-scroll[data-scrolling] {
-    --pane-thumb: rgb(var(--ink-rgb) / 0.14);
-  }
-
-  .page.doc-page .doc-scroll[data-scrolling="hover"] {
-    --pane-thumb: rgb(var(--ink-rgb) / 0.24);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .page.doc-page .doc-scroll { transition: --pane-thumb 380ms ease-out; }
-    .page.doc-page .doc-scroll[data-scrolling] { transition-duration: 160ms; }
-    .page.doc-page .doc-scroll[data-scrolling="hover"] { transition-duration: 180ms; }
-  }
-
-  .page.doc-page .doc-scroll::-webkit-scrollbar {
-    width: var(--pane-sb);
-  }
-
-  .page.doc-page .doc-scroll::-webkit-scrollbar-track {
-    background: transparent;
-    margin-block: 0;
-  }
-
-  .page.doc-page .doc-scroll::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    border: 2px solid transparent;
-    background-clip: content-box;
-    background-color: var(--pane-thumb, transparent);
-  }
-
-  .page.doc-page .doc-scroll::-webkit-scrollbar-thumb:active {
-    background-color: rgb(var(--ink-rgb) / 0.34);
-  }
-
-  @supports not selector(::-webkit-scrollbar) {
+  @media (hover: hover) and (pointer: fine) {
     .page.doc-page .doc-scroll {
-      scrollbar-width: thin;
-      scrollbar-color: var(--pane-thumb, transparent) transparent;
+      --pane-sb: 9px;
+      scrollbar-color: auto;
+      --pane-thumb: transparent;
+    }
+
+    .page.doc-page .doc-scroll[data-scrolling] {
+      --pane-thumb: rgb(var(--ink-rgb) / 0.14);
+    }
+
+    .page.doc-page .doc-scroll[data-scrolling="hover"] {
+      --pane-thumb: rgb(var(--ink-rgb) / 0.24);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .page.doc-page .doc-scroll { transition: --pane-thumb 380ms ease-out; }
+      .page.doc-page .doc-scroll[data-scrolling] { transition-duration: 160ms; }
+      .page.doc-page .doc-scroll[data-scrolling="hover"] { transition-duration: 180ms; }
+    }
+
+    .page.doc-page .doc-scroll::-webkit-scrollbar {
+      width: var(--pane-sb);
+    }
+
+    .page.doc-page .doc-scroll::-webkit-scrollbar-track {
+      background: transparent;
+      margin-block: 0;
+    }
+
+    .page.doc-page .doc-scroll::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+      background-color: var(--pane-thumb, transparent);
+    }
+
+    .page.doc-page .doc-scroll[data-scrolling]::-webkit-scrollbar-thumb {
+      background-color: var(--pane-thumb, rgb(var(--ink-rgb) / 0.14));
+    }
+
+    .page.doc-page .doc-scroll[data-scrolling="hover"]::-webkit-scrollbar-thumb {
+      background-color: var(--pane-thumb, rgb(var(--ink-rgb) / 0.24));
+    }
+
+    .page.doc-page .doc-scroll::-webkit-scrollbar-thumb:active {
+      background-color: rgb(var(--ink-rgb) / 0.34);
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+      .page.doc-page .doc-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: var(--pane-thumb, transparent) transparent;
+      }
     }
   }
 }

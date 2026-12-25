@@ -491,7 +491,7 @@ select.row-control,
   .selector-page {
     --topbar-h: 3.5rem;
     --below-columns: 1.25rem;
-    --pane-sb: 9px;
+    --pane-sb: 0px;
     --col-gutter: max(2rem, calc((100vw - 1280px) / 2 + 2rem));
     height: 100dvh;
     overflow: hidden;
@@ -515,48 +515,63 @@ select.row-control,
       minmax(0, 1fr);
   }
   .selector-page .col-scroll {
-    --pane-sb: 9px;
+    --pane-sb: 0px;
     height: 100%;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior-y: contain;
     padding-top: 1.25rem;
     padding-bottom: 1px;
-    /* Break scrollbar-color inheritance from html so Chromium/Safari keep
-       ::-webkit-scrollbar active and run the --pane-thumb fade-out. */
-    scrollbar-color: auto;
+    -webkit-overflow-scrolling: touch;
   }
-  .selector-page .col-scroll[data-scrolling] {
-    --pane-thumb: rgb(var(--ink-rgb) / 0.14);
-  }
-  .selector-page .col-scroll[data-scrolling="hover"] {
-    --pane-thumb: rgb(var(--ink-rgb) / 0.24);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .selector-page .col-scroll { transition: --pane-thumb 380ms ease-out; }
-    .selector-page .col-scroll[data-scrolling] { transition-duration: 160ms; }
-    .selector-page .col-scroll[data-scrolling="hover"] { transition-duration: 180ms; }
-  }
-  .selector-page .col-scroll::-webkit-scrollbar {
-    width: var(--pane-sb);
-  }
-  .selector-page .col-scroll::-webkit-scrollbar-track {
-    background: transparent;
-    margin-block: 0;
-  }
-  .selector-page .col-scroll::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    border: 2px solid transparent;
-    background-clip: content-box;
-    background-color: var(--pane-thumb, transparent);
-  }
-  .selector-page .col-scroll::-webkit-scrollbar-thumb:active {
-    background-color: rgb(var(--ink-rgb) / 0.34);
-  }
-  @supports not selector(::-webkit-scrollbar) {
+  @media (hover: hover) and (pointer: fine) {
+    .selector-page {
+      --pane-sb: 9px;
+    }
     .selector-page .col-scroll {
-      scrollbar-width: thin;
-      scrollbar-color: var(--pane-thumb, transparent) transparent;
+      /* Break scrollbar-color inheritance from html so Chromium/Safari keep
+         ::-webkit-scrollbar active and run the --pane-thumb fade-out. */
+      scrollbar-color: auto;
+    }
+    .selector-page .col-scroll[data-scrolling] {
+      --pane-thumb: rgb(var(--ink-rgb) / 0.14);
+    }
+    .selector-page .col-scroll[data-scrolling="hover"] {
+      --pane-thumb: rgb(var(--ink-rgb) / 0.24);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .selector-page .col-scroll { transition: --pane-thumb 380ms ease-out; }
+      .selector-page .col-scroll[data-scrolling] { transition-duration: 160ms; }
+      .selector-page .col-scroll[data-scrolling="hover"] { transition-duration: 180ms; }
+    }
+    .selector-page .col-scroll::-webkit-scrollbar {
+      width: var(--pane-sb);
+    }
+    .selector-page .col-scroll::-webkit-scrollbar-track {
+      background: transparent;
+      margin-block: 0;
+    }
+    .selector-page .col-scroll::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+      background-color: var(--pane-thumb, transparent);
+    }
+    /* Explicit thumb rules so WebKit/Safari repaints when data-scrolling toggles. */
+    .selector-page .col-scroll[data-scrolling]::-webkit-scrollbar-thumb {
+      background-color: var(--pane-thumb, rgb(var(--ink-rgb) / 0.14));
+    }
+    .selector-page .col-scroll[data-scrolling="hover"]::-webkit-scrollbar-thumb {
+      background-color: var(--pane-thumb, rgb(var(--ink-rgb) / 0.24));
+    }
+    .selector-page .col-scroll::-webkit-scrollbar-thumb:active {
+      background-color: rgb(var(--ink-rgb) / 0.34);
+    }
+    @supports not selector(::-webkit-scrollbar) {
+      .selector-page .col-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: var(--pane-thumb, transparent) transparent;
+      }
     }
   }
   .selector-page .form-col {
