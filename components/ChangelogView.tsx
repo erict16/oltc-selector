@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { ACTIVITY_FROM, ACTIVITY_TO, COMMITS_PER_DAY, COMMIT_TOTAL } from "@/lib/activity";
@@ -106,31 +106,150 @@ export function ChangelogView() {
     [days, t(lang, "statDays")],
   ];
 
+  // Collapse releases into minor lines (v3.6, v3.5, …) for the desktop side rail.
+  const minorLines = useMemo(() => {
+    const seen = new Set<string>();
+    const list: { minor: string; firstVersion: string; major: boolean }[] = [];
+    for (const r of releases) {
+      const parts = r.version.split(".");
+      const minor = `${parts[0]}.${parts[1]}`;
+      if (seen.has(minor)) continue;
+      seen.add(minor);
+      list.push({ minor, firstVersion: r.version, major: parts[1] === "0" });
+    }
+    return list;
+  }, [releases]);
+
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const railLinkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const clickLock = useRef<{ version: string; until: number } | null>(null);
+  const [activeVersion, setActiveVersion] = useState(releases[0]?.version ?? APP_VERSION);
+  const [bar, setBar] = useState<{ top: number; height: number } | null>(null);
+
+  const activeMinor = useMemo(() => {
+    const parts = activeVersion.split(".");
+    return `${parts[0]}.${parts[1]}`;
+  }, [activeVersion]);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (window.innerWidth < 1100) return;
+      const pane = scrollRef.current;
+      if (!pane) return;
+      if (clickLock.current && Date.now() < clickLock.current.until) {
+        setActiveVersion(clickLock.current.version);
+        return;
+      }
+      clickLock.current = null;
+
+      if (pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 8) {
+        const last = releases[releases.length - 1];
+        if (last) setActiveVersion(last.version);
+        return;
+      }
+
+      const readingLine = pane.getBoundingClientRect().top + 140;
+      let current = releases[0]?.version ?? APP_VERSION;
+      for (const r of releases) {
+        const el = document.getElementById(anchor(r.version));
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= readingLine) current = r.version;
+        else break;
+      }
+      setActiveVersion(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    const pane = scrollRef.current;
+    pane?.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      pane?.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [releases]);
+
+  useEffect(() => {
+    const idx = minorLines.findIndex((m) => m.minor === activeMinor);
+    const link = idx >= 0 ? railLinkRefs.current[idx] : null;
+    if (link) setBar({ top: link.offsetTop, height: link.offsetHeight });
+  }, [activeMinor, minorLines]);
+
+  const jumpMinor = (e: MouseEvent<HTMLAnchorElement>, version: string) => {
+    e.preventDefault();
+    const el = document.getElementById(anchor(version));
+    const pane = scrollRef.current;
+    if (!el || !pane) return;
+    clickLock.current = { version, until: Date.now() + 700 };
+    setActiveVersion(version);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const top = el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 28;
+    pane.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+  };
+
   return (
     <div className="page doc-page flex w-full min-w-0 flex-1 flex-col">
       <TopBar lang={lang} current="changelog" />
 
-      <div className="doc-scroll">
-      <div lang={lang} className="log mx-auto w-full">
-        <header className="log-hero">
-          <h1 className="log-title">{t(lang, "changelogTitle")}</h1>
-          <p className="log-stats">
-            {stats.map(([n, label]) => (
-              <span key={label}>
-                <b>{nf.format(n)}</b> {label}
-              </span>
+      <div ref={scrollRef} className="doc-scroll">
+      <div className="log-shell">
+        <nav className="log-rail" aria-label={t(lang, "changelogTitle")}>
+          <div className="log-rail-now num">
+            <span className="log-rail-dot" aria-hidden />
+            v{activeVersion}
+          </div>
+          <ol>
+            {bar ? (
+              <span
+                className="log-rail-bar"
+                style={{ transform: `translateY(${bar.top}px)`, height: `${bar.height}px` }}
+                aria-hidden
+              />
+            ) : null}
+            {minorLines.map((m, i) => (
+              <li key={m.minor}>
+                <a
+                  ref={(el) => {
+                    railLinkRefs.current[i] = el;
+                  }}
+                  href={`#${anchor(m.firstVersion)}`}
+                  className={m.major ? "is-major num" : "num"}
+                  aria-current={activeMinor === m.minor ? "true" : undefined}
+                  onClick={(e) => jumpMinor(e, m.firstVersion)}
+                >
+                  v{m.minor}
+                </a>
+              </li>
             ))}
-          </p>
-          <Activity lang={lang} releases={releases} />
-        </header>
+          </ol>
+        </nav>
 
-        <ol className="log-list">
-          {releases.map((rel) => (
-            <ReleaseEntry key={rel.version} rel={rel} lang={lang} />
-          ))}
-        </ol>
+        <div lang={lang} className="log mx-auto w-full">
+          <header className="log-hero">
+            <h1 className="log-title">{t(lang, "changelogTitle")}</h1>
+            <p className="log-stats">
+              {stats.map(([n, label]) => (
+                <span key={label}>
+                  <b>{nf.format(n)}</b> {label}
+                </span>
+              ))}
+            </p>
+            <Activity lang={lang} releases={releases} />
+          </header>
 
-        <p className="log-born">{t(lang, "changelogBorn")}</p>
+          <ol className="log-list">
+            {releases.map((rel) => (
+              <ReleaseEntry key={rel.version} rel={rel} lang={lang} />
+            ))}
+          </ol>
+
+          <p className="log-born">{t(lang, "changelogBorn")}</p>
+        </div>
       </div>
 
       <footer className="page-foot">
