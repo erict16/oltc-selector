@@ -7,7 +7,8 @@ import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { ResultCard } from "@/components/selector/ResultCard";
 import { ResultDock } from "@/components/selector/ResultDock";
-import { DutySection } from "@/components/selector/DutySection";
+import { CurrentSection } from "@/components/selector/CurrentSection";
+import { RegulationSection } from "@/components/selector/RegulationSection";
 import { SwitchSection } from "@/components/selector/SwitchSection";
 import { TransformerSection } from "@/components/selector/TransformerSection";
 import { useFormActions } from "@/components/selector/useFormActions";
@@ -256,7 +257,8 @@ export function SelectorApp() {
 
           <div className="sheet">
             <TransformerSection lang={lang} form={form} actions={actions} />
-            <DutySection lang={lang} form={form} actions={actions} sel={sel} />
+            <CurrentSection lang={lang} form={form} actions={actions} />
+            <RegulationSection lang={lang} form={form} actions={actions} sel={sel} />
             <SwitchSection lang={lang} form={form} actions={actions} />
           </div>
           </div>

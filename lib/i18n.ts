@@ -376,7 +376,7 @@ const zh: Dict = {
   basisLowest: "最负分接电流",
   basisRated: "额定电流",
   ustCaption: "Ust = {v}V",
-  stepPercent: "单次调节比例",
+  stepPercent: "每级调压",
   custom: "自定义",
   pickFromList: "从列表选",
   fillIn: "去填写",

@@ -29,7 +29,7 @@ export function SwitchSection({
   actions: FormActions;
 }) {
   const { input, earthUm } = form;
-  const { patch, setOffCircuit, setArc, setMounting, setEarthUm } = actions;
+  const { patch, pickPhases, setOffCircuit, setArc, setMounting, setEarthUm } = actions;
   const isOctc = formIsOctc(form);
   const mounting = input.mounting ?? "in_tank";
   const visibleUmOptions = EARTH_UM_OPTIONS.filter((u) => {
@@ -66,6 +66,17 @@ export function SwitchSection({
             >
               <option value="oltc">{t(lang, "dutyOltc")}</option>
               <option value="octc">{t(lang, "dutyOctc")}</option>
+            </FieldSelect>
+          </Field>
+          <Field label={t(lang, "phases")}>
+            <FieldSelect
+              className={controlClass}
+              value={input.phases}
+              onChange={(e) => pickPhases(e.target.value as SelectInput["phases"])}
+            >
+              <option value="III">III</option>
+              <option value="II">{t(lang, "phaseII")}</option>
+              <option value="I">I</option>
             </FieldSelect>
           </Field>
           {!isOctc && input.mounting !== "dry_type" && input.mounting !== "reactor" ? (
