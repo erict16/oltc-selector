@@ -38,7 +38,7 @@ export const docs = css`
     top: 2.5rem;
     margin-top: 4.75rem;
     margin-right: 3rem;
-    width: 9rem;
+    width: 6.5rem;
   }
 
   .log {
@@ -72,28 +72,15 @@ export const docs = css`
 }
 
 .log-rail a {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
+  display: block;
   padding: 0.375rem 0.5rem 0.375rem 0.875rem;
   border-radius: 0 6px 6px 0;
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  color: var(--color-muted);
-  transition: color 140ms ease, background-color 140ms ease;
-}
-
-.log-rail-month {
-  white-space: nowrap;
-}
-
-.log-rail-range {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: var(--icon-soft);
+  line-height: 1.45;
   white-space: nowrap;
-  transition: color 140ms ease;
+  color: var(--color-muted);
+  transition: color 140ms ease, background-color 140ms ease;
 }
 
 .log-rail a:hover {
@@ -104,10 +91,6 @@ export const docs = css`
 .log-rail a[aria-current="true"] {
   color: var(--color-ink);
   font-weight: 500;
-}
-
-.log-rail a[aria-current="true"] .log-rail-range {
-  color: var(--color-muted);
 }
 
 .log-rail a:focus-visible {

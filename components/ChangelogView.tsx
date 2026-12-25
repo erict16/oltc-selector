@@ -106,45 +106,53 @@ export function ChangelogView() {
     [days, t(lang, "statDays")],
   ];
 
-  // Static month rail (12月 / 11月 / 10月 / 9月 / 8月) echoing the commit chart's
-  // x-axis: fixed height, never expands/jumps, quiet low-contrast ink.
-  const monthGroups = useMemo(() => {
-    const mf = new Intl.DateTimeFormat(locale(lang), { month: "short", timeZone: "UTC" });
-    const list: { ym: string; label: string; range: string; firstVersion: string }[] = [];
-    const byYm = new Map<string, Release[]>();
-    for (const r of releases) {
-      const arr = byYm.get(r.date);
-      if (arr) arr.push(r);
-      else byYm.set(r.date, [r]);
-    }
+  // Static, month-free half-era version buckets (split at .5 within each major:
+  // v3.5–3.6, v3.0–3.4, v2.5–2.8, v2.0–2.4, v1.0–1.3). Fixed height, never jumps.
+  const buckets = useMemo(() => {
+    const bucketKey = (v: string) => {
+      const [maj, min] = v.split(".").map(Number);
+      return `${maj}:${(min ?? 0) >= 5 ? 1 : 0}`;
+    };
     const shortVer = (v: string) => {
       const [maj, min] = v.split(".");
       return `${maj}.${min}`;
     };
-    for (const [ym, rels] of byYm) {
+    const byKey = new Map<string, Release[]>();
+    for (const r of releases) {
+      const k = bucketKey(r.version);
+      const arr = byKey.get(k);
+      if (arr) arr.push(r);
+      else byKey.set(k, [r]);
+    }
+    const list: { key: string; label: string; firstVersion: string }[] = [];
+    for (const [key, rels] of byKey) {
       const newest = rels[0]!;
       const oldest = rels[rels.length - 1]!;
       const lo = shortVer(oldest.version);
       const hi = shortVer(newest.version);
       list.push({
-        ym,
-        label: mf.format(utc(`${ym}-01`)),
-        range: lo === hi ? `v${lo}` : `v${lo}–${hi}`,
+        key,
+        label: lo === hi ? `v${lo}` : `v${lo}–${hi}`,
         firstVersion: newest.version,
       });
     }
     return list;
-  }, [releases, lang]);
+  }, [releases]);
+
+  const bucketOf = (v: string) => {
+    const [maj, min] = v.split(".").map(Number);
+    return `${maj}:${(min ?? 0) >= 5 ? 1 : 0}`;
+  };
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const railLinkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-  const clickLock = useRef<{ ym: string; until: number } | null>(null);
-  const [activeYm, setActiveYm] = useState(monthGroups[0]?.ym ?? "");
+  const clickLock = useRef<{ key: string; until: number } | null>(null);
+  const [activeKey, setActiveKey] = useState(buckets[0]?.key ?? "");
   const [bar, setBar] = useState<{ top: number; height: number } | null>(null);
 
   const activeIdx = useMemo(
-    () => Math.max(0, monthGroups.findIndex((g) => g.ym === activeYm)),
-    [monthGroups, activeYm],
+    () => Math.max(0, buckets.findIndex((b) => b.key === activeKey)),
+    [buckets, activeKey],
   );
 
   useEffect(() => {
@@ -155,26 +163,26 @@ export function ChangelogView() {
       const pane = scrollRef.current;
       if (!pane) return;
       if (clickLock.current && Date.now() < clickLock.current.until) {
-        setActiveYm(clickLock.current.ym);
+        setActiveKey(clickLock.current.key);
         return;
       }
       clickLock.current = null;
 
       if (pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 8) {
         const last = releases[releases.length - 1];
-        if (last) setActiveYm(last.date);
+        if (last) setActiveKey(bucketOf(last.version));
         return;
       }
 
       const readingLine = pane.getBoundingClientRect().top + 140;
-      let current = releases[0]?.date ?? "";
+      let current = releases[0]?.version ?? APP_VERSION;
       for (const r of releases) {
         const el = document.getElementById(anchor(r.version));
         if (!el) continue;
-        if (el.getBoundingClientRect().top <= readingLine) current = r.date;
+        if (el.getBoundingClientRect().top <= readingLine) current = r.version;
         else break;
       }
-      setActiveYm(current);
+      setActiveKey(bucketOf(current));
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -193,15 +201,15 @@ export function ChangelogView() {
   useEffect(() => {
     const link = railLinkRefs.current[activeIdx];
     if (link) setBar({ top: link.offsetTop, height: link.offsetHeight });
-  }, [activeIdx, monthGroups]);
+  }, [activeIdx, buckets]);
 
-  const jumpMonth = (e: MouseEvent<HTMLAnchorElement>, ym: string, version: string) => {
+  const jumpBucket = (e: MouseEvent<HTMLAnchorElement>, key: string, version: string) => {
     e.preventDefault();
     const el = document.getElementById(anchor(version));
     const pane = scrollRef.current;
     if (!el || !pane) return;
-    clickLock.current = { ym, until: Date.now() + 700 };
-    setActiveYm(ym);
+    clickLock.current = { key, until: Date.now() + 700 };
+    setActiveKey(key);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const top = el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 28;
     pane.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
@@ -222,18 +230,18 @@ export function ChangelogView() {
                 aria-hidden
               />
             ) : null}
-            {monthGroups.map((g, i) => (
-              <li key={g.ym}>
+            {buckets.map((b, i) => (
+              <li key={b.key}>
                 <a
                   ref={(el) => {
                     railLinkRefs.current[i] = el;
                   }}
-                  href={`#${anchor(g.firstVersion)}`}
+                  href={`#${anchor(b.firstVersion)}`}
+                  className="num"
                   aria-current={activeIdx === i ? "true" : undefined}
-                  onClick={(e) => jumpMonth(e, g.ym, g.firstVersion)}
+                  onClick={(e) => jumpBucket(e, b.key, b.firstVersion)}
                 >
-                  <span className="log-rail-month">{g.label}</span>
-                  <span className="log-rail-range num">{g.range}</span>
+                  {b.label}
                 </a>
               </li>
             ))}
