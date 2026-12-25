@@ -615,6 +615,7 @@ html.lang-wait body {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  max-width: calc(100vw - 2rem);
   padding: 0.45rem 0.875rem;
   border: 1px solid var(--color-line);
   border-radius: 999px;
@@ -625,6 +626,65 @@ html.lang-wait body {
   box-shadow: 0 4px 16px -4px rgb(var(--shadow-rgb) / 0.14);
   pointer-events: none;
   animation: reset-toast-life 1900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reset-toast.is-confirm {
+  gap: 0.625rem;
+  padding: 0.375rem 0.45rem 0.375rem 0.9rem;
+  pointer-events: auto;
+  animation: reset-confirm-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reset-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.reset-cancel,
+.reset-ok {
+  border: none;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.reset-cancel {
+  padding: 0.28rem 0.625rem;
+  background: transparent;
+  color: var(--color-muted);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.reset-cancel:hover {
+  background: var(--surface-3);
+  color: var(--color-ink);
+}
+
+.reset-ok {
+  padding: 0.28rem 0.725rem;
+  background: var(--color-accent);
+  color: #fff;
+  transition: opacity 140ms ease;
+}
+
+.reset-ok:hover {
+  opacity: 0.88;
+}
+
+@keyframes reset-confirm-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
 }
 
 @keyframes reset-toast-life {

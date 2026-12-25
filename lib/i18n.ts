@@ -112,6 +112,9 @@ type Dict = Record<string, string>;
 const en: Dict = {
   title: "OLTC Selector",
   resetDone: "Reset to defaults",
+  resetConfirm: "Reset to defaults?",
+  resetCancel: "Cancel",
+  resetOk: "Reset",
   subtitle: "Enter the duty, then Select.",
   agentChip: "CLI",
   footerNote: "Reference only",
@@ -314,6 +317,9 @@ const en: Dict = {
 const zh: Dict = {
   title: "有载开关选型",
   resetDone: "已恢复默认参数",
+  resetConfirm: "是否恢复默认参数？",
+  resetCancel: "取消",
+  resetOk: "恢复",
   subtitle: "填工况，点选型。",
   agentChip: "CLI",
   footerNote: "仅供参考",
@@ -515,6 +521,9 @@ const zh: Dict = {
 const vi: Dict = {
   title: "Chọn OLTC",
   resetDone: "Đã đặt lại mặc định",
+  resetConfirm: "Đặt lại thông số mặc định?",
+  resetCancel: "Hủy",
+  resetOk: "Đặt lại",
   subtitle: "Nhập thông số, bấm Chọn.",
   agentChip: "CLI",
   footerNote: "Chỉ tham khảo",
@@ -718,6 +727,9 @@ const vi: Dict = {
 const es: Dict = {
   title: "Selector OLTC",
   resetDone: "Valores restablecidos",
+  resetConfirm: "¿Restablecer valores predeterminados?",
+  resetCancel: "Cancelar",
+  resetOk: "Restablecer",
   subtitle: "Introduzca el régimen y pulse Seleccionar.",
   agentChip: "CLI",
   footerNote: "Solo referencia",
@@ -920,6 +932,9 @@ const es: Dict = {
 const tr: Dict = {
   title: "OLTC Seçici",
   resetDone: "Varsayılana döndü",
+  resetConfirm: "Varsayılan parametrelere dönülsün mü?",
+  resetCancel: "İptal",
+  resetOk: "Sıfırla",
   subtitle: "İşletme verilerini girin, Seç’e basın.",
   agentChip: "CLI",
   footerNote: "Yalnızca referans",
@@ -1122,6 +1137,9 @@ const tr: Dict = {
 const idn: Dict = {
   title: "Pemilih OLTC",
   resetDone: "Kembali ke bawaan",
+  resetConfirm: "Kembalikan ke parameter bawaan?",
+  resetCancel: "Batal",
+  resetOk: "Kembalikan",
   subtitle: "Isi kondisi kerja, lalu klik Pilih.",
   agentChip: "CLI",
   footerNote: "Hanya referensi",

@@ -44,15 +44,44 @@ export function SelectorApp() {
 
   const [copiedModel, setCopiedModel] = useState<string | null>(null);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [resetConfirm, setResetConfirm] = useState(false);
   const [resetToast, setResetToast] = useState(0);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const confirmRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     return () => {
       if (copiedTimer.current) clearTimeout(copiedTimer.current);
       if (resetTimer.current) clearTimeout(resetTimer.current);
     };
   }, []);
-  const resetHome = () => {
+  useEffect(() => {
+    if (!resetConfirm) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setResetConfirm(false);
+    };
+    const onPointerDown = (e: globalThis.PointerEvent) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      if (confirmRef.current?.contains(target)) return;
+      if (target.closest(".brand-reset")) return;
+      setResetConfirm(false);
+    };
+    const timer = setTimeout(() => setResetConfirm(false), 6500);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [resetConfirm]);
+  const requestReset = () => {
+    setResetToast(0);
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+    setResetConfirm((open) => !open);
+  };
+  const confirmReset = () => {
+    setResetConfirm(false);
     actions.replace(INITIAL_FORM);
     setChoice(null);
     setReadText("");
@@ -147,8 +176,33 @@ export function SelectorApp() {
   return (
     <div className={`page selector-page flex w-full min-w-0 flex-1 flex-col${EMBED ? " is-embed" : ""}`}>
       {/* The plugin panel has the chat's language and its own title (2026-12-12 Eric). */}
-      {EMBED ? null : <TopBar lang={lang} current="home" onReset={resetHome} />}
-      {resetToast > 0 ? (
+      {EMBED ? null : <TopBar lang={lang} current="home" onReset={requestReset} />}
+      {resetConfirm ? (
+        <div
+          ref={confirmRef}
+          className="reset-toast is-confirm"
+          role="alertdialog"
+          aria-label={t(lang, "resetConfirm")}
+        >
+          <span>{t(lang, "resetConfirm")}</span>
+          <span className="reset-actions">
+            <button
+              type="button"
+              className="reset-cancel"
+              onClick={() => setResetConfirm(false)}
+            >
+              {t(lang, "resetCancel")}
+            </button>
+            <button
+              type="button"
+              className="reset-ok"
+              onClick={confirmReset}
+            >
+              {t(lang, "resetOk")}
+            </button>
+          </span>
+        </div>
+      ) : resetToast > 0 ? (
         <div key={resetToast} className="reset-toast" role="status" aria-live="polite">
           <CheckCircleIcon className="h-4 w-4 shrink-0 text-[var(--color-accent)]" strokeWidth={1.75} aria-hidden />
           <span>{t(lang, "resetDone")}</span>
