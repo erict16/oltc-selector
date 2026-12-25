@@ -39,7 +39,7 @@ if (!process.env.OLTC_SKIP_EMBED_BUILD) {
     ["next", "build"],
     {
       cwd: root,
-      env: { ...process.env, OLTC_EMBED: "1" },
+      env: { ...process.env, NODE_ENV: "production", OLTC_EMBED: "1" },
       stdio: "inherit",
       shell: process.platform === "win32",
     },
