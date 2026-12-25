@@ -109,10 +109,17 @@ export function ResultCard({
       })
     : null;
   const { show: needsData, overload } = dutyReminder(lang, review, form, duty);
-  const alerts = [
+  const rawAlerts = [
     ...cautions,
     ...autoFilledNotes(lang, form, primary?.model, cautions, isOctc, sized?.umKv),
     ...(overload ? [overload] : []),
+  ];
+  // Put the tie-in resistor inquiry note last so immediate insulation / duty cautions read first.
+  const isTieInNote = (s: string) =>
+    /电位电阻|tie-in resistor|điện trở ghim thế|resistencia de fijación|potansiyel direnci|resistor pengikat/i.test(s);
+  const alerts = [
+    ...rawAlerts.filter((a) => !isTieInNote(a)),
+    ...rawAlerts.filter(isTieInNote),
   ];
   const waiting = !primary && emptyKey === "needInput";
   const steps = useMemo(() => (primary && sized ? webFormulaSteps(duty, sized, primary) : []), [duty, sized, primary]);
