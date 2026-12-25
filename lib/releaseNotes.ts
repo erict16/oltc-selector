@@ -79,10 +79,11 @@ export const RELEASES: Record<Lang, Release[]> = {
           "页面端自动查错：现在选型引擎把数据核验也接到了网页端，页面上填反工频和雷电、a1 超出纵绝缘或变比离谱时，结果卡会直接标出来提醒核对。",
           "型号与拆解悬停联动：现在页面上把鼠标划过主型号或下面的拆解格，对应的那一段会同步亮起来，对照编码更省眼。",
           "纵绝缘耐压直接看：现在结果卡里直接列出了纵绝缘的雷电和工频耐压（a），选不同选择器等级时能立刻看到变化。",
+          "一键恢复默认参数：现在页面上点左上角标题就能恢复默认参数，改过工况时会先弹出确认防误触，未改动则轻提示回顶。",
         ] },
         { kind: "imp", items: [
           "a1 校验与实测优先：现在选型引擎补上了调压级间（a1）耐压校验，并改进了排序规则，样本里缺数据的系列不会再排到有实测数据的前面。",
-          "页面细节与接线图打磨：现在页面上切双绕组和自耦变时接线图有了过渡，换语言不再位移；点左上角标题可重置，点「换用」会自动滚回顶部。",
+          "页面细节与接线图打磨：现在页面上切双绕组和自耦变时接线图有了过渡，换语言不再位移；点「换用」会自动滚回顶部。",
           "插件更新命令：在 AI 选型插件里补充了各平台的更新命令行，后面出新版本时直接问 AI 就能拿到对应升级指令，不用翻文档。",
         ] },
         { kind: "fix", items: [
@@ -660,10 +661,11 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Upfront web data checks — The selection engine's input sanity checks now run on the web page too, flagging swapped LI / AC, a1 above a, or unusual ratios right on the result card.",
           "Interactive type highlight — On the page, hovering any part of the type string or its breakdown cells lights up the matching piece together.",
           "Across-tap (a) on the card — On the page, the result card now shows across-tap LI and AC (a) and updates live as the selector grade changes.",
+          "Reset to defaults with confirmation — On the page, clicking the top-left title resets inputs to defaults, asking for confirmation when edited so you never wipe a tender by mistake.",
         ] },
         { kind: "imp", items: [
           "a1 checks & verified priority — The selection engine now checks adjacent-tap (a1) withstand and always ranks series with verified catalogue data ahead of unverified ones.",
-          "Smoother page interactions — On the page, the wiring diagram transitions smoothly without shifting across languages; click the title to reset and Use scrolls back to the top.",
+          "Smoother page interactions — On the page, the wiring diagram transitions smoothly without shifting across languages, and clicking Use scrolls back to the top.",
           "Plugin update commands — Added per-host CLI update commands to the AI plugin instructions so your assistant can give you the exact upgrade command without digging through docs.",
         ] },
         { kind: "fix", items: [
@@ -1245,10 +1247,11 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Tự bắt lỗi dữ liệu trên web — Bộ máy chọn kiểu nay đưa kiểm tra dữ liệu lên cả trang web, báo ngay trên thẻ kết quả khi đảo LI / AC, a1 vượt a hoặc tỷ số bất thường.",
           "Nổi bật mã kiểu khi di chuột — Trên trang, di chuột vào mã kiểu hoặc ô giải thích bên dưới sẽ làm nổi bật đồng bộ phần tương ứng.",
           "Hiển thị cách điện dọc cuộn (a) — Trên trang, thẻ kết quả nay hiển thị xung sét và tần số công nghiệp (a), tự cập nhật theo cấp bộ chọn.",
+          "Đặt lại mặc định có xác nhận — Trên trang, bấm tiêu đề góc trên trái để khôi phục thông số mặc định và hỏi xác nhận nếu bạn đã chỉnh sửa.",
         ] },
         { kind: "imp", items: [
           "Kiểm tra a1 và ưu tiên dữ liệu chuẩn — Bộ máy chọn kiểu nay bổ sung kiểm tra a1 và luôn ưu tiên dòng có số liệu catalogue đã xác minh.",
-          "Tinh chỉnh sơ đồ và thao tác — Trên trang, sơ đồ chuyển cảnh mượt, giữ nguyên vị trí mọi ngôn ngữ; bấm tiêu đề để đặt lại và bấm Chọn tự cuộn lên đầu.",
+          "Tinh chỉnh sơ đồ và thao tác — Trên trang, sơ đồ chuyển cảnh mượt, giữ nguyên vị trí mọi ngôn ngữ và bấm Chọn sẽ tự cuộn lên đầu.",
           "Lệnh cập nhật trong plugin AI — Đã bổ sung hướng dẫn dòng lệnh cập nhật cho từng nền tảng ngay trong plugin để AI đưa ra đúng lệnh khi cần nâng cấp.",
         ] },
         { kind: "fix", items: [
@@ -1828,10 +1831,11 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Validación web de datos — El motor de selección lleva ahora sus comprobaciones a la web y marca en la tarjeta LI / AC invertidos, a1 mayor que a o relaciones inusuales.",
           "Resaltado interactivo del tipo — En la página, pasar el cursor por el tipo o su desglose ilumina ambas partes a la vez.",
           "Tensión longitudinal (a) visible — En la página, la tarjeta muestra impulso y frecuencia industrial (a) actualizados según el grado del selector.",
+          "Restablecer con confirmación — En la página, pulsar el título superior izquierdo devuelve los valores predeterminados y pide confirmación si hay cambios.",
         ] },
         { kind: "imp", items: [
           "Verificación a1 y prioridad verificada — El motor de selección añade la comprobación de a1 y prioriza siempre series con datos de catálogo verificados.",
-          "Esquema y navegación pulidos — En la página, el esquema cambia suavemente sin desplazarse entre idiomas; pulsar el título reinicia y Usar vuelve arriba.",
+          "Esquema y navegación pulidos — En la página, el esquema cambia suavemente sin desplazarse entre idiomas y pulsar Usar vuelve arriba.",
           "Comandos de actualización del plugin — Se añadieron los comandos de actualización por plataforma a las instrucciones del plugin AI para actualizar sin buscar en la documentación.",
         ] },
         { kind: "fix", items: [
@@ -2413,10 +2417,11 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Web sayfasında veri kontrolü — Seçim motorunun veri denetimleri artık web sayfasında da çalışır; ters LI / AC, a'dan büyük a1 veya olağandışı oranlar sonuç kartında işaretlenir.",
           "Etkileşimli tip vurgulaması — Sayfada tip kodunun veya kırılım hücrelerinin üzerine gelindiğinde eşleşen parça birlikte yanar.",
           "Kartta boyuna dayanım (a) — Sayfada sonuç kartı seçici sınıfına göre güncellenen boyuna yıldırım ve şebeke dayanımını (a) gösterir.",
+          "Onaylı varsayılana sıfırlama — Sayfada sol üst başlığa tıklamak değerleri varsayılana döndürür; değişiklik varsa yanlışlıkla silinmemesi için önce onay ister.",
         ] },
         { kind: "imp", items: [
           "a1 doğrulaması ve doğrulanmış öncelik — Seçim motoru artık a1 dayanımını da doğrular ve verisi doğrulanmış serileri her zaman öne alır.",
-          "Akıcı şema ve sayfa etkileşimi — Sayfada şema yumuşak geçer, diller arası kaymaz; başlığa tıklamak sıfırlar ve Kullan yukarı kaydırır.",
+          "Akıcı şema ve sayfa etkileşimi — Sayfada şema yumuşak geçer, diller arası kaymaz ve Kullan’a tıklamak yukarı kaydırır.",
           "Eklenti güncelleme komutları — AI eklentisi kılavuzuna her platform için komut satırı güncelleme talimatları eklendi.",
         ] },
         { kind: "fix", items: [
@@ -2996,10 +3001,11 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Cek data langsung di web — Mesin pemilihan kini menjalankan validasi data di halaman web, menandai LI / AC tertukar, a1 melebihi a, atau rasio tak wajar di kartu hasil.",
           "Sorotan interaktif kode tipe — Di halaman, mengarahkan kursor ke kode tipe atau rincian menyalakan bagian yang sesuai secara serempak.",
           "Tahanan belitan (a) di kartu — Di halaman, kartu hasil kini menampilkan impuls petir dan frekuensi daya belitan (a) sesuai kelas selektor.",
+          "Reset bawaan dengan konfirmasi — Di halaman, mengklik judul kiri atas mengembalikan parameter bawaan dan meminta konfirmasi bila ada perubahan.",
         ] },
         { kind: "imp", items: [
           "Cek a1 dan prioritas terverifikasi — Mesin pemilihan kini memeriksa tahanan a1 dan selalu mengutamakan seri dengan data katalog terverifikasi.",
-          "Skema dan navigasi lebih mulus — Di halaman, skema beralih lembut tanpa bergeser antar bahasa; klik judul untuk reset dan Pakai menggulir ke atas.",
+          "Skema dan navigasi lebih mulus — Di halaman, skema beralih lembut tanpa bergeser antar bahasa dan klik Pakai menggulir ke atas.",
           "Perintah pembaruan plugin — Panduan plugin AI kini memuat perintah baris perintah pembaruan untuk tiap platform agar asisten bisa langsung memberikannya saat pembaruan.",
         ] },
         { kind: "fix", items: [
