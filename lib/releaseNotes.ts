@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.6.0": { day: "2026-12-25", image: "/changelog/v3.6.0.gif", size: [1200, 784] },
   "3.5.9": { day: "2026-12-25" },
   "3.5.8": { day: "2026-12-23" },
   "3.5.7": { day: "2026-12-22" },
@@ -67,6 +68,30 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.6.0",
+      date: "2026-12",
+      title: "绝缘耐压分开填了，顺手打磨了一批选型和交互细节",
+      groups: [
+        { kind: "new", items: [
+          "现在可以直接按标书填对地和绕组的雷电、工频耐压，不用自己换算开关档位。",
+          "开关设备电压挪到了开关那一栏，手选的档位当底线，耐压更高时会自动往上升。",
+          "网页版也加上了数据检查，工频雷电填反或者变比离谱时，结果页直接标出来。",
+          "鼠标划过型号或下面的拆解格，对应的那一段会跟着亮起来，对照着看省事不少。",
+          "结果卡补上了纵绝缘的雷电和工频耐压（a），选不同选择器等级时能直接看到变化。",
+        ] },
+        { kind: "imp", items: [
+          "绕组中部调压没填对地绝缘时也会亮起待确认提醒，补上耐压或者选好档位就消掉。",
+          "型号核对补上了调压级间（a1）耐压，样本里缺数据的系列不会再排到有数据的前面。",
+          "切换双绕组和自耦变时接线图有了过渡，换语言不再跟着乱跑，点「换用」会自动滚回顶部。",
+          "AI 选型插件里写上了各平台的更新命令，以后一条命令就能更新。",
+        ] },
+        { kind: "fix", items: [
+          "双绕组铭牌只写“中性点侧”但位置不明确时，不再直接出型号，而是列出对比工况请人确认。",
+          "单相铭牌已经折算过容量后不再重复提醒乘 3，型号切换落定时的轻微卡顿也修顺了。",
+        ] },
+      ],
+    },
     {
       version: "3.5.9",
       date: "2026-12",
@@ -626,6 +651,30 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.6.0",
+      date: "2026-12",
+      title: "Cleaner insulation inputs, web data checks, and smoother details",
+      groups: [
+        { kind: "new", items: [
+          "Type earth and winding LI / AC withstands straight from the spec sheet—no manual Um conversion.",
+          "Switch Um now lives in the Switch card as a floor; higher transformer withstands raise it automatically.",
+          "The web page now catches swapped LI / AC, a1 above a, and odd autotransformer ratios upfront.",
+          "Hover any part of the type string or its breakdown below and the matching piece lights up together.",
+          "Across-tap LI and AC (a) now appear on the result card and update live with the selector grade.",
+        ] },
+        { kind: "imp", items: [
+          "Mid-winding taps at 110 kV+ show the earth-Um reminder until you enter withstands or pick a class.",
+          "Type checks now verify adjacent-tap (a1) withstand, and verified series always beat unverified ones.",
+          "The wiring diagram transitions smoothly, stays put across all 6 languages, and Use scrolls back to the top.",
+          "AI plugin instructions now include the one-line update command for every supported tool.",
+        ] },
+        { kind: "fix", items: [
+          "Two-winding specs that only say 'neutral side' now pause with comparison options instead of guessing.",
+          "Fixed duplicate single-phase ×3 warnings and the tiny stutter right as the type roll settles.",
+        ] },
+      ],
+    },
     {
       version: "3.5.9",
       date: "2026-12",
@@ -1190,6 +1239,30 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.6.0",
+      date: "2026-12",
+      title: "Tách mức cách điện, kiểm tra dữ liệu web và nổi bật mã kiểu",
+      groups: [
+        { kind: "new", items: [
+          "Nhập trực tiếp điện áp chịu đựng LI / AC với đất và cuộn dây tại Mức cách điện.",
+          "Chuyển Điện áp thiết bị (Um) sang mục Bộ chuyển nấc làm ngưỡng dưới tự nâng.",
+          "Trang web bổ sung cảnh báo đảo ngược LI / AC, a1 vượt a và tỷ số tự ngẫu lạ.",
+          "Di chuột vào mã kiểu hoặc ô giải thích sẽ làm nổi bật đồng bộ phần tương ứng.",
+          "Thẻ kết quả hiển thị thêm xung sét và tần số công nghiệp dọc cuộn (a).",
+        ] },
+        { kind: "imp", items: [
+          "Tap giữa cuộn dây từ 110 kV hiện nhắc xác nhận cách điện đất cho đến khi nhập.",
+          "Kiểm tra mã kiểu bổ sung a1, ưu tiên dòng có số liệu catalogue đã xác minh.",
+          "Sơ đồ chuyển cảnh mượt, giữ nguyên vị trí mọi ngôn ngữ và tự cuộn lên khi chọn.",
+          "Plugin AI bổ sung sẵn lệnh cập nhật theo từng nền tảng.",
+        ] },
+        { kind: "fix", items: [
+          "Mô tả hai cuộn dây có 'phía trung tính' chưa rõ vị trí sẽ dừng chờ xác nhận.",
+          "Sửa lỗi lặp nhắc nhân 3 ở máy một pha và hiện tượng giật nhẹ khi mã kiểu dừng.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.9",
       date: "2026-12",
       title: "Nhắc Um tự ngẫu chính xác hơn, kiểm tra dữ liệu và sửa lỗi",
@@ -1750,6 +1823,30 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.6.0",
+      date: "2026-12",
+      title: "Aislamiento separado, validación web y resaltado del tipo",
+      groups: [
+        { kind: "new", items: [
+          "Nivel de aislamiento permite indicar LI / AC a tierra y del devanado juntos.",
+          "Tensión del cambiador (Um) pasa a Cambiador como límite inferior automático.",
+          "La web alerta sobre LI / AC invertidos, a1 mayor que a y relaciones inusuales.",
+          "Pasar el cursor por el tipo o su desglose resalta ambas partes a la vez.",
+          "La tarjeta muestra impulso y frecuencia industrial longitudinal (a).",
+        ] },
+        { kind: "imp", items: [
+          "Tomas en mitad de devanado desde 110 kV muestran aviso hasta fijar aislamiento.",
+          "La verificación incluye a1 y prioriza series con datos de catálogo verificados.",
+          "Transiciones suaves en el esquema, posición fija en 6 idiomas y regreso al inicio.",
+          "El plugin AI incluye los comandos de actualización para cada plataforma.",
+        ] },
+        { kind: "fix", items: [
+          "Líneas de dos devanados con 'lado neutro' ambiguo ahora piden confirmación.",
+          "Corregido el aviso repetido ×3 en monofásicos y el ligero salto al detener el tipo.",
+        ] },
+      ],
+    },
     {
       version: "3.5.9",
       date: "2026-12",
@@ -2314,6 +2411,30 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.6.0",
+      date: "2026-12",
+      title: "Ayrılmış yalıtım girişi, web veri kontrolü ve tip vurgulaması",
+      groups: [
+        { kind: "new", items: [
+          "Yalıtım seviyesi altında toprak ve sargı LI / AC dayanımları birlikte girilir.",
+          "Anahtar Um alt sınır olarak Anahtar bölümüne taşındı ve yüksek LI / AC ile yükselir.",
+          "Web seçici ters LI / AC, a'dan büyük a1 ve olağandışı oranları hemen uyarır.",
+          "Tip kodu veya kırılım hücrelerinin üzerine gelindiğinde eşleşen bölüm vurgulanır.",
+          "Sonuç kartı seçici sınıfına göre boyuna yıldırım ve şebeke dayanımını (a) gösterir.",
+        ] },
+        { kind: "imp", items: [
+          "110 kV+ sargı ortası bağlantıları toprak yalıtımı girilene kadar onay uyarısı verir.",
+          "Model kontrolü a1 dayanımını doğrular ve doğrulanmış serileri öne alır.",
+          "Şemada yumuşak geçiş, tüm dillerde sabit konum ve Kullan sonrası üste kaydırma eklendi.",
+          "AI eklentisi tüm platformlar için doğrudan güncelleme komutlarını içerir.",
+        ] },
+        { kind: "fix", items: [
+          "İki sargılı belirsiz 'nötr tarafı' satırları artık karşılaştırma ile onay ister.",
+          "Tek fazlı ×3 uyarı tekrarı ve tip animasyonu bitişindeki hafif sarsıntı giderildi.",
+        ] },
+      ],
+    },
+    {
       version: "3.5.9",
       date: "2026-12",
       title: "Ototrafo Um uyarısı netleştirildi, veri kontrolü ve düzeltmeler eklendi",
@@ -2874,6 +2995,30 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.6.0",
+      date: "2026-12",
+      title: "Input isolasi terpisah, cek data web, dan sorotan kode tipe",
+      groups: [
+        { kind: "new", items: [
+          "Tingkat isolasi menyatukan input tahanan LI / AC ke tanah dan belitan.",
+          "Tegangan sakelar (Um) dipindah ke Sakelar sebagai batas bawah otomatis.",
+          "Web kini memperingatkan LI / AC tertukar, a1 melebihi a, dan rasio tak wajar.",
+          "Mengarahkan kursor ke kode tipe atau rincian menyorot bagian yang sesuai.",
+          "Kartu hasil menampilkan impuls petir dan frekuensi daya belitan (a).",
+        ] },
+        { kind: "imp", items: [
+          "Tap tengah 110 kV+ menampilkan pengingat isolasi tanah hingga nilainya diisi.",
+          "Pemeriksaan tipe mencakup a1 dan memprioritaskan seri dengan data terverifikasi.",
+          "Transisi skema halus, posisi stabil di 6 bahasa, dan gulir ke atas saat Pakai.",
+          "Plugin AI menyertakan perintah pembaruan langsung untuk tiap platform.",
+        ] },
+        { kind: "fix", items: [
+          "Baris dua belitan dengan 'sisi netral' tak pasti kini meminta konfirmasi.",
+          "Perbaikan peringatan ×3 berulang pada satu fasa dan getaran akhir animasi tipe.",
+        ] },
+      ],
+    },
     {
       version: "3.5.9",
       date: "2026-12",
