@@ -1,7 +1,5 @@
 "use client";
 
-import { earthInsulationFor } from "@/lib/catalog";
-import { formatUmKv } from "@/lib/deriveUm";
 import { isOctc as formIsOctc, type FormState } from "@/lib/formState";
 import { t, type Lang } from "@/lib/i18n";
 import {
@@ -16,19 +14,6 @@ import { KvField } from "./NumberCombo";
 import type { FormActions } from "./useFormActions";
 import { WithstandRows } from "./WithstandRows";
 
-/** Catalogue Um classes offered when the OS states the switch insulation. */
-const EARTH_UM_OPTIONS = [12, 17.5, 40.5, 72.5, 126, 145, 170, 252, 300, 363] as const;
-
-/**
- * One spelling for an insulation class everywhere it is picked: the Um plus
- * the AC / LI a tender states, written like the card's 对地工频/雷电 value.
- */
-function earthUmLabel(um: number, octc: boolean): string {
-  const e = earthInsulationFor(um, octc);
-  const kv = `${formatUmKv(um)} kV`;
-  return e ? `${kv} · ${e.pf} / ${e.bil}` : kv;
-}
-
 /** Card 1: what the transformer is and where the switch sits. */
 export function TransformerSection({
   lang,
@@ -39,15 +24,9 @@ export function TransformerSection({
   form: FormState;
   actions: FormActions;
 }) {
-  const { kind, tapPoint, winding, hvKv, mvKv, autoReg, autoRegLine, windingRatedKv, earthUm } = form;
-  const { pickKind, pickTap, pickWinding, setHvKv, setMvKv, setAutoReg, setAutoRegLine, setVoltageKv, setEarthUm } = actions;
+  const { kind, tapPoint, winding, hvKv, mvKv, autoReg, autoRegLine, windingRatedKv } = form;
+  const { pickKind, pickTap, pickWinding, setHvKv, setMvKv, setAutoReg, setAutoRegLine, setVoltageKv } = actions;
   const isOctc = formIsOctc(form);
-  const mounting = form.input.mounting ?? "in_tank";
-  const visibleEarthUmOptions = EARTH_UM_OPTIONS.filter((u) => {
-    if (u === 12) return isOctc || mounting === "dry_type";
-    if (u === 17.5) return mounting === "on_tank";
-    return true;
-  });
   return (
     <section aria-label={t(lang, "transformer")} className="sheet-section">
       {isOctc ? (
@@ -136,27 +115,6 @@ export function TransformerSection({
               onKv={setVoltageKv}
             />
           )}
-          <Field label={t(lang, "earthUm")}>
-            <FieldSelect
-              className={controlClass}
-              value={String(earthUm)}
-              onChange={(e) => {
-                setEarthUm(Number(e.target.value));
-              }}
-            >
-              {/* Plain 自动 (2026-12-11 Eric): the Um it resolves to is on the
-                  result card. */}
-              <option value="0">{t(lang, "earthRuleNone")}</option>
-              {earthUm > 0 && !(visibleEarthUmOptions as readonly number[]).includes(earthUm) ? (
-                <option value={String(earthUm)}>{earthUmLabel(earthUm, isOctc)}</option>
-              ) : null}
-              {visibleEarthUmOptions.map((u) => (
-                <option key={u} value={String(u)}>
-                  {earthUmLabel(u, isOctc)}
-                </option>
-              ))}
-            </FieldSelect>
-          </Field>
           <WithstandRows lang={lang} form={form} actions={actions} />
       </div>
     </section>

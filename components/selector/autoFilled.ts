@@ -32,9 +32,10 @@ export function autoFilledNotes(
   if (!model) return [];
   const tx = TEXT[lang] ?? TEXT.en;
   const out: string[] = [];
+  const earthStated = form.earthUm > 0 || (form.input.bilKv ?? 0) > 0 || (form.input.pfKv ?? 0) > 0;
   if (
     form.currentMode === "capacity" &&
-    !(form.earthUm > 0) &&
+    !earthStated &&
     umKv &&
     !cautions.some((c) => /(Um|开关设备电压)\s?\d/.test(c))
   ) {
@@ -72,10 +73,11 @@ export function dutyReminder(
   const eligible = review && review.status !== "outside" && review.status !== "screened";
   const hvClass = form.hvKv > 0 ? catalogueUmFromRatedKv(form.hvKv) : 0;
   const assumedEarth =
-    form.kind === "auto" &&
-    form.tapPoint !== "neutral" &&
     duty.umAssumed &&
-    (!Number.isFinite(hvClass) || duty.umKv < hvClass - 0.01);
+    ((form.kind === "auto" &&
+      form.tapPoint !== "neutral" &&
+      (!Number.isFinite(hvClass) || duty.umKv < hvClass - 0.01)) ||
+      (form.kind === "two_winding" && form.tapPoint === "winding_mid" && duty.umKv > 72.5 + 0.1));
   return {
     show: !!eligible && assumedEarth,
     overload: eligible && review.nearLimit ? OVERLOAD[lang] : null,

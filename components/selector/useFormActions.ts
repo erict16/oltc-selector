@@ -7,7 +7,6 @@ import {
   commitSafetyK,
   setCurrentBasis,
   patchInput,
-  pickSelectorGrade,
   pickTap,
   pickWinding,
   setArc,
@@ -49,15 +48,9 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       setAutoReg: (side: RegulatedSide) => run((f) => setField(f, "autoReg", side)),
       setAutoRegLine: (side: RegulatedSide) => run((f) => setField(f, "autoRegLine", side)),
       setVoltageKv: (kv: number) => run((f) => setVoltageKv(f, kv)),
-      setEarthUm: (um: number) =>
-        run((f) => ({
-          ...setField(f, "earthUm", um),
-          input: { ...f.input, bilKv: undefined, pfKv: undefined },
-        })),
+      setEarthUm: (um: number) => run((f) => setField(f, "earthUm", um)),
       patch: <K extends keyof SelectInput>(k: K, v: SelectInput[K]) =>
         run((f) => patchInput(f, k, v)),
-      pickSelectorGrade: (size: SelectInput["selectorSize"]) =>
-        run((f) => pickSelectorGrade(f, size)),
       setTransformerMva: (n: number) => run((f) => setField(f, "transformerMva", n)),
       setMvaCustom: (on: boolean) => run((f) => setField(f, "mvaCustom", on)),
       setCurrentEntry: (mode: FormState["currentMode"]) => run((f) => setCurrentEntry(f, mode)),

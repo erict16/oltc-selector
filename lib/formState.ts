@@ -238,13 +238,19 @@ export function formSpec(f: FormState): TransformerSpec {
     stepFractionStated: f.stepStated === true,
     safetyK: f.safetyK,
     currentBasis: f.currentBasis,
-    ...(f.earthUm > 0
-      ? { earthUmKv: f.earthUm }
-      : f.input.mounting !== "reactor" && ((f.input.bilKv ?? 0) > 0 || (f.input.pfKv ?? 0) > 0)
-        ? // Stated earth withstand alone sets the earth Um class (reactor HWDK
-          // has its own 400 kV LI @ 72.5 kV table checked in the engine).
-          { earthUmKv: minFamilyEarthUm(f.input.bilKv, f.input.pfKv, isOctc(f)) ?? undefined }
-        : {}),
+    ...(() => {
+      const fromWithstand =
+        f.input.mounting !== "reactor" && ((f.input.bilKv ?? 0) > 0 || (f.input.pfKv ?? 0) > 0)
+          ? minFamilyEarthUm(f.input.bilKv, f.input.pfKv, isOctc(f))
+          : null;
+      if (f.earthUm > 0 && fromWithstand != null) {
+        // Switch Um is the floor; higher transformer earth LI/AC raises it.
+        return { earthUmKv: Math.max(f.earthUm, fromWithstand) };
+      }
+      if (f.earthUm > 0) return { earthUmKv: f.earthUm };
+      if (fromWithstand != null) return { earthUmKv: fromWithstand };
+      return {};
+    })(),
     ...(f.currentMode === "capacity" && f.osImaxA > 0 ? { statedMaxA: f.osImaxA } : {}),
     ...(f.currentMode === "capacity" && f.osUstV > 0 ? { statedStepV: f.osUstV } : {}),
     ...(f.market ? { market: f.market } : {}),

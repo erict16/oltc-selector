@@ -1,11 +1,22 @@
 "use client";
 
+import { earthInsulationFor } from "@/lib/catalog";
+import { formatUmKv } from "@/lib/deriveUm";
 import { isOctc as formIsOctc, supportsSelectorGrade, type FormState } from "@/lib/formState";
 import { t, type Lang } from "@/lib/i18n";
 import type { SelectInput, SelectorSize } from "@/lib/types";
 import { CardHead, Field, FieldSelect, controlClass } from "./fields";
 import type { FormActions } from "./useFormActions";
 import { GRADES } from "./WithstandRows";
+
+/** Catalogue Um classes offered for the switch itself. */
+const EARTH_UM_OPTIONS = [12, 17.5, 40.5, 72.5, 126, 145, 170, 252, 300, 363] as const;
+
+function switchUmLabel(um: number, octc: boolean, mounting: SelectInput["mounting"]): string {
+  const e = earthInsulationFor(um, octc, mounting === "reactor" ? "hwdk" : undefined);
+  const kv = `${formatUmKv(um)} kV`;
+  return e ? `${kv} · LI ${e.bil} / AC ${e.pf}` : kv;
+}
 
 /** Card 3: on-load or off-circuit, interrupter, construction, mounting. */
 export function SwitchSection({
@@ -17,9 +28,18 @@ export function SwitchSection({
   form: FormState;
   actions: FormActions;
 }) {
-  const { input } = form;
-  const { patch, setOffCircuit, setArc, setMounting } = actions;
+  const { input, earthUm } = form;
+  const { patch, setOffCircuit, setArc, setMounting, setEarthUm } = actions;
   const isOctc = formIsOctc(form);
+  const mounting = input.mounting ?? "in_tank";
+  const visibleUmOptions = EARTH_UM_OPTIONS.filter((u) => {
+    if (mounting === "reactor") return u === 40.5 || u === 72.5;
+    if (mounting === "dry_type") return u === 12 || u === 40.5 || u === 72.5;
+    if (mounting === "on_tank") return u === 17.5 || u === 40.5 || u === 72.5;
+    if (u === 12) return isOctc;
+    if (u === 17.5) return false;
+    return true;
+  });
   const structVal = isOctc
     ? input.preferStructure === "cage" || input.preferStructure === "drum"
       ? input.preferStructure
@@ -87,6 +107,25 @@ export function SwitchSection({
                   </option>
                 </>
               )}
+            </FieldSelect>
+          </Field>
+
+          <Field label={t(lang, "switchUm")}>
+            <FieldSelect
+              className={controlClass}
+              value={String(earthUm)}
+              // The floor; higher transformer earth LI/AC (对地绝缘水平) raises it.
+              onChange={(e) => setEarthUm(Number(e.target.value))}
+            >
+              <option value="0">{t(lang, "earthRuleNone")}</option>
+              {earthUm > 0 && !(visibleUmOptions as readonly number[]).includes(earthUm) ? (
+                <option value={String(earthUm)}>{switchUmLabel(earthUm, isOctc, mounting)}</option>
+              ) : null}
+              {visibleUmOptions.map((u) => (
+                <option key={u} value={String(u)}>
+                  {switchUmLabel(u, isOctc, mounting)}
+                </option>
+              ))}
             </FieldSelect>
           </Field>
 

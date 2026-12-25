@@ -7,8 +7,12 @@ import type { SelectorSize } from "@/lib/types";
 import { DecimalInput, Field, FieldSelect, controlClass } from "./fields";
 import type { FormActions } from "./useFormActions";
 
-/** The selector's inner distances (brochure Table 2 / 4-3), each with LI and AC. */
+/**
+ * IEC 60214-1 / OS insulation withstand distances, from main insulation to
+ * earth through internal winding distances (brochure Table 2 / 4-3).
+ */
 const DISTANCES = [
+  { id: "earth", label: "insulEarth", li: "bilKv", pf: "pfKv" },
   { id: "a", label: "insulA", li: "acrossTapBilKv", pf: "acrossTapPfKv" },
   { id: "a1", label: "insulA1", li: "insulA1BilKv", pf: "insulA1PfKv" },
   { id: "b", label: "insulB", li: "insulBBilKv", pf: "insulBPfKv" },
@@ -46,6 +50,7 @@ export function WithstandRows({
   const coarse = !isOctc && input.regulation === "coarse_fine";
   const distances = DISTANCES.filter(
     (d) =>
+      d.id === "earth" ||
       d.id === "a" ||
       (d.id === "a1" && !isOctc) ||
       (d.id === "b" && multiPhase) ||
@@ -60,7 +65,7 @@ export function WithstandRows({
   };
   return (
     <>
-      <Field label={t(lang, "windingInsul")}>
+      <Field label={t(lang, "insulLevel")}>
         <FieldSelect
           className={controlClass}
           value={fill ? "fill" : "auto"}
