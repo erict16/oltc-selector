@@ -523,13 +523,30 @@ export const docs = css`
   color: var(--color-muted);
 }
 
-/* Terms and Privacy (2026-12-21 Eric: 说人话…页面做好看 wow 一点). A wide
-   column: the title with a one-line lead, three points in plain words on
-   one soft panel, then the text with the contents beside it on a wide
-   screen. Hairlines, no boxes around sections; one panel, one accent. */
+/* Terms and Privacy (2026-12-21 / 2026-12-25 Eric). Editorial layout with
+   reading progress hairline, elevated 3-card summary grid with icon badges,
+   sliding TOC indicator, active section numbering, and next-doc card. */
+.legal-progress {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  flex-shrink: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.legal-progress-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: var(--color-accent);
+  opacity: 0.72;
+  transition: transform 80ms linear;
+}
+
 .legal {
   max-width: 68rem;
-  padding: 0 1.25rem 4rem;
+  padding: 0 1.25rem 4.5rem;
 }
 
 @media (min-width: 640px) {
@@ -539,50 +556,18 @@ export const docs = css`
 }
 
 .legal-hero {
-  max-width: 44rem;
-  padding: 3rem 0 2rem;
+  max-width: 46rem;
+  padding: 2.75rem 0 2.25rem;
 }
 
 @media (min-width: 640px) {
   .legal-hero {
-    padding: 5rem 0 2.75rem;
+    padding: 4.5rem 0 2.75rem;
   }
 }
 
-.legal-tabs {
-  display: inline-flex;
-  gap: 0.25rem;
-  margin-bottom: 1.75rem;
-  padding: 0.25rem;
-  border-radius: 9px;
-  background: var(--surface-3);
-}
-
-.legal-tabs a {
-  padding: 0.3125rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.8125rem;
-  color: var(--color-muted);
-  transition: color 120ms ease, background-color 120ms ease;
-}
-
-.legal-tabs a:hover {
-  color: var(--color-ink);
-}
-
-.legal-tabs a[aria-current="page"] {
-  background: var(--surface);
-  color: var(--color-ink);
-  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.08), 0 0 0 1px rgb(var(--shadow-rgb) / 0.04);
-}
-
-.legal-tabs a:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 .legal-title {
-  margin: 0;
+  margin: 1rem 0 0;
   font-size: 2.25rem;
   font-weight: 600;
   line-height: 1.08;
@@ -592,14 +577,14 @@ export const docs = css`
 
 @media (min-width: 640px) {
   .legal-title {
-    font-size: 3.25rem;
+    font-size: 3.125rem;
   }
 }
 
 .legal-lead {
   margin: 1rem 0 0;
   font-size: 1.0625rem;
-  line-height: 1.6;
+  line-height: 1.65;
   color: var(--color-ink-2);
 }
 
@@ -610,69 +595,124 @@ export const docs = css`
 }
 
 .legal-date {
-  margin: 0.75rem 0 0;
-  font-size: 0.8125rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: var(--surface);
+  font-size: 0.75rem;
   color: var(--color-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .legal-hero {
+    animation: legal-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .legal-short {
+    animation: legal-in 280ms 55ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .legal-body {
+    animation: legal-in 300ms 105ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes legal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .legal-caption {
   margin: 0 0 0.875rem;
   font-size: 0.75rem;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--color-muted);
 }
 
-/* The three points: one soft panel, split in three by hairlines. */
+/* The three points: elevated crisp 3-card strip with soft cobalt icon badges. */
 .legal-short {
-  margin-bottom: 3.5rem;
+  margin-bottom: 3.75rem;
 }
 
 .legal-short ul {
   display: grid;
   grid-template-columns: 1fr;
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
-  border-radius: 16px;
-  background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 .legal-short li {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
   gap: 0.875rem;
-  padding: 1rem 1.125rem;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  color: var(--color-ink);
+  padding: 1.25rem 1.375rem 1.375rem;
+  border-radius: 14px;
+  border: 1px solid var(--color-line);
+  background: var(--surface);
+  box-shadow:
+    0 1px 2px rgb(var(--shadow-rgb) / 0.03),
+    0 8px 24px -14px rgb(var(--shadow-rgb) / 0.08);
+  transition: border-color 160ms ease, transform 180ms ease;
 }
 
-.legal-short li + li {
-  border-top: 1px solid var(--color-line);
+.legal-short li:hover {
+  border-color: var(--color-line-2);
+}
+
+.legal-short-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.legal-short-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.legal-short-icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--color-accent);
+  stroke-width: 1.65;
+}
+
+.legal-short-idx {
+  font-size: 0.75rem;
+  color: var(--icon-soft);
+}
+
+.legal-short p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-ink);
 }
 
 @media (min-width: 768px) {
   .legal-short ul {
     grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
   }
   .legal-short li {
-    flex-direction: column;
-    padding: 1.5rem 1.625rem 1.75rem;
+    padding: 1.375rem 1.5rem 1.625rem;
   }
-  .legal-short li + li {
-    border-top: 0;
-    border-left: 1px solid var(--color-line);
-  }
-}
-
-.legal-short-icon {
-  flex: none;
-  width: 1.375rem;
-  height: 1.375rem;
-  color: var(--color-accent);
-  stroke-width: 1.5;
 }
 
 /* The text, with the contents beside it on a wide screen. */
@@ -687,7 +727,7 @@ export const docs = css`
 
 @media (min-width: 1024px) {
   .legal-body {
-    grid-template-columns: 13rem minmax(0, 1fr);
+    grid-template-columns: 14rem minmax(0, 1fr);
     column-gap: 4.5rem;
   }
   .legal-toc {
@@ -699,38 +739,88 @@ export const docs = css`
   }
 }
 
+.legal-toc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.875rem;
+}
+
+.legal-toc-head .legal-caption {
+  margin: 0;
+}
+
+.legal-toc-count {
+  font-size: 0.75rem;
+  color: var(--icon-soft);
+}
+
 .legal-toc ol {
+  position: relative;
   margin: 0;
   padding: 0;
   list-style: none;
   border-left: 1px solid var(--color-line);
 }
 
+.legal-toc-bar {
+  position: absolute;
+  top: 0;
+  left: -1.5px;
+  width: 2px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  pointer-events: none;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), height 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legal-toc-bar,
+  .legal-progress-fill {
+    transition: none;
+  }
+}
+
 .legal-toc a {
   display: flex;
+  align-items: baseline;
   gap: 0.625rem;
-  margin-left: -1px;
-  padding: 0.375rem 0 0.375rem 0.875rem;
-  border-left: 1px solid transparent;
+  padding: 0.4375rem 0.5rem 0.4375rem 1rem;
+  border-radius: 0 6px 6px 0;
   font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--color-muted);
-  transition: color 150ms ease, border-color 150ms ease;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.legal-toc a .num {
+  font-size: 0.75rem;
+  color: var(--icon-soft);
+  transition: color 150ms ease;
 }
 
 .legal-toc a:hover {
   color: var(--color-ink);
+  background: color-mix(in srgb, var(--surface-3) 55%, transparent);
 }
 
 .legal-toc a[aria-current="true"] {
-  border-left-color: var(--color-accent);
   color: var(--color-ink);
+  font-weight: 500;
+}
+
+.legal-toc a[aria-current="true"] .num {
+  color: var(--color-accent);
 }
 
 .legal-toc a:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+.legal-main {
+  min-width: 0;
 }
 
 .legal-list {
@@ -740,7 +830,7 @@ export const docs = css`
 }
 
 .legal-sec {
-  padding: 1.75rem 0;
+  padding: 2rem 0;
   border-top: 1px solid var(--color-line);
   scroll-margin-top: 4.5rem;
 }
@@ -755,7 +845,7 @@ export const docs = css`
   display: flex;
   align-items: baseline;
   gap: 0.875rem;
-  margin: 0 0 0.625rem;
+  margin: 0 0 0.75rem;
   font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.4;
@@ -766,23 +856,28 @@ export const docs = css`
 .legal-num {
   min-width: 1.5rem;
   font-size: 0.8125rem;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--icon-soft);
+  transition: color 180ms ease;
+}
+
+.legal-sec.is-active .legal-num {
+  color: var(--color-accent);
 }
 
 .legal-sec p {
   margin: 0 0 0 2.375rem;
   font-size: 0.9375rem;
-  line-height: 1.8;
+  line-height: 1.85;
   color: var(--color-ink-2);
 }
 
 .legal-sec p + p {
-  margin-top: 0.625rem;
+  margin-top: 0.75rem;
 }
 
 .legal-sec code {
-  padding: 0.0625rem 0.3125rem;
+  padding: 0.0625rem 0.35rem;
   border-radius: 5px;
   background: var(--surface-3);
   font-family: var(--font-mono);
@@ -795,28 +890,87 @@ export const docs = css`
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  margin: 0.875rem 0 0 2.375rem;
-  padding: 0.5rem 0.875rem;
+  margin: 1rem 0 0 2.375rem;
+  padding: 0.5rem 0.95rem;
   border: 1px solid var(--color-control-line);
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--surface);
   box-shadow: var(--shadow-control);
   font-size: 0.875rem;
   color: var(--color-ink);
-  transition: border-color 150ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .legal-mail svg {
-  color: var(--color-muted);
+  color: var(--color-accent);
 }
 
 .legal-mail:hover {
   border-color: var(--color-muted);
+  background: var(--surface-2);
 }
 
 .legal-mail:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+.legal-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 14px;
+  border: 1px solid var(--color-line);
+  background: var(--surface);
+  box-shadow:
+    0 1px 2px rgb(var(--shadow-rgb) / 0.03),
+    0 8px 24px -14px rgb(var(--shadow-rgb) / 0.08);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.legal-next:hover {
+  border-color: var(--color-line-2);
+  background: var(--surface-2);
+}
+
+.legal-next:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.legal-next-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.legal-next-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.legal-next-lead {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.legal-next-arrow {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--color-muted);
+  transition: transform 160ms ease, color 160ms ease;
+}
+
+.legal-next:hover .legal-next-arrow {
+  transform: translateX(3px);
+  color: var(--color-accent);
 }
 
 @media (max-width: 479px) {
