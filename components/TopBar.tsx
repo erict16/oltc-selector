@@ -14,9 +14,11 @@ import { dshGuide } from "@/lib/i18nDsh";
 export function TopBar({
   lang,
   current,
+  onReset,
 }: {
   lang: Lang;
   current: "home" | "mcp" | "cli" | "dsh" | "changelog" | "legal";
+  onReset?: () => void;
 }) {
   /** A hairline shadow once the page or either desktop column moves under it.
    *  Toggled straight on the header node in a coalesced frame so scrolling
@@ -129,7 +131,17 @@ export function TopBar({
       <div className="mx-auto flex h-14 w-full max-w-[1280px] items-center gap-3 px-4 sm:px-8">
         <div className="flex min-w-0 items-center gap-2.5">
           {current === "home" ? (
-            brand
+            onReset ? (
+              <button
+                type="button"
+                onClick={onReset}
+                className="brand-reset flex min-w-0 items-center"
+              >
+                {brand}
+              </button>
+            ) : (
+              brand
+            )
           ) : (
             <Link href="/" className="brand-link flex min-w-0 items-center gap-2.5">
               {brand}

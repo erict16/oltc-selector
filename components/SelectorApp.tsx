@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent, type UIEvent } from "react";
 import Link from "next/link";
+import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { ResultCard } from "@/components/selector/ResultCard";
@@ -43,11 +44,28 @@ export function SelectorApp() {
 
   const [copiedModel, setCopiedModel] = useState<string | null>(null);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [resetToast, setResetToast] = useState(0);
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     return () => {
       if (copiedTimer.current) clearTimeout(copiedTimer.current);
+      if (resetTimer.current) clearTimeout(resetTimer.current);
     };
   }, []);
+  const resetHome = () => {
+    actions.replace(INITIAL_FORM);
+    setChoice(null);
+    setReadText("");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
+    window.scrollTo({ top: 0, behavior });
+    document.querySelectorAll<HTMLElement>(".col-scroll").forEach((el) => {
+      if (el.scrollTop > 0) el.scrollTo({ top: 0, behavior });
+    });
+    setResetToast((n) => n + 1);
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+    resetTimer.current = setTimeout(() => setResetToast(0), 1900);
+  };
   /** `mark` names what shows 已复制; the copied text itself by default. */
   const copyModel = async (text: string, mark: string = text) => {
     const ok = await copyText(text);
@@ -129,7 +147,13 @@ export function SelectorApp() {
   return (
     <div className={`page selector-page flex w-full min-w-0 flex-1 flex-col${EMBED ? " is-embed" : ""}`}>
       {/* The plugin panel has the chat's language and its own title (2026-12-12 Eric). */}
-      {EMBED ? null : <TopBar lang={lang} current="home" />}
+      {EMBED ? null : <TopBar lang={lang} current="home" onReset={resetHome} />}
+      {resetToast > 0 ? (
+        <div key={resetToast} className="reset-toast" role="status" aria-live="polite">
+          <CheckCircleIcon className="h-4 w-4 shrink-0 text-[var(--color-accent)]" strokeWidth={1.75} aria-hidden />
+          <span>{t(lang, "resetDone")}</span>
+        </div>
+      ) : null}
       <div className="page-grid mx-auto grid w-full max-w-[1280px] flex-1 items-start gap-4 px-0 pt-4 pb-6 sm:gap-6 sm:px-8 sm:pt-8 lg:grid-cols-[minmax(25rem,2fr)_minmax(0,3fr)] lg:gap-8 lg:pb-10">
         <form
           className="col-scroll form-col flex min-w-0 flex-col"

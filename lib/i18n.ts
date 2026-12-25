@@ -111,6 +111,7 @@ type Dict = Record<string, string>;
 
 const en: Dict = {
   title: "OLTC Selector",
+  resetDone: "Reset to defaults",
   subtitle: "Enter the duty, then Select.",
   agentChip: "CLI",
   footerNote: "Reference only",
@@ -312,6 +313,7 @@ const en: Dict = {
 
 const zh: Dict = {
   title: "有载开关选型",
+  resetDone: "已恢复默认参数",
   subtitle: "填工况，点选型。",
   agentChip: "CLI",
   footerNote: "仅供参考",
@@ -512,6 +514,7 @@ const zh: Dict = {
 
 const vi: Dict = {
   title: "Chọn OLTC",
+  resetDone: "Đã đặt lại mặc định",
   subtitle: "Nhập thông số, bấm Chọn.",
   agentChip: "CLI",
   footerNote: "Chỉ tham khảo",
@@ -714,6 +717,7 @@ const vi: Dict = {
 // Spanish UI chrome is kept short (≈ EN length) so the form grid doesn’t reflow vs other locales.
 const es: Dict = {
   title: "Selector OLTC",
+  resetDone: "Valores restablecidos",
   subtitle: "Introduzca el régimen y pulse Seleccionar.",
   agentChip: "CLI",
   footerNote: "Solo referencia",
@@ -915,6 +919,7 @@ const es: Dict = {
 
 const tr: Dict = {
   title: "OLTC Seçici",
+  resetDone: "Varsayılana döndü",
   subtitle: "İşletme verilerini girin, Seç’e basın.",
   agentChip: "CLI",
   footerNote: "Yalnızca referans",
@@ -1116,6 +1121,7 @@ const tr: Dict = {
 
 const idn: Dict = {
   title: "Pemilih OLTC",
+  resetDone: "Kembali ke bawaan",
   subtitle: "Isi kondisi kerja, lalu klik Pilih.",
   agentChip: "CLI",
   footerNote: "Hanya referensi",

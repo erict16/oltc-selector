@@ -280,7 +280,7 @@ function SlotWire({ slot, on }: { slot: TapPoint; on: boolean }) {
 /** Fixed, language-invariant viewBox per topology so switching languages never
  *  shifts or rescales the coils and SSR matches hydration to the exact pixel. */
 function fixedBox(kind: TransformerKind, winding: WindingConnection): string {
-  if (kind === "auto") return "16 -2 204 238";
+  if (kind === "auto") return "22 -2 204 238";
   if (winding === "delta") return "12 -2 184 238";
   return `${X - 92} -2 184 238`;
 }

@@ -113,35 +113,20 @@ export const result = css`
 .caution-list {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.5rem;
   margin: 0 1.25rem 1rem;
   border-radius: var(--radius-md);
   background: var(--color-warn-bg);
-  padding: 0.875rem 1.125rem;
+  padding: 0.875rem 1rem;
   font-size: 0.8125rem;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--caution-ink);
 }
 
 .caution-item {
   display: flex;
   align-items: flex-start;
-  gap: 0.625rem;
-}
-
-.caution-list.is-multi > .caution-item + .caution-item {
-  padding-top: 0.55rem;
-  border-top: 1px solid color-mix(in oklch, var(--color-warn) 16%, transparent);
-}
-
-.caution-dot {
-  width: 5px;
-  height: 5px;
-  margin-top: 0.52em;
-  border-radius: 999px;
-  background: var(--color-warn);
-  opacity: 0.78;
-  flex-shrink: 0;
+  gap: 0.5rem;
 }
 
 @media (min-width: 640px) {
