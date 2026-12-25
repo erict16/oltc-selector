@@ -106,20 +106,16 @@ export function ChangelogView() {
     [days, t(lang, "statDays")],
   ];
 
-  // Keep the desktop side rail minimal: latest + the major milestones (v3.0, v2.0, v1.0),
-  // echoing the milestone flags on the commit chart while the top pill tracks exact versions.
-  const milestones = useMemo(() => {
-    const latest = releases[0];
-    const list: { label: string; version: string; major: number }[] = [];
-    if (latest) {
-      const [maj, min] = latest.version.split(".");
-      list.push({ label: `v${maj}.${min}`, version: latest.version, major: Number(maj) });
-    }
+  // Three major eras (v3 / v2 / v1) on the desktop side rail: no duplicate top pill;
+  // the active era displays the exact live version inline as you scroll.
+  const eras = useMemo(() => {
+    const seen = new Set<string>();
+    const list: { major: string; firstVersion: string }[] = [];
     for (const r of releases) {
-      if (!r.version.endsWith(".0.0")) continue;
-      if (list.some((m) => m.version === r.version)) continue;
-      const [maj] = r.version.split(".");
-      list.push({ label: `v${maj}.0`, version: r.version, major: Number(maj) });
+      const major = r.version.split(".")[0]!;
+      if (seen.has(major)) continue;
+      seen.add(major);
+      list.push({ major, firstVersion: r.version });
     }
     return list;
   }, [releases]);
@@ -130,16 +126,11 @@ export function ChangelogView() {
   const [activeVersion, setActiveVersion] = useState(releases[0]?.version ?? APP_VERSION);
   const [bar, setBar] = useState<{ top: number; height: number } | null>(null);
 
-  const activeMilestoneIdx = useMemo(() => {
-    const curIdx = releases.findIndex((r) => r.version === activeVersion);
-    if (curIdx < 0) return 0;
-    let best = 0;
-    for (let i = 0; i < milestones.length; i++) {
-      const mIdx = releases.findIndex((r) => r.version === milestones[i]!.version);
-      if (mIdx >= 0 && curIdx >= mIdx) best = i;
-    }
-    return best;
-  }, [activeVersion, milestones, releases]);
+  const activeMajor = activeVersion.split(".")[0]!;
+  const activeEraIdx = useMemo(
+    () => Math.max(0, eras.findIndex((e) => e.major === activeMajor)),
+    [eras, activeMajor],
+  );
 
   useEffect(() => {
     let frame = 0;
@@ -185,9 +176,9 @@ export function ChangelogView() {
   }, [releases]);
 
   useEffect(() => {
-    const link = railLinkRefs.current[activeMilestoneIdx];
+    const link = railLinkRefs.current[activeEraIdx];
     if (link) setBar({ top: link.offsetTop, height: link.offsetHeight });
-  }, [activeMilestoneIdx, milestones]);
+  }, [activeEraIdx, eras]);
 
   const jumpVersion = (e: MouseEvent<HTMLAnchorElement>, version: string) => {
     e.preventDefault();
@@ -208,10 +199,6 @@ export function ChangelogView() {
       <div ref={scrollRef} className="doc-scroll">
       <div className="log-shell">
         <nav className="log-rail" aria-label={t(lang, "changelogTitle")}>
-          <div className="log-rail-now num">
-            <span className="log-rail-dot" aria-hidden />
-            v{activeVersion}
-          </div>
           <ol>
             {bar ? (
               <span
@@ -220,21 +207,24 @@ export function ChangelogView() {
                 aria-hidden
               />
             ) : null}
-            {milestones.map((m, i) => (
-              <li key={m.version}>
-                <a
-                  ref={(el) => {
-                    railLinkRefs.current[i] = el;
-                  }}
-                  href={`#${anchor(m.version)}`}
-                  className="num"
-                  aria-current={activeMilestoneIdx === i ? "true" : undefined}
-                  onClick={(e) => jumpVersion(e, m.version)}
-                >
-                  {m.label}
-                </a>
-              </li>
-            ))}
+            {eras.map((era, i) => {
+              const isActive = activeEraIdx === i;
+              return (
+                <li key={era.major}>
+                  <a
+                    ref={(el) => {
+                      railLinkRefs.current[i] = el;
+                    }}
+                    href={`#${anchor(era.firstVersion)}`}
+                    className="num"
+                    aria-current={isActive ? "true" : undefined}
+                    onClick={(e) => jumpVersion(e, era.firstVersion)}
+                  >
+                    {isActive ? `v${activeVersion}` : `v${era.major}`}
+                  </a>
+                </li>
+              );
+            })}
           </ol>
         </nav>
 

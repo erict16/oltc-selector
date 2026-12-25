@@ -35,38 +35,15 @@ export const docs = css`
     justify-self: end;
     display: block;
     position: sticky;
-    top: 2.25rem;
-    margin-top: 4.5rem;
+    top: 2.5rem;
+    margin-top: 4.75rem;
     margin-right: 3rem;
-    width: 6.5rem;
+    width: 5.5rem;
   }
 
   .log {
     grid-column: 2;
   }
-}
-
-.log-rail-now {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-bottom: 0.875rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  border: 1px solid var(--color-line);
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--color-ink);
-}
-
-.log-rail-dot {
-  width: 0.375rem;
-  height: 0.375rem;
-  border-radius: 50%;
-  background: var(--color-accent);
-  flex-shrink: 0;
 }
 
 .log-rail ol {
@@ -96,10 +73,10 @@ export const docs = css`
 
 .log-rail a {
   display: block;
-  padding: 0.3125rem 0.5rem 0.3125rem 0.875rem;
+  padding: 0.375rem 0.5rem 0.375rem 0.875rem;
   border-radius: 0 6px 6px 0;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--color-muted);
   transition: color 140ms ease, background-color 140ms ease;
