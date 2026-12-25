@@ -34,28 +34,36 @@ export const result = css`
 /* RollingType: a changed character glides over in its own slot, old up and
    fading out, new up and fading in at the same time so no frame is empty and
    half-clipped glyphs never collide (2026-12-15 Eric: "自然过渡"). */
+.plate-type {
+  font-kerning: none;
+}
+
+/* overflow: clip (not hidden) keeps the real text baseline on inline-block
+   (CSS 2.1 §10.8.1 shifts overflow:hidden inline-blocks to the bottom margin
+   edge, causing a visible jump when the roll settles back to plain text). */
 .type-roll {
   position: relative;
   display: inline-block;
-  height: 1.15em;
-  overflow: hidden;
-  vertical-align: top;
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  overflow: clip;
+  overflow-clip-margin: 0.14em 0.04em;
+  vertical-align: baseline;
+  line-height: inherit;
 }
 
 .type-roll-old {
   position: absolute;
   inset: 0;
   display: block;
-  height: 1.15em;
-  animation: type-roll-out 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--roll-delay, 0ms) both;
+  line-height: inherit;
+  will-change: transform, opacity;
+  animation: type-roll-out 360ms cubic-bezier(0.22, 1, 0.36, 1) var(--roll-delay, 0ms) both;
 }
 
 .type-roll-new {
   display: block;
-  height: 1.15em;
-  animation: type-roll-in 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--roll-delay, 0ms) both;
+  line-height: inherit;
+  will-change: transform, opacity;
+  animation: type-roll-in 360ms cubic-bezier(0.22, 1, 0.36, 1) var(--roll-delay, 0ms) both;
 }
 
 .is-picked .type-roll-old,
@@ -487,6 +495,34 @@ export const result = css`
   border-top: 1px solid var(--color-line);
 }
 
+.type-segs > div {
+  transition: opacity 140ms ease;
+}
+
+.type-segs > div.is-dim {
+  opacity: 0.45;
+}
+
+.type-segs > div.is-lit dt {
+  color: var(--color-accent);
+}
+
+.seg-tok {
+  transition: color 140ms ease, opacity 140ms ease;
+}
+
+.seg-tok.seg-lit {
+  color: var(--color-accent);
+}
+
+.seg-tok.seg-dim {
+  opacity: 0.36;
+}
+
+html[data-theme="dark"] .page .plate {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(var(--shadow-rgb) / 0.12), 0 20px 40px -24px rgb(var(--shadow-rgb) / 0.45);
+}
+
 @media (max-width: 639px) {
   .type-segs[data-cols="4"] {
     grid-template-columns: minmax(max-content, 1fr) repeat(3, minmax(0, 1fr));
@@ -643,6 +679,27 @@ export const result = css`
   border-radius: 12px;
   background: var(--surface-2) radial-gradient(circle, var(--sketch-dot) 1px, transparent 1.2px) 0 0 / 16px 16px;
   padding: 1rem;
+}
+
+.sketch-svg.is-switch {
+  animation: sketch-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sketch-in {
+  from {
+    opacity: 0;
+    transform: scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sketch-svg.is-switch {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1616,6 +1673,9 @@ html[data-theme="dark"] .result-dock {
   .stage-sketch {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+  .sketch-svg {
+    opacity: 1 !important;
   }
   .tap-spot-dot {
     display: none;

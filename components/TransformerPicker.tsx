@@ -61,7 +61,7 @@ function Winding({ y, loops }: { y: number; loops: number }) {
   const r = 5;
   let d = `M${X} ${y}`;
   for (let i = 0; i < loops; i++) d += ` a${r} ${r} 0 0 0 0 ${2 * r}`;
-  return <path d={d} fill="none" className={INK} strokeWidth={1.6} strokeLinejoin="round" />;
+  return <path d={d} fill="none" className={INK} strokeWidth={1.2} strokeLinejoin="round" />;
 }
 
 function Wire({ d, faint }: { d: string; faint?: boolean }) {
@@ -70,7 +70,7 @@ function Wire({ d, faint }: { d: string; faint?: boolean }) {
       d={d}
       fill="none"
       className={faint ? "stroke-[var(--color-rule-2)]" : INK}
-      strokeWidth={faint ? 1.2 : 1.6}
+      strokeWidth={faint ? 0.95 : 1.2}
       strokeDasharray={faint ? "3 3" : undefined}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -101,7 +101,7 @@ function Terminal({
 }) {
   return (
     <g>
-      <circle cx={x} cy={y} r={4.5} className={`fill-[var(--surface)] ${INK}`} strokeWidth={1.6} />
+      <circle cx={x} cy={y} r={4.5} className={`fill-[var(--surface)] ${INK}`} strokeWidth={1.2} />
       <text
         x={lx}
         y={ly}
@@ -142,7 +142,7 @@ function Regulator({ slot }: { slot: TapPoint }) {
   const transform =
     s.dir === "down" ? `translate(${s.x} ${s.y})` : `translate(${s.x} ${s.y}) rotate(-90)`;
   return (
-    <g transform={transform} className="text-[var(--color-accent)]" fill="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+    <g transform={transform} className="text-[var(--color-accent)]" fill="currentColor" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round">
       <path d={d} fill="none" stroke="currentColor" />
       {taps.map((ty) => (
         <circle key={ty} cx={CONTACT_X} cy={ty} r={CONTACT_R} />
@@ -154,6 +154,28 @@ function Regulator({ slot }: { slot: TapPoint }) {
       <circle cx={PIVOT.x} cy={PIVOT.y} r={2.6} className="fill-[var(--surface)]" stroke="currentColor" />
     </g>
   );
+}
+
+/** Wrap long Latin tap labels onto 2 balanced lines so the SVG never shrinks in TR/ES/VI/ID/EN. */
+function splitSpotLabel(label: string): string[] {
+  if (label.length <= 10 || /[\u4e00-\u9fff]/.test(label)) return [label];
+  const comma = label.indexOf(", ");
+  if (comma > 0) return [label.slice(0, comma), label.slice(comma + 2)];
+  const words = label.split(" ");
+  if (words.length < 2) return [label];
+  const mid = label.length / 2;
+  let best = 1;
+  let bestDist = Infinity;
+  let acc = 0;
+  for (let i = 0; i < words.length - 1; i++) {
+    acc += words[i]!.length + (i > 0 ? 1 : 0);
+    const dist = Math.abs(acc - mid);
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = i + 1;
+    }
+  }
+  return [words.slice(0, best).join(" "), words.slice(best).join(" ")];
 }
 
 function Spot({
@@ -215,24 +237,34 @@ function Spot({
           cy={m.y}
           r={6}
           className="tap-spot-dot fill-[var(--surface)] stroke-[var(--color-accent)]"
-          strokeWidth={1.4}
+          strokeWidth={1.1}
           strokeDasharray="2.4 2.4"
         />
       ) : null}
-      <text
-        x={labelAt.x}
-        y={labelAt.y}
-        textAnchor={anchor}
-        className={cx(
-          // One weight for every label (medium: at semibold the Latin ran
-          // heavier than the Chinese, 2026-12-19 Eric); picking only
-          // changes the colour (2026-12-12 Eric).
-          "text-[11px] font-medium transition-colors duration-150",
-          selected ? "fill-[var(--color-accent)]" : "fill-[var(--color-muted)]",
-        )}
-      >
-        {label}
-      </text>
+      {(() => {
+        const lines = splitSpotLabel(label);
+        const y0 = lines.length > 1 ? labelAt.y - 6 : labelAt.y;
+        return (
+          <text
+            x={labelAt.x}
+            y={y0}
+            textAnchor={anchor}
+            className={cx(
+              // One weight for every label (medium: at semibold the Latin ran
+              // heavier than the Chinese, 2026-12-19 Eric); picking only
+              // changes the colour (2026-12-12 Eric).
+              "text-[11px] font-medium transition-colors duration-150",
+              selected ? "fill-[var(--color-accent)]" : "fill-[var(--color-muted)]",
+            )}
+          >
+            {lines.map((line, i) => (
+              <tspan key={i} x={labelAt.x} dy={i === 0 ? 0 : 12.5}>
+                {line}
+              </tspan>
+            ))}
+          </text>
+        );
+      })()}
     </g>
   );
 }
@@ -245,18 +277,12 @@ function SlotWire({ slot, on }: { slot: TapPoint; on: boolean }) {
   return <Wire d={`M${a.x} ${a.y} L${b.x} ${b.y}`} />;
 }
 
-/** Fitted view boxes, by what is drawn: see TransformerSketch. */
-const FITTED = new Map<string, string>();
-
-/** Unified viewBox minimum so two-winding and autotransformer render at the
- *  exact same physical scale (coil radius, line weight, and font size). */
-const MIN_VIEW_W = 184;
-const MIN_VIEW_H = 236;
-
-function defaultBox(kind: TransformerKind, winding: WindingConnection): string {
-  if (kind === "auto") return `24 -2 ${MIN_VIEW_W} ${MIN_VIEW_H}`;
-  if (winding === "delta") return `18 -2 ${MIN_VIEW_W} ${MIN_VIEW_H}`;
-  return `${X - MIN_VIEW_W / 2} -2 ${MIN_VIEW_W} ${MIN_VIEW_H}`;
+/** Fixed, language-invariant viewBox per topology so switching languages never
+ *  shifts or rescales the coils and SSR matches hydration to the exact pixel. */
+function fixedBox(kind: TransformerKind, winding: WindingConnection): string {
+  if (kind === "auto") return "16 -2 204 238";
+  if (winding === "delta") return "12 -2 184 238";
+  return `${X - 92} -2 184 238`;
 }
 
 export function TransformerSketch({
@@ -403,64 +429,28 @@ export function TransformerSketch({
   // update; it took up to 100 ms a change, and the sketch is drawn anew with
   // each new type (2026-12-14 Eric: 网页卡顿). So each drawing is measured
   // once and remembered; fonts still loading are measured again when ready.
-  const fitKey = [kind, tapPoint, winding, tapKv, hvKv, mvKv, lang, octc ? 1 : 0].join("|");
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [box, setBox] = useState(() => FITTED.get(fitKey) ?? defaultBox(kind, winding));
+  const topoKey = `${kind}-${winding}-${octc ? "octc" : "oltc"}`;
+  const prevTopoRef = useRef(topoKey);
+  const [topoAnim, setTopoAnim] = useState(0);
   useLayoutEffect(() => {
-    const svg = svgRef.current;
-    if (!svg) return;
-    const known = FITTED.get(fitKey);
-    if (known) {
-      setBox((prev) => (prev === known ? prev : known));
-      return;
+    if (prevTopoRef.current !== topoKey) {
+      prevTopoRef.current = topoKey;
+      setTopoAnim((n) => n + 1);
     }
-    let live = true;
-    const fit = () => {
-      if (!live) return;
-      const m = svg.getScreenCTM();
-      if (!m) return;
-      const inv = m.inverse();
-      const at = (px: number, py: number) => new DOMPoint(px, py).matrixTransform(inv);
-      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-      svg.querySelectorAll<SVGGraphicsElement>("path, line, circle, polygon, text, rect:not(.tap-spot-ring)").forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (!r.width && !r.height) return;
-        const a = at(r.left, r.top);
-        const b = at(r.right, r.bottom);
-        x0 = Math.min(x0, a.x); y0 = Math.min(y0, a.y);
-        x1 = Math.max(x1, b.x); y1 = Math.max(y1, b.y);
-      });
-      if (!Number.isFinite(x0)) return;
-      const pad = 5;
-      // A star winding is one spine with a short lead beside it: the spine
-      // itself goes in the middle (2026-12-11 Eric, "视觉上还是没居中").
-      // Delta and auto have a second column: equal margins both sides.
-      const spine = kind !== "auto" && winding !== "delta";
-      const cxm = spine ? X : (x0 + x1) / 2;
-      const w = Math.max((Math.max(cxm - x0, x1 - cxm) + pad) * 2, MIN_VIEW_W);
-      const h = Math.max(y1 - y0 + 2 * pad, MIN_VIEW_H);
-      const cy = (y0 + y1) / 2;
-      const next = [cxm - w / 2, cy - h / 2, w, h].map((v) => Math.round(v * 10) / 10).join(" ");
-      setBox((prev) => (prev === next ? prev : next));
-      const fonts = typeof document === "undefined" ? undefined : document.fonts;
-      if (!fonts || fonts.status === "loaded") FITTED.set(fitKey, next);
-    };
-    fit();
-    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(fit);
-    return () => {
-      live = false;
-    };
-    // fitKey holds every input the drawing's extent depends on.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fitKey]);
+  }, [topoKey]);
+  const box = fixedBox(kind, winding);
 
   return (
     <svg
-      ref={svgRef}
+      key={topoAnim}
       viewBox={box}
+      preserveAspectRatio="xMidYMid meet"
       role="radiogroup"
       aria-label={t(lang, "diagramAria")}
-      className="block h-auto w-full max-w-[208px] select-none sm:max-w-[272px]"
+      className={cx(
+        "sketch-svg block h-auto w-full max-w-[208px] select-none sm:max-w-[272px]",
+        topoAnim > 0 && "is-switch",
+      )}
       // One typeface for every label: Plex for the Latin beside the system
       // Chinese font looked thick and thin side by side (2026-12-19 Eric).
       style={{ fontFamily: SKETCH_FONT }}

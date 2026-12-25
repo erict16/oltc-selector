@@ -22,7 +22,7 @@ import type { TapPoint } from "@/lib/transformer";
 import { SwapArrows } from "./SwapArrows";
 import { CopyButton } from "./CopyButton";
 import { cx } from "./fields";
-import { BasisTable, ModelSpec, TypeSegments, modelNodes, pageSettled } from "./resultParts";
+import { BasisTable, ModelSpec, TypeSegments, modelNodes, pageSettled, typeTokenSpans } from "./resultParts";
 import type { Selection } from "./useSelection";
 import { webFormulaSteps } from "@/lib/working";
 import { Working } from "./Working";
@@ -77,6 +77,7 @@ export function ResultCard({
   const altsListRef = useRef<HTMLUListElement | null>(null);
   // A type picked from 其他可选 rises into place (2026-12-12 Eric: "点击之后也有个动画").
   const [pickedModel, setPickedModel] = useState<string | null>(null);
+  const [hoveredSeg, setHoveredSeg] = useState<string | null>(null);
   const hasAlts = primary != null && alts.length > 0;
   // Estimate SSR height (~57 px per row + 8 px bottom padding) so the sketch
   // box already starts at its final height on first paint instead of growing.
@@ -173,12 +174,21 @@ export function ResultCard({
               <RollingType
                 text={displayModel(primary.model, naming)}
                 picked={pickedModel === primary.model}
+                model={primary}
+                activeSeg={hoveredSeg}
+                onHover={setHoveredSeg}
                 className="plate-type plate-fit mt-[1.375rem] text-[clamp(1.375rem,6vw,1.875rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--color-ink)] lg:text-[clamp(1.625rem,2.6vw,2.375rem)]"
               />
               {/* 2026-12-13 Eric: a new result comes in moving (2026-12-15: no fade), so a change the AI makes
                   in the plugin panel is seen (the type above, the loads' bars
                   slide, the data and sketch below). */}
-              <TypeSegments lang={lang} r={primary} shown={displayModel(primary.model, naming)} />
+              <TypeSegments
+                lang={lang}
+                r={primary}
+                shown={displayModel(primary.model, naming)}
+                activeSeg={hoveredSeg}
+                onHover={setHoveredSeg}
+              />
             </>
           )}
         </div>
@@ -203,10 +213,7 @@ export function ResultCard({
               <ModelSpec lang={lang} r={primary} dutyMounting={input.mounting} hideRatings inline />
             ) : null}
           </div>
-          <div
-            className="stage-sketch"
-            key={`${kind}-${winding}-${isOctc ? "octc" : "oltc"}`}
-          >
+          <div className="stage-sketch">
             <TransformerSketch
               lang={lang}
               kind={kind}
@@ -288,12 +295,22 @@ export function ResultCard({
                             onClick={() => {
                               setPickedModel(r.model);
                               onPickModel(r.model);
+                              const reduce =
+                                typeof window !== "undefined" &&
+                                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                              const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
+                              const pane = cardRef.current?.closest<HTMLElement>(".result-pane");
+                              if (pane && window.innerWidth >= 1024 && pane.scrollTop > 0) {
+                                pane.scrollTo({ top: 0, behavior });
+                              } else {
+                                cardRef.current?.scrollIntoView({ behavior, block: "start" });
+                              }
                             }}
                             title={t(lang, "useThisType")}
                             aria-label={`${t(lang, "useThisType")} ${shown}`}
                             className="alt-use no-print"
                           >
-                            <SwapArrows className="alt-pick-icon h-4 w-4 shrink-0" strokeWidth={1.75} />
+                            <SwapArrows className="alt-pick-icon h-[15px] w-[15px] shrink-0" strokeWidth={1.35} />
                             <span className="max-sm:sr-only">{t(lang, "switchShort")}</span>
                           </button>
                         </div>
@@ -407,10 +424,16 @@ const ROLL_WAVE_CAP_MS = 120;
 function RollingType({
   text,
   picked,
+  model,
+  activeSeg,
+  onHover,
   className,
 }: {
   text: string;
   picked: boolean;
+  model: NonNullable<Selection["primary"]>;
+  activeSeg: string | null;
+  onHover: (id: string | null) => void;
   className: string;
 }) {
   const [roll, setRoll] = useState<{ from: string | null; to: string; n: number }>({
@@ -459,7 +482,20 @@ function RollingType({
           )}
         </span>
       ) : (
-        modelNodes(text)
+        <span onMouseLeave={() => onHover(null)}>
+          {typeTokenSpans(text, model).map((seg, i) => (
+            <span
+              key={i}
+              className={cx(
+                "seg-tok",
+                activeSeg != null && (seg.id === activeSeg ? "seg-lit" : "seg-dim"),
+              )}
+              onMouseEnter={seg.id ? () => onHover(seg.id) : undefined}
+            >
+              {modelNodes(seg.text)}
+            </span>
+          ))}
+        </span>
       )}
     </p>
   );

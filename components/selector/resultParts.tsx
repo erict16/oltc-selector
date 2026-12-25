@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { SERIES } from "@/lib/catalog";
+import {
+  SERIES,
+  fixedInternalInsulation,
+  internalInsulation,
+} from "@/lib/catalog";
+import { parseTypeString } from "@/lib/parseType";
 import { t, type Lang } from "@/lib/i18n";
 import { transformerTapsFromCode } from "@/lib/tapCode";
 import type { DutyBasis } from "@/lib/transformer";
@@ -195,6 +200,50 @@ export function modelNodes(model: string) {
   );
 }
 
+/** Split a shown type string into coded segments matching TypeSegments cell IDs. */
+export function typeTokenSpans(
+  shown: string,
+  r: ModelResult,
+): Array<{ id: string | null; text: string }> {
+  const series = SERIES.find((s) => s.id === r.seriesId);
+  const at = shown.lastIndexOf(`-${r.currentA}`);
+  if (at < 0) return [{ id: null, text: shown }];
+  const head = shown.slice(0, at);
+  const offCircuit = series?.structure === "cage" || series?.structure === "drum";
+  const wiring = offCircuit ? head.match(/^(.*?)(VIII|VII|VI|IV|IX|V|III|II|I)$/) : null;
+  const family = wiring
+    ? wiring[1]
+    : head.endsWith(r.phases)
+      ? head.slice(0, -r.phases.length)
+      : head;
+  const triple = family.match(/^3[x×]/i)?.[0] ?? "";
+  const out: Array<{ id: string | null; text: string }> = [];
+  if (triple) out.push({ id: "phases", text: triple });
+  out.push({ id: "family", text: family.slice(triple.length) });
+  if (wiring) out.push({ id: "wiring", text: wiring[2] });
+  else if (family !== head) out.push({ id: "phases", text: head.slice(family.length) });
+  out.push({ id: null, text: "-" });
+  out.push({ id: "amps", text: String(r.currentA) });
+  const rest = shown.slice(at + 1 + String(r.currentA).length);
+  const m = rest.match(/^([YD])?\/([^-]+)-(.+)$/);
+  if (!m) {
+    if (rest) out.push({ id: null, text: rest });
+    return out;
+  }
+  if (m[1]) out.push({ id: "yd", text: m[1] });
+  out.push({ id: null, text: "/" });
+  const um = m[2].match(/^([\d.]+)([A-Z]+)$/);
+  if (um) {
+    out.push({ id: "um", text: um[1] });
+    out.push({ id: "grade", text: um[2] });
+  } else {
+    out.push({ id: "um", text: m[2] });
+  }
+  out.push({ id: null, text: "-" });
+  out.push({ id: "taps", text: m[3] });
+  return out;
+}
+
 /**
  * The type string read aloud: one cell per coded part, with what it means.
  * Cut from the shown string, so the domestic spelling keeps its own letters.
@@ -203,10 +252,14 @@ export function TypeSegments({
   lang,
   r,
   shown,
+  activeSeg,
+  onHover,
 }: {
   lang: Lang;
   r: ModelResult;
   shown: string;
+  activeSeg?: string | null;
+  onHover?: (id: string | null) => void;
 }) {
   const series = SERIES.find((s) => s.id === r.seriesId);
   const at = shown.lastIndexOf(`-${r.currentA}`);
@@ -277,9 +330,18 @@ export function TypeSegments({
   return (
     // Two lines on a narrow card: seven parts (a grade letter) take four
     // columns instead of spilling onto a third line (2026-12-12 Eric).
-    <dl className="type-segs" translate="no" data-cols={cells.length > 6 ? 4 : undefined}>
+    <dl
+      className="type-segs"
+      translate="no"
+      data-cols={cells.length > 6 ? 4 : undefined}
+      onMouseLeave={() => onHover?.(null)}
+    >
       {cells.map((c) => (
-        <div key={c.id}>
+        <div
+          key={c.id}
+          className={activeSeg === c.id ? "is-lit" : activeSeg ? "is-dim" : undefined}
+          onMouseEnter={() => onHover?.(c.id)}
+        >
           <dt>
             <Swap text={c.code} />
             {c.unit ? <span className="seg-unit">{c.unit}</span> : null}
@@ -348,31 +410,41 @@ export function ModelSpec({
     : (series?.mounting[0] ?? dutyMounting);
   const offCircuit =
     series?.structure === "cage" || series?.structure === "drum";
-  const items: Array<{ key: string; value: string }> = offCircuit
-    ? []
-    : [
-        {
-          key: "specArc",
-          value: t(lang, vacuum ? "specVac" : "specOil"),
-        },
-      ];
+  const parsed = parseTypeString(r.model);
+  const pitch = parsed ? Number(parsed.tapCode.slice(0, 2)) : 0;
+  const acrossTable =
+    !offCircuit && parsed
+      ? parsed.selectorSize
+        ? internalInsulation(r.seriesId, parsed.selectorSize as "B" | "C" | "D" | "DE")
+        : fixedInternalInsulation(r.seriesId, r.umKv, r.connection === "D" ? "D" : "Y", pitch)
+      : null;
+  const hasAcross = !!(acrossTable && acrossTable.a_li > 0 && acrossTable.a_pf > 0);
+  const items: Array<{ key: string; value: string }> = [];
   if (!hideRatings && r.maxStepVoltageV != null) {
     items.push({ key: "specUst", value: `${r.maxStepVoltageV}${nb}V` });
   }
   if (!hideRatings && r.stepCapacityKva != null) {
     items.push({ key: "specPsin", value: `${r.stepCapacityKva}${nb}kVA` });
   }
-  items.push({
-    key: "specStructure",
-    value: t(lang, structureLabelKey(series?.structure)),
-  });
   if (r.earthPfKv != null && r.earthBilKv != null) {
-    // Two cells with full names (2026-11-17 Eric). Um is already a cell of
-    // the type, so it is not repeated here.
     items.push(
-      { key: "specEarthPf", value: `${r.earthPfKv}${nb}kV` },
       { key: "specEarthLi", value: `${r.earthBilKv}${nb}kV` },
+      { key: "specEarthPf", value: `${r.earthPfKv}${nb}kV` },
     );
+  }
+  if (hasAcross && acrossTable) {
+    items.push(
+      { key: "specAcrossLi", value: `${acrossTable.a_li}${nb}kV` },
+      { key: "specAcrossPf", value: `${acrossTable.a_pf}${nb}kV` },
+    );
+  } else {
+    if (!offCircuit) {
+      items.push({ key: "specArc", value: t(lang, vacuum ? "specVac" : "specOil") });
+    }
+    items.push({
+      key: "specStructure",
+      value: t(lang, structureLabelKey(series?.structure)),
+    });
   }
   items.push({
     key: "mounting",
