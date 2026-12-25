@@ -96,17 +96,13 @@ export const docs = css`
 
 .log-rail a {
   display: block;
-  padding: 0.25rem 0.5rem 0.25rem 0.875rem;
+  padding: 0.3125rem 0.5rem 0.3125rem 0.875rem;
   border-radius: 0 6px 6px 0;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   line-height: 1.4;
   color: var(--color-muted);
   transition: color 140ms ease, background-color 140ms ease;
-}
-
-.log-rail a.is-major {
-  font-weight: 500;
 }
 
 .log-rail a:hover {

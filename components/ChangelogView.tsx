@@ -106,16 +106,20 @@ export function ChangelogView() {
     [days, t(lang, "statDays")],
   ];
 
-  // Collapse releases into minor lines (v3.6, v3.5, …) for the desktop side rail.
-  const minorLines = useMemo(() => {
-    const seen = new Set<string>();
-    const list: { minor: string; firstVersion: string; major: boolean }[] = [];
+  // Keep the desktop side rail minimal: latest + the major milestones (v3.0, v2.0, v1.0),
+  // echoing the milestone flags on the commit chart while the top pill tracks exact versions.
+  const milestones = useMemo(() => {
+    const latest = releases[0];
+    const list: { label: string; version: string; major: number }[] = [];
+    if (latest) {
+      const [maj, min] = latest.version.split(".");
+      list.push({ label: `v${maj}.${min}`, version: latest.version, major: Number(maj) });
+    }
     for (const r of releases) {
-      const parts = r.version.split(".");
-      const minor = `${parts[0]}.${parts[1]}`;
-      if (seen.has(minor)) continue;
-      seen.add(minor);
-      list.push({ minor, firstVersion: r.version, major: parts[1] === "0" });
+      if (!r.version.endsWith(".0.0")) continue;
+      if (list.some((m) => m.version === r.version)) continue;
+      const [maj] = r.version.split(".");
+      list.push({ label: `v${maj}.0`, version: r.version, major: Number(maj) });
     }
     return list;
   }, [releases]);
@@ -126,10 +130,16 @@ export function ChangelogView() {
   const [activeVersion, setActiveVersion] = useState(releases[0]?.version ?? APP_VERSION);
   const [bar, setBar] = useState<{ top: number; height: number } | null>(null);
 
-  const activeMinor = useMemo(() => {
-    const parts = activeVersion.split(".");
-    return `${parts[0]}.${parts[1]}`;
-  }, [activeVersion]);
+  const activeMilestoneIdx = useMemo(() => {
+    const curIdx = releases.findIndex((r) => r.version === activeVersion);
+    if (curIdx < 0) return 0;
+    let best = 0;
+    for (let i = 0; i < milestones.length; i++) {
+      const mIdx = releases.findIndex((r) => r.version === milestones[i]!.version);
+      if (mIdx >= 0 && curIdx >= mIdx) best = i;
+    }
+    return best;
+  }, [activeVersion, milestones, releases]);
 
   useEffect(() => {
     let frame = 0;
@@ -175,12 +185,11 @@ export function ChangelogView() {
   }, [releases]);
 
   useEffect(() => {
-    const idx = minorLines.findIndex((m) => m.minor === activeMinor);
-    const link = idx >= 0 ? railLinkRefs.current[idx] : null;
+    const link = railLinkRefs.current[activeMilestoneIdx];
     if (link) setBar({ top: link.offsetTop, height: link.offsetHeight });
-  }, [activeMinor, minorLines]);
+  }, [activeMilestoneIdx, milestones]);
 
-  const jumpMinor = (e: MouseEvent<HTMLAnchorElement>, version: string) => {
+  const jumpVersion = (e: MouseEvent<HTMLAnchorElement>, version: string) => {
     e.preventDefault();
     const el = document.getElementById(anchor(version));
     const pane = scrollRef.current;
@@ -211,18 +220,18 @@ export function ChangelogView() {
                 aria-hidden
               />
             ) : null}
-            {minorLines.map((m, i) => (
-              <li key={m.minor}>
+            {milestones.map((m, i) => (
+              <li key={m.version}>
                 <a
                   ref={(el) => {
                     railLinkRefs.current[i] = el;
                   }}
-                  href={`#${anchor(m.firstVersion)}`}
-                  className={m.major ? "is-major num" : "num"}
-                  aria-current={activeMinor === m.minor ? "true" : undefined}
-                  onClick={(e) => jumpMinor(e, m.firstVersion)}
+                  href={`#${anchor(m.version)}`}
+                  className="num"
+                  aria-current={activeMilestoneIdx === i ? "true" : undefined}
+                  onClick={(e) => jumpVersion(e, m.version)}
                 >
-                  v{m.minor}
+                  {m.label}
                 </a>
               </li>
             ))}
