@@ -17,14 +17,10 @@ export const docs = css`
    page's look carries a screenshot of that version. */
 .log {
   max-width: 42rem;
-  padding: 0 1.25rem;
+  padding: 0 1.25rem 3rem;
 }
 
-.log-body {
-  padding-bottom: 3rem;
-}
-
-.log-timeline-shell {
+.log-shell {
   width: 100%;
 }
 
@@ -33,7 +29,7 @@ export const docs = css`
 }
 
 @media (min-width: 1100px) {
-  .log-timeline-shell {
+  .log-shell {
     display: grid;
     grid-template-columns: 1fr minmax(0, 42rem) 1fr;
     align-items: start;
@@ -45,12 +41,12 @@ export const docs = css`
     display: block;
     position: sticky;
     top: 2.5rem;
-    margin-top: 2.5rem;
+    margin-top: 4.75rem;
     margin-right: 3rem;
     width: 5.25rem;
   }
 
-  .log-body {
+  .log {
     grid-column: 2;
   }
 }

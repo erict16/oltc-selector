@@ -121,6 +121,7 @@ export function ChangelogView() {
   }, [releases]);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const railListRef = useRef<HTMLOListElement | null>(null);
   const railLinkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const clickLock = useRef<{ version: string; until: number } | null>(null);
   const [activeVersion, setActiveVersion] = useState(releases[0]?.version ?? APP_VERSION);
@@ -176,8 +177,11 @@ export function ChangelogView() {
   }, [releases]);
 
   useEffect(() => {
+    const ol = railListRef.current;
     const link = railLinkRefs.current[activeEraIdx];
-    if (link) setBar({ top: link.offsetTop, height: link.offsetHeight });
+    if (!ol || !link) return;
+    const top = link.getBoundingClientRect().top - ol.getBoundingClientRect().top;
+    setBar({ top, height: link.getBoundingClientRect().height });
   }, [activeEraIdx, eras]);
 
   const jumpEra = (e: MouseEvent<HTMLAnchorElement>, version: string) => {
@@ -197,23 +201,9 @@ export function ChangelogView() {
       <TopBar lang={lang} current="changelog" />
 
       <div ref={scrollRef} className="doc-scroll">
-        <div lang={lang} className="log mx-auto w-full">
-          <header className="log-hero">
-            <h1 className="log-title">{t(lang, "changelogTitle")}</h1>
-            <p className="log-stats">
-              {stats.map(([n, label]) => (
-                <span key={label}>
-                  <b>{nf.format(n)}</b> {label}
-                </span>
-              ))}
-            </p>
-            <Activity lang={lang} releases={releases} />
-          </header>
-        </div>
-
-        <div lang={lang} className="log-timeline-shell">
+        <div className="log-shell">
           <nav className="log-rail" aria-label={t(lang, "changelogTitle")}>
-            <ol>
+            <ol ref={railListRef}>
               {bar ? (
                 <span
                   className="log-rail-bar"
@@ -242,7 +232,19 @@ export function ChangelogView() {
             </ol>
           </nav>
 
-          <div className="log log-body mx-auto w-full">
+          <div lang={lang} className="log mx-auto w-full">
+            <header className="log-hero">
+              <h1 className="log-title">{t(lang, "changelogTitle")}</h1>
+              <p className="log-stats">
+                {stats.map(([n, label]) => (
+                  <span key={label}>
+                    <b>{nf.format(n)}</b> {label}
+                  </span>
+                ))}
+              </p>
+              <Activity lang={lang} releases={releases} />
+            </header>
+
             <ol className="log-list">
               {releases.map((rel) => (
                 <ReleaseEntry key={rel.version} rel={rel} lang={lang} />
