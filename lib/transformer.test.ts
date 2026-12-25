@@ -97,9 +97,9 @@ describe("autotransformer tapped at the series/common junction", () => {
     const note = (r: { cautionsZh?: string[] }) => (r.cautionsZh ?? []).find((c) => c.includes("电位电阻")) ?? "";
     const w = run(delta132, { tapWindingKv: 132 }).out;
     expect(w.ok).toBe(true);
-    expect(note(w.results[0])).toBe("正反调是否加装电位电阻需按绕组电容核算，询价时请提供调压绕组布置和电容。");
+    expect(note(w.results[0])).toBe("询价时请提供变压器调压绕组布置和电容参数，以确认开关是否需要加装电位电阻。");
     const g = run(delta132, { tapWindingKv: 132, regulation: "coarse_fine" }).out;
-    if (g.ok) expect(note(g.results[0])).toMatch(/^粗细调是否加装电位电阻/);
+    if (g.ok) expect(note(g.results[0])).toBe("询价时请提供变压器调压绕组布置和电容参数，以确认开关是否需要加装电位电阻。");
   });
 
   it("keeps only the cautions the user must act on", () => {

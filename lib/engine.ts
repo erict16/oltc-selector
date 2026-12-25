@@ -1474,7 +1474,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
               `${rev ? "Reversing" : "Coarse-fine"}: whether a tie-in resistor is required depends on winding capacitances; include the regulating winding layout and capacitances with your inquiry.`,
             );
             cautionsZh.push(
-              `${rev ? "正反调" : "粗细调"}是否加装电位电阻需按绕组电容核算，询价时请提供调压绕组布置和电容。`,
+              "询价时请提供变压器调压绕组布置和电容参数，以确认开关是否需要加装电位电阻。",
             );
           }
         }
