@@ -15,92 +15,19 @@ export const docs = css`
    the work. The totals, a bar per day of commits with the days a version
    shipped marked under it, then a timeline. A release that changed the
    page's look carries a screenshot of that version. */
-.log-shell {
-  width: 100%;
-}
-
-.log-rail {
-  display: none;
-}
-
-@media (min-width: 1100px) {
-  .log-shell {
-    display: grid;
-    grid-template-columns: 1fr minmax(0, 42rem) 1fr;
-    align-items: start;
-  }
-
-  .log-rail {
-    grid-column: 1;
-    justify-self: end;
-    display: block;
-    position: sticky;
-    top: 2.5rem;
-    margin-top: 4.75rem;
-    margin-right: 3rem;
-    width: 6.5rem;
-  }
-
-  .log {
-    grid-column: 2;
-  }
-}
-
-.log-rail ol {
-  position: relative;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-left: 1px solid var(--color-line);
-}
-
-.log-rail-bar {
-  position: absolute;
-  top: 0;
-  left: -1px;
-  width: 1.5px;
-  border-radius: 999px;
-  background: var(--color-ink);
-  pointer-events: none;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), height 180ms ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .log-rail-bar {
-    transition: none;
-  }
-}
-
-.log-rail a {
-  display: block;
-  padding: 0.375rem 0.5rem 0.375rem 0.875rem;
-  border-radius: 0 6px 6px 0;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  line-height: 1.45;
-  white-space: nowrap;
-  color: var(--color-muted);
-  transition: color 140ms ease, background-color 140ms ease;
-}
-
-.log-rail a:hover {
-  color: var(--color-ink);
-  background: color-mix(in srgb, var(--surface-3) 50%, transparent);
-}
-
-.log-rail a[aria-current="true"] {
-  color: var(--color-ink);
-  font-weight: 500;
-}
-
-.log-rail a:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 .log {
   max-width: 42rem;
   padding: 0 1.25rem 3rem;
+}
+
+@media (min-width: 1024px) {
+  .log {
+    max-width: 56rem;
+    padding-inline: 2rem;
+  }
+  .log-hero {
+    padding-left: 13.5rem;
+  }
 }
 
 .log-hero {
@@ -436,6 +363,63 @@ export const docs = css`
   margin: 0;
   font-size: 0.8125rem;
   color: var(--color-muted);
+}
+
+.log-meta-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.log-date {
+  white-space: nowrap;
+}
+
+.log-content {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .log-rel {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: 2.5rem;
+    padding: 0 0 3.25rem 0;
+  }
+
+  .log-rel::before {
+    left: 12.25rem;
+    top: 0.75rem;
+    bottom: -0.45rem;
+  }
+
+  .log-rel::after {
+    left: 12.25rem;
+    top: 0.45rem;
+  }
+
+  .log-meta {
+    position: sticky;
+    top: 2.25rem;
+    align-self: start;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    gap: 0.35rem;
+    padding-top: 0.125rem;
+  }
+
+  .log-meta-top {
+    flex-direction: row-reverse;
+  }
+
+  .log-content .log-rel-title {
+    margin-top: 0;
+  }
+
+  .log-born {
+    padding-left: 13.5rem;
+  }
 }
 
 .log-ver {

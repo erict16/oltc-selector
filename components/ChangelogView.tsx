@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { Fragment, useEffect, useState, type CSSProperties } from "react";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { ACTIVITY_FROM, ACTIVITY_TO, COMMITS_PER_DAY, COMMIT_TOTAL } from "@/lib/activity";
@@ -106,148 +106,11 @@ export function ChangelogView() {
     [days, t(lang, "statDays")],
   ];
 
-  // Static, month-free half-era version buckets (split at .5 within each major:
-  // v3.5–3.6, v3.0–3.4, v2.5–2.8, v2.0–2.4, v1.0–1.3). Fixed height, never jumps.
-  const buckets = useMemo(() => {
-    const bucketKey = (v: string) => {
-      const [maj, min] = v.split(".").map(Number);
-      return `${maj}:${(min ?? 0) >= 5 ? 1 : 0}`;
-    };
-    const shortVer = (v: string) => {
-      const [maj, min] = v.split(".");
-      return `${maj}.${min}`;
-    };
-    const byKey = new Map<string, Release[]>();
-    for (const r of releases) {
-      const k = bucketKey(r.version);
-      const arr = byKey.get(k);
-      if (arr) arr.push(r);
-      else byKey.set(k, [r]);
-    }
-    const list: { key: string; label: string; firstVersion: string }[] = [];
-    for (const [key, rels] of byKey) {
-      const newest = rels[0]!;
-      const oldest = rels[rels.length - 1]!;
-      const lo = shortVer(oldest.version);
-      const hi = shortVer(newest.version);
-      list.push({
-        key,
-        label: lo === hi ? `v${lo}` : `v${lo}–${hi}`,
-        firstVersion: newest.version,
-      });
-    }
-    return list;
-  }, [releases]);
-
-  const bucketOf = (v: string) => {
-    const [maj, min] = v.split(".").map(Number);
-    return `${maj}:${(min ?? 0) >= 5 ? 1 : 0}`;
-  };
-
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const railLinkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-  const clickLock = useRef<{ key: string; until: number } | null>(null);
-  const [activeKey, setActiveKey] = useState(buckets[0]?.key ?? "");
-  const [bar, setBar] = useState<{ top: number; height: number } | null>(null);
-
-  const activeIdx = useMemo(
-    () => Math.max(0, buckets.findIndex((b) => b.key === activeKey)),
-    [buckets, activeKey],
-  );
-
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      if (window.innerWidth < 1100) return;
-      const pane = scrollRef.current;
-      if (!pane) return;
-      if (clickLock.current && Date.now() < clickLock.current.until) {
-        setActiveKey(clickLock.current.key);
-        return;
-      }
-      clickLock.current = null;
-
-      if (pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 8) {
-        const last = releases[releases.length - 1];
-        if (last) setActiveKey(bucketOf(last.version));
-        return;
-      }
-
-      const readingLine = pane.getBoundingClientRect().top + 140;
-      let current = releases[0]?.version ?? APP_VERSION;
-      for (const r of releases) {
-        const el = document.getElementById(anchor(r.version));
-        if (!el) continue;
-        if (el.getBoundingClientRect().top <= readingLine) current = r.version;
-        else break;
-      }
-      setActiveKey(bucketOf(current));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    const pane = scrollRef.current;
-    pane?.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      pane?.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [releases]);
-
-  useEffect(() => {
-    const link = railLinkRefs.current[activeIdx];
-    if (link) setBar({ top: link.offsetTop, height: link.offsetHeight });
-  }, [activeIdx, buckets]);
-
-  const jumpBucket = (e: MouseEvent<HTMLAnchorElement>, key: string, version: string) => {
-    e.preventDefault();
-    const el = document.getElementById(anchor(version));
-    const pane = scrollRef.current;
-    if (!el || !pane) return;
-    clickLock.current = { key, until: Date.now() + 700 };
-    setActiveKey(key);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const top = el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 28;
-    pane.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
-  };
-
   return (
     <div className="page doc-page flex w-full min-w-0 flex-1 flex-col">
       <TopBar lang={lang} current="changelog" />
 
-      <div ref={scrollRef} className="doc-scroll">
-      <div className="log-shell">
-        <nav className="log-rail" aria-label={t(lang, "changelogTitle")}>
-          <ol>
-            {bar ? (
-              <span
-                className="log-rail-bar"
-                style={{ transform: `translateY(${bar.top}px)`, height: `${bar.height}px` }}
-                aria-hidden
-              />
-            ) : null}
-            {buckets.map((b, i) => (
-              <li key={b.key}>
-                <a
-                  ref={(el) => {
-                    railLinkRefs.current[i] = el;
-                  }}
-                  href={`#${anchor(b.firstVersion)}`}
-                  className="num"
-                  aria-current={activeIdx === i ? "true" : undefined}
-                  onClick={(e) => jumpBucket(e, b.key, b.firstVersion)}
-                >
-                  {b.label}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-
+      <div className="doc-scroll">
         <div lang={lang} className="log mx-auto w-full">
           <header className="log-hero">
             <h1 className="log-title">{t(lang, "changelogTitle")}</h1>
@@ -269,7 +132,6 @@ export function ChangelogView() {
 
           <p className="log-born">{t(lang, "changelogBorn")}</p>
         </div>
-      </div>
 
       <footer className="page-foot">
         <nav aria-label={t(lang, "title")}>
@@ -434,32 +296,36 @@ function ReleaseEntry({ rel, lang }: { rel: Release; lang: Lang }) {
   const current = rel.version === APP_VERSION;
   return (
     <li id={id} className={["log-rel", image && "is-big", current && "is-now"].filter(Boolean).join(" ")}>
-      <p className="log-meta">
-        <a href={`#${id}`} className="log-ver">
-          v{rel.version}
-        </a>
-        <span>{releaseDate(rel, lang)}</span>
-        {current ? <span className="log-now">{t(lang, "changelogNow")}</span> : null}
-      </p>
-      <h2 className="log-rel-title">{rel.title}</h2>
-      {image ? (
-        <figure className="log-shot">
-          <a href={image} target="_blank" rel="noreferrer">
-            <img src={image} alt={`v${rel.version} · ${rel.title}`} width={meta?.size?.[0] ?? 1600} height={meta?.size?.[1] ?? 1000} loading="lazy" decoding="async" />
+      <div className="log-meta">
+        <div className="log-meta-top">
+          <a href={`#${id}`} className="log-ver">
+            v{rel.version}
           </a>
-        </figure>
-      ) : null}
-      <div className="log-notes">
-        {groups.map((g) => (
-          <section key={g.kind}>
-            <h3 className={`log-kind log-kind-${g.kind}`}>{t(lang, KIND_KEY[g.kind])}</h3>
-            <ul>
-              {g.items.map((line) => (
-                <li key={line}>{renderNoteLine(line)}</li>
-              ))}
-            </ul>
-          </section>
-        ))}
+          {current ? <span className="log-now">{t(lang, "changelogNow")}</span> : null}
+        </div>
+        <span className="log-date">{releaseDate(rel, lang)}</span>
+      </div>
+      <div className="log-content">
+        <h2 className="log-rel-title">{rel.title}</h2>
+        {image ? (
+          <figure className="log-shot">
+            <a href={image} target="_blank" rel="noreferrer">
+              <img src={image} alt={`v${rel.version} · ${rel.title}`} width={meta?.size?.[0] ?? 1600} height={meta?.size?.[1] ?? 1000} loading="lazy" decoding="async" />
+            </a>
+          </figure>
+        ) : null}
+        <div className="log-notes">
+          {groups.map((g) => (
+            <section key={g.kind}>
+              <h3 className={`log-kind log-kind-${g.kind}`}>{t(lang, KIND_KEY[g.kind])}</h3>
+              <ul>
+                {g.items.map((line) => (
+                  <li key={line}>{renderNoteLine(line)}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       </div>
     </li>
   );
