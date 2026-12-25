@@ -6,7 +6,6 @@
  */
 import { DEFAULT_WINDING_RATED_KV } from "./deriveUm";
 import {
-  NO_STATED_INSULATION,
   commitRange,
   formSpec,
   geometryForPm,
@@ -54,14 +53,6 @@ export function patchInput<K extends keyof SelectInput>(
   // Compound switches carry no selector grade: clear it when the control hides.
   if (k === "preferStructure" && v === "compound") input.selectorSize = "auto";
   return { ...f, input };
-}
-
-/**
- * Auto or a grade letter. The typed distances go, so a picked letter and
- * typed values never disagree on one form.
- */
-export function pickSelectorGrade(f: FormState, size: SelectInput["selectorSize"]): FormState {
-  return { ...f, input: { ...f.input, ...NO_STATED_INSULATION, selectorSize: size } };
 }
 
 export function setVoltageEntry(f: FormState, mode: FormState["voltageMode"]): FormState {

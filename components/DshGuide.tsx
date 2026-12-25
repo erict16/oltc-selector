@@ -14,7 +14,7 @@ import {
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Cmd, CopyBtn, GuideStep } from "@/components/AgentsGuide";
+import { Cmd, CopyBtn, GuideStep } from "@/components/GuideParts";
 import { LandEdges, LandHero, useReveal } from "@/components/Landing";
 import { Gradient } from "stripe-gradient";
 import { TransformerSketch } from "@/components/TransformerPicker";
@@ -23,7 +23,6 @@ import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { copyText } from "@/lib/clipboard";
 import { t } from "@/lib/i18n";
-import { agentGuide } from "@/lib/i18nAgents";
 import { dshGuide } from "@/lib/i18nDsh";
 import { mcpGuide } from "@/lib/i18nMcp";
 import { DOWNLOAD_VERSION, MCP_FILE_SIZE, MCP_DOCS_URL, MCP_FILES, MCP_IMAGE, mcpFileUrl } from "@/lib/mcpRelease";
@@ -98,7 +97,6 @@ export function DshGuide() {
   const c = dshGuide(lang);
   const DEMO = isZh ? "demo" : "demo-en";
   const m = mcpGuide(lang);
-  const a = agentGuide(lang);
   const [copied, setCopied] = useState<string | null>(null);
   const [example, setExample] = useState(0);
   const item = SHOWCASE[example]!;
@@ -186,7 +184,7 @@ export function DshGuide() {
     timer.current = setTimeout(() => setCopied(null), 2000);
     return true;
   };
-  const copyProps = { copied, copyLabel: a.copy, copiedLabel: a.copied, onCopy };
+  const copyProps = { copied, copyLabel: c.copy, copiedLabel: c.copied, onCopy };
 
   const onRunKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -255,7 +253,7 @@ export function DshGuide() {
               <p>{prompt}</p>
               <button type="button" className="sample-copy" onClick={() => onCopy(sampleId, prompt)}>
                 {copied === sampleId ? <CheckIcon className="h-4 w-4" aria-hidden /> : <Square2StackIcon className="h-4 w-4" aria-hidden />}
-                {copied === sampleId ? a.copied : isZh ? "复制提问" : "Copy prompt"}
+                {copied === sampleId ? c.copied : isZh ? "复制提问" : "Copy prompt"}
               </button>
               <div className="sample-answer">
                 <strong translate="no">{isZh ? item.typeZh : item.typeEn}</strong>
@@ -375,7 +373,7 @@ export function DshGuide() {
         <div className="cli-end">
           <p className="cli-limit">
             <ExclamationTriangleIcon className="h-4 w-4 shrink-0" aria-hidden />
-            {a.limit}
+            {c.limit}
           </p>
           {legacyServer && <span className="mcp-end-links">
             <a className="cli-link" href={MCP_DOCS_URL} target="_blank" rel="noreferrer">

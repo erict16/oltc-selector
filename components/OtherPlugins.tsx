@@ -11,7 +11,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { useAppLang } from "@/components/LangProvider";
 import { Streamed, streamTokens } from "@/components/Landing";
-import { type CopyProps } from "@/components/AgentsGuide";
+import { type CopyProps } from "@/components/GuideParts";
 import type { DshGuideCopy } from "@/lib/i18nDsh";
 import { RELEASE_TAG, DSH_FILE, DSH_PACKAGE, MCP_FILES, mcpFileUrl } from "@/lib/mcpRelease";
 

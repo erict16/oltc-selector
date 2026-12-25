@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { coversInternal, internalInsulation, internalPeak, resolveSelectorSize } from "./catalog";
 import { runCli } from "./cli";
 import { selectOltc, statedDistances } from "./engine";
-import { patchInput, pickSelectorGrade, setMounting } from "./formEdits";
+import { patchInput, setMounting } from "./formEdits";
 import {
   INITIAL_FORM,
   formSelectInput,
@@ -384,20 +384,20 @@ describe("form", () => {
       insulBPfKv: 82,
       insulC1BilKv: 560,
     });
-    const letter = pickSelectorGrade(INITIAL_FORM, "D");
+    const letter = patchInput(INITIAL_FORM, "selectorSize", "D");
     expect(decodeForm(encodeForm(letter)).form.input.selectorSize).toBe("D");
   });
 
-  it("a letter drops the typed distances", () => {
-    const f = pickSelectorGrade(typed, "C");
+  it("picking a selector grade keeps the typed distances", () => {
+    const f = patchInput(typed, "selectorSize", "C");
     expect(f.input.selectorSize).toBe("C");
-    expect(f.input.acrossTapBilKv).toBeUndefined();
-    expect(f.input.insulBPfKv).toBeUndefined();
-    expect(f.input.insulC1BilKv).toBeUndefined();
+    expect(f.input.acrossTapBilKv).toBe(350);
+    expect(f.input.insulBPfKv).toBe(82);
+    expect(f.input.insulC1BilKv).toBe(560);
   });
 
   it("a new tender line and 无载 start without the last job's grade", () => {
-    const next = readLine(pickSelectorGrade(typed, "D"), "40 MVA 110/11 kV YNd11 ±8×1.25%");
+    const next = readLine(patchInput(typed, "selectorSize", "D"), "40 MVA 110/11 kV YNd11 ±8×1.25%");
     expect(next.input.selectorSize).toBe("auto");
     const off = toOctc(typed);
     expect(off.input.insulC1BilKv).toBeUndefined();

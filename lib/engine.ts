@@ -30,13 +30,23 @@ import {
 } from "./typeExists";
 import { catalogueUmFromRatedKv } from "./deriveUm";
 import { DRUM_SOLD_ROWS, exactListRow } from "./listIndex";
+import {
+  cageCoverage,
+  isOctcSeries,
+  normOctcContact,
+  octcContactCode,
+  octcContactPositions,
+  octcPositionsAsked,
+  octcRoman,
+  octcSizeLetter,
+} from "./octcRules";
+export { octcContactCode, octcRoman, octcSizeLetter } from "./octcRules";
 import { parseTypeString } from "./parseType";
 import { buildTapCode, resolveTapFields } from "./tapCode";
 import type {
   Connection,
   ModelResult,
   OctcSeriesChoice,
-  OctcSeriesRoman,
   PhaseCode,
   Regulation,
   SelectInput,
@@ -44,23 +54,6 @@ import type {
   SelectorSize,
   SeriesDef,
 } from "./types";
-
-function normOctcContact(raw: string | undefined): string {
-  // "6×5" and "6*5" are written in OS sheets too.
-  const t = (raw ?? "").replace(/\s+/g, "").replace(/[×*✕]/g, "x").toLowerCase();
-  // 2026-11-04 r3 ENGINE-5: the OS writes the grade letter too (12x11D, 6x5B);
-  // it was dropped and 6x5 came out. The list lookup still picks the letter.
-  const m = t.match(/^(\d+)x(\d+)[a-e]?$/);
-  if (!m) return "";
-  return `${Number(m[1])}x${Number(m[2])}`;
-}
-
-/** Positions a DETC contact covers: the first number; 4x5 / 5x5 / 4x2 / 5x2 cover 5. */
-function octcContactPositions(contact: string): number {
-  const c = normOctcContact(contact);
-  if (c === "4x5" || c === "5x5" || c === "4x2" || c === "5x2") return 5;
-  return Number(c.split("x")[0]) || 0;
-}
 
 /** Format duty current cleanly while preserving tiny over-rating deltas (e.g. 350.01 A). */
 function formatDutyA(a: number): string {
@@ -72,135 +65,6 @@ function formatDutyA(a: number): string {
     return String(Number(a.toFixed(4)));
   }
   return String(one);
-}
-
-/** Ordinary cage contacts encode pitch × operating positions. Drum and special contacts differ. */
-function cageCoverage(contact: string): number {
-  return /^(?:6x5|7x6|8x7|9x8|10x9|11x10|12x11|14x13|16x15|18x17)$/.test(contact)
-    ? wslOperatingPositions(contact)
-    : octcContactPositions(contact);
-}
-
-/** Position count the OCTC duty asks for: ±N → 2N+1, else positions. */
-function octcPositionsAsked(input: SelectInput): number | undefined {
-  if (input.plusMinusSteps != null && input.plusMinusSteps > 0) return 2 * input.plusMinusSteps + 1;
-  return input.positions;
-}
-
-/**
- * DETC contact from service positions (or ±N → 2N+1).
- * 2025 list also has 8x7 / 9x8 / 10x9 / 16x15 — map those when P needs them.
- * A known OS contact (`input.octcContact`) wins.
- */
-export function octcContactCode(
-  input: SelectInput,
-  seriesId?: string,
-): string {
-  const hinted = normOctcContact(input.octcContact);
-  let pos = input.positions;
-  if (input.plusMinusSteps != null && input.plusMinusSteps > 0) {
-    pos = 2 * input.plusMinusSteps + 1;
-  }
-  // 2026-11-04: drum contacts must cover the positions; "" = no type. A 6x5
-  // used to stand for 7–12 positions and a 12x12 hint made WSGVII strings.
-  if (seriesId === "wsg") {
-    if (pos != null && pos > 6) return "";
-    // A typed contact must cover the positions too (4x5 → 5, 6x5 → 6).
-    if (hinted === "4x5") return pos == null || pos <= 5 ? hinted : "";
-    if (hinted === "6x5") return hinted;
-    if (hinted) return "";
-    if (pos == null || pos <= 5) return "4x5";
-    return "6x5";
-  }
-  if (seriesId === "wdg" || seriesId === "wlg") {
-    const roman = input.octcSeries ?? "auto";
-    // 2026-11-04 r3 ENGINE-9: each sold drum contact has one roman (WDG 6x5 = V,
-    // WLG 4x2 = VIII), so a typed contact on auto settles it. It gave no type.
-    const hintRoman = roman === "auto" && hinted === "6x5" && seriesId === "wdg";
-    let drum = "";
-    if (seriesId === "wlg") {
-      if ((roman === "VIII" || (roman === "auto" && hinted === "4x2")) && (pos == null || pos <= 5)) {
-        drum = "4x2";
-      }
-    } else if (roman === "V" || hintRoman) {
-      if (pos == null || pos <= 6) drum = "6x5";
-    } else if (roman === "auto" || roman === "IV") {
-      if (pos == null || pos <= 5) drum = "5x5";
-    }
-    return hinted && hinted !== drum ? "" : drum;
-  }
-  // 2026-11-04 r2 ENGINE-2: a typed cage contact must cover the positions too
-  // (6x5 for 17 positions gave WSLIV-800D/72.5-6x5A).
-  if (hinted && pos != null && cageCoverage(hinted) < pos) return "";
-  if (hinted) return hinted;
-  // 2026-11-04: every sold WSLVIII is 5x2 and every sold WSLVI is 3x2 (web has no contact field).
-  if (input.octcSeries === "VIII" && (pos == null || pos <= 5)) return "5x2";
-  if (input.octcSeries === "VI" && (pos == null || pos <= 5)) return "3x2";
-  // Brochure Fig. 1: pitch × operating positions (6x5 → 5, 9x8 → 8, 12x11 → 11, 18x17 → 17).
-  if (pos == null || pos <= 5) return "6x5";
-  if (pos === 6) return "7x6";
-  if (pos === 7) return "8x7";
-  if (pos === 8) return "9x8";
-  if (pos === 9) return "10x9";
-  if (pos === 10) return "11x10";
-  if (pos <= 11) return "12x11";
-  if (pos <= 13) return "14x13";
-  if (pos <= 15) return "16x15";
-  return pos <= 17 ? "18x17" : "";
-}
-
-/** WSL cage diameter letter (A/B/D/E) from brochure Table 1 & Table 3. */
-export function octcSizeLetter(
-  um: number,
-  contact: string,
-  requested?: SelectorSize | "auto",
-  acrossTapGiven = false,
-): SelectorSize {
-  if (requested && requested !== "auto") {
-    if (requested === "DE") return "E";
-    return requested;
-  }
-  const c = contact.toLowerCase();
-  if (c === "18x17" || c === "16x15" || c === "14x13") return "E";
-  if (["7x6", "8x7", "9x8", "10x9", "11x10", "12x11", "12x12", "12x7", "12x2"].includes(c)) return "D";
-  // 2–5 positions: A (Ø350) up to 145 kV when no across-tap stress bumps to B (Ø500).
-  if (
-    um <= (acrossTapGiven ? 72.5 : 145) + 0.1 &&
-    ["6x5", "4x5", "5x4", "5x2", "4x3", "3x2"].includes(c)
-  ) {
-    return "A";
-  }
-  return "B";
-}
-
-/**
- * Product series roman, not phase.
- * Explicit octcSeries wins. Else 5x2 → VIII, 3x2 → VI, 5x4 → V, 12x12 → VII.
- * Otherwise linear IV for both Y and D. Delta is not reversing.
- * WSG auto on D stays II: that drum row is the quoted type, and WSG is not list-gated.
- */
-export function octcRoman(
-  connection: Connection,
-  contact?: string,
-  series?: OctcSeriesChoice,
-  familyCode?: string,
-): OctcSeriesRoman {
-  if (series && series !== "auto") return series;
-  // r3 ENGINE-5: a typed contact may carry its grade letter (5x2B).
-  const c = normOctcContact(contact);
-  if (c === "5x2" || c === "12x2") return "VIII";
-  if (c === "3x2" || c === "6x2") return "VI";
-  if (c === "5x4" || c === "4x3") return "V";
-  if (c === "12x12") return "VII";
-  // r3 ENGINE-9: the sold drum rows tie the contact to the roman.
-  if (familyCode === "WDG" && c === "6x5") return "V";
-  if (familyCode === "WLG" && c === "4x2") return "VIII";
-  if (familyCode === "WSG" && connection === "D") return "II";
-  return "IV";
-}
-
-function isOctcSeries(s: SeriesDef): boolean {
-  return s.dutyKind === "octc";
 }
 
 /** 2026-11-04: single-phase drum OCTC. A 3x set is the normal product, ranked as one unit. */
@@ -467,8 +331,8 @@ function adequacyScore(
   // Sales-practice exceptions to the family order (2026-11-04 audit, OS
   // 2025–2026). Each moves the primary only; the other family stays listed.
   // FAM-1: oil CV/SV past the 90% Ust line. Promotes the insurance card
-  // (CM) to primary: CM sold on 8 of 9 such rows. Counter-case: ELIZ
-  // E-V250092 bought CVIII-350Y at 1368 V (91%).
+  // (CM) to primary: CM sold on 8 of 9 such rows. Counter-case: a 2025
+  // reference order bought CVIII-350Y at 1368 V (91%).
   if (
     (s.id === "cv" || s.id === "sv") &&
     input.stepVoltageV > STEP_VOLTAGE_LINE * maxStepVoltageForSeries(s, pitch)
@@ -492,6 +356,20 @@ function adequacyScore(
         input.throughCurrentA > 430))
   ) {
     score += 1700;
+  }
+
+  // Verified withstand data always outranks a series whose brochure omits it.
+  if (!isOctcSeries(s)) {
+    if (((input.insulA1BilKv ?? 0) > 0 || (input.insulA1PfKv ?? 0) > 0) && !a1Withstand(s.id)) {
+      score -= 2000;
+    }
+    if (
+      hasInternalStress(input) &&
+      !s.usesSelectorSize &&
+      !fixedInternalInsulation(s.id, um, input.connection === "D" ? "D" : "Y", pitch)
+    ) {
+      score -= 2000;
+    }
   }
 
   // Multi-unit is last resort commercially (see post-sort hard rule too).

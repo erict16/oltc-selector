@@ -44,80 +44,80 @@ export const SELECT_SHAPE = {
   line: z
     .string()
     .describe(
-      'Tender or nameplate line with MVA and kV, e.g. "125MVA 225±8x1,25%/115/35kV YNa0d11". Do NOT pass prose without MVA (use iu + um instead). Other parameters given beside it win. CLI --line.',
+      'Tender or nameplate line with MVA and kV, e.g. "125MVA 225±8x1,25%/115/35kV YNa0d11". Do NOT pass prose without MVA (use iu + um instead). Other parameters given beside it win.',
     )
     .optional(),
-  mva: num("Transformer capacity (MVA). With kv: Imax from the rated current at the lowest tap. --mva").optional(),
-  kv: num("Rated voltage of the tapped winding (kV). Also pass it beside iu when the OS gives it: 330 kV and up raises the selector grade. --kv").optional(),
-  iu: num("Typed current (A): the lowest-tap current, or the rated current with basis rated; k multiplies it. Use instead of mva. --iu").optional(),
-  os_imax: num("Capacity path: the Imax the OS or maker states at the lowest tap (A). --os-imax").optional(),
-  basis: z.enum(["lowest", "rated"]).describe("Current the safety factor multiplies: lowest (lowest-tap current, default) or rated (rated current; k then defaults to 1.2). With iu: what iu is. Use rated when the user says 按额定 / on rated current. --basis").optional(),
-  k: num("Safety factor >= 1, on mva or iu. Default 1.0; 1.2 with basis rated. --k").optional(),
-  kind: z.enum(["two", "auto"]).describe("Transformer kind: two-winding or autotransformer. --kind").optional(),
+  mva: num("Transformer capacity (MVA). With kv: Imax from the rated current at the lowest tap.").optional(),
+  kv: num("Rated voltage of the tapped winding (kV). Also pass it beside iu when the OS gives it: 330 kV and up raises the selector grade.").optional(),
+  iu: num("Typed current (A): the lowest-tap current, or the rated current with basis rated; k multiplies it. Use instead of mva.").optional(),
+  os_imax: num("Capacity path: the Imax the OS or maker states at the lowest tap (A).").optional(),
+  basis: z.enum(["lowest", "rated"]).describe("Current the safety factor multiplies: lowest (lowest-tap current, default) or rated (rated current; k then defaults to 1.2). With iu: what iu is. Use rated when the user says 按额定 / on rated current.").optional(),
+  k: num("Safety factor >= 1, on mva or iu. Default 1.0; 1.2 with basis rated.").optional(),
+  kind: z.enum(["two", "auto"]).describe("Transformer kind: two-winding or autotransformer.").optional(),
   tap: z
     .enum(["neutral", "line", "mid", "junction", "mv-line"])
     .describe(
-      "Where the tap changer sits. Two-winding: neutral / line / mid (mid = middle of the tapped winding, 绕组中部). Autotransformer: junction = series winding MV end (串联绕组中压端, \"tapped at the series winding\", the default); mv-line = a regulating winding in the MV line terminal (中压出线 / 中压线端, \"LTC in the 115 kV line\"); neutral = at the neutral end (中性点). Sets current, step voltage and Um. --tap",
+      "Where the tap changer sits. Two-winding: neutral / line / mid (mid = middle of the tapped winding, 绕组中部). Autotransformer: junction = series winding MV end (串联绕组中压端, \"tapped at the series winding\", the default); mv-line = a regulating winding in the MV line terminal (中压出线 / 中压线端, \"LTC in the 115 kV line\"); neutral = at the neutral end (中性点). Sets current, step voltage and Um.",
     )
     .optional(),
   regulates: z
     .enum(["hv", "mv"])
-    .describe("Autotransformer (kind='auto'): which voltage the ± range regulates, the other held. Neutral and junction default hv; junction mv = HV held, MV regulated (variable flux). tap='mv-line' default mv; hv = tap winding in the MV lead regulating HV with MV held (variable flux). --regulates")
+    .describe("Autotransformer (kind='auto'): which voltage the ± range regulates, the other held. Neutral and junction default hv; junction mv = HV held, MV regulated (variable flux). tap='mv-line' default mv; hv = tap winding in the MV lead regulating HV with MV held (variable flux).")
     .optional(),
-  winding: z.enum(["star", "delta"]).describe("Tapped winding connection (two-winding). --winding").optional(),
-  hv: num("Autotransformer HV rated voltage (kV). --hv").optional(),
-  mv: num("Autotransformer MV rated voltage (kV). --mv").optional(),
-  earth_um: num("Insulation to earth from the OS or maker, as a Um class (kV). Overrides the rule. --earth-um").optional(),
-  earth_li: num("Stated insulation-to-earth lightning impulse withstand LI / BIL (kV, 对地雷电冲击), checked against each family's own brochure table (e.g. OCTC 72.5 kV is 325 kV, HWDK 72.5 kV is 400 kV). --earth-li").optional(),
-  earth_ac: num("Stated insulation-to-earth power-frequency AC withstand (kV, 对地工频耐受), checked against each family's brochure table. --earth-ac").optional(),
-  um: num("Equipment Um (kV), on the iu path. --um").optional(),
-  ust: num("Step voltage (V), as the OS states it. --ust").optional(),
-  step_pct: num("Step as a percent (1.25 means 1.25 %). Capacity path only. --step-pct").optional(),
-  reg: z.enum(["W", "G", "0"]).describe("Regulation: W reversing, G coarse-fine, 0 linear. --reg").optional(),
-  pm: z.number().int().describe("± steps, a whole number (8 for ±8). --pm").optional(),
-  pos: z.number().int().describe("Operating positions (linear and off-circuit). --pos").optional(),
-  range: z.string().describe('Tap range, e.g. "+4/-12x1.25%" or "±8x1.25%". For an even ±N, pm and step_pct do the same. --range').optional(),
-  minus: z.number().int().describe("Minus steps for the lowest-tap current. Capacity (mva) path ONLY — never pass with iu. --minus").optional(),
-  mid: z.union([z.literal(1), z.literal(3)]).describe("Mid positions of the W/G diagram (3 as in 10193W, 1 as in 10191W). Leave it out unless the spec names the diagram or the positions. --mid").optional(),
-  conn: z.enum(["Y", "D"]).describe("Switch at the star point (Y) or line end / delta (D). iu path ONLY — never combine with tap or mva (use tap instead). --conn").optional(),
+  winding: z.enum(["star", "delta"]).describe("Tapped winding connection (two-winding).").optional(),
+  hv: num("Autotransformer HV rated voltage (kV).").optional(),
+  mv: num("Autotransformer MV rated voltage (kV).").optional(),
+  earth_um: num("Insulation to earth from the OS or maker, as a Um class (kV). Overrides the rule.").optional(),
+  earth_li: num("Stated insulation-to-earth lightning impulse withstand LI / BIL (kV, 对地雷电冲击), checked against each family's own brochure table (e.g. OCTC 72.5 kV is 325 kV, HWDK 72.5 kV is 400 kV).").optional(),
+  earth_ac: num("Stated insulation-to-earth power-frequency AC withstand (kV, 对地工频耐受), checked against each family's brochure table.").optional(),
+  um: num("Equipment Um (kV), on the iu path.").optional(),
+  ust: num("Step voltage (V), as the OS states it.").optional(),
+  step_pct: num("Step as a percent (1.25 means 1.25 %). Capacity path only.").optional(),
+  reg: z.enum(["W", "G", "0"]).describe("Regulation: W reversing, G coarse-fine, 0 linear.").optional(),
+  pm: z.number().int().describe("± steps, a whole number (8 for ±8).").optional(),
+  pos: z.number().int().describe("Operating positions (linear and off-circuit).").optional(),
+  range: z.string().describe('Tap range, e.g. "+4/-12x1.25%" or "±8x1.25%". For an even ±N, pm and step_pct do the same.').optional(),
+  minus: z.number().int().describe("Minus steps for the lowest-tap current. Capacity (mva) path ONLY — never pass with iu.").optional(),
+  mid: z.union([z.literal(1), z.literal(3)]).describe("Mid positions of the W/G diagram (3 as in 10193W, 1 as in 10191W). Leave it out unless the spec names the diagram or the positions.").optional(),
+  conn: z.enum(["Y", "D"]).describe("Switch at the star point (Y) or line end / delta (D). iu path ONLY — never combine with tap or mva (use tap instead).").optional(),
   phases: z.enum(["I", "II", "III"]).describe(
-      "Phases of one tap-changer unit (II: two-phase, e.g. V/v traction). It does not make the transformer single-phase: for a single-phase transformer write \"single-phase\" in line with the line-to-line kV, e.g. \"75MVA 230/√3±8x1.25%/13.8kV single-phase\". --phases",
+      "Phases of one tap-changer unit (II: two-phase, e.g. V/v traction). It does not make the transformer single-phase: for a single-phase transformer write \"single-phase\" in line with the line-to-line kV, e.g. \"75MVA 230/√3±8x1.25%/13.8kV single-phase\".",
     ).optional(),
-  octc: z.boolean().describe("Off-circuit (de-energized) tap changer instead of on-load. --octc").optional(),
+  octc: z.boolean().describe("Off-circuit (de-energized) tap changer instead of on-load.").optional(),
   structure: z
     .enum(["auto", "combined", "compound", "cage", "drum"])
-    .describe("Construction filter. --structure")
+    .describe("Construction filter.")
     .optional(),
   series: z
     .enum(["II", "IV", "V", "VI", "VII", "VIII"])
     .describe(
-      "Off-circuit wiring scheme. Off-circuit only. II reversing (正反调), IV linear (线性调), V single bridging (单桥跨接), VI Y-D change-over (Y-D转换), VII double bridging (双桥跨接), VIII series-parallel (串并联). --series",
+      "Off-circuit wiring scheme. Off-circuit only. II reversing (正反调), IV linear (线性调), V single bridging (单桥跨接), VI Y-D change-over (Y-D转换), VII double bridging (双桥跨接), VIII series-parallel (串并联).",
     )
     .optional(),
   mount: z
     .enum(["in-tank", "on-tank", "dry", "reactor"])
     .describe(
-      "Mounting. --mount. dry: a dry-type transformer (干变). reactor: the HWDK reactor-type switch (电抗式), for a regulating shunt reactor (电抗器, Mvar) or furnace up to Um 72.5 kV. A shunt reactor above 72.5 kV (e.g. 420 kV, 250 Mvar): leave mount out and size it as a transformer, Mvar as mva, tap at the neutral (sold with SHZV / CM).",
+      "Mounting. dry: a dry-type transformer (干变). reactor: the HWDK reactor-type switch (电抗式), for a regulating shunt reactor (电抗器, Mvar) or furnace up to Um 72.5 kV. A shunt reactor above 72.5 kV (e.g. 420 kV, 250 Mvar): leave mount out and size it as a transformer, Mvar as mva, tap at the neutral (sold with SHZV / CM).",
     )
     .optional(),
-  medium: z.enum(["vacuum", "oil"]).describe("Switching medium (on-load). --vacuum / --oil").optional(),
-  contact: z.string().describe('Off-circuit contact, e.g. "6x5". Off-circuit only. --contact').optional(),
-  across_li: num("Stated LI withstand across the tap winding, distance a (kV, 调压绕组间/级间雷电). Applies to all OLTC and OCTC families. --across-li").optional(),
-  across_ac: num("Stated AC withstand across the tap winding, distance a (kV, 调压绕组间/级间工频). --across-ac").optional(),
-  b_li: num("Stated phase-to-phase LI withstand between tap windings of different phases, distance b (kV, 相间雷电). Applies to multi-phase (II/III) OLTC and OCTC (use b_li, NOT c1_li, for 相间耐压). --b-li").optional(),
-  b_ac: num("Stated phase-to-phase AC withstand, distance b (kV, 相间工频). Applies to multi-phase (II/III) OLTC and OCTC. --b-ac").optional(),
-  a1_li: num("Stated LI withstand between the selected and preselected taps of the tap selector, distance a1 (kV, 调压级间雷电). On-load only. --a1-li").optional(),
-  a1_ac: num("Stated AC withstand, distance a1 (kV, 调压级间工频). On-load only. --a1-ac").optional(),
-  c1_li: num("Stated LI withstand, change-over selector to take-off terminal, distance c1 (kV). On-load coarse/fine (G) only (never OCTC). --c1-li").optional(),
-  c1_ac: num("Stated AC withstand, distance c1 (kV). On-load coarse/fine (G) only (never OCTC). --c1-ac").optional(),
-  c2_li: num("Stated LI withstand between change-over selectors of different phases, distance c2 (kV). On-load multi-phase (II/III) coarse/fine (G) only (never OCTC). --c2-li").optional(),
-  c2_ac: num("Stated AC withstand, distance c2 (kV). On-load multi-phase (II/III) coarse/fine (G) only (never OCTC). --c2-ac").optional(),
-  grade: z.enum(["B", "C", "D", "DE"]).describe("Manually selected selector grade. On-load only. --grade").optional(),
+  medium: z.enum(["vacuum", "oil"]).describe("Switching medium (on-load).").optional(),
+  contact: z.string().describe('Off-circuit contact, e.g. "6x5". Off-circuit only.').optional(),
+  across_li: num("Stated LI withstand across the tap winding, distance a (kV, 调压绕组间/级间雷电). Applies to all OLTC and OCTC families.").optional(),
+  across_ac: num("Stated AC withstand across the tap winding, distance a (kV, 调压绕组间/级间工频).").optional(),
+  b_li: num("Stated phase-to-phase LI withstand between tap windings of different phases, distance b (kV, 相间雷电). Applies to multi-phase (II/III) OLTC and OCTC (use b_li, NOT c1_li, for 相间耐压).").optional(),
+  b_ac: num("Stated phase-to-phase AC withstand, distance b (kV, 相间工频). Applies to multi-phase (II/III) OLTC and OCTC.").optional(),
+  a1_li: num("Stated LI withstand between the selected and preselected taps of the tap selector, distance a1 (kV, 调压级间雷电). On-load only.").optional(),
+  a1_ac: num("Stated AC withstand, distance a1 (kV, 调压级间工频). On-load only.").optional(),
+  c1_li: num("Stated LI withstand, change-over selector to take-off terminal, distance c1 (kV). On-load coarse/fine (G) only (never OCTC).").optional(),
+  c1_ac: num("Stated AC withstand, distance c1 (kV). On-load coarse/fine (G) only (never OCTC).").optional(),
+  c2_li: num("Stated LI withstand between change-over selectors of different phases, distance c2 (kV). On-load multi-phase (II/III) coarse/fine (G) only (never OCTC).").optional(),
+  c2_ac: num("Stated AC withstand, distance c2 (kV). On-load multi-phase (II/III) coarse/fine (G) only (never OCTC).").optional(),
+  grade: z.enum(["B", "C", "D", "DE"]).describe("Manually selected selector grade. On-load only.").optional(),
   lang: z.enum(["zh", "en"]).describe("Language of the reasons and notes: the language the user writes in. Default zh.").optional(),
   naming: z
     .enum(["export", "domestic"])
     .describe(
-      "Which name model / alts use. Default follows lang, as on the web page: zh domestic (VCM, VCV-G, CHVT), en export (CM2, CV2, SHZVG). modelDomestic and modelExport give both; modelDomestic is null when the type has one name (SHZV, WSL, HWV…), which is normal. Set it only when the user asks for the other name first. --naming",
+      "Which name model / alts use. Default follows lang, as on the web page: zh domestic (VCM, VCV-G, CHVT), en export (CM2, CV2, SHZVG). modelDomestic and modelExport give both; modelDomestic is null when the type has one name (SHZV, WSL, HWV…), which is normal. Set it only when the user asks for the other name first.",
     )
     .optional(),
 };
@@ -399,7 +399,7 @@ When status is unresolved, show the scenarios and ask for missing data. Never gu
 Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
 Names follow the language, as on the web page: in Chinese (lang zh) the domestic name first with the export name in brackets, e.g. VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）; in English (lang en) the export name first with the domestic name in brackets, e.g. CV2III-350Y/72.5-10193W (domestic VCV-GIII-350Y/72.5-10193W). model is the first name; modelDomestic and modelExport give both. A type with only one name has one name (modelDomestic null); do not report that as missing. Never ask whether the job is domestic or export. Alternatives need only the first name. Set naming only when the user asks for the other name first.
 型号名字和网页版一致：中文对话国内型号在前、出口型号放括号里，例如 VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）；英文对话出口型号在前。只有一个名字的型号就给一个。不要问是国内还是出口项目。备选型号只给第一个名字。用户要求另一个名字在前时才设 naming。
-选型结果必须连同 why、cautions（须注意）、assumptions（假定）一起告诉用户；若返回 dataWarnings（客户数据疑误），必须第一时间醒目提醒用户核实客户参数是否填错；有 umChoices 时列出各 Um 档型号。不要自己写公式、计算过程或附带网页链接。不要自己编型号。不要把 cli（oltc 命令行）写给用户看，除非用户要求。`;
+选型结果必须连同 why、cautions（须注意）、assumptions（假定）一起告诉用户；若返回 dataWarnings（客户数据疑误），必须第一时间醒目提醒用户核实客户参数是否填错；有 umChoices 时列出各 Um 档型号。不要自己写公式、计算过程或附带网页链接。不要自己编型号。`;
 
 export const SELECT_DESCRIPTION =
   "Pick the smallest catalogue on-load (OLTC) or off-circuit (OCTC) tap-changer type that covers a transformer duty. " +

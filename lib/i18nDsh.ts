@@ -1,7 +1,6 @@
 import type { Lang } from "./i18n";
 
-/** Copy of the AI 选型插件 page (`/plugin/`; was `/dsh/`, #113). Copy / copied
- *  and the engineering caution come from the CLI page (`lib/i18nAgents.ts`).
+/** Copy of the AI 选型插件 page (`/plugin/`; was `/dsh/`, #113).
  *  The button names in vi / tr / id are the plugin's English ones: DeepSeek
  *  Harness shows those languages in English. Step lines stay on one line
  *  (2026-12-11 Eric). Installed by name from npm, so DeepSeek Harness itself
@@ -9,6 +8,9 @@ import type { Lang } from "./i18n";
 export type DshGuideCopy = {
   /** The header tab. */
   tab: string;
+  copy: string;
+  copied: string;
+  limit: string;
   title: string;
   lead: string;
   shotAlt: string;
@@ -46,6 +48,9 @@ export type DshGuideCopy = {
 
 const zh: DshGuideCopy = {
   tab: "AI 选型插件",
+  copy: "复制",
+  copied: "已复制",
+  limit: "出 OS 或采购前，请先经工程确认。",
   title: "在 AI 助手里选型",
   lead: "把变压器参数发给 AI 助手，查看推荐型号和选型依据",
   shotAlt: "Antigravity 右侧面板里的选型网页",
@@ -80,6 +85,9 @@ const zh: DshGuideCopy = {
 
 const en: DshGuideCopy = {
   tab: "AI Agent Plugin",
+  copy: "Copy",
+  copied: "Copied",
+  limit: "Get engineering sign-off before an OS or a purchase.",
   title: "OLTC Selector for AI agents",
   lead: "Choose your AI agent and send it the install prompt to start selecting tap changers.",
   shotAlt: "The selector's web page in the Antigravity side panel",
@@ -114,6 +122,9 @@ const en: DshGuideCopy = {
 
 const vi: DshGuideCopy = {
   tab: "Plugin AI",
+  copy: "Chép",
+  copied: "Đã chép",
+  limit: "Trước OS hoặc mua hàng cần kỹ sư xác nhận.",
   title: "OLTC Selector cho trợ lý AI",
   lead: "Chọn trợ lý AI và gửi yêu cầu cài đặt để bắt đầu chọn bộ đổi nấc.",
   shotAlt: "Trang chọn kiểu trong bảng bên của Antigravity",
@@ -148,6 +159,9 @@ const vi: DshGuideCopy = {
 
 const es: DshGuideCopy = {
   tab: "Plugins AI",
+  copy: "Copiar",
+  copied: "Copiado",
+  limit: "Antes de un OS o una compra, confírmelo con ingeniería.",
   title: "OLTC Selector para agentes AI",
   lead: "Elija su asistente y envíele la instrucción de instalación para seleccionar cambiadores de tomas.",
   shotAlt: "La página del selector en el panel lateral de Antigravity",
@@ -182,6 +196,9 @@ const es: DshGuideCopy = {
 
 const tr: DshGuideCopy = {
   tab: "AI eklentileri",
+  copy: "Kopyala",
+  copied: "Kopyalandı",
+  limit: "OS veya satın almadan önce mühendis onayı alın.",
   title: "AI ajanları için OLTC Selector",
   lead: "Kademe değiştirici seçmek için yapay zekâ asistanınıza kurulum isteğini gönderin.",
   shotAlt: "Antigravity yan panelinde seçici sayfası",
@@ -216,6 +233,9 @@ const tr: DshGuideCopy = {
 
 const id: DshGuideCopy = {
   tab: "Plugin AI",
+  copy: "Salin",
+  copied: "Tersalin",
+  limit: "Minta persetujuan engineering sebelum OS atau pembelian.",
   title: "OLTC Selector untuk agen AI",
   lead: "Pilih asisten AI dan kirim permintaan instalasi untuk mulai memilih pengubah tap.",
   shotAlt: "Halaman pemilih di panel samping Antigravity",
