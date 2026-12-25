@@ -376,7 +376,7 @@ function soldCoversDuty(
     if (positions > maxP) return false;
     const ustCap = maxUstForFamily(parsed.family, pitch);
     if (ustCap != null && input.stepVoltageV > ustCap + 0.5) return false;
-    // Step capacity, as the engine checks it. E-V250432-433 (351 A × 1182 V
+    // Step capacity, as the engine checks it. Reference order (351 A × 1182 V
     // on SVIII-500, 400 kVA) shipped 0.3% over the ≤350 A row (audit D2).
     const psin = stepCapacityKva(s, parsed.currentA, pitch, input.throughCurrentA);
     const need = (input.throughCurrentA * input.stepVoltageV) / 1000;

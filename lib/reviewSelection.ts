@@ -20,7 +20,11 @@ export function reviewSelection(
   // side (e.g. 83.3 MVA reference): the two give very different duties.
   const lineIdx = argv.indexOf("--line");
   const lineText = lineIdx >= 0 ? (argv[lineIdx + 1] ?? "") : "";
-  const uncertain = auto && !a.given.has("tap") && /neutral|中性点/i.test(lineText);
+  const uncertain =
+    !a.given.has("tap") &&
+    (auto
+      ? /neutral|中性点/i.test(lineText)
+      : /neutral\s*side|中性点侧/i.test(lineText));
   const base = cliDuty({ ...a, osImax: undefined, ust: undefined });
   const conflict =
     !!a.mva &&
@@ -30,7 +34,9 @@ export function reviewSelection(
       ? a.line?.tapIndex === 1 || a.regulates === "mv"
         ? (["auto_mv_line", "neutral"] as const)
         : (["auto_junction", "neutral"] as const)
-      : [cliTapPoint(a)];
+      : uncertain
+        ? (["neutral", "winding_mid"] as const)
+        : [cliTapPoint(a)];
     const scenarios = taps.flatMap((tap) => {
       const b = cliDuty({
         ...a,
@@ -61,7 +67,9 @@ export function reviewSelection(
         ? [
             en
               ? "Confirm where the regulating winding is connected."
-              : "还不清楚开关接在哪里，请提供自耦变压器的绕组接线图。",
+              : auto
+                ? "还不清楚开关接在哪里，请提供自耦变压器的绕组接线图。"
+                : "还不清楚开关接在中性点还是绕组中部，请提供变压器绕组接线图。",
           ]
         : []),
       ...(conflict

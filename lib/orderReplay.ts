@@ -50,7 +50,7 @@ const inTankOil = {
 };
 
 export const ORDER_REPLAY: ReplayCase[] = [
-  // ── Qu-ET 260001–013 ──────────────────────────────────────────
+  // ── 2026 quote batch 1 ────────────────────────────────────────
   {
     id: "O01",
     source: "quote",
@@ -328,7 +328,7 @@ export const ORDER_REPLAY: ReplayCase[] = [
   ...QUOTE_REPLAY,
 ];
 
-/** Skipped Qu-ET / OS rows — recorded so inventory does not invent duty. */
+/** Skipped quote / OS rows — recorded so inventory does not invent duty. */
 export const ORDER_REPLAY_SKIPPED: Array<{
   id: string;
   source: string;

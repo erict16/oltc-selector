@@ -1057,6 +1057,7 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     tapPoint: tap,
     winding,
     phases: args.phases,
+    ...(args.line?.phases === "I" && !args.typed?.has("--mva") ? { singlePhaseMvaScaled: true } : {}),
     mva: args.mva ?? 0,
     tapKv: args.kv ?? 0,
     hvKv: args.hv ?? 0,

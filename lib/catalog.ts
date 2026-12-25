@@ -441,7 +441,7 @@ export function stepCapacityKva(
     ? atPitch(s.stepCapacityReduced, pitch)
     : undefined;
   // Strict like a catalogue rating (engine ratingCoversDuty, 2026-11-04
-  // audit D2). 351 A at 1182 V (E-V250432-433, sold SVIII-500) is 0.3% over
+  // audit D2). 351 A at 1182 V (reference order, sold SVIII-500) is 0.3% over
   // the ≤350 A row, so it now goes to the next family, not a silent overrun.
   if (
     rated != null &&

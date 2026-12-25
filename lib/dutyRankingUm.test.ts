@@ -70,7 +70,7 @@ const run = (o: Partial<SelectInput>) => selectOltc({ ...base, ...o });
 const JOB_115 = "--mva 63 --kv 115 --tap neutral --pm 9 --step-pct 1.78";
 
 describe("D1 OS Imax on the capacity path", () => {
-  it("334 A stated → CVIII-350Y (sold 10×, E-V250053-054); caution names the cap", () => {
+  it("334 A stated → CVIII-350Y (reference order, sold 10×); caution names the cap", () => {
     const j = cliJson(`${JOB_115} --imax 334 --oil`);
     expect(j.model).toBe("CVIII-350Y/72.5-10191W");
     expect(j.basis?.maxA).toBe(334);
@@ -124,7 +124,7 @@ describe("D1 OS Imax on the capacity path", () => {
 });
 
 describe("D2 no 1% over-rating tolerance", () => {
-  it("351 A never on CVIII-350Y (E-V250432-433)", () => {
+  it("351 A never on CVIII-350Y (reference order)", () => {
     const out = run({ ...oil, throughCurrentA: 351, plusMinusSteps: 9, midPositions: 1, stepVoltageV: 1182 });
     expect(out.results[0]!.model).not.toMatch(/^CVIII-350/);
     expect(out.results.every((r) => r.currentA >= 351)).toBe(true);
@@ -207,7 +207,7 @@ describe("FAM-1 oil CV/SV past the 90% Ust line → CM primary", () => {
     expect(r.model).toMatch(/^CMIII-500Y\/72\.5.*-10193G$/);
   });
 
-  it("CV is the first other family in the ranked list (ELIZ bought it)", () => {
+  it("CV is the first other family in the ranked list (reference order bought it)", () => {
     const out = run({ ...oil, throughCurrentA: 156, stepVoltageV: 1368 });
     const i = out.results.findIndex((r) => r.model === "CVIII-350Y/72.5-10193W");
     expect(i).toBeGreaterThan(0);
@@ -296,7 +296,7 @@ describe("UM-1 400 kV-class neutral → 126 assumed", () => {
     expect(deriveDuty(spec({ tapKv: kv })).umKv).toBe(72.5);
   });
 
-  it("umChoices still start at 72.5 (Brazil, TERNA)", () => {
+  it("umChoices still start at 72.5 (Brazil, Italian 400 kV practice)", () => {
     const s = spec({});
     expect(umChoices(deriveDuty(s), s)[0]).toBe(72.5);
   });

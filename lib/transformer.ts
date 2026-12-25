@@ -75,6 +75,8 @@ export interface TransformerSpec {
   winding: WindingConnection;
   /** Switch phases, when known (capacity mode warns on I / II). */
   phases?: PhaseCode;
+  /** True when a single-phase unit rating from a tender line was already scaled ×3 to 3-phase bank MVA. */
+  singlePhaseMvaScaled?: boolean;
   mva: number;
   /** Two-winding: rated kV of the tapped winding. */
   tapKv: number;
@@ -567,8 +569,8 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       // The country evidence below is two-winding orders only.
       const market = auto ? "" : (spec.market ?? "").trim().toUpperCase();
       // 2026-11-04 audit UM-2, sold Um on neutrals above the 72.5 class.
-      // Italy: 150 kV class 170 on 17 of 20, 220–230 kV 252 on 3 of 3; its
-      // 400 kV TERNA rows bought 72.5, so above 252 the voltage rule stays.
+      // Italy: 150 kV class 170 on 17 of 20, 220–230 kV 252 on 3 of 3;
+      // 400 kV Italian practice bought 72.5, so above 252 the voltage rule stays.
       if (market === "IT" && lineClass <= 252) {
         umKv = lineClass === 145 ? 170 : lineClass;
         neutralMarket = "IT";
@@ -646,7 +648,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     );
   }
 
-  if (spec.mva > 0 && spec.phases === "I") {
+  if (spec.mva > 0 && spec.phases === "I" && !spec.singlePhaseMvaScaled) {
     cautionsZh.push("单相按容量计算时，容量按三相组总容量、电压按系统线电压计；若只有单台单相容量，请乘 3 填入或改按电流输入。");
     cautionsEn.push("Single-phase capacity mode expects 3-phase bank MVA and system line voltage; for a single-phase unit rating, multiply MVA by 3 or switch to current input.");
   } else if (spec.mva > 0 && spec.phases === "II") {
@@ -768,7 +770,7 @@ export function umChoices(d: DutyBasis, spec: TransformerSpec): number[] {
   if (d.umRule === "neutral_assumed" || (d.umRule === "neutral_full" && d.umAssumed)) {
     // 35 kV-class neutrals: many orders bought 72.5, so offer it too. An
     // assumed 126/170/252 (400 kV class, market) still offers 72.5: Brazil
-    // and TERNA bought it (2026-11-04 audit UM-1/UM-2).
+    // and Italian 400 kV practice bought it (2026-11-04 audit UM-1/UM-2).
     const neutralKv = spec.kind === "auto" ? spec.hvKv : spec.tapKv;
     const top = Math.max(catalogueUmFromRatedKv(neutralKv), NEUTRAL_DEFAULT_UM);
     const low = Math.min(d.umKv, NEUTRAL_DEFAULT_UM);

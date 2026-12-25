@@ -1,5 +1,6 @@
 import {
   SERIES,
+  a1Withstand,
   earthInsulationFor,
   fixedInternalInsulation,
   internalInsulation,
@@ -243,6 +244,12 @@ export function reviewDuty(
   if (!assumedUm) check("Um", i.umKv, p.umKv);
   check("AC", i.pfKv, earth?.pf);
   check("LI", i.bilKv, earth?.bil);
+  const a1Lim = a1Withstand(s.id);
+  const hasA1Need = (i.insulA1BilKv ?? 0) > 0 || (i.insulA1PfKv ?? 0) > 0;
+  if (a1Lim) {
+    check("a1_LI", i.insulA1BilKv, a1Lim.li);
+    check("a1_AC", i.insulA1PfKv, a1Lim.pf);
+  }
   check("taps", expected, taps, true);
   const internal =
     table && Object.keys(need).length ? coversInternalTable(table, need) : null;
@@ -256,6 +263,7 @@ export function reviewDuty(
   if (assumedUm || !i.pfKv || !i.bilKv) missing.add(2);
   if (
     internal === null ||
+    (hasA1Need && !a1Lim) ||
     !i.acrossTapBilKv ||
     !i.acrossTapPfKv ||
     (i.regulation === "coarse_fine" && (!i.insulC1BilKv || !i.insulC1PfKv)) ||

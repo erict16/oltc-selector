@@ -105,4 +105,50 @@ describe("selector page holds a conflicting OS duty", () => {
     expect(mid.resolved?.umKv).toBe(72.5);
     expect((mid.cautions ?? []).join(" ")).not.toContain("not specified");
   });
+
+  it("checks a1 withstand in explain_type and flags families above limit as outside", () => {
+    const res = explainType("CM2III-500Y/72.5B-10193W", "zh", {
+      mva: 25,
+      kv: 110,
+      tap: "neutral",
+      a1_li: 160,
+    });
+    expect(res).toMatchObject({
+      exists: true,
+      review: {
+        status: "outside",
+        checks: expect.arrayContaining([
+          { key: "a1_LI", required: 160, limit: 150, pass: false },
+        ]),
+      },
+    });
+  });
+
+  it("stops as unresolved on ambiguous two-winding 'neutral side' wording", () => {
+    const ambig = runSelect({
+      line: "100MVA 220±8x1.25%/110kV primary at neutral side",
+      lang: "zh",
+    });
+    expect(ambig).toMatchObject({
+      model: null,
+      status: "unresolved",
+    });
+    const plain = runSelect({
+      line: "25MVA 110±8x1.25%/10.5kV YNd11 neutral",
+      lang: "zh",
+    });
+    expect(plain.status).not.toBe("unresolved");
+    expect(plain.model).toBeTruthy();
+  });
+
+  it("does not emit the 'multiply MVA by 3' caution when single-phase line already scaled MVA", () => {
+    const res = runSelect({
+      line: "250MVA 500/√3±8x1.25%/230/√3kV single-phase",
+      kind: "auto",
+      tap: "junction",
+      lang: "zh",
+    }) as { cautions?: string[]; model?: string | null };
+    expect(res.model).toBeTruthy();
+    expect((res.cautions ?? []).join(" ")).not.toContain("乘 3");
+  });
 });
