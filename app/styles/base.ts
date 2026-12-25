@@ -492,11 +492,14 @@ select:open {
   backdrop-filter: none;
 }
 
-/* Title on the cards' text edge (border + 24 px padding), the language
-   button ending on the cards' outer edge (2026-12-13 Eric). */
+/* Title on the cards' text edge (border + 24 px padding), and the theme icon
+   aligned to the right card's inner edge (16 px margin + 9 px icon inset = 25 px). */
 @media (min-width: 640px) {
   .page .topbar .mx-auto > :first-child {
     margin-left: 1.5625rem;
+  }
+  .page .topbar .mx-auto > :last-child {
+    margin-right: 1rem;
   }
 }
 
