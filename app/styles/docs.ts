@@ -480,6 +480,11 @@ export const docs = css`
   color: var(--color-ink-2);
 }
 
+.log-notes li .log-lead {
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
 .log-notes li::before {
   content: "";
   position: absolute;

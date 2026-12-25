@@ -264,6 +264,30 @@ function Activity({ lang, releases }: { lang: Lang; releases: Release[] }) {
   );
 }
 
+/** Highlight a short lead-in hook before `：` (zh) or ` — ` (Latin) for fast scanning. */
+function renderNoteLine(line: string) {
+  const zhAt = line.indexOf("：");
+  if (zhAt > 0 && zhAt <= 14) {
+    return (
+      <>
+        <strong className="log-lead">{line.slice(0, zhAt + 1)}</strong>
+        {withCode(line.slice(zhAt + 1))}
+      </>
+    );
+  }
+  const dashAt = line.indexOf(" — ");
+  if (dashAt > 0 && dashAt <= 38) {
+    return (
+      <>
+        <strong className="log-lead">{line.slice(0, dashAt)}</strong>
+        {" — "}
+        {withCode(line.slice(dashAt + 3))}
+      </>
+    );
+  }
+  return withCode(line);
+}
+
 function ReleaseEntry({ rel, lang }: { rel: Release; lang: Lang }) {
   const groups = KIND_ORDER.flatMap((k) => rel.groups.filter((g) => g.kind === k));
   const id = anchor(rel.version);
@@ -293,7 +317,7 @@ function ReleaseEntry({ rel, lang }: { rel: Release; lang: Lang }) {
             <h3 className={`log-kind log-kind-${g.kind}`}>{t(lang, KIND_KEY[g.kind])}</h3>
             <ul>
               {g.items.map((line) => (
-                <li key={line}>{withCode(line)}</li>
+                <li key={line}>{renderNoteLine(line)}</li>
               ))}
             </ul>
           </section>
