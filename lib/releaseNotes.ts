@@ -74,7 +74,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "绝缘耐压分开填了，顺手打磨了一批选型和交互细节",
       groups: [
         { kind: "new", items: [
-          "现在可以直接按标书填对地和绕组的雷电、工频耐压，不用自己换算开关档位。",
+          "对地耐压也并进了「绝缘水平」，现在按标书直接填雷电和工频就行，不用再自己换算开关电压档。",
           "开关设备电压挪到了开关那一栏，手选的档位当底线，耐压更高时会自动往上升。",
           "网页版也加上了数据检查，工频雷电填反或者变比离谱时，结果页直接标出来。",
           "鼠标划过型号或下面的拆解格，对应的那一段会跟着亮起来，对照着看省事不少。",
@@ -657,7 +657,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Cleaner insulation inputs, web data checks, and smoother details",
       groups: [
         { kind: "new", items: [
-          "Type earth and winding LI / AC withstands straight from the spec sheet—no manual Um conversion.",
+          "Earth LI / AC withstand now sits inside Insulation level alongside winding withstands—no more manual Um lookup.",
           "Switch Um now lives in the Switch card as a floor; higher transformer withstands raise it automatically.",
           "The web page now catches swapped LI / AC, a1 above a, and odd autotransformer ratios upfront.",
           "Hover any part of the type string or its breakdown below and the matching piece lights up together.",
