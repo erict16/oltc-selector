@@ -73,10 +73,11 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.2",
       date: "2026-12",
-      title: "手机回顶更顺畅，补充耐压与开关结构复核",
+      title: "AI 选型插件完成 150 组特殊工况测试",
       groups: [
         { kind: "imp", items: [
-          "手机回顶：快速滑回页首时，顶栏阴影仍会淡出，减少了反复重绘造成的停顿。[查看测试记录](https://github.com/erict16/oltc-selector/issues/156)。",
+          "AI 选型插件：用 150 组特殊工况测试选型和原型号复核，重点检查耐压、分接位置、开关结构和无励磁开关笼径。[查看选型测试记录](https://github.com/erict16/oltc-selector/issues/157)。",
+          "手机回顶：快速滑回页首时，顶栏阴影仍会淡出，减少了反复重绘造成的停顿。",
         ] },
         { kind: "fix", items: [
           "分接位置与电流：标书只写中性点侧时先确认接入位置。自耦变中性点调压且第三绕组带载时，先向厂家核实最大通过电流。",
@@ -682,10 +683,11 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.2",
       date: "2026-12",
-      title: "Smoother mobile scrolling and more checks on existing types",
+      title: "AI selection plugin tested on 150 special cases",
       groups: [
         { kind: "imp", items: [
-          "Back to the top — The header shadow still fades without repeated painting as you scroll back up on a phone. [Test results](https://github.com/erict16/oltc-selector/issues/156).",
+          "AI selection plugin — 150 cases covered type selection and review, including withstands, tap location, construction and off-circuit cage size. [Selection test results](https://github.com/erict16/oltc-selector/issues/157).",
+          "Back to the top — The header shadow still fades without repeated painting as you scroll back up on a phone.",
         ] },
         { kind: "fix", items: [
           "Tap location and current — Confirm ambiguous neutral-side taps. For a neutral-end autotransformer with a loaded tertiary, ask for the maximum through-current.",
@@ -1295,10 +1297,11 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.2",
       date: "2026-12",
-      title: "Cuộn về đầu trang trên điện thoại và kiểm tra lại kiểu bộ chuyển nấc",
+      title: "Thử nghiệm tiện ích AI với 150 trường hợp đặc biệt",
       groups: [
         { kind: "imp", items: [
-          "Về đầu trang — Bóng đầu trang mờ dần mà không phải vẽ lại liên tục khi cuộn lên trên điện thoại. [Kết quả thử](https://github.com/erict16/oltc-selector/issues/156).",
+          "Tiện ích chọn kiểu bằng AI — 150 trường hợp chọn và kiểm tra kiểu, gồm điện áp chịu đựng, vị trí nấc, kết cấu và đường kính lồng không tải. [Kết quả thử nghiệm](https://github.com/erict16/oltc-selector/issues/157).",
+          "Về đầu trang — Bóng đầu trang mờ dần mà không phải vẽ lại liên tục khi cuộn lên trên điện thoại.",
         ] },
         { kind: "fix", items: [
           "Vị trí và dòng điện — Xác nhận vị trí phía trung tính. Khi điều chỉnh ở trung tính máy tự ngẫu có cuộn thứ ba mang tải, cần dòng điện qua lớn nhất.",
@@ -1906,10 +1909,11 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.2",
       date: "2026-12",
-      title: "Desplazamiento en móviles y revisión del modelo existente",
+      title: "150 casos especiales con el complemento de selección por IA",
       groups: [
         { kind: "imp", items: [
-          "Volver arriba — La sombra de la cabecera se desvanece sin repintar cada cuadro en el móvil. [Pruebas](https://github.com/erict16/oltc-selector/issues/156).",
+          "Selección por IA — 150 casos de selección y revisión de modelos cubrieron la rigidez dieléctrica, la ubicación, la construcción y el diámetro de jaula sin tensión. [Resultados de las pruebas](https://github.com/erict16/oltc-selector/issues/157).",
+          "Volver arriba — La sombra de la cabecera se desvanece sin repintar cada cuadro en el móvil.",
         ] },
         { kind: "fix", items: [
           "Ubicación y corriente — Se aclara la posición del lado neutro. Con regulación en el neutro del autotransformador y terciario en carga, se pide la corriente pasante máxima.",
@@ -2519,10 +2523,11 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.2",
       date: "2026-12",
-      title: "Mobilde başa dönüş ve mevcut tipin kontrolü",
+      title: "Yapay zekâ seçim eklentisi 150 özel durumda denendi",
       groups: [
         { kind: "imp", items: [
-          "Başa dönüş — Telefonda yukarı kaydırırken başlık gölgesi her karede yeniden çizilmeden kaybolur. [Test sonuçları](https://github.com/erict16/oltc-selector/issues/156).",
+          "Yapay zekâ ile seçim — 150 örnekte tip seçimi ve kontrolü, dayanım, kademe yeri, yapı ve enerjisiz değiştirici kafes çapı sınandı. [Test sonuçları](https://github.com/erict16/oltc-selector/issues/157).",
+          "Başa dönüş — Telefonda yukarı kaydırırken başlık gölgesi her karede yeniden çizilmeden kaybolur.",
         ] },
         { kind: "fix", items: [
           "Konum ve akım — Nötr tarafındaki bağlantı netleştirilir. Nötrden ayarlı ototransformatörde üçüncül sargı yüklüyse en yüksek geçiş akımı istenir.",
@@ -3130,10 +3135,11 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.2",
       date: "2026-12",
-      title: "Gulir di ponsel dan pemeriksaan tipe yang ada",
+      title: "Plugin pemilihan AI diuji pada 150 kondisi khusus",
       groups: [
         { kind: "imp", items: [
-          "Kembali ke atas — Bayangan kepala halaman memudar tanpa digambar ulang setiap bingkai saat menggulir di ponsel. [Hasil uji](https://github.com/erict16/oltc-selector/issues/156).",
+          "Plugin pemilihan AI — 150 kasus pemilihan dan pemeriksaan tipe mencakup ketahanan isolasi, posisi sadapan, konstruksi dan diameter sangkar tanpa tegangan. [Hasil pengujian](https://github.com/erict16/oltc-selector/issues/157).",
+          "Kembali ke atas — Bayangan kepala halaman memudar tanpa digambar ulang setiap bingkai saat menggulir di ponsel.",
         ] },
         { kind: "fix", items: [
           "Posisi dan arus — Konfirmasikan posisi sisi netral. Untuk pengaturan di netral autotrafo dengan belitan tersier berbeban, minta arus lewat maksimum.",

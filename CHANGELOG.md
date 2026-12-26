@@ -2,7 +2,8 @@
 
 ## 3.6.2 (2026-12-26)
 
-- Mobile scrolling — Fade the header edge on a separate layer to avoid repainting it on every frame when returning to the top. [Test results](https://github.com/erict16/oltc-selector/issues/156).
+- AI selection plugin — Tested selection and existing-type review in 150 special cases covering withstands, tap location, construction and off-circuit cage diameter. [Selection test records](https://github.com/erict16/oltc-selector/issues/157).
+- Mobile scrolling — Fade the header edge on a separate layer to avoid repainting it on every frame when returning to the top.
 - Check both a1 withstand limits for SHZVG, CVT 160 A and CZ 500 A during selection and review. Other dry ratings retain an explicit engineering check.
 - Ask for the tap location when tender text only says neutral side. Report inapplicable b, c1 and c2 inputs separately from assumptions.
 - Keep Um increases in panel readback without claiming a lower class is unavailable. Remove misleading neutral, selector grade and missing earth assumptions.
