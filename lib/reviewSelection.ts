@@ -11,7 +11,6 @@ export function reviewSelection(
   en: boolean,
 ) {
   const a = parseCliArgs(argv);
-  if (a.octc) return {};
   const d = cliDuty(a);
   const auto = a.kind === "auto" && !!a.mva;
   // Most autotransformer lines are regulated at the series winding's MV end
@@ -21,13 +20,12 @@ export function reviewSelection(
   const lineIdx = argv.indexOf("--line");
   const lineText = lineIdx >= 0 ? (argv[lineIdx + 1] ?? "") : "";
   const uncertain =
-    !a.given.has("tap") &&
-    (auto
-      ? /neutral|中性点/i.test(lineText)
-      : /neutral\s*side|中性点侧/i.test(lineText));
+    !a.typed?.has("--tap") &&
+    (/\bneutral[\s‐‑–-]*side\b|中性点侧/i.test(lineText) ||
+      (auto && !a.given.has("tap") && /neutral|中性点/i.test(lineText)));
   const base = cliDuty({ ...a, osImax: undefined, ust: undefined });
   const conflict =
-    !!a.mva &&
+    !a.octc && !!a.mva &&
     conflictingDuty(base, a.osImax, a.ust, a.given.has("stepPct"), auto);
   if (uncertain || conflict) {
     const taps = auto
@@ -91,6 +89,7 @@ export function reviewSelection(
       basis: null,
       resolved: null,
       why: null,
+      assumptions: [],
       errors,
       cautions: errors,
       scenarios,
@@ -100,7 +99,7 @@ export function reviewSelection(
         : "请提供绕组接线图、调压方式、各分接电流和级电压，以及对地和纵绝缘耐压要求（工频与雷电冲击）。",
     };
   }
-  if (!model) return {};
+  if (!model || a.octc) return {};
   const input = cliToSelectInput(a);
   const review = reviewDuty(
     input,

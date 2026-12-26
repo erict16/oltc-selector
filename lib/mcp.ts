@@ -244,7 +244,7 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
     ...(dataWarnings.length
       ? {
           dataWarnings,
-          cautions: [...new Set([...dataWarnings, ...baseCautions])],
+          cautions: [...new Set([...dataWarnings, ...(extra.cautions ?? baseCautions)])],
         }
       : {}),
     disclaimer: DISCLAIMER[lang],

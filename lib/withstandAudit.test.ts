@@ -28,3 +28,24 @@ describe("rated a1 LI / AC", () => {
     expect(runSelect(duty)).toMatchObject({ model: "3xCZI-600/40.5-17", status: "conditional", cautions: expect.arrayContaining([expect.stringContaining("a1")]) });
   });
 });
+
+describe("tender input safeguards", () => {
+  const line = "75MVA 230/√3±8x1.25%/115/√3/20kV single-phase, primary regulating winding at neutral side";
+  it("requires confirmation even if the line reader inferred a neutral tap", () => {
+    const duty = { line, kind: "auto", earth_li: 550 } as const;
+    expect(runSelect(duty)).toMatchObject({ status: "unresolved", model: null, alts: [], assumptions: [] });
+    expect(runSelect({ ...duty, tap: "junction" }).model).toBeTruthy();
+    expect(runSelect({ ...duty, line: line.replace("neutral side", "neutral point") }).model).toBeTruthy();
+  });
+
+  it("separates ignored insulation distances from assumptions", () => {
+    const duty = { iu: 300, um: 72.5, ust: 1200, pm: 8, conn: "Y", lang: "zh" } as const;
+    for (const r of [
+      runSelect({ ...duty, phases: "I", reg: "G", b_li: 999, c2_li: 999 }),
+      runSelect({ ...duty, reg: "W", c1_li: 999 }),
+    ]) {
+      expect(r.cautions).toEqual(expect.arrayContaining([expect.stringContaining("不适用")]));
+      expect(JSON.stringify(r.assumptions)).not.toContain("999");
+    }
+  });
+});

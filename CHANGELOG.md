@@ -2,6 +2,7 @@
 
 ## 3.6.2 (2026-12-26)
 - Check both a1 withstand limits for SHZVG, CVT 160 A and CZ 500 A during selection and review. Other dry ratings retain an explicit engineering check.
+- Ask for the tap location when tender text only says neutral side. Report inapplicable b, c1 and c2 inputs separately from assumptions.
 
 ## 3.6.1 (2026-12-26)
 

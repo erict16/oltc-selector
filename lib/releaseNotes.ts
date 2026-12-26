@@ -76,6 +76,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "补查 SHZVG、CVT 160 A 和 CZ 500 A 的级间耐压。",
+          "标书只写中性点侧时先确认接入位置，并提醒不适用的耐压项。",
         ] },
       ],
     },
@@ -679,6 +680,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "Check a1 withstand for SHZVG, CVT 160 A and CZ 500 A.",
+          "Confirm ambiguous neutral-side taps and flag inapplicable withstands.",
         ] },
       ],
     },
@@ -1286,6 +1288,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "Kiểm tra a1 cho SHZVG, CVT 160 A và CZ 500 A.",
+          "Xác nhận vị trí phía trung tính và báo mức chịu điện áp không áp dụng.",
         ] },
       ],
     },
@@ -1891,6 +1894,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "Se comprueba a1 para SHZVG, CVT 160 A y CZ 500 A.",
+          "Se aclaran tomas del lado neutro y se avisa de ensayos no aplicables.",
         ] },
       ],
     },
@@ -2498,6 +2502,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "SHZVG, CVT 160 A ve CZ 500 A için a1 dayanımı kontrol edilir.",
+          "Belirsiz nötr konumu sorulur ve geçersiz dayanım değerleri bildirilir.",
         ] },
       ],
     },
@@ -3103,6 +3108,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "fix", items: [
           "Periksa ketahanan a1 SHZVG, CVT 160 A dan CZ 500 A.",
+          "Konfirmasi posisi sisi netral dan tandai nilai uji yang tidak berlaku.",
         ] },
       ],
     },

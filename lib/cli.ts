@@ -1315,6 +1315,18 @@ export function assumptionsFromArgs(args: CliArgs, family?: string): string[] {
   return args.naming === "export" ? [...core, "型号按出口"] : core;
 }
 
+// A supplied value must not appear as a checked requirement if its
+// insulation distance does not exist in this configuration.
+function unusedDistances(a: CliArgs): string[] {
+  const unused: string[] = [];
+  const single = a.phases === "I";
+  const coarse = a.reg === "coarse_fine";
+  if (single && (a.bLi || a.bAc)) unused.push("b");
+  if (!coarse && (a.c1Li || a.c1Ac)) unused.push("c1");
+  if ((!coarse || single) && (a.c2Li || a.c2Ac)) unused.push("c2");
+  return unused;
+}
+
 function assumptionsCore(args: CliArgs, family?: string): string[] {
   const mark = (key: string) => (args.given.has(key) ? "" : "（默认）");
   const items: string[] = [];
@@ -1413,6 +1425,7 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
     const half = hasGrade && li.includes("未指定") !== ac.includes("未指定");
     items.push(`调压绕组间 ${li} / ${ac} kV${half ? "（只给一项：等级不低于 Um 默认）" : ""}`);
   }
+  const unused = unusedDistances(args);
   for (const [name, li, ac] of [
     ["b", args.bLi, args.bAc],
     ["a1", args.a1Li, args.a1Ac],
@@ -1420,7 +1433,7 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
     ["c2", args.c2Li, args.c2Ac],
   ] as const) {
     const parts = [(li ?? 0) > 0 ? `LI ${li}` : "", (ac ?? 0) > 0 ? `AC ${ac}` : ""].filter(Boolean);
-    if (parts.length) items.push(`${name} ${parts.join(" / ")} kV`);
+    if (parts.length && !unused.includes(name)) items.push(`${name} ${parts.join(" / ")} kV`);
   }
   if (args.grade) items.push(`选择器等级=${args.grade}（指定）`);
   const phases = `相数=${args.phases}${mark("phases")}`;
@@ -1674,6 +1687,12 @@ function cliNotes(
 ): string[] {
   if (!args) return [];
   const notes: string[] = [];
+  const unused = unusedDistances(args).join(" / ");
+  if (unused) {
+    notes.push(en
+      ? `${unused} does not apply to this phase or regulation arrangement and was not checked. Verify the winding diagram.`
+      : `当前相数或调压方式不适用 ${unused}，未校验这些耐压值，请核对绕组接线图。`);
+  }
   const duty = cliDuty(args);
   if (duty?.ok && duty.ruleUmKv != null && catalogueClassOfUm(duty.umKv) < duty.ruleUmKv - 0.01) {
     const already = duty.cautionsEn.some((c) => c.startsWith("Specified insulation to earth"));
