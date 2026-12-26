@@ -25,7 +25,7 @@ import { SERIES } from "./catalog";
 import { lookupType, reviewDuty } from "./dutyReview";
 import { checkInputSanity, formatDataWarnings } from "./inputSanity";
 import { reviewSelection } from "./reviewSelection";
-import { runCli } from "./cli";
+import { classChangeNote, runCli } from "./cli";
 import { normalizeType, parseTypeString } from "./parseType";
 import { transformerTapsFromCode } from "./tapCode";
 import { commercialTypeExists } from "./typeExists";
@@ -505,7 +505,8 @@ export function readSelectorPanel(
         : "未填单次调节比例，已自动按 1.25% 计算。"
       : null;
   const bestCautions = best ? (lang === "en" ? best.cautionsEn : best.cautionsZh) : [];
-  const cautions = [...new Set([...dutyCautions, ...(stepNote ? [stepNote] : []), ...bestCautions])];
+  const change = best && classChangeNote(form.earthUm || sized.input.umKv, best.umKv, lang === "en", bestCautions);
+  const cautions = [...new Set([...dutyCautions, ...(stepNote ? [stepNote] : []), ...bestCautions, ...(change ? [change] : [])])];
   return {
     ok: best != null,
     ...(best && form.input.dutyKind!=="octc" ? {review:reviewDuty(sized.input,best.model,lang,sized.duty.umAssumed,!!sized.duty.common || !!sized.duty.junctionMv,{statedTapTable: form.osImaxA > 0 && form.osUstV > 0})} : {}),

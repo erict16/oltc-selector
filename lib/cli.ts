@@ -1359,7 +1359,7 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
     if (args.earthUm != null && !args.given.has("earthUm") && args.line?.neutralBilKv != null) {
       items.push(`对地 Um ${args.earthUm}（招标行中性点 BIL ${args.line.neutralBilKv} kV）`);
     }
-    if (duty?.umAssumed) items.push(`对地 Um ${duty.umKv}（未指定）`);
+    if (duty?.umAssumed && !earthOutOfRange(args)) items.push(`对地 Um ${duty.umKv}（未指定）`);
   } else {
     // Echo the Y/D the engine got, not the --conn default it replaced.
     const conn = cliConnection(args);
@@ -1674,6 +1674,20 @@ function basisLineZh(d: DutyBasis): string {
  * can follow or check every number (2026-12-19 Eric). Not on the web page:
  * its bars already show duty against rating.
  */
+/** Keep the reason factual: the lower class can exist but fail LI, AC,
+ * internal insulation or another constraint. Several classes may be skipped. */
+export function classChangeNote(from: number, to: number, en: boolean, notes: string[]): string | null {
+  if (to <= from + 0.01 || notes.some((c) => /stepped up to Um|next class|上一级|下一级|自动上靠/.test(c))) return null;
+  return en
+    ? `For this duty, stepped up to Um ${to} kV from ${from} kV.`
+    : `按本工况要求，开关设备电压已从 ${from} kV 上调至 ${to} kV。`;
+}
+
+function earthOutOfRange(args: CliArgs): boolean {
+  return !!(args.earthLi || args.earthAc) &&
+    minFamilyEarthUm(args.earthLi, args.earthAc, args.octc) == null;
+}
+
 /**
  * Notes the CLI adds beside the engine's: a stated Um below the rule, a Um
  * that is not a catalogue class.
@@ -1704,15 +1718,8 @@ function cliNotes(
       );
     }
   }
-  // The engine already says so when it moved an off-circuit duty one class up.
-  const classSaid = engineNotes.some((c) => /stepped up to Um|next class|上一级|下一级/.test(c));
-  if (primaryUmKv != null && primaryUmKv > input.umKv + 0.01 && !classSaid) {
-    notes.push(
-      en
-        ? `This model is not offered at Um ${input.umKv} kV; stepped up to Um ${primaryUmKv} kV.`
-        : `该型号没有 ${input.umKv} kV 等级，已取上一级 ${primaryUmKv} kV。`,
-    );
-  }
+  const change = primaryUmKv == null ? null : classChangeNote(input.umKv, primaryUmKv, en, engineNotes);
+  if (change) notes.push(change);
   return notes;
 }
 
@@ -1836,7 +1843,7 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
   const naming: Naming = args?.naming ?? "domestic";
   const nm = (m: string) => displayModel(m, naming);
   const nn = (t: string) => displayNote(t, naming);
-  const dutyJ = args ? cliDuty(args) : null;
+  const dutyJ = args && !earthOutOfRange(args) ? cliDuty(args) : null;
   const stepNote = dutyJ && primary ? autoStepNote(dutyJ, primary, input.throughCurrentA) : null;
   const hint = out.ok ? null : noTypeHint(args, en);
   const payload = {
@@ -1912,7 +1919,7 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
         : null;
     })(),
     formulas: formulaLines(dutyJ, input, primary, en),
-    umChoices: args ? umChoicesFor(args, input).map((c) => ({ ...c, model: c.model ? nm(c.model) : null })) : [],
+    umChoices: args && dutyJ ? umChoicesFor(args, input).map((c) => ({ ...c, model: c.model ? nm(c.model) : null })) : [],
     assumptions: args
       ? assumptionsFromArgs(args, primary?.seriesCode).map((a) => (en ? assumptionEn(a) : a))
       : [],

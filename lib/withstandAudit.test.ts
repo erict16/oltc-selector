@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { explainType, runSelect } from "./mcp";
+import { webHashFromArgv } from "./cliToForm";
+import { explainType, readSelectorPanel, runSelect, selectArgv } from "./mcp";
 
 const dry = { mount: "dry", phases: "III", reg: "0", naming: "export" } as const;
 const cases = [
@@ -47,5 +48,21 @@ describe("tender input safeguards", () => {
       expect(r.cautions).toEqual(expect.arrayContaining([expect.stringContaining("不适用")]));
       expect(JSON.stringify(r.assumptions)).not.toContain("999");
     }
+  });
+});
+
+describe("withstand explanations", () => {
+  it("retains a class change on panel readback without claiming the lower rating is absent", () => {
+    const a = { ...dry, iu: 501, um: 40.5, conn: "D", pos: 17, ust: 540, earth_li: 201, earth_ac: 86 } as const;
+    const panel = readSelectorPanel({ web: webHashFromArgv(selectArgv(a)) });
+    for (const r of [runSelect(a), panel]) {
+      expect(r.cautions).toEqual(expect.arrayContaining([expect.stringMatching(/40\.5.*72\.5/)]));
+      expect(JSON.stringify(r)).not.toMatch(/没有 40\.5 kV 等级|定选择器等级/);
+    }
+  });
+  it("does not invent an assumed neutral level for an out-of-table requirement", () => {
+    const r = runSelect({ mva: 25, kv: 110, tap: "neutral", earth_li: 1176, earth_ac: 510 });
+    expect(r).toMatchObject({ model: null, umChoices: [] });
+    expect(JSON.stringify(r.cautions)).not.toContain("未填中性点");
   });
 });

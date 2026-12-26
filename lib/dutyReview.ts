@@ -42,7 +42,7 @@ const phrases = {
     "短路电流和持续时间",
     "恢复电压和绕组电容",
     "原订货表上的完整型号",
-    "中性点调压按变磁通计算，级电压按每级平均匝数和最大磁通估算。",
+    "按变磁通计算，级电压按每级平均匝数和最大磁通估算。",
   ],
   en: [
     "Winding diagram and flux regulation",
@@ -54,7 +54,7 @@ const phrases = {
     "Short-circuit current and duration",
     "Recovery voltage and winding capacitance",
     "Verify the original type designation",
-    "Neutral step voltage assumes average turns per step at extreme flux. Verify each tap.",
+    "Step voltage assumes average turns per step at extreme flux. Verify each tap.",
   ],
   vi: [
     "Sơ đồ dây và điều chỉnh từ thông",
@@ -314,7 +314,14 @@ export function reviewDuty(
     requirements: ids.map((n) => ({
       parameter: phrases[lang][n],
       item: n,
-      purpose: purposes[lang][n],
+      purpose: n === 3 && !s.usesSelectorSize ? ({
+        zh: "核对开关内部绝缘耐压",
+        en: "Check internal insulation withstands",
+        vi: "Kiểm tra độ bền cách điện bên trong",
+        es: "Verificar el aislamiento interno",
+        tr: "İç yalıtım dayanımını kontrol eder",
+        id: "Periksa ketahanan isolasi internal",
+      })[lang] : purposes[lang][n],
     })),
     pending: ids.map((n) => phrases[lang][n]),
     request:

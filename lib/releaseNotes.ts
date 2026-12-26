@@ -77,6 +77,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "补查 SHZVG、CVT 160 A 和 CZ 500 A 的级间耐压。",
           "标书只写中性点侧时先确认接入位置，并提醒不适用的耐压项。",
+          "开关设备电压上调时说明选用等级，复核时区分内部耐压和选择器等级。",
         ] },
       ],
     },
@@ -681,6 +682,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Check a1 withstand for SHZVG, CVT 160 A and CZ 500 A.",
           "Confirm ambiguous neutral-side taps and flag inapplicable withstands.",
+          "Explain voltage increases and distinguish insulation from selector grade.",
         ] },
       ],
     },
@@ -1289,6 +1291,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Kiểm tra a1 cho SHZVG, CVT 160 A và CZ 500 A.",
           "Xác nhận vị trí phía trung tính và báo mức chịu điện áp không áp dụng.",
+          "Nêu cấp điện áp đã tăng và phân biệt cách điện với cấp bộ chọn.",
         ] },
       ],
     },
@@ -1895,6 +1898,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Se comprueba a1 para SHZVG, CVT 160 A y CZ 500 A.",
           "Se aclaran tomas del lado neutro y se avisa de ensayos no aplicables.",
+          "Se distingue el aislamiento del grado y se indica el aumento de Um.",
         ] },
       ],
     },
@@ -2503,6 +2507,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "SHZVG, CVT 160 A ve CZ 500 A için a1 dayanımı kontrol edilir.",
           "Belirsiz nötr konumu sorulur ve geçersiz dayanım değerleri bildirilir.",
+          "Um artışı bildirilir, yalıtım ve seçici sınıfı ayrı ele alınır.",
         ] },
       ],
     },
@@ -3109,6 +3114,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Periksa ketahanan a1 SHZVG, CVT 160 A dan CZ 500 A.",
           "Konfirmasi posisi sisi netral dan tandai nilai uji yang tidak berlaku.",
+          "Kenaikan Um dijelaskan dan isolasi dibedakan dari kelas selektor.",
         ] },
       ],
     },
