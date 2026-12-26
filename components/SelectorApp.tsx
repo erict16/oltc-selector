@@ -153,7 +153,6 @@ export function SelectorApp() {
     return () => keep.disconnect();
   }, [lang]);
 
-  const resultPaneRef = useRef<HTMLElement | null>(null);
   const resultCardRef = useRef<HTMLElement | null>(null);
   const scrollTimers = useRef(new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>());
   const scheduleHideScrollbar = (el: HTMLElement) => {
@@ -200,14 +199,35 @@ export function SelectorApp() {
     scheduleHideScrollbar(el);
   };
 
+  const jump = useRef<AbortController | null>(null);
+  useEffect(() => () => jump.current?.abort(), []);
   const jumpToResult = () => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    resultPaneRef.current?.scrollIntoView({
-      behavior: reduce ? "auto" : "smooth",
-      block: "start",
-    });
-    // The dock hides once the card is in view; keep focus somewhere visible.
+    jump.current?.abort();
     resultCardRef.current?.focus({ preventScroll: true });
+    // The pane's scroll margin differs from the sticky header plus page padding.
+    // Target the document origin and let a new gesture take over immediately.
+    const from = window.scrollY;
+    if (from <= 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+    const motion = new AbortController();
+    jump.current = motion;
+    const stop = () => motion.abort();
+    for (const event of ["pointerdown", "touchstart", "wheel", "keydown"]) {
+      window.addEventListener(event, stop, { passive: true, capture: true, signal: motion.signal });
+    }
+    const duration = Math.min(560, 300 + from * 0.1);
+    const start = performance.now();
+    const step = (now: number) => {
+      if (motion.signal.aborted) return;
+      const t = Math.min(1, Math.max(0, (now - start) / duration));
+      // Ease in briefly, then decelerate to zero velocity at the top.
+      window.scrollTo({ top: from * (1 - t) ** 3 * (1 + 3 * t), behavior: "instant" });
+      if (t < 1) requestAnimationFrame(step);
+      else stop();
+    };
+    requestAnimationFrame(step);
   };
 
   return (
@@ -265,7 +285,6 @@ export function SelectorApp() {
         </form>
 
         <aside
-          ref={resultPaneRef}
           className="col-scroll result-pane flex min-w-0 scroll-mt-16 flex-col lg:self-stretch"
           onPointerMove={moveScrollbar}
           onPointerLeave={leaveScrollbar}
@@ -288,12 +307,12 @@ export function SelectorApp() {
         <nav aria-label={t(lang, "title")}>
           {EMBED ? null : (
             <>
-              <Link href="/changelog/" className="foot-dup">{t(lang, "footChangelog")}</Link>
-              <Link href="/plugin/" className="foot-dup">{dshGuide(lang).tab}</Link>
+              <Link prefetch={false} href="/changelog/" className="foot-dup">{t(lang, "footChangelog")}</Link>
+              <Link prefetch={false} href="/plugin/" className="foot-dup">{dshGuide(lang).tab}</Link>
             </>
           )}
-          <Link href="/terms/">{t(lang, "navTerms")}</Link>
-          <Link href="/privacy/">{t(lang, "footPrivacy")}</Link>
+          <Link prefetch={false} href="/terms/">{t(lang, "navTerms")}</Link>
+          <Link prefetch={false} href="/privacy/">{t(lang, "footPrivacy")}</Link>
         </nav>
       </footer>
 

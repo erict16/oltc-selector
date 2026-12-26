@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ComponentType } from "react";
+import { memo, useEffect, useId, useRef, useState, type ComponentType } from "react";
 import { ChevronDownIcon, VariableIcon } from "@heroicons/react/24/outline";
 import type { Lang } from "@/lib/i18n";
 import { WORKING_WORDS } from "@/lib/i18nWorking";
@@ -10,7 +10,7 @@ import { cx } from "./fields";
 type Body = ComponentType<{ lang: Lang; steps: FormulaStep[] }>;
 let body: Body | null = null;
 const loadBody = (): Promise<Body> =>
-  body ? Promise.resolve(body) : import("./WorkingBody").then((m) => (body = m.default));
+  body ? Promise.resolve(body) : import("./WorkingBody").then((m) => (body = memo(m.default)));
 
 const OPEN_KEY = "oltc-working-open";
 const WIDE_LANDSCAPE_MQ = "(min-width: 1280px) and (min-height: 760px)";
@@ -61,14 +61,9 @@ export function Working({ lang, steps }: { lang: Lang; steps: FormulaStep[] }) {
     if (shouldOpen) {
       openWhenReady();
     } else {
-      // Load quietly once the page has settled, so opening never waits.
-      const go = () => {
-        void loadBody()
-          .then(() => {
-            if (!cancelled) setReady();
-          })
-          .catch(() => {});
-      };
+      // Warm the module only. Mounting hidden formulas measures every equation
+      // and can force a full layout in the middle of the first swipe.
+      const go = () => { void loadBody().catch(() => {}); };
       if (typeof window.requestIdleCallback === "function") {
         idleId = window.requestIdleCallback(go, { timeout: 4000 });
       } else {

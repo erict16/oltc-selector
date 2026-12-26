@@ -27,7 +27,16 @@ import type { Selection } from "./useSelection";
 import { webFormulaSteps } from "@/lib/working";
 import { Working } from "./Working";
 
-/** Marks the link button as the one just copied. */
+// Keep the delayed announcement from rebuilding the result and its KaTeX markup.
+function ResultAnnouncement({ liveText }: { liveText: string }) {
+  // Screen readers hear the type once typing settles, not on every keystroke.
+  const [announced, setAnnounced] = useState("");
+  useEffect(() => {
+    const id = setTimeout(() => setAnnounced(liveText), 700);
+    return () => clearTimeout(id);
+  }, [liveText]);
+  return <p className="sr-only" aria-live="polite" aria-atomic="true">{announced}</p>;
+}
 
 /** The result: type, its coded parts, cautions, loads, sketch, ratings, alternatives. */
 export function ResultCard({
@@ -95,12 +104,6 @@ export function ResultCard({
     ro.observe(el);
     return () => ro.disconnect();
   }, [hasAlts, alts.length]);
-  // Screen readers hear the type once typing settles, not on every keystroke.
-  const [announced, setAnnounced] = useState("");
-  useEffect(() => {
-    const id = setTimeout(() => setAnnounced(liveText), 700);
-    return () => clearTimeout(id);
-  }, [liveText]);
   // Each value the page filled in for the user gets its own line (2026-12-18
   // Eric: "每缺一个参数，都列一行…都要提醒这个是自动填的").
   const review = primary && sized && !isOctc
@@ -132,9 +135,7 @@ export function ResultCard({
         className="plate focus:outline-none"
         style={{ "--alts-extra": `${altsExtra}px` } as CSSProperties}
       >
-        <p className="sr-only" aria-live="polite" aria-atomic="true">
-          {announced}
-        </p>
+        <ResultAnnouncement liveText={liveText} />
         <div className={cx("plate-top px-5 pt-5 sm:px-8 sm:pt-8", primary ? "plate-hero" : waiting ? "pb-8 sm:pb-10" : "pb-5")}>
           {waiting ? (
             <WaitList lang={lang} form={form} />

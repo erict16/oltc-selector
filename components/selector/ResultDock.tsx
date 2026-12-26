@@ -38,12 +38,34 @@ export function ResultDock({
   // re-renders SelectorApp, the form cards, or ResultCard mid-scroll.
   const [inView, setInView] = useState(true);
   const [typing, setTyping] = useState(false);
-  // Measured on scroll and resize, not with an IntersectionObserver: inside
-  // the DeepSeek Harness panel the observer reported the result as off
-  // screen while it was in view, so the bar sat over it (2026-12-12).
-  // The card, not its pane: on a phone the pane stretches to the page's
-  // height and always counted as on screen.
   useEffect(() => {
+    const card = cardRef.current;
+    // Observe the card itself. Its pane stretches to the full page height.
+    // Preserve the 15% / 120px cutoff without reading layout on each scroll.
+    if (card && window.self === window.top && !card.closest(".is-embed") &&
+        typeof IntersectionObserver !== "undefined" && typeof ResizeObserver !== "undefined") {
+      let observer: IntersectionObserver | undefined;
+      let threshold = 0;
+      const sizes = new ResizeObserver(([entry]) => {
+        const height = entry?.borderBoxSize?.[0]?.blockSize ?? card.offsetHeight;
+        const next = Math.min(0.15, 120 / height);
+        if (next === threshold) return;
+        threshold = next;
+        observer?.disconnect();
+        observer = new IntersectionObserver((entries, source) => {
+          if (source !== observer) return;
+          const last = entries[entries.length - 1];
+          if (last) setInView(last.intersectionRatio >= next);
+        }, { threshold: next });
+        observer.observe(card);
+      });
+      sizes.observe(card, { box: "border-box" });
+      return () => {
+        sizes.disconnect();
+        observer?.disconnect();
+      };
+    }
+    // DeepSeek Harness can report an offscreen intersection for a visible card.
     let frame = 0;
     const measure = () => {
       frame = 0;
