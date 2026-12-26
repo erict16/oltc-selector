@@ -21,7 +21,8 @@ import { formSelectInput } from "./formState";
 import { decodeForm } from "./formUrl";
 import { updateField } from "./mcpUpdate";
 import { APP_VERSION } from "./appVersion";
-import { SERIES } from "./catalog";
+import { octcContactPositions } from "./octcRules";
+import { SERIES, wslOperatingPositions } from "./catalog";
 import { lookupType, reviewDuty } from "./dutyReview";
 import { checkInputSanity, formatDataWarnings } from "./inputSanity";
 import { reviewSelection } from "./reviewSelection";
@@ -237,10 +238,14 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
     calcStepV: basis?.stepV,
   });
   const dataWarnings = formatDataWarnings(warnings, lang);
+  const outside = extra.review?.status === "outside";
   const baseCautions = Array.isArray(obj.cautions) ? (obj.cautions as string[]) : [];
   return {
     ...obj,
     ...extra,
+    // Retain the stated-class reference for engineering, never a successful
+    // recommendation or a panel link when a hard check failed.
+    ...(outside ? outsideDuty(lang) : {}),
     ...(dataWarnings.length
       ? {
           dataWarnings,
@@ -275,7 +280,7 @@ const MOUNT_ZH: Record<string, string> = {
 };
 
 /** The tap code of an on-load type: pitch, positions, mid positions, change-over. */
-function tapCodeParts(code: string, lang: Lang): Record<string, unknown> | null {
+function tapCodeParts(code: string, lang: Lang, drum: boolean): Record<string, unknown> | null {
   const wg = /^(\d{2})(\d{2})([013])([WG0]?)$/.exec(code);
   if (wg) {
     const co = wg[4] || "0";
@@ -308,7 +313,7 @@ function tapCodeParts(code: string, lang: Lang): Record<string, unknown> | null 
     return {
       contact: `${contact[1]}x${contact[2]}`,
       contactPitch: Number(contact[1]),
-      operatingPositions: Number(contact[2]),
+      operatingPositions: drum ? octcContactPositions(code) : wslOperatingPositions(code),
       ...(contact[3] ? { insulationLetter: contact[3].toUpperCase() } : {}),
     };
   }
@@ -373,12 +378,13 @@ export function explainType(raw: string, langIn?: string, duty?: SelectArgs): Re
       : null,
     units: parts.unitCount,
     phases: parts.phases,
+    ...(series?.dutyKind === "octc" ? { wiring: parts.phases } : {}),
     currentA: parts.currentA,
     connection: parts.connection || null,
     umKv: parts.umKv,
     selectorGrade: parts.selectorSize || null,
     tapCode: parts.tapCode,
-    tapCodeParts: tapCodeParts(parts.tapCode, lang),
+    tapCodeParts: tapCodeParts(parts.tapCode, lang, series?.structure === "drum"),
     notes,
     ...updateField(APP_VERSION),
   };
@@ -392,10 +398,22 @@ function checkExistingType(raw:string, duty:SelectArgs, lang:Lang) {
   return {review:details.review ?? {status:"unverified"},assumptions:result.assumptions};
 }
 
+function outsideDuty(lang: Lang) {
+  return {
+    ok: false,
+    why: null,
+    alts: [],
+    umChoices: [],
+    errors: [lang === "zh"
+      ? "型号仅供核对，未通过工况复核。请核对未通过的项目后重新选型。"
+      : "Reference only. The type failed the duty review. Resolve the failed checks before selecting again."],
+  };
+}
+
 const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selector ${APP_VERSION}). No prices.
 Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
 When dataWarnings is present, highlight every item first and tell the user the customer-supplied parameters may be wrong before relying on the type.
-When status is unresolved, show the scenarios and ask for missing data. Never guess a tap or issue a type. For a proposed type pass duty to explain_type and report review.pending, failures and wiring exceptions. Otherwise give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Do not write out formulas, calculation steps, or web links yourself. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
+When status is outside, never recommend the reference model. Report the failed checks and request confirmation. When status is unresolved, show the scenarios and ask for missing data. Never guess a tap or issue a type. For a proposed type pass duty to explain_type and report review.pending, failures and wiring exceptions. Otherwise give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Do not write out formulas, calculation steps, or web links yourself. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
 Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
 Names follow the language, as on the web page: in Chinese (lang zh) the domestic name first with the export name in brackets, e.g. VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）; in English (lang en) the export name first with the domestic name in brackets, e.g. CV2III-350Y/72.5-10193W (domestic VCV-GIII-350Y/72.5-10193W). model is the first name; modelDomestic and modelExport give both. A type with only one name has one name (modelDomestic null); do not report that as missing. Never ask whether the job is domestic or export. Alternatives need only the first name. Set naming only when the user asks for the other name first.
 型号名字和网页版一致：中文对话国内型号在前、出口型号放括号里，例如 VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）；英文对话出口型号在前。只有一个名字的型号就给一个。不要问是国内还是出口项目。备选型号只给第一个名字。用户要求另一个名字在前时才设 naming。
@@ -411,11 +429,11 @@ export const SELECT_DESCRIPTION =
 export const EXPLAIN_DESCRIPTION =
   "Read a tap-changer type string part by part (family, phases, current, connection, Um, selector grade, tap code) " +
   "and check that the type exists in the brochure or catalogue list (exists). " +
-  "Supply duty to check a proposed OLTC against the transformer. Review wiring exceptions and pending data. "+
+  "Supply duty to check a proposed OLTC or OCTC against the transformer. Review wiring exceptions and pending data. "+
   "解读分接开关型号的每一段，并检查目录里是否有这个型号。";
 
 export const EXPLAIN_SHAPE = {
-  duty: z.object(SELECT_SHAPE).strict().describe("Optional transformer duty, same fields as select_tap_changer. Check an existing OLTC against these ratings.").optional(),
+  duty: z.object(SELECT_SHAPE).strict().describe("Optional transformer duty, same fields as select_tap_changer. Check an existing OLTC or OCTC against these ratings.").optional(),
   type: z.string().describe('The type, e.g. "VCV-GIII-350Y/72.5-10193W" or "CV2III-350Y/72.5-10193W".'),
   lang: z.enum(["zh", "en"]).describe("Language. Default zh.").optional(),
 };
@@ -507,9 +525,14 @@ export function readSelectorPanel(
   const bestCautions = best ? (lang === "en" ? best.cautionsEn : best.cautionsZh) : [];
   const change = best && classChangeNote(form.earthUm || sized.input.umKv, best.umKv, lang === "en", bestCautions);
   const cautions = [...new Set([...dutyCautions, ...(stepNote ? [stepNote] : []), ...bestCautions, ...(change ? [change] : [])])];
+  const review = best ? reviewDuty(sized.input, best.model, lang, sized.duty.umAssumed,
+    !!sized.duty.common || !!sized.duty.junctionMv, {
+      systemFloorKv: sized.duty.systemFloorKv,
+      statedTapTable: form.osImaxA > 0 && form.osUstV > 0,
+    }) : null;
   return {
     ok: best != null,
-    ...(best && form.input.dutyKind!=="octc" ? {review:reviewDuty(sized.input,best.model,lang,sized.duty.umAssumed,!!sized.duty.common || !!sized.duty.junctionMv,{statedTapTable: form.osImaxA > 0 && form.osUstV > 0})} : {}),
+    ...(review ? { review, status: review.status } : {}),
     version: APP_VERSION,
     naming,
     lang,
@@ -522,6 +545,7 @@ export function readSelectorPanel(
     why: best ? (lang === "en" ? best.reasonsEn : best.reasonsZh) : [],
     cautions,
     errors: lang === "en" ? out.errorsEn : out.errorsZh,
+    ...(review?.status === "outside" ? outsideDuty(lang) : {}),
     web: args.web,
     disclaimer: DISCLAIMER[lang],
     ...(includeUpdateCheck ? updateField(APP_VERSION) : {}),

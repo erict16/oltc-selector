@@ -1,9 +1,11 @@
 # Changelog
 
 ## 3.6.2 (2026-12-26)
+
 - Check both a1 withstand limits for SHZVG, CVT 160 A and CZ 500 A during selection and review. Other dry ratings retain an explicit engineering check.
 - Ask for the tap location when tender text only says neutral side. Report inapplicable b, c1 and c2 inputs separately from assumptions.
 - Keep Um increases in panel readback without claiming a lower class is unavailable. Remove misleading neutral, selector grade and missing earth assumptions.
+- Review off-circuit current, Um, earth and internal withstands, contacts and wiring. A failed system voltage check marks the type as reference only.
 
 ## 3.6.1 (2026-12-26)
 

@@ -159,6 +159,8 @@ export interface DutyBasis {
   umRule: UmRule;
   /** With a stated Um: the class the winding voltage alone would give. */
   ruleUmKv?: number;
+  /** Required line potential, distinct from the preferred neutral class. */
+  systemFloorKv?: number;
   /** True when Um rests on an assumption the user must confirm. */
   umAssumed: boolean;
   /** Rated current through the tap changer (A). */
@@ -587,6 +589,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     if (spec.tapPoint === "winding_mid") umAssumed = true;
   }
   let ruleUmKv: number | undefined;
+  let systemFloorKv: number | undefined;
   // The OS / maker figure wins before the range check: a 400/220 kV auto
   // whose switch is stated at Um 252 must not be refused on the HV rule.
   if (spec.earthUmKv != null && spec.earthUmKv > 0) {
@@ -599,6 +602,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
         : auto && !autoNeutral
           ? catalogueUmFromRatedKv(spec.mvKv)
           : 0;
+    if (floor > 0) systemFloorKv = floor;
     // An IEC Um is its catalogue class: 123 is the 126 class, not below it.
     if (catalogueClassOfUm(spec.earthUmKv) < floor - 0.01) {
       cautionsZh.push(`填写的开关设备电压 ${spec.earthUmKv} kV 低于该处系统等级 ${floor} kV，请核对订货规范。`);
@@ -725,6 +729,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     actualUmKv: Number.isFinite(iec) ? iec : Math.round(umSystemKv * 1.1),
     umKv,
     umRule,
+    ...(systemFloorKv != null ? { systemFloorKv } : {}),
     ...(ruleUmKv != null ? { ruleUmKv } : {}),
     ...(junctionUm && umRule === "auto_hv" ? { junctionUm } : {}),
     umAssumed,

@@ -35,7 +35,9 @@ Call the `select_tap_changer` tool of the oltc-selector MCP server. Never work t
 
 - **"Primary at the neutral side" alone does not establish the tap point:** preserve the wording in `line` and omit `tap` until confirmed.
 - **When `status` is `unresolved`:** stop, show the separate scenarios and stated data, and ask for the winding diagram and tap table. Never guess a missing field to force a result.
-- **Checking a proposed OLTC:** pass both `type` and `duty` to `explain_type`, then report failed checks, pending data, and the customer information request (`review.request`). Catalogue spelling and standard position counts do not override an approved special diagram; a historical match is only a reference.
+- **When status is `outside`:** never recommend the reference model. Report failed checks, including any system voltage conflict, and confirm the application before selecting again.
+- Where a1 is specified, a candidate without a verified a1 limit is for engineering review only. Do not infer its rating from another current variant.
+- **Checking a proposed OLTC or OCTC:** pass both `type` and `duty` to `explain_type`, then report failed checks, pending data, and the customer information request (`review.request`). Catalogue spelling and standard position counts do not override an approved special diagram; a historical match is only a reference.
 
 ## Formatting the answer
 

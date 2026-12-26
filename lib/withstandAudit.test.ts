@@ -66,3 +66,40 @@ describe("withstand explanations", () => {
     expect(JSON.stringify(r.cautions)).not.toContain("未填中性点");
   });
 });
+
+describe("off-circuit duty review", () => {
+  const duty = { octc: true, structure: "cage", series: "IV", pos: 5, iu: 600, um: 72.5,
+    conn: "Y", phases: "III", across_li: 159, across_ac: 66, b_li: 170, b_ac: 70 } as const;
+  it("checks the actual cage and never treats IV as the phase count", () => {
+    const expected = { checks: expect.arrayContaining([
+      { key: "a_LI", required: 159, limit: 258, pass: true },
+      { key: "b_AC", required: 70, limit: 70, pass: true },
+    ]), internal: true };
+    expect(runSelect(duty)).toMatchObject({ review: expected });
+    expect(readSelectorPanel({ web: webHashFromArgv(selectArgv(duty)) })).toMatchObject({ review: expected });
+    expect(explainType("WSLIV-600Y/72.5-6x5A", "en", duty)).toMatchObject({
+      review: { status: "outside", internal: false },
+    });
+  });
+
+  it("checks drum positions, wiring and the OCTC earth table without OLTC switching checks", () => {
+    const drum = { octc: true, iu: 799, um: 40.5, conn: "D", structure: "drum", series: "II", pos: 5, earth_li: 200 } as const;
+    const type = "WSGII-800D/40.5-4x5A";
+    expect(explainType("3xWDGV-800/40.5-6x5B")).toMatchObject({
+      wiring: "V", tapCodeParts: { operatingPositions: 6 },
+    });
+    expect(explainType(type, "en", drum)).toMatchObject({ review: {
+      checks: expect.arrayContaining([{ key: "LI", required: 200, limit: 200, pass: true }]),
+      configurationFits: true,
+    } });
+    for (const bad of [{ pos: 6 }, { iu: 801 }, { earth_li: 201 }, { series: "IV" as const }]) {
+      expect(explainType(type, "en", { ...drum, ...bad })).toMatchObject({ review: { status: "outside" } });
+    }
+  });
+  it("distinguishes specified Um from line potential and stops the recommendation", () => {
+    const line = { mva: 25, kv: 110, tap: "line", winding: "star", octc: true, pos: 5, earth_li: 325, earth_ac: 140 } as const;
+    expect(runSelect(line)).toMatchObject({ ok: false, status: "outside", alts: [], why: null,
+      review: { checks: expect.arrayContaining([{ key: "systemUm", required: 126, limit: 72.5, pass: false }]) } });
+    expect(runSelect({ ...line, tap: "mid" }).ok).toBe(true);
+  });
+});

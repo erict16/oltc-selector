@@ -1,5 +1,9 @@
 import {
   SERIES,
+  wsgInternalWithstand,
+  wslAcrossTapWithstand,
+  wslOperatingPositions,
+  wslPhaseBWithstand,
   a1Withstand,
   earthInsulationFor,
   fixedInternalInsulation,
@@ -8,6 +12,7 @@ import {
   stepCapacityKva,
   ratingCoversDuty,
 } from "./catalog";
+import { normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
 import { maxStepVoltageForSeries, statedDistances } from "./engine";
 import { normalizeType, parseTypeString } from "./parseType";
 import { commercialTypeExists } from "./typeExists";
@@ -181,25 +186,23 @@ export function reviewDuty(
   lang: Lang,
   assumedUm = false,
   variableFlux = false,
-  opts: { statedTapTable?: boolean } = {},
+  opts: { statedTapTable?: boolean; systemFloorKv?: number } = {},
 ) {
   const { original, reference, exists } = lookupType(raw);
   const p = parseTypeString(reference ?? original);
-  const s = SERIES.find((x) => x.code === p?.family);
-  if (
-    !p ||
-    !s ||
-    (!exists && !reference) ||
-    s.dutyKind === "octc" ||
-    i.dutyKind === "octc"
-  )
-    return null;
+  const family = p?.family === "WDL" ? "WSL" : p?.family;
+  const s = SERIES.find((x) => x.code === family);
+  if (!p || !s || (!exists && !reference)) return null;
+  const octc = i.dutyKind === "octc";
+  if (octc !== (s.dutyKind === "octc")) return null;
   const pitch = Number(p.tapCode.slice(0, 2));
-  const v = maxStepVoltageForSeries(s, pitch, p.currentA);
-  const kva = stepCapacityKva(s, p.currentA, pitch, i.throughCurrentA);
-  const earth = earthInsulationFor(p.umKv, false, s.id);
-  const taps = transformerTapsFromCode(p.tapCode);
-  const expected =
+  const v = octc ? null : maxStepVoltageForSeries(s, pitch, p.currentA);
+  const kva = octc ? null : stepCapacityKva(s, p.currentA, pitch, i.throughCurrentA);
+  const earth = earthInsulationFor(p.umKv, octc, s.id);
+  const cage = s.structure === "cage";
+  const taps = !octc ? transformerTapsFromCode(p.tapCode)
+    : cage ? wslOperatingPositions(p.tapCode) : octcContactPositions(p.tapCode);
+  const expected = octc ? octcPositionsAsked(i) :
     i.regulation === "linear"
       ? i.positions
       : i.plusMinusSteps
@@ -207,10 +210,13 @@ export function reviewDuty(
         : i.positions && i.midPositions
           ? i.positions - i.midPositions + 1
           : undefined;
-  const need = statedDistances(i, p.phases, i.regulation);
+  // On a de-energized type the Roman numeral denotes wiring, not phases.
+  const singleDrum = p.family === "WDG" || p.family === "WLG";
+  const multi = octc ? !singleDrum && i.phases !== "I" : p.phases !== "I";
+  const need = statedDistances(i, multi ? "III" : "I", octc ? "linear" : i.regulation);
   if (i.acrossTapBilKv || i.acrossTapPfKv)
     need.a = { li: i.acrossTapBilKv || 0, pf: i.acrossTapPfKv || 0 };
-  const table = p.selectorSize
+  const table = octc ? null : p.selectorSize
     ? internalInsulation(s.id, p.selectorSize as SelectorSize)
     : fixedInternalInsulation(
         s.id,
@@ -235,13 +241,14 @@ export function reviewDuty(
         key,
         required: n,
         limit,
-        pass: equal ? n === limit : key.startsWith("a1_") ? n <= limit : ratingCoversDuty(n, limit),
+        pass: equal ? n === limit : ratingCoversDuty(n, limit),
       });
   }
   check("A", i.throughCurrentA, p.currentA);
   check("V", i.stepVoltageV, v);
   check("kVA", (i.stepVoltageV * i.throughCurrentA) / 1000, kva);
   if (!assumedUm) check("Um", i.umKv, p.umKv);
+  check("systemUm", opts.systemFloorKv, p.umKv);
   check("AC", i.pfKv, earth?.pf);
   check("LI", i.bilKv, earth?.bil);
   const a1Lim = a1Withstand(s.id, p.currentA);
@@ -250,24 +257,43 @@ export function reviewDuty(
     check("a1_LI", i.insulA1BilKv, a1Lim.li);
     check("a1_AC", i.insulA1PfKv, a1Lim.pf);
   }
-  check("taps", expected, taps, true);
-  const internal =
-    table && Object.keys(need).length ? coversInternalTable(table, need) : null;
-  const special = !!expected && taps !== expected;
+  // OCTC contacts cover a range of operating positions. A stated contact
+  // code, unlike the number of taps, must match exactly.
+  check("taps", expected, taps, !octc);
+  let internal = table && Object.keys(need).length ? coversInternalTable(table, need) : null;
+  if (octc && (need.a || need.b)) {
+    const conn = p.connection === "D" ? "D" : "Y";
+    const size = p.selectorSize as SelectorSize;
+    const limits = cage ? {
+      a: size ? wslAcrossTapWithstand(size, wslOperatingPositions(p.tapCode), p.umKv, p.currentA, p.phases) : null,
+      b: size ? wslPhaseBWithstand(p.umKv, conn, p.phases, size) : null,
+    } : wsgInternalWithstand(p.umKv, conn);
+    const start = checks.length;
+    let unknown = false;
+    for (const key of ["a", "b"] as const) {
+      if (!need[key]) continue;
+      const pair = limits?.[key];
+      if (!pair) unknown = true;
+      check(key + "_LI", need[key].li, pair?.li);
+      check(key + "_AC", need[key].pf, pair?.pf);
+    }
+    internal = checks.slice(start).some(c => !c.pass) ? false : unknown ? null : true;
+  }
+  const special = !!expected && (octc ? !taps || taps < expected : taps !== expected);
   const nearLimit =
     i.throughCurrentA > p.currentA * 0.95 && i.throughCurrentA <= p.currentA;
   const missing = new Set<number>();
   if (i.transformerKind === "auto") missing.add(0);
 
-  if (!i.stepVoltageV || (i.transformerKind === "auto" && !opts.statedTapTable) || !kva) missing.add(1);
-  if (assumedUm || !i.pfKv || !i.bilKv) missing.add(2);
+  if (!octc && (!i.stepVoltageV || (i.transformerKind === "auto" && !opts.statedTapTable) || !kva)) missing.add(1);
+  if (assumedUm || !i.pfKv || !i.bilKv || !earth || (opts.systemFloorKv ?? 0) > p.umKv) missing.add(2);
   if (
     internal === null ||
     (hasA1Need && !a1Lim) ||
     !i.acrossTapBilKv ||
     !i.acrossTapPfKv ||
     (i.regulation === "coarse_fine" && (!i.insulC1BilKv || !i.insulC1PfKv)) ||
-    ((p.phases === "III" || p.phases === "II") &&
+    (multi &&
       (!i.insulBBilKv ||
         !i.insulBPfKv ||
         (i.regulation === "coarse_fine" && (!i.insulC2BilKv || !i.insulC2PfKv))))
@@ -282,27 +308,34 @@ export function reviewDuty(
     : p.tapCode.endsWith("G")
       ? "coarse_fine"
       : "linear";
-  const incompatible =
-    i.medium !== s.medium ||
+  const units = i.phases.length; // I / II / III
+  const incompatible = octc
+    ? !s.mounting.includes(i.mounting) ||
+      (!!i.preferStructure && i.preferStructure !== "auto" && s.structure !== i.preferStructure) ||
+      (!!i.octcSeries && i.octcSeries !== "auto" && i.octcSeries !== p.phases) ||
+      (!!i.octcContact && normOctcContact(i.octcContact) !== p.tapCode) ||
+      (i.connection === "D" && p.connection === "Y") ||
+      (singleDrum && (p.unitCount !== units || i.connection === "D"))
+    : i.medium !== s.medium ||
     (!noSuffixReg && reg !== i.regulation) ||
     !s.mounting.includes(i.mounting) ||
     (p.connection && i.connection !== "any" && p.connection !== i.connection) ||
     (i.combinedOnly && s.structure !== "combined") ||
     !(
       (p.phases === i.phases && p.unitCount === 1) ||
-      (i.phases === "III" && p.phases === "I" && p.unitCount === 3)
+      (p.phases === "I" && p.unitCount === units)
     );
   const status: "outside" | "verify_wiring" | "conditional" | "screened" =
     incompatible ||
     internal === false ||
-    checks.some((c) => !c.pass && c.key !== "taps")
+    checks.some((c) => !c.pass && (octc || c.key !== "taps"))
       ? "outside"
       : special || reference
         ? "verify_wiring"
         : missing.size
           ? "conditional"
           : "screened";
-  const ids = [...missing, 6, 7];
+  const ids = octc ? [...missing, 6] : [...missing, 6, 7];
   return {
     status,
     checks,
@@ -310,7 +343,7 @@ export function reviewDuty(
     nearLimit,
     reference,
     configurationFits: !incompatible,
-    estimate: variableFlux ? phrases[lang][9] : undefined,
+    estimate: !octc && variableFlux ? phrases[lang][9] : undefined,
     requirements: ids.map((n) => ({
       parameter: phrases[lang][n],
       item: n,

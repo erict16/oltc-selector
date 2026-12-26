@@ -99,7 +99,7 @@ export function reviewSelection(
         : "请提供绕组接线图、调压方式、各分接电流和级电压，以及对地和纵绝缘耐压要求（工频与雷电冲击）。",
     };
   }
-  if (!model || a.octc) return {};
+  if (!model) return {};
   const input = cliToSelectInput(a);
   const review = reviewDuty(
     input,
@@ -107,9 +107,9 @@ export function reviewSelection(
     en ? "en" : "zh",
     !!d?.umAssumed,
     !!d?.common || !!d?.junctionMv,
-    { statedTapTable: a.osImax != null && a.osImax > 0 && a.ust != null && a.ust > 0 },
+    { systemFloorKv: d?.systemFloorKv, statedTapTable: a.osImax != null && a.osImax > 0 && a.ust != null && a.ust > 0 },
   );
-  const history = review
+  const history = review && !a.octc
     ? similarOrders(
         model,
         input.throughCurrentA,
