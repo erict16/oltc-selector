@@ -73,14 +73,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.2",
       date: "2026-12",
-      title: "级间耐压、分接位置与无励磁开关复核",
+      title: "手机回顶更顺畅，补充耐压与开关结构复核",
       groups: [
+        { kind: "imp", items: [
+          "手机回顶：快速滑回页首时，顶栏阴影仍会淡出，减少了反复重绘造成的停顿。[查看测试记录](https://github.com/erict16/oltc-selector/issues/156)。",
+        ] },
         { kind: "fix", items: [
-          "补查 SHZVG、CVT 160 A 和 CZ 500 A 的级间耐压。",
-          "标书只写中性点侧时先确认接入位置，并提醒不适用的耐压项。",
-          "开关设备电压上调时说明选用等级，复核时区分内部耐压和选择器等级。",
-          "无励磁开关逐项复核耐压和档位，接入点电压冲突时暂停推荐。",
-          "核对开关结构和笼径，自耦中性点第三绕组带载时先确认电流。",
+          "分接位置与电流：标书只写中性点侧时先确认接入位置。自耦变中性点调压且第三绕组带载时，先向厂家核实最大通过电流。",
+          "级间耐压：补查 SHZVG、CVT 160 A 和 CZ 500 A 的级间耐压，按实际接线提示哪些耐压项不适用。",
+          "绝缘等级：开关设备电压上调时说明选用等级，区分内部耐压和选择器等级，接入点电压不符时暂停推荐。",
+          "原型号复核：按要求区分复合式和组合式，无励磁开关逐项核对耐压和档位，指定笼径时不再直接推荐不同开孔的型号。",
         ] },
       ],
     },
@@ -680,14 +682,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.2",
       date: "2026-12",
-      title: "Adjacent-tap withstand, tap location and off-circuit checks",
+      title: "Smoother mobile scrolling and more checks on existing types",
       groups: [
+        { kind: "imp", items: [
+          "Back to the top — The header shadow still fades without repeated painting as you scroll back up on a phone. [Test results](https://github.com/erict16/oltc-selector/issues/156).",
+        ] },
         { kind: "fix", items: [
-          "Check a1 withstand for SHZVG, CVT 160 A and CZ 500 A.",
-          "Confirm ambiguous neutral-side taps and flag inapplicable withstands.",
-          "Explain voltage increases and distinguish insulation from selector grade.",
-          "Check off-circuit ratings and stop on a system voltage conflict.",
-          "Check construction and cage size. Confirm current with a loaded tertiary.",
+          "Tap location and current — Confirm ambiguous neutral-side taps. For a neutral-end autotransformer with a loaded tertiary, ask for the maximum through-current.",
+          "Adjacent taps — Check a1 for SHZVG, CVT 160 A and CZ 500 A. Flag withstands that do not apply to the winding arrangement.",
+          "Insulation — Explain voltage increases, distinguish internal withstand from selector grade and stop on a system voltage conflict.",
+          "Existing types — Check compound versus combined construction, off-circuit withstands and positions. Keep the specified cage diameter.",
         ] },
       ],
     },
@@ -1291,14 +1295,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.2",
       date: "2026-12",
-      title: "Kiểm tra cách điện giữa nấc, vị trí và bộ chuyển nấc không tải",
+      title: "Cuộn về đầu trang trên điện thoại và kiểm tra lại kiểu bộ chuyển nấc",
       groups: [
+        { kind: "imp", items: [
+          "Về đầu trang — Bóng đầu trang mờ dần mà không phải vẽ lại liên tục khi cuộn lên trên điện thoại. [Kết quả thử](https://github.com/erict16/oltc-selector/issues/156).",
+        ] },
         { kind: "fix", items: [
-          "Kiểm tra a1 cho SHZVG, CVT 160 A và CZ 500 A.",
-          "Xác nhận vị trí phía trung tính và báo mức chịu điện áp không áp dụng.",
-          "Nêu cấp điện áp đã tăng và phân biệt cách điện với cấp bộ chọn.",
-          "Kiểm tra bộ không tải và dừng khi điện áp hệ thống không phù hợp.",
-          "Kiểm tra kết cấu, cỡ lồng và dòng khi cuộn thứ ba mang tải.",
+          "Vị trí và dòng điện — Xác nhận vị trí phía trung tính. Khi điều chỉnh ở trung tính máy tự ngẫu có cuộn thứ ba mang tải, cần dòng điện qua lớn nhất.",
+          "Giữa các nấc — Kiểm tra a1 cho SHZVG, CVT 160 A và CZ 500 A. Báo các mức chịu điện áp không áp dụng cho sơ đồ đấu dây.",
+          "Cách điện — Nêu cấp điện áp tăng, phân biệt mức chịu điện áp nội bộ và cấp bộ chọn, dừng đề xuất khi điện áp không phù hợp.",
+          "Kiểu đã chọn — Phân biệt kết cấu hỗn hợp và kết hợp. Kiểm tra điện áp chịu đựng, số vị trí và đường kính lồng đã chỉ định cho bộ chuyển nấc không tải.",
         ] },
       ],
     },
@@ -1900,14 +1906,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.2",
       date: "2026-12",
-      title: "Rigidez entre tomas, ubicación y verificación sin tensión",
+      title: "Desplazamiento en móviles y revisión del modelo existente",
       groups: [
+        { kind: "imp", items: [
+          "Volver arriba — La sombra de la cabecera se desvanece sin repintar cada cuadro en el móvil. [Pruebas](https://github.com/erict16/oltc-selector/issues/156).",
+        ] },
         { kind: "fix", items: [
-          "Se comprueba a1 para SHZVG, CVT 160 A y CZ 500 A.",
-          "Se aclaran tomas del lado neutro y se avisa de ensayos no aplicables.",
-          "Se distingue el aislamiento del grado y se indica el aumento de Um.",
-          "Se revisan tomas sin tensión y se detiene ante conflictos de tensión.",
-          "Se revisan estructura, jaula y corriente con el terciario en carga.",
+          "Ubicación y corriente — Se aclara la posición del lado neutro. Con regulación en el neutro del autotransformador y terciario en carga, se pide la corriente pasante máxima.",
+          "Tomas adyacentes — Se comprueba a1 para SHZVG, CVT de 160 A y CZ de 500 A y se indican los ensayos que no corresponden a la conexión.",
+          "Aislamiento — Se explica el aumento de Um y se distingue el aislamiento interno del grado del selector. Se detiene la selección si la tensión es incompatible.",
+          "Modelo existente — Se distingue entre compuesto y combinado. Sin tensión se verifican rigidez, posiciones y diámetro de jaula especificado.",
         ] },
       ],
     },
@@ -2511,14 +2519,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.2",
       date: "2026-12",
-      title: "Kademe arası dayanım, bağlantı yeri ve enerjisiz kontrol",
+      title: "Mobilde başa dönüş ve mevcut tipin kontrolü",
       groups: [
+        { kind: "imp", items: [
+          "Başa dönüş — Telefonda yukarı kaydırırken başlık gölgesi her karede yeniden çizilmeden kaybolur. [Test sonuçları](https://github.com/erict16/oltc-selector/issues/156).",
+        ] },
         { kind: "fix", items: [
-          "SHZVG, CVT 160 A ve CZ 500 A için a1 dayanımı kontrol edilir.",
-          "Belirsiz nötr konumu sorulur ve geçersiz dayanım değerleri bildirilir.",
-          "Um artışı bildirilir, yalıtım ve seçici sınıfı ayrı ele alınır.",
-          "Enerjisiz kademe kontrolü yapılır, gerilim çelişkisinde seçim durur.",
-          "Yapı, kafes ölçüsü ve yüklü üçüncül sargıda akım kontrol edilir.",
+          "Konum ve akım — Nötr tarafındaki bağlantı netleştirilir. Nötrden ayarlı ototransformatörde üçüncül sargı yüklüyse en yüksek geçiş akımı istenir.",
+          "Komşu kademeler — SHZVG, CVT 160 A ve CZ 500 A için a1 kontrol edilir. Bağlantıya uygulanmayan dayanım değerleri belirtilir.",
+          "Yalıtım — Um artışı açıklanır ve iç yalıtım seçici sınıfından ayrılır. Gerilim uyuşmazsa öneri durdurulur.",
+          "Mevcut tip — Bileşik ve birleşik yapılar ayırt edilir. Enerjisiz değiştiricide dayanım, konum sayısı ve belirtilen kafes çapı kontrol edilir.",
         ] },
       ],
     },
@@ -3120,14 +3130,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.2",
       date: "2026-12",
-      title: "Ketahanan antarsadapan, lokasi dan pemeriksaan tanpa tegangan",
+      title: "Gulir di ponsel dan pemeriksaan tipe yang ada",
       groups: [
+        { kind: "imp", items: [
+          "Kembali ke atas — Bayangan kepala halaman memudar tanpa digambar ulang setiap bingkai saat menggulir di ponsel. [Hasil uji](https://github.com/erict16/oltc-selector/issues/156).",
+        ] },
         { kind: "fix", items: [
-          "Periksa ketahanan a1 SHZVG, CVT 160 A dan CZ 500 A.",
-          "Konfirmasi posisi sisi netral dan tandai nilai uji yang tidak berlaku.",
-          "Kenaikan Um dijelaskan dan isolasi dibedakan dari kelas selektor.",
-          "Periksa tipe tanpa tegangan dan hentikan bila tegangan tidak sesuai.",
-          "Periksa konstruksi, ukuran sangkar dan arus saat tersier berbeban.",
+          "Posisi dan arus — Konfirmasikan posisi sisi netral. Untuk pengaturan di netral autotrafo dengan belitan tersier berbeban, minta arus lewat maksimum.",
+          "Sadapan berdekatan — Periksa a1 SHZVG, CVT 160 A dan CZ 500 A. Tandai ketahanan yang tidak berlaku untuk sambungan tersebut.",
+          "Isolasi — Jelaskan kenaikan Um dan bedakan isolasi internal dari kelas selektor. Hentikan rekomendasi bila tegangan tidak sesuai.",
+          "Tipe yang ada — Bedakan konstruksi kompaun dan gabungan. Untuk tipe tanpa tegangan, periksa ketahanan, posisi dan diameter sangkar yang ditentukan.",
         ] },
       ],
     },
