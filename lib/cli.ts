@@ -69,6 +69,7 @@ export type CliArgs = {
   pm?: number;
   positions?: number;
   octc: boolean;
+  tertiaryLoaded?: boolean;
   structure: StructureKind | "auto";
   series?: OctcSeriesChoice;
   mount: Mounting;
@@ -167,7 +168,7 @@ const DISTANCE_FLAGS: Record<string, "a1Li" | "a1Ac" | "bLi" | "bAc" | "c1Li" | 
 
 /** Every flag the parser reads, for "did you mean" (and the MCP parameter check). */
 export const KNOWN_FLAGS = [
-  "--help", "--version", "--json", "--lang", "--naming", "--no-update-check", "--octc", "--oil",
+  "--help", "--version", "--json", "--lang", "--naming", "--no-update-check", "--tertiary-loaded", "--octc", "--oil",
   "--vacuum", "--iu", "--imax", "--os-imax", "--market", "--across-li", "--across-ac",
   "--b-li", "--b-ac", "--a1-li", "--a1-ac", "--c1-li", "--c1-ac", "--c2-li", "--c2-ac", "--grade",
   "--mva", "--kv", "--um", "--ust", "--step-pct", "--k", "--basis", "--conn", "--connection",
@@ -179,7 +180,7 @@ export const KNOWN_FLAGS = [
 
 /** Flags that take no value: a repeat is harmless. */
 const SWITCH_FLAGS = new Set([
-  "--help", "-h", "--version", "-v", "-V", "--json", "--no-update-check", "--octc",
+  "--help", "-h", "--version", "-v", "-V", "--json", "--no-update-check", "--tertiary-loaded", "--octc",
   "--oil", "--vacuum", "--auto",
 ]);
 
@@ -308,6 +309,10 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
     }
     // Read by scripts/oltc.ts before the update check; nothing to select on.
     if (a === "--no-update-check") {
+      continue;
+    }
+    if (a === "--tertiary-loaded") {
+      out.tertiaryLoaded = true;
       continue;
     }
     if (a === "--octc") {

@@ -28,7 +28,8 @@ Call the `select_tap_changer` tool of the oltc-selector MCP server. Never work t
 - **HV line-end tap on an autotransformer:** enter it as a two-winding line-end tap (`kv` = HV, `tap="line"`, `winding="star"`).
 - **Manufacturer figures win:** pass a stated tap-changer maximum current in `os_imax` and a stated step voltage in `ust`.
 - **Reduced capacity (US practice):** when rated current applies below the rated tap, pass `basis="rated"` with `k=1` (setting `basis="rated"` alone defaults `k` to `1.2`, the rated-current safety margin), except at a neutral tap.
-- **Loaded tertiary on a neutral-end autotransformer:** this changes the common-winding current; ask the transformer manufacturer for the worst-tap current and pass it as `os_imax`.
+- **Fixed cage diameter:** set `structure: cage` and include the required letter in contact (e.g. `6x5A`). Omit it only if resizing is allowed. Never substitute a different opening without approval.
+- **Loaded tertiary on a neutral-end autotransformer:** set `tertiary_loaded: true` even if the nameplate omits the load. This changes the common-winding current; ask the transformer manufacturer for the worst-tap current and pass it as `os_imax`.
 - **Neutral-end variable-flux estimates:** note that neutral step-voltage estimates assume average turns per step; confirm against the transformer tap table.
 
 ## Checking an existing type and unresolved inquiries

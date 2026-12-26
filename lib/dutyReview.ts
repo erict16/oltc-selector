@@ -12,7 +12,7 @@ import {
   stepCapacityKva,
   ratingCoversDuty,
 } from "./catalog";
-import { normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
+import { requiredCage, normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
 import { maxStepVoltageForSeries, statedDistances } from "./engine";
 import { normalizeType, parseTypeString } from "./parseType";
 import { commercialTypeExists } from "./typeExists";
@@ -309,14 +309,17 @@ export function reviewDuty(
       ? "coarse_fine"
       : "linear";
   const units = i.phases.length; // I / II / III
+  const requestedCage = cage ? requiredCage(i.octcContact) : undefined;
+  const cageMismatch = !!requestedCage && p.selectorSize !== requestedCage;
   const incompatible = octc
-    ? !s.mounting.includes(i.mounting) ||
+    ? cageMismatch || !s.mounting.includes(i.mounting) ||
       (!!i.preferStructure && i.preferStructure !== "auto" && s.structure !== i.preferStructure) ||
       (!!i.octcSeries && i.octcSeries !== "auto" && i.octcSeries !== p.phases) ||
       (!!i.octcContact && normOctcContact(i.octcContact) !== p.tapCode) ||
       (i.connection === "D" && p.connection === "Y") ||
       (singleDrum && (p.unitCount !== units || i.connection === "D"))
     : i.medium !== s.medium ||
+    (!!i.preferStructure && i.preferStructure !== "auto" && s.structure !== i.preferStructure) ||
     (!noSuffixReg && reg !== i.regulation) ||
     !s.mounting.includes(i.mounting) ||
     (p.connection && i.connection !== "any" && p.connection !== i.connection) ||
@@ -343,6 +346,7 @@ export function reviewDuty(
     nearLimit,
     reference,
     configurationFits: !incompatible,
+    ...(cageMismatch ? { cageMismatch: { requested: requestedCage, actual: p.selectorSize } } : {}),
     estimate: !octc && variableFlux ? phrases[lang][9] : undefined,
     requirements: ids.map((n) => ({
       parameter: phrases[lang][n],

@@ -12,6 +12,11 @@ import type {
   SeriesDef,
 } from "./types";
 
+export function requiredCage(raw?: string): "A" | "B" | "D" | "E" | undefined {
+  const size = raw?.trim().slice(-1).toUpperCase();
+  return size === "A" || size === "B" || size === "D" || size === "E" ? size : undefined;
+}
+
 export function normOctcContact(raw: string | undefined): string {
   // "6×5" and "6*5" are written in OS sheets too.
   const t = (raw ?? "").replace(/\s+/g, "").replace(/[×*✕]/g, "x").toLowerCase();

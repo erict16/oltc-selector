@@ -23,6 +23,7 @@ import { updateField } from "./mcpUpdate";
 import { APP_VERSION } from "./appVersion";
 import { octcContactPositions } from "./octcRules";
 import { SERIES, wslOperatingPositions } from "./catalog";
+import { requiredCage } from "./octcRules";
 import { lookupType, reviewDuty } from "./dutyReview";
 import { checkInputSanity, formatDataWarnings } from "./inputSanity";
 import { reviewSelection } from "./reviewSelection";
@@ -84,10 +85,11 @@ export const SELECT_SHAPE = {
   phases: z.enum(["I", "II", "III"]).describe(
       "Phases of one tap-changer unit (II: two-phase, e.g. V/v traction). It does not make the transformer single-phase: for a single-phase transformer write \"single-phase\" in line with the line-to-line kV, e.g. \"75MVA 230/√3±8x1.25%/13.8kV single-phase\".",
     ).optional(),
+  tertiary_loaded: z.boolean().describe("Set true for a loaded tertiary on a neutral-end autotransformer. Supply maker worst-tap current as os_imax.").optional(),
   octc: z.boolean().describe("Off-circuit (de-energized) tap changer instead of on-load.").optional(),
   structure: z
     .enum(["auto", "combined", "compound", "cage", "drum"])
-    .describe("Construction filter.")
+    .describe("Construction filter. combined = 组合式 (separate diverter and selector), compound = 复合式 (selector switch), cage = 笼式, drum = 鼓式.")
     .optional(),
   series: z
     .enum(["II", "IV", "V", "VI", "VII", "VIII"])
@@ -102,7 +104,7 @@ export const SELECT_SHAPE = {
     )
     .optional(),
   medium: z.enum(["vacuum", "oil"]).describe("Switching medium (on-load).").optional(),
-  contact: z.string().describe('Off-circuit contact, e.g. "6x5". Off-circuit only.').optional(),
+  contact: z.string().describe('Off-circuit contact. Use 6x5A to require cage A, 6x5 to allow resizing.').optional(),
   across_li: num("Stated LI withstand across the tap winding, distance a (kV, 调压绕组间/级间雷电). Applies to all OLTC and OCTC families.").optional(),
   across_ac: num("Stated AC withstand across the tap winding, distance a (kV, 调压绕组间/级间工频).").optional(),
   b_li: num("Stated phase-to-phase LI withstand between tap windings of different phases, distance b (kV, 相间雷电). Applies to multi-phase (II/III) OLTC and OCTC (use b_li, NOT c1_li, for 相间耐压).").optional(),
@@ -180,12 +182,18 @@ export function selectArgv(a: SelectArgs): string[] {
     if (v === undefined || v === null || v === "") continue;
     argv.push(flag, String(v));
   }
+  if (a.tertiary_loaded) argv.push("--tertiary-loaded");
   if (a.octc) argv.push("--octc");
   if (a.medium === "vacuum") argv.push("--vacuum");
   if (a.medium === "oil") argv.push("--oil");
   return argv;
 }
 
+
+function fitsCage(model: string, size: string): boolean {
+  const type = parseTypeString(model);
+  return !!type && (!["WSL", "WDL"].includes(type.family) || type.selectorSize === size);
+}
 
 export function runSelect(a: SelectArgs): Record<string, unknown> {
   const lang: Lang = a.lang === "en" ? "en" : "zh";
@@ -238,7 +246,15 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
     calcStepV: basis?.stepV,
   });
   const dataWarnings = formatDataWarnings(warnings, lang);
+  const fixedSize = a.octc && a.structure !== "drum" ? requiredCage(a.contact) : undefined;
+  if (fixedSize && Array.isArray(obj.alts)) {
+    obj.alts = obj.alts.filter((alt: string) => fitsCage(alt, fixedSize));
+  }
   const outside = extra.review?.status === "outside";
+  const cage = extra.review?.cageMismatch;
+  if (cage) dataWarnings.push(lang === "zh"
+    ? `指定 ${cage.requested} 笼，所列型号为 ${cage.actual} 笼。请核对开孔尺寸，未经确认不能替换。`
+    : `Cage ${cage.requested} is required. The reference uses cage ${cage.actual}. Check the mounting opening before substitution.`);
   const baseCautions = Array.isArray(obj.cautions) ? (obj.cautions as string[]) : [];
   return {
     ...obj,
@@ -614,7 +630,14 @@ export function createOltcServer(): McpServer {
         };
       }
       const result = runSelect(args);
-      const web = result.ok === false ? "" : webHashFromArgv(selectArgv(args));
+      let web = result.ok === false ? "" : webHashFromArgv(selectArgv(args));
+      // A panel with an automatic diameter must not show a different cage.
+      const size = args.octc && args.structure !== "drum" ? requiredCage(args.contact) : undefined;
+      if (web && size) {
+        const panel = readSelectorPanel({ web }, { includeUpdateCheck: false });
+        if (panel.modelExport !== result.modelExport ||
+            (Array.isArray(panel.alts) && panel.alts.some((alt: string) => !fitsCage(alt, size)))) web = "";
+      }
       const out = asResult(result, { ...result, web, lang });
       // A second, small text block with the page form: Claude Code's sidebar
       // hook reads it (plugins/oltc-selector/sidebar), as a host may pass the
