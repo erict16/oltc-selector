@@ -67,6 +67,12 @@ export const selector = css`
 }
 
 @media (max-width: 1023px) {
+  /* The document scrolls on phones. Stop the whole viewport bouncing after
+     a fling reaches either edge, without intercepting touch or momentum. */
+  html:has(.selector-page:not(.is-embed)) {
+    overscroll-behavior-y: none;
+  }
+
   .row {
     min-height: 2.875rem;
     padding-top: 0.25rem;
