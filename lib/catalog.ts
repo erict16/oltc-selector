@@ -238,17 +238,23 @@ const INTERNAL_INSULATION_BY_FAMILY: Record<
  *    Table 3, SHZV HM0.154.3901-2025 Table 4-3, HWV HM0.154.5001 Table 3:
  *    150 / 30.
  *  - CV2 (VCV-G) HM0.154.5601-2024 Table 4-1: 200 / 50 on 10 and 12 contacts.
- * Null where the brochure gives no a1 (CV, SV, CVT, CZ, HWDK) or it was not
- * read (SDZV, SHZVG): a stated a1 is then not checked, and the card says so.
+ *  - SHZVG HM0.154.7201 Table 4-3: 150 / 30 on every grade.
+ *  - CVT HM0.154.3301 Table 1 and CZ HM0.154.1102 Tables 1–2:
+ *    20 / 5 for the documented ratings only. Never extrapolate to larger units.
  */
-export function a1Withstand(seriesId: string): { li: number; pf: number } | null {
+export function a1Withstand(seriesId: string, ratedA: number): { li: number; pf: number } | null {
   switch (seriesId) {
     case "cm":
     case "cm2":
     case "cmd":
     case "shzv":
     case "hwv":
+    case "shzvg":
       return { li: 150, pf: 30 };
+    case "cvt":
+      return ratedA === 160 ? { li: 20, pf: 5 } : null;
+    case "cz":
+      return ratedA === 500 ? { li: 20, pf: 5 } : null;
     case "cv2":
       return { li: 200, pf: 50 };
     default:

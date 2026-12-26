@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.2 (2026-12-26)
+- Check both a1 withstand limits for SHZVG, CVT 160 A and CZ 500 A during selection and review. Other dry ratings retain an explicit engineering check.
+
 ## 3.6.1 (2026-12-26)
 
 - Sidebar 4-card restructure (`components/SelectorApp.tsx`, `components/selector/CurrentSection.tsx`, `components/selector/RegulationSection.tsx`, `components/selector/SwitchSection.tsx`, `lib/i18n.ts`, `lib/i18nTransformer.ts`, `lib/i18nWorking.ts`): split the former Duty (`工况`) section into Capacity / Current (`容量 / 电流`: entry mode, current basis, MVA/A input, current safety factor) and Tapping (`调压`: regulation/wiring, ± steps, step size `每级调压`, mid-positions last); move Phases (`相数`) into Tap changer (`开关`) directly below on-load/off-circuit.

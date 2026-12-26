@@ -235,7 +235,7 @@ export function reviewDuty(
         key,
         required: n,
         limit,
-        pass: equal ? n === limit : ratingCoversDuty(n, limit),
+        pass: equal ? n === limit : key.startsWith("a1_") ? n <= limit : ratingCoversDuty(n, limit),
       });
   }
   check("A", i.throughCurrentA, p.currentA);
@@ -244,7 +244,7 @@ export function reviewDuty(
   if (!assumedUm) check("Um", i.umKv, p.umKv);
   check("AC", i.pfKv, earth?.pf);
   check("LI", i.bilKv, earth?.bil);
-  const a1Lim = a1Withstand(s.id);
+  const a1Lim = a1Withstand(s.id, p.currentA);
   const hasA1Need = (i.insulA1BilKv ?? 0) > 0 || (i.insulA1PfKv ?? 0) > 0;
   if (a1Lim) {
     check("a1_LI", i.insulA1BilKv, a1Lim.li);

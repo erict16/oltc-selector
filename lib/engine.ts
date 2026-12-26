@@ -360,7 +360,7 @@ function adequacyScore(
 
   // Verified withstand data always outranks a series whose brochure omits it.
   if (!isOctcSeries(s)) {
-    if (((input.insulA1BilKv ?? 0) > 0 || (input.insulA1PfKv ?? 0) > 0) && !a1Withstand(s.id)) {
+    if (((input.insulA1BilKv ?? 0) > 0 || (input.insulA1PfKv ?? 0) > 0) && !a1Withstand(s.id, current)) {
       score -= 2000;
     }
     if (
@@ -1118,8 +1118,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
         if (octc && !contact) continue;
         // a1 (between selected and preselected taps) is the same on every
         // grade, so a stated a1 above the brochure value rules the family out.
-        const a1Lim = octc ? null : a1Withstand(s.id);
-        if (a1Lim && (a1LiNeed > a1Lim.li + 0.01 || a1PfNeed > a1Lim.pf + 0.01)) {
+        const a1Lim = octc ? null : a1Withstand(s.id, current);
+        if (a1Lim && (a1LiNeed > a1Lim.li || a1PfNeed > a1Lim.pf)) {
           a1Short = true;
           continue;
         }
@@ -1567,9 +1567,9 @@ export function selectOltc(input: SelectInput): SelectOutput {
           );
         }
 
-        if (!octc && !a1Withstand(s.id) && (a1LiNeed > 0 || a1PfNeed > 0)) {
-          cautionsEn.push(`Catalogue data does not specify adjacent-tap (a1) withstand for ${s.code}; the entered a1 value was not checked and requires engineering confirmation.`);
-          cautionsZh.push(`${s.code} 样本没有给调压级间（a1）耐压，给定的 a1 没有校验，请工程师确认。`);
+        if (!octc && !a1Lim && (a1LiNeed > 0 || a1PfNeed > 0)) {
+          cautionsEn.push(`Adjacent-tap (a1) withstand is unverified for ${s.code}-${current}; the entered a1 value was not checked and requires engineering confirmation.`);
+          cautionsZh.push(`${s.code} ${current} A 的调压级间（a1）耐压待核，给定的 a1 没有校验，请工程师确认。`);
         }
         if (!octc && !s.usesSelectorSize && !fixedTable && Object.keys(moreNeed).length > 0) {
           const names = Object.keys(moreNeed).join(" / ");
@@ -1912,7 +1912,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           : acrossTapShort
           ? "Across-tap insulation is above every selector grade that fits this duty. Contact engineering."
           : a1Short
-          ? `Stated a1 (between selected and preselected taps, LI ${a1LiNeed || "–"} / AC ${a1PfNeed || "–"} kV) is above every type that fits this duty (CM/CM2/CMD/SHZV 150/30, CV2 200/50). Contact engineering.`
+          ? `Stated a1 (between selected and preselected taps, LI ${a1LiNeed || "–"} / AC ${a1PfNeed || "–"} kV) is above every type that fits this duty. Contact engineering.`
           : "Parameters out of catalogue range (current, Um, step voltage, or positions).",
       ],
       errorsZh: [
@@ -1925,7 +1925,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           : acrossTapShort
           ? "调压绕组间绝缘超出满足此工况的所有选择器等级。请联系工程。"
           : a1Short
-          ? `给定的调压级间（a1）耐压 雷电 ${a1LiNeed || "–"} / 工频 ${a1PfNeed || "–"} kV 超出满足此工况的开关样本值（CM/CM2/CMD/SHZV 150/30，CV2 200/50）。请联系工程。`
+          ? `给定的调压级间（a1）耐压 雷电 ${a1LiNeed || "–"} / 工频 ${a1PfNeed || "–"} kV 超出满足此工况的开关样本值。请联系工程。`
           : "参数超出目录范围（电流、Um、级电压或档位数）。",
       ],
     };

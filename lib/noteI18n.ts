@@ -111,12 +111,12 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Catalogue data does not specify adjacent-tap \(a1\) withstand for (\S+); the entered a1 value was not checked and requires engineering confirmation\.$/,
+    /^(?:Adjacent-tap \(a1\) withstand is unverified for|Catalogue data does not specify adjacent-tap \(a1\) withstand for) (\S+); the entered a1 value was not checked and requires engineering confirmation\.$/,
     (m) => ({
-      vi: `Catalogue không nêu điện áp chịu đựng giữa các nấc kề nhau (a1) cho ${m[1]}; giá trị a1 đã nhập chưa được kiểm tra, cần kỹ thuật xác nhận.`,
-      es: `El catálogo no especifica la rigidez entre tomas adyacentes (a1) para ${m[1]}; el valor a1 indicado no se comprobó y requiere confirmación de ingeniería.`,
-      tr: `Katalogda ${m[1]} için komşu kademeler arası (a1) dayanım belirtilmemiştir; girilen a1 değeri kontrol edilmedi ve mühendislik onayı gerekir.`,
-      id: `Katalog tidak mencantumkan ketahanan antar-tap berdekatan (a1) untuk ${m[1]}; nilai a1 yang diisi tidak diperiksa dan perlu konfirmasi teknis.`,
+      vi: `Chưa xác minh điện áp chịu đựng giữa các nấc kề nhau (a1) cho ${m[1]}; giá trị a1 đã nhập chưa được kiểm tra, cần kỹ thuật xác nhận.`,
+      es: `No se ha verificado la rigidez entre tomas adyacentes (a1) para ${m[1]}; el valor a1 indicado no se comprobó y requiere confirmación de ingeniería.`,
+      tr: `Katalogda ${m[1]} için komşu kademeler arası (a1) dayanım doğrulanmamıştır; girilen a1 değeri kontrol edilmedi ve mühendislik onayı gerekir.`,
+      id: `Belum terverifikasi ketahanan antar-tap berdekatan (a1) untuk ${m[1]}; nilai a1 yang diisi tidak diperiksa dan perlu konfirmasi teknis.`,
     }),
   ],
   // 2026-11-04 r2 engine track (ENGINE-1/2/3, ORDERS-1/9)
@@ -506,12 +506,12 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Stated a1 \(between selected and preselected taps, LI (\S+) \/ AC (\S+) kV\) is above every type that fits this duty \(CM\/CM2\/CMD\/SHZV 150\/30, CV2 200\/50\)\. Contact engineering\.$/,
+    /^Stated a1 \(between selected and preselected taps, LI (\S+) \/ AC (\S+) kV\) is above every type that fits this duty\. Contact engineering\.$/,
     (m) => ({
-      vi: `Giá trị a1 đã nhập (giữa nấc kề nhau, LI ${m[1]} / AC ${m[2]} kV) vượt mọi mẫu phù hợp (CM/CM2/CMD/SHZV 150/30, CV2 200/50). Liên hệ kỹ thuật.`,
-      es: `El valor a1 indicado (entre tomas adyacentes, LI ${m[1]} / AC ${m[2]} kV) supera todos los modelos válidos (CM/CM2/CMD/SHZV 150/30, CV2 200/50). Contacte con ingeniería.`,
-      tr: `Belirtilen a1 değeri (komşu kademeler arası, LI ${m[1]} / AC ${m[2]} kV) uygun tüm modelleri aşar (CM/CM2/CMD/SHZV 150/30, CV2 200/50). Mühendislikle görüşün.`,
-      id: `Nilai a1 yang diisi (antar-tap berdekatan, LI ${m[1]} / AC ${m[2]} kV) melampaui semua model yang sesuai (CM/CM2/CMD/SHZV 150/30, CV2 200/50). Hubungi teknik.`,
+      vi: `Giá trị a1 đã nhập (giữa nấc kề nhau, LI ${m[1]} / AC ${m[2]} kV) vượt mọi mẫu phù hợp. Liên hệ kỹ thuật.`,
+      es: `El valor a1 indicado (entre tomas adyacentes, LI ${m[1]} / AC ${m[2]} kV) supera todos los modelos válidos. Contacte con ingeniería.`,
+      tr: `Belirtilen a1 değeri (komşu kademeler arası, LI ${m[1]} / AC ${m[2]} kV) uygun tüm modelleri aşar. Mühendislikle görüşün.`,
+      id: `Nilai a1 yang diisi (antar-tap berdekatan, LI ${m[1]} / AC ${m[2]} kV) melampaui semua model yang sesuai. Hubungi teknik.`,
     }),
   ],
   [

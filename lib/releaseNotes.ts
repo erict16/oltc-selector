@@ -70,6 +70,16 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
     {
+      version: "3.6.2",
+      date: "2026-12",
+      title: "级间耐压、分接位置与无励磁开关复核",
+      groups: [
+        { kind: "fix", items: [
+          "补查 SHZVG、CVT 160 A 和 CZ 500 A 的级间耐压。",
+        ] },
+      ],
+    },
+    {
       version: "3.6.1",
       date: "2026-12",
       title: "选型参数重新分组，容量电流与调压分开填写",
@@ -662,6 +672,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.6.2",
+      date: "2026-12",
+      title: "Adjacent-tap withstand, tap location and off-circuit checks",
+      groups: [
+        { kind: "fix", items: [
+          "Check a1 withstand for SHZVG, CVT 160 A and CZ 500 A.",
+        ] },
+      ],
+    },
     {
       version: "3.6.1",
       date: "2026-12",
@@ -1260,6 +1280,16 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.6.2",
+      date: "2026-12",
+      title: "Kiểm tra cách điện giữa nấc, vị trí và bộ chuyển nấc không tải",
+      groups: [
+        { kind: "fix", items: [
+          "Kiểm tra a1 cho SHZVG, CVT 160 A và CZ 500 A.",
+        ] },
+      ],
+    },
+    {
       version: "3.6.1",
       date: "2026-12",
       title: "Phân nhóm lại thông số chọn: tách công suất/dòng điện và phân nấc",
@@ -1854,6 +1884,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.6.2",
+      date: "2026-12",
+      title: "Rigidez entre tomas, ubicación y verificación sin tensión",
+      groups: [
+        { kind: "fix", items: [
+          "Se comprueba a1 para SHZVG, CVT 160 A y CZ 500 A.",
+        ] },
+      ],
+    },
     {
       version: "3.6.1",
       date: "2026-12",
@@ -2452,6 +2492,16 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.6.2",
+      date: "2026-12",
+      title: "Kademe arası dayanım, bağlantı yeri ve enerjisiz kontrol",
+      groups: [
+        { kind: "fix", items: [
+          "SHZVG, CVT 160 A ve CZ 500 A için a1 dayanımı kontrol edilir.",
+        ] },
+      ],
+    },
+    {
       version: "3.6.1",
       date: "2026-12",
       title: "Girişler yeniden gruplandı: güç/akım ve kademe ayrı bölümlerde",
@@ -3046,6 +3096,16 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.6.2",
+      date: "2026-12",
+      title: "Ketahanan antarsadapan, lokasi dan pemeriksaan tanpa tegangan",
+      groups: [
+        { kind: "fix", items: [
+          "Periksa ketahanan a1 SHZVG, CVT 160 A dan CZ 500 A.",
+        ] },
+      ],
+    },
     {
       version: "3.6.1",
       date: "2026-12",
