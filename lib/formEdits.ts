@@ -50,6 +50,8 @@ export function patchInput<K extends keyof SelectInput>(
 ): FormState {
   const input = { ...f.input, [k]: v };
   if (k === "connection" && f.voltageMode === "winding") input.umKv = 0;
+  // A different construction or wiring scheme starts a new contact arrangement.
+  if ((k === "preferStructure" || k === "octcSeries") && f.input[k] !== v) input.octcContact = undefined;
   // Compound switches carry no selector grade: clear it when the control hides.
   if (k === "preferStructure" && v === "compound") input.selectorSize = "auto";
   return { ...f, input };

@@ -17,6 +17,11 @@ export function requiredCage(raw?: string): "A" | "B" | "D" | "E" | undefined {
   return size === "A" || size === "B" || size === "D" || size === "E" ? size : undefined;
 }
 
+/** A suffix locks the opening unless the user explicitly selected a drum. */
+export function fixedCageFor(input: SelectInput) {
+  return input.dutyKind === "octc" && input.preferStructure !== "drum" ? requiredCage(input.octcContact) : undefined;
+}
+
 export function normOctcContact(raw: string | undefined): string {
   // "6×5" and "6*5" are written in OS sheets too.
   const t = (raw ?? "").replace(/\s+/g, "").replace(/[×*✕]/g, "x").toLowerCase();

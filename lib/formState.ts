@@ -523,6 +523,7 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean)
     stepStated: s.stepPct != null && s.stepPct > 0,
     input: {
       ...f.input,
+      octcContact: undefined,
       connection: connFor(s.tapPoint),
       umKv: 0,
       phases,
@@ -581,7 +582,7 @@ export function toOctc(f: FormState): FormState {
 export function toOltc(f: FormState): FormState {
   if (!isOctc(f)) return f;
   const next = withRange(f, rangeToOltc(f, f.oltcRegulation));
-  return { ...next, input: { ...next.input, dutyKind: "oltc", preferStructure: "auto" } };
+  return { ...next, input: { ...next.input, dutyKind: "oltc", octcContact: undefined, preferStructure: "auto" } };
 }
 
 /** +/− selects (and a step % change while they drive the duty). */

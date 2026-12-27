@@ -28,6 +28,16 @@ describe("DeepSeek Harness plugin tools (#113)", () => {
     expect(exp.model).not.toBe(r.model);
   });
 
+  it("preserves the required cage on readback and withholds a failed substitution", async () => {
+    const duty = { octc: true, structure: "cage", series: "IV", conn: "Y", iu: 580, um: 72.5, pos: 5 };
+    const fixed = await selectTool.execute({ ...duty, contact: "6×5b", across_li: 150 });
+    expect(fixed.web).toBeTruthy();
+    expect(await panelTool.execute({ web: fixed.web })).toMatchObject({ ok: true, modelExport: "WSLIV-600Y/72.5-6x5B" });
+    expect(await selectTool.execute({ ...duty, contact: "6x5A", across_li: 158.1 })).toMatchObject({
+      web: "", ok: false, status: "outside",
+    });
+  });
+
   it("the untouched panel reads as the default form", async () => {
     const p = await panelTool.execute({ web: "default" });
     expect(p.ok).toBe(true);

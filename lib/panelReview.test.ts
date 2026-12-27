@@ -57,3 +57,38 @@ describe("review of the stated duty across the plugin", () => {
     expect(JSON.stringify(old.cautions ?? [])).not.toMatch(/a1 LI 151 kV.*待核/);
   });
 });
+
+describe("off-circuit panel constraints", () => {
+  const cage = { octc: true, structure: "cage", series: "IV", conn: "Y", iu: 580, um: 72.5, pos: 5 } as const;
+  it("keeps the requested opening even if a smaller one passes", () => {
+    for (const contact of ["6×5b", "6 x 5B", "6x5B"]) {
+      const duty = { ...cage, contact, across_li: 150 };
+      expect(panel(duty)).toMatchObject({ ok: true, modelExport: "WSLIV-600Y/72.5-6x5B" });
+    }
+  });
+  it("keeps the reference outside when the requested cage fails", () => {
+    const duty = { ...cage, contact: "6x5A", across_li: 158.1, across_ac: 65 };
+    for (const r of [runSelect(duty), panel(duty)]) {
+      expect(r).toMatchObject({ ok: false, status: "outside", alts: [],
+        review: { cageMismatch: { requested: "A", actual: "B" } },
+        cautions: expect.arrayContaining([expect.stringContaining("开孔")]) });
+    }
+  });
+  it("filters out larger alternatives only when a cage was specified", () => {
+    const duty = { ...cage, iu: 799, across_li: 158 };
+    expect((panel({ ...duty, contact: "6x5A" }).alts as string[]).every(m => m.endsWith("6x5A"))).toBe(true);
+    expect(panel({ ...duty, contact: "6x5" }).alts).toContain("WSLIV-1000Y/72.5-6x5B");
+  });
+  it("does not bypass an explicit opening with an automatic drum substitution", () => {
+    const duty = { ...cage, structure: "auto", contact: "6x5B", across_li: 150 } as const;
+    expect(runSelect(duty)).toMatchObject({ ok: true, modelExport: "WSLIV-600Y/72.5-6x5B" });
+    expect(panel(duty).modelExport).toBe(runSelect(duty).modelExport);
+    expect(explainType("WSGIV-800Y/40.5-6x5A", "en", { ...duty, um: 40.5 }).review)
+      .toMatchObject({ configurationFits: false });
+  });
+  it("never replaces a stated seven-position duty with the five contacts available", () => {
+    const duty = { ...cage, contact: "6x5", pos: 7 };
+    expect(runSelect(duty).ok).toBe(false);
+    expect(panel(duty).ok).toBe(false);
+  });
+});

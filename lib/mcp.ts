@@ -24,7 +24,6 @@ import { updateField } from "./mcpUpdate";
 import { APP_VERSION } from "./appVersion";
 import { octcContactPositions } from "./octcRules";
 import { SERIES, wslOperatingPositions } from "./catalog";
-import { requiredCage } from "./octcRules";
 import { lookupType, type reviewDuty } from "./dutyReview";
 import { checkFormSanity, reviewFormModel } from "./formReview";
 import { checkInputSanity, formatDataWarnings } from "./inputSanity";
@@ -192,11 +191,6 @@ export function selectArgv(a: SelectArgs): string[] {
 }
 
 
-function fitsCage(model: string, size: string): boolean {
-  const type = parseTypeString(model);
-  return !!type && (!["WSL", "WDL"].includes(type.family) || type.selectorSize === size);
-}
-
 function selectionContext(a: SelectArgs) {
   const lang: Lang = a.lang === "en" ? "en" : "zh";
   // Names follow the language, as on the web page (2026-12-12 Eric):
@@ -265,10 +259,6 @@ function reviewNotices(review: ReturnType<typeof reviewDuty> | undefined, lang: 
 export function runSelect(a: SelectArgs): Record<string, unknown> {
   const { obj, argv, lang, warnings } = selectionContext(a);
   const extra = obj.resolved ? reviewSelection(argv, obj.modelExport as string | null, lang === "en") : {};
-  const fixedSize = a.octc && a.structure !== "drum" ? requiredCage(a.contact) : undefined;
-  if (fixedSize && Array.isArray(obj.alts)) {
-    obj.alts = obj.alts.filter((alt: string) => fitsCage(alt, fixedSize));
-  }
   const outside = extra.review?.status === "outside";
   const baseCautions = Array.isArray(obj.cautions) ? (obj.cautions as string[]) : [];
   return {
@@ -580,6 +570,17 @@ export function readSelectorPanel(
   };
 }
 
+/** Neither plugin should open a panel that recommends a different contact. */
+export function selectionPanelHash(args: SelectArgs, result: Record<string, unknown>): string {
+  if (result.ok === false) return "";
+  const web = webHashFromArgv(selectArgv(args));
+  if (web && args.octc && args.contact) {
+    const panel = readSelectorPanel({ web }, { includeUpdateCheck: false });
+    if (!panel.ok || panel.modelExport !== result.modelExport) return "";
+  }
+  return web;
+}
+
 function asResult(obj: Record<string, unknown>, structured?: Record<string, unknown>) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(obj, null, 2) }],
@@ -642,14 +643,7 @@ export function createOltcServer(): McpServer {
         };
       }
       const result = runSelect(args);
-      let web = result.ok === false ? "" : webHashFromArgv(selectArgv(args));
-      // A panel with an automatic diameter must not show a different cage.
-      const size = args.octc && args.structure !== "drum" ? requiredCage(args.contact) : undefined;
-      if (web && size) {
-        const panel = readSelectorPanel({ web }, { includeUpdateCheck: false });
-        if (panel.modelExport !== result.modelExport ||
-            (Array.isArray(panel.alts) && panel.alts.some((alt: string) => !fitsCage(alt, size)))) web = "";
-      }
+      const web = selectionPanelHash(args, result);
       const out = asResult(result, { ...result, web, lang });
       // A second, small text block with the page form: Claude Code's sidebar
       // hook reads it (plugins/oltc-selector/sidebar), as a host may pass the

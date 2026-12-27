@@ -35,6 +35,7 @@ import {
   type FormState,
 } from "./formState";
 import { encodeForm } from "./formUrl";
+import { cageCoverage, normOctcContact, octcContactPositions, requiredCage } from "./octcRules";
 
 /** Usual rated voltage (kV) of each Um class, for a CLI call that gave only Um. */
 const RATED_FOR_UM: Record<number, number> = {
@@ -181,15 +182,16 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     if (valid) f = patchInput(f, "preferStructure", args.structure);
   }
   if (args.series) f = patchInput(f, "octcSeries", args.series);
-  // The page has no contact field: it follows the ± range (6x5 = five positions, ±2).
-  const contact = args.contact?.trim().match(/^\d+[x×*✕](\d+)/i);
-  if (args.octc && contact) {
-    const pos = Number(contact[1]);
-    if (pos >= 2) {
-      const plus = Math.ceil((pos - 1) / 2);
-      const minus = Math.floor((pos - 1) / 2);
-      f = commitRange(f, plus, minus, args.stepPct ?? f.stepPercentPct);
+  if (args.octc && args.contact) {
+    // A fixed contact is a constraint. Its capacity cannot overwrite a stated range.
+    const code = normOctcContact(args.contact);
+    if (args.positions == null && !given("pm") && !args.range) {
+      const pos = args.structure === "drum" ? octcContactPositions(code) : cageCoverage(code);
+      if (pos >= 2) {
+        f = commitRange({ ...f, pm: "" }, Math.ceil((pos - 1) / 2), Math.floor((pos - 1) / 2), f.stepPercentPct);
+      }
     }
+    f = patchInput(f, "octcContact", code + (requiredCage(args.contact) ?? ""));
   }
   // --grade is a choice under 绕组绝缘水平 again (2026-12-18).
   const insul: Array<[keyof CliArgs, Parameters<typeof patchInput>[1]]> = [

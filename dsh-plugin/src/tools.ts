@@ -11,7 +11,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { APP_VERSION } from "../../lib/appVersion";
-import { webHashFromArgv } from "../../lib/cliToForm";
 import { isNaming, type Naming } from "../../lib/domesticModel";
 import {
   EXPLAIN_DESCRIPTION,
@@ -21,7 +20,7 @@ import {
   runSelect,
   SELECT_DESCRIPTION,
   SELECT_SHAPE,
-  selectArgv,
+  selectionPanelHash,
   type SelectArgs,
 } from "../../lib/mcp";
 
@@ -103,7 +102,7 @@ export const selectTool: ToolDef = {
     const result = runSelect(a);
     // No panel link for a call the tool refused: the page would size the
     // form anyway and show a type the tool never gave (2026-12-12).
-    return { ...result, web: result.ok === false ? "" : webHashFromArgv(selectArgv(a)) };
+    return { ...result, web: selectionPanelHash(a, result) };
   },
 };
 

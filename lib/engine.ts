@@ -34,7 +34,7 @@ import {
   cageCoverage,
   isOctcSeries,
   normOctcContact,
-  requiredCage,
+  fixedCageFor,
   octcContactCode,
   octcContactPositions,
   octcPositionsAsked,
@@ -844,7 +844,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
       ["auto", "II", "IV", "V"].includes(input.octcSeries ?? "auto"),
   );
 
-  const wantStruct = input.preferStructure;
+  const fixedCage = fixedCageFor(input);
+  const wantStruct = fixedCage ? "cage" : input.preferStructure;
   // 2026-12-18 auto bench: a 20 kV autotransformer regulator (YNa0, 7.5 MVA)
   // was sold CVIII-350D/40.5, so compound types stay open up to Um 40.5 kV.
   // Above that the 200 kV limit across the tap winding still rules them out.
@@ -1082,7 +1083,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
               att.um,
               current,
               contact,
-              (input.preferStructure === "cage" ? requiredCage(input.octcContact) : undefined) ?? input.selectorSize ?? "auto",
+              fixedCage ?? input.selectorSize ?? "auto",
               needALi,
               needAPf,
               roman,
@@ -1616,6 +1617,12 @@ export function selectOltc(input: SelectInput): SelectOutput {
       return b.adequacyScore - a.adequacyScore;
     return b.confidence - a.confidence;
   });
+
+  if (fixedCage) {
+    const matching = final.filter(r => r.selectorSize === fixedCage);
+    // Keep only one reference for the failed duty review if the opening cannot be met.
+    final = matching.length ? matching : final.slice(0, 1);
+  }
 
   if (!final.length) {
     // Name the limit that blocks. Arc medium is a hard lock, so only the

@@ -81,6 +81,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "逐项核对已填耐压，标出待核和不适用的项目。",
         ] },
         { kind: "fix", items: [
+          "无载开关选型和面板复核均保留指定的触头规格和笼径。",
           "AI 选型插件复核型号和读取面板时，保留耐压疑点和未核项目。",
           "对地耐压超出所选范围时，列出超限项目和样本上限。",
           "只填对地雷电或工频耐压时，自动选型不再降低开关设备电压。",
@@ -707,6 +708,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Check entered withstands against ratings and see pending tests.",
         ] },
         { kind: "fix", items: [
+          "Off-circuit reviews retain the specified contact and cage size.",
           "Panel and type reviews retain input warnings and unchecked withstands.",
           "See which earth test exceeds the catalogue limit.",
           "A single earth withstand no longer lowers the automatic Um rating.",
@@ -1337,6 +1339,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "So sánh từng yêu cầu với định mức và xem mục cần xác nhận.",
         ] },
         { kind: "fix", items: [
+          "Kiểm tra bộ đổi nấc không điện giữ đúng tiếp điểm và cỡ lồng đã chọn.",
           "Khi đọc bảng hoặc kiểm tra mã máy, vẫn hiện cảnh báo và mục chưa kiểm tra.",
           "Xem phép thử với đất nào vượt giới hạn danh mục.",
           "Chỉ nhập LI hoặc AC với đất sẽ không làm giảm Um tự động.",
@@ -1965,6 +1968,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Compare cada requisito con su límite y vea qué falta por verificar.",
         ] },
         { kind: "fix", items: [
+          "En vacío se respetan el contacto y el tamaño de jaula indicados.",
           "Al revisar el panel o el modelo se indican dudas y ensayos sin verificar.",
           "Se indica qué ensayo a tierra supera el límite del catálogo.",
           "Indicar solo LI o AC a tierra ya no reduce el valor automático de Um.",
@@ -2595,6 +2599,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Her testi sınırıyla karşılaştırın ve bekleyen kontrolleri görün.",
         ] },
         { kind: "fix", items: [
+          "Gerilimsiz tiplerde belirtilen kontak ve kafes ölçüsü korunur.",
           "Panel ve tip kontrolünde uyarılar ve eksik testler korunur.",
           "Katalog sınırını aşan toprak testi ve sınırı gösterilir.",
           "Yalnızca toprak LI veya AC değeri girildiğinde otomatik Um düşmez.",
@@ -3223,6 +3228,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Bandingkan tiap syarat dengan batasnya dan lihat yang perlu diperiksa.",
         ] },
         { kind: "fix", items: [
+          "Pilihan tanpa beban mempertahankan kontak dan ukuran sangkar yang diminta.",
           "Peringatan dan uji yang belum diperiksa tetap ada saat meninjau tipe.",
           "Lihat uji ke tanah yang melampaui batas katalog.",
           "Mengisi LI atau AC ke tanah saja tidak lagi menurunkan Um otomatis.",

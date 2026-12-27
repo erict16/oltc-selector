@@ -13,7 +13,7 @@ import {
   stepCapacityKva,
   ratingCoversDuty,
 } from "./catalog";
-import { requiredCage, normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
+import { fixedCageFor, normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
 import { normalizeType, parseTypeString } from "./parseType";
 import { commercialTypeExists } from "./typeExists";
 import { toExport } from "./domesticModel";
@@ -297,10 +297,10 @@ export function reviewDuty(
       ? "coarse_fine"
       : "linear";
   const units = i.phases.length; // I / II / III
-  const requestedCage = cage ? requiredCage(i.octcContact) : undefined;
-  const cageMismatch = !!requestedCage && p.selectorSize !== requestedCage;
+  const requestedCage = fixedCageFor(i);
+  const cageMismatch = cage && !!requestedCage && p.selectorSize !== requestedCage;
   const incompatible = octc
-    ? cageMismatch || !s.mounting.includes(i.mounting) ||
+    ? cageMismatch || (!!requestedCage && !cage) || !s.mounting.includes(i.mounting) ||
       (!!i.preferStructure && i.preferStructure !== "auto" && s.structure !== i.preferStructure) ||
       (!!i.octcSeries && i.octcSeries !== "auto" && i.octcSeries !== p.phases) ||
       (!!i.octcContact && normOctcContact(i.octcContact) !== p.tapCode) ||
