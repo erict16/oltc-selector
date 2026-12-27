@@ -78,7 +78,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "imp", items: [
           "对地和绕组耐压可分别填写，点对地绝缘提醒即可补填缺项。",
-          "逐项对照要求和开关耐压，标出待核和不适用的项目。",
+          "逐项核对已填耐压，标出待核和不适用的项目。",
         ] },
         { kind: "fix", items: ["只填对地雷电或工频耐压时，自动选型不再降低开关设备电压。"] },
       ],
@@ -700,7 +700,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "imp", items: [
           "Enter earth and winding tests separately. Tap the alert to fill gaps.",
-          "Compare each test with its rating and see which checks are pending.",
+          "Check entered withstands against ratings and see pending tests.",
         ] },
         { kind: "fix", items: ["A single earth withstand no longer lowers the automatic Um rating."] },
       ],

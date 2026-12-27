@@ -118,13 +118,11 @@ export const controlClass = "row-control";
 
 export function Field({
   label,
-  hint,
   children,
   className,
   as = "label",
 }: {
   label: string;
-  hint?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   /** Rows with two controls must not use <label>: it would name only the first. */
@@ -164,7 +162,6 @@ export function Field({
             part
           ),
         )}
-        {hint}
       </span>
       <span className="row-value">
         <FieldLabelContext.Provider value={group ? labelId : null}>

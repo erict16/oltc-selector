@@ -2,6 +2,7 @@
 
 ## 3.6.3 (2026-12-28)
 
+- Shorten the kV preset list by two rows. Keep the rating comparison folded and only show it when withstands are entered.
 - Enter earth and winding withstands independently. Jump to the missing test from the result, compare requirements against the selected unit and follow pending checks on mobile.
 - Keep the automatic Um floor with only one earth test. Report missing, inapplicable, unverified, passing and failing insulation checks per candidate in selection and panel review.
 

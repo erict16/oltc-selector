@@ -1457,28 +1457,15 @@ html[data-theme="dark"] .result-dock {
   box-shadow: 0 -1px 0 var(--color-line), 0 -10px 30px rgb(0 0 0 / 0.45);
 }
 
-.earth-hint {
-  display: inline-flex;
-  gap: .2rem;
-  align-items: center;
-  margin-inline-start: .35rem;
-  font-size: .77rem;
-  white-space: nowrap;
-}
-.earth-hint, .dock-tag.dock-warning { color: var(--color-warn); }
+.dock-tag.dock-warning { color: var(--color-warn); }
 .row-pair input { scroll-margin-block: 1rem; }
 @media (max-width: 1023px) { .row-pair input { scroll-margin-block-start: 10rem; } }
 .row-reveal:focus-within { transition: none; }
-.result-badges button.result-data-note {
-  min-height: 2.125rem;
-  height: auto;
-  cursor: pointer;
-  padding-block: .375rem;
-}
+button.result-data-note { cursor: pointer; }
 button.result-data-note:hover { text-decoration: underline; }
 button.result-data-note:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .insulation-table {
-  margin: 0 clamp(1.25rem, 4vw, 2rem) 1rem;
+  margin: 0 2rem 1rem;
   font-size: .875rem;
   color: var(--color-ink-2);
 }
@@ -1505,9 +1492,7 @@ button.result-data-note:focus-visible { outline: 2px solid currentColor; outline
 .insulation-table [data-state="pass"] td:last-child { color: var(--color-ok); }
 .insulation-table :is([data-state="fail"],[data-state="unverified"]) td:last-child { color: var(--color-warn); }
 @media (max-width: 639px) {
-  .earth-hint { display: flex; margin: .2rem 0 0; }
-  .insulation-table { font-size: .8125rem; }
-  .result-badges button.result-data-note { min-height: 2.75rem; }
+  .insulation-table { margin-inline: 1rem; font-size: .8125rem; }
 }
 
 /* The reminder can come and go without moving the margin badge. */

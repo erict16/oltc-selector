@@ -154,12 +154,11 @@ export function ResultCard({
                     {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
                   </span>}
                   {sel.checkPrompt && <span className="plate-badge result-data-note">
-                    <ExclamationTriangleIcon width={15} height={15} aria-hidden />{sel.checkPrompt}
+                    <ExclamationCircleIcon width={15} height={15} aria-hidden />{sel.checkPrompt}
                   </span>}
                   {sel.earthPrompt && <button type="button" onClick={onEarth} className="plate-badge result-data-note">
-                    <ExclamationCircleIcon width={16} height={16} aria-hidden />
+                    <ExclamationCircleIcon width={15} height={15} aria-hidden />
                     {sel.earthPrompt}
-                    <ArrowRightIcon width={15} height={15} aria-hidden />
                   </button>}
                 </div>
                 <span className="no-print flex flex-wrap items-center gap-2">

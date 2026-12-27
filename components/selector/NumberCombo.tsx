@@ -100,7 +100,8 @@ export function NumberCombo({
       const input = boxRef.current?.querySelector("input");
       const list = listRef.current;
       if (!input || !list) return;
-      placeMenu(input, list);
+      // Leave room for the adjacent winding while choosing a voltage.
+      placeMenu(input, list, unit === "kV" ? 286 : undefined);
     };
     const onMove = (e?: Event) => {
       const list = listRef.current;
@@ -138,7 +139,7 @@ export function NumberCombo({
       window.removeEventListener("scroll", onMove, true);
       document.removeEventListener("pointerdown", outside);
     };
-  }, [open]);
+  }, [open, unit]);
 
   // Centred as the list opens, then only nudged; before paint, so the list
   // never shows its top first and jumps (2026-12-21 Eric).

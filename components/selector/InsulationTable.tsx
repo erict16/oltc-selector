@@ -14,7 +14,7 @@ export function InsulationTable({ lang, rows, model, input, earthUm }: {
   const lower = previous && internalInsulation(model.seriesId, previous);
   const active = rows.filter(r => r.id === "earth" || r.id === "a" ||
     rows.some(other => other.id === r.id && other.required));
-  if (!rows.length) return null;
+  if (!rows.some(r => r.required)) return null;
   const reason = lower && active.flatMap(r => {
     if (!r.required || r.state !== "pass" || r.id === "earth" || r.id === "a1") return [];
     const limit = lower[`${r.id}_${r.test === "LI" ? "li" : "pf"}`];

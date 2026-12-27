@@ -2,13 +2,11 @@
 
 import { useImperativeHandle, useRef, useState, type Ref } from "react";
 import { flushSync } from "react-dom";
-import { ExclamationCircleIcon } from "@heroicons/react/24/outline";
 import { isOctc as formIsOctc, type FormState } from "@/lib/formState";
 import { applicable, distances } from "@/lib/insulationReview";
 import { t, type Lang } from "@/lib/i18n";
 import type { SelectorSize } from "@/lib/types";
 import { DecimalInput, Field, FieldSelect, controlClass } from "./fields";
-import { insulationText } from "./insulationText";
 import type { FormActions } from "./useFormActions";
 
 export const GRADES: SelectorSize[] = ["B", "C", "D", "DE"];
@@ -18,7 +16,6 @@ type Props = {
   form: FormState;
   actions: FormActions;
   earthRef?: Ref<() => void>;
-  prompt?: string;
 };
 
 export function WithstandRows(props: Props) {
@@ -28,7 +25,7 @@ export function WithstandRows(props: Props) {
   </>;
 }
 
-function Group({ lang, form, actions, earth, earthRef, prompt }: Props & { earth: boolean }) {
+function Group({ lang, form, actions, earth, earthRef }: Props & { earth: boolean }) {
   const { input } = form;
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
@@ -52,11 +49,7 @@ function Group({ lang, form, actions, earth, earthRef, prompt }: Props & { earth
   }, [input.bilKv]);
 
   return <>
-    <Field label={t(lang, earth ? "earthInsul" : "windingInsul")}
-      hint={prompt ? <span className="earth-hint" title={prompt}>
-        <ExclamationCircleIcon width={15} height={15} aria-hidden />
-        {insulationText(lang).confirm}
-      </span> : null}>
+    <Field label={t(lang, earth ? "earthInsul" : "windingInsul")}>
       <FieldSelect className={controlClass} value={fill ? "fill" : "auto"} onChange={e => {
         const next = e.target.value === "fill";
         setOpen(next);

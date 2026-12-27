@@ -277,7 +277,7 @@ export function SelectorApp() {
           <div className="w-full">
 
           <div className="sheet">
-            <TransformerSection earthRef={earthRef} prompt={sel.earthPrompt} lang={lang} form={form} actions={actions} />
+            <TransformerSection earthRef={earthRef} lang={lang} form={form} actions={actions} />
             <CurrentSection lang={lang} form={form} actions={actions} />
             <RegulationSection lang={lang} form={form} actions={actions} sel={sel} />
             <SwitchSection lang={lang} form={form} actions={actions} />
