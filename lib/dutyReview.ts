@@ -14,7 +14,8 @@ import {
   ratingCoversDuty,
 } from "./catalog";
 import { requiredCage, normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
-import { maxStepVoltageForSeries, statedDistances } from "./engine";
+import { maxStepVoltageForSeries } from "./engine";
+import { statedDistances } from "./insulationRules";
 import { normalizeType, parseTypeString } from "./parseType";
 import { commercialTypeExists } from "./typeExists";
 import { toExport } from "./domesticModel";

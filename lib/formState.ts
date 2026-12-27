@@ -1,4 +1,4 @@
-import { missingEarth } from "./insulationReview";
+import { earthRequirement } from "./insulationRules";
 /**
  * The selector page's form as one value, and the transitions that change
  * more than one field at a time (read a tender line, switch 有载 / 无载,
@@ -9,7 +9,6 @@ import { missingEarth } from "./insulationReview";
  * winding's range, the OCTC ±2 on the way back to 有载). Each transition
  * here returns the whole next form; the page applies only what changed.
  */
-import { minFamilyEarthUm } from "./catalog";
 import { DEFAULT_WINDING_RATED_KV } from "./deriveUm";
 import { conflictingDuty } from "./transformer";
 import {
@@ -239,19 +238,7 @@ export function formSpec(f: FormState): TransformerSpec {
     stepFractionStated: f.stepStated === true,
     safetyK: f.safetyK,
     currentBasis: f.currentBasis,
-    ...(() => {
-      const fromWithstand =
-        f.input.mounting !== "reactor" && ((f.input.bilKv ?? 0) > 0 || (f.input.pfKv ?? 0) > 0)
-          ? minFamilyEarthUm(f.input.bilKv, f.input.pfKv, isOctc(f))
-          : null;
-      if (f.earthUm > 0 && fromWithstand != null) {
-        // Switch Um is the floor; higher transformer earth LI/AC raises it.
-        return { earthUmKv: Math.max(f.earthUm, fromWithstand) };
-      }
-      if (f.earthUm > 0) return { earthUmKv: f.earthUm };
-      if (fromWithstand != null) return { earthUmKv: fromWithstand, partialEarth: !!missingEarth(f.input.bilKv, f.input.pfKv) };
-      return {};
-    })(),
+    ...earthRequirement(f.earthUm, f.input.bilKv, f.input.pfKv, isOctc(f), f.input.mounting === "reactor"),
     ...(f.currentMode === "capacity" && f.osImaxA > 0 ? { statedMaxA: f.osImaxA } : {}),
     ...(f.currentMode === "capacity" && f.osUstV > 0 ? { statedStepV: f.osUstV } : {}),
     ...(f.market ? { market: f.market } : {}),

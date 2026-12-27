@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { coversInternal, internalInsulation, internalPeak, resolveSelectorSize } from "./catalog";
 import { runCli } from "./cli";
-import { selectOltc, statedDistances } from "./engine";
+import { selectOltc } from "./engine";
+import { statedDistances } from "./insulationRules";
 import { patchInput, setMounting } from "./formEdits";
 import {
   INITIAL_FORM,

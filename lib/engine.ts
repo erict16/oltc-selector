@@ -1,3 +1,5 @@
+import { candidateGrade, distancesText, familyEarthCoveringUms, gradeCautions,
+  hasInternalStress, statedDistances, type InsulationInput } from "./insulationRules";
 import {
   earthInsulationFor,
   FAMILY_MIN_RANK,
@@ -8,13 +10,10 @@ import {
   fixedInternalInsulation,
   internalPeak,
   type InternalNeed,
-  defaultSelectorSizeForUm,
   nearestCurrent,
   nearestUm,
   phaseToken,
-  resolveSelectorSize,
   resolveWslCageSize,
-  SIZE_ORDER,
   stepCapacityKva,
   wsgInternalWithstand,
   wslOperatingPositions,
@@ -110,90 +109,6 @@ function seriesTap(s: SeriesDef, tap: ResolvedTap, reg: Regulation): ResolvedTap
     reg === "reversing" &&
     (tap.positions === 13 || tap.positions === 15 || tap.positions === 17 || tap.positions === 19);
   return { ...tap, pitch, tapCode, standard: guideRow };
-}
-
-/** True when the user stated any internal withstand distance (a / b / c1 / c2). */
-function hasInternalStress(input: SelectInput): boolean {
-  return (
-    (input.acrossTapBilKv ?? 0) > 0 ||
-    (input.acrossTapPfKv ?? 0) > 0 ||
-    (input.insulBBilKv ?? 0) > 0 ||
-    (input.insulBPfKv ?? 0) > 0 ||
-    (input.insulC1BilKv ?? 0) > 0 ||
-    (input.insulC1PfKv ?? 0) > 0 ||
-    (input.insulC2BilKv ?? 0) > 0 ||
-    (input.insulC2PfKv ?? 0) > 0
-  );
-}
-
-/** Ums of `s` at or above `input.umKv` whose own brochure earth withstand covers bilKv/pfKv. */
-function familyEarthCoveringUms(s: SeriesDef, input: SelectInput): number[] {
-  const needBil = input.bilKv ?? 0;
-  const needPf = input.pfKv ?? 0;
-  const octc = isOctcSeries(s);
-  return [...s.umKv]
-    .sort((a, b) => a - b)
-    .filter((u) => {
-      if (u < input.umKv) return false;
-      if (needBil > 0 || needPf > 0) {
-        const e = earthInsulationFor(u, octc, s.id);
-        if (!e || e.bil < needBil || e.pf < needPf) return false;
-      }
-      return true;
-    });
-}
-
-/** The stated across-tap (a) pair, as the grade functions take it. */
-type InsulationInput = Pick<
-  SelectInput,
-  | "acrossTapBilKv"
-  | "acrossTapPfKv"
-  | "insulBBilKv"
-  | "insulBPfKv"
-  | "insulC1BilKv"
-  | "insulC1PfKv"
-  | "insulC2BilKv"
-  | "insulC2PfKv"
->;
-
-/**
- * Stated b / c1 / c2 that exist on this unit. b and c2 are between phases
- * (II and III units; a single-phase unit has neither). c1 and c2 sit on the
- * coarse change-over selector (coarse / fine only, brochure Fig. 6 / 7).
- */
-export function statedDistances(
-  input: InsulationInput,
-  phases: string | undefined,
-  regulation: SelectInput["regulation"] | undefined,
-): InternalNeed {
-  const multiPhase = phases === "III" || phases === "II";
-  const coarse = regulation === "coarse_fine";
-  const pair = (li?: number, pf?: number) =>
-    (li ?? 0) > 0 || (pf ?? 0) > 0 ? { li: li ?? 0, pf: pf ?? 0 } : undefined;
-  const need: InternalNeed = {};
-  const b = multiPhase ? pair(input.insulBBilKv, input.insulBPfKv) : undefined;
-  const c1 = coarse ? pair(input.insulC1BilKv, input.insulC1PfKv) : undefined;
-  const c2 =
-    multiPhase && coarse ? pair(input.insulC2BilKv, input.insulC2PfKv) : undefined;
-  if (b) need.b = b;
-  if (c1) need.c1 = c1;
-  if (c2) need.c2 = c2;
-  return need;
-}
-
-/** "b LI 350 / AC 82, c1 LI 520" for the reason line; "" when none. */
-function distancesText(need: InternalNeed, li: string, ac: string): string {
-  return (["b", "c1", "c2"] as const)
-    .filter((d) => need[d])
-    .map((d) => {
-      const v = need[d]!;
-      const parts = [
-        (v.li ?? 0) > 0 ? `${li} ${v.li}` : "",
-        (v.pf ?? 0) > 0 ? `${ac} ${v.pf}` : "",
-      ].filter(Boolean);
-      return `${d} ${parts.join(" / ")}`;
-    })
-    .join(", ");
 }
 
 function formatUmToken(
@@ -365,7 +280,7 @@ function adequacyScore(
       score -= 2000;
     }
     if (
-      hasInternalStress(input) &&
+      hasInternalStress(input, unitCount > 1 ? "I" : input.phases) &&
       !s.usesSelectorSize &&
       !fixedInternalInsulation(s.id, um, input.connection === "D" ? "D" : "Y", pitch)
     ) {
@@ -820,64 +735,6 @@ function noFitReasons(
   return { en, zh };
 }
 
-/** Grade limits and commercial defaults are evaluated for the actual candidate. */
-function candidateGrade(input: SelectInput, s: SeriesDef, att: Attempt) {
-  const octc = isOctcSeries(s);
-  // 2026-11-04 r2 ORDERS-1: a 330 kV-class neutral at Um ≤ 126 was sold one
-  // grade above the Um default on 5 of 6 reference designs (400 kV 126D,
-  // 440 kV and 330 kV 72.5C; 126C on one). Held
-  // out: fit on 2025 it gains 8 / loses 0 on 2026; fit on 2026 it nets +1 on 2025.
-  const umDefault = defaultSelectorSizeForUm(att.um);
-  const moreNeed = statedDistances(input, att.phases, input.regulation);
-  const classBump =
-    !octc &&
-    s.usesSelectorSize &&
-    // An autotransformer passes tapWindingKv only for a neutral tap.
-    (input.tapWindingKv ?? 0) >= 330 &&
-    // 2026-12-21 reference lists 2007–2026: 330–500 kV star neutrals at
-    // Um 170 went D or DE on 58 of 65 units (C on 5), as 126 went D.
-    att.um <= 170 + 0.1 &&
-    // One stated value alone does not settle the grade (ENGINE-1).
-    !((input.acrossTapBilKv ?? 0) > 0 && (input.acrossTapPfKv ?? 0) > 0)
-      ? SIZE_ORDER[SIZE_ORDER.indexOf(umDefault) + 1]
-      : undefined;
-  // 2026-11-04 r3 ORDERS-11: Turkish buyers take 72.5C on star neutrals of
-  // 110 kV class and up (sold 25 of 26 row groups; one took B).
-  // Buyer practice, not a limit: the B string stays in the alternatives.
-  const trBump =
-    !octc &&
-    !classBump &&
-    s.usesSelectorSize &&
-    (input.market ?? "").trim().toUpperCase() === "TR" &&
-    input.connection === "Y" &&
-    input.transformerKind !== "auto" &&
-    (input.tapWindingKv ?? 0) >= 110 &&
-    att.um <= 72.5 + 0.1 &&
-    !((input.acrossTapBilKv ?? 0) > 0 && (input.acrossTapPfKv ?? 0) > 0) &&
-    // 2026-11-04 final ENGINE-11: one stated value above what B withstands
-    // (LI 350 > 265) sets C from the stress, not from practice: no
-    // "B also fits" caution and no B copy.
-    coversAcrossTap(umDefault, input.acrossTapBilKv ?? 0, input.acrossTapPfKv ?? 0, s.id, moreNeed)
-      ? SIZE_ORDER[SIZE_ORDER.indexOf(umDefault) + 1]
-      : undefined;
-  const gradePick =
-    !octc && s.usesSelectorSize
-      ? resolveSelectorSize(
-          att.um,
-          input.selectorSize ?? "auto",
-          input.acrossTapBilKv,
-          input.acrossTapPfKv,
-          s.id,
-          // The stated a may lower the grade where no phase-to-phase gap
-          // matters (2026-11-04 GRADE-2). Stated b / c1 / c2 only raise it.
-          att.phases === "I" || (att.phases === "III" && input.connection === "Y"),
-          classBump ?? trBump,
-          moreNeed,
-        )
-      : null;
-  return { umDefault, moreNeed, classBump, trBump, gradePick };
-}
-
 export function selectOltc(input: SelectInput): SelectOutput {
   const errorsEn: string[] = [];
   const errorsZh: string[] = [];
@@ -1182,7 +1039,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
           a1Short = true;
           continue;
         }
-        const { umDefault, moreNeed, classBump, trBump, gradePick } = candidateGrade(input, s, att);
+        const grade = candidateGrade(input, s, att);
+        const { umDefault, moreNeed, gradePick } = grade;
         if (gradePick && gradePick.size == null) {
           // Above DE on this Um: do not hand back a grade that does not cover.
           acrossTapShort = true;
@@ -1208,7 +1066,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           !octc && !s.usesSelectorSize
             ? fixedInternalInsulation(s.id, att.um, conn === "D" ? "D" : "Y", tap.pitch)
             : null;
-        if (fixedTable && hasInternalStress(input)) {
+        if (fixedTable && hasInternalStress(input, att.phases)) {
           const fullNeed: InternalNeed = {
             ...moreNeed,
             ...((input.acrossTapBilKv ?? 0) > 0 || (input.acrossTapPfKv ?? 0) > 0
@@ -1493,74 +1351,9 @@ export function selectOltc(input: SelectInput): SelectOutput {
             cautionsZh.push(`${from} kV 级没有满足此工况的型号，开关设备电压已自动上靠到 ${att.um} kV。`);
           }
         }
-        if (gradePick?.raisedFrom) {
-          cautionsEn.push(
-            `Selector grade automatically raised from ${gradePick.raisedFrom} to ${selectorSize} to meet the insulation requirements.`,
-          );
-          cautionsZh.push(
-            `选择器等级已按绝缘要求自动由 ${gradePick.raisedFrom} 级升为 ${selectorSize} 级。`,
-          );
-        }
-        // 2026-11-04 r3 ENGINE-10: the class caution only for the class step; a
-        // grade above it comes from the stated stress (LI 500 gave DE, not D).
-        const gradeAuto =
-          !gradePick?.raisedFrom && (input.selectorSize ?? "auto") === "auto";
-        if (gradeAuto && classBump && selectorSize === classBump) {
-          cautionsEn.push(
-            `Selector grade automatically raised to ${selectorSize} for a tapped winding of 330 kV class or above.`,
-          );
-          cautionsZh.push(`调压绕组为 330 kV 级及以上，选择器等级已自动上调为 ${selectorSize} 级。`);
-        } else if (
-          gradeAuto &&
-          classBump &&
-          ((input.acrossTapBilKv ?? 0) > 0 || (input.acrossTapPfKv ?? 0) > 0) &&
-          SIZE_ORDER.indexOf(selectorSize) > SIZE_ORDER.indexOf(classBump)
-        ) {
-          // Without the class step the reason line already names the stress.
-          const li = input.acrossTapBilKv ?? 0;
-          const ac = input.acrossTapPfKv ?? 0;
-          const en = [li > 0 ? `LI ${li}` : "", ac > 0 ? `AC ${ac}` : ""].filter(Boolean).join(" / ");
-          cautionsEn.push(
-            `Selector grade ${selectorSize} selected from the specified across-tap withstand (${en} kV; 330 kV class alone gives ${classBump}).`,
-          );
-          cautionsZh.push(`选择器按给定的调压绕组间耐压定为 ${selectorSize} 级，330 kV 级已上调为 ${classBump} 级。`);
-        }
-        const trRaise = gradeAuto && trBump != null && selectorSize === trBump;
-        if (trRaise) {
-          cautionsEn.push(
-            `Selector grade automatically set to ${selectorSize} per Turkish 110 kV neutral practice (grade ${umDefault} also meets the duty).`,
-          );
-          cautionsZh.push(
-            `按土耳其 110 kV 级惯例，选择器等级已自动取 ${selectorSize} 级（${umDefault} 级也满足）。`,
-          );
-        }
-        // 2026-11-04 r2 ENGINE-1: a grade below the Um default rests on the stated values.
-        if (gradePick?.loweredFrom) {
-          cautionsEn.push(
-            `Selector grade ${selectorSize} selected from the specified across-tap insulation, below the standard grade ${gradePick.loweredFrom} for Um ${att.um} kV.`,
-          );
-          cautionsZh.push(
-            `选择器按调压绕组间绝缘取 ${selectorSize} 级，低于开关设备电压 ${att.um} kV 默认的 ${gradePick.loweredFrom} 级。`,
-          );
-        }
-        // #109: a grade picked by hand below the Um default is kept, but said.
-        // The screen shows only the type, so 252C read as the program's choice.
-        const typedGrade = input.selectorSize && input.selectorSize !== "auto" ? input.selectorSize : null;
-        if (
-          !octc &&
-          s.usesSelectorSize &&
-          typedGrade &&
-          !gradePick?.raisedFrom &&
-          SIZE_ORDER.indexOf(selectorSize) < SIZE_ORDER.indexOf(umDefault) &&
-          !((input.acrossTapBilKv ?? 0) > 0 && (input.acrossTapPfKv ?? 0) > 0)
-        ) {
-          cautionsEn.push(
-            `Manually selected selector grade ${selectorSize} is below the standard grade ${umDefault} for Um ${att.um} kV.`,
-          );
-          cautionsZh.push(
-            `选择器等级 ${selectorSize} 级为手动指定，低于开关设备电压 ${att.um} kV 常规的 ${umDefault} 级。`,
-          );
-        }
+        const gradeNotes = gradeCautions(input, att.um, grade, selectorSize);
+        cautionsEn.push(...gradeNotes.en);
+        cautionsZh.push(...gradeNotes.zh);
         if (
           !octc &&
           !s.usesSelectorSize &&
@@ -1726,7 +1519,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           connection: conn,
           umKv: att.um,
           selectorSize,
-          gradeFromUm: !!gradePick && gradeAuto && selectorSize === umDefault,
+          gradeFromUm: gradeNotes.fromUm,
           umToken,
           tapCode,
           regulation: input.regulation,
@@ -1756,7 +1549,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           confidence,
           adequacyScore: score,
         });
-        if (trRaise) trRaised.set(results[results.length - 1]!, umDefault);
+        if (gradeNotes.trRaise) trRaised.set(results[results.length - 1]!, umDefault);
         }
       }
     }
