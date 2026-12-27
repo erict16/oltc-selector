@@ -223,3 +223,22 @@ export function gradeCautions(input: SelectInput, um: number,
   }
   return { en: cautionsEn, zh: cautionsZh, trRaise, fromUm: !!gradePick && gradeAuto && selectorSize === umDefault };
 }
+
+/** Report only limits exceeded across the entire eligible family scope.
+ * A missing rating or a combination of individually valid values is not proof of excess. */
+export function earthExcess(families: SeriesDef[], input: SelectInput) {
+  const ratings = families.flatMap(s => s.umKv.map(u => earthInsulationFor(u, isOctcSeries(s), s.id)));
+  if (!ratings.length || ratings.some(r => !r)) return [];
+  const maxLi = Math.max(...ratings.map(r => r!.bil));
+  const maxAc = Math.max(...ratings.map(r => r!.pf));
+  const errors = [];
+  if (input.bilKv && input.bilKv > maxLi) errors.push({
+    en: `Earth LI ${input.bilKv} kV exceeds the catalogue limit of ${maxLi} kV.`,
+    zh: `对地雷电冲击要求 ${input.bilKv} kV，超过所选范围的样本上限 ${maxLi} kV。`,
+  });
+  if (input.pfKv && input.pfKv > maxAc) errors.push({
+    en: `Earth AC ${input.pfKv} kV exceeds the catalogue limit of ${maxAc} kV.`,
+    zh: `对地工频耐压要求 ${input.pfKv} kV，超过所选范围的样本上限 ${maxAc} kV。`,
+  });
+  return errors;
+}

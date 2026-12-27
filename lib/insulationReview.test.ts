@@ -51,6 +51,25 @@ describe("insulation at the selected unit", () => {
       ]));
     }
   });
+  it("identifies the limiting earth test even when an oil family has higher ratings", () => {
+    const r = formSelectInput(INITIAL_FORM);
+    if (!r.ok) throw Error("bad duty");
+    const out = selectOltc({ ...r.input, mounting: "on_tank", bilKv: 351, pfKv: 140 });
+    expect(out.ok).toBe(false);
+    expect(out.errorsZh).toEqual([expect.stringMatching(/雷电.*351.*350/)]);
+  });
+  it("holds the VCM a thresholds across three earth classes (243 combinations)", () => {
+    for (const [bilKv, pfKv, um] of [[550, 230, 126], [750, 325, 170], [1050, 460, 252]]) {
+      for (const li of [264, 265, 266, 349, 350, 351, 459, 460, 461]) {
+        for (const ac of [49, 50, 51, 81, 82, 83, 104, 105, 106]) {
+          const grade = li <= 265 && ac <= 50 ? "B" : li <= 350 && ac <= 82 ? "C"
+            : li <= 460 && ac <= 105 ? "D" : "DE";
+          const { model } = choose({ bilKv, pfKv, acrossTapBilKv: li, acrossTapPfKv: ac });
+          expect(model, `Um ${um}, a ${li}/${ac}`).toContain(`CM2I-500/${um}${grade}-`);
+        }
+      }
+    }
+  });
   it("marks the precise failing test when reviewing an existing unit", () => {
     const duty = { iu: 200, um: 170, conn: "Y", pm: 8, reg: "W", across_li: 351, across_ac: 82 } as const;
     expect(explainType("CM2III-500Y/170C-10193W", "zh", duty)).toMatchObject({

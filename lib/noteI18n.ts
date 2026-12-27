@@ -35,6 +35,15 @@ const REVIEW_ITEM: Record<keyof Tr, Array<[string, string]>> = {
 
 const RULES: Rule[] = [
   [
+    /^Earth (LI|AC) ([\d.]+) kV exceeds the catalogue limit of ([\d.]+) kV\.$/,
+    ([, test, need, limit]) => ({
+      vi: `${test} với đất ${need} kV vượt giới hạn danh mục ${limit} kV.`,
+      es: `${test} a tierra de ${need} kV supera el límite de catálogo de ${limit} kV.`,
+      tr: `Toprak ${test} değeri ${need} kV, katalog sınırı olan ${limit} kV değerini aşıyor.`,
+      id: `${test} ke tanah ${need} kV melebihi batas katalog ${limit} kV.`,
+    }),
+  ],
+  [
     /^Variable flux: sized on the worst tap; check the maker's table\.$/,
     () => ({
       vi: `Từ thông biến thiên: tính theo nấc bất lợi nhất; hãy đối chiếu bảng nấc của nhà sản xuất.`,

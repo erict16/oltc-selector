@@ -1,4 +1,4 @@
-import { candidateGrade, distancesText, familyEarthCoveringUms, gradeCautions,
+import { candidateGrade, distancesText, earthExcess, familyEarthCoveringUms, gradeCautions,
   hasInternalStress, statedDistances, type InsulationInput } from "./insulationRules";
 import {
   earthInsulationFor,
@@ -809,6 +809,12 @@ export function selectOltc(input: SelectInput): SelectOutput {
   // Earth BIL / PF above the Um class is a higher Um, not a stronger grade.
   // Checked against each candidate family's own brochure earth table.
   if ((input.bilKv ?? 0) > 0 || (input.pfKv ?? 0) > 0) {
+    const scope = candidates.filter(s => (!input.preferVacuum || s.vacuum) &&
+      (!input.preferStructure || input.preferStructure === "auto" || s.structure === input.preferStructure));
+    const excess = earthExcess(scope, input);
+    if (excess.length) return {
+      ok: false, results: [], errorsEn: excess.map(e => e.en), errorsZh: excess.map(e => e.zh),
+    };
     const anyEarth = candidates.some((s) => familyEarthCoveringUms(s, input).length > 0);
     if (!anyEarth) {
       return {
