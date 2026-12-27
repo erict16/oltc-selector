@@ -92,3 +92,18 @@ describe("off-circuit panel constraints", () => {
     expect(panel(duty).ok).toBe(false);
   });
 });
+
+describe("panel input integrity", () => {
+  it.each(["", "unknown=1", "mva=63&eli=invalid", "mva=63&eli=550&eli=250", "kd=auto&tap=line_end",
+    "mva=63&oc=bad", "mva=63&" + "x".repeat(6000)])("rejects unreadable or ambiguous panel data %#", web => {
+    for (const lang of ["en", "zh"] as const) {
+      expect(readSelectorPanel({ web, lang })).toMatchObject({
+        ok: false, model: null, errors: [expect.stringMatching(lang === "en" ? /panel/i : /面板/)],
+      });
+    }
+  });
+  it("keeps explicit defaults and old forms with extra query keys readable", () => {
+    expect(readSelectorPanel({ web: "default" }).ok).toBe(true);
+    expect(readSelectorPanel({ web: "#mva=63&unknown=1" }).model).toBe(readSelectorPanel({ web: "mva=63" }).model);
+  });
+});

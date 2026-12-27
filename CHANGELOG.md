@@ -2,6 +2,7 @@
 
 ## 3.6.3 (2026-12-28)
 
+- Reject unreadable or duplicate panel parameters instead of returning a type based on default values.
 - Preserve the specified off-circuit contact and cage in both plugins. A fixed opening now constrains alternatives in the engine.
 - Keep suspect input values, excluded insulation tests and unverified ratings visible when reading a panel or reviewing an existing type.
 - Shorten the kV preset list by two rows. Keep the rating comparison folded and only show it when withstands are entered.

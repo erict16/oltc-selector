@@ -168,7 +168,7 @@ const INPUT: InputSpec = {
   positions: ["ps", optional(num(199))],
   plusMinusSteps: ["pms", optional(num(99))],
   midPositions: ["mid", optional(oneOfNum(0, 1, 3))],
-  octcContact: ["oc", optional(text(/^[0-9A-Za-z]{1,12}$/))],
+  octcContact: ["oc", optional(text(/^\d{1,5}x\d{1,5}[A-E]?$/i))],
   octcSeries: ["os", optional(oneOf("auto", "II", "IV", "V", "VI", "VII", "VIII"))],
   // A read line with ±1…±3 holds pitch 4, 6 or 8, outside the brochure's type.
   pitch: ["pt", optional(oneOfNum(4, 6, 8, 10, 12, 14, 16, 18)) as Codec<SelectInput["pitch"]>],
@@ -235,45 +235,44 @@ function plausible(f: FormState): boolean {
   return true;
 }
 
-/**
- * The form a hash stands for. Unknown keys are ignored; a known key with a
- * value that cannot be read, or a form the page could not have made, gives the
- * default form. Returns INITIAL_FORM itself when the hash sets nothing.
- */
+/** The page tolerates unreadable fields in old links. */
 export function decodeForm(hash: string): DecodedForm {
+  return parseHash(hash, false) ?? DEFAULTS;
+}
+
+/** An agent must not report the default type after a missing or corrupt panel message. */
+export function decodePanelForm(hash: string): DecodedForm | null {
+  return hash === "default" ? DEFAULTS : parseHash(hash, true);
+}
+
+function parseHash(hash: string, strict: boolean): DecodedForm | null {
   try {
-    if (typeof hash !== "string") return DEFAULTS;
+    if (typeof hash !== "string") return null;
     const raw = hash.startsWith("#") ? hash.slice(1) : hash;
-    if (!raw || raw.length > MAX_HASH) return DEFAULTS;
+    if (!raw || raw.length > MAX_HASH) return null;
     const p = new URLSearchParams(raw);
     const top: Record<string, unknown> = {};
     const input: Record<string, unknown> = {};
     let touched = false;
-    for (const k of Object.keys(TOP) as TopKey[]) {
-      const [short, codec] = TOP[k] as [string, Codec<unknown>];
-      const s = p.get(short);
-      if (s == null) continue;
-      const v = codec.dec(s);
-      if (v === BAD) continue;
-      top[k] = v;
-      touched = true;
+    for (const [schema, values] of [[TOP, top], [INPUT, input]] as const) {
+      for (const [k, [short, codec]] of Object.entries(schema)) {
+        const s = p.get(short);
+        if (s == null) continue;
+        const v = codec.dec(s);
+        if (strict && (v === BAD || p.getAll(short).length !== 1)) return null;
+        if (v === BAD) continue;
+        values[k] = v;
+        touched = true;
+      }
     }
-    for (const k of Object.keys(INPUT) as InputKey[]) {
-      const [short, codec] = INPUT[k] as [string, Codec<unknown>];
-      const s = p.get(short);
-      if (s == null) continue;
-      const v = codec.dec(s);
-      if (v === BAD) continue;
-      input[k] = v;
-      touched = true;
-    }
-    if (!touched) return DEFAULTS;
+    if (!touched) return null;
     let form: FormState = {
       ...INITIAL_FORM,
       ...(top as Partial<FormState>),
       input: { ...INITIAL_FORM.input, ...(input as Partial<SelectInput>) },
     };
-    if (!plausible(form)) return DEFAULTS;
+    if (!plausible(form)) return null;
+    if (strict && form.input.octcContact && form.input.dutyKind !== "octc") return null;
     let line = (p.get(LINE_KEY) ?? "").trim();
     if (line.length > MAX_LINE) line = "";
     if (line) {
@@ -283,6 +282,6 @@ export function decodeForm(hash: string): DecodedForm {
     }
     return { form, line };
   } catch {
-    return DEFAULTS;
+    return null;
   }
 }

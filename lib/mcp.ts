@@ -19,7 +19,7 @@ import { bothNames, displayModel, isNaming, toExport, type Naming } from "./dome
 import { webHashFromArgv } from "./cliToForm";
 import { selectOltc } from "./engine";
 import { formSelectInput } from "./formState";
-import { decodeForm } from "./formUrl";
+import { decodePanelForm } from "./formUrl";
 import { updateField } from "./mcpUpdate";
 import { APP_VERSION } from "./appVersion";
 import { octcContactPositions } from "./octcRules";
@@ -504,7 +504,16 @@ export function readSelectorPanel(
   const { includeUpdateCheck = true } = opts;
   const lang: Lang = args.lang === "en" ? "en" : "zh";
   const naming: Naming = isNaming(args.naming) ? args.naming : lang === "en" ? "export" : "domestic";
-  const { form } = decodeForm(args.web === "default" ? "" : args.web.replace(/^#/, ""));
+  const decoded = decodePanelForm(args.web);
+  if (!decoded) {
+    return {
+      ok: false, version: APP_VERSION, model: null, naming, lang,
+      errors: [lang === "en" ? "Invalid panel data. Send the form again from the panel." : "面板参数无效，请从面板重新发送。"],
+      disclaimer: DISCLAIMER[lang],
+      ...(includeUpdateCheck ? updateField(APP_VERSION) : {}),
+    };
+  }
+  const { form } = decoded;
   const sized = formSelectInput(form);
   if (!sized.ok) {
     const why =
