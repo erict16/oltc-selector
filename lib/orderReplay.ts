@@ -436,28 +436,3 @@ export function replaySummary(rows: ReplayRow[] = runOrderReplay()) {
     engineBugFixed: 0,
   };
 }
-
-export function formatReplayMarkdown(rows: ReplayRow[]): string {
-  const lines = [
-    "# Order replay",
-    "",
-    "Shipped `selectOltc` on each QS/OS fixture.",
-    "",
-    "| id | tag | expected | #1 | next | pass |",
-    "|---|---|---|---|---|---|",
-  ];
-  for (const r of rows) {
-    const next = r.next.join(", ") || "—";
-    lines.push(
-      `| ${r.id} | ${r.tag} | \`${r.expected}\` | \`${r.actualPrimary}\` | ${next} | ${r.pass ? "pass" : "FAIL"} |`,
-    );
-  }
-  const failed = rows.filter((r) => !r.pass);
-  lines.push("");
-  lines.push(
-    failed.length
-      ? `Failed: ${failed.map((r) => r.id).join(", ")}`
-      : `All ${rows.length} replay rows passed.`,
-  );
-  return lines.join("\n") + "\n";
-}

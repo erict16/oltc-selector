@@ -307,7 +307,7 @@ export function parseVectorGroup(raw: string): { group: string; windings: Windin
     .replace(/(?<![A-Za-z])Y[oO0](?![A-Za-z0-9])/g, "YN")
     .replace(/[Δ△]/g, "D")
     .replace(/\b(YN|Yn|Y|D|ZN|Z)\s*-\s*(?=(?:yn|y|d|zn|z|YN|Yn|Y|D)\s*\d)/g, "$1")
-    .replace(/\b(YN|Y|D|ZN|Z)\s*\/\s*(YN|Y|D|ZN|Z)(?:\s*-\s*(\d{1,2}))?\b/g, (m: string, h: string, l: string, c?: string) =>
+    .replace(/\b(YN|Y|D|ZN|Z)\s*\/\s*(YN|Y|D|ZN|Z)(?:\s*-\s*(\d{1,2}))?\b/g, (_match: string, h: string, l: string, c?: string) =>
       h + l.toLowerCase() + (c ?? ""),
     )
     .replace(/\bYn(?=(?:yn|y|d|zn|z|a)\d)/g, "YN")

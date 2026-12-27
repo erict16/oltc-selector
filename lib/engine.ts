@@ -820,6 +820,64 @@ function noFitReasons(
   return { en, zh };
 }
 
+/** Grade limits and commercial defaults are evaluated for the actual candidate. */
+function candidateGrade(input: SelectInput, s: SeriesDef, att: Attempt) {
+  const octc = isOctcSeries(s);
+  // 2026-11-04 r2 ORDERS-1: a 330 kV-class neutral at Um ≤ 126 was sold one
+  // grade above the Um default on 5 of 6 reference designs (400 kV 126D,
+  // 440 kV and 330 kV 72.5C; 126C on one). Held
+  // out: fit on 2025 it gains 8 / loses 0 on 2026; fit on 2026 it nets +1 on 2025.
+  const umDefault = defaultSelectorSizeForUm(att.um);
+  const moreNeed = statedDistances(input, att.phases, input.regulation);
+  const classBump =
+    !octc &&
+    s.usesSelectorSize &&
+    // An autotransformer passes tapWindingKv only for a neutral tap.
+    (input.tapWindingKv ?? 0) >= 330 &&
+    // 2026-12-21 reference lists 2007–2026: 330–500 kV star neutrals at
+    // Um 170 went D or DE on 58 of 65 units (C on 5), as 126 went D.
+    att.um <= 170 + 0.1 &&
+    // One stated value alone does not settle the grade (ENGINE-1).
+    !((input.acrossTapBilKv ?? 0) > 0 && (input.acrossTapPfKv ?? 0) > 0)
+      ? SIZE_ORDER[SIZE_ORDER.indexOf(umDefault) + 1]
+      : undefined;
+  // 2026-11-04 r3 ORDERS-11: Turkish buyers take 72.5C on star neutrals of
+  // 110 kV class and up (sold 25 of 26 row groups; one took B).
+  // Buyer practice, not a limit: the B string stays in the alternatives.
+  const trBump =
+    !octc &&
+    !classBump &&
+    s.usesSelectorSize &&
+    (input.market ?? "").trim().toUpperCase() === "TR" &&
+    input.connection === "Y" &&
+    input.transformerKind !== "auto" &&
+    (input.tapWindingKv ?? 0) >= 110 &&
+    att.um <= 72.5 + 0.1 &&
+    !((input.acrossTapBilKv ?? 0) > 0 && (input.acrossTapPfKv ?? 0) > 0) &&
+    // 2026-11-04 final ENGINE-11: one stated value above what B withstands
+    // (LI 350 > 265) sets C from the stress, not from practice: no
+    // "B also fits" caution and no B copy.
+    coversAcrossTap(umDefault, input.acrossTapBilKv ?? 0, input.acrossTapPfKv ?? 0, s.id, moreNeed)
+      ? SIZE_ORDER[SIZE_ORDER.indexOf(umDefault) + 1]
+      : undefined;
+  const gradePick =
+    !octc && s.usesSelectorSize
+      ? resolveSelectorSize(
+          att.um,
+          input.selectorSize ?? "auto",
+          input.acrossTapBilKv,
+          input.acrossTapPfKv,
+          s.id,
+          // The stated a may lower the grade where no phase-to-phase gap
+          // matters (2026-11-04 GRADE-2). Stated b / c1 / c2 only raise it.
+          att.phases === "I" || (att.phases === "III" && input.connection === "Y"),
+          classBump ?? trBump,
+          moreNeed,
+        )
+      : null;
+  return { umDefault, moreNeed, classBump, trBump, gradePick };
+}
+
 export function selectOltc(input: SelectInput): SelectOutput {
   const errorsEn: string[] = [];
   const errorsZh: string[] = [];
@@ -1124,58 +1182,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           a1Short = true;
           continue;
         }
-        // 2026-11-04 r2 ORDERS-1: a 330 kV-class neutral at Um ≤ 126 was sold one
-        // grade above the Um default on 5 of 6 reference designs (400 kV 126D,
-        // 440 kV and 330 kV 72.5C; 126C on one). Held
-        // out: fit on 2025 it gains 8 / loses 0 on 2026; fit on 2026 it nets +1 on 2025.
-        const umDefault = defaultSelectorSizeForUm(att.um);
-        const moreNeed = statedDistances(input, att.phases, input.regulation);
-        const classBump =
-          !octc &&
-          s.usesSelectorSize &&
-          // An autotransformer passes tapWindingKv only for a neutral tap.
-          (input.tapWindingKv ?? 0) >= 330 &&
-          // 2026-12-21 reference lists 2007–2026: 330–500 kV star neutrals at
-          // Um 170 went D or DE on 58 of 65 units (C on 5), as 126 went D.
-          att.um <= 170 + 0.1 &&
-          // One stated value alone does not settle the grade (ENGINE-1).
-          !((input.acrossTapBilKv ?? 0) > 0 && (input.acrossTapPfKv ?? 0) > 0)
-            ? SIZE_ORDER[SIZE_ORDER.indexOf(umDefault) + 1]
-            : undefined;
-        // 2026-11-04 r3 ORDERS-11: Turkish buyers take 72.5C on star neutrals of
-        // 110 kV class and up (sold 25 of 26 row groups; one took B).
-        // Buyer practice, not a limit: the B string stays in the alternatives.
-        const trBump =
-          !octc &&
-          !classBump &&
-          s.usesSelectorSize &&
-          (input.market ?? "").trim().toUpperCase() === "TR" &&
-          input.connection === "Y" &&
-          input.transformerKind !== "auto" &&
-          (input.tapWindingKv ?? 0) >= 110 &&
-          att.um <= 72.5 + 0.1 &&
-          !((input.acrossTapBilKv ?? 0) > 0 && (input.acrossTapPfKv ?? 0) > 0) &&
-          // 2026-11-04 final ENGINE-11: one stated value above what B withstands
-          // (LI 350 > 265) sets C from the stress, not from practice: no
-          // "B also fits" caution and no B copy.
-          coversAcrossTap(umDefault, input.acrossTapBilKv ?? 0, input.acrossTapPfKv ?? 0, s.id, moreNeed)
-            ? SIZE_ORDER[SIZE_ORDER.indexOf(umDefault) + 1]
-            : undefined;
-        const gradePick =
-          !octc && s.usesSelectorSize
-            ? resolveSelectorSize(
-                att.um,
-                input.selectorSize ?? "auto",
-                input.acrossTapBilKv,
-                input.acrossTapPfKv,
-                s.id,
-                // The stated a may lower the grade where no phase-to-phase gap
-                // matters (2026-11-04 GRADE-2). Stated b / c1 / c2 only raise it.
-                att.phases === "I" || (att.phases === "III" && input.connection === "Y"),
-                classBump ?? trBump,
-                moreNeed,
-              )
-            : null;
+        const { umDefault, moreNeed, classBump, trBump, gradePick } = candidateGrade(input, s, att);
         if (gradePick && gradePick.size == null) {
           // Above DE on this Um: do not hand back a grade that does not cover.
           acrossTapShort = true;

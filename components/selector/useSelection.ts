@@ -77,7 +77,6 @@ export interface Selection {
   roomy: ReadonlySet<string>;
   duty: DutyBasis;
   /** The duty with no stated insulation class: what the rule alone gives. */
-  ruleDuty: DutyBasis;
   /** Through-current the capacity gives; null in current entry. */
   derivedA: number | null;
   /** Step voltage the tap % and rated kV give; null when they cannot. */
@@ -107,12 +106,14 @@ function selectionFor(
 ): Selection {
   let calcFailed = false;
   let held = false;
+  let computedDuty: DutyBasis | undefined;
   let need = false;
   let sized: SelectInput | null = null;
   let result: SelectOutput;
   try {
     const r = formSelectInput(form);
     if (r.ok) {
+      computedDuty = r.duty;
       sized = r.input;
       result = selectOltc(r.input);
     } else {
@@ -159,13 +160,13 @@ function selectionFor(
   const loose = primary != null && hasMargin(primary);
   const roomy = new Set(alts.filter(hasMargin).map((r) => r.model));
 
-  const duty = safe(() => deriveDuty(formSpec(form)), NO_DUTY);
+  const duty = computedDuty ?? safe(() => deriveDuty(formSpec(form)), NO_DUTY);
   const derivedA =
     form.currentMode === "capacity" && duty.ok && Number.isFinite(duty.dutyA) && duty.dutyA > 0
       ? duty.dutyA
       : null;
   const ustV = duty.ok && duty.stepV != null && duty.stepV > 0 ? duty.stepV : null;
-  const ruleDuty = safe(() => deriveDuty({ ...formSpec(form), earthUmKv: undefined }), NO_DUTY);
+  const ruleDuty = form.earthUm > 0 ? safe(() => deriveDuty({ ...formSpec(form), earthUmKv: undefined }), NO_DUTY) : duty;
   const sanityWarnings = safe(
     () =>
       checkInputSanity({
@@ -260,7 +261,6 @@ function selectionFor(
     insuranceId,
     roomy,
     duty,
-    ruleDuty,
     derivedA,
     ustV,
     cautions,

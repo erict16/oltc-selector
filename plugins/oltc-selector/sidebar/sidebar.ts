@@ -69,5 +69,5 @@ export const register: Register = on => {
       // No sidebar here: the text answer stands.
     }
     return ran
-  }).catch(($, e, next) => next(e))
+  }).catch((_$, e, next) => next(e))
 }
