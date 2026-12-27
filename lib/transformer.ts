@@ -112,6 +112,8 @@ export interface TransformerSpec {
    * transformer maker states it. Undefined = rule below.
    */
   earthUmKv?: number;
+  /** A single test sets a minimum, never evidence for lowering the automatic class. */
+  partialEarth?: boolean;
   /**
    * Max through-current the OS / maker states (A). Russian OS forms stop at
    * about −5/−6% (maximum-current tapping): 63 MVA 115 kV ±9×1.78% says
@@ -604,7 +606,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
           : 0;
     if (floor > 0) systemFloorKv = floor;
     // An IEC Um is its catalogue class: 123 is the 126 class, not below it.
-    if (catalogueClassOfUm(spec.earthUmKv) < floor - 0.01) {
+    if (!spec.partialEarth && catalogueClassOfUm(spec.earthUmKv) < floor - 0.01) {
       cautionsZh.push(`填写的开关设备电压 ${spec.earthUmKv} kV 低于该处系统等级 ${floor} kV，请核对订货规范。`);
       cautionsEn.push(`Specified insulation to earth (Um ${spec.earthUmKv} kV) is below the system class (Um ${floor} kV) at this tap position; verify against the order specification.`);
     }
@@ -624,7 +626,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
               ? undefined
               : Math.min(umKv, NEUTRAL_DEFAULT_UM)
             : umKv;
-    umKv = spec.earthUmKv;
+    umKv = spec.partialEarth ? Math.max(umKv, spec.earthUmKv) : spec.earthUmKv;
     umRule = "explicit";
     umAssumed = false;
   }

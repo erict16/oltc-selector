@@ -1,3 +1,4 @@
+import { insulationWarnings } from "./insulationReview";
 /**
  * MCP server for agent platforms that cannot run a shell (2026-12-10:
  * a transformer maker's intranet agent on a self-hosted model).
@@ -262,12 +263,11 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
     // Retain the stated-class reference for engineering, never a successful
     // recommendation or a panel link when a hard check failed.
     ...(outside ? outsideDuty(lang) : {}),
-    ...(dataWarnings.length
-      ? {
-          dataWarnings,
-          cautions: [...new Set([...dataWarnings, ...(extra.cautions ?? baseCautions)])],
-        }
-      : {}),
+    ...(dataWarnings.length ? { dataWarnings } : {}),
+    ...(dataWarnings.length || extra.review ? {
+      cautions: [...new Set([...dataWarnings, ...(extra.cautions ?? baseCautions),
+        ...insulationWarnings(extra.review?.insulation ?? [], lang === "zh")])],
+    } : {}),
     disclaimer: DISCLAIMER[lang],
     ...updateField(APP_VERSION),
   };
@@ -559,7 +559,7 @@ export function readSelectorPanel(
     umKv: sized.input.umKv,
     stepVoltageV: sized.input.stepVoltageV ?? null,
     why: best ? (lang === "en" ? best.reasonsEn : best.reasonsZh) : [],
-    cautions,
+    cautions: [...new Set([...cautions, ...insulationWarnings(review?.insulation ?? [], lang === "zh")])],
     errors: lang === "en" ? out.errorsEn : out.errorsZh,
     ...(review?.status === "outside" ? outsideDuty(lang) : {}),
     web: args.web,

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.6.3 (2026-12-28)
+
+- Keep the automatic Um floor with only one earth test. Report missing, inapplicable, unverified, passing and failing insulation checks per candidate in selection and panel review.
+
 ## 3.6.2 (2026-12-26)
 
 - AI selection plugin — Tested selection and existing-type review in 150 special cases covering withstands, tap location, construction and off-circuit cage diameter. [Selection test records](https://github.com/erict16/oltc-selector/issues/157).

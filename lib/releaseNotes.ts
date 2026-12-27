@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.6.3": { day: "2026-12-28" },
   "3.6.2": { day: "2026-12-26" },
   "3.6.1": { day: "2026-12-26" },
   "3.6.0": { day: "2026-12-25", image: "/changelog/v3.6.0.gif", size: [1280, 811] },
@@ -70,6 +71,14 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.6.3",
+      date: "2026-12",
+      title: "对地绝缘与选择器耐压校验",
+      groups: [
+        { kind: "fix", items: ["只填对地雷电或工频耐压时，自动选型不再降低开关设备电压。"] },
+      ],
+    },
     {
       version: "3.6.2",
       date: "2026-12",
@@ -680,6 +689,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.6.3",
+      date: "2026-12",
+      title: "Earth and selector withstand checks",
+      groups: [
+        { kind: "fix", items: ["A single earth withstand no longer lowers the automatic Um rating."] },
+      ],
+    },
     {
       version: "3.6.2",
       date: "2026-12",
@@ -1295,6 +1312,14 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.6.3",
+      date: "2026-12",
+      title: "Kiểm tra cách điện với đất và bộ chọn",
+      groups: [
+        { kind: "fix", items: ["Chỉ nhập LI hoặc AC với đất sẽ không làm giảm Um tự động."] },
+      ],
+    },
+    {
       version: "3.6.2",
       date: "2026-12",
       title: "Thử nghiệm tiện ích AI với 150 trường hợp đặc biệt",
@@ -1906,6 +1931,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.6.3",
+      date: "2026-12",
+      title: "Aislamiento a tierra y del selector",
+      groups: [
+        { kind: "fix", items: ["Indicar solo LI o AC a tierra ya no reduce el valor automático de Um."] },
+      ],
+    },
     {
       version: "3.6.2",
       date: "2026-12",
@@ -2521,6 +2554,14 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.6.3",
+      date: "2026-12",
+      title: "Toprak ve seçici yalıtım kontrolü",
+      groups: [
+        { kind: "fix", items: ["Yalnızca toprak LI veya AC değeri girildiğinde otomatik Um düşmez."] },
+      ],
+    },
+    {
       version: "3.6.2",
       date: "2026-12",
       title: "Yapay zekâ seçim eklentisi 150 özel durumda denendi",
@@ -3132,6 +3173,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.6.3",
+      date: "2026-12",
+      title: "Pemeriksaan isolasi ke tanah dan selektor",
+      groups: [
+        { kind: "fix", items: ["Mengisi LI atau AC ke tanah saja tidak lagi menurunkan Um otomatis."] },
+      ],
+    },
     {
       version: "3.6.2",
       date: "2026-12",

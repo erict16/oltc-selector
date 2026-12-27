@@ -1,3 +1,4 @@
+import { missingEarth } from "./insulationReview";
 import { cliErrorLines } from "./cliErrorsZh";
 import { APP_VERSION } from "./appVersion";
 import { parseDecimal } from "./decimal";
@@ -1083,6 +1084,7 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     safetyK: args.k != null && args.k > 0 ? args.k : args.basis === "rated" ? 1.2 : 1.0,
     currentBasis: args.basis === "rated" ? "rated" : "lowest_tap",
     ...(earth != null ? { earthUmKv: earth } : {}),
+    partialEarth: !args.earthUm && !args.um && !!missingEarth(args.earthLi, args.earthAc),
     ...(args.osImax != null && args.osImax > 0 ? { statedMaxA: args.osImax } : {}),
     // --ust used to replace Ust after deriveDuty: basis.stepV disagreed (D3).
     ...(args.ust != null && args.ust > 0 ? { statedStepV: args.ust } : {}),

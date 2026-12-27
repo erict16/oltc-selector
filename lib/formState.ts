@@ -1,3 +1,4 @@
+import { missingEarth } from "./insulationReview";
 /**
  * The selector page's form as one value, and the transitions that change
  * more than one field at a time (read a tender line, switch 有载 / 无载,
@@ -248,7 +249,7 @@ export function formSpec(f: FormState): TransformerSpec {
         return { earthUmKv: Math.max(f.earthUm, fromWithstand) };
       }
       if (f.earthUm > 0) return { earthUmKv: f.earthUm };
-      if (fromWithstand != null) return { earthUmKv: fromWithstand };
+      if (fromWithstand != null) return { earthUmKv: fromWithstand, partialEarth: !!missingEarth(f.input.bilKv, f.input.pfKv) };
       return {};
     })(),
     ...(f.currentMode === "capacity" && f.osImaxA > 0 ? { statedMaxA: f.osImaxA } : {}),

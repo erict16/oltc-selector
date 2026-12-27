@@ -1,3 +1,4 @@
+import { compareInsulation, type Limits } from "./insulationReview";
 import {
   SERIES,
   wsgInternalWithstand,
@@ -249,10 +250,11 @@ export function reviewDuty(
   check("kVA", (i.stepVoltageV * i.throughCurrentA) / 1000, kva);
   if (!assumedUm) check("Um", i.umKv, p.umKv);
   check("systemUm", opts.systemFloorKv, p.umKv);
+  const limits: Limits = { earth: earth ? { li: earth.bil, pf: earth.pf } : null };
   check("AC", i.pfKv, earth?.pf);
   check("LI", i.bilKv, earth?.bil);
   const a1Lim = a1Withstand(s.id, p.currentA);
-  const hasA1Need = (i.insulA1BilKv ?? 0) > 0 || (i.insulA1PfKv ?? 0) > 0;
+  limits.a1 = a1Lim;
   if (a1Lim) {
     check("a1_LI", i.insulA1BilKv, a1Lim.li);
     check("a1_AC", i.insulA1PfKv, a1Lim.pf);
@@ -261,13 +263,19 @@ export function reviewDuty(
   // code, unlike the number of taps, must match exactly.
   check("taps", expected, taps, !octc);
   let internal = table && Object.keys(need).length ? coversInternalTable(table, need) : null;
-  if (octc && (need.a || need.b)) {
+  if (table) {
+    for (const key of ["a", "b", "c1", "c2"] as const) {
+      limits[key] = { li: table[`${key}_li`], pf: table[`${key}_pf`] };
+    }
+  }
+  if (octc) {
     const conn = p.connection === "D" ? "D" : "Y";
     const size = p.selectorSize as SelectorSize;
-    const limits = cage ? {
+    const octcLimits = cage ? {
       a: size ? wslAcrossTapWithstand(size, wslOperatingPositions(p.tapCode), p.umKv, p.currentA, p.phases) : null,
       b: size ? wslPhaseBWithstand(p.umKv, conn, p.phases, size) : null,
     } : wsgInternalWithstand(p.umKv, conn);
+    Object.assign(limits, octcLimits);
     const start = checks.length;
     let unknown = false;
     for (const key of ["a", "b"] as const) {
@@ -277,8 +285,10 @@ export function reviewDuty(
       check(key + "_LI", need[key].li, pair?.li);
       check(key + "_AC", need[key].pf, pair?.pf);
     }
-    internal = checks.slice(start).some(c => !c.pass) ? false : unknown ? null : true;
+    if (need.a || need.b) internal = checks.slice(start).some(c => !c.pass) ? false : unknown ? null : true;
   }
+  const insulation = compareInsulation(i, multi, limits);
+  const unverified = insulation.filter(r => r.state === "unverified");
   const special = !!expected && (octc ? !taps || taps < expected : taps !== expected);
   const nearLimit =
     i.throughCurrentA > p.currentA * 0.95 && i.throughCurrentA <= p.currentA;
@@ -289,7 +299,7 @@ export function reviewDuty(
   if (assumedUm || !i.pfKv || !i.bilKv || !earth || (opts.systemFloorKv ?? 0) > p.umKv) missing.add(2);
   if (
     internal === null ||
-    (hasA1Need && !a1Lim) ||
+    unverified.length > 0 ||
     !i.acrossTapBilKv ||
     !i.acrossTapPfKv ||
     (i.regulation === "coarse_fine" && (!i.insulC1BilKv || !i.insulC1PfKv)) ||
@@ -342,6 +352,7 @@ export function reviewDuty(
   return {
     status,
     checks,
+    insulation,
     internal,
     nearLimit,
     reference,
@@ -360,7 +371,9 @@ export function reviewDuty(
         id: "Periksa ketahanan isolasi internal",
       })[lang] : purposes[lang][n],
     })),
-    pending: ids.map((n) => phrases[lang][n]),
+    pending: [...ids.map((n) => phrases[lang][n]),
+      ...unverified.map(r => `${r.id} ${r.test} ${r.required} kV`),
+    ],
     request:
       ({
         zh: "请提供以下资料，以便我们核对分接开关：\n",
