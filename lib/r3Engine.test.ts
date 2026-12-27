@@ -56,14 +56,13 @@ describe("ENGINE-5 a contact written with its grade letter is read", () => {
     expect(first(["--iu", "800", "--um", "72.5", "--octc", "--contact", "12 x 11"])).toBe(want);
   });
 
-  it("5x2B and 6x5B keep their contact (5x2 is VIII)", () => {
-    expect(first("--iu 800 --um 72.5 --octc --contact 5x2B")).toBe(
-      first("--iu 800 --um 72.5 --octc --contact 5x2"),
-    );
-    expect(first("--iu 800 --um 72.5 --octc --contact 5x2B")).toMatch(/^WSLVIII-.*-5x2/);
-    expect(first("--iu 800 --um 72.5 --octc --contact 6x5B")).toBe(
-      first("--iu 800 --um 72.5 --octc --contact 6x5"),
-    );
+  it("preserves an explicit cage even when the contact alone allows a smaller one", () => {
+    // Contact geometry determines wiring. Only a bare contact permits resizing.
+    const duty = "--iu 800 --um 72.5 --octc --contact ";
+    expect(first(duty + "5x2")).toBe("WSLVIII-800/72.5-5x2A");
+    expect(first(duty + "5x2B")).toBe("WSLVIII-800/72.5-5x2B");
+    expect(first(duty + "6x5")).toBe("WSLIV-800Y/72.5-6x5A");
+    expect(first(duty + "6x5B")).toBe("WSLIV-800Y/72.5-6x5B");
     expect(octcContactCode({ ...base, octcContact: "12x11D" }, "wsl")).toBe("12x11");
     expect(octcRoman("Y", "5x2B")).toBe("VIII");
   });
