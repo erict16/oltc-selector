@@ -1608,7 +1608,7 @@ const signedPct = (x: number): string => `${x < 0 ? "−" : "+"}${Math.round(Mat
 function basisLineEn(d: DutyBasis): string {
   const div = d.currentDivisor === "three" ? "3" : "√3";
   const um =
-    d.umRule === "explicit"
+    d.earthFromTests ? `Um to earth ${d.umKv} (derived)` : d.umRule === "explicit"
       ? `Um to earth ${d.umKv} (stated)`
       : d.umRule === "neutral_assumed" || d.umRule === "neutral_full"
         ? `neutral Um ${d.umKv}`
@@ -1637,7 +1637,7 @@ function basisLineEn(d: DutyBasis): string {
 function basisLineZh(d: DutyBasis): string {
   const div = d.currentDivisor === "three" ? "3" : "√3";
   const um =
-    d.umRule === "explicit"
+    d.earthFromTests ? `对地 Um ${d.umKv}（推算）` : d.umRule === "explicit"
       ? `对地 Um ${d.umKv}（指定）`
       : d.umRule === "neutral_assumed" || d.umRule === "neutral_full"
         ? `中性点 Um ${d.umKv}`
@@ -1897,6 +1897,7 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
             actualUmKv: d.actualUmKv,
             umKv: d.umKv,
             umRule: d.umRule,
+            ...(d.earthFromTests ? { earthFromTests: d.earthFromTests } : {}),
             umAssumed: d.umAssumed,
             ...(d.common
               ? {

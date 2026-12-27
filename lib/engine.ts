@@ -2,6 +2,7 @@ import { candidateGrade, distancesText, familyEarthCoveringUms, gradeCautions,
   hasInternalStress, statedDistances, type InsulationInput } from "./insulationRules";
 import {
   earthInsulationFor,
+  maxStepVoltageForSeries,
   FAMILY_MIN_RANK,
   SERIES,
   coveringUms,
@@ -71,22 +72,6 @@ function formatDutyA(a: number): string {
 const DRUM_SINGLE = new Set(["wdg", "wlg"]);
 function rankUnits(seriesId: string, unitCount: number): number {
   return DRUM_SINGLE.has(seriesId) ? 1 : unitCount;
-}
-
-/** CV2 brochure: 2000 V @ 10 contacts, 1500 V @ 12 contacts (approx by pitch). */
-export function maxStepVoltageForSeries(
-  s: SeriesDef,
-  pitch: number,
-  current?: number,
-): number {
-  const byCurrent = current != null ? s.maxStepVoltageByCurrent?.[current] : undefined;
-  if (byCurrent != null) return byCurrent;
-  if (s.id === "cv2" || s.id === "cv" || s.id === "sv") {
-    if (pitch <= 10) return s.id === "cv2" ? 2000 : 1500;
-    if (pitch <= 12) return s.id === "cv2" ? 1500 : 1400;
-    return s.id === "cv2" ? 1500 : 1000;
-  }
-  return s.maxStepVoltageV;
 }
 
 type ResolvedTap = ReturnType<typeof resolveTapFields>;

@@ -7,8 +7,12 @@ import type { PhaseCode, SelectInput, SelectorSize, SeriesDef } from "./types";
 /** Same class floor for the form and the selection adapter. Reactor ratings are family-specific. */
 export function earthRequirement(um?: number, li?: number, ac?: number, octc = false, reactor = false) {
   const minimum = !reactor && (li || ac) ? minFamilyEarthUm(li, ac, octc) : null;
-  if (um && um > 0) return { earthUmKv: Math.max(um, minimum ?? 0) };
-  return minimum ? { earthUmKv: minimum, partialEarth: !!missingEarth(li, ac) } : {};
+  if (um && um > 0 && um >= (minimum ?? 0)) return { earthUmKv: um };
+  if (!minimum) return {};
+  return {
+    earthUmKv: minimum,
+    earthFromTests: !um && missingEarth(li, ac) ? "partial" : "derived",
+  } as const;
 }
 
 /** True when the user stated any internal withstand distance (a / b / c1 / c2). */

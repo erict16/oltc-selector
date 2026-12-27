@@ -225,10 +225,10 @@ export function webFormulaSteps(
   const required = "U_{m,req}";
   let equation: string;
   let syms: string[];
-  if (d.umRule === "explicit") {
+  if (d.umRule === "explicit" && !d.earthFromTests) {
     equation = '{U_{m,OS} = ' + kv(d.umKv) + '} \\le {' + tc + ' = ' + rating + '}';
     syms = ["U_{m,OS}", tc];
-  } else if (d.umRule === "auto_hv") {
+  } else if (d.umRule === "auto_hv" || d.earthFromTests) {
     equation = '{' + required + ' = ' + kv(d.umKv) + '} \\le {' + tc + ' = ' + rating + '}';
     syms = [required, tc];
   } else {

@@ -460,6 +460,22 @@ export function stepCapacityKva(
   return rated;
 }
 
+/** CV2 brochure: 2000 V @ 10 contacts, 1500 V @ 12 contacts (approx by pitch). */
+export function maxStepVoltageForSeries(
+  s: SeriesDef,
+  pitch: number,
+  current?: number,
+): number {
+  const byCurrent = current != null ? s.maxStepVoltageByCurrent?.[current] : undefined;
+  if (byCurrent != null) return byCurrent;
+  if (s.id === "cv2" || s.id === "cv" || s.id === "sv") {
+    if (pitch <= 10) return s.id === "cv2" ? 2000 : 1500;
+    if (pitch <= 12) return s.id === "cv2" ? 1500 : 1400;
+    return s.id === "cv2" ? 1500 : 1000;
+  }
+  return s.maxStepVoltageV;
+}
+
 /**
  * Family preference when vacuum preferred / in-tank (lower = more preferred as minimum path).
  * Training: CV2 before CM2 before SHZV when each is eligible.

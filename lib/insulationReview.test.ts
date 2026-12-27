@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { webHashFromArgv } from "./cliToForm";
 import { explainType, readSelectorPanel, runSelect, selectArgv } from "./mcp";
 import { formSelectInput, INITIAL_FORM, pickKind } from "./formState";
+import { webFormulaSteps } from "./working";
 import { selectOltc } from "./engine";
 import { reviewDuty } from "./dutyReview";
 import type { SelectInput } from "./types";
@@ -23,6 +24,14 @@ describe("insulation at the selected unit", () => {
     expect(choose({ bilKv: 550 }, 126).model).toContain("/126C");
     expect(choose({ bilKv: 751 }).model).toContain("/252D");
     expect(choose({ bilKv: 1176 }).model).toBeUndefined();
+  });
+  it("distinguishes an inferred class from an explicit OS class in the formula", () => {
+    for (const earthUm of [0, 170]) {
+      const r = formSelectInput({ ...base, earthUm, input: { ...base.input, pfKv: 140 } });
+      if (!r.ok) throw Error("bad duty");
+      const steps = webFormulaSteps(r.duty, r.input, selectOltc(r.input).results[0]);
+      expect(JSON.stringify(steps)).toContain(earthUm ? "U_{m,OS}" : "U_{m,req}");
+    }
   });
   it("retains the missing test on AI selection and panel readback", () => {
     const duty = { kind: "auto", tap: "junction", hv: 220, mv: 110, mva: 25, pm: 8, earth_ac: 140, lang: "zh" } as const;

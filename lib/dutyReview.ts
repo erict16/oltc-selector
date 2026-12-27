@@ -9,13 +9,11 @@ import {
   earthInsulationFor,
   fixedInternalInsulation,
   internalInsulation,
-  coversInternalTable,
+  maxStepVoltageForSeries,
   stepCapacityKva,
   ratingCoversDuty,
 } from "./catalog";
 import { requiredCage, normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
-import { maxStepVoltageForSeries } from "./engine";
-import { statedDistances } from "./insulationRules";
 import { normalizeType, parseTypeString } from "./parseType";
 import { commercialTypeExists } from "./typeExists";
 import { toExport } from "./domesticModel";
@@ -215,9 +213,6 @@ export function reviewDuty(
   // On a de-energized type the Roman numeral denotes wiring, not phases.
   const singleDrum = p.family === "WDG" || p.family === "WLG";
   const multi = octc ? !singleDrum && i.phases !== "I" : p.phases !== "I";
-  const need = statedDistances(i, multi ? "III" : "I", octc ? "linear" : i.regulation);
-  if (i.acrossTapBilKv || i.acrossTapPfKv)
-    need.a = { li: i.acrossTapBilKv || 0, pf: i.acrossTapPfKv || 0 };
   const table = octc ? null : p.selectorSize
     ? internalInsulation(s.id, p.selectorSize as SelectorSize)
     : fixedInternalInsulation(
@@ -252,18 +247,7 @@ export function reviewDuty(
   if (!assumedUm) check("Um", i.umKv, p.umKv);
   check("systemUm", opts.systemFloorKv, p.umKv);
   const limits: Limits = { earth: earth ? { li: earth.bil, pf: earth.pf } : null };
-  check("AC", i.pfKv, earth?.pf);
-  check("LI", i.bilKv, earth?.bil);
-  const a1Lim = a1Withstand(s.id, p.currentA);
-  limits.a1 = a1Lim;
-  if (a1Lim) {
-    check("a1_LI", i.insulA1BilKv, a1Lim.li);
-    check("a1_AC", i.insulA1PfKv, a1Lim.pf);
-  }
-  // OCTC contacts cover a range of operating positions. A stated contact
-  // code, unlike the number of taps, must match exactly.
-  check("taps", expected, taps, !octc);
-  let internal = table && Object.keys(need).length ? coversInternalTable(table, need) : null;
+  limits.a1 = octc ? null : a1Withstand(s.id, p.currentA);
   if (table) {
     for (const key of ["a", "b", "c1", "c2"] as const) {
       limits[key] = { li: table[`${key}_li`], pf: table[`${key}_pf`] };
@@ -277,19 +261,22 @@ export function reviewDuty(
       b: size ? wslPhaseBWithstand(p.umKv, conn, p.phases, size) : null,
     } : wsgInternalWithstand(p.umKv, conn);
     Object.assign(limits, octcLimits);
-    const start = checks.length;
-    let unknown = false;
-    for (const key of ["a", "b"] as const) {
-      if (!need[key]) continue;
-      const pair = limits?.[key];
-      if (!pair) unknown = true;
-      check(key + "_LI", need[key].li, pair?.li);
-      check(key + "_AC", need[key].pf, pair?.pf);
-    }
-    if (need.a || need.b) internal = checks.slice(start).some(c => !c.pass) ? false : unknown ? null : true;
   }
+
   const insulation = compareInsulation(i, multi, limits);
   const unverified = insulation.filter(r => r.state === "unverified");
+  for (const row of insulation) {
+    if (row.state !== "pass" && row.state !== "fail") continue;
+    const key = row.id === "earth" ? row.test : row.id + "_" + row.test;
+    checks.push({ key, required: row.required!, limit: row.limit!, pass: row.state === "pass" });
+  }
+  // Keep the legacy aggregate scoped to the stated internal distances. a1
+  // screens the family independently and does not determine the grade.
+  const inner = insulation.filter(r => r.id !== "earth" && r.id !== "a1" && r.state !== "inapplicable");
+  const stated = inner.filter(r => r.required);
+  const internal = stated.some(r => r.state === "fail") ? false
+    : stated.length && stated.every(r => r.state === "pass") ? true : null;
+  check("taps", expected, taps, !octc);
   const special = !!expected && (octc ? !taps || taps < expected : taps !== expected);
   const nearLimit =
     i.throughCurrentA > p.currentA * 0.95 && i.throughCurrentA <= p.currentA;
@@ -298,18 +285,8 @@ export function reviewDuty(
 
   if (!octc && (!i.stepVoltageV || (i.transformerKind === "auto" && !opts.statedTapTable) || !kva)) missing.add(1);
   if (assumedUm || !i.pfKv || !i.bilKv || !earth || (opts.systemFloorKv ?? 0) > p.umKv) missing.add(2);
-  if (
-    internal === null ||
-    unverified.length > 0 ||
-    !i.acrossTapBilKv ||
-    !i.acrossTapPfKv ||
-    (i.regulation === "coarse_fine" && (!i.insulC1BilKv || !i.insulC1PfKv)) ||
-    (multi &&
-      (!i.insulBBilKv ||
-        !i.insulBPfKv ||
-        (i.regulation === "coarse_fine" && (!i.insulC2BilKv || !i.insulC2PfKv))))
-  )
-    missing.add(3);
+  if (inner.some(r => r.state === "missing" || r.state === "unverified") ||
+      unverified.some(r => r.id === "a1")) missing.add(3);
   if (nearLimit) missing.add(4);
   if (special || !expected) missing.add(5);
   if (reference) missing.add(8);
