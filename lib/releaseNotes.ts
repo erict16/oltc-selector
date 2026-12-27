@@ -76,6 +76,10 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "对地绝缘与选择器耐压校验",
       groups: [
+        { kind: "imp", items: [
+          "对地和绕组耐压可分别填写，点对地绝缘提醒即可补填缺项。",
+          "逐项对照要求和开关耐压，标出待核和不适用的项目。",
+        ] },
         { kind: "fix", items: ["只填对地雷电或工频耐压时，自动选型不再降低开关设备电压。"] },
       ],
     },
@@ -694,6 +698,10 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Earth and selector withstand checks",
       groups: [
+        { kind: "imp", items: [
+          "Enter earth and winding tests separately. Tap the alert to fill gaps.",
+          "Compare each test with its rating and see which checks are pending.",
+        ] },
         { kind: "fix", items: ["A single earth withstand no longer lowers the automatic Um rating."] },
       ],
     },
@@ -1316,6 +1324,10 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Kiểm tra cách điện với đất và bộ chọn",
       groups: [
+        { kind: "imp", items: [
+          "Nhập riêng điện áp chịu đựng với đất và cuộn dây từ lời nhắc.",
+          "So sánh từng yêu cầu với định mức và xem mục cần xác nhận.",
+        ] },
         { kind: "fix", items: ["Chỉ nhập LI hoặc AC với đất sẽ không làm giảm Um tự động."] },
       ],
     },
@@ -1936,6 +1948,10 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Aislamiento a tierra y del selector",
       groups: [
+        { kind: "imp", items: [
+          "Introduzca por separado las tensiones a tierra y del devanado.",
+          "Compare cada requisito con su límite y vea qué falta por verificar.",
+        ] },
         { kind: "fix", items: ["Indicar solo LI o AC a tierra ya no reduce el valor automático de Um."] },
       ],
     },
@@ -2558,6 +2574,10 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Toprak ve seçici yalıtım kontrolü",
       groups: [
+        { kind: "imp", items: [
+          "Toprak ve sargı değerlerini ayrı girin. Eksikler için uyarıya dokunun.",
+          "Her testi sınırıyla karşılaştırın ve bekleyen kontrolleri görün.",
+        ] },
         { kind: "fix", items: ["Yalnızca toprak LI veya AC değeri girildiğinde otomatik Um düşmez."] },
       ],
     },
@@ -3178,6 +3198,10 @@ export const RELEASES: Record<Lang, Release[]> = {
       date: "2026-12",
       title: "Pemeriksaan isolasi ke tanah dan selektor",
       groups: [
+        { kind: "imp", items: [
+          "Isi uji tanah dan belitan secara terpisah. Ketuk pengingat untuk mengisi.",
+          "Bandingkan tiap syarat dengan batasnya dan lihat yang perlu diperiksa.",
+        ] },
         { kind: "fix", items: ["Mengisi LI atau AC ke tanah saja tidak lagi menurunkan Um otomatis."] },
       ],
     },

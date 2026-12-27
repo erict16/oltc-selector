@@ -1,5 +1,8 @@
 "use client";
 
+import { reviewDuty } from "@/lib/dutyReview";
+import { autoFilledNotes, dutyReminder } from "./autoFilled";
+import { earthPrompt, insulationText } from "./insulationText";
 import { useMemo } from "react";
 import { formatUmKv } from "@/lib/deriveUm";
 import { displayModel, displayNote, type Naming } from "@/lib/domesticModel";
@@ -76,7 +79,9 @@ export interface Selection {
   /** Types in the list that have margin on every load. */
   roomy: ReadonlySet<string>;
   duty: DutyBasis;
-  /** The duty with no stated insulation class: what the rule alone gives. */
+  review: ReturnType<typeof reviewDuty>;
+  earthPrompt?: string;
+  checkPrompt?: string;
   /** Through-current the capacity gives; null in current entry. */
   derivedA: number | null;
   /** Step voltage the tap % and rated kV give; null when they cannot. */
@@ -157,10 +162,29 @@ function selectionFor(
       ? options.find((r) => r.model === chosen.model)
       : undefined) ?? first;
   const alts = options.filter((r) => r !== primary);
-  const loose = primary != null && hasMargin(primary);
-  const roomy = new Set(alts.filter(hasMargin).map((r) => r.model));
+
 
   const duty = computedDuty ?? safe(() => deriveDuty(formSpec(form)), NO_DUTY);
+  const reviewModel = (r: ModelResult) => sized && reviewDuty(sized, r.model, lang,
+    duty.umAssumed, !!duty.common || !!duty.junctionMv, {
+      systemFloorKv: duty.systemFloorKv,
+      statedTapTable: form.osImaxA > 0 && form.osUstV > 0,
+    });
+  const review = primary && reviewModel(primary);
+  const rows = review?.insulation ?? [];
+  const { show, overload } = dutyReminder(lang, review, form, duty);
+  const prompt = show ? earthPrompt(lang, form.input) : undefined;
+  const tx = insulationText(lang);
+  const unresolved = rows.filter(r => r.state === "unverified" || r.state === "fail");
+  const checkPrompt = review?.status === "outside" ? tx.fail
+    : unresolved.length ? [...new Set(unresolved.map(r => r.id))].join("/") + " " + tx.unverified : undefined;
+  const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => r.id))];
+  const loose = !!primary && !checkPrompt && !prompt && hasMargin(primary);
+  const roomy = new Set(alts.filter(r => {
+    if (prompt || !hasMargin(r)) return false;
+    const alt = reviewModel(r);
+    return alt && alt.status !== "outside" && !alt.insulation.some(x => x.state === "unverified");
+  }).map(r => r.model));
   const derivedA =
     form.currentMode === "capacity" && duty.ok && Number.isFinite(duty.dutyA) && duty.dutyA > 0
       ? duty.dutyA
@@ -209,6 +233,9 @@ function selectionFor(
     primary
       ? [
           ...formatDataWarnings(sanityWarnings, lang),
+          ...(ignored.length ? [ignored.join(" / ") + " · " + tx.excluded] : []),
+          ...autoFilledNotes(lang, form, primary, rows, duty),
+          ...(overload ? [overload] : []),
           // An autotransformer tap at the junction or in the MV line is checked
           // against the MV class in deriveDuty, which says so itself.
           ...(form.earthUm > 0 && ruleDuty.ok && form.earthUm < ruleDuty.umKv &&
@@ -244,6 +271,7 @@ function selectionFor(
   const liveText = primary
     ? [
         displayModel(primary.model, naming),
+        ...[prompt, checkPrompt].filter(Boolean),
         ...(cautions.length > 0 ? [t(lang, "cautionCount", { n: cautions.length })] : []),
       ].join(stop)
     : [t(lang, emptyKey), ...emptyNotes].join(stop);
@@ -260,6 +288,9 @@ function selectionFor(
     alts,
     insuranceId,
     roomy,
+    review,
+    earthPrompt: prompt,
+    checkPrompt,
     duty,
     derivedA,
     ustV,

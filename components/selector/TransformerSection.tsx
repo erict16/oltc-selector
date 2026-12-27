@@ -18,8 +18,10 @@ import { WithstandRows } from "./WithstandRows";
 export function TransformerSection({
   lang,
   form,
-  actions,
+  actions, earthRef, prompt,
 }: {
+  earthRef: React.Ref<() => void>;
+  prompt?: string;
   lang: Lang;
   form: FormState;
   actions: FormActions;
@@ -115,7 +117,7 @@ export function TransformerSection({
               onKv={setVoltageKv}
             />
           )}
-          <WithstandRows lang={lang} form={form} actions={actions} />
+          <WithstandRows earthRef={earthRef} prompt={prompt} lang={lang} form={form} actions={actions} />
       </div>
     </section>
   );

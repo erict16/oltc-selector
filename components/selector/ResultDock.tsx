@@ -29,6 +29,7 @@ export function ResultDock({
   onJump: () => void;
 }) {
   const { primary, loose, sized, calcFailed, emptyKey } = sel;
+  const warning = [sel.checkPrompt, sel.earthPrompt].filter(Boolean).join(" · ");
   const naming = useTypeNaming(lang);
   const minimum = primary ? showsMinimumLabel(loose) : false;
   const barRef = useRef<HTMLDivElement>(null);
@@ -142,9 +143,9 @@ export function ResultDock({
       <button type="button" onClick={onJump} className="dock-fit">
         {primary ? (
           <>
-            <span className={cx("dock-tag", !minimum && "is-roomy")}>
+            <span className={cx("dock-tag", warning ? "dock-warning" : !minimum && "is-roomy")}>
               {minimum ? null : <ShieldCheckIcon strokeWidth={2} aria-hidden />}
-              {t(lang, minimum ? "recommended" : "allRound")}
+              {warning || t(lang, minimum ? "recommended" : "allRound")}
             </span>
             <span
               translate="no"

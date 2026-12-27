@@ -1726,6 +1726,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           connection: conn,
           umKv: att.um,
           selectorSize,
+          gradeFromUm: !!gradePick && gradeAuto && selectorSize === umDefault,
           umToken,
           tapCode,
           regulation: input.regulation,

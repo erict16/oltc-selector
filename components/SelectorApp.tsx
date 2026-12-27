@@ -29,6 +29,7 @@ export function SelectorApp() {
   const actions = useFormActions(setForm);
   /** A type picked from 其他可选; it lapses when the inputs give another first type. */
   const [choice, setChoice] = useState<Choice | null>(null);
+  const earthRef = useRef<() => void>(null);
   const sel = useSelection(form, lang, choice);
   const pickModel = (model: string) => {
     if (!sel.firstModel) return;
@@ -276,7 +277,7 @@ export function SelectorApp() {
           <div className="w-full">
 
           <div className="sheet">
-            <TransformerSection lang={lang} form={form} actions={actions} />
+            <TransformerSection earthRef={earthRef} prompt={sel.earthPrompt} lang={lang} form={form} actions={actions} />
             <CurrentSection lang={lang} form={form} actions={actions} />
             <RegulationSection lang={lang} form={form} actions={actions} sel={sel} />
             <SwitchSection lang={lang} form={form} actions={actions} />
@@ -294,6 +295,10 @@ export function SelectorApp() {
             lang={lang}
             form={form}
             sel={sel}
+            onEarth={() => {
+              jump.current?.abort();
+              earthRef.current?.();
+            }}
             cardRef={resultCardRef}
             onTap={actions.pickTap}
             onPickModel={pickModel}

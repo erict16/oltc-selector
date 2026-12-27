@@ -1,7 +1,6 @@
 "use client";
 
-import { autoFilledNotes, dutyReminder } from "./autoFilled";
-import { reviewDuty } from "@/lib/dutyReview";
+import { InsulationTable } from "./InsulationTable";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import {
@@ -44,6 +43,7 @@ export function ResultCard({
   form,
   sel,
   cardRef,
+  onEarth,
   onTap,
   onPickModel,
   copiedModel,
@@ -52,6 +52,7 @@ export function ResultCard({
   lang: Lang;
   form: FormState;
   sel: Selection;
+  onEarth: () => void;
   cardRef: RefObject<HTMLElement | null>;
   onTap: (p: TapPoint) => void;
   /** Puts a type from 其他可选 on the card. */
@@ -104,19 +105,8 @@ export function ResultCard({
     ro.observe(el);
     return () => ro.disconnect();
   }, [hasAlts, alts.length]);
-  // Each value the page filled in for the user gets its own line (2026-12-18
-  // Eric: "每缺一个参数，都列一行…都要提醒这个是自动填的").
-  const review = primary && sized && !isOctc
-    ? reviewDuty(sized, primary.model, lang, duty.umAssumed, !!duty.common || !!duty.junctionMv, {
-        statedTapTable: form.osImaxA > 0 && form.osUstV > 0,
-      })
-    : null;
-  const { show: needsData, overload } = dutyReminder(lang, review, form, duty);
-  const rawAlerts = [
-    ...cautions,
-    ...autoFilledNotes(lang, form, primary?.model, cautions, isOctc, sized?.umKv),
-    ...(overload ? [overload] : []),
-  ];
+  const needsData = !!(sel.earthPrompt || sel.checkPrompt);
+  const rawAlerts = cautions;
   // Put the tie-in resistor inquiry note last so immediate insulation / duty cautions read first.
   const isTieInNote = (s: string) =>
     /电位电阻|tie-in resistor|điện trở ghim thế|resistencia de fijación|potansiyel direnci|resistor pengikat/i.test(s);
@@ -159,16 +149,18 @@ export function ResultCard({
             <>
               <div className={cx("result-status", needsData && "result-status-pair")}>
                 <div className="result-badges">
-                  <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
-                    {showsMinimumLabel(loose) ? null : (
-                      <ShieldCheckIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
-                    )}
+                  {!needsData && <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
+                    {loose && <ShieldCheckIcon width={15} height={15} aria-hidden />}
                     {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
-                  </span>
-                  <span className="plate-badge result-data-note" hidden={!needsData}>
-                    <ExclamationCircleIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
-                    {t(lang, "confirmEarthUm")}
-                  </span>
+                  </span>}
+                  {sel.checkPrompt && <span className="plate-badge result-data-note">
+                    <ExclamationTriangleIcon width={15} height={15} aria-hidden />{sel.checkPrompt}
+                  </span>}
+                  {sel.earthPrompt && <button type="button" onClick={onEarth} className="plate-badge result-data-note">
+                    <ExclamationCircleIcon width={16} height={16} aria-hidden />
+                    {sel.earthPrompt}
+                    <ArrowRightIcon width={15} height={15} aria-hidden />
+                  </button>}
                 </div>
                 <span className="no-print flex flex-wrap items-center gap-2">
                   <CopyButton
@@ -235,6 +227,9 @@ export function ResultCard({
             />
           </div>
         </div>
+
+        {primary && sized && sel.review && <InsulationTable lang={lang} rows={sel.review.insulation}
+          model={primary} input={sized} earthUm={form.earthUm} />}
 
         {alerts.length > 0 ? (
           <ul className="caution-list">

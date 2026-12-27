@@ -182,6 +182,7 @@ export interface ModelResult {
   connection: Connection;
   umKv: number;
   selectorSize: SelectorSize;
+  gradeFromUm?: boolean;
   umToken: string;
   tapCode: string;
   regulation: Regulation;
