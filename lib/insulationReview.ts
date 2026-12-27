@@ -30,12 +30,14 @@ export function missingEarth(li?: number, ac?: number) {
 }
 
 /** The transformer may be three-phase even when each candidate unit is single-phase. */
-export function compareInsulation(i: SelectInput, multi: boolean, limits: Limits) {
+export function compareInsulation(i: SelectInput, multi: boolean, limits: Limits, stated = i) {
   return distances.flatMap(({ id, li, pf }) => {
     const applies = applicable(id, multi, i.regulation === "coarse_fine", i.dutyKind === "octc");
-    if (!applies && !i[li] && !i[pf]) return [];
+    // Retain excluded values for disclosure only. Never reinstate a hidden test for sizing.
+    const source = applies ? i : stated;
+    if (!applies && !source[li] && !source[pf]) return [];
     return (["LI", "AC"] as const).map(test => {
-      const required = i[test === "LI" ? li : pf] || null;
+      const required = source[test === "LI" ? li : pf] || null;
       const limit = applies ? limits[id]?.[test === "LI" ? "li" : "pf"] || null : null;
       const state = !applies ? "inapplicable" : !required ? "missing" : !limit ? "unverified"
         : ratingCoversDuty(required, limit) ? "pass" : "fail";

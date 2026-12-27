@@ -25,7 +25,8 @@ import { APP_VERSION } from "./appVersion";
 import { octcContactPositions } from "./octcRules";
 import { SERIES, wslOperatingPositions } from "./catalog";
 import { requiredCage } from "./octcRules";
-import { lookupType, reviewDuty } from "./dutyReview";
+import { lookupType, type reviewDuty } from "./dutyReview";
+import { checkFormSanity, reviewFormModel } from "./formReview";
 import { checkInputSanity, formatDataWarnings } from "./inputSanity";
 import { reviewSelection } from "./reviewSelection";
 import { classChangeNote, runCli } from "./cli";
@@ -84,7 +85,7 @@ export const SELECT_SHAPE = {
   mid: z.union([z.literal(1), z.literal(3)]).describe("Mid positions of the W/G diagram (3 as in 10193W, 1 as in 10191W). Leave it out unless the spec names the diagram or the positions.").optional(),
   conn: z.enum(["Y", "D"]).describe("Switch at the star point (Y) or line end / delta (D). iu path ONLY — never combine with tap or mva (use tap instead).").optional(),
   phases: z.enum(["I", "II", "III"]).describe(
-      "Phases of one tap-changer unit (II: two-phase, e.g. V/v traction). It does not make the transformer single-phase: for a single-phase transformer write \"single-phase\" in line with the line-to-line kV, e.g. \"75MVA 230/√3±8x1.25%/13.8kV single-phase\".",
+      "Phases to cover (II: two-phase, e.g. V/v traction). For a bank of three single-phase switches use III and keep 3x in the proposed type. It does not make the transformer single-phase: for a single-phase transformer write \"single-phase\" in line with the line-to-line kV, e.g. \"75MVA 230/√3±8x1.25%/13.8kV single-phase\".",
     ).optional(),
   tertiary_loaded: z.boolean().describe("Set true for a loaded tertiary on a neutral-end autotransformer. Supply maker worst-tap current as os_imax.").optional(),
   octc: z.boolean().describe("Off-circuit (de-energized) tap changer instead of on-load.").optional(),
@@ -196,7 +197,7 @@ function fitsCage(model: string, size: string): boolean {
   return !!type && (!["WSL", "WDL"].includes(type.family) || type.selectorSize === size);
 }
 
-export function runSelect(a: SelectArgs): Record<string, unknown> {
+function selectionContext(a: SelectArgs) {
   const lang: Lang = a.lang === "en" ? "en" : "zh";
   // Names follow the language, as on the web page (2026-12-12 Eric):
   // Chinese gives the domestic name first, English the export name.
@@ -211,7 +212,7 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
   // The working lives in the panel and on the web page's 计算过程 (2026-12-20/21
   // Eric): drop formulas and omit the parameterised web URL from the reply.
   const { formulas: _formulas, ...obj } = JSON.parse(out) as Record<string, unknown>;
-  const extra = obj.resolved ? reviewSelection(argv, obj.modelExport as string|null, lang==="en") : {};
+
   const basis = obj.basis as { ratedA?: number; maxA?: number; stepV?: number | null } | null | undefined;
   const parsedRange = a.range ? /^(\d+)\s*[/,-]\s*(\d+)$/.exec(a.range.trim()) : null;
   const warnings = checkInputSanity({
@@ -246,16 +247,29 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
     calcMaxA: basis?.maxA,
     calcStepV: basis?.stepV,
   });
-  const dataWarnings = formatDataWarnings(warnings, lang);
+  return { obj, argv, lang, warnings: formatDataWarnings(warnings, lang) };
+}
+
+function reviewNotices(review: ReturnType<typeof reviewDuty> | undefined, lang: Lang, warnings: string[], notes: string[] = []) {
+  const dataWarnings = [...warnings];
+  const cage = review?.cageMismatch;
+  if (cage) dataWarnings.push(lang === "zh"
+    ? `指定 ${cage.requested} 笼，所列型号为 ${cage.actual} 笼。请核对开孔尺寸，未经确认不能替换。`
+    : `Cage ${cage.requested} is required. The reference uses cage ${cage.actual}. Check the mounting opening before substitution.`);
+  return {
+    ...(dataWarnings.length ? { dataWarnings } : {}),
+    cautions: [...new Set([...dataWarnings, ...notes, ...insulationWarnings(review?.insulation ?? [], lang === "zh")])],
+  };
+}
+
+export function runSelect(a: SelectArgs): Record<string, unknown> {
+  const { obj, argv, lang, warnings } = selectionContext(a);
+  const extra = obj.resolved ? reviewSelection(argv, obj.modelExport as string | null, lang === "en") : {};
   const fixedSize = a.octc && a.structure !== "drum" ? requiredCage(a.contact) : undefined;
   if (fixedSize && Array.isArray(obj.alts)) {
     obj.alts = obj.alts.filter((alt: string) => fitsCage(alt, fixedSize));
   }
   const outside = extra.review?.status === "outside";
-  const cage = extra.review?.cageMismatch;
-  if (cage) dataWarnings.push(lang === "zh"
-    ? `指定 ${cage.requested} 笼，所列型号为 ${cage.actual} 笼。请核对开孔尺寸，未经确认不能替换。`
-    : `Cage ${cage.requested} is required. The reference uses cage ${cage.actual}. Check the mounting opening before substitution.`);
   const baseCautions = Array.isArray(obj.cautions) ? (obj.cautions as string[]) : [];
   return {
     ...obj,
@@ -263,11 +277,7 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
     // Retain the stated-class reference for engineering, never a successful
     // recommendation or a panel link when a hard check failed.
     ...(outside ? outsideDuty(lang) : {}),
-    ...(dataWarnings.length ? { dataWarnings } : {}),
-    ...(dataWarnings.length || extra.review ? {
-      cautions: [...new Set([...dataWarnings, ...(extra.cautions ?? baseCautions),
-        ...insulationWarnings(extra.review?.insulation ?? [], lang === "zh")])],
-    } : {}),
+    ...(warnings.length || extra.review ? reviewNotices(extra.review, lang, warnings, extra.cautions ?? baseCautions) : {}),
     disclaimer: DISCLAIMER[lang],
     ...updateField(APP_VERSION),
   };
@@ -406,12 +416,17 @@ export function explainType(raw: string, langIn?: string, duty?: SelectArgs): Re
   };
 }
 
-function checkExistingType(raw:string, duty:SelectArgs, lang:Lang) {
-  const args={...duty,lang};
-  const result=runSelect(args);
-  if(result.status==="unresolved" || !result.resolved) return {review:result};
-  const details=reviewSelection(selectArgv(args),raw,lang==="en");
-  return {review:details.review ?? {status:"unverified"},assumptions:result.assumptions};
+function checkExistingType(raw: string, duty: SelectArgs, lang: Lang) {
+  const { obj, argv, warnings } = selectionContext({ ...duty, lang });
+  if (!obj.resolved) return { review: obj, ...reviewNotices(null, lang, warnings) };
+  // Never copy the automatic replacement's ratings or warnings to the existing unit.
+  const details = reviewSelection(argv, raw, lang === "en");
+  if (details.status === "unresolved") return { review: details, ...reviewNotices(null, lang, warnings, details.cautions) };
+  return {
+    review: details.review ?? { status: "unverified" },
+    assumptions: obj.assumptions,
+    ...reviewNotices(details.review, lang, warnings),
+  };
 }
 
 function outsideDuty(lang: Lang) {
@@ -429,7 +444,7 @@ function outsideDuty(lang: Lang) {
 const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selector ${APP_VERSION}). No prices.
 Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
 When dataWarnings is present, highlight every item first and tell the user the customer-supplied parameters may be wrong before relying on the type.
-When status is outside, never recommend the reference model. Report the failed checks and request confirmation. When status is unresolved, show the scenarios and ask for missing data. Never guess a tap or issue a type. For a proposed type pass duty to explain_type and report review.pending, failures and wiring exceptions. Otherwise give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Do not write out formulas, calculation steps, or web links yourself. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
+When status is outside, never recommend the reference model. Report the failed checks and request confirmation. When status is unresolved, show the scenarios and ask for missing data. Never guess a tap or issue a type. For a proposed type pass duty to explain_type and report dataWarnings, cautions, review.pending, failures and wiring exceptions. Otherwise give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Do not write out formulas, calculation steps, or web links yourself. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
 Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
 Names follow the language, as on the web page: in Chinese (lang zh) the domestic name first with the export name in brackets, e.g. VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）; in English (lang en) the export name first with the domestic name in brackets, e.g. CV2III-350Y/72.5-10193W (domestic VCV-GIII-350Y/72.5-10193W). model is the first name; modelDomestic and modelExport give both. A type with only one name has one name (modelDomestic null); do not report that as missing. Never ask whether the job is domestic or export. Alternatives need only the first name. Set naming only when the user asks for the other name first.
 型号名字和网页版一致：中文对话国内型号在前、出口型号放括号里，例如 VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）；英文对话出口型号在前。只有一个名字的型号就给一个。不要问是国内还是出口项目。备选型号只给第一个名字。用户要求另一个名字在前时才设 naming。
@@ -540,12 +555,9 @@ export function readSelectorPanel(
       : null;
   const bestCautions = best ? (lang === "en" ? best.cautionsEn : best.cautionsZh) : [];
   const change = best && classChangeNote(form.earthUm || sized.input.umKv, best.umKv, lang === "en", bestCautions);
-  const cautions = [...new Set([...dutyCautions, ...(stepNote ? [stepNote] : []), ...bestCautions, ...(change ? [change] : [])])];
-  const review = best ? reviewDuty(sized.input, best.model, lang, sized.duty.umAssumed,
-    !!sized.duty.common || !!sized.duty.junctionMv, {
-      systemFloorKv: sized.duty.systemFloorKv,
-      statedTapTable: form.osImaxA > 0 && form.osUstV > 0,
-    }) : null;
+  const cautions = [...dutyCautions, ...(stepNote ? [stepNote] : []), ...bestCautions, ...(change ? [change] : [])];
+  const review = best ? reviewFormModel(form, sized.input, sized.duty, best.model, lang) : null;
+  const warnings = formatDataWarnings(checkFormSanity(form, sized.duty), lang);
   return {
     ok: best != null,
     ...(review ? { review, status: review.status } : {}),
@@ -559,7 +571,7 @@ export function readSelectorPanel(
     umKv: sized.input.umKv,
     stepVoltageV: sized.input.stepVoltageV ?? null,
     why: best ? (lang === "en" ? best.reasonsEn : best.reasonsZh) : [],
-    cautions: [...new Set([...cautions, ...insulationWarnings(review?.insulation ?? [], lang === "zh")])],
+    ...reviewNotices(review, lang, warnings, cautions),
     errors: lang === "en" ? out.errorsEn : out.errorsZh,
     ...(review?.status === "outside" ? outsideDuty(lang) : {}),
     web: args.web,

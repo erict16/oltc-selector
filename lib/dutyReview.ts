@@ -186,7 +186,7 @@ export function reviewDuty(
   lang: Lang,
   assumedUm = false,
   variableFlux = false,
-  opts: { statedTapTable?: boolean; systemFloorKv?: number } = {},
+  opts: { statedTapTable?: boolean; systemFloorKv?: number; statedInput?: SelectInput } = {},
 ) {
   const { original, reference, exists } = lookupType(raw);
   const p = parseTypeString(reference ?? original);
@@ -263,8 +263,8 @@ export function reviewDuty(
     Object.assign(limits, octcLimits);
   }
 
-  const insulation = compareInsulation(i, multi, limits);
-  const unverified = insulation.filter(r => r.state === "unverified");
+  const insulation = compareInsulation(i, multi, limits, opts.statedInput);
+  const unchecked = insulation.filter(r => r.required && (r.state === "unverified" || r.state === "inapplicable"));
   for (const row of insulation) {
     if (row.state !== "pass" && row.state !== "fail") continue;
     const key = row.id === "earth" ? row.test : row.id + "_" + row.test;
@@ -286,7 +286,7 @@ export function reviewDuty(
   if (!octc && (!i.stepVoltageV || (i.transformerKind === "auto" && !opts.statedTapTable) || !kva)) missing.add(1);
   if (assumedUm || !i.pfKv || !i.bilKv || !earth || (opts.systemFloorKv ?? 0) > p.umKv) missing.add(2);
   if (inner.some(r => r.state === "missing" || r.state === "unverified") ||
-      unverified.some(r => r.id === "a1")) missing.add(3);
+      unchecked.some(r => r.id === "a1" && r.state === "unverified")) missing.add(3);
   if (nearLimit) missing.add(4);
   if (special || !expected) missing.add(5);
   if (reference) missing.add(8);
@@ -323,7 +323,7 @@ export function reviewDuty(
       ? "outside"
       : special || reference
         ? "verify_wiring"
-        : missing.size
+        : missing.size || unchecked.length
           ? "conditional"
           : "screened";
   const ids = octc ? [...missing, 6] : [...missing, 6, 7];
@@ -350,7 +350,7 @@ export function reviewDuty(
       })[lang] : purposes[lang][n],
     })),
     pending: [...ids.map((n) => phrases[lang][n]),
-      ...unverified.map(r => `${r.id} ${r.test} ${r.required} kV`),
+      ...unchecked.map(r => `${r.id} ${r.test} ${r.required} kV`),
     ],
     request:
       ({

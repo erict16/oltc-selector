@@ -2,6 +2,7 @@
 
 ## 3.6.3 (2026-12-28)
 
+- Keep suspect input values, excluded insulation tests and unverified ratings visible when reading a panel or reviewing an existing type.
 - Shorten the kV preset list by two rows. Keep the rating comparison folded and only show it when withstands are entered.
 - Enter earth and winding withstands independently. Jump to the missing test from the result, compare requirements against the selected unit and follow pending checks on mobile.
 - Identify the specific earth test and catalogue limit when a requirement exceeds the selected product range. Distinguish derived ratings from explicitly specified Um in the calculation.

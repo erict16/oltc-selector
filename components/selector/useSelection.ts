@@ -1,6 +1,6 @@
 "use client";
 
-import { reviewDuty } from "@/lib/dutyReview";
+import { checkFormSanity, reviewFormModel } from "@/lib/formReview";
 import { autoFilledNotes, dutyReminder } from "./autoFilled";
 import { earthPrompt, insulationText } from "./insulationText";
 import { useMemo } from "react";
@@ -14,7 +14,7 @@ import {
   selectOltc,
 } from "@/lib/engine";
 import { formSelectInput, formSpec, type FormState } from "@/lib/formState";
-import { checkInputSanity, formatDataWarnings } from "@/lib/inputSanity";
+import { formatDataWarnings } from "@/lib/inputSanity";
 import { t, type Lang } from "@/lib/i18n";
 import { localizeNote, notesFor } from "@/lib/noteI18n";
 import { autoStepNote, deriveDuty, type DutyBasis } from "@/lib/transformer";
@@ -79,7 +79,7 @@ export interface Selection {
   /** Types in the list that have margin on every load. */
   roomy: ReadonlySet<string>;
   duty: DutyBasis;
-  review: ReturnType<typeof reviewDuty>;
+  review: ReturnType<typeof reviewFormModel>;
   earthPrompt?: string;
   checkPrompt?: string;
   /** Through-current the capacity gives; null in current entry. */
@@ -165,11 +165,7 @@ function selectionFor(
 
 
   const duty = computedDuty ?? safe(() => deriveDuty(formSpec(form)), NO_DUTY);
-  const reviewModel = (r: ModelResult) => sized && reviewDuty(sized, r.model, lang,
-    duty.umAssumed, !!duty.common || !!duty.junctionMv, {
-      systemFloorKv: duty.systemFloorKv,
-      statedTapTable: form.osImaxA > 0 && form.osUstV > 0,
-    });
+  const reviewModel = (r: ModelResult) => sized && reviewFormModel(form, sized, duty, r.model, lang);
   const review = primary && reviewModel(primary);
   const rows = review?.insulation ?? [];
   const { show, overload } = dutyReminder(lang, review, form, duty);
@@ -191,42 +187,7 @@ function selectionFor(
       : null;
   const ustV = duty.ok && duty.stepV != null && duty.stepV > 0 ? duty.stepV : null;
   const ruleDuty = form.earthUm > 0 ? safe(() => deriveDuty({ ...formSpec(form), earthUmKv: undefined }), NO_DUTY) : duty;
-  const sanityWarnings = safe(
-    () =>
-      checkInputSanity({
-        kind: form.kind,
-        phases: form.input.phases,
-        mva: form.currentMode === "capacity" ? form.transformerMva : undefined,
-        hv: form.kind === "auto" ? form.hvKv : undefined,
-        mv: form.kind === "auto" ? form.mvKv : undefined,
-        kv: form.kind === "two_winding" ? form.windingRatedKv : undefined,
-        iu: form.currentMode === "current" ? form.input.throughCurrentA : undefined,
-        osImax: form.osImaxA > 0 ? form.osImaxA : undefined,
-        ust: form.osUstV > 0 ? form.osUstV : undefined,
-        pm: form.input.plusMinusSteps,
-        plus: form.tapPlus,
-        minus: form.tapMinus,
-        stepPct: form.stepPercentPct > 0 ? form.stepPercentPct : undefined,
-        earthUm: form.earthUm > 0 ? form.earthUm : undefined,
-        earthLi: form.input.bilKv,
-        earthAc: form.input.pfKv,
-        acrossLi: form.input.acrossTapBilKv,
-        acrossAc: form.input.acrossTapPfKv,
-        a1Li: form.input.insulA1BilKv,
-        a1Ac: form.input.insulA1PfKv,
-        bLi: form.input.insulBBilKv,
-        bAc: form.input.insulBPfKv,
-        c1Li: form.input.insulC1BilKv,
-        c1Ac: form.input.insulC1PfKv,
-        c2Li: form.input.insulC2BilKv,
-        c2Ac: form.input.insulC2PfKv,
-        octc: form.input.dutyKind === "octc",
-        calcRatedA: duty.ok && Number.isFinite(duty.ratedA) ? duty.ratedA : undefined,
-        calcMaxA: duty.ok && Number.isFinite(duty.maxA) ? duty.maxA : undefined,
-        calcStepV: duty.ok ? duty.stepV : undefined,
-      }),
-    [],
-  );
+  const sanityWarnings = safe(() => checkFormSanity(form, duty), []);
 
   // Notes belong to a type: with no type the card says only why there is none.
   const cautions = (
