@@ -85,6 +85,14 @@ describe("off-circuit panel constraints", () => {
         cautions: expect.arrayContaining([expect.stringContaining("开孔")]) });
     }
   });
+  it("does not turn an unlisted cage letter into permission to resize", () => {
+    const duty = { ...cage, contact: "6x5C" };
+    for (const result of [runSelect(duty), panel(duty)]) {
+      expect(result.ok).toBe(false);
+      expect(result.alts).toEqual([]);
+    }
+    expect(explainType("WSLIV-600Y/72.5-6x5A", "zh", duty).review).toMatchObject({ status: "outside" });
+  });
   it("filters out larger alternatives only when a cage was specified", () => {
     const duty = { ...cage, iu: 799, across_li: 158 };
     expect((panel({ ...duty, contact: "6x5A" }).alts as string[]).every(m => m.endsWith("6x5A"))).toBe(true);

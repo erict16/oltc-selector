@@ -82,7 +82,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "fix", items: [
           "AI 选型插件读到无效面板参数时，停止选型并提示重新发送。",
-          "无载开关选型和面板复核均保留指定的触头规格和笼径。",
+          "无载开关保留指定触头规格，笼径不符时提示核对开孔。",
           "AI 选型插件复核型号和读取面板时，保留耐压疑点和未核项目。",
           "对地耐压超出所选范围时，列出超限项目和样本上限。",
           "只填对地雷电或工频耐压时，自动选型不再降低开关设备电压。",
@@ -710,7 +710,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "fix", items: [
           "Invalid panel data now prompts you to resend the form.",
-          "Off-circuit reviews retain the specified contact and cage size.",
+          "Off-circuit checks retain contacts and flag cage size mismatches.",
           "Panel and type reviews retain input warnings and unchecked withstands.",
           "See which earth test exceeds the catalogue limit.",
           "A single earth withstand no longer lowers the automatic Um rating.",
@@ -1342,7 +1342,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "fix", items: [
           "Hãy gửi lại biểu mẫu nếu dữ liệu trên bảng không hợp lệ.",
-          "Kiểm tra bộ đổi nấc không điện giữ đúng tiếp điểm và cỡ lồng đã chọn.",
+          "Giữ đúng tiếp điểm và cảnh báo khi cỡ lồng không khớp.",
           "Khi đọc bảng hoặc kiểm tra mã máy, vẫn hiện cảnh báo và mục chưa kiểm tra.",
           "Xem phép thử với đất nào vượt giới hạn danh mục.",
           "Chỉ nhập LI hoặc AC với đất sẽ không làm giảm Um tự động.",
@@ -1972,7 +1972,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "fix", items: [
           "Si los datos no son válidos, se pide volver a enviar el formulario.",
-          "En vacío se respetan el contacto y el tamaño de jaula indicados.",
+          "Se conserva el contacto y se avisa si la jaula cambia de tamaño.",
           "Al revisar el panel o el modelo se indican dudas y ensayos sin verificar.",
           "Se indica qué ensayo a tierra supera el límite del catálogo.",
           "Indicar solo LI o AC a tierra ya no reduce el valor automático de Um.",
@@ -2604,7 +2604,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "fix", items: [
           "Panel verileri geçersizse formu yeniden göndermeniz istenir.",
-          "Gerilimsiz tiplerde belirtilen kontak ve kafes ölçüsü korunur.",
+          "Kontak korunur ve kafes ölçüsü uyuşmazsa uyarı verilir.",
           "Panel ve tip kontrolünde uyarılar ve eksik testler korunur.",
           "Katalog sınırını aşan toprak testi ve sınırı gösterilir.",
           "Yalnızca toprak LI veya AC değeri girildiğinde otomatik Um düşmez.",
@@ -3234,7 +3234,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "fix", items: [
           "Jika data panel tidak valid, Anda diminta mengirim ulang formulir.",
-          "Pilihan tanpa beban mempertahankan kontak dan ukuran sangkar yang diminta.",
+          "Kontak dipertahankan dan ukuran sangkar yang berbeda ditandai.",
           "Peringatan dan uji yang belum diperiksa tetap ada saat meninjau tipe.",
           "Lihat uji ke tanah yang melampaui batas katalog.",
           "Mengisi LI atau AC ke tanah saja tidak lagi menurunkan Um otomatis.",

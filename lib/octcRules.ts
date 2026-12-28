@@ -12,9 +12,11 @@ import type {
   SeriesDef,
 } from "./types";
 
-export function requiredCage(raw?: string): "A" | "B" | "D" | "E" | undefined {
+// Preserve even C, which the parser accepts but the cage table does not list.
+// The review must reject a substitute instead of treating C as an automatic opening.
+export function requiredCage(raw?: string): "A" | "B" | "C" | "D" | "E" | undefined {
   const size = raw?.trim().slice(-1).toUpperCase();
-  return size === "A" || size === "B" || size === "D" || size === "E" ? size : undefined;
+  return size === "A" || size === "B" || size === "C" || size === "D" || size === "E" ? size : undefined;
 }
 
 /** A suffix locks the opening unless the user explicitly selected a drum. */
