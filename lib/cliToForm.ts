@@ -34,6 +34,7 @@ import {
   toOctc,
   type FormState,
 } from "./formState";
+import { statedWithstands } from "./insulationReview";
 import { encodeForm } from "./formUrl";
 import { cageCoverage, normOctcContact, octcContactPositions, requiredCage } from "./octcRules";
 
@@ -193,25 +194,7 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     }
     f = patchInput(f, "octcContact", code + (requiredCage(args.contact) ?? ""));
   }
-  // --grade is a choice under 绕组绝缘水平 again (2026-12-18).
-  const insul: Array<[keyof CliArgs, Parameters<typeof patchInput>[1]]> = [
-    ["earthLi", "bilKv"],
-    ["earthAc", "pfKv"],
-    ["acrossLi", "acrossTapBilKv"],
-    ["acrossAc", "acrossTapPfKv"],
-    ["bLi", "insulBBilKv"],
-    ["bAc", "insulBPfKv"],
-    ["a1Li", "insulA1BilKv"],
-    ["a1Ac", "insulA1PfKv"],
-    ["c1Li", "insulC1BilKv"],
-    ["c1Ac", "insulC1PfKv"],
-    ["c2Li", "insulC2BilKv"],
-    ["c2Ac", "insulC2PfKv"],
-  ];
-  for (const [from, to] of insul) {
-    const v = args[from];
-    if (typeof v === "number") f = patchInput(f, to, v as never);
-  }
+  f = { ...f, input: { ...f.input, ...statedWithstands(args) } };
   if (args.grade && !args.octc) f = patchInput(f, "selectorSize", args.grade);
   return f;
 }

@@ -1,3 +1,4 @@
+import { applicable, distances, statedWithstands, type WithstandArgs } from "./insulationReview";
 import { earthRequirement } from "./insulationRules";
 import { cliErrorLines } from "./cliErrorsZh";
 import { APP_VERSION } from "./appVersion";
@@ -40,7 +41,7 @@ import type {
   SwitchingMedium,
 } from "./types";
 
-export type CliArgs = {
+export type CliArgs = WithstandArgs & {
   /** Output language: zh (default) or en (2026-11-07: overseas engineers). */
   lang?: "zh" | "en";
   /** Type names: export (default) or domestic, the Chinese brochures' (#110). */
@@ -63,9 +64,6 @@ export type CliArgs = {
   mv?: number;
   /** OLTC insulation to earth as a catalogue Um class (OS or maker). */
   earthUm?: number;
-  /** Stated earth insulation LI / AC withstand (kV), checked against each family's brochure table. */
-  earthLi?: number;
-  earthAc?: number;
   reg: Regulation;
   pm?: number;
   positions?: number;
@@ -89,19 +87,6 @@ export type CliArgs = {
   regulates?: RegulatedSide;
   /** OS / maker Imax on the --mva path (--os-imax, or --imax beside --mva). */
   osImax?: number;
-  /** Buyer's country (ISO code) for the neutral Um practice. */
-  /** Stated across-tap-winding LI / AC (kV). */
-  acrossLi?: number;
-  acrossAc?: number;
-  /** Stated b / c1 / c2 LI / AC (kV): the other selector distances. */
-  bLi?: number;
-  bAc?: number;
-  a1Li?: number;
-  a1Ac?: number;
-  c1Li?: number;
-  c1Ac?: number;
-  c2Li?: number;
-  c2Ac?: number;
   /** --grade: a selector grade picked by hand. */
   grade?: "B" | "C" | "D" | "DE";
   /** Mid positions of the W/G diagram (--mid, or the +a/−b geometry). */
@@ -1245,18 +1230,7 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     stepVoltageV: ust,
     regulation: args.octc ? "linear" : args.reg,
     selectorSize: args.grade ?? "auto",
-    ...(args.earthLi != null && args.earthLi > 0 ? { bilKv: args.earthLi } : {}),
-    ...(args.earthAc != null && args.earthAc > 0 ? { pfKv: args.earthAc } : {}),
-    ...(args.acrossLi != null && args.acrossLi > 0 ? { acrossTapBilKv: args.acrossLi } : {}),
-    ...(args.acrossAc != null && args.acrossAc > 0 ? { acrossTapPfKv: args.acrossAc } : {}),
-    ...(args.bLi != null && args.bLi > 0 ? { insulBBilKv: args.bLi } : {}),
-    ...(args.bAc != null && args.bAc > 0 ? { insulBPfKv: args.bAc } : {}),
-    ...(args.a1Li != null && args.a1Li > 0 ? { insulA1BilKv: args.a1Li } : {}),
-    ...(args.a1Ac != null && args.a1Ac > 0 ? { insulA1PfKv: args.a1Ac } : {}),
-    ...(args.c1Li != null && args.c1Li > 0 ? { insulC1BilKv: args.c1Li } : {}),
-    ...(args.c1Ac != null && args.c1Ac > 0 ? { insulC1PfKv: args.c1Ac } : {}),
-    ...(args.c2Li != null && args.c2Li > 0 ? { insulC2BilKv: args.c2Li } : {}),
-    ...(args.c2Ac != null && args.c2Ac > 0 ? { insulC2PfKv: args.c2Ac } : {}),
+    ...statedWithstands(args),
     preferStructure: args.structure,
     mdu: "none",
   };
@@ -1312,13 +1286,10 @@ export function assumptionsFromArgs(args: CliArgs, family?: string): string[] {
 // A supplied value must not appear as a checked requirement if its
 // insulation distance does not exist in this configuration.
 function unusedDistances(a: CliArgs): string[] {
-  const unused: string[] = [];
-  const single = a.phases === "I";
-  const coarse = a.reg === "coarse_fine";
-  if (single && (a.bLi || a.bAc)) unused.push("b");
-  if (!coarse && (a.c1Li || a.c1Ac)) unused.push("c1");
-  if ((!coarse || single) && (a.c2Li || a.c2Ac)) unused.push("c2");
-  return unused;
+  const stated = statedWithstands(a);
+  return distances.filter(d =>
+    (stated[d.li] || stated[d.pf]) && !applicable(d.id, a.phases !== "I", a.reg === "coarse_fine", a.octc),
+  ).map(d => d.id);
 }
 
 function assumptionsCore(args: CliArgs, family?: string): string[] {

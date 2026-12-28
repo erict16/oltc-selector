@@ -1,7 +1,8 @@
 import { earthInsulationFor } from "./catalog";
+import type { WithstandArgs } from "./insulationReview";
 import type { Lang } from "./types";
 
-export type SanityCheckInput = {
+export type SanityCheckInput = WithstandArgs & {
   kind?: "two_winding" | "auto";
   phases?: "I" | "II" | "III";
   mva?: number;
@@ -16,18 +17,6 @@ export type SanityCheckInput = {
   minus?: number;
   stepPct?: number;
   earthUm?: number;
-  earthLi?: number;
-  earthAc?: number;
-  acrossLi?: number;
-  acrossAc?: number;
-  a1Li?: number;
-  a1Ac?: number;
-  bLi?: number;
-  bAc?: number;
-  c1Li?: number;
-  c1Ac?: number;
-  c2Li?: number;
-  c2Ac?: number;
   octc?: boolean;
   /** Engine-derived rated & max current (when capacity path was used). */
   calcRatedA?: number;

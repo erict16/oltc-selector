@@ -1,4 +1,3 @@
-import { insulationWarnings } from "./insulationReview";
 /**
  * MCP server for agent platforms that cannot run a shell (2026-12-10:
  * a transformer maker's intranet agent on a self-hosted model).
@@ -26,6 +25,7 @@ import { octcContactPositions } from "./octcRules";
 import { SERIES, wslOperatingPositions } from "./catalog";
 import { lookupType, type reviewDuty } from "./dutyReview";
 import { checkFormSanity, reviewFormModel } from "./formReview";
+import { insulationWarnings, withstandFields, type WithstandArgs } from "./insulationReview";
 import { checkInputSanity, formatDataWarnings } from "./inputSanity";
 import { reviewSelection } from "./reviewSelection";
 import { classChangeNote, runCli } from "./cli";
@@ -106,8 +106,8 @@ export const SELECT_SHAPE = {
     .optional(),
   medium: z.enum(["vacuum", "oil"]).describe("Switching medium (on-load).").optional(),
   contact: z.string().describe('Off-circuit contact. Use 6x5A to require cage A, 6x5 to allow resizing.').optional(),
-  across_li: num("Stated LI withstand across the tap winding, distance a (kV, 调压绕组间/级间雷电). Applies to all OLTC and OCTC families.").optional(),
-  across_ac: num("Stated AC withstand across the tap winding, distance a (kV, 调压绕组间/级间工频).").optional(),
+  across_li: num("Stated LI withstand across the tap winding, distance a (kV, 调压绕组首末端间雷电). Applies to all OLTC and OCTC families.").optional(),
+  across_ac: num("Stated AC withstand across the tap winding, distance a (kV, 调压绕组首末端间工频).").optional(),
   b_li: num("Stated phase-to-phase LI withstand between tap windings of different phases, distance b (kV, 相间雷电). Applies to multi-phase (II/III) OLTC and OCTC (use b_li, NOT c1_li, for 相间耐压).").optional(),
   b_ac: num("Stated phase-to-phase AC withstand, distance b (kV, 相间工频). Applies to multi-phase (II/III) OLTC and OCTC.").optional(),
   a1_li: num("Stated LI withstand between the selected and preselected taps of the tap selector, distance a1 (kV, 调压级间雷电). On-load only.").optional(),
@@ -145,8 +145,6 @@ const VALUE_FLAGS: [keyof SelectArgs, string][] = [
   ["hv", "--hv"],
   ["mv", "--mv"],
   ["earth_um", "--earth-um"],
-  ["earth_li", "--earth-li"],
-  ["earth_ac", "--earth-ac"],
   ["um", "--um"],
   ["ust", "--ust"],
   ["step_pct", "--step-pct"],
@@ -162,16 +160,7 @@ const VALUE_FLAGS: [keyof SelectArgs, string][] = [
   ["series", "--series"],
   ["mount", "--mount"],
   ["contact", "--contact"],
-  ["across_li", "--across-li"],
-  ["across_ac", "--across-ac"],
-  ["b_li", "--b-li"],
-  ["b_ac", "--b-ac"],
-  ["a1_li", "--a1-li"],
-  ["a1_ac", "--a1-ac"],
-  ["c1_li", "--c1-li"],
-  ["c1_ac", "--c1-ac"],
-  ["c2_li", "--c2-li"],
-  ["c2_ac", "--c2-ac"],
+  ...withstandFields.map(({ param }): [keyof SelectArgs, string] => [param, "--" + param.replace("_", "-")]),
   ["grade", "--grade"],
 ];
 
@@ -189,7 +178,6 @@ export function selectArgv(a: SelectArgs): string[] {
   if (a.medium === "oil") argv.push("--oil");
   return argv;
 }
-
 
 function selectionContext(a: SelectArgs) {
   const lang: Lang = a.lang === "en" ? "en" : "zh";
@@ -209,6 +197,8 @@ function selectionContext(a: SelectArgs) {
 
   const basis = obj.basis as { ratedA?: number; maxA?: number; stepV?: number | null } | null | undefined;
   const parsedRange = a.range ? /^(\d+)\s*[/,-]\s*(\d+)$/.exec(a.range.trim()) : null;
+  const tests: WithstandArgs = {};
+  for (const { param, arg } of withstandFields) tests[arg] = a[param];
   const warnings = checkInputSanity({
     kind: a.kind === "auto" ? "auto" : "two_winding",
     phases: a.phases,
@@ -224,18 +214,7 @@ function selectionContext(a: SelectArgs) {
     minus: a.minus ?? (parsedRange ? Number(parsedRange[2]) : undefined),
     stepPct: a.step_pct,
     earthUm: a.earth_um ?? a.um,
-    earthLi: a.earth_li,
-    earthAc: a.earth_ac,
-    acrossLi: a.across_li,
-    acrossAc: a.across_ac,
-    a1Li: a.a1_li,
-    a1Ac: a.a1_ac,
-    bLi: a.b_li,
-    bAc: a.b_ac,
-    c1Li: a.c1_li,
-    c1Ac: a.c1_ac,
-    c2Li: a.c2_li,
-    c2Ac: a.c2_ac,
+    ...tests,
     octc: a.octc,
     calcRatedA: basis?.ratedA,
     calcMaxA: basis?.maxA,

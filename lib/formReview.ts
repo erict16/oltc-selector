@@ -1,5 +1,6 @@
 import { reviewDuty } from "./dutyReview";
 import type { FormState } from "./formState";
+import { withstandFields, type WithstandArgs } from "./insulationReview";
 import { checkInputSanity } from "./inputSanity";
 import type { DutyBasis } from "./transformer";
 import type { Lang, SelectInput } from "./types";
@@ -14,6 +15,8 @@ export function reviewFormModel(form: FormState, sized: SelectInput, duty: DutyB
 }
 
 export function checkFormSanity(form: FormState, duty: DutyBasis) {
+  const tests: WithstandArgs = {};
+  for (const { field, arg } of withstandFields) tests[arg] = form.input[field];
   return checkInputSanity({
     kind: form.kind,
     phases: form.input.phases,
@@ -29,18 +32,7 @@ export function checkFormSanity(form: FormState, duty: DutyBasis) {
     minus: form.tapMinus,
     stepPct: form.stepPercentPct > 0 ? form.stepPercentPct : undefined,
     earthUm: form.earthUm > 0 ? form.earthUm : undefined,
-    earthLi: form.input.bilKv,
-    earthAc: form.input.pfKv,
-    acrossLi: form.input.acrossTapBilKv,
-    acrossAc: form.input.acrossTapPfKv,
-    a1Li: form.input.insulA1BilKv,
-    a1Ac: form.input.insulA1PfKv,
-    bLi: form.input.insulBBilKv,
-    bAc: form.input.insulBPfKv,
-    c1Li: form.input.insulC1BilKv,
-    c1Ac: form.input.insulC1PfKv,
-    c2Li: form.input.insulC2BilKv,
-    c2Ac: form.input.insulC2PfKv,
+    ...tests,
     octc: form.input.dutyKind === "octc",
     calcRatedA: duty.ok && Number.isFinite(duty.ratedA) ? duty.ratedA : undefined,
     calcMaxA: duty.ok && Number.isFinite(duty.maxA) ? duty.maxA : undefined,

@@ -9,6 +9,27 @@ export const distances = [
   { id: "c1", label: "insulC1", li: "insulC1BilKv", pf: "insulC1PfKv" },
   { id: "c2", label: "insulC2", li: "insulC2BilKv", pf: "insulC2PfKv" },
 ] as const;
+
+/** Each distance has one pair of names in the form, adapter and plugin. */
+export const withstandFields = distances.flatMap(({ id, li, pf }) => {
+  const key = id === "a" ? "across" : id;
+  return [
+    { id, field: li, arg: `${key}Li`, param: `${key}_li` },
+    { id, field: pf, arg: `${key}Ac`, param: `${key}_ac` },
+  ] as const;
+});
+type WithstandField = typeof withstandFields[number];
+export type WithstandArgs = Partial<Record<WithstandField["arg"], number>>;
+
+export function statedWithstands(args: WithstandArgs) {
+  const values: Pick<SelectInput, WithstandField["field"]> = {};
+  for (const { field, arg } of withstandFields) {
+    const value = args[arg];
+    if (value != null && value > 0) values[field] = value;
+  }
+  return values;
+}
+
 type Distance = typeof distances[number]["id"];
 type Pair = { li: number; pf: number };
 export type Limits = Partial<Record<Distance, Pair | null>>;

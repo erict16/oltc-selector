@@ -9,6 +9,17 @@ function panel(duty: SelectArgs) {
 }
 
 describe("review of the stated duty across the plugin", () => {
+  it("keeps all twelve LI and AC requirements at the correct distances", () => {
+    const duty = { ...base, reg: "G", earth_li: 300, earth_ac: 130, across_li: 190, across_ac: 60,
+      a1_li: 50, a1_ac: 10, b_li: 200, b_ac: 80, c1_li: 180, c1_ac: 55, c2_li: 220, c2_ac: 90 } as const;
+    const auto = runSelect(duty);
+    const values = { earth: [300, 130], a: [190, 60], a1: [50, 10], b: [200, 80], c1: [180, 55], c2: [220, 90] };
+    for (const result of [auto, panel(duty), explainType(String(auto.modelExport), "zh", duty)]) {
+      expect(result.review).toMatchObject({ insulation: Object.entries(values).flatMap(([id, [li, ac]]) => [
+        { id, test: "LI", required: li }, { id, test: "AC", required: ac },
+      ]) });
+    }
+  });
   it.each([
     [{ c1_li: 200, c2_ac: 150.2 }, ["c1 LI 200", "c2 AC 150.2"]],
     [{ phases: "I", reg: "G", b_li: 999, c2_li: 999 }, ["b LI 999", "c2 LI 999"]],
