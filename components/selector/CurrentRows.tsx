@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { RatingEntry } from "@/lib/formEdits";
 import type { FormState } from "@/lib/formState";
 import { t, type Lang } from "@/lib/i18n";
 import { Field, FieldSelect, PickOrType, controlClass } from "./fields";
@@ -21,22 +22,6 @@ const SAFETY_K_OPTIONS = [
 
 type Rows = { lang: Lang; form: FormState; actions: FormActions };
 
-/** What the current is multiplied from: rated or at the lowest tap. */
-function BasisRow({ lang, form, actions }: Rows) {
-  return (
-    <Field label={t(lang, "currentBasis")}>
-      <FieldSelect
-        className={controlClass}
-        value={form.currentBasis}
-        onChange={(e) => actions.setCurrentBasis(e.target.value === "rated" ? "rated" : "lowest_tap")}
-      >
-        <option value="lowest_tap">{t(lang, "basisLowest")}</option>
-        <option value="rated">{t(lang, "basisRated")}</option>
-      </FieldSelect>
-    </Field>
-  );
-}
-
 /** Capacity or through-current, near the top of the transformer card as on a nameplate. */
 export function RatingRows({ lang, form, actions }: Rows) {
   const { input, currentMode, transformerMva } = form;
@@ -46,11 +31,12 @@ export function RatingRows({ lang, form, actions }: Rows) {
       <Field label={t(lang, "entryMode")}>
         <FieldSelect
           className={controlClass}
-          value={currentMode}
-          onChange={(e) => actions.setCurrentEntry(e.target.value === "current" ? "current" : "capacity")}
+          value={currentMode === "capacity" ? "capacity" : form.currentBasis}
+          onChange={(e) => actions.pickRatingEntry(e.target.value as RatingEntry)}
         >
           <option value="capacity">{t(lang, "tabCapacity")}</option>
-          <option value="current">{t(lang, "tabCurrent")}</option>
+          <option value="lowest_tap">{t(lang, "entryLowest")}</option>
+          <option value="rated">{t(lang, "entryRated")}</option>
         </FieldSelect>
       </Field>
       {currentMode === "capacity" ? (
@@ -65,20 +51,16 @@ export function RatingRows({ lang, form, actions }: Rows) {
           />
         </Field>
       ) : (
-        <>
-          {/* Basis above the value it names (2026-12-12 Eric). */}
-          <BasisRow lang={lang} form={form} actions={actions} />
-          <Field label={t(lang, form.currentBasis === "rated" ? "basisRated" : "basisLowest")}>
-            <NumberCombo
-              lang={lang}
-              value={input.throughCurrentA}
-              options={CURRENT_MENU_A}
-              unit="A"
-              groupedError={t(lang, "groupedNumber")}
-              onValue={(n) => actions.patch("throughCurrentA", n)}
-            />
-          </Field>
-        </>
+        <Field label={t(lang, form.currentBasis === "rated" ? "basisRated" : "basisLowest")}>
+          <NumberCombo
+            lang={lang}
+            value={input.throughCurrentA}
+            options={CURRENT_MENU_A}
+            unit="A"
+            groupedError={t(lang, "groupedNumber")}
+            onValue={(n) => actions.patch("throughCurrentA", n)}
+          />
+        </Field>
       )}
     </>
   );
@@ -89,7 +71,19 @@ export function MarginRows({ lang, form, actions }: Rows) {
   const [safetyKCustom, setSafetyKCustom] = useState(false);
   return (
     <>
-      {form.currentMode === "capacity" ? <BasisRow lang={lang} form={form} actions={actions} /> : null}
+      {/* By current, 选型方式 already says which one. */}
+      {form.currentMode === "capacity" ? (
+        <Field label={t(lang, "currentBasis")}>
+          <FieldSelect
+            className={controlClass}
+            value={form.currentBasis}
+            onChange={(e) => actions.setCurrentBasis(e.target.value === "rated" ? "rated" : "lowest_tap")}
+          >
+            <option value="lowest_tap">{t(lang, "basisLowestMenu")}</option>
+            <option value="rated">{t(lang, "basisRated")}</option>
+          </FieldSelect>
+        </Field>
+      ) : null}
       <Field label={t(lang, "safetyK")}>
         <PickOrType
           lang={lang}

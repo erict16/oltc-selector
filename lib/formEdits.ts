@@ -182,6 +182,23 @@ export function setCurrentBasis(f: FormState, basis: CurrentBasis): FormState {
   return commitSafetyK({ ...f, currentBasis: basis }, ownK ? f.safetyK : BASIS_DEFAULT_K[basis]);
 }
 
+/** 选型方式 as one choice: the capacity, or which current the user has. */
+export type RatingEntry = "capacity" | CurrentBasis;
+
+/**
+ * The basis is set before the current is carried over, so the figure is the
+ * one its label names. A carried figure nobody has changed is taken again on
+ * the new basis; a typed one stays as typed.
+ */
+export function pickRatingEntry(f: FormState, entry: RatingEntry): FormState {
+  if (entry === "capacity") return setCurrentEntry(f, "capacity");
+  const byCapacity: FormState = { ...f, currentMode: "capacity" };
+  const a = f.voltageMode === "winding" ? capacityBasisA(byCapacity) : null;
+  const carried = a != null && f.input.throughCurrentA === Math.round(a * 10) / 10;
+  const from = carried ? byCapacity : f;
+  return setCurrentEntry(setCurrentBasis(from, entry), "current");
+}
+
 export function setArc(f: FormState, vacuum: boolean): FormState {
   return {
     ...f,

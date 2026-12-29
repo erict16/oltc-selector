@@ -10,7 +10,8 @@ import {
   pickTap,
   pickWinding,
   setArc,
-  setCurrentEntry,
+  pickRatingEntry,
+  type RatingEntry,
   setField,
   setMounting,
   setTapSide,
@@ -54,7 +55,7 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
         run((f) => patchInput(f, k, v)),
       setTransformerMva: (n: number) => run((f) => setField(f, "transformerMva", n)),
       setMvaCustom: (on: boolean) => run((f) => setField(f, "mvaCustom", on)),
-      setCurrentEntry: (mode: FormState["currentMode"]) => run((f) => setCurrentEntry(f, mode)),
+      pickRatingEntry: (e: RatingEntry) => run((f) => pickRatingEntry(f, e)),
       // 2026-11-04 final UI-12: lib/formState pickRegulation, so the tests reach it.
       setRegulation: (reg: SelectInput["regulation"]) => run((f) => pickRegulation(f, reg)),
       // 2026-11-04 (r3 UI-6): lib/formState pickPm; 自定义 keeps the step %.

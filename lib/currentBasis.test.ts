@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { runCli } from "./cli";
-import { BASIS_DEFAULT_K, commitSafetyK, setCurrentBasis } from "./formEdits";
-import { INITIAL_FORM, formSelectInput } from "./formState";
+import { BASIS_DEFAULT_K, commitSafetyK, patchInput, pickRatingEntry, setCurrentBasis } from "./formEdits";
+import { INITIAL_FORM, formSelectInput, type FormState } from "./formState";
 import { decodeForm, encodeForm } from "./formUrl";
 import { selectArgv } from "./mcp";
 import { deriveDuty, type TransformerSpec } from "./transformer";
@@ -88,5 +88,24 @@ describe("current basis", () => {
     expect(selectArgv({ mva: 63, kv: 110, basis: "rated" })).toEqual(
       expect.arrayContaining(["--basis", "rated"]),
     );
+  });
+});
+
+describe("选型方式 as one choice", () => {
+  const amps = (f: FormState) => f.input.throughCurrentA;
+  it("carries the current its label names, and takes it again on the other basis", () => {
+    const low = pickRatingEntry(INITIAL_FORM, "lowest_tap");
+    const rated = pickRatingEntry(INITIAL_FORM, "rated");
+    expect([low.currentMode, amps(low), low.safetyK]).toEqual(["current", 145.8, 1]);
+    expect([rated.currentMode, amps(rated), rated.safetyK]).toEqual(["current", 131.2, 1.2]);
+    expect(pickRatingEntry(low, "rated")).toEqual(rated);
+    expect(pickRatingEntry(rated, "lowest_tap")).toEqual(low);
+  });
+  it("keeps a typed current as typed", () => {
+    const typed = patchInput(pickRatingEntry(INITIAL_FORM, "lowest_tap"), "throughCurrentA", 437);
+    expect(amps(pickRatingEntry(typed, "rated"))).toBe(437);
+  });
+  it("goes back to the capacity", () => {
+    expect(pickRatingEntry(pickRatingEntry(INITIAL_FORM, "lowest_tap"), "capacity").currentMode).toBe("capacity");
   });
 });
