@@ -5,14 +5,12 @@ export const insulation = css`
 .page .sheet-section.insul { padding-bottom: 1.5rem; }
 .insul-panel {
   display: grid;
-  grid-template-columns: clamp(9.25rem, 40%, 11rem) minmax(0, 1fr);
-  margin: 0.5rem 1.5rem 0;
-  padding: 0 1rem 0 0;
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
-  background: var(--surface-2) radial-gradient(circle, var(--sketch-dot) 1px, transparent 1.2px) 0 0 / 16px 16px;
+  /* The boxes stand in the column of the menus above, edge to edge. */
+  grid-template-columns: minmax(8.25rem, 1fr) minmax(0, 13rem);
+  margin: 0 1.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-line) 55%, transparent);
 }
-.insul-svg { display: block; width: 100%; margin-bottom: 1rem; overflow: visible; }
+.insul-svg { display: block; width: 100%; overflow: visible; }
 .insul-svg path, .insul-svg line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .insul-svg .ink, .insul-svg .node { stroke: var(--color-ink-2); stroke-width: 1.35; }
 .insul-svg .node { fill: var(--surface); }
@@ -22,6 +20,7 @@ export const insulation = css`
 .insul-svg .tap .ring { opacity: 0; }
 .insul-svg .tap[data-on] .ring { opacity: 0.22; }
 .insul-svg .coil[data-on] { stroke-width: 2; }
+.insul-svg .goes-on { stroke-dasharray: 2 4; }
 .insul-svg .hatch { stroke: var(--icon-soft); stroke-width: 0.9; }
 /* The distance in hand stays in full colour; the rest of the sketch steps back. */
 .insul-svg[data-hot] :is(.coil, .tap):not([data-on]), .insul-svg[data-hot] .dim:not([data-hot]) { opacity: 0.38; }
@@ -34,20 +33,20 @@ export const insulation = css`
 .insul-svg .tip { fill: currentColor; }
 .insul-svg .grab { stroke: transparent; stroke-width: 18; }
 .insul-svg .zone { fill: var(--color-accent); opacity: 0; }
-.insul-svg .dim[data-hot] .zone { opacity: 0.13; }
+.insul-svg .dim[data-hot] .zone { opacity: 0.09; }
 
 .insul-head, .insul-pair { display: grid; grid-template-columns: 1fr 1fr; }
-.insul-head { height: 42px; padding-top: 14px; text-align: center; font-size: 0.75rem; line-height: 1rem; color: var(--color-muted); }
+.insul-head { height: 40px; padding-top: 14px; text-align: center; font-size: 0.75rem; line-height: 1rem; color: var(--color-muted); }
 .insul-row { height: 70px; }
-.insul-row:last-child { height: 62px; }
+.insul-row:last-child { height: 60px; }
 .insul-name { display: flex; height: 24px; align-items: center; gap: 0.375rem; font-size: 0.8125rem; color: var(--color-ink-2); white-space: nowrap; }
 .insul-name span { overflow: hidden; text-overflow: ellipsis; }
 .insul-name b { --selector-weight: 600; font-weight: 600; color: var(--color-ink); }
 .insul-row[data-hot] .insul-name, .insul-row[data-hot] .insul-name b { color: var(--color-accent); }
 .insul-pair {
-  height: 38px;
+  height: 36px;
   border: 1px solid var(--color-control-line);
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--surface);
   box-shadow: var(--shadow-control);
   overflow: hidden;
@@ -82,12 +81,21 @@ export const insulation = css`
 .insul-in:focus::placeholder { opacity: 0; }
 .insul-kv:focus-within { background: color-mix(in srgb, var(--color-accent) 6%, transparent); }
 
+/* A wide single column: the sketch stays beside its boxes, not a long line away. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .insul-svg { width: 13rem; margin-left: auto; }
+}
+@media (min-width: 1024px) {
+  .insul-panel { grid-template-columns: minmax(8.25rem, 1fr) minmax(0, 52%); }
+}
 @media (max-width: 1023px) {
   .insul-in { font-size: 1rem; scroll-margin-block-start: 10rem; }
 }
 @media (max-width: 639px) {
-  .insul-panel { margin-inline: 1rem; padding-right: 0.75rem; }
-  .insul-name { font-size: 0.75rem; }
+  .insul-panel { grid-template-columns: minmax(8.25rem, 1fr) minmax(0, 11rem); margin-inline: 1rem; }
+  /* Taller boxes for a finger, on the same middle line. */
+  .insul-name { height: 22px; font-size: 0.75rem; }
+  .insul-pair { height: 40px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .insul-kv::after { transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
