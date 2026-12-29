@@ -9,6 +9,7 @@ export function reviewSelection(
   argv: string[],
   model: string | null,
   en: boolean,
+  source: "selection" | "existing" = "selection",
 ) {
   const a = parseCliArgs(argv);
   const d = cliDuty(a);
@@ -127,6 +128,8 @@ export function reviewSelection(
     ? {
         review: history.length ? { ...review, history } : review,
         status: review.status,
+        // An existing type shares the transformer duty, not the replacement's own cautions.
+        ...(source === "existing" && d ? { cautions: en ? d.cautionsEn : d.cautionsZh } : {}),
       }
     : {};
 }

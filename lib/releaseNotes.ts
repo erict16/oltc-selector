@@ -85,7 +85,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "imp", items: [
           "照着铭牌填：左侧分成变压器、绝缘、工况三组，顺序和铭牌一致，从上往下填就行；自己填过的数值颜色更深，和默认值分得开。",
           "绝缘单独成组：开关设备电压、分接选择器等级和无载笼式的外形尺寸都能直接选；客户给了耐压值，可以对着绕组图逐项填。",
-          "安全系数从 1.0 起：按额定电流选时，默认不再乘 1.2；如果算出来低于最负分接电流，会提醒你，要留余量可以自己改系数。",
+          "安全系数从 1.0 起：额定电流乘以系数后仍低于最负分接电流时，选型和复核原型号都会提醒。",
         ] },
         { kind: "fix", items: [
           "样本额定值更正：SV 的内部耐压、HWDK 的级电压和级容量以前偏高，可能选到不够用的开关，用过的结果请复核；SHZVG 偏低，已按样本上调。",
@@ -720,7 +720,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "imp", items: [
           "Nameplate order — three groups: transformer, insulation, duty. Fill it from the top down; the values you set read darker than the defaults.",
           "Insulation in one group — pick Um, selector grade or off-circuit cage size, or enter the customer's withstands beside a winding sketch.",
-          "Safety factor from 1.0 — the rated current is no longer multiplied by 1.2. You are warned if the result is below the lowest-tap current.",
+          "Safety factor from 1.0 — selection and type review both warn if rated current times the factor falls below lowest-tap current.",
         ] },
         { kind: "fix", items: [
           "Brochure ratings — SV internal withstand and HWDK step limits were too high, so please recheck earlier results; SHZVG was too low and is raised.",
@@ -1359,7 +1359,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "imp", items: [
           "Theo thứ tự nhãn máy — ba nhóm: máy biến áp, cách điện, điều kiện vận hành. Cứ điền từ trên xuống; giá trị bạn đặt đậm hơn mặc định.",
           "Cách điện một nhóm — chọn Um, cấp bộ chọn hoặc cỡ lồng OCTC, hoặc nhập điện áp chịu đựng khách cho cạnh sơ đồ cuộn dây.",
-          "Hệ số an toàn từ 1.0 — dòng định mức không còn mặc định nhân 1.2; có cảnh báo nếu kết quả thấp hơn dòng ở nấc thấp nhất.",
+          "Hệ số an toàn từ 1.0 — khi chọn và kiểm tra mã, có cảnh báo nếu dòng định mức nhân hệ số thấp hơn dòng ở nấc thấp nhất.",
         ] },
         { kind: "fix", items: [
           "Thông số theo tài liệu — cách điện trong của SV và giới hạn nấc của HWDK trước đây quá cao, hãy kiểm tra lại kết quả cũ; SHZVG đã được nâng.",
@@ -1996,7 +1996,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "imp", items: [
           "Orden de la placa — tres grupos: transformador, aislamiento y servicio. Se rellena de arriba abajo; lo que usted indica se ve más oscuro.",
           "Aislamiento en un grupo — elija Um, clase del selector o tamaño de jaula, o indique las tensiones del cliente junto al esquema del devanado.",
-          "Factor desde 1.0 — la corriente nominal ya no se multiplica por 1.2; se avisa si el resultado queda por debajo de la de la toma más baja.",
+          "Factor desde 1.0 — al elegir o revisar un modelo se avisa si la corriente nominal por el factor es inferior a la de la toma más baja.",
         ] },
         { kind: "fix", items: [
           "Valores de catálogo — el aislamiento interno de SV y los límites de HWDK eran demasiado altos: revise resultados anteriores; SHZVG sube.",
@@ -2635,7 +2635,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "imp", items: [
           "Etiket sırası — üç grup: transformatör, yalıtım, çalışma. Yukarıdan aşağı doldurun; girdiğiniz değerler varsayılanlardan koyu görünür.",
           "Yalıtım tek grupta — Um, seçici sınıfı veya kafes boyutunu seçin ya da müşterinin dayanım değerlerini sargı şemasının yanına girin.",
-          "Katsayı 1.0'dan başlar — anma akımı artık 1.2 ile çarpılmıyor; sonuç en düşük kademe akımının altında kalırsa uyarı verilir.",
+          "Katsayı 1.0’dan başlar — anma akımı ile katsayı çarpımı en düşük kademe akımından azsa seçimde ve tip kontrolünde uyarı verilir.",
         ] },
         { kind: "fix", items: [
           "Katalog değerleri — SV iç yalıtımı ve HWDK kademe sınırları fazla yüksekti; eski sonuçları yeniden kontrol edin. SHZVG yükseltildi.",
@@ -3272,7 +3272,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "imp", items: [
           "Urutan pelat nama — tiga grup: transformator, isolasi, kondisi kerja. Isi dari atas ke bawah; nilai yang Anda isi tampak lebih gelap.",
           "Isolasi dalam satu grup — pilih Um, kelas selektor, atau ukuran sangkar, atau isi tegangan ketahanan dari pelanggan di samping skema belitan.",
-          "Faktor mulai 1.0 — arus pengenal tidak lagi dikali 1.2; ada peringatan bila hasilnya di bawah arus tap terendah.",
+          "Faktor mulai 1.0 — pemilihan dan pemeriksaan tipe memberi peringatan jika arus pengenal dikali faktor kurang dari arus tap terendah.",
         ] },
         { kind: "fix", items: [
           "Nilai brosur — isolasi dalam SV dan batas langkah HWDK dulu terlalu tinggi, mohon periksa kembali hasil lama; SHZVG dinaikkan.",

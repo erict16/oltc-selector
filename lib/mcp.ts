@@ -389,12 +389,12 @@ function checkExistingType(raw: string, duty: SelectArgs, lang: Lang) {
   const { obj, argv, warnings } = selectionContext({ ...duty, lang });
   if (!obj.resolved) return { review: obj, ...reviewNotices(null, lang, warnings) };
   // Never copy the automatic replacement's ratings or warnings to the existing unit.
-  const details = reviewSelection(argv, raw, lang === "en");
+  const details = reviewSelection(argv, raw, lang === "en", "existing");
   if (details.status === "unresolved") return { review: details, ...reviewNotices(null, lang, warnings, details.cautions) };
   return {
     review: details.review ?? { status: "unverified" },
     assumptions: obj.assumptions,
-    ...reviewNotices(details.review, lang, warnings),
+    ...reviewNotices(details.review, lang, warnings, details.cautions),
   };
 }
 

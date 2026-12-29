@@ -3,7 +3,7 @@ import { runCli } from "./cli";
 import { commitSafetyK, patchInput, pickRatingEntry, setCurrentBasis } from "./formEdits";
 import { INITIAL_FORM, formSelectInput, type FormState } from "./formState";
 import { decodeForm, encodeForm } from "./formUrl";
-import { selectArgv } from "./mcp";
+import { explainType, runSelect, selectArgv } from "./mcp";
 import { deriveDuty, type TransformerSpec } from "./transformer";
 
 // 2026-12-11 Eric: size on the lowest-tap current (default, k 1.0) or on the
@@ -120,6 +120,15 @@ describe("rated current short of the lowest tap", () => {
   it("says so by capacity and by a typed current", () => {
     expect(warned(rated)).toBe(true);
     expect(warned(pickRatingEntry(INITIAL_FORM, "rated"))).toBe(true);
+  });
+  it.each(["zh", "en"] as const)("retains duty cautions when reviewing an existing type (%s)", (lang) => {
+    const duty = { mva: 63, kv: 110, tap: "neutral", pm: 8, step_pct: 1.25, basis: "rated", earth_um: 72.5, lang } as const;
+    const type = "CV2III-350Y/72.5-10193W";
+    const warning = lang === "zh" ? "低于最负分接时的电流" : "below the lowest-tap current";
+    const expected = expect.arrayContaining([expect.stringContaining(warning)]);
+    expect(runSelect(duty).cautions).toEqual(expected);
+    expect(explainType(type, lang, duty).cautions).toEqual(expected);
+    expect(explainType(type, lang, { ...duty, k: 1.2 }).cautions).not.toEqual(expected);
   });
   it("stays quiet once the factor covers it, and on the lowest tap", () => {
     expect(warned(commitSafetyK(rated, 1.2))).toBe(false);
