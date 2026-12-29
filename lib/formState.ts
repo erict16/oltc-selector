@@ -10,7 +10,7 @@ import { earthRequirement } from "./insulationRules";
  * here returns the whole next form; the page applies only what changed.
  */
 import { DEFAULT_WINDING_RATED_KV } from "./deriveUm";
-import { conflictingDuty } from "./transformer";
+import { conflictingDuty, conflictNote } from "./transformer";
 import {
   geometryForRange,
   lineMinusSteps,
@@ -294,18 +294,15 @@ export function formSelectInput(f: FormState): FormSizing {
   if (d.ok && !isOctc(f) && (spec.statedMaxA || spec.statedStepV)) {
     const base = deriveDuty({ ...spec, statedMaxA: undefined, statedStepV: undefined });
     if (conflictingDuty(base, spec.statedMaxA, spec.statedStepV, spec.stepFractionStated, f.kind === "auto") && base.ok) {
-      const pair = (a?: number, v?: number | null) =>
-        `${a ? +a.toFixed(1) : "–"} A / ${v ? +v.toFixed(1) : "–"} V`;
-      const os = pair(spec.statedMaxA, spec.statedStepV);
-      const calc = pair(base.maxA, base.stepV);
+      const note = conflictNote(base, spec.statedMaxA, spec.statedStepV);
       return {
         ok: false,
         held: true,
         duty: {
           ...d,
           ok: false,
-          errorZh: `订货表的 ${os} 与计算值 ${calc} 对不上，请核对接线图和分接表。`,
-          errorEn: `Order specification values (${os}) conflict with calculated values (${calc}); verify the winding diagram and tap table.`,
+          errorZh: note.zh,
+          errorEn: note.en,
         },
       };
     }

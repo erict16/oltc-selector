@@ -21,13 +21,14 @@ function cli(args: string): { code: number; out: string } {
   return { code, out };
 }
 
-function cliJson(args: string) {
+function cliJson(args: string, code = 0) {
   const r = cli(`${args} --json`);
-  expect(r.code, r.out).toBe(0);
+  expect(r.code, r.out).toBe(code);
   return JSON.parse(r.out) as {
     model: string;
     alts: string[];
     cautions: string[];
+    errors: string[];
     basis: { maxA: number; maxRule: string; stepV: number; umKv: number } | null;
     umChoices: { um: number; model: string | null }[];
     assumptions: string[];
@@ -95,7 +96,9 @@ describe("D1 OS Imax on the capacity path", () => {
 
   it("a stated Imax below rated is not used: the full-range current stays (2026-11-07)", () => {
     // "1.200" typed for 1200 A reached the engine as 1.2 A and sized on rated.
-    const j = cliJson(`${JOB_115} --imax 300 --oil`);
+    const j = cliJson(`${JOB_115} --imax 300 --oil`, 1);
+    // Held until it is checked, as on the page (#169).
+    expect(j.model).toBeNull();
     const full = deriveDuty(spec({ mva: 63, tapKv: 115, minusSteps: 9, stepFraction: 0.0178 })).maxA;
     expect(j.basis?.maxA).toBeCloseTo(full, 1);
     expect(full).toBeGreaterThan(316.3);
@@ -155,7 +158,9 @@ describe("D3 OS Ust is a floor and the basis shows it", () => {
   });
 
   it("--ust below the derived step never lowers it", () => {
-    const j = cliJson("--mva 20 --kv 69 --tap neutral --pm 8 --step-pct 1.25 --ust 300");
+    const j = cliJson("--mva 20 --kv 69 --tap neutral --pm 8 --step-pct 1.25 --ust 300", 1);
+    expect([j.model, j.alts]).toEqual([null, []]);
+    expect(j.errors[0]).toContain("300 V 与计算值");
     expect(j.basis?.stepV).toBe(498);
   });
 
@@ -178,8 +183,9 @@ describe("D5 variable flux on autotransformers", () => {
     expect(cliJson(`${tight} --ust 3175`).cautions.join()).not.toContain("自耦变额定档级电压");
   });
 
-  it("--ust 1477 is the maker's Ust_max: used, caution gone", () => {
-    const j = cliJson(`${AUTO} --ust 1477`);
+  it("--ust 1477 is over 3 % off the calculated step: shown, and held until it is checked (#169)", () => {
+    const j = cliJson(`${AUTO} --ust 1477`, 1);
+    expect(j.model).toBeNull();
     expect(j.basis?.stepV).toBe(1477);
     expect(j.cautions.join()).not.toContain("自耦变额定档级电压");
   });

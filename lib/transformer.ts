@@ -844,6 +844,18 @@ export function conflictingDuty(base:DutyBasis|null, current?:number, step?:numb
       (step<base.stepV*0.97 || (auto && step>base.stepV*1.03))));
 }
 
+/** The words for such a conflict, one for every entry (#169). */
+export function conflictNote(base: DutyBasis, current?: number, step?: number): { zh: string; en: string } {
+  const pair = (a?: number | null, v?: number | null) =>
+    `${a ? +a.toFixed(1) : "–"} A / ${v ? +v.toFixed(1) : "–"} V`;
+  const os = pair(current, step);
+  const calc = pair(base.maxA, base.stepV);
+  return {
+    zh: `订货表的 ${os} 与计算值 ${calc} 对不上，请核对接线图和分接表。`,
+    en: `Order specification values (${os}) conflict with calculated values (${calc}); verify the winding diagram and tap table.`,
+  };
+}
+
 /**
  * Autotransformer, junction or MV line, no Ust given. Constant flux, so in
  * theory every step equals the rated-tap figure; makers' tables still run a

@@ -7,6 +7,8 @@ import { typedDutyA } from "./safetyK";
 import { formulaLines } from "./working";
 import { octcRoman, optionsWithInsurance, selectOltc } from "./engine";
 import {
+  conflictingDuty,
+  conflictNote,
   deriveDuty,
   umChoices,
   type DutyBasis,
@@ -37,6 +39,7 @@ import type {
   PhaseCode,
   Regulation,
   SelectInput,
+  SelectOutput,
   StructureKind,
   SwitchingMedium,
 } from "./types";
@@ -1706,8 +1709,20 @@ function noTypeHint(args: CliArgs | undefined, en: boolean): string | null {
   return null;
 }
 
+/** A stated current or step voltage far off the calculated one holds the type, as on the page (#169). */
+function selectUnlessHeld(input: SelectInput, args?: CliArgs): SelectOutput {
+  if (args && !args.octc && args.mva && (args.osImax || args.ust)) {
+    const base = cliDuty({ ...args, osImax: undefined, ust: undefined });
+    if (base?.ok && conflictingDuty(base, args.osImax, args.ust, args.given.has("stepPct"), args.kind === "auto")) {
+      const note = conflictNote(base, args.osImax, args.ust);
+      return { ok: false, results: [], errorsEn: [note.en], errorsZh: [note.zh] };
+    }
+  }
+  return selectOltc(input, true);
+}
+
 export function formatCliText(input: SelectInput, args?: CliArgs): string {
-  const out = selectOltc(input, true);
+  const out = selectUnlessHeld(input, args);
   const en = args?.lang === "en";
   if (!out.ok || !out.results.length) {
     const hint = noTypeHint(args, en);
@@ -1791,7 +1806,7 @@ function otherNameLine(model: string, naming: Naming, en: boolean): string[] {
 }
 
 export function formatCliJson(input: SelectInput, args?: CliArgs): string {
-  const out = selectOltc(input, true);
+  const out = selectUnlessHeld(input, args);
   const primary = out.results[0] ?? null;
   // Same gate as the text output.
   if (primary && !commercialTypeExists(primary.model)) {
