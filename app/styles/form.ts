@@ -43,6 +43,7 @@ export const form = css`
 /* Ink once it is the user's own value; the program's stay muted. */
 .form-field[data-set] { color: var(--color-ink); }
 .form-field:hover { box-shadow: 0 0 0 1px var(--edge-hover), var(--drop); }
+.form-value[data-pair] .form-field { gap: 0; }
 .form-field[data-open] { box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / 0.45), var(--drop); color: var(--color-ink); }
 .form-field:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .form-shown { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -129,9 +130,9 @@ export const form = css`
 .insul-sketch .dim[data-hot] .lit { stroke-dasharray: 0 0 1 0; opacity: 1; }
 .insul-sketch .dim[data-hot] .ext { opacity: 0.7; }
 
-@media (max-width: 1151px) {
+@media (min-width: 1024px) and (max-width: 1151px) {
   /* Half a narrow column still holds "0.625 %". */
-  .form-value[data-pair] .form-field { gap: 2px; padding: 0 8px 0 10px; }
+  .form-value[data-pair] .form-field { padding-right: 8px; }
 }
 @media (max-width: 1023px) {
   /* Under the sticky header when the result asks for it. */
@@ -143,12 +144,10 @@ export const form = css`
   .form-field { gap: 4px; height: 44px; font-size: 15px; }
   /* Two of one width: the longest, 0.625 % and +4/−12, still fit. */
   .form-value[data-pair] { gap: 6px; }
-  .form-value[data-pair] .form-field { gap: 2px; padding: 0 6px 0 9px; font-size: 15px; }
-  .form-value[data-pair] .form-chevron { width: 12px; }
   .insul-set { --row: 3.75rem; --field: 44px; --letter: 3.25rem; padding: 0 1rem 0.75rem; }
   .insul-letter { padding-right: 8px; font-size: 0.8125rem; }
   .insul-ground { padding: 0 4px 3px; }
-  .form-kv .form-box, .form-kv:has(.form-unit) .form-box { padding: 0 8px; font-size: 16px; }
+  .form-kv .form-box, .form-kv:has(.form-unit) .form-box { padding: 0 8px 0 12px; font-size: 16px; }
   .form-box::placeholder { font-size: 13px; }
   .form-unit { display: none; }
   .form-menu.ui-dmc__panel { font-size: 16px; }
@@ -157,7 +156,10 @@ export const form = css`
   .form-type-in { font-size: 16px; }
 }
 @media (max-width: 439px) {
-  .form-value[data-pair] .form-field { gap: 0; padding: 0 4px 0 8px; }
+  /* Too narrow for the other rows' insets: menus and boxes share a smaller one. */
+  .form-value[data-pair] .form-field { padding: 0 4px 0 8px; }
+  .form-value[data-pair] .form-chevron { width: 12px; }
+  .form-kv .form-box, .form-kv:has(.form-unit) .form-box { padding-left: 8px; }
 }
 @media (max-width: 389px) {
   .form-row { grid-template-columns: minmax(0, 1fr) minmax(0, 58%); }
