@@ -4,32 +4,11 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { explainTool, panelTool, selectTool, webFile, WEB_PATH } from "./src/tools";
 import { COPY } from "./src/client";
+import { DUTIES, lossy } from "./calls";
 import { decodeForm } from "../lib/formUrl";
 
-/** Paths the Harness's result check refuses: undefined, NaN, Infinity, -0, class instances. */
-function lossy(v: unknown, at = "$"): string[] {
-  if (v === null || typeof v === "string" || typeof v === "boolean") return [];
-  if (typeof v === "number") return Number.isFinite(v) && !Object.is(v, -0) ? [] : [`${at}: ${v}`];
-  if (Array.isArray(v)) return v.flatMap((x, i) => lossy(x, `${at}[${i}]`));
-  if (typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) {
-    return Object.entries(v).flatMap(([k, x]) => lossy(x, `${at}.${k}`));
-  }
-  return [`${at}: ${typeof v}`];
-}
-
 describe("DeepSeek Harness plugin tools (#113)", () => {
-  it.each([
-    // The customer's own calls on 3.6.2 (2026-12-29), then the other branches.
-    { line: "25MVA 110±8×1.25%/10.5kV YNd11，高压侧中性点调压，双绕组", kind: "two", winding: "star", tap: "neutral" },
-    { mva: 25, kv: 110, kind: "two", winding: "star", tap: "neutral", range: "±8×1.25%" },
-    { line: "25MVA 110±8×1.25%/10.5kV YNd11", lang: "en" },
-    { mva: 25, kv: 110 },
-    { kind: "auto", tap: "neutral", regulates: "hv", mva: 240, hv: 220, mv: 115 },
-    { kind: "auto", tap: "junction", mva: 180, hv: 220, mv: 115, earth_ac: 140 },
-    { octc: true, iu: 580, um: 72.5, conn: "Y", pos: 5 },
-    { octc: true, iu: 56.1, um: 12, conn: "D", pm: 2, step_pct: 2.5 },
-    { mva: 25, kv: 110, across_li: 9999 },
-  ])("gives results the Harness accepts: %j", async (duty) => {
+  it.each(DUTIES)("gives results the Harness accepts: %j", async (duty) => {
     const r = await selectTool.execute(duty);
     expect(lossy(r)).toEqual([]);
     expect(lossy(selectTool.output.presentationMeta!(duty, r))).toEqual([]);

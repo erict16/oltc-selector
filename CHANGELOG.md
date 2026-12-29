@@ -32,7 +32,7 @@
 - WLG is named a two-phase unit, as in the brochure, with a caution on the number of units (#171).
 - A refusal with the structure fixed names the drum or cage off-circuit types instead of every off-circuit type.
 - SV at 72.5 kV carries a caution: the brochure gives no internal insulation for it.
-- DeepSeek Harness plugin: fix `value is not lossless JSON`, which rejected every successful selection and panel read. Results left the plugin with an undefined field. `engines.dsh` also takes 0.4.x (tested on 0.4.0-rc.1).
+- DeepSeek Harness plugin (#181): fix `value is not lossless JSON`, which rejected every successful selection and panel read. Results left the plugin with an undefined field. `npm run pack:dsh` now tries the finished zip under the Harness's rules (`scripts/dsh-smoke.ts`) and keeps none that fails; the released 3.6.2 zip does. `engines.dsh` also takes 0.4.x (tested on 0.4.0-rc.1).
 - Form: three groups. Transformer, in nameplate order (on-load / off-circuit, type, transformer phases, capacity, voltage, steps × step size, winding, tap point), Insulation, and Duty (regulation, mid-positions, current basis, safety factor, switch phases, interrupter, construction, mounting). Values the user set are in ink, defaults muted.
 - Capacity and current share one row: the unit in its menu switches between MVA and A and converts the number. This replaces the 选型方式 row.
 - The form's menus are affectUI's DropdownMenu (MIT, `components/selector/DropdownMenu.tsx`); `MenuSelect`, `NumberCombo` and the old section files are gone.

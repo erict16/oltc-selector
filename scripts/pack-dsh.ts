@@ -10,6 +10,7 @@
  * served at /oltc-selector, no visit statistics). The plugin is that page,
  * the Host half (index.js, the engine bundled in) and the Client half
  * (client.js, React from the Harness). No dependencies, no install scripts.
+ * The zip is then tried by scripts/dsh-smoke.ts, and thrown away if it fails.
  * Same leak check as the npm pack: no list RMB, coefficients or quote data.
  */
 import { execFileSync } from "node:child_process";
@@ -175,5 +176,17 @@ if (process.platform === "win32") {
   );
 } else {
   execFileSync("zip", ["-qr", "-X", zip, "oltc-selector-dsh"], { cwd: outRoot });
+}
+// The zip as a user gets it, run under the Harness's rules. One that fails is not kept.
+try {
+  execFileSync(process.platform === "win32" ? "npx.cmd" : "npx", ["vite-node", "scripts/dsh-smoke.ts", zip, version], {
+    cwd: root,
+    stdio: "inherit",
+    shell: process.platform === "win32",
+  });
+} catch {
+  rmSync(zip, { force: true });
+  rmSync(dir, { recursive: true, force: true });
+  throw new Error("pack: the packed plugin fails in the Harness (scripts/dsh-smoke.ts); nothing to publish");
 }
 console.log(`dsh plugin ${version}: ${(size(dir) / 1e6).toFixed(1)} MB → ${path.relative(root, zip)} (${(statSync(zip).size / 1e6).toFixed(1)} MB)`);

@@ -177,7 +177,7 @@ npm run lint             # ESLint
 npm run build            # Static export to out/
 npm run mcp -- --http    # Run MCP server over HTTP from source
 npm run pack:mcp         # Build npm package in pack/
-npm run pack:dsh         # Build DeepSeek Harness plugin in pack-dsh/
+npm run pack:dsh         # Build and try the DeepSeek Harness plugin in pack-dsh/
 ```
 
 | Path | Purpose |
