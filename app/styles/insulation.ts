@@ -1,73 +1,12 @@
 import { css } from "./css";
 
-/** The insulation card: two class scales, and the winding sketch whose dimension runs into the kV boxes. */
+/** The insulation card: two class rows, and the winding sketch whose dimension runs into the kV boxes. */
 export const insulation = css`
 .page .sheet-section.insul { padding-bottom: 1.5rem; }
-.scale { padding-inline: 1.5rem; }
-.scale + .scale { margin-top: 0.75rem; }
-.scale-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  height: 2.25rem;
-  font-size: 0.875rem;
-  color: var(--color-ink-2);
-}
-.scale-note { color: var(--color-muted); }
-.scale-value { font-size: 1.375rem; line-height: 1; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; color: var(--color-ink); }
-.scale-value small { margin-left: 0.25rem; font-size: 0.8125rem; letter-spacing: 0; color: var(--color-muted); }
-
-.scale-track {
-  display: flex;
-  height: 2.5rem;
-  padding: 3px;
-  border-radius: 11px;
-  background: var(--surface-3);
-}
-.scale-classes {
-  position: relative;
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  margin-left: 0.25rem;
-}
-.scale-thumb {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(100% / var(--n));
-  border-radius: 8px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1.5px var(--color-accent), 0 1px 3px rgb(var(--shadow-rgb) / 0.1);
-  transform: translateX(calc(var(--i) * 100%));
-  opacity: 0;
-}
-.scale-thumb[data-shown] { opacity: 1; }
-[data-pinned] > .scale-thumb { background: var(--color-accent); }
-.scale-item {
-  position: relative;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-2);
-  cursor: pointer;
-}
-.scale-auto { flex: none; min-width: 3rem; padding-inline: 0.625rem; }
-.scale-item input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
-.scale-item:hover:not([data-on]):not([data-off]) { color: var(--color-ink); background: rgb(var(--ink-rgb) / 0.05); }
-.scale-classes > .scale-item[data-on] { color: var(--color-accent); }
-.scale-auto[data-on] { color: var(--color-accent-ink); background: var(--color-accent); box-shadow: 0 1px 3px rgb(var(--shadow-rgb) / 0.18); }
-.scale-classes[data-pinned] > .scale-item[data-on] { color: var(--color-accent-ink); }
-.scale-item[data-off] { color: var(--color-caption); opacity: 0.45; cursor: not-allowed; }
-.scale-item:has(input:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-
 .insul-panel {
   display: grid;
   grid-template-columns: clamp(9.25rem, 40%, 11rem) minmax(0, 1fr);
-  margin: 1.25rem 1.5rem 0;
+  margin: 0.5rem 1.5rem 0;
   padding: 0 1rem 0 0;
   border: 1px solid var(--color-line);
   border-radius: 12px;
@@ -147,20 +86,10 @@ export const insulation = css`
   .insul-in { font-size: 1rem; scroll-margin-block-start: 10rem; }
 }
 @media (max-width: 639px) {
-  .scale { padding-inline: 1rem; }
   .insul-panel { margin-inline: 1rem; padding-right: 0.75rem; }
-  .scale-auto { min-width: 0; padding-inline: 0.5rem; }
-  .scale-item { font-size: 0.75rem; }
   .insul-name { font-size: 0.75rem; }
 }
-@media (max-width: 374px) {
-  .scale-item { font-size: 0.6875rem; letter-spacing: -0.02em; }
-  .scale-auto { padding-inline: 0.25rem; }
-  .scale-classes { margin-left: 0.125rem; }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .scale-thumb { transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, opacity 180ms ease; }
-  .scale-item { transition: color 180ms ease, background-color 180ms ease; }
   .insul-kv::after { transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
   .insul-pair, .insul-name b { transition: border-color 160ms ease, box-shadow 160ms ease, color 160ms ease; }
   .insul-svg .moves, .insul-svg .stretch { transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }

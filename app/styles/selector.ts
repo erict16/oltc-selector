@@ -328,6 +328,17 @@ select.row-control,
   cursor: not-allowed;
 }
 
+.menu-hint {
+  flex: none;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.menu-item[aria-disabled] .menu-hint {
+  color: inherit;
+}
+
 .menu-tick {
   height: 1rem;
   width: 1rem;

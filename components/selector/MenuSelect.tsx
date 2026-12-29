@@ -20,6 +20,8 @@ type Opt = {
   hidden: boolean;
   /** 自定义: held at the list's foot, set off by a line (`data-custom`). */
   custom: boolean;
+  /** Said in muted ink at the end of the list row only (`data-hint`). */
+  hint?: string;
 };
 
 type Props = React.SelectHTMLAttributes<HTMLSelectElement> & {
@@ -50,6 +52,7 @@ function readOptions(children: React.ReactNode, into: Opt[] = []): Opt[] {
         disabled: !!child.props.disabled,
         hidden: !!child.props.hidden,
         custom: !!(child.props as Record<string, unknown>)["data-custom"],
+        hint: (child.props as Record<string, unknown>)["data-hint"] as string | undefined,
       });
     }
   });
@@ -280,6 +283,7 @@ function OwnMenu({
       onClick={() => pick(i)}
     >
       <span className="menu-value">{o.label}</span>
+      {o.hint ? <span className="menu-hint">{o.hint}</span> : null}
       {i === selected ? (
         <CheckIcon className="menu-tick" strokeWidth={2.2} aria-hidden />
       ) : null}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from "react";
+import { useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from "react";
 import { earthInsulationFor, internalInsulation } from "@/lib/catalog";
 import { formatUmKv } from "@/lib/deriveUm";
 import { isOctc as formIsOctc, type FormState } from "@/lib/formState";
@@ -8,7 +8,7 @@ import { earthPick, gradePick } from "@/lib/insulationPick";
 import { applicable, distances, type InsulationRows } from "@/lib/insulationReview";
 import { t, type Lang } from "@/lib/i18n";
 import type { ModelResult, SelectInput } from "@/lib/types";
-import { CardHead, DecimalInput } from "./fields";
+import { CardHead, DecimalInput, Field, FieldSelect, controlClass } from "./fields";
 import { DRAWN, InsulationDrawing, type DistanceId } from "./InsulationDrawing";
 import type { FormActions } from "./useFormActions";
 
@@ -23,44 +23,26 @@ function umOffered(um: number, octc: boolean, mounting: SelectInput["mounting"])
   return um !== 17.5;
 }
 
-type Class = { id: string; name: string; spoken: string; off: boolean; pick: () => void };
+type Class = { id: string; name: string; /** LI / AC it withstands, kV. */ kv?: string; off: boolean };
 
 /**
- * One class out of a short list, led by Auto. What the user holds is solid;
- * while that is Auto, the class it came to is ringed. Radios, so arrow keys work.
+ * One class out of a list, led by Auto, which also says the class it came to.
+ * Classes that do not hold the typed withstands are greyed out.
  */
-function ClassScale({ label, auto, value, unit, note, used, pinned, classes, onAuto }: {
+function ClassRow({ label, auto, came, picked, classes, onPick }: {
   label: string; auto: string;
-  /** The class in use, in large figures. */
-  value: string | null; unit?: string;
-  /** Said beside the name when the switch has no such class. */
-  note?: string;
-  used: string | null; pinned: boolean; classes: Class[]; onAuto: () => void;
+  /** What Auto came to on the type shown. */
+  came: string | null;
+  picked: string | null; classes: Class[]; onPick: (id: string | null) => void;
 }) {
-  const name = useId();
-  const i = classes.findIndex((c) => c.id === used);
   return (
-    <div className="scale" role="radiogroup" aria-label={label}>
-      <div className="scale-head"><span>{label}</span>{note ? <span className="scale-note">{note}</span>
-        : value ? <span className="scale-value" key={value}>{value}{unit ? <small>{unit}</small> : null}</span> : null}</div>
-      <div className="scale-track">
-        <label className="scale-item scale-auto" data-on={!pinned || undefined}>
-          <input type="radio" name={name} checked={!pinned} onChange={onAuto}
-            aria-label={!pinned && i >= 0 ? `${auto} · ${classes[i].spoken}` : auto} />
-          <span aria-hidden>{auto}</span>
-        </label>
-        <div className="scale-classes" data-pinned={pinned || undefined}
-          style={{ "--n": classes.length, "--i": Math.max(i, 0) } as CSSProperties}>
-          <span className="scale-thumb" data-shown={i >= 0 || undefined} aria-hidden />
-          {classes.map((c) => (
-            <label key={c.id} className="scale-item" data-on={c.id === used || undefined} data-off={c.off || undefined}>
-              <input type="radio" name={name} checked={pinned && c.id === used} disabled={c.off} aria-label={c.spoken} onChange={c.pick} />
-              <span aria-hidden>{c.name}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-    </div>
+    <Field label={label}>
+      <FieldSelect className={controlClass} value={picked ?? "auto"}
+        onChange={(e) => onPick(e.target.value === "auto" ? null : e.target.value)}>
+        <option value="auto">{!picked && came ? `${auto} · ${came}` : auto}</option>
+        {classes.map((c) => <option key={c.id} value={c.id} disabled={c.off} data-hint={c.kv}>{c.name}</option>)}
+      </FieldSelect>
+    </Field>
   );
 }
 
@@ -112,26 +94,26 @@ export function InsulationSection({ lang, form, actions, model, limits, earthRef
   return (
     <section aria-label={t(lang, "cardInsulation")} className="sheet-section insul">
       <CardHead title={t(lang, "cardInsulation")} />
-      <ClassScale label={t(lang, "switchUm")} auto={t(lang, "auto")} value={um ? formatUmKv(um) : null} unit="kV"
-        used={um ? String(um) : null} pinned={!!earth.picked}
-        onAuto={() => actions.setEarthUm(0)}
-        classes={ums.map((u) => {
-          const e = earthInsulationFor(u, octc, mounting === "reactor" ? "hwdk" : undefined);
-          return { id: String(u), name: formatUmKv(u), off: !earth.holds(u), pick: () => actions.setEarthUm(u),
-            spoken: `${formatUmKv(u)} kV${e ? ` · ${e.bil} / ${e.pf}` : ""}` };
-        })} />
-      {/* Compound, off-circuit and external switches carry no grade. */}
-      {grade ? (
-        <ClassScale label={t(lang, "selectorGradeShort")} auto={t(lang, "auto")} value={grade.picked ?? model?.selectorSize ?? null}
-          note={model && !model.selectorSize ? t(lang, "gradeNone") : undefined}
-          used={grade.picked ?? model?.selectorSize ?? null} pinned={!!grade.picked}
-          onAuto={() => actions.patch("selectorSize", "auto")}
-          classes={grade.sizes.map((g) => {
-            const e = internalInsulation(grade.series, g);
-            return { id: g, name: g, off: !grade.holds(g), pick: () => actions.patch("selectorSize", g),
-              spoken: `${t(lang, "gradeLetter").replace("{g}", g)} · ${e.a_li} / ${e.a_pf} kV` };
+      <div className="rows">
+        <ClassRow label={t(lang, "switchUm")} auto={t(lang, "auto")} came={um ? `${formatUmKv(um)} kV` : null}
+          picked={earth.picked ? String(earth.picked) : null}
+          onPick={(id) => actions.setEarthUm(Number(id ?? 0))}
+          classes={ums.map((u) => {
+            const e = earthInsulationFor(u, octc, mounting === "reactor" ? "hwdk" : undefined);
+            return { id: String(u), name: `${formatUmKv(u)} kV`, kv: e ? `${e.bil} / ${e.pf}` : undefined, off: !earth.holds(u) };
           })} />
-      ) : null}
+        {/* Compound, off-circuit and external switches carry no grade. */}
+        {grade ? (
+          <ClassRow label={t(lang, "selectorGradeShort")} auto={t(lang, "auto")}
+            came={model && !model.selectorSize ? t(lang, "gradeNone") : (model?.selectorSize ?? null)}
+            picked={grade.picked ?? null}
+            onPick={(id) => actions.patch("selectorSize", grade.sizes.find((g) => g === id) ?? "auto")}
+            classes={grade.sizes.map((g) => {
+              const e = internalInsulation(grade.series, g);
+              return { id: g, name: g, kv: `${e.a_li} / ${e.a_pf}`, off: !grade.holds(g) };
+            })} />
+        ) : null}
+      </div>
       <div ref={panel} className="insul-panel">
         <InsulationDrawing ids={rows.map((d) => d.id)} hot={hot} onHot={setOver} onPick={(id) => focusRow(id)?.focus()}
           apart={between(limit("b", "LI"), 100, 700)} />
