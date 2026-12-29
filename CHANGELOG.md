@@ -18,6 +18,10 @@
 - With every value filled in, a refused duty says why (voltage above the catalogue, HV not above MV) instead of "Duty incomplete".
 - Off circuit, when each limit passes but no row is sold, the reason names the class, positions or current that has to give (`octcGap` in `lib/engine.ts`). It no longer prints `WSLIII-3000`, which is no type.
 - +0 / −0 steps count as missing; the page used to size them as ±8.
+- The tap-range data warning reads the steps in force. It read the last typed +/− (±8 on a new page), so ±6 × 4 % was reported as 32 % and ±17 × 2 % was missed.
+- Single-phase units between two lines (V/v traction): the caution on a star winding says to pick delta. As a star, a 50 MVA unit at 220 kV gave 437 A and Um 72.5 kV; as delta it gives 253 A and 252 kV.
+- A theme change is one cross-fade of the whole page (`crossFade` in `lib/theme.ts`, a view transition), with the sea already drawn. The ground used to turn black in one frame while the words were still dark. Nothing on the page moves between the four themes.
+- Light theme: the header stands on the page's own ground (`--bar-ground`), so only the cards are white.
 - The Um row gives way to Auto, with the class used, when the type is not made at the class picked; it used to go on showing the picked one.
 - Result card in the form's look: hairline buttons, no rules between the loads.
 - With no type, the card shows how far each load is over the highest rating there is (`limits` on `SelectOutput`) and the types one change of a switch choice gives (`lib/nearby.ts`). It never proposes a smaller safety factor or less insulation.

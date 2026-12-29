@@ -79,13 +79,13 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "new", items: [
           "动态主题：新增浅海和深海，鲨鱼、水母和潜水员都由字符拼成，在页面背后慢慢游动。在右上角的外观里切换。",
           "容量与电流换算：填入额定或最负分接电流后，切回 MVA 可按当前工况反算容量。",
-          "单相变压器：直接填单台容量，程序会自己折算，不用先乘 3。",
+          "单相变压器：填单台容量即可，不用先乘 3；V/v 牵引变请选角形。",
           "选不出型号时：会写明超出多少，并列出改一项就能选到的型号。",
         ] },
         { kind: "imp", items: [
           "照着铭牌填：左侧分成变压器、绝缘、工况三组，顺序和铭牌一致，从上往下填就行；自己填过的数值颜色更深，和默认值分得开。",
           "绝缘单独成组：开关设备电压、分接选择器等级和无载笼式的外形尺寸都能直接选；客户给了耐压值，可以对着绕组图逐项填。",
-          "安全系数从 1.0 起：额定电流乘以系数后仍低于最负分接电流时，选型和复核原型号都会提醒。",
+          "安全系数从 1.0 起：额定电流乘系数后仍低于最负分接电流时会提醒。",
         ] },
         { kind: "fix", items: [
           "样本额定值更正：SV 的内部耐压、HWDK 的级电压和级容量以前偏高，可能选到不够用的开关，用过的结果请复核；SHZVG 偏低，已按样本上调。",
@@ -95,6 +95,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "无载默认值：切到无载时从常用的 ±2 × 2.5 % 开始，不再带入有载级数。",
           "无载大电流：10 kV 绕组 ±3 级及以上、电流较大时，以前会提示超出目录；现在会选到 72.5 kV 的笼式开关并写明。",
           "选不出的原因：会写明卡在电压、级数还是电流，不再笼统提示。",
+          "调压范围提醒：按所选级数判断，±6 × 4 % 这类不再误报。",
         ] },
       ],
     },
@@ -716,7 +717,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "new", items: [
           "Animated themes — shallow or deep sea, with sharks, jellyfish and a diver made of characters swimming behind the page. Pick one at top right.",
           "Capacity and current — enter rated or lowest-tap current and switch back to MVA to calculate capacity for the same duty.",
-          "Single-phase transformers — enter the MVA of one unit; no need to triple it.",
+          "Single-phase transformers — enter one unit's MVA, no ×3; delta for V/v.",
           "No type fits — see by how much, and the types one change would give.",
         ] },
         { kind: "imp", items: [
@@ -732,6 +733,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Off-circuit default — starts at the usual ±2 × 2.5 %, not the on-load steps.",
           "Off-circuit at high current — a 10 kV winding with ±3 steps or more now gets a 72.5 kV cage type, with a note, instead of no type.",
           "Reason for no type — now names the voltage, steps or current at fault.",
+          "Tap-range warning — uses the steps you picked, so ±6 × 4 % passes.",
         ] },
       ],
     },
@@ -1357,7 +1359,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "new", items: [
           "Giao diện động — biển nông và biển sâu, có cá mập, sứa và thợ lặn bằng ký tự bơi sau trang. Chọn ở góc trên bên phải.",
           "Công suất và dòng điện — nhập dòng định mức hoặc dòng ở nấc thấp nhất rồi đổi sang MVA để tính công suất.",
-          "Máy biến áp một pha — nhập công suất một máy, không phải nhân 3.",
+          "Máy biến áp một pha — nhập công suất một máy; V/v thì chọn tam giác.",
           "Không có kiểu phù hợp — ghi rõ vượt bao nhiêu và kiểu có khi đổi một mục.",
         ] },
         { kind: "imp", items: [
@@ -1373,6 +1375,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Mặc định OCTC — bắt đầu từ ±2 × 2.5 % thông dụng, không lấy số nấc OLTC.",
           "OCTC dòng lớn — cuộn dây 10 kV từ ±3 nấc trở lên nay chọn được kiểu lồng 72.5 kV kèm ghi chú, thay vì báo ngoài danh mục.",
           "Lý do không có kiểu — nay ghi rõ do điện áp, số nấc hay dòng điện.",
+          "Cảnh báo dải điều chỉnh — tính theo số nấc đã chọn, ±6 × 4 % không báo sai.",
         ] },
       ],
     },
@@ -1996,7 +1999,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "new", items: [
           "Temas animados — mar somero o profundo, con tiburones, medusas y un buzo hechos de letras tras la página. Arriba a la derecha.",
           "Potencia y corriente — introduzca la corriente nominal o la de la toma más baja y vuelva a MVA para calcular la potencia.",
-          "Transformador monofásico — indique la potencia de una unidad, sin multiplicar por 3.",
+          "Transformador monofásico — potencia de una unidad; V/v, triángulo.",
           "Sin tipo — se indica cuánto se excede y qué tipos salen con un cambio.",
         ] },
         { kind: "imp", items: [
@@ -2012,6 +2015,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "OCTC por defecto — parte del habitual ±2 × 2.5 %, no de las tomas OLTC.",
           "OCTC de alta corriente — un devanado de 10 kV con ±3 tomas o más recibe ahora una jaula de 72.5 kV, con aviso, en vez de ningún tipo.",
           "Motivo sin tipo — indica si es la tensión, las tomas o la corriente.",
+          "Aviso del rango — usa los pasos elegidos; ±6 × 4 % ya no avisa.",
         ] },
       ],
     },
@@ -2637,7 +2641,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "new", items: [
           "Hareketli temalar — sığ ve derin deniz; harflerden köpekbalıkları, denizanaları ve bir dalgıç arkada yüzer. Sağ üstten seçin.",
           "Güç ve akım — anma akımını veya en düşük kademe akımını girip gücü hesaplamak için MVA birimine dönün.",
-          "Tek fazlı transformatör — bir ünitenin gücünü girin, 3 ile çarpmak gerekmez.",
+          "Tek fazlı transformatör — bir ünitenin gücünü girin; V/v için üçgen.",
           "Uygun tip yoksa — aşım miktarı ve tek değişiklikle çıkan tipler yazılır.",
         ] },
         { kind: "imp", items: [
@@ -2653,6 +2657,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "OCTC varsayılanı — OLTC kademeleri yerine yaygın ±2 × 2.5 % ile başlar.",
           "Yüksek akımlı OCTC — ±3 ve üzeri kademeli 10 kV sargıda artık tip bulunamadı demek yerine notuyla 72.5 kV kafes tipi seçilir.",
           "Tip çıkmama nedeni — gerilim, kademe veya akım olduğu artık yazılır.",
+          "Ayar aralığı uyarısı — seçilen kademeye bakar; ±6 × 4 % uyarı vermez.",
         ] },
       ],
     },
@@ -3276,7 +3281,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "new", items: [
           "Tema bergerak — laut dangkal dan laut dalam, dengan hiu, ubur-ubur, dan penyelam dari huruf di balik halaman. Pilih di kanan atas.",
           "Kapasitas dan arus — masukkan arus pengenal atau arus tap terendah lalu kembali ke MVA untuk menghitung kapasitas.",
-          "Transformator satu fasa — isi kapasitas satu unit tanpa dikali 3.",
+          "Transformator satu fasa — isi kapasitas satu unit; V/v pilih delta.",
           "Tanpa tipe cocok — tertulis selisihnya, juga tipe bila satu hal diubah.",
         ] },
         { kind: "imp", items: [
@@ -3292,6 +3297,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Bawaan OCTC — mulai dari ±2 × 2.5 % yang lazim, bukan jumlah tap OLTC.",
           "OCTC arus besar — belitan 10 kV dengan ±3 tap atau lebih kini mendapat tipe sangkar 72.5 kV beserta catatan, bukan tanpa hasil.",
           "Alasan tanpa tipe — kini disebut: tegangan, jumlah tap, atau arus.",
+          "Peringatan rentang tap — memakai tap yang dipilih; ±6 × 4 % kini lolos.",
         ] },
       ],
     },
