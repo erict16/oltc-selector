@@ -49,8 +49,8 @@ export const tokens = css`
   --surface-2: #fafafa;
   --surface-3: #f2f2f3;
   --surface-hover: #e8e8ea;
-  /* The header is the page's own ground in light, a step above it in dark. */
-  --bar-ground: var(--color-page);
+  /* The header is a strip of its own: white over the grey page, a step above it in dark. */
+  --bar-ground: var(--surface);
   --bar-tint: rgb(var(--ink-rgb) / 0.055);
   --bar-tint-2: rgb(var(--ink-rgb) / 0.1);
   --doc-bg: #fff;

@@ -425,10 +425,11 @@ select:open {
 
 /* Header (2026-11-17, Eric was not happy with the bare title row): the
    app's mark, the name, the version as a tag; CLI and the release notes;
-   the language button says which language is on. A hairline and a soft
-   shadow come in once the page moves under it. */
+   the language button says which language is on. A hairline parts it from
+   the page at all times (2026-12-29 Eric: 没让你 merge 进背景); a soft shadow
+   comes in once the page moves under it. */
 .page .topbar {
-  border-bottom-color: transparent;
+  border-bottom-color: var(--color-line);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
@@ -718,7 +719,6 @@ html.lang-wait body {
   }
 }
 
-/* The header sits on the page ground; cards stand on it. */
 /* The header is one step above the ground with a hairline under it at
    all times: in dark the two grounds are too close to part by tone alone
    (2026-12-13 Eric). Scrolled, the line firms up and a shadow comes in. */
@@ -739,7 +739,7 @@ html[data-theme="dark"] .page .topbar[data-scrolled] {
   .selector-page .topbar,
   .selector-page .topbar[data-scrolled] {
     transition: none;
-    border-bottom-color: transparent;
+    border-bottom-color: var(--color-line);
     box-shadow: none;
   }
   .selector-page .topbar::after {
