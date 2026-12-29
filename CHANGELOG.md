@@ -12,6 +12,12 @@
 - **Stated against calculated** (#169). The internal adapter holds the type, as the page and the MCP do, when a stated maximum current or step voltage conflicts with the calculated one and a step % is given.
 - **Reason for a refusal** (#170). It names the largest current at that Um: 3001 A at 363 kV says 3000 A, not the general catalogue range.
 - **Unstated step voltage** (#172). The page link of an answer without one no longer brings the page's 1.25 % and a guessed kV with it, which changed 7 of 18 types. The page asks for it, and an answer whose link would give another type has no link.
+- **One unit's MVA in a tender line** (#173). A single-phase line of 100 MVA beside a typed total of 100 MVA was sized on a third of the current. A total that is not three times the unit now holds the type and asks; three times the unit, the line alone and the page's one-unit entry agree.
+- **Loaded tertiary** (#174). The internal adapter, text and JSON, holds a neutral-tap autotransformer until the maker's maximum current is given, as the MCP did. A held answer lists no types by Um.
+- **Dry types are linear** (#175). The CVT and CZ brochures give linear regulation only. Reversing or coarse-fine is no longer passed as checked, in a pick or in the check of a type, and the page says so beside the type. A dry job with a range and no stated regulation starts linear.
+- **Incomplete types** (#176). `CV2III-350/…` without Y or D passed on both connections. The check now names the two complete types and asks. 0×, 6× and 9× a type, and 2× a three-phase one, do not exist.
+- **a above grade DE** (#177). The refusal names the DE limit and that the SHZVG brochure lists a grade E (670 / 180 kV) to confirm with the factory; it is still not offered.
+- **Y-D and series-parallel off-circuit types** (#178). 3×2, 4×2 and 5×2 have two positions (HM0.154.6001 App. 3, 5, 16 and 18; HM0.154.602 Fig. 1) and were offered for up to five. On the page the untouched ±2 becomes +1 / −0 with these wirings. The card shows the contact's own positions.
 - WLG is named a two-phase unit, as in the brochure, with a caution on the number of units (#171).
 - A refusal with the structure fixed names the drum or cage off-circuit types instead of every off-circuit type.
 - SV at 72.5 kV carries a caution: the brochure gives no internal insulation for it.
