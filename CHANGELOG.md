@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.6.3 (2026-12-29)
+## 3.6.3 (2026-12-30)
 
 - Switching back to MVA converts a typed current using the same tap and winding, without applying the safety factor twice.
 - Existing-type checks keep transformer duty cautions, including a rated current below the lowest-tap requirement.
