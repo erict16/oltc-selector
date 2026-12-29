@@ -74,10 +74,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "照着铭牌填就能选型，还有会动的海洋主题",
+      title: "新增两个动态主题，选不出型号时会给出替代型号",
       groups: [
         { kind: "new", items: [
-          "海洋主题：新增浅海和深海，鲨鱼、水母和潜水员都由字符拼成，在页面背后慢慢游动。在右上角的外观里切换。",
+          "动态主题：新增浅海和深海，鲨鱼、水母和潜水员都由字符拼成，在页面背后慢慢游动。在右上角的外观里切换。",
           "容量与电流换算：填入额定或最负分接电流后，切回 MVA 可按当前工况反算容量。",
           "单相变压器：直接填单台容量，程序会自己折算，不用先乘 3。",
           "选不出型号时：会写明超出多少，并列出改一项就能选到的型号。",
@@ -711,10 +711,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Fill it in from the nameplate, with a living sea behind",
+      title: "Two animated themes, and alternatives when no type fits",
       groups: [
         { kind: "new", items: [
-          "Sea themes — shallow or deep, with sharks, jellyfish and a diver made of characters swimming behind the page. Pick one at top right.",
+          "Animated themes — shallow or deep sea, with sharks, jellyfish and a diver made of characters swimming behind the page. Pick one at top right.",
           "Capacity and current — enter rated or lowest-tap current and switch back to MVA to calculate capacity for the same duty.",
           "Single-phase transformers — enter the MVA of one unit; no need to triple it.",
           "No type fits — see by how much, and the types one change would give.",
@@ -1352,10 +1352,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Điền theo nhãn máy, thêm giao diện biển sống động",
+      title: "Hai giao diện động, gợi ý kiểu khác khi không có kiểu phù hợp",
       groups: [
         { kind: "new", items: [
-          "Giao diện biển — biển nông và biển sâu, có cá mập, sứa và thợ lặn bằng ký tự bơi sau trang. Chọn ở góc trên bên phải.",
+          "Giao diện động — biển nông và biển sâu, có cá mập, sứa và thợ lặn bằng ký tự bơi sau trang. Chọn ở góc trên bên phải.",
           "Công suất và dòng điện — nhập dòng định mức hoặc dòng ở nấc thấp nhất rồi đổi sang MVA để tính công suất.",
           "Máy biến áp một pha — nhập công suất một máy, không phải nhân 3.",
           "Không có kiểu phù hợp — ghi rõ vượt bao nhiêu và kiểu có khi đổi một mục.",
@@ -1991,10 +1991,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Se rellena siguiendo la placa, con un mar en movimiento",
+      title: "Dos temas animados y alternativas cuando ningún tipo encaja",
       groups: [
         { kind: "new", items: [
-          "Temas marinos — mar somero o profundo, con tiburones, medusas y un buzo hechos de letras tras la página. Arriba a la derecha.",
+          "Temas animados — mar somero o profundo, con tiburones, medusas y un buzo hechos de letras tras la página. Arriba a la derecha.",
           "Potencia y corriente — introduzca la corriente nominal o la de la toma más baja y vuelva a MVA para calcular la potencia.",
           "Transformador monofásico — indique la potencia de una unidad, sin multiplicar por 3.",
           "Sin tipo — se indica cuánto se excede y qué tipos salen con un cambio.",
@@ -2632,10 +2632,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Etikete bakarak doldurun, hareketli deniz temasıyla",
+      title: "İki hareketli tema ve uygun tip yoksa alternatif öneriler",
       groups: [
         { kind: "new", items: [
-          "Deniz temaları — sığ ve derin deniz; harflerden köpekbalıkları, denizanaları ve bir dalgıç arkada yüzer. Sağ üstten seçin.",
+          "Hareketli temalar — sığ ve derin deniz; harflerden köpekbalıkları, denizanaları ve bir dalgıç arkada yüzer. Sağ üstten seçin.",
           "Güç ve akım — anma akımını veya en düşük kademe akımını girip gücü hesaplamak için MVA birimine dönün.",
           "Tek fazlı transformatör — bir ünitenin gücünü girin, 3 ile çarpmak gerekmez.",
           "Uygun tip yoksa — aşım miktarı ve tek değişiklikle çıkan tipler yazılır.",
@@ -3271,10 +3271,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Isi mengikuti pelat nama, dengan tema laut yang bergerak",
+      title: "Dua tema bergerak, dan alternatif bila tidak ada tipe yang cocok",
       groups: [
         { kind: "new", items: [
-          "Tema laut — laut dangkal dan laut dalam, dengan hiu, ubur-ubur, dan penyelam dari huruf di balik halaman. Pilih di kanan atas.",
+          "Tema bergerak — laut dangkal dan laut dalam, dengan hiu, ubur-ubur, dan penyelam dari huruf di balik halaman. Pilih di kanan atas.",
           "Kapasitas dan arus — masukkan arus pengenal atau arus tap terendah lalu kembali ke MVA untuk menghitung kapasitas.",
           "Transformator satu fasa — isi kapasitas satu unit tanpa dikali 3.",
           "Tanpa tipe cocok — tertulis selisihnya, juga tipe bila satu hal diubah.",
