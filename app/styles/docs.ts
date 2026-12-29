@@ -8,8 +8,10 @@ export const docs = css`
    White ground, one wide column, big quiet headings, hairlines instead of
    cards. Modelled on Linear, Cursor and Vercel's changelog and docs. */
 .doc-page {
+  --bar-ground: var(--doc-bg);
   background: var(--doc-bg);
 }
+html[data-theme="dark"] .doc-page { --bar-ground: var(--surface-2); }
 
 /* Release notes (2026-11-17, third pass): one narrow column that shows
    the work. The totals, a bar per day of commits with the days a version

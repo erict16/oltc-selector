@@ -49,6 +49,10 @@ export const tokens = css`
   --surface-2: #fafafa;
   --surface-3: #f2f2f3;
   --surface-hover: #e8e8ea;
+  /* The header is the page's own ground in light, a step above it in dark. */
+  --bar-ground: var(--color-page);
+  --bar-tint: rgb(var(--ink-rgb) / 0.055);
+  --bar-tint-2: rgb(var(--ink-rgb) / 0.1);
   --doc-bg: #fff;
   --ink-rgb: 24 24 27;
   --shadow-rgb: 24 24 27;
@@ -107,6 +111,9 @@ html[data-theme="dark"] {
   --surface-2: #161618;
   --surface-3: #222225;
   --surface-hover: #2b2b2f;
+  --bar-ground: var(--surface-2);
+  --bar-tint: var(--surface-3);
+  --bar-tint-2: var(--surface-hover);
   --doc-bg: #131315;
   --ink-rgb: 236 236 238;
   --shadow-rgb: 0 0 0;

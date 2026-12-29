@@ -47,6 +47,9 @@ html[data-look="pixel"] {
 
   --sea: #000;
   --bar-top: #05080c;
+  --bar-ground: var(--bar-top);
+  --bar-tint: var(--surface-3);
+  --bar-tint-2: var(--surface-hover);
   --bar-top-line: #131c24;
   --glass: rgb(5 9 16 / 0.6);
   --glass-blur: blur(9px) brightness(1.12);
@@ -101,6 +104,9 @@ html[data-look="pixel-light"] {
 
   --sea: #f5f6f6;
   --bar-top: #fbfcfc;
+  --bar-ground: var(--bar-top);
+  --bar-tint: var(--surface-3);
+  --bar-tint-2: var(--surface-hover);
   --bar-top-line: #e0e5e8;
   --glass: rgb(247 249 249 / 0.7);
   --glass-blur: blur(10px);
@@ -131,18 +137,18 @@ html[data-look] .cli {
 .deep-sea { display: none; position: fixed; z-index: -1; inset: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; font-family: var(--font-mono); opacity: 0; transition: opacity 900ms ease-out; }
 .deep-sea[data-ready] { opacity: 1; }
 html[data-look] .deep-sea { display: block; }
-html[data-look] .page .topbar { background: var(--bar-top); border-bottom-color: var(--bar-top-line); box-shadow: none; }
+html[data-look] .page .topbar { background: var(--bar-ground); border-bottom-color: var(--bar-top-line); box-shadow: none; }
 html[data-look] :is(.brand-name, .card-head h2) { font-weight: 500; }
 /* Glass on a layer of its own: on the card itself the blur would trap the menus. */
-html[data-look] .page :is(.sheet-section, .plate) { position: relative; border: 0; border-radius: 18px; background: none; box-shadow: none; }
-html[data-look] .page :is(.sheet-section, .plate)::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge); pointer-events: none; }
+html[data-look] .page :is(.sheet-section, .plate) { position: relative; border-color: transparent; border-radius: 18px; background: none; box-shadow: none; }
+html[data-look] .page :is(.sheet-section, .plate)::before { content: ""; position: absolute; z-index: -1; inset: -1px; border-radius: inherit; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge); pointer-events: none; }
 html[data-look] :is(.form-field, .form-box) { border-radius: 10px; background: var(--well); box-shadow: inset 0 0 0 1px var(--well-line); }
 html[data-look] :is(.form-field, .form-box):hover { box-shadow: inset 0 0 0 1px var(--well-hover); }
 html[data-look] :is(.form-field[data-open], .insul-row .form-kv .form-box:focus) { background: var(--well-open); box-shadow: inset 0 0 0 1px var(--color-accent), var(--well-glow); }
 html[data-look] :is(.copy-btn, .alt-use) { border-radius: 999px; background: var(--pill); box-shadow: inset 0 0 0 1px var(--well-line); }
 html[data-look] :is(.copy-btn, .alt-use):hover { background: var(--pill-hover); box-shadow: inset 0 0 0 1px var(--well-hover); }
 /* A load is a row of the same tiles. */
-html[data-look] .basis-row .basis-bar { --tiles: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 7px); height: 10px; border-radius: 0; background: var(--tile-track); -webkit-mask: var(--tiles); mask: var(--tiles); }
+html[data-look] .basis-row .basis-bar { --tiles: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 7px); height: 10px; margin-block: -3px; border-radius: 0; background: var(--tile-track); -webkit-mask: var(--tiles); mask: var(--tiles); }
 html[data-look] .basis-row .basis-bar i { border-radius: 0; }
 html[data-look] .basis-row:not(.is-tight, .is-over) .basis-bar i { background: var(--tile-fill); }
 html[data-look] .plate-badge { background: var(--sketch-ground); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 40%, transparent); }

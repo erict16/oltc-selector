@@ -24,7 +24,7 @@ export const THEME_STORAGE_KEY = "oltc-selector-theme";
 export const THEME_MESSAGE = "oltc-selector:theme";
 /** The browser bar's colour per theme: the header's background. */
 export const THEME_BAR: Record<Theme | Look, string> = {
-  light: "#ffffff", dark: "#161618", "pixel-light": "#fbfcfc", pixel: "#05080c",
+  light: "#f4f4f5", dark: "#161618", "pixel-light": "#fbfcfc", pixel: "#05080c",
 };
 
 export function isThemePref(v: unknown): v is ThemePref {
@@ -87,6 +87,32 @@ export function applyTheme(t: Theme, look: Look | null = null): void {
   document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
     meta.setAttribute("content", THEME_BAR[look ?? t]);
   });
+}
+
+let fades = 0;
+
+/**
+ * Changes the whole page under one cross-fade. Without it the ground turns
+ * black in a frame while the words are still dark (2026-12-29 Eric: 突然黑屏).
+ * No part fades on its own clock meanwhile (html[data-fading], app/styles/base.ts).
+ */
+export function crossFade(change: () => void | Promise<void>): void {
+  const d = document.documentElement;
+  const mine = ++fades;
+  const done = () => {
+    if (mine === fades) delete d.dataset.fading;
+  };
+  d.dataset.fading = "";
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still || document.hidden || !document.startViewTransition) {
+    void change();
+    window.setTimeout(done, 60);
+    return;
+  }
+  const fade = document.startViewTransition(change);
+  // Skipped by a newer one: nothing to report.
+  fade.ready.catch(() => {});
+  fade.finished.then(done, done);
 }
 
 /**

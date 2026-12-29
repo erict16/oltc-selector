@@ -231,11 +231,15 @@ export default function DeepSea({ light }: { light: boolean }) {
     };
 
     let alive = true;
-    const size = new ResizeObserver(build);
+    const size = new ResizeObserver(() => {
+      if (!sea || sea.width !== canvas.clientWidth || sea.height !== canvas.clientHeight) build();
+    });
     const start = () => {
       if (!alive) return;
       // Only the first sea fades in; one that carries on is simply there.
       if (left) canvas.style.transition = "none";
+      // Drawn before it is shown, not at the observer's first call.
+      build();
       size.observe(canvas);
       canvas.dataset.ready = "";
       run();

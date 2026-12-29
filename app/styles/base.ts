@@ -165,7 +165,7 @@ select:open {
   z-index: -1;
   pointer-events: none;
   border-radius: inherit;
-  background: var(--surface-3);
+  background: var(--bar-tint);
   opacity: 0;
 }
 
@@ -179,7 +179,7 @@ select:open {
 .lang-btn[data-open]::before,
 .lang-btn:active::before { opacity: 1; }
 
-.lang-btn:active::before { background: var(--color-line); }
+.lang-btn:active::before { background: var(--bar-tint-2); }
 
 @media (prefers-reduced-motion: no-preference) {
   .lang-btn {
@@ -369,7 +369,7 @@ select:open {
 }
 
 .topbar-nav a:hover {
-  background-color: var(--surface-3);
+  background-color: var(--bar-tint);
   color: var(--color-ink);
 }
 
@@ -407,7 +407,7 @@ select:open {
 /* Header: solid, so the form does not show through as it scrolls under
    (the 8 px blur did not hide text in Safari). */
 .page .topbar {
-  background: var(--surface);
+  background: var(--bar-ground);
   backdrop-filter: none;
 }
 
@@ -449,7 +449,7 @@ select:open {
   height: 1.375rem;
   align-items: center;
   border-radius: 999px;
-  background: var(--surface-3);
+  background: var(--bar-tint);
   padding: 0 0.5rem;
   font-size: 0.6875rem;
   font-weight: 400;
@@ -458,7 +458,7 @@ select:open {
 }
 
 .page .topbar-version:hover {
-  background: var(--surface-hover);
+  background: var(--bar-tint-2);
   color: var(--color-ink);
 }
 
@@ -489,13 +489,25 @@ select:open {
   .brand-name { font-size: .9375rem; }
 }
 
+/* A theme change is one cross-fade of the whole page (crossFade in lib/theme.ts). */
+html[data-fading] *,
+html[data-fading] *::before,
+html[data-fading] *::after {
+  transition: none !important;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(.4, 0, .2, 1);
+}
+
 /* Until the page is drawn in the reader's language (app/layout LANG_WAIT). */
 html.lang-wait body {
   visibility: hidden;
 }
 
 .topbar-nav a[aria-current="page"] {
-  background: var(--surface-3);
+  background: var(--bar-tint);
   color: var(--color-ink);
 }
 
@@ -711,7 +723,7 @@ html.lang-wait body {
    (2026-12-13 Eric). Scrolled, the line firms up and a shadow comes in. */
 html[data-theme="dark"] .topbar,
 html[data-theme="dark"] .page .topbar {
-  background: var(--surface-2);
+  background: var(--bar-ground);
   border-bottom-color: var(--color-line);
 }
 

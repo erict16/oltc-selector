@@ -1,10 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 
 import {
   addressTheme,
   applyTheme,
+  crossFade,
   isThemePref,
   lookOf,
   LOOK_SCHEME,
@@ -27,6 +29,12 @@ interface ThemeState {
   /** The art style on screen, if any. */
   look: Look | null;
   setPref: (p: ThemePref) => void;
+}
+
+/** The sea comes in with its page, not after it; a slow network waits no longer than this. */
+async function seaDrawn(): Promise<void> {
+  if (!document.querySelector(".selector-page")) return;
+  for (let k = 0; k < 40 && !document.querySelector(".deep-sea[data-ready]"); k++) await new Promise((r) => setTimeout(r, 16));
 }
 
 const ThemeContext = createContext<ThemeState>({ pref: "system", theme: "light", look: null, setPref: () => {} });
@@ -70,7 +78,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } catch {
       return;
     }
-    const on = () => setSys(mq.matches ? "dark" : "light");
+    const on = () => {
+      const change = () => flushSync(() => setSys(mq.matches ? "dark" : "light"));
+      if (storedThemePref() === "system") crossFade(change);
+      else change();
+    };
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, []);
@@ -119,10 +131,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const setPref = useCallback((p: ThemePref) => {
     storeThemePref(p);
-    setPrefState(p);
-    setForced(null);
-    // Follow the choice at once, even before React draws again.
-    applyTheme(resolveTheme(p), lookOf(p));
+    crossFade(() => {
+      applyTheme(resolveTheme(p), lookOf(p));
+      flushSync(() => {
+        setPrefState(p);
+        setForced(null);
+      });
+      if (lookOf(p)) return seaDrawn();
+    });
   }, []);
 
   return <ThemeContext.Provider value={{ pref, theme, look, setPref }}>{children}</ThemeContext.Provider>;
