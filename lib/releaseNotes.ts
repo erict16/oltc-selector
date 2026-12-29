@@ -74,7 +74,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "新增两个动态主题，大量选型引擎问题修复优化，用 affectUI 重写了网页界面，提升了用户交互体验",
+      title: "新增两个动态主题；大量选型问题修复优化；用 affectUI 重写了网页界面，并提升了用户交互体验",
       groups: [
         { kind: "new", items: [
           "浅海、深海主题：鲨鱼、水母和潜水员都由字符拼成，在页面背后慢慢游动。在右上角的外观里切换。",
@@ -87,6 +87,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "客户耐压逐项填：对着绕组图填客户给的耐压值；开关设备电压、分接选择器等级和无载笼式的外形尺寸也能直接选。",
           "额定电流默认 ×1.2：乘完仍低于最负分接电流时会提醒。",
           "DSH 里换语言和主题：选型时可以直接换，也能查看使用条款。",
+          "读订货规范先看勾：用 AI 助手选型时，只采用打了勾的数值，看不清会先问。",
+          "非常规工况测试：专挑刚好压线、少用接线和单相组，网页选型 87 次，另核对 9,405 组工况，查出的问题都已修正，[查看测试记录](https://github.com/erict16/oltc-selector/issues/179)。",
         ] },
         { kind: "fix", items: [
           "SV、HWDK 额定值偏高：已按样本改低，偏低的 SHZVG 已上调；以前可能选到不够用的开关，用过的结果请复核。",
@@ -97,7 +99,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "#175 干式误用正反调：CVT 和 CZ 样本只有线性调，选干式时会自动改成线性调；要用其他调压方式，请先向厂家确认。",
           "#178 Y-D、串并联位置算错：这两种无载接线只有 2 个工作位置，以前会按 5 个给出型号；用过的型号请复核。",
           "DSH 里选不出型号：在 DeepSeek Harness 里能正常选型了；读不懂填写的参数时，会停下来请你重新发送。",
-          "#158 只填一项耐压，等级偏低：只填雷电或工频，不会再拉低自动选出的电压等级；手选的设备电压不够时，恢复自动选型。",
+          "#158 只填一项耐压，等级偏低：只填雷电或工频，不会再拉低自动选出的电压等级；手选的设备电压不够时，会改回自动。",
           "无载笼径被改掉：现在保留你指定的触头规格，笼径不符时提醒核对开孔。",
           "无载沿用有载级数：现在切到无载，会从常用的 ±2 × 2.5 % 开始。",
           "无载大电流选不出：10 kV 绕组 ±3 级及以上、电流较大时，现在会选到 72.5 kV 的笼式开关并写明。",
@@ -719,7 +721,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Two animated themes, many selection engine fixes and improvements, and a web page rebuilt with affectUI for smoother use",
+      title: "Two animated themes; many selection fixes and improvements; the web page rebuilt with affectUI and smoother to use",
       groups: [
         { kind: "new", items: [
           "Shallow and deep sea themes — sharks, jellyfish and a diver made of characters swim behind the page. Pick one from the theme menu at top right.",
@@ -732,6 +734,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Customer withstands, one by one — enter them beside a winding sketch; Um, selector grade and off-circuit cage size can be picked directly too.",
           "Rated current is still ×1.2 — with a caution if the lowest tap needs more.",
           "Language and theme in DeepSeek Harness — change both while selecting.",
+          "Order forms: ticked values only — AI assistants ask if a tick is unclear.",
+          "Tested on unusual duties — values right at the limit, rare wirings and single-phase banks: 87 page runs and 9,405 more duties. [See the test record](https://github.com/erict16/oltc-selector/issues/179).",
         ] },
         { kind: "fix", items: [
           "SV and HWDK ratings too high — lowered to the brochure, and SHZVG, which was too low, is raised. Please recheck earlier results.",
@@ -1368,7 +1372,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Hai giao diện động, nhiều sửa lỗi và cải tiến cho bộ máy chọn kiểu, trang web viết lại bằng affectUI để dễ dùng hơn",
+      title: "Hai giao diện động; nhiều sửa lỗi và cải tiến khi chọn kiểu; trang web viết lại bằng affectUI, dễ dùng hơn",
       groups: [
         { kind: "new", items: [
           "Giao diện biển nông và biển sâu — cá mập, sứa và thợ lặn bằng ký tự bơi sau trang. Chọn trong mục giao diện ở góc trên bên phải.",
@@ -1381,6 +1385,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Nhập từng mức chịu đựng của khách — điền cạnh sơ đồ cuộn dây; Um, cấp bộ chọn và cỡ lồng OCTC cũng chọn được trực tiếp.",
           "Dòng định mức vẫn ×1.2 — có cảnh báo khi nấc thấp nhất cần lớn hơn.",
           "Đổi ngôn ngữ, giao diện trong DSH — thực hiện ngay khi chọn mã.",
+          "Phiếu đặt hàng: chỉ lấy ô đã đánh dấu — trợ lý AI sẽ hỏi nếu không rõ.",
+          "Thử với điều kiện ít gặp — trị số sát giới hạn, sơ đồ hiếm và tổ máy một pha: 87 lần trên trang và 9.405 điều kiện khác. [Xem kết quả thử](https://github.com/erict16/oltc-selector/issues/179).",
         ] },
         { kind: "fix", items: [
           "Định mức SV và HWDK quá cao — đã hạ theo tài liệu, còn SHZVG quá thấp đã được nâng. Hãy kiểm tra lại kết quả cũ.",
@@ -2015,7 +2021,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Dos temas animados, muchas correcciones y mejoras del motor de selección y una página rehecha con affectUI, más cómoda de usar",
+      title: "Dos temas animados; muchas correcciones y mejoras en la selección; página rehecha con affectUI y más cómoda de usar",
       groups: [
         { kind: "new", items: [
           "Temas mar somero y mar profundo — tiburones, medusas y un buzo hechos de letras nadan tras la página. Se eligen arriba a la derecha.",
@@ -2028,6 +2034,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Tensiones del cliente, una a una — se indican junto al esquema del devanado; Um, clase del selector y tamaño de jaula también se eligen.",
           "Corriente nominal, sigue ×1.2 — avisa si la toma más baja exige más.",
           "Idioma y tema en DeepSeek Harness — se cambian durante la selección.",
+          "Pedidos: solo casillas marcadas — el asistente de IA pregunta si hay duda.",
+          "Pruebas con servicios poco comunes — valores al límite, conexiones raras y bancos monofásicos: 87 en la página y 9.405 más. [Ver las pruebas](https://github.com/erict16/oltc-selector/issues/179).",
         ] },
         { kind: "fix", items: [
           "SV y HWDK con valores muy altos — se han bajado según el catálogo; SHZVG, demasiado bajo, sube. Revise los resultados anteriores.",
@@ -2664,7 +2672,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "İki hareketli tema, seçim motorunda çok sayıda düzeltme ve iyileştirme, affectUI ile yeniden yazılan ve daha rahat kullanılan sayfa",
+      title: "İki hareketli tema; tip seçiminde çok sayıda düzeltme ve iyileştirme; affectUI ile yeniden yazılan, daha rahat kullanılan sayfa",
       groups: [
         { kind: "new", items: [
           "Sığ ve derin deniz temaları — harflerden köpekbalıkları, denizanaları ve bir dalgıç sayfanın arkasında yüzer. Sağ üstten seçin.",
@@ -2677,6 +2685,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Müşteri dayanımları tek tek — sargı şemasının yanına girilir; Um, seçici sınıfı ve kafes boyutu da doğrudan seçilebilir.",
           "Anma akımı yine ×1.2 — en düşük kademeye yetmezse uyarı verilir.",
           "DeepSeek Harness’te dil ve tema — seçim yaparken değiştirilebilir.",
+          "Sipariş formunda işaretli değerler — yapay zekâ emin değilse sorar.",
+          "Sıra dışı koşullarla test — tam sınırdaki değerler, az kullanılan bağlantılar ve tek fazlı gruplar: sayfada 87, ayrıca 9.405 koşul. [Test kaydı](https://github.com/erict16/oltc-selector/issues/179).",
         ] },
         { kind: "fix", items: [
           "SV ve HWDK değerleri fazla yüksekti — kataloğa göre düşürüldü, düşük kalan SHZVG yükseltildi. Eski sonuçları yeniden kontrol edin.",
@@ -3311,7 +3321,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Dua tema bergerak, banyak perbaikan mesin pemilihan, dan halaman web yang ditulis ulang dengan affectUI agar lebih nyaman dipakai",
+      title: "Dua tema bergerak; banyak perbaikan pemilihan tipe; halaman web ditulis ulang dengan affectUI dan lebih nyaman dipakai",
       groups: [
         { kind: "new", items: [
           "Tema laut dangkal dan laut dalam — hiu, ubur-ubur, dan penyelam dari huruf berenang di balik halaman. Pilih di kanan atas.",
@@ -3324,6 +3334,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Ketahanan dari pelanggan satu per satu — isi di samping skema belitan; Um, kelas selektor, dan ukuran sangkar juga bisa dipilih langsung.",
           "Arus pengenal tetap ×1.2 — ada peringatan bila tap terendah perlu lebih.",
           "Bahasa dan tema di DeepSeek Harness — bisa diganti saat memilih tipe.",
+          "Formulir pesanan: hanya yang dicentang — asisten AI bertanya bila ragu.",
+          "Diuji pada kondisi tak lazim — nilai tepat di batas, sambungan langka, dan bank satu fasa: 87 kali di halaman dan 9.405 kondisi lain. [Lihat catatan uji](https://github.com/erict16/oltc-selector/issues/179).",
         ] },
         { kind: "fix", items: [
           "Nilai SV dan HWDK terlalu tinggi — diturunkan sesuai brosur, sedangkan SHZVG yang terlalu rendah dinaikkan. Periksa kembali hasil lama.",
