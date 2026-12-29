@@ -238,7 +238,8 @@ function reviewNotices(review: ReturnType<typeof reviewDuty> | undefined, lang: 
 export function runSelect(a: SelectArgs): Record<string, unknown> {
   const { obj, argv, lang, warnings } = selectionContext(a);
   const extra = obj.resolved ? reviewSelection(argv, obj.modelExport as string | null, lang === "en") : {};
-  const outside = extra.review?.status === "outside";
+  const review = "review" in extra ? extra.review : undefined;
+  const outside = review?.status === "outside";
   const baseCautions = Array.isArray(obj.cautions) ? (obj.cautions as string[]) : [];
   return {
     ...obj,
@@ -246,7 +247,7 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
     // Retain the stated-class reference for engineering, never a successful
     // recommendation or a panel link when a hard check failed.
     ...(outside ? outsideDuty(lang) : {}),
-    ...(warnings.length || extra.review ? reviewNotices(extra.review, lang, warnings, extra.cautions ?? baseCautions) : {}),
+    ...(warnings.length || review ? reviewNotices(review, lang, warnings, extra.cautions ?? baseCautions) : {}),
     disclaimer: DISCLAIMER[lang],
     ...updateField(APP_VERSION),
   };
@@ -391,10 +392,11 @@ function checkExistingType(raw: string, duty: SelectArgs, lang: Lang) {
   // Never copy the automatic replacement's ratings or warnings to the existing unit.
   const details = reviewSelection(argv, raw, lang === "en", "existing");
   if (details.status === "unresolved") return { review: details, ...reviewNotices(null, lang, warnings, details.cautions) };
+  const review = "review" in details ? details.review : undefined;
   return {
-    review: details.review ?? { status: "unverified" },
+    review: review ?? { status: "unverified" },
     assumptions: obj.assumptions,
-    ...reviewNotices(details.review, lang, warnings, details.cautions),
+    ...reviewNotices(review, lang, warnings, details.cautions),
   };
 }
 
