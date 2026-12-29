@@ -91,6 +91,8 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "样本额定值更正：SV 的内部耐压、HWDK 的级电压和级容量以前偏高，可能选到不够用的开关，用过的结果请复核；SHZVG 偏低，已按样本上调。",
           "鼓式无励磁开关：WSG 选 IV 或 V 接线时，触头代号以前会给错，6 个工作位置也会选到只有 5 位的 6×5；已按样本更正，用过的型号请复核。",
+          "干式开关：CVT 200 A 只推荐三相，CZ 600 A 只到 40.5 kV、9 档；样本没有这两种电流的额定值，会提醒向厂家确认。",
+          "没有给级电压时：用 AI 助手选型后打开网页，型号和对话里一致；网页会请你补上级电压，不再自己推算，也不标裕度充足。",
           "DSH 插件：修复了在 DeepSeek Harness 里选型报错、给不出型号的问题；读不懂填写的参数时，会停下来请你重新发送。",
           "耐压校验：手选的设备电压不满足耐压要求时，恢复自动选型。只填雷电或工频一项不会降低自动选出的电压等级。",
           "无励磁开关笼径：保留你指定的触头规格，笼径不符时提醒核对开孔。",
@@ -731,6 +733,8 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Brochure ratings — SV internal withstand and HWDK step limits were too high, so please recheck earlier results; SHZVG was too low and is raised.",
           "Off-circuit drum types — WSG with wiring IV or V had the wrong contact code, and a 6×5 was offered for 6 positions though it has 5; please recheck.",
+          "Dry-type changers — CVT 200 A is offered three-phase only, CZ 600 A up to 40.5 kV and 9 positions; both ask you to confirm the rating with the factory.",
+          "Step voltage not given — the page opened from an AI assistant keeps the same type as the chat and asks for the step voltage instead of working one out.",
           "DeepSeek Harness — selecting a type no longer fails, and values that cannot be read now stop with a request to send them again.",
           "Withstand checks — if the selected Um fails a test, sizing returns to Auto. A single test cannot lower the automatic class.",
           "Off-circuit cage — the contact you specify is kept, with a prompt to check the opening when the cage differs.",
@@ -1375,6 +1379,8 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Thông số theo tài liệu — cách điện trong của SV và giới hạn nấc của HWDK trước đây quá cao, hãy kiểm tra lại kết quả cũ; SHZVG đã được nâng.",
           "OCTC kiểu trống — WSG sơ đồ IV hoặc V từng ghi sai mã tiếp điểm, và 6×5 được chọn cho 6 vị trí dù chỉ có 5; hãy kiểm tra lại kết quả cũ.",
+          "Bộ đổi nấc kiểu khô — CVT 200 A chỉ đề xuất loại ba pha, CZ 600 A chỉ đến 40,5 kV và 9 vị trí; cả hai đều nhắc xác nhận định mức với nhà máy.",
+          "Chưa có điện áp nấc — trang mở từ trợ lý AI giữ đúng mã như trong hội thoại và nhắc bổ sung điện áp nấc, không còn tự tính ra một giá trị.",
           "DeepSeek Harness — chọn mã không còn báo lỗi; khi thông số không đọc được, plugin dừng và đề nghị gửi lại cho đúng.",
           "Kiểm tra cách điện — nếu Um đã chọn không đạt, hệ thống tự chọn lại. Một kết quả thử không làm giảm cấp tự động.",
           "Lồng OCTC — giữ tiếp điểm đã chỉ định và nhắc kiểm tra lỗ mở khi đường kính lồng khác.",
@@ -2017,6 +2023,8 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Valores de catálogo — el aislamiento interno de SV y los límites de HWDK eran demasiado altos: revise resultados anteriores; SHZVG sube.",
           "OCTC de tambor — WSG con conexión IV o V llevaba un contacto erróneo, y se daba 6×5 para 6 posiciones aunque solo tiene 5; revise resultados.",
+          "Cambiadores secos — CVT 200 A se ofrece solo trifásico y CZ 600 A solo hasta 40,5 kV y 9 posiciones; ambos piden confirmar el valor con fábrica.",
+          "Sin tensión de escalón — la página abierta desde un asistente de IA mantiene el tipo de la conversación y pide ese dato en lugar de calcularlo.",
           "DeepSeek Harness — la selección ya no falla y, si los datos no se pueden leer, se detiene y pide enviarlos de nuevo.",
           "Aislamiento — si el Um elegido no cumple, se vuelve al modo automático. Un solo ensayo no reduce la clase automática.",
           "Jaula sin tensión — se respeta el contacto; avisa si la jaula difiere.",
@@ -2661,6 +2669,8 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Katalog değerleri — SV iç yalıtımı ve HWDK kademe sınırları fazla yüksekti; eski sonuçları yeniden kontrol edin. SHZVG yükseltildi.",
           "Tambur tipi OCTC — WSG’de IV ve V bağlantısının kontak kodu yanlıştı; 5 kademeli 6×5, 6 kademe için veriliyordu. Eski sonuçları kontrol edin.",
+          "Kuru tip — CVT 200 A yalnızca üç fazlı, CZ 600 A ise 40,5 kV ve 9 kademeye kadar önerilir; ikisinde de anma değerini fabrikaya doğrulatmanız istenir.",
+          "Kademe gerilimi yoksa — yapay zekâ asistanından açılan sayfa sohbetteki tipi korur ve bu değeri kendisi hesaplamak yerine sizden ister.",
           "DeepSeek Harness — tip seçimi artık hata vermiyor; girilen veriler okunamazsa durup yeniden gönderilmesini istiyor.",
           "Yalıtım kontrolü — seçilen Um yetersizse otomatik seçime dönülür. Tek bir deney otomatik sınıfı düşürmez.",
           "Yüksüz kafes — belirtilen kontak korunur; farklı kafeste uyarı verilir.",
@@ -3303,6 +3313,8 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Nilai brosur — isolasi dalam SV dan batas langkah HWDK dulu terlalu tinggi, mohon periksa kembali hasil lama; SHZVG dinaikkan.",
           "OCTC tipe drum — WSG sambungan IV atau V dulu memakai kode kontak salah, dan 6×5 diberikan untuk 6 posisi padahal hanya 5; mohon periksa kembali.",
+          "Tipe kering — CVT 200 A hanya ditawarkan tiga fasa, CZ 600 A hanya sampai 40,5 kV dan 9 posisi; keduanya meminta konfirmasi rating ke pabrik.",
+          "Tegangan langkah kosong — halaman yang dibuka dari asisten AI memakai tipe yang sama dengan percakapan dan meminta nilainya, tidak lagi menghitung sendiri.",
           "DeepSeek Harness — pemilihan tipe tidak lagi gagal; bila data tidak terbaca, plugin berhenti dan meminta dikirim ulang.",
           "Pemeriksaan isolasi — jika Um yang dipilih tidak memenuhi syarat, pemilihan kembali otomatis. Satu uji tidak menurunkan kelas otomatis.",
           "Sangkar tanpa beban — kontak yang ditentukan dipertahankan, dengan pengingat memeriksa bukaan bila sangkar berbeda.",
