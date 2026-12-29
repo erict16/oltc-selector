@@ -100,7 +100,7 @@ export function InsulationDrawing({ ids, hot, apart, onPick, onHot }: {
   </>;
 
   return (
-    <svg className="insul-svg" data-hot={hot ?? undefined} height={floor + 10} aria-hidden>
+    <svg className="insul-svg" data-hot={hot ?? undefined} height={floor + 20} aria-hidden>
       {dimension("earth", [0, foot + 6, CHAIN, floor], CHAIN, <>
         <path className="line" d={`M${CHAIN} ${foot + 4}V${floor - 4}`} />
         <path className="tip" d={tip(CHAIN, foot, "up") + tip(CHAIN, floor, "down")} /></>)}

@@ -6,11 +6,20 @@ export const insulation = css`
 .insul-panel {
   display: grid;
   /* The boxes stand in the column of the menus above, edge to edge. */
-  grid-template-columns: minmax(8.25rem, 1fr) minmax(0, 13rem);
+  grid-template-columns: minmax(9.75rem, 1fr) minmax(0, 13rem);
   margin: 0 1.5rem;
-  border-top: 1px solid color-mix(in srgb, var(--color-line) 55%, transparent);
 }
-.insul-svg { display: block; width: 100%; overflow: visible; }
+/* The sketch stands on the same plate as the one on the result card; its lines leave it for the boxes. */
+.insul-panel::before {
+  content: "";
+  grid-area: 1 / 1;
+  margin: 10px 16px 0 0;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--surface-2) radial-gradient(circle, var(--sketch-dot) 1px, transparent 1.2px) 0 0 / 16px 16px;
+}
+.insul-panel > div { grid-area: 1 / 2; }
+.insul-svg { --inset: 12px; position: relative; grid-area: 1 / 1; display: block; width: calc(100% - var(--inset)); margin-left: var(--inset); overflow: visible; }
 .insul-svg path, .insul-svg line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .insul-svg .ink, .insul-svg .node { stroke: var(--color-ink-2); stroke-width: 1.35; }
 .insul-svg .node { fill: var(--surface); }
@@ -83,16 +92,18 @@ export const insulation = css`
 
 /* A wide single column: the sketch stays beside its boxes, not a long line away. */
 @media (min-width: 640px) and (max-width: 1023px) {
-  .insul-svg { width: 13rem; margin-left: auto; }
+  .insul-panel::before { width: 12.5rem; justify-self: end; }
+  .insul-svg { width: 12.5rem; margin-left: auto; }
 }
 @media (min-width: 1024px) {
-  .insul-panel { grid-template-columns: minmax(8.25rem, 1fr) minmax(0, 52%); }
+  .insul-panel { grid-template-columns: minmax(9.75rem, 1fr) minmax(0, 52%); }
+  .insul-svg { --inset: 24px; }
 }
 @media (max-width: 1023px) {
   .insul-in { font-size: 1rem; scroll-margin-block-start: 10rem; }
 }
 @media (max-width: 639px) {
-  .insul-panel { grid-template-columns: minmax(8.25rem, 1fr) minmax(0, 11rem); margin-inline: 1rem; }
+  .insul-panel { grid-template-columns: minmax(9.75rem, 1fr) minmax(0, 11rem); margin-inline: 1rem; }
   /* Taller boxes for a finger, on the same middle line. */
   .insul-name { height: 22px; font-size: 0.75rem; }
   .insul-pair { height: 40px; }
