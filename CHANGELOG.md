@@ -26,6 +26,7 @@
 - AI assistants: the plugin skill is rewritten around reading the data, judging the result and explaining it in plain words, without repeating the parameter descriptions. Hosts without the skill get the same rules in the MCP instructions and the DeepSeek Harness tool description. The MCP instructions stay under 2 KB, where Claude Code cuts them (a test).
 - **Single-phase units in a bank.** Three phases typed beside a tender line for single-phase transformers gave one three-phase switch (SHZVIII-1000Y for three 75 MVA units). Each unit now gets its own switch (CM2I-800), with a caution that a bank needs three. A 3× type on an existing order still checks.
 - Chinese cautions say 订货表 instead of OS, 最负分接 instead of 最低档 and 提高到 instead of 上靠; the ones on single-phase voltage, two-phase current and autotransformer step voltage say what to enter or check.
+- 浅海 / 深海: the sharks swim a third slower, tail beat with them.
 - A public record of the tests on unusual duties: issue #179.
 - WLG is named a two-phase unit, as in the brochure, with a caution on the number of units (#171).
 - A refusal with the structure fixed names the drum or cage off-circuit types instead of every off-circuit type.

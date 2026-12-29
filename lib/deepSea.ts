@@ -144,18 +144,18 @@ interface Shark {
   reach: readonly [number, number];
   /** Of the usual length. */
   size: number;
-  /** Pixels a second; the sign is the way round. */
+  /** Pixels a second; the sign is the way round. The tail beat in `shark` goes with it, or they tread water. */
   speed: number;
   /** Where on the round it starts, in turns. */
   start: number;
 }
 
 const SHARKS: readonly Shark[] = [
-  { tint: TINT.warm, at: [0.36, 0.3], reach: [0.46, 0.2], size: 0.98, speed: -50, start: 0.42 },
-  { tint: TINT.slate, at: [0.6, 0.66], reach: [0.5, 0.3], size: 1.18, speed: 54, start: 0.2 },
-  { tint: TINT.sand, at: [0.78, 0.5], reach: [0.36, 0.36], size: 0.84, speed: -42, start: 0.02 },
-  { tint: TINT.warm, at: [0.7, 0.26], reach: [0.44, 0.16], size: 1.02, speed: 46, start: 0.86 },
-  { tint: TINT.slate, at: [0.2, 0.62], reach: [0.34, 0.34], size: 0.9, speed: 44, start: 0.6 },
+  { tint: TINT.warm, at: [0.36, 0.3], reach: [0.46, 0.2], size: 0.98, speed: -34, start: 0.42 },
+  { tint: TINT.slate, at: [0.6, 0.66], reach: [0.5, 0.3], size: 1.18, speed: 36, start: 0.2 },
+  { tint: TINT.sand, at: [0.78, 0.5], reach: [0.36, 0.36], size: 0.84, speed: -28, start: 0.02 },
+  { tint: TINT.warm, at: [0.7, 0.26], reach: [0.44, 0.16], size: 1.02, speed: 31, start: 0.86 },
+  { tint: TINT.slate, at: [0.2, 0.62], reach: [0.34, 0.34], size: 0.9, speed: 30, start: 0.6 },
 ];
 
 /* ── Jellyfish ──────────────────────────────────────────────────────── */
@@ -220,7 +220,7 @@ export class DeepSea {
     this.time += dt;
     this.sharks.forEach((s, i) => {
       this.fright[i] = this.fright[i]! * Math.exp(-dt * 0.9);
-      this.turn[i] = this.turn[i]! + (s.speed * this.scale * (1 + 3 * this.fright[i]!) * dt) / this.pace(s, this.turn[i]!);
+      this.turn[i] = this.turn[i]! + (s.speed * this.scale * (1 + 5 * this.fright[i]!) * dt) / this.pace(s, this.turn[i]!);
     });
     JELLIES.forEach((j, i) => { this.beat[i] = this.beat[i]! + j.beat * dt; });
     for (const r of this.ripples) r.age += dt;
@@ -273,7 +273,7 @@ export class DeepSea {
       line.push(this.round(s, u));
       u -= (way * (L * 1.25)) / SPINE / this.pace(s, u);
     }
-    const swim = this.time * (2 + 0.25 * n) + n * 2 + turn * 2;
+    const swim = this.time * (1.4 + 0.17 * n) + n * 2 + turn * 2;
     const frames = line.map((p, k) => {
       const t = unit(add(line[Math.max(0, k - 1)]!, line[Math.min(SPINE, k + 1)]!, -1));
       const side = unit(cross(t, [0, 1, 0]));
