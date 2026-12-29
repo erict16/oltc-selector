@@ -746,6 +746,9 @@ function applyTenderLine(out: CliArgs, raw: string): void {
   // 2026-11-07: a line that names only an off-circuit tap changer is OCTC duty.
   if (t?.offCircuitOnly && !out.given.has("octc")) out.octc = true;
   if (t?.dryType && !out.given.has("mount")) out.mount = "dry_type";
+  if (/(?:第三|三次|三|第3)绕组\s*(?:持续|连续|正常|长期|已|同时|实际|运行中|需|将|仍)?(?:带负荷|带负载|带载|负载运行|接负荷|有负荷)|\btertiary(?:\s+winding)?(?:\s+is)?(?:\s+continuously)?\s+(?:loaded|under load|carries load)\b|(?<!not )\bloaded tertiary\b/i.test(raw)) {
+    out.tertiaryLoaded = true;
+  }
   const r = t ? tenderLineSettings(t, { octc: out.octc }) : null;
   if (r && !r.ok && r.reason === "auto_needs_mv") {
     throw new CliError(
@@ -1039,7 +1042,7 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     tapPoint: tap,
     winding,
     phases: args.phases,
-    ...(args.line?.phases === "I" && !args.typed?.has("--mva") ? { singlePhaseMvaScaled: true } : {}),
+    ...(args.line?.phases === "I" && (!args.typed?.has("--mva") || (!args.line.assumed.includes("mva") && !unitMvaClash(args))) ? { singlePhaseMvaScaled: true } : {}),
     mva: args.mva ?? 0,
     tapKv: args.kv ?? 0,
     hvKv: args.hv ?? 0,
@@ -1709,13 +1712,44 @@ function noTypeHint(args: CliArgs | undefined, en: boolean): string | null {
   return null;
 }
 
+/**
+ * A loaded tertiary shifts the common-winding current of a neutral tap: only
+ * the maker's own maximum sizes it. Every entry asks here (#174).
+ */
+export function tertiaryNeedsCurrent(args: CliArgs): boolean {
+  return !!args.tertiaryLoaded && args.kind === "auto" && !!args.mva && cliTapPoint(args) === "neutral" && !(args.osImax && args.osImax > 0);
+}
+
+export const TERTIARY_NOTE = {
+  zh: "第三绕组带载，请提供厂家确认的各档最大通过电流后再选型。",
+  en: "The tertiary carries load. Obtain the manufacturer's maximum through-current over all taps before selecting.",
+};
+
+/**
+ * A line that gives one single-phase unit's MVA beside a typed total that is
+ * not three times it (#173): 100 typed beside "100 MVA single-phase" sized
+ * the switch on a third of the current. Null when they agree.
+ */
+export function unitMvaClash(args: CliArgs): { zh: string; en: string } | null {
+  const unit = args.line?.phases === "I" && !args.line.assumed.includes("mva") ? args.line.mva : null;
+  if (!unit || !args.mva || !args.typed?.has("--mva")) return null;
+  const bank = +(3 * unit).toFixed(3);
+  if (Math.abs(args.mva - bank) <= bank * 0.02) return null;
+  return {
+    zh: `招标行是单台 ${unit} MVA，三相组共 ${bank} MVA，另填的总容量却是 ${args.mva} MVA，请核对容量。`,
+    en: `The line gives ${unit} MVA per single-phase unit, ${bank} MVA for the bank, but the total entered is ${args.mva} MVA; verify the capacity.`,
+  };
+}
+
 /** A stated current or step voltage far off the calculated one holds the type, as on the page (#169). */
-function selectUnlessHeld(input: SelectInput, args?: CliArgs): SelectOutput {
+function selectUnlessHeld(input: SelectInput, args?: CliArgs): SelectOutput & { held?: true } {
+  const why = args && (tertiaryNeedsCurrent(args) ? TERTIARY_NOTE : unitMvaClash(args));
+  if (why) return { ok: false, held: true, results: [], errorsEn: [why.en], errorsZh: [why.zh] };
   if (args && !args.octc && args.mva && (args.osImax || args.ust)) {
     const base = cliDuty({ ...args, osImax: undefined, ust: undefined });
     if (base?.ok && conflictingDuty(base, args.osImax, args.ust, args.given.has("stepPct"), args.kind === "auto")) {
       const note = conflictNote(base, args.osImax, args.ust);
-      return { ok: false, results: [], errorsEn: [note.en], errorsZh: [note.zh] };
+      return { ok: false, held: true, results: [], errorsEn: [note.en], errorsZh: [note.zh] };
     }
   }
   return selectOltc(input, true);
@@ -1900,7 +1934,7 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
         : null;
     })(),
     formulas: formulaLines(dutyJ, input, primary, en),
-    umChoices: args && dutyJ ? umChoicesFor(args, input).map((c) => ({ ...c, model: c.model ? nm(c.model) : null })) : [],
+    umChoices: args && dutyJ && !out.held ? umChoicesFor(args, input).map((c) => ({ ...c, model: c.model ? nm(c.model) : null })) : [],
     assumptions: args
       ? assumptionsFromArgs(args, primary?.seriesCode).map((a) => (en ? assumptionEn(a) : a))
       : [],

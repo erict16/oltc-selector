@@ -1,8 +1,9 @@
-/** #166–#172: what the brochures do not give is not recommended, and what the user did not say is not made up. */
+/** #166–#178: what the brochures do not give is not recommended, and what the user did not say is not made up. */
 import { describe, expect, it } from "vitest";
 import { runCli } from "./cli";
 import { decodeForm } from "./formUrl";
-import { formSelectInput } from "./formState";
+import { setField } from "./formEdits";
+import { INITIAL_FORM, formSelectInput, pickSingleUnit } from "./formState";
 import { readSelectorPanel, runSelect, selectionPanelHash } from "./mcp";
 import { commercialTypeExists } from "./typeExists";
 
@@ -140,5 +141,51 @@ describe("#172 the page link keeps an unstated step voltage unstated", () => {
       expect(panel.modelExport).toBe(r.modelExport);
       for (const x of [r, panel]) expect(keys(x)).toContain("V");
     }
+  });
+});
+
+const run = (a: string[]) => {
+  let out = "";
+  const code = runCli([...a, "--no-update-check"], { stdout: (x) => (out += x), stderr: (x) => (out += x) });
+  return { code, out };
+};
+const flags = (a: string) => a.split(" ");
+
+describe("#173 one unit's MVA in the line, a total beside it", () => {
+  const line = (mva: number) => ["--line", `${mva}MVA 230/115/33kV YNa0d11 single-phase`, "--pm", "8", "--step-pct", "1.25"];
+  for (const tap of ["neutral", "junction", "mv-line"]) for (const mva of [50, 75, 100, 125, 150]) {
+    it(`${mva} MVA per unit, ${tap}`, () => {
+      const at = [...line(mva), "--tap", tap, "--json"];
+      const alone = JSON.parse(run(at).out);
+      const total = JSON.parse(run([...at, "--mva", String(3 * mva)]).out);
+      expect([total.model, total.basis?.maxA]).toEqual([alone.model, alone.basis?.maxA]);
+      const clash = run([...at, "--mva", String(mva)]);
+      expect(clash.code).toBe(1);
+      expect(JSON.parse(clash.out)).toMatchObject({ ok: false, model: null, alts: [], umChoices: [] });
+    });
+  }
+  it("the MCP holds it too, and the page's one-unit entry equals the total", () => {
+    const at = { line: "100MVA 230/115/33kV YNa0d11 single-phase", tap: "junction", pm: 8, step_pct: 1.25 } as const;
+    expect(pick({ ...at, mva: 100 })).toMatchObject({ status: "unresolved", model: null, errors: [expect.stringContaining("单台 100 MVA")] });
+    for (const a of [at, { ...at, mva: 300 }]) {
+      const r = runSelect(a), panel = readSelectorPanel({ web: selectionPanelHash(a, r) }, { includeUpdateCheck: false });
+      expect(panel.modelExport).toBe(r.modelExport);
+    }
+    const unit = formSelectInput(setField(pickSingleUnit(INITIAL_FORM, true), "transformerMva", 10));
+    const bank = formSelectInput(setField(INITIAL_FORM, "transformerMva", 30));
+    expect(unit.ok && bank.ok && unit.input.throughCurrentA).toBe(bank.ok && bank.input.throughCurrentA);
+  });
+});
+
+describe("#174 a loaded tertiary needs the maker's current", () => {
+  const T = flags("--mva 250 --kind auto --hv 230 --mv 115 --tap neutral --pm 8 --step-pct 1.25");
+  it("text and JSON hold the type, 690 A releases it", () => {
+    const text = run([...T, "--tertiary-loaded"]);
+    expect([text.code, text.out.split("\n")[0]]).toEqual([1, "第三绕组带载，请提供厂家确认的各档最大通过电流后再选型。"]);
+    expect(JSON.parse(run([...T, "--tertiary-loaded", "--json"]).out)).toMatchObject({ ok: false, model: null, alts: [], umChoices: [] });
+    expect(JSON.parse(run([...T, "--tertiary-loaded", "--os-imax", "690", "--json"]).out)).toMatchObject({ ok: true, resolved: { throughCurrentA: 690 } });
+    expect(JSON.parse(run([...T, "--json"]).out).resolved.throughCurrentA).toBeCloseTo(684.6, 0);
+    const said = ["--line", "250MVA 230±8x1.25%/115/33kV YNa0d11 loaded tertiary", "--tap", "neutral"];
+    expect(run(said).code).toBe(1);
   });
 });

@@ -1,6 +1,6 @@
 import { conflictingDuty } from "./transformer";
 import { similarOrders } from "./localCases";
-import { cliDuty, cliTapPoint, cliToSelectInput, parseCliArgs } from "./cli";
+import { TERTIARY_NOTE, cliDuty, cliTapPoint, cliToSelectInput, parseCliArgs, tertiaryNeedsCurrent, unitMvaClash } from "./cli";
 import { reviewDuty } from "./dutyReview";
 
 // Keep the OS pair and the unmodified calculation separate. In particular
@@ -20,9 +20,8 @@ export function reviewSelection(
   // side (e.g. 83.3 MVA reference): the two give very different duties.
   const lineIdx = argv.indexOf("--line");
   const lineText = lineIdx >= 0 ? (argv[lineIdx + 1] ?? "") : "";
-  const loaded = a.tertiaryLoaded ||
-    /(?:第三|三次|三|第3)绕组\s*(?:持续|连续|正常|长期|已|同时|实际|运行中|需|将|仍)?(?:带负荷|带负载|带载|负载运行|接负荷|有负荷)|\btertiary(?:\s+winding)?(?:\s+is)?(?:\s+continuously)?\s+(?:loaded|under load|carries load)\b|(?<!not )\bloaded tertiary\b/i.test(lineText);
-  const missingCurrent = auto && cliTapPoint(a) === "neutral" && loaded && !(a.osImax && a.osImax > 0);
+  const missingCurrent = tertiaryNeedsCurrent(a);
+  const clash = unitMvaClash(a);
   const uncertain =
     !a.typed?.has("--tap") &&
     (/\bneutral[\s‐‑–-]*side\b|中性点侧/i.test(lineText) ||
@@ -31,7 +30,7 @@ export function reviewSelection(
   const conflict =
     !a.octc && !!a.mva &&
     conflictingDuty(base, a.osImax, a.ust, a.given.has("stepPct"), auto);
-  if (uncertain || conflict || missingCurrent) {
+  if (uncertain || conflict || missingCurrent || clash) {
     const taps = auto
       ? a.line?.tapIndex === 1 || a.regulates === "mv"
         ? (["auto_mv_line", "neutral"] as const)
@@ -65,9 +64,8 @@ export function reviewSelection(
       ];
     });
     const errors = [
-      ...(missingCurrent ? [en
-        ? "The tertiary carries load. Obtain the manufacturer's maximum through-current over all taps before selecting."
-        : "第三绕组带载，请提供厂家确认的各档最大通过电流后再选型。"] : []),
+      ...(missingCurrent ? [en ? TERTIARY_NOTE.en : TERTIARY_NOTE.zh] : []),
+      ...(clash ? [en ? clash.en : clash.zh] : []),
       ...(uncertain
         ? [
             en
@@ -99,7 +97,7 @@ export function reviewSelection(
       assumptions: [],
       errors,
       cautions: errors,
-      scenarios: missingCurrent ? [] : scenarios,
+      scenarios: missingCurrent || clash ? [] : scenarios,
       stated: { currentA: a.osImax, stepV: a.ust },
       request: en
         ? "Please provide the winding connection diagram, flux regulation method, current and step voltage at each tap, and earth and internal insulation requirements (AC and LI)."
