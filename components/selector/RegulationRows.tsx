@@ -9,7 +9,7 @@ import { currentLabel, t, type Lang } from "@/lib/i18n";
 import { parseTypeString } from "@/lib/parseType";
 import { midControl, pmStepOptionsFor } from "@/lib/tapCode";
 import { OCTC_SERIES_ROMANS, type SelectInput } from "@/lib/types";
-import { CardHead, Field, FieldSelect, controlClass } from "./fields";
+import { Field, FieldSelect, controlClass } from "./fields";
 import { NumberCombo } from "./NumberCombo";
 import type { FormActions } from "./useFormActions";
 import type { Selection } from "./useSelection";
@@ -22,8 +22,8 @@ const TAP_SIDE_OPTIONS = [
   0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
 ] as const;
 
-/** Card 3: on-load or off-circuit, regulation/wiring scheme, tap steps, step size, and mid-positions. */
-export function RegulationSection({
+/** Regulation or wiring scheme, tap steps, step size and mid-positions, in the switch card. */
+export function RegulationRows({
   lang,
   form,
   actions,
@@ -37,7 +37,6 @@ export function RegulationSection({
   const { input, pm, tapPlus, tapMinus, stepPercentPct } = form;
   const {
     patch,
-    setOffCircuit,
     setRegulation,
     applyPm,
     setStepPct,
@@ -60,22 +59,7 @@ export function RegulationSection({
   const midOpts = midCtrl.options;
 
   return (
-    <section aria-label={t(lang, "cardRegulation")} className="sheet-section">
-      <CardHead title={t(lang, "cardRegulation")} />
-      <div className="rows">
-        {/* First, because it changes the rows below it and in the switch card. */}
-        <Field label={t(lang, "dutyKind")}>
-          <FieldSelect
-            className={controlClass}
-            value={input.dutyKind ?? "oltc"}
-            // 2026-11-04 (r2 UI-2…4): a switch re-maps the read line
-            // for the new mode and leaves no ±2 or winding behind.
-            onChange={(e) => setOffCircuit(e.target.value === "octc")}
-          >
-            <option value="oltc">{t(lang, "dutyOltc")}</option>
-            <option value="octc">{t(lang, "dutyOctc")}</option>
-          </FieldSelect>
-        </Field>
+    <>
         {isOctc ? (
           <Field label={t(lang, "octcSeries")}>
             <FieldSelect
@@ -250,7 +234,6 @@ export function RegulationSection({
             </FieldSelect>
           </Field>
         ) : null}
-      </div>
-    </section>
+    </>
   );
 }

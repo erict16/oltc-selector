@@ -7,8 +7,7 @@ import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { ResultCard } from "@/components/selector/ResultCard";
 import { ResultDock } from "@/components/selector/ResultDock";
-import { CurrentSection } from "@/components/selector/CurrentSection";
-import { RegulationSection } from "@/components/selector/RegulationSection";
+import { InsulationSection } from "@/components/selector/InsulationSection";
 import { SwitchSection } from "@/components/selector/SwitchSection";
 import { TransformerSection } from "@/components/selector/TransformerSection";
 import { useFormActions } from "@/components/selector/useFormActions";
@@ -30,8 +29,6 @@ export function SelectorApp() {
   /** A type picked from 其他可选; it lapses when the inputs give another first type. */
   const [choice, setChoice] = useState<Choice | null>(null);
   const earthRef = useRef<() => void>(null);
-  /** A reset also folds the withstand boxes that were opened and left empty. */
-  const [resets, setResets] = useState(0);
   const sel = useSelection(form, lang, choice);
   const pickModel = (model: string) => {
     if (!sel.firstModel) return;
@@ -130,7 +127,6 @@ export function SelectorApp() {
     if (leaveTimer.current) clearTimeout(leaveTimer.current);
     setConfirmPhase("closed");
     actions.replace(INITIAL_FORM);
-    setResets((n) => n + 1);
     setChoice(null);
     setReadText("");
     scrollToTop();
@@ -281,9 +277,8 @@ export function SelectorApp() {
 
           <div className="sheet">
             <TransformerSection lang={lang} form={form} actions={actions} />
-            <CurrentSection lang={lang} form={form} actions={actions} />
-            <RegulationSection lang={lang} form={form} actions={actions} sel={sel} />
-            <SwitchSection key={resets} earthRef={earthRef} lang={lang} form={form} actions={actions} sel={sel} />
+            <SwitchSection lang={lang} form={form} actions={actions} sel={sel} />
+            <InsulationSection earthRef={earthRef} lang={lang} form={form} actions={actions} model={sel.primary} />
           </div>
           </div>
         </form>

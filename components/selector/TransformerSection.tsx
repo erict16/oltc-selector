@@ -10,10 +10,11 @@ import {
   type WindingConnection,
 } from "@/lib/transformer";
 import { CardHead, Field, FieldSelect, controlClass } from "./fields";
+import { CurrentRows } from "./CurrentRows";
 import { KvField } from "./NumberCombo";
 import type { FormActions } from "./useFormActions";
 
-/** Card 1: what the transformer is and where the switch sits. Its insulation is asked once, in card 4. */
+/** Card 1: the transformer, where the switch sits, and its capacity or current. */
 export function TransformerSection({
   lang,
   form,
@@ -114,6 +115,7 @@ export function TransformerSection({
               onKv={setVoltageKv}
             />
           )}
+          <CurrentRows lang={lang} form={form} actions={actions} />
       </div>
     </section>
   );

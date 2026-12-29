@@ -27,7 +27,7 @@ export const selector = css`
   }
 }
 
-/* Rows that open below a choice (调压绕组耐压 → 填耐压值): the height
+/* Rows that open below a choice (计算过程): the height
    slides from 0 and the rows fade in, both ways (2026-12-14 Eric: "做个过渡
    动画，不要生硬的切"). */
 .row-reveal {

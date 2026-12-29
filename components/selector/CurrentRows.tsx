@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { FormState } from "@/lib/formState";
 import { t, type Lang } from "@/lib/i18n";
-import { CardHead, Field, FieldSelect, PickOrType, controlClass } from "./fields";
+import { Field, FieldSelect, PickOrType, controlClass } from "./fields";
 import { NumberCombo } from "./NumberCombo";
 import type { FormActions } from "./useFormActions";
 
@@ -19,8 +19,8 @@ const SAFETY_K_OPTIONS = [
   1, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6, 1.7, 1.8,
 ] as const;
 
-/** Card 2: capacity or through-current entry, current basis, and safety factor. */
-export function CurrentSection({
+/** Capacity or through-current entry, current basis and safety factor: the foot of the transformer card. */
+export function CurrentRows({
   lang,
   form,
   actions,
@@ -34,9 +34,7 @@ export function CurrentSection({
   const [safetyKCustom, setSafetyKCustom] = useState(false);
 
   return (
-    <section aria-label={t(lang, "cardCurrent")} className="sheet-section">
-      <CardHead title={t(lang, "cardCurrent")} />
-      <div className="rows">
+    <>
         {/* A plain select, like every other row (2026-12-12 Eric: "不喜欢这个pill"). */}
         <Field label={t(lang, "entryMode")}>
           <FieldSelect
@@ -101,7 +99,6 @@ export function CurrentSection({
             onValue={commitSafetyK}
           />
         </Field>
-      </div>
-    </section>
+    </>
   );
 }

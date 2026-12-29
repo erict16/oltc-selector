@@ -7,8 +7,6 @@ import {
   commitSafetyK,
   setCurrentBasis,
   patchInput,
-  pickEarth,
-  pickWithstandGrade,
   pickTap,
   pickWinding,
   setArc,
@@ -29,7 +27,7 @@ import {
   type FormState,
 } from "@/lib/formState";
 import type { RegulatedSide, TapPoint, TransformerKind, WindingConnection } from "@/lib/transformer";
-import type { SelectInput, SelectorSize } from "@/lib/types";
+import type { SelectInput } from "@/lib/types";
 
 /**
  * Every edit the form's controls make. Each one is a functional update with a
@@ -50,8 +48,7 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       setAutoReg: (side: RegulatedSide) => run((f) => setField(f, "autoReg", side)),
       setAutoRegLine: (side: RegulatedSide) => run((f) => setField(f, "autoRegLine", side)),
       setVoltageKv: (kv: number) => run((f) => setVoltageKv(f, kv)),
-      pickEarth: (pick: "auto" | "fill" | number) => run((f) => pickEarth(f, pick)),
-      pickWithstandGrade: (pick: "auto" | "fill" | SelectorSize) => run((f) => pickWithstandGrade(f, pick)),
+      setEarthUm: (um: number) => run((f) => setField(f, "earthUm", um)),
       patch: <K extends keyof SelectInput>(k: K, v: SelectInput[K]) =>
         run((f) => patchInput(f, k, v)),
       setTransformerMva: (n: number) => run((f) => setField(f, "transformerMva", n)),

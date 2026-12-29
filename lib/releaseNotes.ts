@@ -77,8 +77,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "对地绝缘与选择器耐压校验",
       groups: [
         { kind: "imp", items: [
-          "开关设备电压和选择器等级不用再填两遍：可以直接选等级，也可以填客户给的耐压值；选自动时，会直接写明用的是哪一级。",
-          "有载 / 无载改到「调压」里先选，再填调压方式和级数。",
+          "左侧改为变压器、开关、绝缘三组。绝缘这组可以直接选设备电压和选择器等级，也可以填耐压值；选自动时会写明用的是哪一级。",
           "逐项核对已填耐压，标出待核和不适用的项目。",
         ] },
         { kind: "fix", items: [
@@ -710,8 +709,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Earth and selector withstand checks",
       groups: [
         { kind: "imp", items: [
-          "Um and selector grade are asked once: pick the class or enter the withstand.",
-          "Choose on-load or off-circuit first, at the top of Tapping.",
+          "The form now has three groups: transformer, tap changer, insulation. Pick Um and selector grade, or enter withstands; Auto names its choice.",
           "Check entered withstands against ratings and see pending tests.",
         ] },
         { kind: "fix", items: [
@@ -1347,8 +1345,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Kiểm tra cách điện với đất và bộ chọn",
       groups: [
         { kind: "imp", items: [
-          "Um và cấp bộ chọn chỉ nhập một lần: chọn cấp hoặc nhập điện áp chịu đựng.",
-          "Chọn có tải hoặc không tải trước, ở đầu phần Phân nấc.",
+          "Biểu mẫu gồm ba nhóm: máy biến áp, bộ điều áp, cách điện. Chọn Um và cấp bộ chọn hoặc nhập kV; Tự động ghi rõ cấp đã dùng.",
           "So sánh từng yêu cầu với định mức và xem mục cần xác nhận.",
         ] },
         { kind: "fix", items: [
@@ -1982,8 +1979,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Aislamiento a tierra y del selector",
       groups: [
         { kind: "imp", items: [
-          "Um y clase del selector se piden una vez: elija la clase o indique los kV.",
-          "Elija primero en carga o sin tensión, al inicio de Tomas.",
+          "El formulario tiene tres grupos: transformador, cambiador y aislamiento. Elija Um y clase, o indique los kV; Auto muestra su elección.",
           "Compare cada requisito con su límite y vea qué falta por verificar.",
         ] },
         { kind: "fix", items: [
@@ -2619,8 +2615,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Toprak ve seçici yalıtım kontrolü",
       groups: [
         { kind: "imp", items: [
-          "Um ve seçici sınıfı bir kez sorulur: sınıfı seçin veya kV değerini girin.",
-          "Yük altında veya yüksüz seçimi artık Kademe bölümünün başında.",
+          "Form üç gruba ayrıldı: transformatör, kademe değiştirici, yalıtım. Um ve sınıfı seçin veya kV girin; Otomatik kullandığı sınıfı yazar.",
           "Her testi sınırıyla karşılaştırın ve bekleyen kontrolleri görün.",
         ] },
         { kind: "fix", items: [
@@ -3254,8 +3249,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Pemeriksaan isolasi ke tanah dan selektor",
       groups: [
         { kind: "imp", items: [
-          "Um dan kelas selektor cukup diisi sekali: pilih kelas atau isi nilai kV.",
-          "Pilih berbeban atau tanpa beban dulu, di awal Pengaturan tap.",
+          "Formulir kini tiga grup: transformator, pengubah tap, isolasi. Pilih Um dan kelas selektor atau isi kV; Otomatis menyebut pilihannya.",
           "Bandingkan tiap syarat dengan batasnya dan lihat yang perlu diperiksa.",
         ] },
         { kind: "fix", items: [

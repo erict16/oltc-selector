@@ -6,24 +6,22 @@ import type { SelectInput } from "@/lib/types";
 import { CardHead, Field, FieldSelect, controlClass } from "./fields";
 import type { FormActions } from "./useFormActions";
 import type { Selection } from "./useSelection";
-import { EarthRows, WindingRows } from "./WithstandRows";
+import { RegulationRows } from "./RegulationRows";
 
-/** Card 4: the switch itself: phases, interrupter, construction, insulation, mounting. */
+/** Card 2: the switch: on-load or off-circuit, phases, tapping, interrupter, construction, mounting. */
 export function SwitchSection({
   lang,
   form,
   actions,
   sel,
-  earthRef,
 }: {
   sel: Selection;
-  earthRef: React.Ref<() => void>;
   lang: Lang;
   form: FormState;
   actions: FormActions;
 }) {
   const { input } = form;
-  const { patch, pickPhases, setArc, setMounting } = actions;
+  const { patch, pickPhases, setArc, setOffCircuit, setMounting } = actions;
   const isOctc = formIsOctc(form);
   const structVal = isOctc
     ? input.preferStructure === "cage" || input.preferStructure === "drum"
@@ -36,6 +34,18 @@ export function SwitchSection({
     <section aria-label={t(lang, "cardSwitch")} className="sheet-section">
       <CardHead title={t(lang, "cardSwitch")} />
       <div id="switch-fields" className="rows">
+          <Field label={t(lang, "dutyKind")}>
+            <FieldSelect
+              className={controlClass}
+              value={input.dutyKind ?? "oltc"}
+              // 2026-11-04 (r2 UI-2…4): a switch re-maps the read line
+              // for the new mode and leaves no ±2 or winding behind.
+              onChange={(e) => setOffCircuit(e.target.value === "octc")}
+            >
+              <option value="oltc">{t(lang, "dutyOltc")}</option>
+              <option value="octc">{t(lang, "dutyOctc")}</option>
+            </FieldSelect>
+          </Field>
           <Field label={t(lang, "phases")}>
             <FieldSelect
               className={controlClass}
@@ -47,6 +57,7 @@ export function SwitchSection({
               <option value="I">I</option>
             </FieldSelect>
           </Field>
+          <RegulationRows lang={lang} form={form} actions={actions} sel={sel} />
           {!isOctc && input.mounting !== "dry_type" && input.mounting !== "reactor" ? (
             <Field label={t(lang, "arcMode")}>
               <FieldSelect
@@ -88,9 +99,6 @@ export function SwitchSection({
               )}
             </FieldSelect>
           </Field>
-
-          <EarthRows jumpRef={earthRef} lang={lang} form={form} actions={actions} model={sel.primary} />
-          <WindingRows lang={lang} form={form} actions={actions} model={sel.primary} />
 
           <Field label={t(lang, "mounting")}>
             <FieldSelect
