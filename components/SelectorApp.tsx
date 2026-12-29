@@ -7,10 +7,7 @@ import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { ResultCard } from "@/components/selector/ResultCard";
 import { ResultDock } from "@/components/selector/ResultDock";
-import { InsulationSection } from "@/components/selector/InsulationSection";
-import { RegulationSection } from "@/components/selector/RegulationSection";
-import { SwitchSection } from "@/components/selector/SwitchSection";
-import { TransformerSection } from "@/components/selector/TransformerSection";
+import { FormPanel } from "@/components/selector/FormPanel";
 import { useFormActions } from "@/components/selector/useFormActions";
 import { useFormUrl } from "@/components/selector/useFormUrl";
 import { useSelection, type Choice } from "@/components/selector/useSelection";
@@ -277,10 +274,7 @@ export function SelectorApp() {
           <div className="w-full">
 
           <div className="sheet">
-            <TransformerSection lang={lang} form={form} actions={actions} />
-            <RegulationSection lang={lang} form={form} actions={actions} sel={sel} />
-            <SwitchSection lang={lang} form={form} actions={actions} />
-            <InsulationSection earthRef={earthRef} lang={lang} form={form} actions={actions} model={sel.primary} />
+            <FormPanel earthRef={earthRef} lang={lang} form={form} actions={actions} sel={sel} />
           </div>
           </div>
         </form>
@@ -301,6 +295,7 @@ export function SelectorApp() {
             }}
             cardRef={resultCardRef}
             onTap={actions.pickTap}
+            onForm={actions.replace}
             onPickModel={pickModel}
             copiedModel={copiedModel}
             copyModel={copyModel}

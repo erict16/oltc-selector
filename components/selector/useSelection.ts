@@ -1,6 +1,7 @@
 "use client";
 
 import { checkFormSanity, reviewFormModel } from "@/lib/formReview";
+import { nearbyTypes, type Nearby } from "@/lib/nearby";
 import { autoFilledNotes, dutyReminder, replacedNotes } from "./autoFilled";
 import { earthPrompt, insulationText } from "./insulationText";
 import { useMemo } from "react";
@@ -90,6 +91,8 @@ export interface Selection {
   /** Why there is no type: could not calculate, nothing fits, or the duty is incomplete. */
   emptyKey: "calcFailed" | "noMatch" | "needInput" | "checkData" | "needMore";
   emptyNotes: string[];
+  /** With no type: what one change of a switch choice gives. */
+  nearby: Nearby[];
   /** What a screen reader hears once typing settles. */
   liveText: string;
 }
@@ -235,6 +238,7 @@ function selectionFor(
     : notesFor(lang, result.errorsZh, result.errorsEn)
         .filter(Boolean)
         .map((e) => displayNote(e, naming));
+  const nearby = emptyKey === "noMatch" && !primary ? nearbyTypes(form, lang) : [];
   // With no type the reader hears why, never the type that was there before.
   const stop = lang === "zh" ? "。" : ". ";
   const liveText = primary
@@ -266,6 +270,7 @@ function selectionFor(
     cautions,
     emptyKey,
     emptyNotes,
+    nearby,
     liveText,
   };
 }

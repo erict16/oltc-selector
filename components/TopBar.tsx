@@ -47,7 +47,7 @@ export function TopBar({
       }
     };
     const on = (e?: Event) => {
-      if (e?.target instanceof Element && e.target.closest(".menu-scroll")) return;
+      if (e?.target instanceof Element && e.target.closest(".ui-dmc__list")) return;
       if (frame) return;
       frame = requestAnimationFrame(apply);
     };
@@ -164,7 +164,6 @@ export function TopBar({
             lang={lang}
             onChange={setAppLang}
             ariaLabel={t(lang, "langAria")}
-            showLabel
           />
           <ThemeSwitcher lang={lang} />
         </div>

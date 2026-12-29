@@ -8,7 +8,7 @@ export const tokens = css`
 :root {
   /* Latin (incl. ±) from IBM Plex (app/fonts.ts sets --font-plex-*); CJK
      from the system face. Mono only for type strings. */
-  --font-sans: var(--font-plex-sans, "IBM Plex Sans"), "PingFang SC", "Microsoft YaHei",
+  --font-sans: var(--font-plex-sans, "IBM Plex Sans"), "PingFang SC", "Segoe UI", "Noto Sans SC", "Microsoft YaHei",
     "Noto Sans CJK SC", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono, "IBM Plex Mono"), "JetBrains Mono", "Cascadia Mono", Consolas,
     "SF Mono", Menlo, ui-monospace, monospace;

@@ -5,12 +5,14 @@ import {
   SERIES,
   fixedInternalInsulation,
   internalInsulation,
+  octcInternalWithstand,
 } from "@/lib/catalog";
+import { CAGE_MM } from "@/lib/insulationPick";
 import { parseTypeString } from "@/lib/parseType";
 import { t, type Lang } from "@/lib/i18n";
 import { transformerTapsFromCode } from "@/lib/tapCode";
 import type { DutyBasis } from "@/lib/transformer";
-import type { ModelResult, SelectInput, StructureKind } from "@/lib/types";
+import type { ModelResult, SelectInput, SelectOutput, SelectorSize, StructureKind } from "@/lib/types";
 import { cx } from "./fields";
 
 /** When the page script started; the language and a saved job land in the first moments. */
@@ -71,12 +73,15 @@ export function BasisTable({
   dutyA,
   stepV,
   model,
+  limits,
 }: {
   lang: Lang;
   duty: DutyBasis;
   dutyA: number | null;
   stepV: number;
   model: ModelResult | null;
+  /** With no type: the highest rating there is, on the loads that rule every type out. */
+  limits?: SelectOutput["limits"];
 }) {
   const ok = duty.ok;
   const a = dutyA != null && dutyA > 0 ? dutyA : null;
@@ -108,8 +113,8 @@ export function BasisTable({
         (ok && duty.safetyK !== 1 ? ` ×${duty.safetyK}` : ""),
       need: a != null ? round1(a) : "—",
       unit: "A",
-      rating: model ? `${model.currentA}` : null,
-      use: useOf(a, model?.currentA),
+      rating: model ? `${model.currentA}` : top(limits?.current),
+      use: useOf(a, model?.currentA ?? limits?.current),
     },
     {
       key: "u",
@@ -117,8 +122,8 @@ export function BasisTable({
       need: u != null ? round1(u) : "—",
       unit: "V",
       rating:
-        model?.maxStepVoltageV != null ? `${model.maxStepVoltageV}` : null,
-      use: useOf(u, model?.maxStepVoltageV),
+        model?.maxStepVoltageV != null ? `${model.maxStepVoltageV}` : top(limits?.ust),
+      use: useOf(u, model?.maxStepVoltageV ?? limits?.ust),
     },
     {
       key: "p",
@@ -126,8 +131,8 @@ export function BasisTable({
       need: kva != null ? round1(kva) : "—",
       unit: "kVA",
       rating:
-        model?.stepCapacityKva != null ? `${model.stepCapacityKva}` : null,
-      use: useOf(kva, model?.stepCapacityKva),
+        model?.stepCapacityKva != null ? `${model.stepCapacityKva}` : top(limits?.kva),
+      use: useOf(kva, model?.stepCapacityKva ?? limits?.kva),
     },
   ];
   return (
@@ -179,6 +184,8 @@ export function BasisTable({
     </dl>
   );
 }
+
+const top = (n: number | undefined) => (n == null ? null : `${n}`);
 
 function round1(n: number): string {
   if (!Number.isFinite(n)) return "—";
@@ -404,7 +411,6 @@ export function ModelSpec({
 }) {
   const nb = "\u00a0";
   const series = SERIES.find((s) => s.id === r.seriesId);
-  const vacuum = series?.vacuum === true;
   const mount = series?.mounting.includes(dutyMounting)
     ? dutyMounting
     : (series?.mounting[0] ?? dutyMounting);
@@ -412,13 +418,19 @@ export function ModelSpec({
     series?.structure === "cage" || series?.structure === "drum";
   const parsed = parseTypeString(r.model);
   const pitch = parsed ? Number(parsed.tapCode.slice(0, 2)) : 0;
-  const acrossTable =
-    !offCircuit && parsed
-      ? parsed.selectorSize
-        ? internalInsulation(r.seriesId, parsed.selectorSize as "B" | "C" | "D" | "DE")
-        : fixedInternalInsulation(r.seriesId, r.umKv, r.connection === "D" ? "D" : "Y", pitch)
-      : null;
-  const hasAcross = !!(acrossTable && acrossTable.a_li > 0 && acrossTable.a_pf > 0);
+  const cage = series?.structure === "cage";
+  const size = parsed?.selectorSize as SelectorSize | undefined;
+  const conn = r.connection === "D" ? "D" : "Y";
+  const across = ((): { li: number; pf: number } | null => {
+    if (!parsed) return null;
+    if (offCircuit) {
+      return octcInternalWithstand({
+        cage, size, contact: parsed.tapCode, um: r.umKv, conn, currentA: parsed.currentA, roman: parsed.phases,
+      })?.a ?? null;
+    }
+    const table = size ? internalInsulation(r.seriesId, size) : fixedInternalInsulation(r.seriesId, r.umKv, conn, pitch);
+    return table && table.a_li > 0 && table.a_pf > 0 ? { li: table.a_li, pf: table.a_pf } : null;
+  })();
   const items: Array<{ key: string; value: string }> = [];
   if (!hideRatings && r.maxStepVoltageV != null) {
     items.push({ key: "specUst", value: `${r.maxStepVoltageV}${nb}V` });
@@ -432,20 +444,15 @@ export function ModelSpec({
       { key: "specEarthPf", value: `${r.earthPfKv}${nb}kV` },
     );
   }
-  if (hasAcross && acrossTable) {
+  if (across) {
     items.push(
-      { key: "specAcrossLi", value: `${acrossTable.a_li}${nb}kV` },
-      { key: "specAcrossPf", value: `${acrossTable.a_pf}${nb}kV` },
+      { key: "specAcrossLi", value: `${across.li}${nb}kV` },
+      { key: "specAcrossPf", value: `${across.pf}${nb}kV` },
     );
-  } else {
-    if (!offCircuit) {
-      items.push({ key: "specArc", value: t(lang, vacuum ? "specVac" : "specOil") });
-    }
-    items.push({
-      key: "specStructure",
-      value: t(lang, structureLabelKey(series?.structure)),
-    });
   }
+  // Interrupter and construction are under the type already; a cage adds its diameter.
+  const mm = cage && size ? CAGE_MM[size] : undefined;
+  if (mm) items.push({ key: "cageDiameter", value: `Ø${mm}${nb}mm` });
   items.push({
     key: "mounting",
     value: t(lang, mountLabelKey(mount)),

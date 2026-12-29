@@ -48,6 +48,7 @@ export function ResultCard({
   onPickModel,
   copiedModel,
   copyModel,
+  onForm,
 }: {
   lang: Lang;
   form: FormState;
@@ -60,12 +61,13 @@ export function ResultCard({
   /** What shows 已复制 just now. */
   copiedModel: string | null;
   copyModel: (text: string) => void;
+  /** Puts a changed form in force. */
+  onForm: (f: FormState) => void;
 }) {
   const { input, kind, tapPoint, winding, windingRatedKv, hvKv, mvKv, currentMode } = form;
   const naming = useTypeNaming(lang);
   const {
     sized,
-    calcFailed,
     primary,
     loose,
     alts,
@@ -131,19 +133,32 @@ export function ResultCard({
             <WaitList lang={lang} form={form} />
           ) : !primary ? (
             <div>
-              <p
-                className={cx(
-                  "text-[0.9375rem] font-semibold",
-                  sized || calcFailed || (emptyKey === "checkData" || emptyKey === "needMore") ? "text-[var(--color-danger)]" : "text-[var(--color-ink)]",
-                )}
-              >
+              <span className="plate-badge is-none">
+                <ExclamationCircleIcon width={15} height={15} aria-hidden />
                 {t(lang, emptyKey)}
-              </p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-[0.8125rem] leading-snug text-[var(--color-ink-2)]">
-                {emptyNotes.map((e) => (
-                  <li key={e}>{e}</li>
-                ))}
-              </ul>
+              </span>
+              {emptyNotes.map((e) => <p key={e} className="none-why">{e.replace(/(\d) (?=(?:A|k?V|[kM]VA)(?![A-Za-z]))/g, "$1\u00a0")}</p>)}
+              {sel.nearby.length ? (
+                <>
+                  <h3 className="none-head">{t(lang, "changeOne")}</h3>
+                  <ul>
+                    {sel.nearby.map((n) => {
+                      const shown = displayModel(n.model.model, naming);
+                      const change = `${t(lang, n.label)}${lang === "zh" ? "：" : ": "}${n.value === "III" ? "III" : t(lang, n.value)}`;
+                      return (
+                        <li key={n.model.model} className="none-row">
+                          <span className="none-change">{change}</span>
+                          <span translate="no" className="plate-type none-type">{modelNodes(shown)}</span>
+                          <button type="button" className="alt-use no-print" onClick={() => onForm(n.form)} aria-label={`${change}, ${shown}`}>
+                            <SwapArrows className="alt-pick-icon h-[15px] w-[15px] shrink-0" strokeWidth={1.35} />
+                            <span className="max-sm:sr-only">{t(lang, "switchShort")}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              ) : null}
             </div>
           ) : (
             <>
@@ -204,6 +219,7 @@ export function ResultCard({
               dutyA={pickedDutyA ?? (currentMode === "capacity" ? derivedA : input.throughCurrentA)}
               stepV={pickedStepV || (emptyKey === "needMore" ? (sel.ustV ?? 0) : 0)}
               model={primary}
+              limits={sel.result.limits}
             />
             {/* The type's own data. It was a band under the sketch until
                 2026-11-14 01:24 and was taken out as clutter; Eric missed it

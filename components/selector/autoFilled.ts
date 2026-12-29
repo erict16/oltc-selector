@@ -7,7 +7,7 @@ import { supportsSelectorGrade, type FormState } from "@/lib/formState";
 import type { Lang } from "@/lib/types";
 
 const TEXT: Record<Lang, { um: string; grade: string }> = {
-  zh: { um: "未填开关对地绝缘，已自动按开关设备电压 {um} kV 选。", grade: "选择器等级已自动按开关设备电压选 {g} 级。" },
+  zh: { um: "未填开关对地绝缘，已自动按开关设备电压 {um} kV 选。", grade: "分接选择器等级已自动按开关设备电压选 {g} 级。" },
   en: { um: "Insulation to earth not specified; Um {um} kV selected automatically.", grade: "Selector grade {g} selected automatically from Um {um} kV." },
   vi: { um: "Chưa nhập cách điện với đất; đã tự động chọn Um {um} kV.", grade: "Cấp bộ chọn {g} đã tự động chọn theo Um {um} kV." },
   es: { um: "Aislamiento a tierra no indicado; se seleccionó automáticamente Um {um} kV.", grade: "Clase del selector {g} seleccionada automáticamente según Um {um} kV." },
@@ -16,7 +16,7 @@ const TEXT: Record<Lang, { um: string; grade: string }> = {
 };
 
 const REPLACED: Record<Lang, { um: string; family: string }> = {
-  zh: { um: "该型号没有开关设备电压 {from} kV，已自动按 {um} kV 选。", family: "复合式没有选择器等级，指定 {g} 级后改选组合式。" },
+  zh: { um: "该型号没有开关设备电压 {from} kV，已自动按 {um} kV 选。", family: "复合式没有分接选择器等级，指定 {g} 级后改选组合式。" },
   en: { um: "This type is not made at Um {from} kV; Um {um} kV selected.", family: "Compound types have no selector grade; grade {g} selects a combined type." },
   vi: { um: "Loại này không có Um {from} kV; đã chọn Um {um} kV.", family: "Kiểu hỗn hợp không có cấp bộ chọn; chọn cấp {g} nên chuyển sang kiểu kết hợp." },
   es: { um: "Este tipo no existe para Um {from} kV; se seleccionó Um {um} kV.", family: "Los tipos compuestos no tienen clase de selector; con la clase {g} se elige un tipo combinado." },

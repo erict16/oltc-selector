@@ -1,126 +1,42 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ComponentType, type SVGProps } from "react";
-import { CheckIcon, ComputerDesktopIcon, MoonIcon, SunIcon } from "@heroicons/react/24/outline";
-
+import { ComputerDesktopIcon, MoonIcon, SunIcon } from "@heroicons/react/24/outline";
+import { DropdownMenu } from "@/components/selector/DropdownMenu";
+import { LookIcon } from "@/components/LookIcon";
 import { useTheme } from "@/components/ThemeProvider";
 import { t, type Lang } from "@/lib/i18n";
-import { THEME_PREFS, type ThemePref } from "@/lib/theme";
+import { LOOKS, THEME_PREFS, type Look, type ThemePref } from "@/lib/theme";
 
-const ICON: Record<ThemePref, ComponentType<SVGProps<SVGSVGElement>>> = {
-  system: ComputerDesktopIcon,
-  light: SunIcon,
-  dark: MoonIcon,
+const ICON = { system: ComputerDesktopIcon, light: SunIcon, dark: MoonIcon } as const;
+const iconOf = (p: ThemePref) => {
+  if (p in ICON) {
+    const Icon = ICON[p as keyof typeof ICON];
+    return <Icon strokeWidth={1.6} />;
+  }
+  return <LookIcon look={p as Look} />;
 };
-const LABEL = { system: "themeSystem", light: "themeLight", dark: "themeDark" } as const;
+const LABEL = { system: "themeSystem", light: "themeLight", dark: "themeDark", ink: "lookInk", bauhaus: "lookBauhaus", gogh: "lookGogh", pixel: "lookPixel" } as const;
 
-/** Icon button beside the language menu: follow the system, light or dark. */
+/** Beside the languages: follow the system, light or dark; under a rule, the four looks. */
 export function ThemeSwitcher({ lang }: { lang: Lang }) {
   const { pref, setPref } = useTheme();
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const menuId = useId();
   const aria = t(lang, "themeAria");
-
-  const focusItem = (i: number) => {
-    const n = THEME_PREFS.length;
-    itemRefs.current[((i % n) + n) % n]?.focus({ preventScroll: true });
-  };
-  const close = (refocus: boolean) => {
-    setOpen(false);
-    if (refocus) btnRef.current?.focus({ preventScroll: true });
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    focusItem(Math.max(0, THEME_PREFS.indexOf(pref)));
-    const onDown = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
-
-  const onMenuKey = (e: React.KeyboardEvent) => {
-    const i = itemRefs.current.findIndex((el) => el === document.activeElement);
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      focusItem(i + 1);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      focusItem(i - 1);
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      focusItem(0);
-    } else if (e.key === "End") {
-      e.preventDefault();
-      focusItem(THEME_PREFS.length - 1);
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      close(true);
-    } else if (e.key === "Tab") {
-      setOpen(false);
-    }
-  };
-
   return (
-    <div ref={rootRef} className="lang-switch">
-      <button
-        ref={btnRef}
-        type="button"
-        className="lang-btn theme-btn"
-        aria-label={`${aria}: ${t(lang, LABEL[pref])}`}
-        title={aria}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        data-open={open || undefined}
-        onClick={() => setOpen((v) => !v)}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-            e.preventDefault();
-            setOpen(true);
-          }
-        }}
-      >
-        {/* The theme on screen, also when it follows the system (2026-12-13
-            Eric); the menu ticks the choice. Both are drawn and CSS keeps the
-            one html[data-theme] names, so the first paint is already right. */}
-        <SunIcon className="theme-on-light h-5 w-5" strokeWidth={1.6} aria-hidden />
-        <MoonIcon className="theme-on-dark h-5 w-5" strokeWidth={1.6} aria-hidden />
-      </button>
-      {open ? (
-        <div id={menuId} role="menu" aria-label={aria} className="lang-menu theme-menu" onKeyDown={onMenuKey}>
-          {THEME_PREFS.map((p, i) => {
-            const on = p === pref;
-            const Icon = ICON[p];
-            return (
-              <button
-                key={p}
-                ref={(el) => {
-                  itemRefs.current[i] = el;
-                }}
-                type="button"
-                role="menuitemradio"
-                aria-checked={on}
-                tabIndex={-1}
-                className="lang-item"
-                onClick={() => {
-                  if (!on) setPref(p);
-                  close(true);
-                }}
-              >
-                <Icon className="theme-item-icon" strokeWidth={1.6} aria-hidden />
-                <span className="min-w-0 flex-1 truncate">{t(lang, LABEL[p])}</span>
-                {on ? <CheckIcon className="lang-tick" strokeWidth={2.2} aria-hidden /> : null}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
-    </div>
+    <DropdownMenu align="end" menuClassName="form-menu" aria-label={aria}
+      items={THEME_PREFS.map((p) => ({
+        label: t(lang, LABEL[p]), icon: iconOf(p), checked: p === pref, divider: p === LOOKS[0], onSelect: () => setPref(p),
+      }))}
+      trigger={({ open, triggerProps }) => (
+        <button type="button" {...triggerProps} className="lang-btn theme-btn" data-open={open || undefined} aria-label={`${aria}: ${t(lang, LABEL[pref])}`} title={aria}>
+          {/* The theme on screen, also when it follows the system (2026-12-13
+              Eric), or the art style's own icon (2026-12-29 Eric); the menu ticks
+              the choice. All are drawn and CSS keeps the one that
+              html[data-theme] and html[data-look] name, so the first paint is
+              already right. */}
+          <SunIcon className="theme-on-light h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden />
+          <MoonIcon className="theme-on-dark h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden />
+          {LOOKS.map((look) => <LookIcon key={look} look={look} className={`theme-on-look theme-on-${look} h-[18px] w-[18px]`} />)}
+        </button>
+      )} />
   );
 }

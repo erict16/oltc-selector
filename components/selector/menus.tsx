@@ -1,0 +1,152 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { DecimalInput } from "./fields";
+import { DropdownMenu, type DropdownMenuItem } from "./DropdownMenu";
+
+export function Row({ label, children, pair }: { label: string; children: ReactNode; pair?: boolean }) {
+  return (
+    <div className="form-row">
+      <span className="form-label">{label}</span>
+      <span className="form-value" data-pair={pair || undefined}>{children}</span>
+    </div>
+  );
+}
+
+/** A field that opens an affectUI menu. `set`: chosen by the user, not the program's default. */
+export function PickMenu({ label, shown, set, items, columns, header, onOpen }: {
+  label: string; shown: string; set: boolean; items: DropdownMenuItem[];
+  /** Short values side by side, this many in a line. */
+  columns?: number;
+  header?: (close: () => void) => ReactNode;
+  /** Runs once the menu is open and has taken the focus. */
+  onOpen?: (root: HTMLElement) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [align, setAlign] = useState<"start" | "end">("start");
+  const root = useRef<HTMLSpanElement>(null);
+  // A menu is as wide as the column of fields, edge to edge with them (2026-12-29
+  // Eric: 框没对齐), also from one of two in a line. Only words that would be cut widen it.
+  const [width, setWidth] = useState<number>();
+  const change = (next: boolean) => {
+    const field = root.current?.getBoundingClientRect(), column = root.current?.closest(".form-value")?.getBoundingClientRect();
+    if (next && field && column) {
+      setAlign(field.left > column.left + 1 ? "end" : "start");
+      setWidth(column.width);
+    }
+    setOpen(next);
+  };
+  useLayoutEffect(() => {
+    if (!open || width == null) return;
+    const cut = [...(root.current?.querySelectorAll<HTMLElement>(".ui-dmc__text") ?? [])].some((el) => el.scrollWidth > el.clientWidth + 1);
+    if (cut) setWidth(undefined);
+  }, [open, width]);
+  // A long list opens on the value in force, before paint.
+  useLayoutEffect(() => {
+    const list = open ? root.current?.querySelector<HTMLElement>(".ui-dmc__list") : null;
+    const on = list?.querySelector<HTMLElement>(':scope > [aria-checked="true"]');
+    if (!list || !on) return;
+    // On a whole row, so that the first one is not cut through.
+    const want = on.offsetTop - (list.clientHeight - on.offsetHeight) / 2;
+    if (list.scrollHeight <= list.clientHeight) return;
+    const first = [...list.querySelectorAll<HTMLElement>(":scope > [data-index]")].find((row) => row.offsetTop >= want);
+    list.scrollTop = want > 0 && first ? first.offsetTop : 0;
+  }, [open]);
+  const opened = useRef(onOpen);
+  opened.current = onOpen;
+  useEffect(() => { if (open && root.current) opened.current?.(root.current); }, [open]);
+  const close = () => {
+    setOpen(false);
+    root.current?.querySelector<HTMLElement>(".form-field")?.focus({ preventScroll: true });
+  };
+  return (
+    <span ref={root} className="form-pick">
+      <DropdownMenu open={open} onOpenChange={change} items={items} aria-label={label} align={align} width={width} columns={columns}
+        className="form-anchor" menuClassName="form-menu" header={header?.(close)}
+        trigger={({ triggerProps }) => (
+          <button type="button" {...triggerProps} className="form-field" data-open={open || undefined} data-set={set || undefined}
+            aria-label={`${label}: ${shown}`}>
+            <span className="form-shown">{shown}</span>
+            <ChevronDownIcon className="form-chevron" strokeWidth={1.8} aria-hidden />
+          </button>
+        )} />
+    </span>
+  );
+}
+
+/** One of a few choices. */
+export function ChoiceMenu<T extends string>({ label, value, options, set, shown, columns, onPick }: {
+  label: string; value: T; set: boolean; columns?: number;
+  options: ReadonlyArray<{ value: T; label: string; /** A short figure at the right end of the line. */ shortcut?: string; disabled?: boolean; divider?: boolean }>;
+  /** What the field reads when it is not the option's own name. */
+  shown?: string;
+  onPick: (v: T) => void;
+}) {
+  return (
+    <PickMenu label={label} set={set} columns={columns} shown={shown ?? options.find((o) => o.value === value)?.label ?? value}
+      items={options.map(({ value: v, ...o }) => ({ ...o, checked: v === value, onSelect: () => onPick(v) }))} />
+  );
+}
+
+/** A number: typed at the top of its menu, or picked from the usual values under it. */
+export function NumberMenu({ label, value, options, unit, prefix = "", set, onValue, groupedError, units, onUnit }: {
+  label: string; value: number; options: readonly number[]; unit: string; prefix?: string; set: boolean;
+  /** fromList: picked, not typed. */
+  onValue: (n: number, fromList: boolean) => void;
+  groupedError?: string;
+  /** Units the number may be given in: the others stand beside it in the box, one click away. */
+  units?: readonly string[]; onUnit?: (unit: string) => void;
+}) {
+  const text = (n: number) => `${prefix}${n}${unit ? ` ${unit}` : ""}`;
+  const items: DropdownMenuItem[] = options.map((n) => ({ label: text(n), checked: n === value, onSelect: () => onValue(n, true) }));
+  const box = (root: Element | null) => root?.querySelector<HTMLInputElement>(".form-type input") ?? null;
+  // Another unit: the converted number is ready to be typed over.
+  const root = useRef<HTMLSpanElement>(null);
+  const was = useRef(unit);
+  useEffect(() => {
+    if (was.current === unit) return;
+    was.current = unit;
+    const input = box(root.current);
+    if (input && matchMedia("(pointer: fine)").matches) { input.focus({ preventScroll: true }); input.select(); }
+  }, [unit]);
+  const onKeys = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.target instanceof HTMLInputElement || !/^[\d.,]$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+    // A digit typed over the list goes into the box, not to the list's own search.
+    const input = box(e.currentTarget);
+    if (!input) return;
+    e.stopPropagation();
+    input.focus();
+    input.select();
+  };
+  return (
+    <span ref={root} className="form-pick" onKeyDownCapture={onKeys}>
+      <PickMenu label={label} set={set} shown={value > 0 ? text(value) : "—"} items={items}
+        // A phone keeps its keyboard down until the box is tapped.
+        onOpen={(root) => { if (matchMedia("(pointer: fine)").matches) { const i = box(root); i?.focus({ preventScroll: true }); i?.select(); } }}
+        header={(close) => (
+          <div className="form-type">
+            {prefix ? <span>{prefix}</span> : null}
+            <DecimalInput key={unit} className="form-type-in" label={`${label} ${unit}`.trim()} value={value} groupedError={groupedError}
+              onValue={(n) => onValue(n, false)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); close(); }
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  const list = e.currentTarget.closest(".ui-dmc__panel")?.querySelector(".ui-dmc__list");
+                  (list?.querySelector<HTMLElement>('[aria-checked="true"]') ?? list?.querySelector<HTMLElement>("[data-index]"))?.focus();
+                }
+              }} />
+            {units ? (
+              <span className="form-type-units">
+                {units.map((u) => (
+                  <button key={u} type="button" className="form-type-unit" aria-pressed={u === unit}
+                    onClick={() => { if (u !== unit) onUnit?.(u); }}>{u}</button>
+                ))}
+              </span>
+            ) : unit ? <span>{unit}</span> : null}
+          </div>
+        )} />
+    </span>
+  );
+}

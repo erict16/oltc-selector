@@ -12,7 +12,7 @@
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { appCss } from "../app/styles";
+import { plainCss } from "../app/styles";
 
 /** Faces the panel must carry, and one Windows monospace fallback. */
 const REQUIRED_FACES = ["IBM Plex Sans", "IBM Plex Mono", "KaTeX_Main", "KaTeX_Math", "KaTeX_Size1"];
@@ -75,7 +75,7 @@ export function checkPanelCss(css: string): void {
 
 /** The panel's whole stylesheet: Plex faces, the page CSS, then KaTeX's (as on the page). Checked. */
 export function panelCss(root: string): string {
-  const css = `${plexFaces(root)}\n${appCss}\n${katexCss(root)}`;
+  const css = `${plexFaces(root)}\n${plainCss()}\n${katexCss(root)}`;
   checkPanelCss(css);
   return css;
 }

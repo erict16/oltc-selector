@@ -40,18 +40,17 @@ export const working = css`
 
 .page .working-icon {
   color: var(--color-muted);
-  transition: color 240ms ease, transform 360ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  transition: color 200ms ease;
 }
 
 .page .working.is-open .working-icon {
   color: var(--color-accent);
-  transform: scale(1.06);
 }
 
 .page .working-chev {
   margin-left: auto;
   color: var(--color-muted);
-  transition: transform 380ms cubic-bezier(0.34, 1.36, 0.64, 1), color 200ms ease;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
 }
 
 .page .working.is-open .working-chev {
@@ -59,26 +58,18 @@ export const working = css`
   transform: rotate(180deg);
 }
 
+/* One motion: the space opens, and the steps fade in after it, top to bottom.
+   Closing is quicker: the steps are gone before the space has shut. */
 .page .working-reveal {
   transition:
-    grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 200ms ease-out;
+    grid-template-rows 260ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 140ms ease-out;
 }
 
 .page .working.is-open .working-reveal {
   transition:
-    grid-template-rows 520ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 260ms ease;
-}
-
-.page .working-reveal > div {
-  transform: translateY(-12px);
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.page .working.is-open .working-reveal > div {
-  transform: none;
-  transition: transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
+    grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 1ms;
 }
 
 .wk-steps {
@@ -146,8 +137,7 @@ export const working = css`
   overflow-x: auto;
   overflow-y: hidden;
   border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  background: var(--surface-2);
   padding: 0.875rem 1.125rem;
   color: var(--color-ink);
   scrollbar-width: thin;
@@ -170,8 +160,7 @@ export const working = css`
   row-gap: 0.5rem;
   margin-top: 0.375rem;
   border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  background: var(--surface-2);
   padding: 0.875rem 1.125rem;
   color: var(--color-ink);
   overflow-x: auto;
@@ -250,54 +239,24 @@ export const working = css`
   color: var(--color-ink-2);
 }
 
-/* Choreographed reveal: dots pop, spine draws downward, formula cards glide up. */
-@keyframes wk-dot-in {
-  from {
-    opacity: 0;
-    transform: scale(0.65);
-  }
-}
-
-@keyframes wk-spine-in {
-  from {
-    transform: scaleY(0);
-    opacity: 0.4;
-  }
-}
-
 @keyframes wk-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
+  from { opacity: 0; }
 }
 
-.working.is-open .wk-dot {
-  animation: wk-dot-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i) * 55ms + 30ms);
-}
-
-.working.is-open .wk-step:not(:last-child)::before {
-  transform-origin: top center;
-  animation: wk-spine-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i) * 55ms + 90ms);
-}
-
-.working.is-open .wk-main {
-  animation: wk-in 440ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--i) * 60ms + 65ms);
+/* Number, line and formula of a step come as one. */
+.working.is-open .wk-step {
+  animation: wk-in 320ms cubic-bezier(0.33, 0, 0.3, 1) both;
+  animation-delay: calc(60ms + var(--i) * 45ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .page .working-reveal,
-  .page .working-reveal > div,
+  .page .working.is-open .working-reveal,
   .page .working-chev,
   .page .working-icon {
     transition: none;
   }
-  .working.is-open .wk-dot,
-  .working.is-open .wk-step:not(:last-child)::before,
-  .working.is-open .wk-main {
+  .working.is-open .wk-step {
     animation: none;
   }
 }

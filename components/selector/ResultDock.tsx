@@ -81,7 +81,7 @@ export function ResultDock({
       setInView(seen >= Math.min(120, r.height * 0.15));
     };
     const schedule = (e?: Event) => {
-      if (e?.target instanceof Element && e.target.closest(".menu-scroll")) return;
+      if (e?.target instanceof Element && e.target.closest(".ui-dmc__list")) return;
       if (window.innerWidth >= 1024) return;
       if (frame) return;
       frame = requestAnimationFrame(measure);

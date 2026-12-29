@@ -1,0 +1,169 @@
+import { css } from "./css";
+
+/** The left form: rows of a name and a menu, and the insulation group with its sketch. The menus are in menu.ts. */
+export const form = css`
+/* affectUI's colours are the page's own. */
+:is(.form-panel, .topbar-lang) {
+  --aui-ink: var(--color-ink); --aui-muted: var(--color-ink-2); --aui-placeholder: var(--color-muted);
+  --aui-surface: var(--surface); --aui-border: var(--color-line); --aui-border-strong: var(--color-line-2);
+  --aui-focus: var(--color-accent); --aui-font: var(--font-sans);
+}
+:is(.form-panel, .plate) {
+  --edge: rgb(var(--ink-rgb) / 0.13); --edge-hover: rgb(var(--ink-rgb) / 0.24); --drop: 0 1px 2px 0 rgb(var(--shadow-rgb) / 0.06);
+}
+.form-panel {
+  display: grid;
+  gap: 1.25rem;
+}
+.form-rows { padding: 0 1.5rem 1.25rem; }
+.form-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 52%); align-items: center; gap: 1rem; min-height: 3.25rem; }
+.form-label { font-size: 0.875rem; line-height: 1.3; color: var(--color-ink-2); }
+.form-value { display: grid; gap: 0.5rem; }
+.form-value[data-pair] { grid-template-columns: 1fr 1fr; }
+.form-pick { display: grid; min-width: 0; }
+.ui-dmc.form-anchor { display: grid; }
+
+.form-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px 0 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--edge), var(--drop);
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  text-align: start;
+  cursor: pointer;
+  transition: box-shadow 140ms ease, color 140ms ease;
+}
+/* Ink once it is the user's own value; the program's stay muted. */
+.form-field[data-set] { color: var(--color-ink); }
+.form-field:hover { box-shadow: 0 0 0 1px var(--edge-hover), var(--drop); }
+.form-field[data-open] { box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / 0.45), var(--drop); color: var(--color-ink); }
+.form-field:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.form-shown { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.form-chevron { flex: none; width: 14px; height: 14px; color: var(--icon-soft); transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.form-field[data-open] .form-chevron { transform: rotate(180deg); }
+
+.form-menu.ui-dmc__panel { min-width: max(168px, var(--ui-dmc-trigger-w)); max-height: min(328px, calc(100vh - 16px)); font-size: 0.875rem; }
+/* In a field's column: its width, and its words start and end where the field's do. */
+.form-anchor .form-menu.ui-dmc__panel { min-width: 0; }
+.form-anchor .form-menu .ui-dmc__list:not([data-grid]) .ui-dmc__item, .form-anchor .form-menu .ui-dmc__list [data-line] { padding: 0 6px 0 8px; }
+.form-menu .ui-dmc__text { font-variant-numeric: tabular-nums; }
+/* One line per class: its LI / AC in small figures at the right. */
+.form-menu .ui-dmc__kbd { letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--color-muted); }
+.form-type { display: flex; flex: none; align-items: center; gap: 6px; height: 36px; margin-bottom: 4px; padding: 0 8px; border-radius: 8px; background: var(--surface-3); color: var(--color-muted); }
+.form-type:focus-within { box-shadow: inset 0 0 0 1.5px var(--color-accent); }
+.form-type-in { flex: 1; width: 100%; min-width: 0; border: 0; outline: 0; background: none; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+/* MVA or A: the one in force stands on a key of its own, the other is one click away. */
+.form-type-units { display: flex; flex: none; gap: 2px; margin-right: -4px; }
+.form-type-unit { height: 28px; min-width: 28px; padding: 0 7px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 0.8125rem; color: var(--color-muted); cursor: pointer; transition: color 140ms ease, background-color 140ms ease, box-shadow 140ms ease; }
+.form-type-unit:hover { color: var(--color-ink); }
+.form-type-unit[aria-pressed="true"] { background: var(--surface); box-shadow: 0 0 0 1px var(--edge), var(--drop); color: var(--color-ink); cursor: default; }
+.form-type-unit:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+
+/* The same rows as above: their height, their column of menus. The sketch and
+   the letters share the column of the names, the letters in one fixed width
+   so that the sketch is as large in every language. InsulationSketch.tsx counts on 52 and 36. */
+.form-rows:has(+ .insul-set) { padding-bottom: 0; }
+.insul-set { --row: 3.25rem; --field: 36px; --letter: 3.75rem; display: grid; grid-template-columns: minmax(0, 1fr) var(--letter) minmax(0, 52%); grid-auto-rows: var(--row); padding: 0 1.5rem 1.25rem; }
+.insul-list, .insul-row { display: contents; }
+.insul-letter { display: grid; place-items: center end; padding-right: 12px; font-size: 0.875rem; color: var(--color-ink-2); white-space: nowrap; transition: color 160ms ease; }
+.insul-row .form-value { align-items: center; }
+.insul-row[data-hot] .insul-letter { color: var(--color-accent); }
+
+.form-kv { position: relative; display: grid; min-width: 0; }
+.form-box {
+  width: 100%;
+  min-width: 0;
+  height: var(--field);
+  padding: 0 10px 0 12px;
+  border: 0;
+  border-radius: 8px;
+  outline: 0;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--edge), var(--drop);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  scroll-margin-block: 3rem;
+  transition: box-shadow 140ms ease;
+}
+.form-box:hover, .insul-row[data-hot] .form-box { box-shadow: 0 0 0 1px var(--edge-hover), var(--drop); }
+.insul-row .form-kv .form-box:focus { box-shadow: 0 0 0 1.5px var(--color-accent), var(--drop); }
+.form-box::placeholder { color: var(--color-muted); }
+.form-kv:has(.form-unit) .form-box { padding-right: 38px; }
+.form-unit { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; color: var(--color-muted); pointer-events: none; }
+
+/* Light grey until a distance is in hand: it explains the names, it is not what is read. */
+.insul-ground { display: grid; grid-column: 1; place-items: center; margin-block: calc((var(--row) - var(--field)) / 2); padding: 0 6px 3px; border-radius: 12px; background: var(--surface-2); }
+.insul-sketch { position: relative; display: block; width: auto; max-width: 100%; height: auto; overflow: visible; }
+.insul-sketch path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.insul-sketch :is(.coil, .tap path, .ink, .node) { stroke: var(--control-hover-line); stroke-width: 1.35; }
+.insul-sketch .node { fill: var(--surface-2); }
+.insul-sketch .tap circle { fill: var(--control-hover-line); }
+.insul-sketch .goes-on { stroke-dasharray: 2 4; }
+.insul-sketch .hatch { stroke: var(--icon-soft); stroke-width: 0.8; opacity: 0.55; }
+.insul-sketch text { fill: var(--color-muted); font-size: 0.6875rem; }
+.insul-sketch .phases { pointer-events: none; }
+.insul-sketch .dim { color: var(--icon-soft); cursor: pointer; }
+.insul-sketch .reach { fill: transparent; }
+.insul-sketch .line { stroke: currentColor; stroke-width: 0.9; vector-effect: non-scaling-stroke; }
+.insul-sketch .ext { stroke: currentColor; stroke-width: 0.8; opacity: 0.5; }
+.insul-sketch .tip { fill: currentColor; }
+.insul-sketch .tap .halo { fill: var(--color-accent); opacity: 0; }
+.insul-sketch .lit { stroke: var(--color-accent); stroke-width: 1.4; stroke-dasharray: 0 0.5 0 0.5; stroke-linecap: butt; vector-effect: none; opacity: 0; }
+/* A distance in hand: what it is measured between turns accent, all the rest steps back alike. */
+.insul-sketch[data-hot] :is(.coil, .tap, .ink, .node, .phase, .hatch):not([data-on]), .insul-sketch[data-hot] .dim:not([data-hot]) { opacity: 0.42; }
+.insul-sketch[data-hot] .tap[data-on] path:not([data-on]) { opacity: 0.42; }
+.insul-sketch .dim[data-hot] { color: var(--color-accent); }
+.insul-sketch .dim[data-hot] .letter, .insul-sketch .tap[data-on] circle { fill: var(--color-accent); }
+.insul-sketch .coil[data-on], .insul-sketch .tap path[data-on] { stroke: var(--color-accent); stroke-width: 1.5; }
+.insul-sketch :is(.ground, .hatch)[data-on] { stroke: var(--color-accent); }
+.insul-sketch .tap .halo[data-on] { opacity: 0.16; }
+.insul-sketch .dim[data-hot] .lit { stroke-dasharray: 0 0 1 0; opacity: 1; }
+.insul-sketch .dim[data-hot] .ext { opacity: 0.7; }
+
+@media (max-width: 1151px) {
+  /* Half a narrow column still holds "0.625 %". */
+  .form-value[data-pair] .form-field { gap: 2px; padding: 0 8px 0 10px; }
+}
+@media (max-width: 1023px) {
+  /* Under the sticky header when the result asks for it. */
+  .form-box { scroll-margin-block-start: 10rem; }
+}
+@media (max-width: 639px) {
+  .form-rows { padding: 0 1rem 0.75rem; }
+  .form-row { min-height: 3.75rem; }
+  .form-field { gap: 4px; height: 44px; font-size: 15px; }
+  /* Two in one line: the longest, 0.625 % and +4/−12, still fit. */
+  .form-value[data-pair] { grid-template-columns: 9fr 10fr; gap: 6px; }
+  .form-value[data-pair] .form-field { gap: 2px; padding: 0 6px 0 9px; font-size: 15px; }
+  .form-value[data-pair] .form-chevron { width: 12px; }
+  .insul-set { --row: 3.75rem; --field: 44px; --letter: 3.25rem; padding: 0 1rem 0.75rem; }
+  .insul-letter { padding-right: 8px; font-size: 0.8125rem; }
+  .insul-ground { padding: 0 4px 3px; }
+  .form-kv .form-box, .form-kv:has(.form-unit) .form-box { padding: 0 8px; font-size: 16px; }
+  .form-box::placeholder { font-size: 13px; }
+  .form-unit { display: none; }
+  .form-menu.ui-dmc__panel { font-size: 16px; }
+  .form-type { height: 44px; }
+  .form-type-unit { height: 36px; min-width: 36px; }
+  .form-type-in { font-size: 16px; }
+}
+@media (max-width: 374px) {
+  .form-row { grid-template-columns: minmax(0, 1fr) minmax(0, 58%); }
+  .insul-set { grid-template-columns: minmax(0, 1fr) var(--letter) minmax(0, 58%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .insul-sketch :is(.coil, .tap, .tap path, .tap circle, .ink, .node, .phase, .hatch, .dim, .ext, .letter) { transition: opacity 180ms ease, stroke 180ms ease, fill 180ms ease, color 180ms ease; }
+  .insul-sketch .lit { transition: stroke-dasharray 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .form-field, .form-chevron, .form-box { transition: none; }
+}
+`;
