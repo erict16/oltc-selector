@@ -28,7 +28,8 @@
 - Menus open under their field while about six rows fit there, and line up with it; the menus of a pair take the whole column. Step counts are a grid, all on screen.
 - The insulation sketch is the same size in all six languages.
 - Windows draws Chinese in Noto Sans SC when it is installed, before Microsoft YaHei.
-- The safety factor starts at 1.0 on the rated current too (was 1.2), on the page and in the plugins; a caution shows when the rated current × factor is below the lowest-tap current.
+- A caution shows when the rated current × factor is below the lowest-tap current (ranges below −16.7 % at the default 1.2). The factor still starts at 1.2 on the rated current and 1.0 on the lowest tap.
+- DeepSeek Harness plugin: the panel has the page's header (name, version, language, theme) and footer. Its theme menu's System follows the Harness; a theme picked there stays. Links to the terms and back keep the form, language and theme.
 - Single-phase transformers: pick Single-phase and enter the MVA of one unit. Before, that figure was read as the three-phase bank and gave a third of the current unless the user multiplied it by 3, as a caution asked.
 - Insulation: Um and selector grade are two menu rows; Auto says the class it came to, and each class lists its LI / AC. The withstands stand beside a sketch of the winding that lights what each one is measured between. A picked class counts when it holds the typed values; weaker classes are greyed out, and a pick made before a higher value was typed gives way to Auto.
 - The result of an off-circuit type gives its across-tap LI / AC (brochure Table 3, the same lookup the type check uses) and, for a cage, its diameter in place of the construction, which already stands under the type. Um 40.5, 145 and 363 kV have no cage figure in the brochure, so none is shown.
