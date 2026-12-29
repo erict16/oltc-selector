@@ -141,8 +141,8 @@ export const form = css`
   .form-rows { padding: 0 1rem 0.75rem; }
   .form-row { min-height: 3.75rem; }
   .form-field { gap: 4px; height: 44px; font-size: 15px; }
-  /* Two in one line: the longest, 0.625 % and +4/−12, still fit. */
-  .form-value[data-pair] { grid-template-columns: 9fr 10fr; gap: 6px; }
+  /* Two of one width: the longest, 0.625 % and +4/−12, still fit. */
+  .form-value[data-pair] { gap: 6px; }
   .form-value[data-pair] .form-field { gap: 2px; padding: 0 6px 0 9px; font-size: 15px; }
   .form-value[data-pair] .form-chevron { width: 12px; }
   .insul-set { --row: 3.75rem; --field: 44px; --letter: 3.25rem; padding: 0 1rem 0.75rem; }
@@ -156,7 +156,10 @@ export const form = css`
   .form-type-unit { height: 36px; min-width: 36px; }
   .form-type-in { font-size: 16px; }
 }
-@media (max-width: 374px) {
+@media (max-width: 439px) {
+  .form-value[data-pair] .form-field { gap: 0; padding: 0 4px 0 8px; }
+}
+@media (max-width: 389px) {
   .form-row { grid-template-columns: minmax(0, 1fr) minmax(0, 58%); }
   .insul-set { grid-template-columns: minmax(0, 1fr) var(--letter) minmax(0, 58%); }
 }
