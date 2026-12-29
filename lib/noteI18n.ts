@@ -497,12 +497,12 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Sized on the MVA of one single-phase unit; enter the line-to-line rated voltage \(110 for 110\/√3 kV\)\.$/,
+    /^Sized on the MVA of one single-phase unit: enter 110 for 110\/√3 kV; for a unit between two lines \(V\/v traction\), pick delta\.$/,
     () => ({
-      vi: "Đã tính theo công suất một máy 1 pha; hãy nhập điện áp dây định mức (110/√3 kV thì nhập 110).",
-      es: "Calculado con la potencia de una unidad monofásica; indique la tensión nominal de línea (110 para 110/√3 kV).",
-      tr: "Tek fazlı bir ünitenin gücüne göre hesaplandı; anma hat gerilimini girin (110/√3 kV için 110).",
-      id: "Dihitung dari kapasitas satu unit 1 fasa; isi tegangan nominal antar-saluran (110 untuk 110/√3 kV).",
+      vi: "Đã tính theo công suất một máy 1 pha: 110/√3 kV thì nhập 110; máy nối giữa hai dây (kéo tàu V/v) thì chọn tam giác.",
+      es: "Calculado con la potencia de una unidad monofásica: indique 110 para 110/√3 kV; si va entre dos líneas (tracción V/v), elija triángulo.",
+      tr: "Tek fazlı bir ünitenin gücüne göre hesaplandı: 110/√3 kV için 110 girin; iki hat arasına bağlıysa (V/v cer) üçgeni seçin.",
+      id: "Dihitung dari kapasitas satu unit 1 fasa: isi 110 untuk 110/√3 kV; bila terhubung antara dua saluran (traksi V/v), pilih delta.",
     }),
   ],
   [

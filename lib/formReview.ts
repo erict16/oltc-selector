@@ -1,5 +1,5 @@
 import { reviewDuty } from "./dutyReview";
-import type { FormState } from "./formState";
+import { formMinusSteps, formPlusSteps, type FormState } from "./formState";
 import { withstandFields, type WithstandArgs } from "./insulationReview";
 import { checkInputSanity } from "./inputSanity";
 import type { DutyBasis } from "./transformer";
@@ -28,8 +28,9 @@ export function checkFormSanity(form: FormState, duty: DutyBasis) {
     osImax: form.osImaxA > 0 ? form.osImaxA : undefined,
     ust: form.osUstV > 0 ? form.osUstV : undefined,
     pm: form.input.plusMinusSteps,
-    plus: form.tapPlus,
-    minus: form.tapMinus,
+    // The range in force: tapPlus / tapMinus keep the last typed one while a ±N is picked.
+    plus: formPlusSteps(form),
+    minus: formMinusSteps(form),
     stepPct: form.stepPercentPct > 0 ? form.stepPercentPct : undefined,
     earthUm: form.earthUm > 0 ? form.earthUm : undefined,
     ...tests,

@@ -665,8 +665,11 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
   }
 
   if (spec.mva > 0 && spec.singleUnit) {
-    cautionsZh.push("单相变压器已按单台容量计算，额定电压请填线电压（如 110/√3 kV 填 110）。");
-    cautionsEn.push("Sized on the MVA of one single-phase unit; enter the line-to-line rated voltage (110 for 110/√3 kV).");
+    // Between two lines the winding takes the line voltage as it stands: nothing to get wrong.
+    if (spec.kind === "auto" || spec.winding !== "delta") {
+      cautionsZh.push("单相变压器已按单台容量计算：110/√3 kV 请填 110；接在两线之间的（如 V/v 牵引变）请选角形。");
+      cautionsEn.push("Sized on the MVA of one single-phase unit: enter 110 for 110/√3 kV; for a unit between two lines (V/v traction), pick delta.");
+    }
   } else if (spec.mva > 0 && spec.phases === "I" && !spec.singlePhaseMvaScaled) {
     cautionsZh.push("单相按容量计算时，容量按三相组总容量、电压按系统线电压计；若只有单台单相容量，请乘 3 填入或改按电流输入。");
     cautionsEn.push("Single-phase capacity mode expects 3-phase bank MVA and system line voltage; for a single-phase unit rating, multiply MVA by 3 or switch to current input.");

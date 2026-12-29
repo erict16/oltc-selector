@@ -3,8 +3,9 @@ import { runCli } from "./cli";
 import { selectOltc } from "./engine";
 import { normalizeTenderText } from "./nameplate";
 import { deriveDuty } from "./transformer";
-import { pickTap, patchInput, setField, setTapSide, setVoltageKv } from "./formEdits";
-import { commitRange, formSelectInput, INITIAL_FORM, pickKind, pickOctc, pickPm, refusalKey, type FormState } from "./formState";
+import { patchInput, pickTap, pickWinding, setField, setTapSide, setVoltageKv } from "./formEdits";
+import { checkFormSanity } from "./formReview";
+import { commitRange, editStepPct, formSelectInput, INITIAL_FORM, pickKind, pickOctc, pickPm, pickSingleUnit, refusalKey, type FormState } from "./formState";
 import { localizeNote } from "./noteI18n";
 import type { SelectInput } from "./types";
 
@@ -474,5 +475,28 @@ describe("off circuit, why nothing fits", () => {
   });
   it("never writes WSLIII: the roman is the wiring", () => {
     expect(says(octc(0.4, 2.5))?.flat().join()).not.toContain("WSLIII");
+  });
+});
+
+describe("the range in force is the one checked", () => {
+  const warns = (pm: string, pct: number) => {
+    const f = editStepPct(pickPm(INITIAL_FORM, pm), pct);
+    const r = formSelectInput(f);
+    return r.ok ? checkFormSanity(f, r.duty).filter((w) => w.code === "range_over_25pct").map((w) => w.zh) : null;
+  };
+  it("±6 × 4 % is 24 %, not the ±8 the page opens on", () => {
+    expect(warns("6", 4)).toEqual([]);
+    expect(warns("8", 4)?.[0]).toContain("8 级 × 4%");
+    expect(warns("17", 2)?.[0]).toContain("17 级 × 2%");
+  });
+  it("a single-phase unit between two lines takes the line voltage, and the star caution says so", () => {
+    const f = setField(setVoltageKv(pickSingleUnit(INITIAL_FORM, true), 220), "transformerMva", 50);
+    const duty = (g: FormState) => { const r = formSelectInput(g); return r.ok ? r.duty : null; };
+    const v = duty(pickWinding(f, "delta"));
+    expect(v?.ok && [Math.round(v.maxA!), Math.round(v.stepV!)]).toEqual([253, 2750]);
+    expect(v?.ok && v.cautionsZh.join()).not.toContain("单台");
+    const star = duty(f);
+    expect(star?.ok && star.cautionsZh.join()).toContain("请选角形");
+    if (star?.ok) for (const l of ["vi", "es", "tr", "id"] as const) for (const c of star.cautionsEn.filter((c) => c.includes("V/v"))) expect(localizeNote(c, l)).not.toBe(c);
   });
 });

@@ -205,7 +205,7 @@ function formStepFraction(f: FormState): number | null {
   return null;
 }
 
-function formMinusSteps(f: FormState): number {
+export function formMinusSteps(f: FormState): number {
   // Never below the read line's real minus (+4/−12 sized on −8 otherwise).
   const floor = lineMinusSteps(f.lineRead, isOctc(f));
   if (rangeLive(f) && f.tapRange && f.tapRange.minus >= 0 && f.tapRange.plus + f.tapRange.minus > 0) {
@@ -218,7 +218,7 @@ function formMinusSteps(f: FormState): number {
 }
 
 /** Plus steps: an uneven range's own, else the same as minus. */
-function formPlusSteps(f: FormState): number {
+export function formPlusSteps(f: FormState): number {
   if (rangeLive(f) && f.tapRange && f.tapRange.plus >= 0 && f.tapRange.minus >= 0 && f.tapRange.plus + f.tapRange.minus > 0) {
     return f.tapRange.plus;
   }
