@@ -2,9 +2,9 @@
 import { describe, expect, it } from "vitest";
 import { runCli } from "./cli";
 import { decodeForm } from "./formUrl";
-import { setField } from "./formEdits";
+import { setField, setMounting } from "./formEdits";
 import { INITIAL_FORM, formSelectInput, pickOctc, pickOctcSeries, pickSingleUnit } from "./formState";
-import { readSelectorPanel, runSelect, selectionPanelHash } from "./mcp";
+import { explainType, readSelectorPanel, runSelect, selectionPanelHash } from "./mcp";
 import { commercialTypeExists } from "./typeExists";
 
 const pick = (a: Parameters<typeof runSelect>[0]) =>
@@ -187,6 +187,57 @@ describe("#174 a loaded tertiary needs the maker's current", () => {
     expect(JSON.parse(run([...T, "--json"]).out).resolved.throughCurrentA).toBeCloseTo(684.6, 0);
     const said = ["--line", "250MVA 230±8x1.25%/115/33kV YNa0d11 loaded tertiary", "--tap", "neutral"];
     expect(run(said).code).toBe(1);
+  });
+});
+
+describe("#175 dry types are linear only", () => {
+  const duty = { iu: 120, um: 12, conn: "Y", mount: "dry", ust: 140, earth_li: 75, earth_ac: 35, across_li: 40, across_ac: 10,
+    b_li: 60, b_ac: 25, a1_li: 10, a1_ac: 4, lang: "zh", naming: "export" } as const;
+  it("W asks for the wiring in the pick and in the check, linear passes", () => {
+    for (const [reg, status] of [[{ reg: "W", pm: 4 }, "verify_wiring"], [{ reg: "0", pos: 9 }, "screened"], [{ pm: 4 }, "screened"]] as const) {
+      expect(explainType("CVTIII-160Y/12-0909", "zh", { ...duty, ...reg })).toMatchObject({ exists: true, review: { status } });
+      expect(runSelect({ ...duty, ...reg })).toMatchObject({ model: "CVTIII-160Y/12-0909", status });
+    }
+    expect(pick({ iu: 300, um: 40.5, mount: "dry", ust: 400, reg: "W", pm: 4 }).cautions.join()).toContain("CZ 样本只有线性调");
+  });
+  it("dry on the page starts linear, and leaving it puts the form back", () => {
+    const dry = setMounting(INITIAL_FORM, "dry_type");
+    expect(dry.input.regulation).toBe("linear");
+    expect(setMounting(dry, "in_tank")).toEqual(INITIAL_FORM);
+  });
+});
+
+describe("#176 an incomplete type is not passed on either connection", () => {
+  const duty = { iu: 300, um: 72.5, reg: "W", pm: 8, ust: 900, earth_li: 350, earth_ac: 140, across_li: 100, across_ac: 30,
+    b_li: 100, b_ac: 40, a1_li: 90, a1_ac: 20 } as const;
+  it.each(["Y", "D"] as const)("duty on %s", (conn) => {
+    expect(explainType("CV2III-350/72.5-10193W", "zh", { ...duty, conn })).toMatchObject({
+      complete: false, candidates: ["CV2III-350Y/72.5-10193W", "CV2III-350D/72.5-10193W"], review: { status: "verify_wiring" },
+    });
+    for (const own of ["Y", "D"]) {
+      expect(explainType(`CV2III-350${own}/72.5-10193W`, "zh", { ...duty, conn })).toMatchObject({ review: { status: own === conn ? "screened" : "outside" } });
+    }
+  });
+  it("families made on Y alone keep their short form, and no odd number of units exists", () => {
+    expect(explainType("CM2III-500/72.5B-10193W")).not.toHaveProperty("candidates");
+    for (const t of ["0xCV2III-350Y/72.5-10193W", "2xCV2III-350Y/72.5-10193W", "9xCV2III-350Y/72.5-10193W", "0xCM2I-500/126C-10193W", "6xCM2I-500/126C-10193W"]) {
+      expect(commercialTypeExists(t)).toBe(false);
+    }
+    for (const t of ["CM2I-500/126C-10193W", "2xCM2I-500/126C-10193W", "3xCM2I-500/126C-10193W"]) expect(commercialTypeExists(t)).toBe(true);
+  });
+});
+
+describe("#177 a above DE names grade E without offering it", () => {
+  const duty = { iu: 1300, um: 170, conn: "Y", reg: "W", pm: 8, ust: 1800 } as const;
+  it("550, 551, 670 and 671 kV", () => {
+    expect(pick({ ...duty, across_li: 550 }).model).toBe("SHZVGIII-1300Y/170DE-10193W");
+    for (const li of [551, 670]) {
+      const r = pick({ ...duty, across_li: li });
+      expect([r.model, r.alts]).toEqual([null, []]);
+      expect(r.errors![0]).toContain("须向厂家核实");
+    }
+    expect(pick({ ...duty, across_li: 671 }).errors![0]).toContain("超过样本所列的全部等级");
+    expect(pick({ ...duty, across_ac: 181 }).errors![0]).toContain("超过样本所列的全部等级");
   });
 });
 

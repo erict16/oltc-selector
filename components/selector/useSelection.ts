@@ -177,15 +177,15 @@ function selectionFor(
   const noStep = !!primary && !isOctc(form) && !(pickedStepV > 0);
   const checkPrompt = review?.status === "outside" ? tx.fail
     : noStep ? t(lang, "needMore")
-    : unresolved.length || review?.ratingUnverified
-      ? [...new Set([...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...unresolved.map(r => r.id)])].join("/") + " " + tx.unverified
+    : unresolved.length || review?.ratingUnverified || review?.regulationUnverified
+      ? [...new Set([...(review?.regulationUnverified ? [t(lang, "regulation")] : []), ...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...unresolved.map(r => r.id)])].join("/") + " " + tx.unverified
       : undefined;
   const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => r.id))];
   const loose = !!primary && !checkPrompt && !prompt && hasMargin(primary);
   const roomy = new Set(alts.filter(r => {
     if (prompt || noStep || !hasMargin(r)) return false;
     const alt = reviewModel(r);
-    return alt && alt.status !== "outside" && !alt.ratingUnverified && !alt.insulation.some(x => x.state === "unverified");
+    return alt && alt.status !== "outside" && !alt.ratingUnverified && !alt.regulationUnverified && !alt.insulation.some(x => x.state === "unverified");
   }).map(r => r.model));
   const derivedA =
     form.currentMode === "capacity" && duty.ok && Number.isFinite(duty.dutyA) && duty.dutyA > 0

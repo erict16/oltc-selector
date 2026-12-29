@@ -9,6 +9,9 @@ import {
   commitRange,
   formSpec,
   geometryForPm,
+  isOctc,
+  pickPm,
+  pickRegulation,
   type FormState,
 } from "./formState";
 import { BASIS_DEFAULT_K } from "./safetyK";
@@ -220,7 +223,18 @@ export function setArc(f: FormState, vacuum: boolean): FormState {
   };
 }
 
-export function setMounting(f: FormState, mounting: SelectInput["mounting"]): FormState {
+export function setMounting(from: FormState, mounting: SelectInput["mounting"]): FormState {
+  let f = from;
+  const dry = mounting === "dry_type", wasDry = from.input.mounting === "dry_type";
+  // The dry types are linear only (#175): dry starts there, and leaving it
+  // puts back the 调压方式 it had, with its ±N.
+  if (!isOctc(from) && dry && !wasDry) {
+    f = { ...from, oltcRegulation: from.input.regulation };
+    if (from.input.regulation !== "linear") f = pickRegulation(f, "linear");
+  } else if (!isOctc(from) && wasDry && !dry && from.input.regulation === "linear" && from.oltcRegulation !== "linear") {
+    f = pickRegulation(from, from.oltcRegulation);
+    if (from.tapPlus === from.tapMinus) f = pickPm(f, String(from.tapPlus));
+  }
   return {
     ...f,
     input: {

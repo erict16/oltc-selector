@@ -31,7 +31,7 @@ import { reviewSelection } from "./reviewSelection";
 import { classChangeNote, runCli } from "./cli";
 import { normalizeType, parseTypeString } from "./parseType";
 import { transformerTapsFromCode } from "./tapCode";
-import { commercialTypeExists } from "./typeExists";
+import { commercialTypeExists, openConnection } from "./typeExists";
 
 type Lang = "zh" | "en";
 
@@ -76,7 +76,7 @@ export const SELECT_SHAPE = {
   um: num("Equipment Um (kV), on the iu path.").optional(),
   ust: num("Step voltage (V), as the OS states it.").optional(),
   step_pct: num("Step as a percent (1.25 means 1.25 %). Capacity path only.").optional(),
-  reg: z.enum(["W", "G", "0"]).describe("Regulation: W reversing, G coarse-fine, 0 linear.").optional(),
+  reg: z.enum(["W", "G", "0"]).describe("Regulation: W reversing, G coarse-fine, 0 linear. Leave it out for a dry type unless stated: those are linear.").optional(),
   pm: z.number().int().describe("± steps, a whole number (8 for ±8).").optional(),
   pos: z.number().int().describe("Operating positions (linear and off-circuit).").optional(),
   range: z.string().describe('Tap range, e.g. "+4/-12x1.25%" or "±8x1.25%". For an even ±N, pm and step_pct do the same.').optional(),
@@ -341,6 +341,12 @@ export function explainType(raw: string, langIn?: string, duty?: SelectArgs): Re
     notes.push(lang === "zh" ? "清单有此规格，常规样本未列 2500 A，须工程确认。" :
       "Listed row only. The standard table omits 2500 A. Obtain engineering confirmation.");
   }
+  const open = exists ? openConnection(normalized) : null;
+  if (open) {
+    notes.push(lang === "zh"
+      ? `型号没写接法，请核实是 ${open[0]} 还是 ${open[1]}。`
+      : `The connection letter is missing. Confirm whether it is ${open[0]} or ${open[1]}.`);
+  }
   if (!series) {
     notes.push(lang === "zh" ? `不认识系列 ${parts.family}。` : `Unknown family ${parts.family}.`);
   } else if (lookupType(raw).reference) {
@@ -362,6 +368,7 @@ export function explainType(raw: string, langIn?: string, duty?: SelectArgs): Re
     ...bothNames(normalized),
     inputNaming: exportRaw === raw.trim() ? "export" : "domestic",
     exists,
+    ...(open ? { complete: false, candidates: open } : {}),
     family: series
       ? {
           code: parts.family,

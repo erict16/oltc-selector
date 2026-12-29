@@ -9,6 +9,8 @@ import {
   coversAcrossTap,
   coversInternalTable,
   fixedInternalInsulation,
+  internalInsulation,
+  LINEAR_ONLY,
   internalPeak,
   type InternalNeed,
   nearestCurrent,
@@ -798,6 +800,30 @@ function octcGap(input: SelectInput): { en: string; zh: string; limits?: SelectO
     : null;
 }
 
+/**
+ * a above grade DE on a duty SHZVG otherwise takes (#177). HM0.154.7201 Table
+ * 4-3 lists a grade E, 670 / 180 kV, while its 4.8 calls DE the highest: which
+ * frames take E is not given, so none is offered, only named.
+ */
+function aboveDe(input: SelectInput): { en: string; zh: string } | null {
+  const li = input.acrossTapBilKv ?? 0;
+  const pf = input.acrossTapPfKv ?? 0;
+  const de = internalInsulation("shzvg", "DE");
+  if (!de || (li <= de.a_li && pf <= de.a_pf)) return null;
+  const without = selectOltc({ ...input, acrossTapBilKv: undefined, acrossTapPfKv: undefined });
+  if (!without.results.some((r) => r.seriesId === "shzvg")) return null;
+  const need = `${li || "–"} / ${pf || "–"} kV`;
+  return li <= 670 && pf <= 180
+    ? {
+        en: `Stated a (LI / AC ${need}) is above grade DE (${de.a_li} / ${de.a_pf} kV), the highest offered here. The SHZVG brochure also lists grade E (670 / 180 kV); confirm with the factory whether it is made for this duty.`,
+        zh: `a 要求 ${need}，超过这里能选的最高 DE 级（${de.a_li} / ${de.a_pf} kV）。SHZVG 样本另列 E 级（670 / 180 kV），此工况能否供货须向厂家核实。`,
+      }
+    : {
+        en: `Stated a (LI / AC ${need}) is above every grade in the brochures, SHZVG grade E (670 / 180 kV) included. Contact engineering.`,
+        zh: `a 要求 ${need}，超过样本所列的全部等级，包括 SHZVG 的 E 级（670 / 180 kV）。请联系工程。`,
+      };
+}
+
 /** `explain`: for whoever shows the refusal; it tries more duties to find what is in the way, so a yes or no goes without. */
 export function selectOltc(input: SelectInput, explain = false): SelectOutput {
   const errorsEn: string[] = [];
@@ -1363,7 +1389,7 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
         }
         // 2026-11-13: the CVT brochure is linear only (…-0909), and so is CZ's.
         // A ± range on a dry transformer still gets it, as sold, but says so.
-        if (s.id === "cvt" && input.regulation !== "linear") {
+        if (LINEAR_ONLY.has(s.id) && input.regulation !== "linear") {
           cautionsEn.push(`${s.code} is catalogued for linear regulation only; engineering confirmation is required for this regulation mode.`);
           cautionsZh.push(`${s.code} 样本只有线性调，正反调或粗细调须请工程师确认。`);
         }
@@ -1820,6 +1846,8 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
     const gap = explain && wantOctc && !acrossTapShort && !a1Short ? octcGap(input) : null;
     if (gap) return { ok: false, results: [], errorsEn: [gap.en], errorsZh: [gap.zh], limits: gap.limits };
     const noGradeOnly = !wantOctc && candidates.every((s) => !s.usesSelectorSize);
+    const beyondDe = explain && acrossTapShort && !wantOctc ? aboveDe(input) : null;
+    if (beyondDe) return { ok: false, results: [], errorsEn: [beyondDe.en], errorsZh: [beyondDe.zh] };
     return {
       ok: false,
       results: [],

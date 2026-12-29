@@ -37,6 +37,9 @@ export function commercialTypeExists(
     SERIES.find((row) => row.code === family);
   if (!s) return false;
   if (s.code !== family) return false;
+  // One unit, or one per phase: 0x, 9x and 2x of a three-phase unit are no type (#176).
+  if (parsed.unitCount < 1 || parsed.unitCount > 3) return false;
+  if (s.dutyKind !== "octc" && parsed.phases !== "I" && parsed.unitCount !== 1) return false;
 
   if (s.dutyKind === "octc") {
     // WSG has no 2025-list sheet — catalogue axes only.
@@ -111,6 +114,20 @@ export function commercialTypeExists(
     if (II_OMITS_CONNECTION.has(s.id) && parsed.connection) return false;
   }
   return true;
+}
+
+/**
+ * A three-phase type written without Y or D where the family makes both: the
+ * two complete types it may stand for (#176). Null when the string is complete.
+ */
+export function openConnection(model: string): [string, string] | null {
+  const type = toExport(model.trim());
+  const p = parseTypeString(type);
+  const s = p && SERIES.find((row) => row.code === p.family);
+  if (!p || !s || s.dutyKind === "octc" || p.phases !== "III" || p.connection) return null;
+  if (!iiiTypeAllowsConnection(s, "III", "Y") || !iiiTypeAllowsConnection(s, "III", "D")) return null;
+  const at = (c: string) => type.replace(/(III-\d+)(?=[/-])/i, `$1${c}`);
+  return [at("Y"), at("D")];
 }
 
 /** A current made only up to some Um and positions (CZ 600 A). */

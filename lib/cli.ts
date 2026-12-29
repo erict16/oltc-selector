@@ -664,6 +664,7 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
     throw unknownFlag(a);
   }
   out.typed = seenFlags;
+  dryIsLinear(out, rangeRaw != null);
   if (rangeRaw != null) {
     const r = parseTapRange(rangeRaw);
     if (!r) throw new CliError(`--range must look like +4/-12, +4/-12x1.25% or ±8x1.25%`);
@@ -729,6 +730,13 @@ function applyRange(out: CliArgs, plus: number, minus: number): void {
   if (out.mid == null && (g.mid === 1 || g.mid === 3)) out.mid = g.mid;
 }
 
+/** The dry types are linear only (#175): a dry job with a range and no stated regulation is read as linear. */
+function dryIsLinear(out: CliArgs, ranged: boolean): void {
+  if (out.mount !== "dry_type" || out.octc || out.given.has("reg") || out.given.has("mid")) return;
+  if (!ranged && !out.given.has("pm") && !out.given.has("positions")) return;
+  out.reg = "linear";
+}
+
 /**
  * Fill the capacity path from a tender line. A flag typed beside --line
  * wins. A field the line only implies (tap point, star winding) is not
@@ -746,6 +754,7 @@ function applyTenderLine(out: CliArgs, raw: string): void {
   // 2026-11-07: a line that names only an off-circuit tap changer is OCTC duty.
   if (t?.offCircuitOnly && !out.given.has("octc")) out.octc = true;
   if (t?.dryType && !out.given.has("mount")) out.mount = "dry_type";
+  dryIsLinear(out, !!t && !t.assumed.includes("range"));
   if (/(?:第三|三次|三|第3)绕组\s*(?:持续|连续|正常|长期|已|同时|实际|运行中|需|将|仍)?(?:带负荷|带负载|带载|负载运行|接负荷|有负荷)|\btertiary(?:\s+winding)?(?:\s+is)?(?:\s+continuously)?\s+(?:loaded|under load|carries load)\b|(?<!not )\bloaded tertiary\b/i.test(raw)) {
     out.tertiaryLoaded = true;
   }

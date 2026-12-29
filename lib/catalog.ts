@@ -74,6 +74,9 @@ export function earthInsulationFor(
   return (octc ? OCTC_EARTH_INSULATION : EARTH_INSULATION)[um];
 }
 
+/** Dry types whose brochures give linear regulation only (HM0.154.3301 Table 1, HM0.154.1102 §5). */
+export const LINEAR_ONLY = new Set(["cvt", "cz"]);
+
 /** Discrete Um choices for UI dropdown (brochure + 2025 sales). No 35 / 69 — those are HWDK Un. */
 export const UM_OPTIONS_KV = [
   12, 17.5, 40.5, 72.5, 126, 145, 170, 252, 300, 363,

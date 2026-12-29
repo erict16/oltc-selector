@@ -180,6 +180,7 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   if (args.earthUm != null) f = setField(f, "earthUm", args.earthUm);
   if (given("phases")) f = pickPhases(f, args.phases);
   if (given("mount")) f = setMounting(f, args.mount);
+  if (!args.octc && (given("reg") || args.mount === "dry_type") && f.input.regulation !== args.reg) f = pickRegulation(f, args.reg);
   if (args.oil) f = setArc(f, false);
   else if (args.vacuum) f = setArc(f, true);
   if (args.structure !== "auto") {

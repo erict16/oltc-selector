@@ -3,6 +3,7 @@ import {
   SERIES,
   octcInternalWithstand,
   wslOperatingPositions,
+  LINEAR_ONLY,
   a1Withstand,
   earthInsulationFor,
   fixedInternalInsulation,
@@ -13,7 +14,7 @@ import {
 } from "./catalog";
 import { fixedCageFor, normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
 import { normalizeType, parseTypeString } from "./parseType";
-import { commercialTypeExists } from "./typeExists";
+import { commercialTypeExists, openConnection } from "./typeExists";
 import { toExport } from "./domesticModel";
 import { transformerTapsFromCode } from "./tapCode";
 import type { SelectInput, SelectorSize, Lang } from "./types";
@@ -272,7 +273,9 @@ export function reviewDuty(
   const internal = stated.some(r => r.state === "fail") ? false
     : stated.length && stated.every(r => r.state === "pass") ? true : null;
   check("taps", expected, taps, !octc);
-  const special = !!expected && (octc ? !taps || taps < expected : taps !== expected);
+  // A dry type's string carries no W / G, which proves nothing about them (#175).
+  const regulationUnverified = LINEAR_ONLY.has(s.id) && i.regulation !== "linear";
+  const special = regulationUnverified || !!openConnection(raw) || !!expected && (octc ? !taps || taps < expected : taps !== expected);
   const nearLimit =
     i.throughCurrentA > p.currentA * 0.95 && i.throughCurrentA <= p.currentA;
   const missing = new Set<number>();
@@ -331,6 +334,8 @@ export function reviewDuty(
     reference,
     /** No brochure gives this current's step voltage and kVA. */
     ratingUnverified: !!s.unratedCurrents?.includes(p.currentA),
+    /** The brochure gives this family linear regulation only. */
+    regulationUnverified,
     configurationFits: !incompatible,
     ...(cageMismatch ? { cageMismatch: { requested: requestedCage, actual: p.selectorSize } } : {}),
     ...(!octc && variableFlux ? { estimate: phrases[lang][9] } : {}),
