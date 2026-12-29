@@ -452,7 +452,7 @@ const zh: Dict = {
   selectorGradeShort: "选择器等级",
   gradeFill: "填耐压值",
   insulEarth: "对地",
-  windingInsul: "绕组绝缘水平",
+  windingInsul: "调压绕组耐压",
   insulA: "a 调压绕组首末端间",
   insulB: "b 相间",
   insulA1: "a1 调压级间",

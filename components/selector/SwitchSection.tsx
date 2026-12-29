@@ -125,7 +125,7 @@ export function SwitchSection({
             <FieldSelect
               className={controlClass}
               value={String(earthUm)}
-              // The floor; higher transformer earth LI/AC (对地绝缘水平) raises it.
+              // The floor; higher transformer earth LI/AC (对地耐压) raises it.
               onChange={(e) => setEarthUm(Number(e.target.value))}
             >
               <option value="0">{t(lang, "earthRuleNone")}</option>
@@ -145,7 +145,7 @@ export function SwitchSection({
               <FieldSelect
                 className={controlClass}
                 value={grade}
-                // The floor; typed withstand values (绕组绝缘水平) may raise it.
+                // The floor; typed withstand values (调压绕组耐压) may raise it.
                 onChange={(e) => patch("selectorSize", e.target.value as SelectorSize | "auto")}
               >
                 <option value="auto">{t(lang, "auto")}</option>

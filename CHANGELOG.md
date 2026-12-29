@@ -3,6 +3,7 @@
 ## 3.6.3 (2026-12-28)
 
 - DeepSeek Harness plugin: fix `value is not lossless JSON`, which rejected every successful selection and panel read. Results left the plugin with an undefined field. `engines.dsh` also takes 0.4.x (tested on 0.4.0-rc.1).
+- Chinese labels: `对地耐压` and `调压绕组耐压` replace `对地绝缘水平` and `绕组绝缘水平`, which read alike.
 - Withstand checks: one row per distance with LI and AC side by side, only for the values entered.
 - Reject unreadable or duplicate panel parameters instead of returning a type based on default values.
 - Preserve the specified off-circuit contact and cage in both plugins. A fixed opening now constrains alternatives in the engine. An unlisted cage C cannot silently become a different size.

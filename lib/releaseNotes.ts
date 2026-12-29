@@ -77,7 +77,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "对地绝缘与选择器耐压校验",
       groups: [
         { kind: "imp", items: [
-          "对地和绕组耐压可分别填写，点对地绝缘提醒即可补填缺项。",
+          "对地耐压和调压绕组耐压可分别填写，点提醒即可补填缺项。",
           "逐项核对已填耐压，标出待核和不适用的项目。",
         ] },
         { kind: "fix", items: [
