@@ -11,6 +11,7 @@ import {
   geometryForPm,
   type FormState,
 } from "./formState";
+import { distances } from "./insulationReview";
 import { BASIS_DEFAULT_K } from "./safetyK";
 import { lookupByPositions } from "./tapCode";
 import {
@@ -21,7 +22,7 @@ import {
   type WindingConnection,
 } from "./transformer";
 import type { CurrentBasis } from "./transformer";
-import type { SelectInput } from "./types";
+import type { SelectInput, SelectorSize } from "./types";
 
 function mediumFor(
   mounting: SelectInput["mounting"],
@@ -55,6 +56,25 @@ export function patchInput<K extends keyof SelectInput>(
   // Compound switches carry no selector grade: clear it when the control hides.
   if (k === "preferStructure" && v === "compound") input.selectorSize = "auto";
   return { ...f, input };
+}
+
+/** Drop the typed values of these distances. */
+function withoutTests(input: SelectInput, earth: boolean): SelectInput {
+  const next = { ...input };
+  for (const d of distances) if ((d.id === "earth") === earth) next[d.li] = next[d.pf] = undefined;
+  return next;
+}
+
+/** 开关设备电压: a class and typed earth values replace each other (2026-12-29). */
+export function pickEarth(f: FormState, pick: "auto" | "fill" | number): FormState {
+  if (pick === "fill") return setField(f, "earthUm", 0);
+  return { ...f, earthUm: pick === "auto" ? 0 : pick, input: withoutTests(f.input, true) };
+}
+
+/** 选择器等级: a grade and typed winding values replace each other (2026-12-29). */
+export function pickWithstandGrade(f: FormState, pick: "auto" | "fill" | SelectorSize): FormState {
+  if (pick === "fill") return patchInput(f, "selectorSize", "auto");
+  return { ...f, input: { ...withoutTests(f.input, false), selectorSize: pick } };
 }
 
 export function setVoltageEntry(f: FormState, mode: FormState["voltageMode"]): FormState {

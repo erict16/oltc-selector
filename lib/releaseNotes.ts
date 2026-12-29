@@ -77,7 +77,8 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "对地绝缘与选择器耐压校验",
       groups: [
         { kind: "imp", items: [
-          "对地耐压和调压绕组耐压可分别填写，点提醒即可补填缺项。",
+          "开关设备电压和选择器等级不用再填两遍：可以直接选等级，也可以填客户给的耐压值；选自动时，会直接写明用的是哪一级。",
+          "有载 / 无载改到「调压」里先选，再填调压方式和级数。",
           "逐项核对已填耐压，标出待核和不适用的项目。",
         ] },
         { kind: "fix", items: [
@@ -85,6 +86,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "AI 选型插件读到无效面板参数时，停止选型并提示重新发送。",
           "无载开关保留指定触头规格，笼径不符时提示核对开孔。",
           "AI 选型插件复核型号和读取面板时，保留耐压疑点和未核项目。",
+          "指定选择器等级后由复合式改选组合式时，会说明原因。",
           "对地耐压超出所选范围时，列出超限项目和样本上限。",
           "只填对地雷电或工频耐压时，自动选型不再降低开关设备电压。",
         ] },
@@ -706,7 +708,8 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Earth and selector withstand checks",
       groups: [
         { kind: "imp", items: [
-          "Enter earth and winding tests separately. Tap the alert to fill gaps.",
+          "Um and selector grade are asked once: pick the class or enter the withstand.",
+          "Choose on-load or off-circuit first, at the top of Tapping.",
           "Check entered withstands against ratings and see pending tests.",
         ] },
         { kind: "fix", items: [
@@ -714,6 +717,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Invalid panel data now prompts you to resend the form.",
           "Off-circuit checks retain contacts and flag cage size mismatches.",
           "Panel and type reviews retain input warnings and unchecked withstands.",
+          "When a chosen selector grade changes the switch type, the reason is given.",
           "See which earth test exceeds the catalogue limit.",
           "A single earth withstand no longer lowers the automatic Um rating.",
         ] },
@@ -1339,7 +1343,8 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Kiểm tra cách điện với đất và bộ chọn",
       groups: [
         { kind: "imp", items: [
-          "Nhập riêng điện áp chịu đựng với đất và cuộn dây từ lời nhắc.",
+          "Um và cấp bộ chọn chỉ nhập một lần: chọn cấp hoặc nhập điện áp chịu đựng.",
+          "Chọn có tải hoặc không tải trước, ở đầu phần Phân nấc.",
           "So sánh từng yêu cầu với định mức và xem mục cần xác nhận.",
         ] },
         { kind: "fix", items: [
@@ -1347,6 +1352,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Hãy gửi lại biểu mẫu nếu dữ liệu trên bảng không hợp lệ.",
           "Giữ đúng tiếp điểm và cảnh báo khi cỡ lồng không khớp.",
           "Khi đọc bảng hoặc kiểm tra mã máy, vẫn hiện cảnh báo và mục chưa kiểm tra.",
+          "Khi cấp bộ chọn làm đổi kiểu bộ điều áp, lý do được nêu rõ.",
           "Xem phép thử với đất nào vượt giới hạn danh mục.",
           "Chỉ nhập LI hoặc AC với đất sẽ không làm giảm Um tự động.",
         ] },
@@ -1970,7 +1976,8 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Aislamiento a tierra y del selector",
       groups: [
         { kind: "imp", items: [
-          "Introduzca por separado las tensiones a tierra y del devanado.",
+          "Um y clase del selector se piden una vez: elija la clase o indique los kV.",
+          "Elija primero en carga o sin tensión, al inicio de Tomas.",
           "Compare cada requisito con su límite y vea qué falta por verificar.",
         ] },
         { kind: "fix", items: [
@@ -1978,6 +1985,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Si los datos no son válidos, se pide volver a enviar el formulario.",
           "Se conserva el contacto y se avisa si la jaula cambia de tamaño.",
           "Al revisar el panel o el modelo se indican dudas y ensayos sin verificar.",
+          "Si la clase del selector cambia el tipo de cambiador, se explica por qué.",
           "Se indica qué ensayo a tierra supera el límite del catálogo.",
           "Indicar solo LI o AC a tierra ya no reduce el valor automático de Um.",
         ] },
@@ -2603,7 +2611,8 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Toprak ve seçici yalıtım kontrolü",
       groups: [
         { kind: "imp", items: [
-          "Toprak ve sargı değerlerini ayrı girin. Eksikler için uyarıya dokunun.",
+          "Um ve seçici sınıfı bir kez sorulur: sınıfı seçin veya kV değerini girin.",
+          "Yük altında veya yüksüz seçimi artık Kademe bölümünün başında.",
           "Her testi sınırıyla karşılaştırın ve bekleyen kontrolleri görün.",
         ] },
         { kind: "fix", items: [
@@ -2611,6 +2620,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Panel verileri geçersizse formu yeniden göndermeniz istenir.",
           "Kontak korunur ve kafes ölçüsü uyuşmazsa uyarı verilir.",
           "Panel ve tip kontrolünde uyarılar ve eksik testler korunur.",
+          "Seçici sınıfı kademe değiştirici tipini değiştirirse nedeni belirtilir.",
           "Katalog sınırını aşan toprak testi ve sınırı gösterilir.",
           "Yalnızca toprak LI veya AC değeri girildiğinde otomatik Um düşmez.",
         ] },
@@ -3234,7 +3244,8 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Pemeriksaan isolasi ke tanah dan selektor",
       groups: [
         { kind: "imp", items: [
-          "Isi uji tanah dan belitan secara terpisah. Ketuk pengingat untuk mengisi.",
+          "Um dan kelas selektor cukup diisi sekali: pilih kelas atau isi nilai kV.",
+          "Pilih berbeban atau tanpa beban dulu, di awal Pengaturan tap.",
           "Bandingkan tiap syarat dengan batasnya dan lihat yang perlu diperiksa.",
         ] },
         { kind: "fix", items: [
@@ -3242,6 +3253,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Jika data panel tidak valid, Anda diminta mengirim ulang formulir.",
           "Kontak dipertahankan dan ukuran sangkar yang berbeda ditandai.",
           "Peringatan dan uji yang belum diperiksa tetap ada saat meninjau tipe.",
+          "Jika kelas selektor mengubah tipe pengubah tap, alasannya dijelaskan.",
           "Lihat uji ke tanah yang melampaui batas katalog.",
           "Mengisi LI atau AC ke tanah saja tidak lagi menurunkan Um otomatis.",
         ] },

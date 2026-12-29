@@ -3,13 +3,16 @@
 ## 3.6.3 (2026-12-29)
 
 - DeepSeek Harness plugin: fix `value is not lossless JSON`, which rejected every successful selection and panel read. Results left the plugin with an undefined field. `engines.dsh` also takes 0.4.x (tested on 0.4.0-rc.1).
-- Chinese labels: `对地耐压` and `调压绕组耐压` replace `对地绝缘水平` and `绕组绝缘水平`, which read alike.
+- Form: each insulation question is asked once, in the switch card. `开关设备电压` and `选择器等级` take Auto (showing the class it picked), a catalogue class with its LI / AC, or typed withstands; a class and typed values replace each other. Links that carry both keep both, the class as a floor. Types without a grade show `调压绕组耐压` in its place.
+- Form: on-load / off-circuit is the first row of Tapping, above every row it changes.
+- Only the grades made at the selected Um are offered. Say why when a grade moves the type from compound to combined, when a type is not made at the chosen Um, and when a Um has no such grade (363 kV is DE only; it used to blame the insulation requirement).
+- Result card: name the across-tap withstand in words instead of `(a)`.
 - Withstand checks: one row per distance with LI and AC side by side, only for the values entered.
 - Reject unreadable or duplicate panel parameters instead of returning a type based on default values.
 - Preserve the specified off-circuit contact and cage in both plugins. A fixed opening now constrains alternatives in the engine. An unlisted cage C cannot silently become a different size.
 - Keep suspect input values, excluded insulation tests and unverified ratings visible when reading a panel or reviewing an existing type.
 - Shorten the kV preset list by two rows. Keep the rating comparison folded and only show it when withstands are entered.
-- Enter earth and winding withstands independently. Jump to the missing test from the result, compare requirements against the selected unit and follow pending checks on mobile.
+- Jump to the missing test from the result, compare requirements against the selected unit and follow pending checks on mobile.
 - Identify the specific earth test and catalogue limit when a requirement exceeds the selected product range. Distinguish derived ratings from explicitly specified Um in the calculation.
 - Keep the automatic Um floor with only one earth test. Report missing, inapplicable, unverified, passing and failing insulation checks per candidate in selection and panel review.
 

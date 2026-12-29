@@ -1,7 +1,7 @@
 "use client";
 
 import { checkFormSanity, reviewFormModel } from "@/lib/formReview";
-import { autoFilledNotes, dutyReminder } from "./autoFilled";
+import { autoFilledNotes, dutyReminder, replacedNotes } from "./autoFilled";
 import { earthPrompt, insulationText } from "./insulationText";
 import { useMemo } from "react";
 import { formatUmKv } from "@/lib/deriveUm";
@@ -13,7 +13,7 @@ import {
   primaryIsInsurance,
   selectOltc,
 } from "@/lib/engine";
-import { formSelectInput, formSpec, type FormState } from "@/lib/formState";
+import { formSelectInput, formSpec, supportsSelectorGrade, type FormState } from "@/lib/formState";
 import { formatDataWarnings } from "@/lib/inputSanity";
 import { t, type Lang } from "@/lib/i18n";
 import { localizeNote, notesFor } from "@/lib/noteI18n";
@@ -189,12 +189,20 @@ function selectionFor(
   const ruleDuty = form.earthUm > 0 ? safe(() => deriveDuty({ ...formSpec(form), earthUmKv: undefined }), NO_DUTY) : duty;
   const sanityWarnings = safe(() => checkFormSanity(form, duty), []);
 
+  // Picking a grade drops the compound types: compare with the type Auto gives.
+  const graded = supportsSelectorGrade(form) && (form.input.selectorSize ?? "auto") !== "auto" &&
+    (form.input.preferStructure ?? "auto") === "auto";
+  const ungraded = primary && sized && graded
+    ? safe(() => selectOltc({ ...sized, selectorSize: "auto" }).results[0] ?? null, null)
+    : null;
+
   // Notes belong to a type: with no type the card says only why there is none.
   const cautions = (
     primary
       ? [
           ...formatDataWarnings(sanityWarnings, lang),
           ...(ignored.length ? [ignored.join(" / ") + " · " + tx.excluded] : []),
+          ...replacedNotes(lang, form, primary, ungraded),
           ...autoFilledNotes(lang, form, primary, rows, duty),
           ...(overload ? [overload] : []),
           // An autotransformer tap at the junction or in the MV line is checked

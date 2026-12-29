@@ -30,6 +30,8 @@ export function SelectorApp() {
   /** A type picked from 其他可选; it lapses when the inputs give another first type. */
   const [choice, setChoice] = useState<Choice | null>(null);
   const earthRef = useRef<() => void>(null);
+  /** A reset also folds the withstand boxes that were opened and left empty. */
+  const [resets, setResets] = useState(0);
   const sel = useSelection(form, lang, choice);
   const pickModel = (model: string) => {
     if (!sel.firstModel) return;
@@ -128,6 +130,7 @@ export function SelectorApp() {
     if (leaveTimer.current) clearTimeout(leaveTimer.current);
     setConfirmPhase("closed");
     actions.replace(INITIAL_FORM);
+    setResets((n) => n + 1);
     setChoice(null);
     setReadText("");
     scrollToTop();
@@ -277,10 +280,10 @@ export function SelectorApp() {
           <div className="w-full">
 
           <div className="sheet">
-            <TransformerSection earthRef={earthRef} lang={lang} form={form} actions={actions} />
+            <TransformerSection lang={lang} form={form} actions={actions} />
             <CurrentSection lang={lang} form={form} actions={actions} />
             <RegulationSection lang={lang} form={form} actions={actions} sel={sel} />
-            <SwitchSection lang={lang} form={form} actions={actions} />
+            <SwitchSection key={resets} earthRef={earthRef} lang={lang} form={form} actions={actions} sel={sel} />
           </div>
           </div>
         </form>

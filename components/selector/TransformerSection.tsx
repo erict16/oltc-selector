@@ -12,16 +12,13 @@ import {
 import { CardHead, Field, FieldSelect, controlClass } from "./fields";
 import { KvField } from "./NumberCombo";
 import type { FormActions } from "./useFormActions";
-import { WithstandRows } from "./WithstandRows";
 
-/** Card 1: what the transformer is and where the switch sits. */
+/** Card 1: what the transformer is and where the switch sits. Its insulation is asked once, in card 4. */
 export function TransformerSection({
   lang,
   form,
   actions,
-  earthRef,
 }: {
-  earthRef: React.Ref<() => void>;
   lang: Lang;
   form: FormState;
   actions: FormActions;
@@ -117,7 +114,6 @@ export function TransformerSection({
               onKv={setVoltageKv}
             />
           )}
-          <WithstandRows earthRef={earthRef} lang={lang} form={form} actions={actions} />
       </div>
     </section>
   );

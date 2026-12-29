@@ -15,6 +15,30 @@ const TEXT: Record<Lang, { um: string; grade: string }> = {
   id: { um: "Isolasi ke tanah tidak diisi; Um {um} kV dipilih otomatis.", grade: "Kelas selektor {g} dipilih otomatis berdasarkan Um {um} kV." },
 };
 
+const REPLACED: Record<Lang, { um: string; family: string }> = {
+  zh: { um: "该型号没有开关设备电压 {from} kV，已自动按 {um} kV 选。", family: "复合式没有选择器等级，指定 {g} 级后改选组合式。" },
+  en: { um: "This type is not made at Um {from} kV; Um {um} kV selected.", family: "Compound types have no selector grade; grade {g} selects a combined type." },
+  vi: { um: "Loại này không có Um {from} kV; đã chọn Um {um} kV.", family: "Kiểu hỗn hợp không có cấp bộ chọn; chọn cấp {g} nên chuyển sang kiểu kết hợp." },
+  es: { um: "Este tipo no existe para Um {from} kV; se seleccionó Um {um} kV.", family: "Los tipos compuestos no tienen clase de selector; con la clase {g} se elige un tipo combinado." },
+  tr: { um: "Bu tipin Um {from} kV sürümü yok; Um {um} kV seçildi.", family: "Bileşik tiplerde seçici sınıfı yoktur; {g} sınıfı seçilince birleşik tipe geçildi." },
+  id: { um: "Tipe ini tidak tersedia untuk Um {from} kV; Um {um} kV dipilih.", family: "Tipe kompaun tidak memiliki kelas selektor; kelas {g} memilih tipe gabungan." },
+};
+
+/** Say so when a class picked by hand changed the type in a way the field does not show. */
+export function replacedNotes(lang: Lang, form: FormState, model: ModelResult, auto: ModelResult | null): string[] {
+  const tx = REPLACED[lang];
+  const out: string[] = [];
+  const { input, earthUm } = form;
+  if (earthUm > 0 && !input.bilKv && !input.pfKv && model.umKv > earthUm + 0.1 &&
+      !model.cautionsEn.some(c => c.includes("stepped up to Um"))) {
+    out.push(tx.um.replace("{from}", String(earthUm)).replace("{um}", String(model.umKv)));
+  }
+  if (model.selectorSize && auto && !auto.selectorSize) {
+    out.push(tx.family.replace("{g}", String(input.selectorSize)));
+  }
+  return out;
+}
+
 /** Use the actual candidate distances. a1 screens the family but never sets its grade. */
 export function autoFilledNotes(
   lang: Lang,
