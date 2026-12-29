@@ -3,13 +3,37 @@ import { describe, expect, it } from "vitest";
 import { runCli } from "./cli";
 import { decodeForm } from "./formUrl";
 import { formSelectInput } from "./formState";
-import { runSelect } from "./mcp";
+import { readSelectorPanel, runSelect } from "./mcp";
+import { commercialTypeExists } from "./typeExists";
 
 const pick = (a: Parameters<typeof runSelect>[0]) =>
   runSelect({ naming: "export", lang: "zh", ...a }) as {
     ok: boolean; model: string | null; status?: string; alts: string[]; errors?: string[]; cautions: string[];
     review?: { checks: { key: string }[]; ratingUnverified?: boolean };
   };
+
+describe("#166 linear: one contact per position", () => {
+  const link = (pct: number, pitch: number, plus = 6, minus = 5) => {
+    const n = plus + minus + 1;
+    return `cm=current&a=350&kv=100&tap=line_end&w=delta&um=126&ss=1&sp=${pct}&rg=linear&ps=${n}&pt=${pitch}&mid=0&pms=&pm=&tp=${plus}&tm=${minus}&tr=${plus}_${minus}_${n}_${+(pct / 100).toFixed(6)}`;
+  };
+  const read = (web: string) => readSelectorPanel({ web, naming: "export" }, { includeUpdateCheck: false }) as { modelExport: string; alts: string[] };
+  it.each([[1.5, true], [1.501, false], [1.6, false]] as const)("12 positions at %s %% of 100 kV: CV2 %s", (pct, cv2) => {
+    for (const pitch of [10, 12]) {
+      const r = read(link(pct, pitch));
+      expect([r.modelExport, ...r.alts].some((m) => m.includes("CV2"))).toBe(cv2);
+      expect(r.modelExport).toMatch(/-12120$/);
+    }
+  });
+  it("10 positions keep the 10-contact 2000 V", () => {
+    expect(read(link(2, 10, 5, 4)).modelExport).toBe("CV2III-350D/126-10100");
+    expect(read(link(2.001, 10, 5, 4)).modelExport).not.toContain("CV2");
+  });
+  it("types with contacts the family lacks do not exist", () => {
+    for (const t of ["CV2III-350D/126-10120", "CV2III-350D/126-14193W", "CM2III-600Y/126C-10120"]) expect(commercialTypeExists(t)).toBe(false);
+    for (const t of ["CV2III-350D/126-12120", "CV2III-350D/126-10193W"]) expect(commercialTypeExists(t)).toBe(true);
+  });
+});
 
 describe("#169 a stated value far off the calculated one holds the type everywhere", () => {
   const cli = (a: string) => {

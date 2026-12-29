@@ -402,7 +402,9 @@ export function resolveTapFields(input: {
       (input.plusMinusSteps != null && input.plusMinusSteps > 0
         ? 2 * input.plusMinusSteps + 1
         : 9);
-    const pitch = input.pitch ?? defaultPitch(positions, reg);
+    // Linear uses one contact per position: a link asking 12 positions of 10
+    // contacts got CV2's 10-contact 2000 V instead of 1500 V (#166).
+    const pitch = input.pitch != null && input.pitch >= positions ? input.pitch : defaultPitch(positions, reg);
     const mid: 0 | 1 | 3 = 0;
     return {
       positions,

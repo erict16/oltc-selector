@@ -61,6 +61,7 @@ export function commercialTypeExists(
   if (/[WG]$/.test(parsed.tapCode)) {
     const diagram = /^(10|12|14|16|18)(\d{2})([13])[WG]$/.exec(parsed.tapCode);
     if (!diagram) return false;
+    if (s.pitches && !s.pitches.includes(Number(diagram[1]))) return false;
     const positions = Number(diagram[2]);
     // Keep the documented SDZV sale outside the regular 27-position range (sdzv.test).
     const soldException = toExport(model) === "SDZVIII-1000Y/72.5B-18353W";
@@ -69,6 +70,9 @@ export function commercialTypeExists(
   } else if (s.id !== "cvt" && s.id !== "cz" && s.id !== "hwdk") {
     const linear = /^(10|12|14|16|18)(\d{2})0$/.exec(parsed.tapCode);
     if (!linear || Number(linear[2]) < 2 || Number(linear[2]) > s.maxPositionsLinear) return false;
+    // One contact per position, on a contact count the family has (#166).
+    if (Number(linear[2]) > Number(linear[1])) return false;
+    if (s.pitches && !s.pitches.includes(Number(linear[1]))) return false;
   }
   const phase = parsed.phases as PhaseCode;
   const allowedI = s.currents[phase];
