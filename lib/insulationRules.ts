@@ -11,7 +11,7 @@ export function earthRequirement(um?: number, li?: number, ac?: number, octc = f
   if (!minimum) return {};
   return {
     earthUmKv: minimum,
-    earthFromTests: !um && missingEarth(li, ac) ? "partial" : "derived",
+    earthFromTests: missingEarth(li, ac) ? "partial" : "derived",
   } as const;
 }
 

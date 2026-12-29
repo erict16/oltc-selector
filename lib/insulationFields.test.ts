@@ -27,6 +27,12 @@ const shown = (f: FormState) => {
 };
 
 describe("menus and kV boxes agree with the type", () => {
+  it.each([{ bilKv: 550 }, { pfKv: 230 }])("ignores an invalidated Um with one earth test %o", (test) => {
+    const oldPick = values(um(auto, 72.5), test);
+    expect(shown(oldPick)).toEqual(shown(values(auto, test)));
+    expect(shown(oldPick)).toMatchObject({ um: null, type: "170C" });
+    expect(shown(um(oldPick, 126))).toMatchObject({ um: 126, type: "126C" });
+  });
   it("a pick that holds the typed values is the class on the type", () => {
     const f = size(um(values(auto, { bilKv: 550, pfKv: 230, acrossTapBilKv: 350, acrossTapPfKv: 82 }), 252), "DE");
     expect(shown(f)).toEqual({ um: 252, grade: "DE", type: "252DE" });

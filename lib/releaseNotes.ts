@@ -90,7 +90,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "样本额定值更正：SV 的内部耐压、HWDK 的级电压和级容量以前偏高，可能选到不够用的开关，用过的结果请复核；SHZVG 偏低，已按样本上调。",
           "DSH 插件：修复了在 DeepSeek Harness 里选型报错、给不出型号的问题；读不懂填写的参数时，会停下来请你重新发送。",
-          "耐压校验：只填雷电或工频中的一项，不会再把设备电压选低；超出范围、还需要核实的项目，都会逐项写明。",
+          "耐压校验：手选的设备电压不满足耐压要求时，恢复自动选型。只填雷电或工频一项不会降低自动选出的电压等级。",
           "无励磁开关笼径：保留你指定的触头规格，笼径不符时提醒核对开孔。",
           "无载默认值：切到无载时从常用的 ±2 × 2.5 % 开始，不再带入有载级数。",
         ] },
@@ -725,7 +725,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Brochure ratings — SV internal withstand and HWDK step limits were too high, so please recheck earlier results; SHZVG was too low and is raised.",
           "DeepSeek Harness — selecting a type no longer fails, and values that cannot be read now stop with a request to send them again.",
-          "Withstand checks — one earth test alone no longer lowers Um; values out of range, to verify or not applicable are named.",
+          "Withstand checks — if the selected Um fails a test, sizing returns to Auto. A single test cannot lower the automatic class.",
           "Off-circuit cage — the contact you specify is kept, with a prompt to check the opening when the cage differs.",
           "Off-circuit default — starts at the usual ±2 × 2.5 %, not the on-load steps.",
         ] },
@@ -1364,7 +1364,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Thông số theo tài liệu — cách điện trong của SV và giới hạn nấc của HWDK trước đây quá cao, hãy kiểm tra lại kết quả cũ; SHZVG đã được nâng.",
           "DeepSeek Harness — chọn mã không còn báo lỗi; khi thông số không đọc được, plugin dừng và đề nghị gửi lại cho đúng.",
-          "Kiểm tra chịu đựng — chỉ có một thử nghiệm với đất không còn làm giảm Um; mục vượt giới hạn, cần xác minh đều được nêu rõ.",
+          "Kiểm tra cách điện — nếu Um đã chọn không đạt, hệ thống tự chọn lại. Một kết quả thử không làm giảm cấp tự động.",
           "Lồng OCTC — giữ tiếp điểm đã chỉ định và nhắc kiểm tra lỗ mở khi đường kính lồng khác.",
           "Mặc định OCTC — bắt đầu từ ±2 × 2.5 % thông dụng, không lấy số nấc OLTC.",
         ] },
@@ -2001,7 +2001,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Valores de catálogo — el aislamiento interno de SV y los límites de HWDK eran demasiado altos: revise resultados anteriores; SHZVG sube.",
           "DeepSeek Harness — la selección ya no falla y, si los datos no se pueden leer, se detiene y pide enviarlos de nuevo.",
-          "Comprobación de aislamiento — un solo ensayo a tierra ya no baja Um; se indica lo que excede, falta verificar o no aplica.",
+          "Aislamiento — si el Um elegido no cumple, se vuelve al modo automático. Un solo ensayo no reduce la clase automática.",
           "Jaula sin tensión — se respeta el contacto; avisa si la jaula difiere.",
           "OCTC por defecto — parte del habitual ±2 × 2.5 %, no de las tomas OLTC.",
         ] },
@@ -2640,7 +2640,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Katalog değerleri — SV iç yalıtımı ve HWDK kademe sınırları fazla yüksekti; eski sonuçları yeniden kontrol edin. SHZVG yükseltildi.",
           "DeepSeek Harness — tip seçimi artık hata vermiyor; girilen veriler okunamazsa durup yeniden gönderilmesini istiyor.",
-          "Dayanım kontrolleri — tek toprak deneyi artık Um değerini düşürmüyor; sınırı aşan, doğrulanacak veya geçersiz değerler belirtiliyor.",
+          "Yalıtım kontrolü — seçilen Um yetersizse otomatik seçime dönülür. Tek bir deney otomatik sınıfı düşürmez.",
           "Yüksüz kafes — belirtilen kontak korunur; farklı kafeste uyarı verilir.",
           "OCTC varsayılanı — OLTC kademeleri yerine yaygın ±2 × 2.5 % ile başlar.",
         ] },
@@ -3277,7 +3277,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         { kind: "fix", items: [
           "Nilai brosur — isolasi dalam SV dan batas langkah HWDK dulu terlalu tinggi, mohon periksa kembali hasil lama; SHZVG dinaikkan.",
           "DeepSeek Harness — pemilihan tipe tidak lagi gagal; bila data tidak terbaca, plugin berhenti dan meminta dikirim ulang.",
-          "Pemeriksaan isolasi — satu uji ke tanah saja tidak lagi menurunkan Um; nilai yang melebihi atau perlu diverifikasi disebutkan.",
+          "Pemeriksaan isolasi — jika Um yang dipilih tidak memenuhi syarat, pemilihan kembali otomatis. Satu uji tidak menurunkan kelas otomatis.",
           "Sangkar tanpa beban — kontak yang ditentukan dipertahankan, dengan pengingat memeriksa bukaan bila sangkar berbeda.",
           "Bawaan OCTC — mulai dari ±2 × 2.5 % yang lazim, bukan jumlah tap OLTC.",
         ] },
