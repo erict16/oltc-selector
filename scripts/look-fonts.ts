@@ -11,7 +11,6 @@ import { lookChars } from "../lib/lookChars";
 
 const root = path.resolve(import.meta.dirname, "..");
 const google = "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl";
-const pixel = "https://cdn.jsdelivr.net/npm/@fontsource/fusion-pixel-12px-proportional-sc@6.0.1/files/fusion-pixel-12px-proportional-sc";
 const all = lookChars(root);
 /** The brush face draws titles only. */
 const titles = ["lib/i18n.ts", "lib/i18nTransformer.ts"].map((f) => readFileSync(path.join(root, f), "utf8")).join("");
@@ -20,8 +19,6 @@ const FACES: Array<[file: string, source: string, chars: string]> = [
   ["wenkai", "https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Medium.ttf", all],
   ["mashan", `${google}/mashanzheng/MaShanZheng-Regular.ttf`, [...new Set(titles)].join("")],
   ["dm-sans", `${google}/dmsans/DMSans%5Bopsz,wght%5D.ttf`, all],
-  ["pixel", `${pixel}-extra-400-normal.woff2`, all],
-  ["pixel-latin", `${pixel}-latin-400-normal.woff2`, all],
 ];
 
 await Promise.all(FACES.map(async ([file, source, chars]) => {

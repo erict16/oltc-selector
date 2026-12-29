@@ -24,10 +24,12 @@ interface ThemeState {
   pref: ThemePref;
   /** What the page is drawn in. */
   theme: Theme;
+  /** The art style on screen, if any. */
+  look: Look | null;
   setPref: (p: ThemePref) => void;
 }
 
-const ThemeContext = createContext<ThemeState>({ pref: "system", theme: "light", setPref: () => {} });
+const ThemeContext = createContext<ThemeState>({ pref: "system", theme: "light", look: null, setPref: () => {} });
 
 export const useTheme = () => useContext(ThemeContext);
 
@@ -123,5 +125,5 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     applyTheme(resolveTheme(p), lookOf(p));
   }, []);
 
-  return <ThemeContext.Provider value={{ pref, theme, setPref }}>{children}</ThemeContext.Provider>;
+  return <ThemeContext.Provider value={{ pref, theme, look, setPref }}>{children}</ThemeContext.Provider>;
 }

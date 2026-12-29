@@ -7,7 +7,7 @@ import { isThemePref, LOOK_SCHEME, LOOKS, lookOf, THEME_BAR, THEME_INIT } from "
 
 const root = path.resolve(import.meta.dirname, "..");
 const roles = (css: string) => Object.fromEntries([...css.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]));
-const block = (look: string) => roles(SHEETS.looks.match(new RegExp(`html\\[data-look="${look}"\\] \\{\\n([^}]*?)(?=  --(?:font-sans|px-|brush|canvas))`))![1]!);
+const block = (look: string) => roles(SHEETS.looks.match(new RegExp(`html\\[data-look="${look}"\\] \\{\\n([^}]*?)(?=  --(?:font-sans|brush|canvas|glass))`))![1]!);
 /** What the dark theme gives a value is what a look must give one too. */
 const wanted = Object.keys(roles(SHEETS.tokens.slice(SHEETS.tokens.indexOf('html[data-theme="dark"] {')))).filter((r) => r !== "--shadow-control");
 
@@ -48,7 +48,8 @@ describe("looks", () => {
   it("each has a colour for the browser bar, and its files are there", () => {
     for (const look of LOOKS) expect(THEME_BAR[look]).toMatch(/^#[0-9a-f]{6}$/);
     const files = [...SHEETS.looks.matchAll(/url\("(looks\/[^"]+)"\)/g)].map((m) => m[1]!);
-    expect(files.length).toBeGreaterThanOrEqual(LOOKS.length * 2);
+    // The pixel look draws its own backdrop and keeps the page's typeface.
+    expect(files.length).toBeGreaterThanOrEqual((LOOKS.length - 1) * 2);
     for (const f of files) expect(existsSync(path.join(root, "public", f)), f).toBe(true);
   });
 

@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent, type UIEvent } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
+import { useTheme } from "@/components/ThemeProvider";
 import { ResultCard } from "@/components/selector/ResultCard";
 import { ResultDock } from "@/components/selector/ResultDock";
 import { FormPanel } from "@/components/selector/FormPanel";
@@ -18,9 +20,12 @@ import { dshGuide } from "@/lib/i18nDsh";
 
 /** The DeepSeek Harness plugin's own copy of the page (OLTC_EMBED build). */
 const EMBED = process.env.NEXT_PUBLIC_EMBED === "1";
+/** Loaded only with the pixel look. */
+const DeepSea = dynamic(() => import("@/components/DeepSea"), { ssr: false });
 
 export function SelectorApp() {
   const lang = useAppLang();
+  const { look } = useTheme();
   // First paint is lib/formState INITIAL_FORM, so the tests start where the page does.
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const actions = useFormActions(setForm);
@@ -230,6 +235,7 @@ export function SelectorApp() {
 
   return (
     <div className={`page selector-page flex w-full min-w-0 flex-1 flex-col${EMBED ? " is-embed" : ""}`}>
+      {look === "pixel" ? <DeepSea /> : null}
       {/* The plugin panel has the chat's language and its own title (2026-12-12 Eric). */}
       {EMBED ? null : <TopBar lang={lang} current="home" onReset={requestReset} />}
       {confirmPhase !== "closed" ? (

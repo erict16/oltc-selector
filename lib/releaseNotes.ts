@@ -77,7 +77,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "照着铭牌填就能选型，还有四个艺术主题",
       groups: [
         { kind: "new", items: [
-          "四个艺术主题：水墨、包豪斯、梵高、像素，各有自己的背景、字体和负载条；在右上角的外观里切换，浅色和深色照旧保留。",
+          "四个艺术主题：水墨、包豪斯、梵高和像素，各有自己的背景和负载条；像素是一片会动的深海，鲨鱼和水母都由字符拼成。在右上角的外观里切换。",
           "容量与电流换算：填入额定或最负分接电流后，切回 MVA 可按当前工况反算容量。",
           "单相变压器：直接填单台容量，程序会自己折算，不用先乘 3。",
           "选不出型号时：会写明超出多少，并列出改一项就能选到的型号。",
@@ -712,7 +712,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Fill it in from the nameplate, in four new art themes",
       groups: [
         { kind: "new", items: [
-          "Four art themes — ink wash, Bauhaus, Van Gogh and pixel, each with its own backdrop, typeface and load bars. Pick one at top right; light and dark stay.",
+          "Four art themes — ink wash, Bauhaus, Van Gogh and pixel, a living sea of sharks and jellyfish made of characters. Pick one at top right.",
           "Capacity and current — enter rated or lowest-tap current and switch back to MVA to calculate capacity for the same duty.",
           "Single-phase transformers — enter the MVA of one unit; no need to triple it.",
           "No type fits — see by how much, and the types one change would give.",
@@ -1351,7 +1351,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Điền theo nhãn máy, thêm bốn giao diện nghệ thuật",
       groups: [
         { kind: "new", items: [
-          "Bốn giao diện nghệ thuật — thủy mặc, Bauhaus, Van Gogh và pixel, mỗi kiểu có nền, phông chữ và thanh tải riêng. Chọn ở góc trên bên phải.",
+          "Bốn giao diện nghệ thuật — thủy mặc, Bauhaus, Van Gogh và pixel, biển sâu có cá mập và sứa bằng ký tự đang bơi. Chọn ở góc trên bên phải.",
           "Công suất và dòng điện — nhập dòng định mức hoặc dòng ở nấc thấp nhất rồi đổi sang MVA để tính công suất.",
           "Máy biến áp một pha — nhập công suất một máy, không phải nhân 3.",
           "Không có kiểu phù hợp — ghi rõ vượt bao nhiêu và kiểu có khi đổi một mục.",
@@ -1988,7 +1988,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Se rellena siguiendo la placa, con cuatro temas artísticos",
       groups: [
         { kind: "new", items: [
-          "Cuatro temas artísticos — tinta china, Bauhaus, Van Gogh y píxel, cada uno con su fondo, letra y barras de carga. Se eligen arriba a la derecha.",
+          "Cuatro temas artísticos — tinta china, Bauhaus, Van Gogh y píxel, un mar vivo de tiburones y medusas hechos de letras. Arriba a la derecha.",
           "Potencia y corriente — introduzca la corriente nominal o la de la toma más baja y vuelva a MVA para calcular la potencia.",
           "Transformador monofásico — indique la potencia de una unidad, sin multiplicar por 3.",
           "Sin tipo — se indica cuánto se excede y qué tipos salen con un cambio.",
@@ -2627,7 +2627,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Etikete bakarak doldurun, dört sanat temasıyla",
       groups: [
         { kind: "new", items: [
-          "Dört sanat teması — mürekkep, Bauhaus, Van Gogh ve piksel; her birinin arka planı, yazı tipi ve yük çubukları farklı. Sağ üstten seçin.",
+          "Dört sanat teması — mürekkep, Bauhaus, Van Gogh ve piksel: harflerden köpekbalıkları ve denizanalarıyla canlı bir deniz. Sağ üstten seçin.",
           "Güç ve akım — anma akımını veya en düşük kademe akımını girip gücü hesaplamak için MVA birimine dönün.",
           "Tek fazlı transformatör — bir ünitenin gücünü girin, 3 ile çarpmak gerekmez.",
           "Uygun tip yoksa — aşım miktarı ve tek değişiklikle çıkan tipler yazılır.",
@@ -3264,7 +3264,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Isi mengikuti pelat nama, dengan empat tema seni",
       groups: [
         { kind: "new", items: [
-          "Empat tema seni — lukisan tinta, Bauhaus, Van Gogh, dan piksel, masing-masing dengan latar, huruf, dan bilah beban sendiri. Pilih di kanan atas.",
+          "Empat tema seni — lukisan tinta, Bauhaus, Van Gogh, dan piksel, laut hidup berisi hiu dan ubur-ubur dari huruf. Pilih di kanan atas.",
           "Kapasitas dan arus — masukkan arus pengenal atau arus tap terendah lalu kembali ke MVA untuk menghitung kapasitas.",
           "Transformator satu fasa — isi kapasitas satu unit tanpa dikali 3.",
           "Tanpa tipe cocok — tertulis selisihnya, juga tipe bila satu hal diubah.",
