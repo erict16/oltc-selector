@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
+import { GitHubMark } from "@/components/icons";
 import { ACTIVITY_FROM, ACTIVITY_TO, COMMITS_PER_DAY, COMMIT_TOTAL } from "@/lib/activity";
 import { APP_VERSION } from "@/lib/appVersion";
 import { t, type Lang } from "@/lib/i18n";
@@ -21,6 +22,8 @@ const KIND_ORDER: NoteKind[] = ["new", "imp", "fix"];
 const DAY_MS = 86_400_000;
 /** "/oltc-selector" on GitHub Pages, "" locally: files in public/ need it. */
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+const ISSUES = "https://github.com/erict16/oltc-selector/issues/";
 
 function anchor(version: string) {
   return `v${version.replaceAll(".", "-")}`;
@@ -386,13 +389,26 @@ function Activity({ lang, releases }: { lang: Lang; releases: Release[] }) {
   );
 }
 
-/** Highlight a short lead-in hook before `：` (zh) or ` — ` (Latin) for fast scanning. */
-function renderNoteLine(line: string) {
+/** The lead of a note. With an issue it links there, GitHub's mark in place of the dot (2026-12-29 Eric). */
+function NoteLead({ issue, children }: { issue?: string; children: string }) {
+  const lead = <strong className="log-lead">{children}</strong>;
+  if (!issue) return lead;
+  return (
+    <a className="log-issue" href={`${ISSUES}${issue}`} target="_blank" rel="noreferrer" title={`GitHub #${issue}`}>
+      <GitHubMark />
+      {lead}
+    </a>
+  );
+}
+
+/** Highlight a short lead-in hook before `：` (zh) or ` — ` (Latin) for fast scanning. "#165 " before it names its issue. */
+function renderNoteLine(item: string) {
+  const [, issue, line] = /^(?:#(\d+) )?(.*)$/s.exec(item)!;
   const zhAt = line.indexOf("：");
   if (zhAt > 0 && zhAt <= 14) {
     return (
       <>
-        <strong className="log-lead">{line.slice(0, zhAt + 1)}</strong>
+        <NoteLead issue={issue}>{line.slice(0, zhAt + 1)}</NoteLead>
         {withCode(line.slice(zhAt + 1))}
       </>
     );
@@ -401,7 +417,7 @@ function renderNoteLine(line: string) {
   if (dashAt > 0 && dashAt <= 38) {
     return (
       <>
-        <strong className="log-lead">{line.slice(0, dashAt)}</strong>
+        <NoteLead issue={issue}>{line.slice(0, dashAt)}</NoteLead>
         {" — "}
         {withCode(line.slice(dashAt + 3))}
       </>

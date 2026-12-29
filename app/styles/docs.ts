@@ -569,6 +569,33 @@ export const docs = css`
   color: var(--color-ink);
 }
 
+.log-notes li a.log-issue {
+  text-decoration: none;
+}
+
+.log-notes li a.log-issue .log-lead {
+  color: var(--color-accent);
+}
+
+.log-notes li a.log-issue:hover .log-lead {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* GitHub's mark stands where the dot of the other notes does. */
+.log-notes li a.log-issue svg {
+  position: absolute;
+  top: calc(0.875em - 0.40625rem);
+  left: -0.125rem;
+  width: 0.8125rem;
+  height: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.log-notes li:has(> a.log-issue)::before {
+  content: none;
+}
+
 .log-notes li::before {
   content: "";
   position: absolute;
