@@ -9,7 +9,7 @@
 - 选型方式 is one choice of three: by capacity, by lowest-tap current, by rated current. The separate 选型电流 row shows only by capacity.
 - The safety factor starts at 1.0 on the rated current too (was 1.2), on the page and in the plugins; a caution shows when the rated current × factor is below the lowest-tap current.
 - Single-phase transformers: pick Single-phase and enter the MVA of one unit. Before, that figure was read as the three-phase bank and gave a third of the current unless the user multiplied it by 3, as a caution asked.
-- Insulation: Um and selector grade are two menu rows; Auto says the class it came to, and each class lists its LI / AC. Each withstand is one row with LI and AC side by side, always shown; a box shows the limit of the switch and how much of it is used. A picked class counts when it holds the typed values; weaker classes are greyed out, and a pick made before a higher value was typed gives way to Auto.
+- Insulation: Um and selector grade are two menu rows; Auto says the class it came to, and each class lists its LI / AC. Each withstand is one row with LI and AC side by side, always shown. A picked class counts when it holds the typed values; weaker classes are greyed out, and a pick made before a higher value was typed gives way to Auto.
 - Only the grades made at the selected Um are offered. Say why when a grade moves the type from compound to combined, when a type is not made at the chosen Um, and when a Um has no such grade (363 kV is DE only; it used to blame the insulation requirement).
 - Result card: name the across-tap withstand in words instead of `(a)`.
 - Withstand checks: one row per distance with LI and AC side by side, only for the values entered.

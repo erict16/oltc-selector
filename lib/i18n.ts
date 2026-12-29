@@ -257,7 +257,7 @@ const en: Dict = {
   insulA1: "a1 · between adjacent taps",
   gradeLetter: "Grade {g}",
   insulC1: "c1 · change-over to take-off",
-  insulC2: "c2 · change-over, inter-phase",
+  insulC2: "c2 · change-over, between phases",
   insulLi: "LI",
   insulAc: "AC",
   selectorTip: "Auto follows Um and across-tap values. Override only if the order specification requires a specific grade.",

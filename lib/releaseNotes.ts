@@ -78,7 +78,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "imp", items: [
           "左侧按铭牌重排：分成变压器、调压、开关、绝缘四组，容量提到前面，照着铭牌从上往下填就行。",
-          "绝缘单独成组：设备电压和选择器等级可以直接选，也可以填客户给的耐压值；选自动时写明选到哪一级，每项耐压都标出开关的上限。",
+          "绝缘单独成组：设备电压和选择器等级可以直接选，也可以填客户给的耐压值；选自动时，会写明选到了哪一级。",
           "单相变压器：直接填单台容量，不用再自己乘 3。",
           "选型方式三选一：按容量、最负分接电流或额定电流。按额定电流时，安全系数默认由 1.2 改为 1.0，不够最负分接用时会提醒。",
         ] },
@@ -707,7 +707,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "imp", items: [
           "Nameplate order — four groups: transformer, tapping, tap changer, insulation. Capacity comes early, so you can fill it from the top down.",
-          "Insulation in one group — pick Um and selector grade, or enter the customer's withstands. Auto names its class, and each value shows the switch's limit.",
+          "Insulation in one group — pick Um and selector grade, or enter the customer's withstands. Auto names the class it came to.",
           "Single-phase transformers — enter the MVA of one unit; no need to triple it.",
           "One choice of input — capacity, lowest-tap or rated current. The rated factor starts at 1.0, not 1.2, with a caution if the lowest tap needs more.",
         ] },
@@ -1340,7 +1340,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "imp", items: [
           "Theo thứ tự nhãn máy — bốn nhóm: máy biến áp, phân nấc, bộ điều áp, cách điện. Công suất đưa lên trước, cứ điền từ trên xuống.",
-          "Cách điện một nhóm — chọn Um và cấp bộ chọn, hoặc nhập điện áp chịu đựng. Tự động ghi rõ cấp đã chọn, mỗi giá trị có giới hạn của bộ điều áp.",
+          "Cách điện một nhóm — chọn Um và cấp bộ chọn, hoặc nhập điện áp chịu đựng. Tự động ghi rõ cấp đã chọn.",
           "Máy biến áp một pha — nhập công suất một máy, không phải nhân 3.",
           "Một lựa chọn nhập — công suất, dòng nấc thấp nhất hoặc dòng định mức. Theo dòng định mức, hệ số mặc định là 1.0 thay cho 1.2, có cảnh báo khi thiếu.",
         ] },
@@ -1971,7 +1971,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "imp", items: [
           "Orden de la placa — cuatro grupos: transformador, tomas, cambiador y aislamiento. La potencia va al principio y se rellena de arriba abajo.",
-          "Aislamiento en un grupo — elija Um y clase del selector, o indique las tensiones soportadas. Auto dice la clase y cada valor muestra su límite.",
+          "Aislamiento en un grupo — elija Um y clase del selector, o indique las tensiones soportadas. Auto indica la clase elegida.",
           "Transformador monofásico — indique la potencia de una unidad, sin multiplicar por 3.",
           "Una sola elección — potencia, corriente en la toma más baja o nominal. Con la nominal, el factor inicial pasa de 1.2 a 1.0 y se avisa si no alcanza.",
         ] },
@@ -2604,7 +2604,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "imp", items: [
           "Etiket sırası — dört grup: transformatör, kademe, kademe değiştirici, yalıtım. Güç başa alındı; yukarıdan aşağı doldurmanız yeterli.",
-          "Yalıtım tek grupta — Um ve seçici sınıfını seçin ya da dayanım değerlerini girin. Otomatik, seçtiği sınıfı yazar; her değerde sınır görünür.",
+          "Yalıtım tek grupta — Um ve seçici sınıfını seçin ya da dayanım değerlerini girin. Otomatik, seçtiği sınıfı yazar.",
           "Tek fazlı transformatör — bir ünitenin gücünü girin, 3 ile çarpmak gerekmez.",
           "Tek seçimle giriş — güç, en düşük kademe veya anma akımı. Anma akımında katsayı artık 1.2 değil 1.0 ile başlar; yetmezse uyarı verilir.",
         ] },
@@ -3235,7 +3235,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       groups: [
         { kind: "imp", items: [
           "Urutan pelat nama — empat grup: transformator, tap, pengubah tap, isolasi. Kapasitas di awal, tinggal diisi dari atas ke bawah.",
-          "Isolasi dalam satu grup — pilih Um dan kelas selektor, atau isi tegangan ketahanan. Otomatis menyebut kelasnya, tiap nilai menampilkan batasnya.",
+          "Isolasi dalam satu grup — pilih Um dan kelas selektor, atau isi tegangan ketahanan. Otomatis menyebut kelas yang dipilih.",
           "Transformator satu fasa — isi kapasitas satu unit tanpa dikali 3.",
           "Satu pilihan masukan — kapasitas, arus tap terendah, atau arus pengenal. Faktor awal arus pengenal kini 1.0, bukan 1.2; ada peringatan bila kurang.",
         ] },

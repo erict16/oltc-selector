@@ -1,11 +1,11 @@
 "use client";
 
-import { useImperativeHandle, useRef, type CSSProperties, type Ref } from "react";
+import { useImperativeHandle, useRef, type Ref } from "react";
 import { earthInsulationFor, internalInsulation } from "@/lib/catalog";
 import { formatUmKv } from "@/lib/deriveUm";
 import { isOctc as formIsOctc, type FormState } from "@/lib/formState";
 import { earthPick, gradePick } from "@/lib/insulationPick";
-import { applicable, distances, type InsulationRows } from "@/lib/insulationReview";
+import { applicable, distances } from "@/lib/insulationReview";
 import { t, type Lang } from "@/lib/i18n";
 import type { ModelResult, SelectInput } from "@/lib/types";
 import { CardHead, DecimalInput, Field, FieldSelect, controlClass } from "./fields";
@@ -21,8 +21,6 @@ function umOffered(um: number, octc: boolean, mounting: SelectInput["mounting"])
   if (um === 12) return octc;
   return um !== 17.5;
 }
-
-type DistanceId = typeof distances[number]["id"];
 
 type Class = { id: string; name: string; /** LI / AC it withstands, kV. */ kv?: string; off: boolean };
 
@@ -48,20 +46,18 @@ function ClassRow({ label, auto, came, picked, classes, onPick }: {
 }
 
 /** Card 4: the switch's Um and selector grade, and the withstands they must hold. */
-export function InsulationSection({ lang, form, actions, model, limits, earthRef }: {
+export function InsulationSection({ lang, form, actions, model, earthRef }: {
   lang: Lang;
   form: FormState;
   actions: FormActions;
   /** The type on the card: Auto says which class it stands for. */
   model: ModelResult | null;
-  /** What the type on the card withstands. */
-  limits: InsulationRows;
   earthRef: Ref<() => void>;
 }) {
   const { input } = form;
   const octc = formIsOctc(form);
   const mounting = input.mounting ?? "in_tank";
-  const panel = useRef<HTMLDivElement>(null);
+  const rowsRef = useRef<HTMLDivElement>(null);
   const earth = earthPick(form);
   const grade = gradePick(form, model);
   const ums: number[] = EARTH_UM_OPTIONS.filter((u) => umOffered(u, octc, mounting));
@@ -71,14 +67,11 @@ export function InsulationSection({ lang, form, actions, model, limits, earthRef
 
   const rows = distances.filter((d) =>
     applicable(d.id, input.phases !== "I", input.regulation === "coarse_fine", octc));
-  const limit = (id: DistanceId, test: "LI" | "AC") => limits.find((r) => r.id === id && r.test === test)?.limit ?? null;
 
-  const focusRow = (id: DistanceId) => {
-    const boxes = panel.current?.querySelectorAll<HTMLInputElement>(`[data-row="${id}"] input`);
-    return boxes && ([...boxes].find((b) => !b.value) ?? boxes[0]);
-  };
   useImperativeHandle(earthRef, () => () => {
-    const target = focusRow("earth");
+    // 对地 leads the withstand rows: its first empty box, else its first.
+    const boxes = [...(rowsRef.current?.querySelector(".row-pair")?.querySelectorAll("input") ?? [])];
+    const target = boxes.find((b) => !b.value) ?? boxes[0];
     if (!target) return;
     // Focus inside the click, so a phone can bring up its keyboard.
     target.focus({ preventScroll: true });
@@ -89,7 +82,7 @@ export function InsulationSection({ lang, form, actions, model, limits, earthRef
   return (
     <section aria-label={t(lang, "cardInsulation")} className="sheet-section">
       <CardHead title={t(lang, "cardInsulation")} />
-      <div ref={panel} className="rows">
+      <div ref={rowsRef} className="rows">
         <ClassRow label={t(lang, "switchUm")} auto={t(lang, "auto")} came={um ? `${formatUmKv(um)} kV` : null}
           picked={earth.picked ? String(earth.picked) : null}
           onPick={(id) => actions.setEarthUm(Number(id ?? 0))}
@@ -108,25 +101,15 @@ export function InsulationSection({ lang, form, actions, model, limits, earthRef
               return { id: g, name: g, kv: `${e.a_li} / ${e.a_pf}`, off: !grade.holds(g) };
             })} />
         ) : null}
-        <div className="insul-head" aria-hidden><span>{t(lang, "insulLi")} kV</span><span>{t(lang, "insulAc")} kV</span></div>
         {rows.map((d) => (
-          <div key={d.id} className="row insul-row" data-row={d.id} role="group" aria-label={t(lang, d.label)}>
-            <span className="row-label">{t(lang, d.label)}</span>
-            <span className="row-value insul-pair">
-              {(["LI", "AC"] as const).map((test) => {
-                const key = test === "LI" ? d.li : d.pf;
-                const value = input[key] ?? 0;
-                const max = limit(d.id, test);
-                return (
-                  <span key={test} className="insul-kv" style={{ "--share": value && max ? Math.min(1, value / max) : 0 } as CSSProperties}>
-                    <DecimalInput className="insul-in" placeholder={max ? `≤ ${max}` : "–"} value={value}
-                      label={`${t(lang, d.label)} ${t(lang, test === "LI" ? "insulLi" : "insulAc")} kV`}
-                      onValue={(n) => actions.patch(key, n > 0 ? n : undefined)} />
-                  </span>
-                );
-              })}
-            </span>
-          </div>
+          <Field key={d.id} as="div" className="row-pair" label={t(lang, d.label)}>
+            {([[d.li, "insulLi"], [d.pf, "insulAc"]] as const).map(([key, test]) => (
+              <DecimalInput key={key} className={controlClass} placeholder={t(lang, test)} value={input[key] ?? 0}
+                label={`${t(lang, d.label)} ${t(lang, test)} kV`}
+                onValue={(n) => actions.patch(key, n > 0 ? n : undefined)} />
+            ))}
+            <span className="row-unit">kV</span>
+          </Field>
         ))}
       </div>
     </section>
