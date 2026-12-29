@@ -164,6 +164,9 @@ function paint(to: CanvasRenderingContext2D, g: Grid, cw: number, ch: number, st
   }
 }
 
+/** The sea as it was last seen: another page, or the other water, carries on from it. */
+let left: Sea | null = null;
+
 /** The backdrop of the two seas: one canvas behind the cards, still under reduced motion and while hidden. */
 export default function DeepSea({ light }: { light: boolean }) {
   const water = light ? DAY : NIGHT;
@@ -193,10 +196,9 @@ export default function DeepSea({ light }: { light: boolean }) {
       const coarse = makeAtlas(cw, ch, font, water.ink);
       const fine = makeAtlas(fw, fh, font, water.ink);
       const ground = makeGround(canvas.width, canvas.height, cw, ch, water);
-      const before = sea;
       sea = new Sea(w, h, { coarse: [cw / dpr, ch / dpr], fine: [fw / dpr, fh / dpr] });
-      if (before) sea.resume(before);
-      const now = sea;
+      if (left) sea.resume(left);
+      const now = (left = sea);
       draw = () => {
         now.render();
         to.drawImage(ground, 0, 0);
@@ -230,13 +232,20 @@ export default function DeepSea({ light }: { light: boolean }) {
 
     let alive = true;
     const size = new ResizeObserver(build);
-    // The letters are drawn once, so their face has to be there first.
-    document.fonts.load(`600 12px ${getComputedStyle(canvas).fontFamily}`, GLYPHS).catch(() => []).then(() => {
+    const start = () => {
       if (!alive) return;
+      // Only the first sea fades in; one that carries on is simply there.
+      if (left) canvas.style.transition = "none";
       size.observe(canvas);
       canvas.dataset.ready = "";
       run();
-    });
+    };
+    // The letters are drawn once, so their face has to be there first; once it is, no empty frame.
+    const face = `600 12px ${getComputedStyle(canvas).fontFamily}`;
+    if (document.fonts.check(face, GLYPHS)) start();
+    else document.fonts.load(face, GLYPHS).catch(() => []).then(start);
+    // A graphics reset (waking up, another screen) blanks the drawn letters too: without this the sea stays black.
+    canvas.addEventListener("contextrestored", build);
     still.addEventListener("change", run);
     document.addEventListener("visibilitychange", run);
     window.addEventListener("pointerdown", touch, { passive: true });
@@ -244,6 +253,7 @@ export default function DeepSea({ light }: { light: boolean }) {
       alive = false;
       cancelAnimationFrame(frame);
       size.disconnect();
+      canvas.removeEventListener("contextrestored", build);
       still.removeEventListener("change", run);
       document.removeEventListener("visibilitychange", run);
       window.removeEventListener("pointerdown", touch);
