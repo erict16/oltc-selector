@@ -74,19 +74,25 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "左侧按铭牌顺序重排，绝缘单独成组",
+      title: "照着铭牌填就能选型，还有四个艺术主题",
       groups: [
+        { kind: "new", items: [
+          "四个艺术主题：水墨、包豪斯、梵高、像素，各有自己的背景、字体和负载条；在右上角的外观里切换，浅色和深色照旧保留。",
+          "没有容量也能选：客户只给了电流时，点开变压器容量，把单位换成 A 就能直接填，按额定电流或最负分接电流选都可以。",
+          "单相变压器：直接填单台容量，程序会自己折算，不用先乘 3。",
+          "选不出型号时：会写明超出多少，并列出改一项就能选到的型号。",
+        ] },
         { kind: "imp", items: [
-          "左侧按铭牌重排：分成变压器、调压、开关、绝缘四组，容量提到前面，照着铭牌从上往下填就行。",
-          "绝缘单独成组：设备电压和选择器等级可以直接选，也可以填客户给的耐压值；选自动时，会写明选到了哪一级。",
-          "单相变压器：直接填单台容量，不用再自己乘 3。",
-          "选型方式三选一：按容量、最负分接电流或额定电流。按额定电流时，安全系数默认由 1.2 改为 1.0，不够最负分接用时会提醒。",
+          "照着铭牌填：左侧分成变压器、绝缘、工况三组，顺序和铭牌一致，从上往下填就行；自己填过的数值颜色更深，和默认值分得开。",
+          "绝缘单独成组：开关设备电压、分接选择器等级和无载笼式的外形尺寸都能直接选；客户给了耐压值，可以对着绕组图逐项填。",
+          "安全系数从 1.0 起：按额定电流选时，默认不再乘 1.2；如果算出来低于最负分接电流，会提醒你，要留余量可以自己改系数。",
         ] },
         { kind: "fix", items: [
           "样本额定值更正：SV 的内部耐压、HWDK 的级电压和级容量以前偏高，可能选到不够用的开关，用过的结果请复核；SHZVG 偏低，已按样本上调。",
-          "DSH 插件：修复了在 DeepSeek Harness 里选型报错、给不出型号的问题；读到无效的面板参数时，会停下来提示重新发送。",
-          "耐压校验：只填雷电或工频时不再降低设备电压，超限和待核的项目会写明。",
-          "无励磁开关笼径：保留指定的触头规格，笼径不符时提示核对开孔。",
+          "DSH 插件：修复了在 DeepSeek Harness 里选型报错、给不出型号的问题；读不懂填写的参数时，会停下来请你重新发送。",
+          "耐压校验：只填雷电或工频中的一项，不会再把设备电压选低；超出范围、还需要核实的项目，都会逐项写明。",
+          "无励磁开关笼径：保留你指定的触头规格，笼径不符时提醒核对开孔。",
+          "无载默认值：切到无载时从常用的 ±2 × 2.5 % 开始，不再带入有载级数。",
         ] },
       ],
     },
@@ -703,19 +709,25 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "The form follows the nameplate, with insulation in its own group",
+      title: "Fill it in from the nameplate, in four new art themes",
       groups: [
-        { kind: "imp", items: [
-          "Nameplate order — four groups: transformer, tapping, tap changer, insulation. Capacity comes early, so you can fill it from the top down.",
-          "Insulation in one group — pick Um and selector grade, or enter the customer's withstands. Auto names the class it came to.",
+        { kind: "new", items: [
+          "Four art themes — ink wash, Bauhaus, Van Gogh and pixel, each with its own backdrop, typeface and load bars. Pick one at top right; light and dark stay.",
+          "No MVA needed — if the customer gives only a current, open the capacity and switch its unit to A. Rated or lowest-tap current both work.",
           "Single-phase transformers — enter the MVA of one unit; no need to triple it.",
-          "One choice of input — capacity, lowest-tap or rated current. The rated factor starts at 1.0, not 1.2, with a caution if the lowest tap needs more.",
+          "No type fits — see by how much, and the types one change would give.",
+        ] },
+        { kind: "imp", items: [
+          "Nameplate order — three groups: transformer, insulation, duty. Fill it from the top down; the values you set read darker than the defaults.",
+          "Insulation in one group — pick Um, selector grade or off-circuit cage size, or enter the customer's withstands beside a winding sketch.",
+          "Safety factor from 1.0 — the rated current is no longer multiplied by 1.2. You are warned if the result is below the lowest-tap current.",
         ] },
         { kind: "fix", items: [
           "Brochure ratings — SV internal withstand and HWDK step limits were too high, so please recheck earlier results; SHZVG was too low and is raised.",
-          "DeepSeek Harness — selecting a type no longer fails, and unreadable panel values now stop with a request to send them again.",
+          "DeepSeek Harness — selecting a type no longer fails, and values that cannot be read now stop with a request to send them again.",
           "Withstand checks — one earth test alone no longer lowers Um; values out of range, to verify or not applicable are named.",
           "Off-circuit cage — the contact you specify is kept, with a prompt to check the opening when the cage differs.",
+          "Off-circuit default — starts at the usual ±2 × 2.5 %, not the on-load steps.",
         ] },
       ],
     },
@@ -1336,19 +1348,25 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Biểu mẫu theo nhãn máy, cách điện thành nhóm riêng",
+      title: "Điền theo nhãn máy, thêm bốn giao diện nghệ thuật",
       groups: [
-        { kind: "imp", items: [
-          "Theo thứ tự nhãn máy — bốn nhóm: máy biến áp, phân nấc, bộ điều áp, cách điện. Công suất đưa lên trước, cứ điền từ trên xuống.",
-          "Cách điện một nhóm — chọn Um và cấp bộ chọn, hoặc nhập điện áp chịu đựng. Tự động ghi rõ cấp đã chọn.",
+        { kind: "new", items: [
+          "Bốn giao diện nghệ thuật — thủy mặc, Bauhaus, Van Gogh và pixel, mỗi kiểu có nền, phông chữ và thanh tải riêng. Chọn ở góc trên bên phải.",
+          "Không cần công suất — khách chỉ cho dòng điện thì mở mục dung lượng, đổi đơn vị sang A. Dùng được dòng định mức hoặc dòng ở nấc thấp nhất.",
           "Máy biến áp một pha — nhập công suất một máy, không phải nhân 3.",
-          "Một lựa chọn nhập — công suất, dòng nấc thấp nhất hoặc dòng định mức. Theo dòng định mức, hệ số mặc định là 1.0 thay cho 1.2, có cảnh báo khi thiếu.",
+          "Không có kiểu phù hợp — ghi rõ vượt bao nhiêu và kiểu có khi đổi một mục.",
+        ] },
+        { kind: "imp", items: [
+          "Theo thứ tự nhãn máy — ba nhóm: máy biến áp, cách điện, điều kiện vận hành. Cứ điền từ trên xuống; giá trị bạn đặt đậm hơn mặc định.",
+          "Cách điện một nhóm — chọn Um, cấp bộ chọn hoặc cỡ lồng OCTC, hoặc nhập điện áp chịu đựng khách cho cạnh sơ đồ cuộn dây.",
+          "Hệ số an toàn từ 1.0 — dòng định mức không còn mặc định nhân 1.2; có cảnh báo nếu kết quả thấp hơn dòng ở nấc thấp nhất.",
         ] },
         { kind: "fix", items: [
           "Thông số theo tài liệu — cách điện trong của SV và giới hạn nấc của HWDK trước đây quá cao, hãy kiểm tra lại kết quả cũ; SHZVG đã được nâng.",
-          "DeepSeek Harness — chọn mã không còn báo lỗi; khi thông số bảng không đọc được, plugin dừng và đề nghị gửi lại.",
+          "DeepSeek Harness — chọn mã không còn báo lỗi; khi thông số không đọc được, plugin dừng và đề nghị gửi lại cho đúng.",
           "Kiểm tra chịu đựng — chỉ có một thử nghiệm với đất không còn làm giảm Um; mục vượt giới hạn, cần xác minh đều được nêu rõ.",
           "Lồng OCTC — giữ tiếp điểm đã chỉ định và nhắc kiểm tra lỗ mở khi đường kính lồng khác.",
+          "Mặc định OCTC — bắt đầu từ ±2 × 2.5 % thông dụng, không lấy số nấc OLTC.",
         ] },
       ],
     },
@@ -1967,19 +1985,25 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "El formulario sigue la placa, con el aislamiento en su propio grupo",
+      title: "Se rellena siguiendo la placa, con cuatro temas artísticos",
       groups: [
-        { kind: "imp", items: [
-          "Orden de la placa — cuatro grupos: transformador, tomas, cambiador y aislamiento. La potencia va al principio y se rellena de arriba abajo.",
-          "Aislamiento en un grupo — elija Um y clase del selector, o indique las tensiones soportadas. Auto indica la clase elegida.",
+        { kind: "new", items: [
+          "Cuatro temas artísticos — tinta china, Bauhaus, Van Gogh y píxel, cada uno con su fondo, letra y barras de carga. Se eligen arriba a la derecha.",
+          "Sin potencia — si el cliente solo da la corriente, abra la potencia y cambie la unidad a A. Vale la nominal o la de la toma más baja.",
           "Transformador monofásico — indique la potencia de una unidad, sin multiplicar por 3.",
-          "Una sola elección — potencia, corriente en la toma más baja o nominal. Con la nominal, el factor inicial pasa de 1.2 a 1.0 y se avisa si no alcanza.",
+          "Sin tipo — se indica cuánto se excede y qué tipos salen con un cambio.",
+        ] },
+        { kind: "imp", items: [
+          "Orden de la placa — tres grupos: transformador, aislamiento y servicio. Se rellena de arriba abajo; lo que usted indica se ve más oscuro.",
+          "Aislamiento en un grupo — elija Um, clase del selector o tamaño de jaula, o indique las tensiones del cliente junto al esquema del devanado.",
+          "Factor desde 1.0 — la corriente nominal ya no se multiplica por 1.2; se avisa si el resultado queda por debajo de la de la toma más baja.",
         ] },
         { kind: "fix", items: [
           "Valores de catálogo — el aislamiento interno de SV y los límites de HWDK eran demasiado altos: revise resultados anteriores; SHZVG sube.",
-          "DeepSeek Harness — la selección ya no falla y, si los datos del panel no se leen, se detiene y pide enviarlos de nuevo.",
+          "DeepSeek Harness — la selección ya no falla y, si los datos no se pueden leer, se detiene y pide enviarlos de nuevo.",
           "Comprobación de aislamiento — un solo ensayo a tierra ya no baja Um; se indica lo que excede, falta verificar o no aplica.",
-          "Jaula sin tensión — se conserva el contacto indicado y se avisa de revisar la abertura si la jaula difiere.",
+          "Jaula sin tensión — se respeta el contacto; avisa si la jaula difiere.",
+          "OCTC por defecto — parte del habitual ±2 × 2.5 %, no de las tomas OLTC.",
         ] },
       ],
     },
@@ -2600,19 +2624,25 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Form etiketi izliyor, yalıtım kendi grubunda",
+      title: "Etikete bakarak doldurun, dört sanat temasıyla",
       groups: [
-        { kind: "imp", items: [
-          "Etiket sırası — dört grup: transformatör, kademe, kademe değiştirici, yalıtım. Güç başa alındı; yukarıdan aşağı doldurmanız yeterli.",
-          "Yalıtım tek grupta — Um ve seçici sınıfını seçin ya da dayanım değerlerini girin. Otomatik, seçtiği sınıfı yazar.",
+        { kind: "new", items: [
+          "Dört sanat teması — mürekkep, Bauhaus, Van Gogh ve piksel; her birinin arka planı, yazı tipi ve yük çubukları farklı. Sağ üstten seçin.",
+          "Güç bilinmiyorsa — müşteri yalnız akımı verdiyse gücü açıp birimi A yapın. Anma akımı veya en düşük kademe akımı ile seçilebilir.",
           "Tek fazlı transformatör — bir ünitenin gücünü girin, 3 ile çarpmak gerekmez.",
-          "Tek seçimle giriş — güç, en düşük kademe veya anma akımı. Anma akımında katsayı artık 1.2 değil 1.0 ile başlar; yetmezse uyarı verilir.",
+          "Uygun tip yoksa — aşım miktarı ve tek değişiklikle çıkan tipler yazılır.",
+        ] },
+        { kind: "imp", items: [
+          "Etiket sırası — üç grup: transformatör, yalıtım, çalışma. Yukarıdan aşağı doldurun; girdiğiniz değerler varsayılanlardan koyu görünür.",
+          "Yalıtım tek grupta — Um, seçici sınıfı veya kafes boyutunu seçin ya da müşterinin dayanım değerlerini sargı şemasının yanına girin.",
+          "Katsayı 1.0'dan başlar — anma akımı artık 1.2 ile çarpılmıyor; sonuç en düşük kademe akımının altında kalırsa uyarı verilir.",
         ] },
         { kind: "fix", items: [
           "Katalog değerleri — SV iç yalıtımı ve HWDK kademe sınırları fazla yüksekti; eski sonuçları yeniden kontrol edin. SHZVG yükseltildi.",
-          "DeepSeek Harness — tip seçimi artık hata vermiyor; panel verisi okunamazsa durup yeniden gönderilmesini istiyor.",
+          "DeepSeek Harness — tip seçimi artık hata vermiyor; girilen veriler okunamazsa durup yeniden gönderilmesini istiyor.",
           "Dayanım kontrolleri — tek toprak deneyi artık Um değerini düşürmüyor; sınırı aşan, doğrulanacak veya geçersiz değerler belirtiliyor.",
-          "Yüksüz kafes — belirtilen kontak korunur; kafes farklıysa açıklığın kontrol edilmesi istenir.",
+          "Yüksüz kafes — belirtilen kontak korunur; farklı kafeste uyarı verilir.",
+          "OCTC varsayılanı — OLTC kademeleri yerine yaygın ±2 × 2.5 % ile başlar.",
         ] },
       ],
     },
@@ -3231,19 +3261,25 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Formulir mengikuti pelat nama, isolasi dalam grup sendiri",
+      title: "Isi mengikuti pelat nama, dengan empat tema seni",
       groups: [
-        { kind: "imp", items: [
-          "Urutan pelat nama — empat grup: transformator, tap, pengubah tap, isolasi. Kapasitas di awal, tinggal diisi dari atas ke bawah.",
-          "Isolasi dalam satu grup — pilih Um dan kelas selektor, atau isi tegangan ketahanan. Otomatis menyebut kelas yang dipilih.",
+        { kind: "new", items: [
+          "Empat tema seni — lukisan tinta, Bauhaus, Van Gogh, dan piksel, masing-masing dengan latar, huruf, dan bilah beban sendiri. Pilih di kanan atas.",
+          "Tanpa kapasitas — bila pelanggan hanya memberi arus, buka kapasitas lalu ganti satuannya ke A. Bisa arus pengenal atau arus tap terendah.",
           "Transformator satu fasa — isi kapasitas satu unit tanpa dikali 3.",
-          "Satu pilihan masukan — kapasitas, arus tap terendah, atau arus pengenal. Faktor awal arus pengenal kini 1.0, bukan 1.2; ada peringatan bila kurang.",
+          "Tanpa tipe cocok — tertulis selisihnya, juga tipe bila satu hal diubah.",
+        ] },
+        { kind: "imp", items: [
+          "Urutan pelat nama — tiga grup: transformator, isolasi, kondisi kerja. Isi dari atas ke bawah; nilai yang Anda isi tampak lebih gelap.",
+          "Isolasi dalam satu grup — pilih Um, kelas selektor, atau ukuran sangkar, atau isi tegangan ketahanan dari pelanggan di samping skema belitan.",
+          "Faktor mulai 1.0 — arus pengenal tidak lagi dikali 1.2; ada peringatan bila hasilnya di bawah arus tap terendah.",
         ] },
         { kind: "fix", items: [
           "Nilai brosur — isolasi dalam SV dan batas langkah HWDK dulu terlalu tinggi, mohon periksa kembali hasil lama; SHZVG dinaikkan.",
-          "DeepSeek Harness — pemilihan tipe tidak lagi gagal; bila data panel tidak terbaca, plugin berhenti dan meminta dikirim ulang.",
-          "Pemeriksaan isolasi — satu uji ke tanah saja tidak lagi menurunkan Um; nilai yang melebihi, perlu diverifikasi, atau tidak berlaku disebutkan.",
+          "DeepSeek Harness — pemilihan tipe tidak lagi gagal; bila data tidak terbaca, plugin berhenti dan meminta dikirim ulang.",
+          "Pemeriksaan isolasi — satu uji ke tanah saja tidak lagi menurunkan Um; nilai yang melebihi atau perlu diverifikasi disebutkan.",
           "Sangkar tanpa beban — kontak yang ditentukan dipertahankan, dengan pengingat memeriksa bukaan bila sangkar berbeda.",
+          "Bawaan OCTC — mulai dari ±2 × 2.5 % yang lazim, bukan jumlah tap OLTC.",
         ] },
       ],
     },
