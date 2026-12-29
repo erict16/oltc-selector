@@ -2,6 +2,7 @@ import {
   iiiTypeAllowsConnection,
   SERIES,
   wslAcrossTapWithstand,
+  cageHoldsRing,
   wslOperatingPositions,
   wslPhaseBWithstand,
 } from "./catalog";
@@ -165,6 +166,7 @@ function wslBrochureTypeExists(model: string): boolean {
   const sz = parsed.selectorSize as SelectorSize;
   if (!["A", "B", "D", "E"].includes(sz)) return false;
   const pos = wslOperatingPositions(tap);
+  if (!cageHoldsRing(sz, tap)) return false;
   if (!wslAcrossTapWithstand(sz, pos, parsed.umKv, parsed.currentA, parsed.phases)) return false;
   if (parsed.family === "WSL") {
     const conn = parsed.connection === "D" ? "D" : "Y";

@@ -93,10 +93,11 @@ describe("ENGINE-2 a typed WSL contact must cover the positions", () => {
     expect(out.results.some((r) => r.model.includes("-6x5"))).toBe(false);
   });
 
-  it("a covering contact still wins (12x2 on 12 positions, VIII)", () => {
-    const input = octc({ throughCurrentA: 800, positions: 12, octcSeries: "VIII", octcContact: "12x2" });
+  it("a covering contact still wins; 12x2 and 5x2 have two positions (#178)", () => {
+    const input = octc({ throughCurrentA: 800, positions: 2, octcSeries: "VIII", octcContact: "12x2" });
     expect(octcContactCode(input, "wsl")).toBe("12x2");
-    expect(octcContactCode({ ...input, positions: 5, octcContact: "5x2" }, "wsl")).toBe("5x2");
+    expect(octcContactCode({ ...input, octcContact: "5x2" }, "wsl")).toBe("5x2");
+    for (const octcContact of ["12x2", "5x2"]) expect(octcContactCode({ ...input, positions: 3, octcContact }, "wsl")).toBe("");
     expect(octcContactCode({ ...input, positions: 9, octcContact: "6x5" }, "wsl")).toBe("");
   });
 });

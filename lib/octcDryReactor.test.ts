@@ -292,14 +292,14 @@ describe("F8 web OCTC first paint", () => {
 });
 
 describe("F9 VIII without a contact field", () => {
-  it("VIII D 794 A / 72.5 / 5 positions → WSLVIII-800/72.5-5x2A", () => {
+  it("VIII D 794 A / 72.5 / 2 positions → WSLVIII-800/72.5-5x2A", () => {
     expect(
-      models({ octcSeries: "VIII", connection: "D", throughCurrentA: 794, umKv: 72.5, positions: 5 })[0],
+      models({ octcSeries: "VIII", connection: "D", throughCurrentA: 794, umKv: 72.5, positions: 2 })[0],
     ).toBe("WSLVIII-800/72.5-5x2A");
   });
   it("an explicit contact still wins", () => {
     expect(
-      models({ octcSeries: "VIII", connection: "D", throughCurrentA: 794, umKv: 72.5, positions: 12, octcContact: "12x2" })[0],
+      models({ octcSeries: "VIII", connection: "D", throughCurrentA: 794, umKv: 72.5, positions: 2, octcContact: "12x2" })[0],
     ).toBe("WSLVIII-800/72.5-12x2D");
   });
   it("more positions do not get a 5x2", () => {

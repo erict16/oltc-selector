@@ -1,3 +1,4 @@
+import { isTwoPosition } from "./octcRules";
 import { earthRequirement } from "./insulationRules";
 /**
  * The selector page's form as one value, and the transitions that change
@@ -627,6 +628,21 @@ export function pickOctc(f: FormState): FormState {
     stepPercent: f.stepPercentPct > 0 ? f.stepPercentPct / 100 : null,
   };
   return { ...commitRange({ ...toOctc(f), stepPercentPct: pct }, steps, steps, pct), oltcRange: own };
+}
+
+/**
+ * 接线方式 picked on the page. Y-D and series-parallel switches have two
+ * positions, so the untouched ±2 becomes +1 / −0 there and comes back after
+ * (#178). Steps somebody set stay, and the card says what does not fit.
+ */
+export function pickOctcSeries(f: FormState, series: SelectInput["octcSeries"]): FormState {
+  const next = { ...f, input: { ...f.input, octcSeries: series } };
+  const { steps } = OCTC_PRESET;
+  if (isTwoPosition(series) && f.tapPlus === steps && f.tapMinus === steps) return commitRange({ ...next, pm: "" }, 1, 0, f.stepPercentPct);
+  if (!isTwoPosition(series) && isTwoPosition(f.input.octcSeries) && f.tapPlus === 1 && f.tapMinus === 0) {
+    return commitRange({ ...next, pm: "" }, steps, steps, f.stepPercentPct);
+  }
+  return next;
 }
 
 /** 有载: put back the on-load 调压方式 and range. */

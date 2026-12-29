@@ -64,12 +64,12 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^CVT is catalogued for linear regulation only; engineering confirmation is required for this regulation mode\.$/,
-    () => ({
-      vi: `CVT trong catalogue chỉ có kiểu điều chỉnh tuyến tính; cần bộ phận kỹ thuật xác nhận cho chế độ điều chỉnh này.`,
-      es: `CVT figura en catálogo solo para regulación lineal; se requiere confirmación de ingeniería para este modo de regulación.`,
-      tr: `CVT katalogda yalnızca doğrusal ayar içindir; bu ayar modu için mühendislik onayı gerekir.`,
-      id: `CVT di katalog hanya untuk regulasi linear; diperlukan konfirmasi teknis untuk mode regulasi ini.`,
+    /^(CVT|CZ) is catalogued for linear regulation only; engineering confirmation is required for this regulation mode\.$/,
+    (m) => ({
+      vi: `${m[1]} trong catalogue chỉ có kiểu điều chỉnh tuyến tính; cần bộ phận kỹ thuật xác nhận cho chế độ điều chỉnh này.`,
+      es: `${m[1]} figura en catálogo solo para regulación lineal; se requiere confirmación de ingeniería para este modo de regulación.`,
+      tr: `${m[1]} katalogda yalnızca doğrusal ayar içindir; bu ayar modu için mühendislik onayı gerekir.`,
+      id: `${m[1]} di katalog hanya untuk regulasi linear; diperlukan konfirmasi teknis untuk mode regulasi ini.`,
     }),
   ],
   // Engine cautions. The 1% over-rating note went with the tolerance
@@ -750,6 +750,36 @@ const RULES: Rule[] = [
       es: "WLG es una unidad bifásica; confirme con la fábrica el número de unidades.",
       tr: "WLG iki fazlı bir ünitedir; ünite sayısını fabrikaya doğrulatın.",
       id: "WLG adalah unit dua fasa; pastikan jumlah unit dengan pabrik.",
+    }),
+  ],
+  [
+    /^Wiring (VI|VIII) \((Y-D|series-parallel)\) has 2 positions; (\d+) requested\.$/,
+    (m) => {
+      const yd = m[1] === "VI";
+      return {
+        vi: `Sơ đồ ${m[1]} (${yd ? "Y-D" : "nối tiếp - song song"}) chỉ có 2 vị trí; yêu cầu ${m[3]}.`,
+        es: `La conexión ${m[1]} (${yd ? "Y-D" : "serie-paralelo"}) tiene 2 posiciones; se piden ${m[3]}.`,
+        tr: `${m[1]} bağlantısı (${yd ? "Y-D" : "seri-paralel"}) 2 kademelidir; ${m[3]} isteniyor.`,
+        id: `Sambungan ${m[1]} (${yd ? "Y-D" : "seri-paralel"}) hanya punya 2 posisi; diminta ${m[3]}.`,
+      };
+    },
+  ],
+  [
+    /^Stated a \(LI \/ AC (.+?)\) is above grade DE \((.+?)\), the highest offered here\. The SHZVG brochure also lists grade E \((.+?)\); confirm with the factory whether it is made for this duty\.$/,
+    (m) => ({
+      vi: `a yêu cầu ${m[1]}, vượt cấp DE (${m[2]}), cấp cao nhất chọn được ở đây. Tài liệu SHZVG còn có cấp E (${m[3]}); cần hỏi nhà máy có sản xuất cho điều kiện này không.`,
+      es: `a exige ${m[1]}, por encima del grado DE (${m[2]}), el mayor que se ofrece aquí. El catálogo de SHZVG incluye también el grado E (${m[3]}); confirme con la fábrica si se fabrica para este servicio.`,
+      tr: `a için ${m[1]} isteniyor; burada sunulan en yüksek sınıf olan DE’yi (${m[2]}) aşıyor. SHZVG kataloğunda E sınıfı da (${m[3]}) var; bu koşul için üretilip üretilmediğini fabrikaya sorun.`,
+      id: `a diminta ${m[1]}, di atas kelas DE (${m[2]}), yang tertinggi di sini. Brosur SHZVG juga memuat kelas E (${m[3]}); tanyakan ke pabrik apakah dibuat untuk kondisi ini.`,
+    }),
+  ],
+  [
+    /^Stated a \(LI \/ AC (.+?)\) is above every grade in the brochures, SHZVG grade E \((.+?)\) included\. Contact engineering\.$/,
+    (m) => ({
+      vi: `a yêu cầu ${m[1]}, vượt mọi cấp trong tài liệu, kể cả cấp E của SHZVG (${m[2]}). Hãy liên hệ bộ phận kỹ thuật.`,
+      es: `a exige ${m[1]}, por encima de todos los grados de los catálogos, incluido el E de SHZVG (${m[2]}). Consulte a ingeniería.`,
+      tr: `a için ${m[1]} isteniyor; SHZVG’nin E sınıfı (${m[2]}) dahil kataloglardaki tüm sınıfları aşıyor. Mühendislikle görüşün.`,
+      id: `a diminta ${m[1]}, di atas semua kelas dalam brosur, termasuk kelas E SHZVG (${m[2]}). Hubungi engineering.`,
     }),
   ],
   [

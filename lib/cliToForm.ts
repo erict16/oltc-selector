@@ -29,6 +29,7 @@ import {
   pickKind,
   pickPhases,
   pickPm,
+  pickOctcSeries,
   pickRegulation,
   readLine,
   toOctc,
@@ -187,7 +188,7 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
       : args.structure === "combined" || args.structure === "compound";
     if (valid) f = patchInput(f, "preferStructure", args.structure);
   }
-  if (args.series) f = patchInput(f, "octcSeries", args.series);
+  if (args.series) f = args.positions == null && !given("pm") && !args.range ? pickOctcSeries(f, args.series) : patchInput(f, "octcSeries", args.series);
   if (args.octc && args.contact) {
     // A fixed contact is a constraint. Its capacity cannot overwrite a stated range.
     const code = normOctcContact(args.contact);

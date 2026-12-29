@@ -506,7 +506,7 @@ describe("OCTC brochure Table 3 & Table 4 rules", () => {
       octcSeries: "VI",
       throughCurrentA: 600,
       umKv: 72.5,
-      positions: 5,
+      positions: 2,
     });
     expect(res.ok).toBe(true);
     expect(res.results[0]!.model).toBe("WSLVI-600/72.5-3x2B");
@@ -515,7 +515,7 @@ describe("OCTC brochure Table 3 & Table 4 rules", () => {
       octcSeries: "VI",
       throughCurrentA: 600,
       umKv: 170,
-      positions: 5,
+      positions: 2,
     });
     expect(hi.ok).toBe(false);
   });

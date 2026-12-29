@@ -17,7 +17,6 @@ import {
   resolveWslCageSize,
   stepCapacityKva,
   wsgInternalWithstand,
-  wslOperatingPositions,
   ratingCoversDuty,
   wslPhaseBWithstand,
   a1Withstand,
@@ -38,6 +37,7 @@ import {
   fixedCageFor,
   octcContactCode,
   octcContactPositions,
+  isTwoPosition,
   wsgContacts,
   wsgMaxPositions,
   octcPositionsAsked,
@@ -1361,11 +1361,11 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
             `分接代码 ${tap.tapCode} 不在样本标准接线内，请工程师确认接线方式。`,
           );
         }
-        // 2026-11-13: the CVT brochure is linear only (…-0909). A ± range on a
-        // dry transformer still gets it, as sold, but says so.
+        // 2026-11-13: the CVT brochure is linear only (…-0909), and so is CZ's.
+        // A ± range on a dry transformer still gets it, as sold, but says so.
         if (s.id === "cvt" && input.regulation !== "linear") {
-          cautionsEn.push("CVT is catalogued for linear regulation only; engineering confirmation is required for this regulation mode.");
-          cautionsZh.push("CVT 样本只有线性调，正反调或粗细调须请工程师确认。");
+          cautionsEn.push(`${s.code} is catalogued for linear regulation only; engineering confirmation is required for this regulation mode.`);
+          cautionsZh.push(`${s.code} 样本只有线性调，正反调或粗细调须请工程师确认。`);
         }
         if (s.unratedCurrents?.includes(current)) {
           const from = Math.max(...phaseCurrents.filter((c) => !s.unratedCurrents!.includes(c)));
@@ -1615,13 +1615,9 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           regulation: input.regulation,
           changeOver: octc ? "0" : tap.changeOver,
           pitch: octc ? 0 : tap.pitch,
-          positions: s.id === "wsg"
-            ? octcContactPositions(contact)
-            : octc
-            ? input.positions ??
-              (input.plusMinusSteps != null && input.plusMinusSteps > 0
-                ? 2 * input.plusMinusSteps + 1
-                : wslOperatingPositions(contact))
+          // The contact's own count, never the one asked for (#178).
+          positions: octc
+            ? s.structure === "cage" ? cageCoverage(contact) : octcContactPositions(contact)
             : s.id === "cvt" || s.id === "cz" || s.id === "hwdk"
               ? linearPositions
               : tap.positions,
@@ -1747,6 +1743,16 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
         results: [],
         errorsEn: [`Contact ${hinted} covers up to ${cov} positions; ${asked} requested.`, ...(why?.en ?? [])],
         errorsZh: [`触头 ${hinted} 只覆盖 ${cov} 个工作位置，要求 ${asked} 个。`, ...(why?.zh ?? [])],
+      };
+    }
+    // #178: a two-position wiring cannot serve a regulating range.
+    if (wantOctc && !hinted && isTwoPosition(input.octcSeries) && (asked ?? 0) > 2) {
+      const yd = input.octcSeries === "VI";
+      return {
+        ok: false,
+        results: [],
+        errorsEn: [`Wiring ${input.octcSeries} (${yd ? "Y-D" : "series-parallel"}) has 2 positions; ${asked} requested.`],
+        errorsZh: [`${input.octcSeries} ${yd ? "Y-D 转换" : "串并联"}开关只有 2 个工作位置，要求 ${asked} 个。`],
       };
     }
     // #165: on delta the only drum is WSG, and each wiring has its own contacts.

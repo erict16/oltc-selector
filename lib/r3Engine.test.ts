@@ -202,7 +202,7 @@ describe("ENGINE-9 a typed drum contact settles the drum roman", () => {
   });
 
   it("drum 4x2 at 40.5 → 3xWLGVIII-800/40.5-4x2A", () => {
-    expect(first("--iu 800 --um 40.5 --octc --structure drum --pos 5 --contact 4x2")).toBe(
+    expect(first("--iu 800 --um 40.5 --octc --structure drum --pos 2 --contact 4x2")).toBe(
       "3xWLGVIII-800/40.5-4x2A",
     );
   });

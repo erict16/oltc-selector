@@ -1,4 +1,4 @@
-import { coversAcrossTap, internalInsulation, minFamilyEarthUm, selectorSizesForUm, wslAcrossTapWithstand, wslOperatingPositions } from "./catalog";
+import { cageHoldsRing, coversAcrossTap, internalInsulation, minFamilyEarthUm, selectorSizesForUm, wslAcrossTapWithstand, wslOperatingPositions } from "./catalog";
 import { CAGE_SIZES, isOctc, supportsCageSize, supportsSelectorGrade, type FormState } from "./formState";
 import { statedDistances } from "./insulationRules";
 import { octcContactCode, octcRoman } from "./octcRules";
@@ -31,7 +31,7 @@ function cagePick(f: FormState, model: ModelResult | null) {
   const tableUm = um === 145 ? 126 : um === 363 ? 252 : um === 40.5 ? 12 : um;
   const roman = octcRoman(model?.connection ?? input.connection, contact, input.octcSeries, cage?.seriesCode);
   const amps = cage?.currentA ?? model?.currentA;
-  const at = (g: SelectorSize) => wslAcrossTapWithstand(g, wslOperatingPositions(contact), tableUm, amps, roman);
+  const at = (g: SelectorSize) => cageHoldsRing(g, contact) ? wslAcrossTapWithstand(g, wslOperatingPositions(contact), tableUm, amps, roman) : null;
   const stands = (g: SelectorSize) => {
     const e = at(g);
     return e ? { li: e.li, ac: e.pf } : null;

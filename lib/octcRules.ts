@@ -61,14 +61,16 @@ export function wsgMaxPositions(input: SelectInput): { roman: OctcSeriesRoman; p
 
 /**
  * Positions a drum contact covers: pitch × positions, so 6×5 is 5 and 8×7 is 7
- * (#165: 6×5 used to count as 6). 4×2 / 5×2 are the VIII rows, sold for 5.
+ * (#165: 6×5 used to count as 6). The Y-D and series-parallel contacts, 3×2 /
+ * 4×2 / 5×2, have two: n = 2 in HM0.154.6001 App. 3, 5, 16 and 18, and the
+ * second figure in HM0.154.602 Fig. 1 (#178; they used to pass for 5).
  */
 export function octcContactPositions(contact: string): number {
-  const c = normOctcContact(contact);
-  if (["4x5", "5x5", "6x5", "4x2", "5x2"].includes(c)) return 5;
-  if (c === "5x7" || c === "8x7") return 7;
-  return Number(c.split("x")[0]) || 0;
+  return Number(normOctcContact(contact).split("x")[1]) || 0;
 }
+
+/** Y-D (VI) and series-parallel (VIII) switches have two positions. */
+export const isTwoPosition = (series?: string): boolean => series === "VI" || series === "VIII";
 
 /** Ordinary cage contacts encode pitch × operating positions. Drum and special contacts differ. */
 export function cageCoverage(contact: string): number {
@@ -112,7 +114,7 @@ export function octcContactCode(
     const hintRoman = roman === "auto" && hinted === "6x5" && seriesId === "wdg";
     let drum = "";
     if (seriesId === "wlg") {
-      if ((roman === "VIII" || (roman === "auto" && hinted === "4x2")) && (pos == null || pos <= 5)) {
+      if ((roman === "VIII" || (roman === "auto" && hinted === "4x2")) && (pos == null || pos <= 2)) {
         drum = "4x2";
       }
     } else if (roman === "V" || hintRoman) {
@@ -127,8 +129,7 @@ export function octcContactCode(
   if (hinted && pos != null && cageCoverage(hinted) < pos) return "";
   if (hinted) return hinted;
   // 2026-11-04: every sold WSLVIII is 5x2 and every sold WSLVI is 3x2 (web has no contact field).
-  if (input.octcSeries === "VIII" && (pos == null || pos <= 5)) return "5x2";
-  if (input.octcSeries === "VI" && (pos == null || pos <= 5)) return "3x2";
+  if (isTwoPosition(input.octcSeries)) return (pos ?? 2) > 2 ? "" : input.octcSeries === "VIII" ? "5x2" : "3x2";
   // Brochure Fig. 1: pitch × operating positions (6x5 → 5, 9x8 → 8, 12x11 → 11, 18x17 → 17).
   if (pos == null || pos <= 5) return "6x5";
   if (pos === 6) return "7x6";

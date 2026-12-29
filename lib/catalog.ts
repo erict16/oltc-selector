@@ -1308,12 +1308,11 @@ export function umForEarthInsulation(
 /**
  * Operating positions a WSL/WDL cage contact covers (brochure Fig. 1:
  * contact pitch × operating positions, e.g. 6x5 → 5, 9x8 → 8, 12x11 → 11,
- * 18x17 → 17). Special bridging / change-over codes keep their operating band.
+ * 18x17 → 17), change-over codes too: 5x2 and 3x2 have two (#178).
  */
 export function wslOperatingPositions(contact: string): number {
   const c = contact.trim().toLowerCase().replace(/[×*✕]/g, "x");
-  if (c === "12x12" || c === "12x2") return 11;
-  if (c === "5x2" || c === "4x2" || c === "3x2" || c === "4x3" || c === "5x4") return 5;
+  if (c === "12x12") return 11;
   const m = /^(\d+)x(\d+)$/.exec(c);
   if (!m) return 5;
   return Number(m[2]) || 5;
@@ -1475,6 +1474,11 @@ export function octcInternalWithstand(p: {
   };
 }
 
+/** A contact ring of more than six needs Ø600 whatever its positions: 12x2 has two and is sold as D. */
+export function cageHoldsRing(size: SelectorSize, contact: string): boolean {
+  return wslOperatingPositions(contact) > 5 || parseInt(contact, 10) <= 6 || size === "D" || size === "E";
+}
+
 const WSL_CAGE_ORDER: SelectorSize[] = ["A", "B", "D", "E"];
 
 /**
@@ -1505,7 +1509,7 @@ export function resolveWslCageSize(
   for (let i = startIdx; i < WSL_CAGE_ORDER.length; i++) {
     const cand = WSL_CAGE_ORDER[i]!;
     const w = wslAcrossTapWithstand(cand, pos, tableUm, currentA, roman);
-    if (!w) continue;
+    if (!w || !cageHoldsRing(cand, contact)) continue;
     if (needALi > 0 && w.li < needALi) continue;
     if (needAPf > 0 && w.pf < needAPf) continue;
     if (typed && cand !== typed) return { size: cand, raisedFrom: typed };

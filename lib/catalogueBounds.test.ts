@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { runCli } from "./cli";
 import { decodeForm } from "./formUrl";
 import { setField } from "./formEdits";
-import { INITIAL_FORM, formSelectInput, pickSingleUnit } from "./formState";
+import { INITIAL_FORM, formSelectInput, pickOctc, pickOctcSeries, pickSingleUnit } from "./formState";
 import { readSelectorPanel, runSelect, selectionPanelHash } from "./mcp";
 import { commercialTypeExists } from "./typeExists";
 
@@ -187,5 +187,27 @@ describe("#174 a loaded tertiary needs the maker's current", () => {
     expect(JSON.parse(run([...T, "--json"]).out).resolved.throughCurrentA).toBeCloseTo(684.6, 0);
     const said = ["--line", "250MVA 230±8x1.25%/115/33kV YNa0d11 loaded tertiary", "--tap", "neutral"];
     expect(run(said).code).toBe(1);
+  });
+});
+
+describe("#178 Y-D and series-parallel switches have two positions", () => {
+  const duty = { octc: true, iu: 800, conn: "Y", phases: "III" } as const;
+  it.each([["drum", "VIII", 40.5, "3xWLGVIII-800/40.5-4x2A"], ["cage", "VIII", 72.5, "WSLVIII-800/72.5-5x2A"], ["cage", "VI", 72.5, "WSLVI-800/72.5-3x2B"]] as const)(
+    "%s %s", (structure, series, um, model) => {
+      expect(pick({ ...duty, structure, series, um, pos: 2 }).model).toBe(model);
+      for (const pos of [3, 5, 6]) {
+        const r = pick({ ...duty, structure, series, um, pos });
+        expect(r.model).toBeNull();
+        expect(r.errors![0]).toContain(`只有 2 个工作位置，要求 ${pos} 个`);
+      }
+    });
+  it("the untouched ±2 follows the wiring on the page and comes back; typed steps stay", () => {
+    const f = pickOctc(INITIAL_FORM);
+    const viii = pickOctcSeries(f, "VIII");
+    expect([viii.tapPlus, viii.tapMinus, viii.input.positions]).toEqual([1, 0, 2]);
+    expect(formSelectInput(viii).ok).toBe(true);
+    const back = pickOctcSeries(viii, "auto");
+    expect([back.tapPlus, back.tapMinus, back.input.positions]).toEqual([2, 2, 5]);
+    expect(pickOctcSeries({ ...f, tapPlus: 3, tapMinus: 3 }, "VIII").tapPlus).toBe(3);
   });
 });

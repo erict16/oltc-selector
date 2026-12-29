@@ -82,7 +82,7 @@ export function FormPanel({ lang, form, actions, sel, earthRef }: {
   if (octc) {
     add("series", t(lang, "octcSeries"), input.octcSeries ?? "auto", "auto",
       [["auto", t(lang, "auto")], ...OCTC_SERIES_ROMANS.map((r) => [r, t(lang, `octc${r}`)] as [typeof r, string])],
-      (v) => actions.patch("octcSeries", v as SelectInput["octcSeries"]),
+      (v) => actions.setOctcSeries(v as SelectInput["octcSeries"]),
       (input.octcSeries ?? "auto") === "auto" && roman ? `${t(lang, "auto")} · ${roman}` : undefined);
   } else {
     add<SelectInput["regulation"]>("regulation", t(lang, "regulation"), input.regulation, init.input.regulation,

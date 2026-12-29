@@ -25,6 +25,7 @@ import {
   pickPm,
   pickRegulation,
   pickOctc,
+  pickOctcSeries,
   toOltc,
   type FormState,
 } from "@/lib/formState";
@@ -72,6 +73,7 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       pickPhases: (phases: SelectInput["phases"]) => run((f) => pickPhases(f, phases)),
       // 2026-11-04 (r2 UI-2…4): a switch re-maps the read line for the new
       // mode and leaves no ±2 or winding behind.
+      setOctcSeries: (series: SelectInput["octcSeries"]) => run((f) => pickOctcSeries(f, series)),
       setOffCircuit: (octc: boolean) => run(octc ? pickOctc : toOltc),
       setArc: (vacuum: boolean) => run((f) => setArc(f, vacuum)),
       setMounting: (m: SelectInput["mounting"]) => run((f) => setMounting(f, m)),
