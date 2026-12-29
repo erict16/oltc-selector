@@ -76,7 +76,7 @@ describe("D1 OS Imax on the capacity path", () => {
     expect(j.model).toBe("CVIII-350Y/72.5-10191W");
     expect(j.basis?.maxA).toBe(334);
     expect(j.basis?.maxRule).toBe("stated");
-    expect(j.cautions.join()).toContain("限流");
+    expect(j.cautions.join()).toContain("降容量运行");
   });
 
   it("without a stated Imax the full range stays (376.6 A, CMIII-500Y)", () => {
@@ -102,7 +102,7 @@ describe("D1 OS Imax on the capacity path", () => {
     const full = deriveDuty(spec({ mva: 63, tapKv: 115, minusSteps: 9, stepFraction: 0.0178 })).maxA;
     expect(j.basis?.maxA).toBeCloseTo(full, 1);
     expect(full).toBeGreaterThan(316.3);
-    expect(j.cautions.join()).toContain("低于额定电流，已改按计算值");
+    expect(j.cautions.join()).toContain("比额定电流还小，已按计算值");
   });
 
   it("a stated Imax far above the full range is used, with a data caution", () => {
@@ -179,7 +179,7 @@ describe("D5 variable flux on autotransformers", () => {
 
   it("names the limit when the type is within 6 % of it", () => {
     const tight = "--mva 40 --kind auto --hv 220 --mv 115 --tap junction --pm 8 --step-pct 2.5";
-    expect(cliJson(tight).cautions).toContain("自耦变额定档级电压 3175 V，最大档超过 3300 V 时本型号不够。");
+    expect(cliJson(tight).cautions).toContain("额定档的级电压约 3175 V；其他档若超过 3300 V，本型号不够用，请用分接表核对。");
     expect(cliJson(`${tight} --ust 3175`).cautions.join()).not.toContain("自耦变额定档级电压");
   });
 

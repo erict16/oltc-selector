@@ -215,7 +215,7 @@ const zh: Dict = {
   lineW_second_range: "{kv} kV {range} 是第二个调压绕组：用于无载开关",
   lineW_off_circuit_line: "该行只提到无载分接开关：按无载开关选型",
   lineW_largest_mva: "有多个容量：按最大 {mva} MVA 选",
-  lineW_mid_winding: "调压在绕组中部：按线端选，对地绝缘按 OS 取",
+  lineW_mid_winding: "调压在绕组中部：按线端选，对地绝缘按订货规范取",
   lineW_quantity: "3 × {mva} MVA 按三台 {mva} MVA 三相变读：请确认不是单相组",
   lineW_earth_li: "对地绝缘 LI {li} kV 未用于选型：请按它设定对地 Um",
 };

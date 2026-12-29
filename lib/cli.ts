@@ -1665,7 +1665,7 @@ function basisLineZh(d: DutyBasis): string {
 /** Keep the reason factual: the lower class can exist but fail LI, AC,
  * internal insulation or another constraint. Several classes may be skipped. */
 export function classChangeNote(from: number, to: number, en: boolean, notes: string[]): string | null {
-  if (to <= from + 0.01 || notes.some((c) => /stepped up to Um|next class|上一级|下一级|自动上靠/.test(c))) return null;
+  if (to <= from + 0.01 || notes.some((c) => /stepped up to Um|next class|上一级|下一级|自动提高到/.test(c))) return null;
   return en
     ? `For this duty, stepped up to Um ${to} kV from ${from} kV.`
     : `按本工况要求，开关设备电压已从 ${from} kV 上调至 ${to} kV。`;

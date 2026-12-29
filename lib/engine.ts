@@ -1462,7 +1462,7 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           const from = nearestUm(input.umKv, s.umKv);
           if (from != null && att.um > from + 0.1) {
             cautionsEn.push(`No ${from} kV catalogue model covers this duty; stepped up to Um ${att.um} kV.`);
-            cautionsZh.push(`${from} kV 级没有满足此工况的型号，开关设备电压已自动上靠到 ${att.um} kV。`);
+            cautionsZh.push(`${from} kV 级没有满足此工况的型号，开关设备电压已自动提高到 ${att.um} kV。`);
           }
         }
         if (s.id === "sv" && att.um > 40.5 + 0.1) {
@@ -1591,7 +1591,7 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
 
         if (current > input.throughCurrentA + 0.5) {
           warningsEn.push(`Through-current rounded up to ${current} A.`);
-          warningsZh.push(`通过电流已上靠至 ${current} A。`);
+          warningsZh.push(`额定电流取上一档 ${current} A。`);
         }
         const earthFloor = familyEarthCoveringUms(s, input)[0];
         const coveringUm = nearestUm(Math.max(input.umKv, earthFloor ?? 0), s.umKv);
@@ -1606,14 +1606,14 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           );
         } else if (att.um > input.umKv + 0.1) {
           warningsEn.push(`Um rounded up to ${att.um} kV.`);
-          warningsZh.push(`开关设备电压已上靠至 ${att.um} kV。`);
+          warningsZh.push(`开关设备电压取上一级 ${att.um} kV。`);
         }
 
         warningsEn.push(
           "Indicative selection from published technical data. Final OS requires engineering confirmation.",
         );
         warningsZh.push(
-          "依据公开技术样本的选型建议。最终 OS 须工程确认。",
+          "依据公开技术样本的选型建议。下单前须经工程确认。",
         );
 
         const maxStepVoltageV = octc

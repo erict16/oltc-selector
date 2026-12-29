@@ -445,7 +445,7 @@ describe("off circuit, 10 kV winding, 7 positions and more", () => {
     const r = formSelectInput(f);
     const first = r.ok ? selectOltc(r.input).results[0] : undefined;
     expect(first?.model).toBe("WSLIV-1600Y/72.5-8x7D");
-    expect(first?.cautionsZh.join()).toContain("已自动上靠到 72.5 kV");
+    expect(first?.cautionsZh.join()).toContain("已自动提高到 72.5 kV");
   });
   it("a class that fits at Um 12 stays there", () => {
     const f = commitRange(setField(setVoltageKv(pickOctc(INITIAL_FORM), 10), "transformerMva", 10), 3, 3, 2.5);

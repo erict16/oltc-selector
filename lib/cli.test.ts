@@ -518,7 +518,7 @@ describe("oltc CLI checker regressions", () => {
 
   it("says when a stated Ust below the derived one is not used", () => {
     expect(capture(["--mva", "25", "--kv", "110", "--tap", "neutral", "--ust", "300", "--no-update-check"]).out).toContain(
-      "低于计算值，已改按",
+      "低于计算值，已按",
     );
   });
 });

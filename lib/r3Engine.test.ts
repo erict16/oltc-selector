@@ -75,7 +75,7 @@ describe("ENGINE-5 a contact written with its grade letter is read", () => {
 });
 
 describe("ENGINE-6 OCTC auto falls back to the covering Ums when the duty Um has no row", () => {
-  const caution = "40.5 kV 级没有满足此工况的型号，开关设备电压已自动上靠到 72.5 kV。";
+  const caution = "40.5 kV 级没有满足此工况的型号，开关设备电压已自动提高到 72.5 kV。";
   it.each([
     ["--mva 6.3 --kv 36.75 --tap neutral --winding star --octc --pm 4 --step-pct 2.5", "WSLIV-600Y/72.5-10x9D"],
     ["--mva 16 --kv 35 --tap line --winding delta --octc --pm 4 --step-pct 1.25", "WSLIV-600D/72.5-10x9D"],
@@ -160,7 +160,7 @@ describe("ENGINE-8 the lowest-tap current is not capped at −45%", () => {
     const cur = Number(top.match(/-(\d+)\//)?.[1]);
     expect(cur).toBeGreaterThanOrEqual(600);
     expect(r.out).toContain("最低档 519.2 A");
-    expect(r.out).toContain("负分接范围 48% 偏大，最低档电流达 519.2 A，请核对 OS。");
+    expect(r.out).toContain("负分接范围 48% 偏大，最负分接电流达 519.2 A，请核对订货表。");
   });
 
   const spec = (o: Partial<TransformerSpec>): TransformerSpec => ({
