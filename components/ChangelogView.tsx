@@ -67,6 +67,7 @@ function withCode(text: string) {
     if (link) {
       return (
         <a key={`l${si}`} href={link[2]} target="_blank" rel="noreferrer" className="log-link">
+          {link[2]!.startsWith(ISSUES) ? <GitHubMark /> : null}
           {link[1]}
         </a>
       );
@@ -389,27 +390,29 @@ function Activity({ lang, releases }: { lang: Lang; releases: Release[] }) {
   );
 }
 
-/** The lead of a note. With an issue it links there, GitHub's mark in place of the dot (2026-12-29 Eric). */
-function NoteLead({ issue, children }: { issue?: string; children: string }) {
-  const lead = <strong className="log-lead">{children}</strong>;
-  if (!issue) return lead;
+/** The issue a fix came from: GitHub's mark and the number, after the note (2026-12-29 Eric). */
+function IssueTag({ issue }: { issue: string }) {
   return (
-    <a className="log-issue" href={`${ISSUES}${issue}`} target="_blank" rel="noreferrer" title={`GitHub #${issue}`}>
-      <GitHubMark />
-      {lead}
-    </a>
+    <>
+      {" "}
+      <a className="log-issue" href={`${ISSUES}${issue}`} target="_blank" rel="noreferrer">
+        <GitHubMark />#{issue}
+      </a>
+    </>
   );
 }
 
-/** Highlight a short lead-in hook before `：` (zh) or ` — ` (Latin) for fast scanning. "#165 " before it names its issue. */
+/** Highlight a short lead-in hook before `：` (zh) or ` — ` (Latin) for fast scanning. "#165 " in front names the note's issue. */
 function renderNoteLine(item: string) {
   const [, issue, line] = /^(?:#(\d+) )?(.*)$/s.exec(item)!;
+  const tag = issue ? <IssueTag issue={issue} /> : null;
   const zhAt = line.indexOf("：");
   if (zhAt > 0 && zhAt <= 14) {
     return (
       <>
-        <NoteLead issue={issue}>{line.slice(0, zhAt + 1)}</NoteLead>
+        <strong className="log-lead">{line.slice(0, zhAt + 1)}</strong>
         {withCode(line.slice(zhAt + 1))}
+        {tag}
       </>
     );
   }
@@ -417,13 +420,19 @@ function renderNoteLine(item: string) {
   if (dashAt > 0 && dashAt <= 38) {
     return (
       <>
-        <NoteLead issue={issue}>{line.slice(0, dashAt)}</NoteLead>
+        <strong className="log-lead">{line.slice(0, dashAt)}</strong>
         {" — "}
         {withCode(line.slice(dashAt + 3))}
+        {tag}
       </>
     );
   }
-  return withCode(line);
+  return (
+    <>
+      {withCode(line)}
+      {tag}
+    </>
+  );
 }
 
 function ReleaseEntry({ rel, lang }: { rel: Release; lang: Lang }) {
