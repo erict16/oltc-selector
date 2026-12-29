@@ -112,6 +112,8 @@ export interface FormState {
   stepStated?: boolean;
   /** 调压方式 to put back on leaving 无载 (OCTC runs linear, as the CLI). */
   oltcRegulation: Regulation;
+  /** The on-load steps and step % to put back with it, when the page laid the off-circuit preset. */
+  oltcRange: ParsedTapRange | null;
 }
 
 const DEFAULT_INPUT: SelectInput = {
@@ -166,6 +168,7 @@ export const INITIAL_FORM: FormState = {
   market: "",
   lineRead: null,
   oltcRegulation: "reversing",
+  oltcRange: null,
 };
 
 /** Brochure (±N, mid) geometry for a SelectInput patch. */
@@ -186,6 +189,10 @@ export const supportsSelectorGrade = (f: Pick<FormState, "input">): boolean =>
   (f.input.dutyKind ?? "oltc") !== "octc" &&
   f.input.preferStructure !== "compound" &&
   f.input.mounting === "in_tank";
+/** An off-circuit cage (WSL / WDL) comes in sizes A / B / D / E; a drum has none. */
+export const CAGE_SIZES = ["A", "B", "D", "E"] as const;
+export const supportsCageSize = (f: Pick<FormState, "input">): boolean =>
+  f.input.dutyKind === "octc" && f.input.preferStructure !== "drum" && f.input.mounting === "in_tank";
 const isLinear = (f: FormState): boolean => isOctc(f) || f.input.regulation === "linear";
 /** The +/− range drives the duty only while its selects are on screen. */
 const rangeLive = (f: FormState): boolean => isLinear(f) || !f.pm;
@@ -302,12 +309,15 @@ export function formSelectInput(f: FormState): FormSizing {
   if (!d.ok) return { ok: false, duty: d };
   const ust = d.stepV != null && d.stepV > 0 ? d.stepV : null;
   const octc = isOctc(f);
+  const cage = supportsCageSize(f) ? CAGE_SIZES.find((g) => g === f.input.selectorSize) : undefined;
   const sized: SelectInput = {
     ...f.input,
+    // A size asks for a cage, as a grade asks for a combined switch.
+    ...(cage ? { preferStructure: "cage" as const } : {}),
     // 2026-12-18 Eric: 绕组绝缘水平 offers B / C / D / DE again, beside 自动
     // and 填耐压值 (2026-12-11 had dropped the hand pick, #109). A grade below
     // the Um default is kept with a caution, as the CLI's --grade.
-    selectorSize: supportsSelectorGrade(f) ? (f.input.selectorSize ?? "auto") : "auto",
+    selectorSize: supportsSelectorGrade(f) ? (f.input.selectorSize ?? "auto") : (cage ?? "auto"),
     // Drop hidden withstand fields (e.g. from stale links) so they never apply silently.
     ...(octc ? NO_A1_INSULATION : {}),
     ...(octc || f.input.regulation !== "coarse_fine" ? NO_COARSE_INSULATION : {}),
@@ -584,11 +594,40 @@ export function toOctc(f: FormState): FormState {
   };
 }
 
+/** What an off-circuit job starts from: five positions, ±2 × 2.5 % (2026-12-29 Eric: 选一个比较 popular 的 preset). */
+export const OCTC_PRESET = { steps: 2, pct: 2.5 } as const;
+
+/**
+ * 无载 picked on the page. The on-load steps never come along: ±9 and more is
+ * past every off-circuit type (17 positions), so the switch gave no type. The
+ * preset is in force, not a display: the current is that of its −5 % tap.
+ */
+export function pickOctc(f: FormState): FormState {
+  if (isOctc(f)) return f;
+  const { steps, pct } = OCTC_PRESET;
+  const own = {
+    plus: f.tapPlus,
+    minus: f.tapMinus,
+    positions: f.input.positions ?? f.tapPlus + f.tapMinus + 1,
+    stepPercent: f.stepPercentPct > 0 ? f.stepPercentPct / 100 : null,
+  };
+  return { ...commitRange({ ...toOctc(f), stepPercentPct: pct }, steps, steps, pct), oltcRange: own };
+}
+
 /** 有载: put back the on-load 调压方式 and range. */
-export function toOltc(f: FormState): FormState {
-  if (!isOctc(f)) return f;
+export function toOltc(from: FormState): FormState {
+  if (!isOctc(from)) return from;
+  const own = from.oltcRange;
+  const f: FormState = !own ? from : {
+    ...from,
+    tapPlus: own.plus,
+    tapMinus: own.minus,
+    tapRange: from.pm ? null : own,
+    stepPercentPct: own.stepPercent == null ? 0 : Math.round(own.stepPercent * 1e6) / 1e4,
+    oltcRange: null,
+  };
   const next = withRange(f, rangeToOltc(f, f.oltcRegulation));
-  return { ...next, input: { ...next.input, dutyKind: "oltc", octcContact: undefined, preferStructure: "auto" } };
+  return { ...next, input: { ...next.input, dutyKind: "oltc", octcContact: undefined, preferStructure: "auto", selectorSize: "auto" } };
 }
 
 /** +/− selects (and a step % change while they drive the duty). */

@@ -163,7 +163,7 @@ export function gradeCautions(input: SelectInput, um: number,
       `Selector grade automatically raised from ${gradePick.raisedFrom} to ${selectorSize} to meet the insulation requirements.`,
     );
     cautionsZh.push(
-      `选择器等级已按绝缘要求自动由 ${gradePick.raisedFrom} 级升为 ${selectorSize} 级。`,
+      `分接选择器等级已按绝缘要求自动由 ${gradePick.raisedFrom} 级升为 ${selectorSize} 级。`,
     );
   }
   // 2026-11-04 r3 ENGINE-10: the class caution only for the class step; a
@@ -174,7 +174,7 @@ export function gradeCautions(input: SelectInput, um: number,
     cautionsEn.push(
       `Selector grade automatically raised to ${selectorSize} for a tapped winding of 330 kV class or above.`,
     );
-    cautionsZh.push(`调压绕组为 330 kV 级及以上，选择器等级已自动上调为 ${selectorSize} 级。`);
+    cautionsZh.push(`调压绕组为 330 kV 级及以上，分接选择器等级已自动上调为 ${selectorSize} 级。`);
   } else if (
     gradeAuto &&
     classBump &&
@@ -196,7 +196,7 @@ export function gradeCautions(input: SelectInput, um: number,
       `Selector grade automatically set to ${selectorSize} per Turkish 110 kV neutral practice (grade ${umDefault} also meets the duty).`,
     );
     cautionsZh.push(
-      `按土耳其 110 kV 级惯例，选择器等级已自动取 ${selectorSize} 级（${umDefault} 级也满足）。`,
+      `按土耳其 110 kV 级惯例，分接选择器等级已自动取 ${selectorSize} 级（${umDefault} 级也满足）。`,
     );
   }
   // 2026-11-04 r2 ENGINE-1: a grade below the Um default rests on the stated values.
@@ -222,7 +222,7 @@ export function gradeCautions(input: SelectInput, um: number,
       `Manually selected selector grade ${selectorSize} is below the standard grade ${umDefault} for Um ${um} kV.`,
     );
     cautionsZh.push(
-      `选择器等级 ${selectorSize} 级为手动指定，低于开关设备电压 ${um} kV 常规的 ${umDefault} 级。`,
+      `分接选择器等级 ${selectorSize} 级为手动指定，低于开关设备电压 ${um} kV 常规的 ${umDefault} 级。`,
     );
   }
   return { en: cautionsEn, zh: cautionsZh, trRaise, fromUm: !!gradePick && gradeAuto && selectorSize === umDefault };

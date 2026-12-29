@@ -1446,6 +1446,28 @@ export function wsgInternalWithstand(
   return { a, b };
 }
 
+/**
+ * a and b of an off-circuit type as its brochure's Table 3 gives them, for the
+ * check of a type and for the result card. Null where the table has no figure
+ * (a cage at Um 40.5, 145 or 363): never filled in from a neighbouring class.
+ */
+export function octcInternalWithstand(p: {
+  cage: boolean;
+  size?: SelectorSize;
+  contact: string;
+  um: number;
+  conn: "Y" | "D";
+  currentA: number;
+  roman: string;
+}): { a: { pf: number; li: number } | null; b: { pf: number; li: number } | null } | null {
+  if (!p.cage) return wsgInternalWithstand(p.um, p.conn);
+  if (!p.size) return { a: null, b: null };
+  return {
+    a: wslAcrossTapWithstand(p.size, wslOperatingPositions(p.contact), p.um, p.currentA, p.roman),
+    b: wslPhaseBWithstand(p.um, p.conn, p.roman, p.size),
+  };
+}
+
 const WSL_CAGE_ORDER: SelectorSize[] = ["A", "B", "D", "E"];
 
 /**

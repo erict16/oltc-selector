@@ -222,4 +222,6 @@ export interface SelectOutput {
   results: ModelResult[];
   errorsEn: string[];
   errorsZh: string[];
+  /** With no type: the highest rating of the allowed families on each load that rules them all out. */
+  limits?: { current?: number; ust?: number; kva?: number };
 }

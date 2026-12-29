@@ -1,10 +1,8 @@
 import { compareInsulation, type Limits } from "./insulationReview";
 import {
   SERIES,
-  wsgInternalWithstand,
-  wslAcrossTapWithstand,
+  octcInternalWithstand,
   wslOperatingPositions,
-  wslPhaseBWithstand,
   a1Withstand,
   earthInsulationFor,
   fixedInternalInsulation,
@@ -116,7 +114,7 @@ const purposes: Record<Lang, string[]> = {
     "确定开关装在哪、流过多大电流",
     "核对每一档是否超限",
     "定开关对地 Um 等级",
-    "定选择器等级 B/C/D",
+    "定分接选择器等级 B/C/D",
     "核对过载能力",
     "确认档数能否接出",
     "核对短路耐受",
@@ -254,13 +252,10 @@ export function reviewDuty(
     }
   }
   if (octc) {
-    const conn = p.connection === "D" ? "D" : "Y";
-    const size = p.selectorSize as SelectorSize;
-    const octcLimits = cage ? {
-      a: size ? wslAcrossTapWithstand(size, wslOperatingPositions(p.tapCode), p.umKv, p.currentA, p.phases) : null,
-      b: size ? wslPhaseBWithstand(p.umKv, conn, p.phases, size) : null,
-    } : wsgInternalWithstand(p.umKv, conn);
-    Object.assign(limits, octcLimits);
+    Object.assign(limits, octcInternalWithstand({
+      cage, size: p.selectorSize as SelectorSize | undefined, contact: p.tapCode, um: p.umKv,
+      conn: p.connection === "D" ? "D" : "Y", currentA: p.currentA, roman: p.phases,
+    }));
   }
 
   const insulation = compareInsulation(i, multi, limits, opts.statedInput);

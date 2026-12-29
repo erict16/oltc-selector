@@ -51,8 +51,10 @@ export function patchInput<K extends keyof SelectInput>(
   if (k === "connection" && f.voltageMode === "winding") input.umKv = 0;
   // A different construction or wiring scheme starts a new contact arrangement.
   if ((k === "preferStructure" || k === "octcSeries") && f.input[k] !== v) input.octcContact = undefined;
-  // Compound switches carry no selector grade: clear it when the control hides.
-  if (k === "preferStructure" && v === "compound") input.selectorSize = "auto";
+  // Compound switches carry no selector grade, drums no cage size: clear it when the control hides.
+  if (k === "preferStructure" && (v === "compound" || v === "drum")) input.selectorSize = "auto";
+  // The size picked here replaces the letter a stated contact came with (12x11D).
+  if (k === "selectorSize" && input.octcContact) input.octcContact = input.octcContact.replace(/[a-e]$/i, "");
   return { ...f, input };
 }
 

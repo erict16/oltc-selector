@@ -229,7 +229,7 @@ describe("ENGINE-10 a stress step above the 330 kV-class step is named", () => {
   it("LI 500 gives DE with the stress caution, not the class caution", () => {
     const r = cli(args(`${argv} --across-li 500`));
     expect(r.out.split(/\r?\n/)[0]).toBe("SHZVIII-400Y/126DE-14273G");
-    expect(r.out).not.toContain("选择器等级上调一级为 DE");
+    expect(r.out).not.toContain("分接选择器等级上调一级为 DE");
     expect(r.out).toContain("选择器按给定的调压绕组间耐压定为 DE 级，330 kV 级已上调为 D 级。");
   });
 
@@ -250,7 +250,7 @@ describe("ORDERS-11 Turkish 110 kV-class star neutrals take 72.5C (buyer practic
     const input = cliToSelectInput(parseCliArgs([...args(tr154), "--no-update-check"]));
     const top = selectOltc({ ...input, market: "TR" }).results[0]!;
     expect(top.model).toBe("CM2III-500Y/72.5C-14273G");
-    expect(top.cautionsZh.join("\n")).toContain("按土耳其 110 kV 级惯例，选择器等级已自动取 C 级（B 级也满足）。");
+    expect(top.cautionsZh.join("\n")).toContain("按土耳其 110 kV 级惯例，分接选择器等级已自动取 C 级（B 级也满足）。");
   });
 
   it("no market stays 72.5B", () => {

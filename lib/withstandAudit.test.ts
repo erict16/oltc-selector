@@ -57,7 +57,7 @@ describe("withstand explanations", () => {
     const panel = readSelectorPanel({ web: webHashFromArgv(selectArgv(a)) });
     for (const r of [runSelect(a), panel]) {
       expect(r.cautions).toEqual(expect.arrayContaining([expect.stringMatching(/40\.5.*72\.5/)]));
-      expect(JSON.stringify(r)).not.toMatch(/没有 40\.5 kV 等级|定选择器等级/);
+      expect(JSON.stringify(r)).not.toMatch(/没有 40\.5 kV 等级|定分接选择器等级/);
     }
   });
   it("does not invent an assumed neutral level for an out-of-table requirement", () => {

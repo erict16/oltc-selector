@@ -119,6 +119,7 @@ const TOP: TopSpec = {
   market: ["mk", text(/^[A-Z]{0,3}$/)],
   stepStated: ["ss", optional(bool)],
   oltcRegulation: ["or", REGULATION],
+  oltcRange: ["olr", tapRange],
 };
 
 /** Input fields the page can change. The engine-side ones are derived on every render. */

@@ -75,7 +75,7 @@ describe("a hand pick that changes the type says why", () => {
     const f = size(INITIAL_FORM, "C");
     const free = first(INITIAL_FORM);
     expect(free.selectorSize).toBe("");
-    expect(replacedNotes("zh", f, first(f), free)).toEqual(["复合式没有选择器等级，指定 C 级后改选组合式。"]);
+    expect(replacedNotes("zh", f, first(f), free)).toEqual(["复合式没有分接选择器等级，指定 C 级后改选组合式。"]);
     expect(replacedNotes("zh", INITIAL_FORM, free, null)).toEqual([]);
   });
   it("a Um the type is not made at", () => {

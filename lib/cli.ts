@@ -1398,7 +1398,7 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
     const parts = [(li ?? 0) > 0 ? `LI ${li}` : "", (ac ?? 0) > 0 ? `AC ${ac}` : ""].filter(Boolean);
     if (parts.length && !unused.includes(name)) items.push(`${name} ${parts.join(" / ")} kV`);
   }
-  if (args.grade) items.push(`选择器等级=${args.grade}（指定）`);
+  if (args.grade) items.push(`分接选择器等级=${args.grade}（指定）`);
   const phases = `相数=${args.phases}${mark("phases")}`;
   if (args.octc) {
     if (args.positions != null) {
@@ -1523,8 +1523,8 @@ const ASSUMPTION_EN: Array<[RegExp | string, string]> = [
   ["开关在绕组中部", "tap at mid-winding"],
   ["开关在", "tap at "],
   ["绕组中部", "mid-winding"],
-  [/^选择器等级=([A-Z]+)\s*（指定）$/, "selector grade=$1 (specified)"],
-  ["选择器等级=", "selector grade="],
+  [/^分接选择器等级=([A-Z]+)\s*（指定）$/, "selector grade=$1 (specified)"],
+  ["分接选择器等级=", "selector grade="],
   ["（指定）", " (specified)"],
   ["自耦变", "autotransformer"],
   ["双绕组", "two-winding"],

@@ -665,7 +665,7 @@ function noFitReasons(
   families: SeriesDef[],
   input: SelectInput,
   tap: TapFields,
-): { en: string[]; zh: string[] } | null {
+): { en: string[]; zh: string[]; limits?: SelectOutput["limits"] } | null {
   const misses = families
     .map((s) => familyMiss(s, input, tap))
     .filter((m): m is FamilyMiss => m != null);
@@ -679,11 +679,13 @@ function noFitReasons(
   ).filter((ax, _, all) => !(ax === "kva" && all.includes("current"))); // kVA follows from I
   if (everywhere.length) {
     const scope = limitScope(input);
+    const limits: NonNullable<SelectOutput["limits"]> = {};
     for (const ax of everywhere.slice(0, 2)) {
       const blocks = misses
         .map((m) => ({ m, b: m.blocks.find((b) => b.axis === ax)! }))
         .sort((x, y) => y.b.limit - x.b.limit || x.m.s.rank - y.m.s.rank);
       const ceiling = blocks[0].b;
+      if (ax === "current" || ax === "ust" || ax === "kva") limits[ax] = ceiling.limit;
       // Families that share a code-level ceiling (35 positions) are listed together.
       const label =
         ax === "current" || ax === "kva"
@@ -695,7 +697,7 @@ function noFitReasons(
       en.push(line.en);
       zh.push(line.zh);
     }
-    return { en, zh };
+    return { en, zh, limits };
   }
 
   const ranked = [...misses].sort(
@@ -888,8 +890,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
         ],
         errorsZh: [
           compound
-            ? `复合式没有选择器等级：把等级 ${input.selectorSize} 改回自动，或把开关结构改为组合式。`
-            : `当前安装方式/介质下没有带选择器等级的型号：把等级 ${input.selectorSize} 改回自动。`,
+            ? `复合式没有分接选择器等级：把等级 ${input.selectorSize} 改回自动，或把开关结构改为组合式。`
+            : `当前安装方式/介质下没有带分接选择器等级的型号：把等级 ${input.selectorSize} 改回自动。`,
         ],
       };
     }
@@ -1296,7 +1298,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           }
           if (selectorSize === "DE" || selectorSize === "E") {
             review.push(`selector grade ${selectorSize}`);
-            reviewZh.push(`选择器 ${selectorSize} 级`);
+            reviewZh.push(`分接选择器 ${selectorSize} 级`);
           }
           if (att.um >= 300) {
             review.push(`Um ${att.um} kV`);
@@ -1373,7 +1375,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
           cautionsEn.push(
             `${s.code} does not use a selector grade; specified ${names} insulation was not checked and requires engineering confirmation.`,
           );
-          cautionsZh.push(`${s.code} 没有选择器等级，给定的 ${names} 绝缘没有校验，请工程师确认。`);
+          cautionsZh.push(`${s.code} 没有分接选择器等级，给定的 ${names} 绝缘没有校验，请工程师确认。`);
         }
 
         const dutyA = formatDutyA(input.throughCurrentA);
@@ -1700,7 +1702,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
       }
     }
     if (why) {
-      return { ok: false, results: [], errorsEn: why.en, errorsZh: why.zh };
+      return { ok: false, results: [], errorsEn: why.en, errorsZh: why.zh, limits: why.limits };
     }
     const noGradeOnly = !wantOctc && candidates.every((s) => !s.usesSelectorSize);
     return {
@@ -1725,9 +1727,9 @@ export function selectOltc(input: SelectInput): SelectOutput {
           : noGradeOnly && acrossTapShort
           ? "给定的内部绝缘要求超出满足此工况的开关样本上限。请联系工程。"
           : acrossTapShort && moreStated
-          ? "给定的绝缘要求（a / b / c1 / c2）超出满足此工况的所有选择器等级。请联系工程。"
+          ? "给定的绝缘要求（a / b / c1 / c2）超出满足此工况的所有分接选择器等级。请联系工程。"
           : acrossTapShort
-          ? "调压绕组间绝缘超出满足此工况的所有选择器等级。请联系工程。"
+          ? "调压绕组间绝缘超出满足此工况的所有分接选择器等级。请联系工程。"
           : a1Short
           ? `给定的调压级间（a1）耐压 雷电 ${a1LiNeed || "–"} / 工频 ${a1PfNeed || "–"} kV 超出满足此工况的开关样本值。请联系工程。`
           : "参数超出目录范围（电流、Um、级电压或档位数）。",
