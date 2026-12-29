@@ -100,20 +100,21 @@ export const form = css`
 .form-unit { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; color: var(--color-muted); pointer-events: none; }
 
 /* Light grey until a distance is in hand: it explains the names, it is not what is read. */
-.insul-ground { display: grid; grid-column: 1; place-items: center; margin-block: calc((var(--row) - var(--field)) / 2); padding: 0 6px 3px; border-radius: 12px; background: var(--surface-2); }
-.insul-sketch { position: relative; display: block; width: auto; max-width: 100%; height: auto; overflow: visible; }
+.insul-ground { display: grid; grid-column: 1; place-items: center; margin-block: calc((var(--row) - var(--field)) / 2); padding: 0 6px 3px; border-radius: 12px; background: color-mix(in srgb, var(--color-paper) 70%, var(--surface)); }
+/* The winding leads, its dimensions stand back, the letters read first. */
+.insul-sketch { --wire: color-mix(in srgb, var(--icon-soft) 72%, var(--control-hover-line)); position: relative; display: block; width: auto; max-width: 100%; height: auto; overflow: visible; }
 .insul-sketch path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.insul-sketch :is(.coil, .tap path, .ink, .node) { stroke: var(--control-hover-line); stroke-width: 1.35; }
-.insul-sketch .node { fill: var(--surface-2); }
-.insul-sketch .tap circle { fill: var(--control-hover-line); }
+.insul-sketch :is(.coil, .tap path, .ink, .node) { stroke: var(--wire); stroke-width: 1.35; }
+.insul-sketch .node { fill: none; }
+.insul-sketch .tap circle { fill: var(--wire); }
 .insul-sketch .goes-on { stroke-dasharray: 2 4; }
-.insul-sketch .hatch { stroke: var(--icon-soft); stroke-width: 0.8; opacity: 0.55; }
+.insul-sketch .hatch { stroke: var(--control-hover-line); stroke-width: 0.8; }
 .insul-sketch text { fill: var(--color-muted); font-size: 0.6875rem; }
 .insul-sketch .phases { pointer-events: none; }
-.insul-sketch .dim { color: var(--icon-soft); cursor: pointer; }
+.insul-sketch .dim { color: var(--control-hover-line); cursor: pointer; }
 .insul-sketch .reach { fill: transparent; }
 .insul-sketch .line { stroke: currentColor; stroke-width: 0.9; vector-effect: non-scaling-stroke; }
-.insul-sketch .ext { stroke: currentColor; stroke-width: 0.8; opacity: 0.5; }
+.insul-sketch .ext { stroke: currentColor; stroke-width: 0.8; opacity: 0.7; }
 .insul-sketch .tip { fill: currentColor; }
 .insul-sketch .tap .halo { fill: var(--color-accent); opacity: 0; }
 .insul-sketch .lit { stroke: var(--color-accent); stroke-width: 1.4; stroke-dasharray: 0 0.5 0 0.5; stroke-linecap: butt; vector-effect: none; opacity: 0; }
