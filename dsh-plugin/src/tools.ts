@@ -18,6 +18,7 @@ import {
   explainType,
   readSelectorPanel,
   runSelect,
+  ANSWER_RULES,
   SELECT_DESCRIPTION,
   SELECT_SHAPE,
   selectionPanelHash,
@@ -92,7 +93,7 @@ function forModel(value: Json): Json {
 
 export const selectTool = defineTool({
   name: "select_tap_changer",
-  description: `${SELECT_DESCRIPTION} ${NAMING_LINE}`,
+  description: `${SELECT_DESCRIPTION} ${ANSWER_RULES} ${NAMING_LINE}`,
   parameters: jsonSchema(SELECT_SHAPE),
   output: {
     schema: { type: "object" },

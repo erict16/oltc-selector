@@ -84,7 +84,7 @@ export const SELECT_SHAPE = {
   mid: z.union([z.literal(1), z.literal(3)]).describe("Mid positions of the W/G diagram (3 as in 10193W, 1 as in 10191W). Leave it out unless the spec names the diagram or the positions.").optional(),
   conn: z.enum(["Y", "D"]).describe("Switch at the star point (Y) or line end / delta (D). iu path ONLY — never combine with tap or mva (use tap instead).").optional(),
   phases: z.enum(["I", "II", "III"]).describe(
-      "Phases to cover (II: two-phase, e.g. V/v traction). For a bank of three single-phase switches use III and keep 3x in the proposed type. It does not make the transformer single-phase: for a single-phase transformer write \"single-phase\" in line with the line-to-line kV, e.g. \"75MVA 230/√3±8x1.25%/13.8kV single-phase\".",
+      "Phases to cover (II: two-phase, e.g. V/v traction). One three-phase transformer is III, also when three single-phase switches cover it (3x…). Single-phase transformers, also three in a bank, take one single-phase switch each: leave this out and write \"single-phase\" in line with the line-to-line kV, e.g. \"75MVA 230/√3±8x1.25%/13.8kV single-phase\".",
     ).optional(),
   tertiary_loaded: z.boolean().describe("Set true for a loaded tertiary on a neutral-end autotransformer. Supply maker worst-tap current as os_imax.").optional(),
   octc: z.boolean().describe("Off-circuit (de-energized) tap changer instead of on-load.").optional(),
@@ -419,22 +419,27 @@ function outsideDuty(lang: Lang) {
   };
 }
 
-const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selector ${APP_VERSION}). No prices.
-Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
-When dataWarnings is present, highlight every item first and tell the user the customer-supplied parameters may be wrong before relying on the type.
-When status is outside, never recommend the reference model. Report the failed checks and request confirmation. When status is unresolved, show the scenarios and ask for missing data. Never guess a tap or issue a type. For a proposed type pass duty to explain_type and report dataWarnings, cautions, review.pending, failures and wiring exceptions. Otherwise give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Do not write out formulas, calculation steps, or web links yourself. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
-Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
-Names follow the language, as on the web page: in Chinese (lang zh) the domestic name first with the export name in brackets, e.g. VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）; in English (lang en) the export name first with the domestic name in brackets, e.g. CV2III-350Y/72.5-10193W (domestic VCV-GIII-350Y/72.5-10193W). model is the first name; modelDomestic and modelExport give both. A type with only one name has one name (modelDomestic null); do not report that as missing. Never ask whether the job is domestic or export. Alternatives need only the first name. Set naming only when the user asks for the other name first.
-型号名字和网页版一致：中文对话国内型号在前、出口型号放括号里，例如 VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）；英文对话出口型号在前。只有一个名字的型号就给一个。不要问是国内还是出口项目。备选型号只给第一个名字。用户要求另一个名字在前时才设 naming。
-选型结果必须连同 why、cautions（须注意）、assumptions（假定）一起告诉用户；若返回 dataWarnings（客户数据疑误），必须第一时间醒目提醒用户核实客户参数是否填错；有 umChoices 时列出各 Um 档型号。不要自己写公式、计算过程或附带网页链接。不要自己编型号。`;
+/** How to judge a result and put it to the user. Hosts without the skill (DeepSeek Harness, plain MCP) get it here. */
+export const ANSWER_RULES =
+  "Judging: dataWarnings come first, the customer's own figures may be wrong. conditional: it fits the data given, name what was not checked. " +
+  "verify_wiring: a candidate only, the winding diagram must be confirmed first. unresolved: the data conflict or the switch position is open; give no type, show both sides and ask. " +
+  "outside: the type asked about does not fit, say what fails; if every load passes, the construction, phases, connection or positions differ, so check you passed them correctly. " +
+  "No type because a limit is exceeded is the answer: never change the customer's data, lower a requirement or drop a value to get a type. Insulation marked missing was not checked: never say it meets. " +
+  "Answering: plain words and whole sentences in the user's language, as one engineer to another. The type, then why it fits (what the job needs against what the switch can take), " +
+  "what was assumed and what the type becomes if that is wrong (umChoices), every caution (merge, never drop), and what the customer still has to send. " +
+  "Ordinary defaults go in one short line. Do not show parameter names, field names, status words or the raw list of assumptions; no formulas, web links or prices. End with the disclaimer.";
+
+/** Claude Code cuts a server's instructions at 2 KB, so keep this under 2000 characters (a test). */
+export const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (oltc-selector ${APP_VERSION}). select_tap_changer picks a type from the transformer duty; explain_type reads a type or, with duty, checks it. Never make up a type, and never guess where the switch sits.
+${ANSWER_RULES}
+Errors name the CLI flag: --earth-um is the parameter earth_um.
+Names: in Chinese the domestic name first, VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）; in English the export name first, with (domestic …). modelDomestic null means the type has one name. Alternatives need only the first name. Never ask domestic or export; set naming only when the user wants the other name first.`;
 
 export const SELECT_DESCRIPTION =
   "Pick the smallest catalogue on-load (OLTC) or off-circuit (OCTC) tap-changer type that covers a transformer duty. " +
   "Give either a tender line (line), or capacity and voltage (mva + kv, with tap), or current and Um (iu + um). " +
-  "Returns model, why, alts, cautions, assumptions, and umChoices. " +
-  "Relay the cautions and assumptions with the model; do not write out formulas or web links. " +
-  "From an order specification or other tick-box form, use a value only when its box is ticked; if the ticks are missing or unclear, ask. " +
-  "按变压器工况选有载/无载分接开关型号。返回型号、理由、须注意事项和假定，回答时转述，不要自己写公式、计算过程或附带网页链接。从订货规范等勾选表取数时，只用打了勾的那一项，看不清有没有勾就问用户。";
+  "Pass only what is stated. From an order specification or other tick-box form, use a value only when its box is ticked; if the ticks are missing or unclear, ask. " +
+  "按变压器工况选有载/无载分接开关型号。从订货规范等勾选表取数时，只用打了勾的那一项，看不清就问用户。";
 
 export const EXPLAIN_DESCRIPTION =
   "Read a tap-changer type string part by part (family, phases, current, connection, Um, selector grade, tap code) " +

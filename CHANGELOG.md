@@ -23,6 +23,8 @@
 - Release notes of a selection-engine fix link to their GitHub issue: a small tag with GitHub's mark and the number at the end of the note. Links to test records carry the mark in front.
 - Other options: the 裕度充足 tag stays on a row while the earth insulation class is still to confirm, and 接近额定上限 no longer appears on a type with margin after a swap. The shield alone and the bare swap icon are for screens under 440 px; a side panel keeps the words.
 - AI assistants: the plugin skill and the tool descriptions say how to read an order specification (ticked boxes only, ask when unclear), to stop on stated and calculated figures that disagree, and that dry types are linear.
+- AI assistants: the plugin skill is rewritten around reading the data, judging the result and explaining it in plain words, without repeating the parameter descriptions. Hosts without the skill get the same rules in the MCP instructions and the DeepSeek Harness tool description. The MCP instructions stay under 2 KB, where Claude Code cuts them (a test).
+- **Single-phase units in a bank.** Three phases typed beside a tender line for single-phase transformers gave one three-phase switch (SHZVIII-1000Y for three 75 MVA units). Each unit now gets its own switch (CM2I-800), with a caution that a bank needs three. A 3× type on an existing order still checks.
 - A public record of the tests on unusual duties: issue #179.
 - WLG is named a two-phase unit, as in the brochure, with a caution on the number of units (#171).
 - A refusal with the structure fixed names the drum or cage off-circuit types instead of every off-circuit type.
