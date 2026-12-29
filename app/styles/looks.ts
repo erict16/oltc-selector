@@ -209,10 +209,10 @@ html[data-look="gogh"] {
   /* A contour drawn by hand is never quite square. */
   --hand: 7px 11px 8px 12px / 10px 7px 12px 8px;
 }
-html[data-look="gogh"] .selector-page { background: #a7c3b6; }
+html[data-look="gogh"] .selector-page { background: #c1d4c9; }
 html[data-look="gogh"] .doc-page { background: var(--doc-bg); }
 /* His head lies behind the result card, so that no gap shows a slice of it. */
-html[data-look="gogh"] .selector-page::before { bottom: 0; background: url("looks/gogh.webp") left top / max(130%, 78rem) auto no-repeat; }
+html[data-look="gogh"] .selector-page::before { bottom: 0; background: linear-gradient(rgb(255 254 248 / 0.3) 0 0), url("looks/gogh.webp") left top / max(130%, 78rem) auto no-repeat; }
 @media (max-width: 1023px) { html[data-look="gogh"] .selector-page::before { bottom: auto; height: 87rem; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); } }
 html[data-look="gogh"] .page .topbar { margin-bottom: -1px; background: var(--canvas), var(--surface); border-bottom: 2px solid #33587f; box-shadow: none; }
 html[data-look="gogh"] :is(.brand-name, .card-head h2) { font-family: "Look Kai", var(--font-plex-sans, "IBM Plex Sans"), "KaiTi", serif; font-size: 1.1875rem; font-weight: 400; letter-spacing: 0.03em; font-synthesis: none; }
