@@ -75,19 +75,24 @@ export const insulation = css`
 }
 .insul-svg { display: block; width: 100%; margin-bottom: 1rem; overflow: visible; }
 .insul-svg path, .insul-svg line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.insul-svg .ink, .insul-svg .tap path { stroke: var(--color-ink-2); stroke-width: 1.5; }
-.insul-svg .ink[data-on], .insul-svg .tap[data-on] path { stroke: var(--color-accent); }
-.insul-svg .hatch { stroke: var(--color-muted); stroke-width: 1; }
-.insul-svg .tap circle { fill: var(--surface); stroke: var(--color-ink-2); stroke-width: 1.5; }
-.insul-svg .tap[data-on] circle { fill: var(--color-accent); stroke: var(--color-accent); }
+.insul-svg .ink, .insul-svg .node { stroke: var(--color-ink-2); stroke-width: 1.35; }
+.insul-svg .node { fill: var(--surface); }
+.insul-svg text { fill: var(--color-ink); font-size: 0.75rem; }
+.insul-svg .coil, .insul-svg .tap path { stroke: var(--color-accent); stroke-width: 1.35; }
+.insul-svg .tap circle { fill: var(--color-accent); }
+.insul-svg .tap .ring { opacity: 0; }
+.insul-svg .tap[data-on] .ring { opacity: 0.22; }
+.insul-svg .coil[data-on] { stroke-width: 2; }
+.insul-svg .hatch { stroke: var(--icon-soft); stroke-width: 0.9; }
+/* The distance in hand stays in full colour; the rest of the sketch steps back. */
+.insul-svg[data-hot] :is(.coil, .tap):not([data-on]), .insul-svg[data-hot] .dim:not([data-hot]) { opacity: 0.38; }
 .insul-svg .phases { pointer-events: none; }
-.insul-svg .dim { color: var(--color-muted); cursor: pointer; }
+.insul-svg .dim { color: var(--icon-soft); cursor: pointer; }
 .insul-svg .dim[data-hot] { color: var(--color-accent); }
-.insul-svg .line { stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.insul-svg .dim[data-hot] .line { stroke-width: 2; }
-.insul-svg .ext { stroke: currentColor; stroke-width: 1; opacity: 0.45; }
+.insul-svg .line { stroke: currentColor; stroke-width: 0.9; vector-effect: non-scaling-stroke; }
+.insul-svg .dim[data-hot] .line { stroke-width: 1.5; }
+.insul-svg .ext { stroke: currentColor; stroke-width: 0.8; opacity: 0.5; }
 .insul-svg .tip { fill: currentColor; }
-.insul-svg .halo { stroke: var(--surface-2); stroke-width: 7; stroke-linecap: butt; }
 .insul-svg .grab { stroke: transparent; stroke-width: 18; }
 .insul-svg .zone { fill: var(--color-accent); opacity: 0; }
 .insul-svg .dim[data-hot] .zone { opacity: 0.13; }
@@ -159,8 +164,8 @@ export const insulation = css`
   .insul-kv::after { transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
   .insul-pair, .insul-name b { transition: border-color 160ms ease, box-shadow 160ms ease, color 160ms ease; }
   .insul-svg .moves, .insul-svg .stretch { transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
-  .insul-svg .dim { transition: color 160ms ease; }
+  .insul-svg .dim { transition: color 160ms ease, opacity 200ms ease; }
   .insul-svg .zone { transition: opacity 200ms ease; }
-  .insul-svg .ink, .insul-svg .tap path, .insul-svg .tap circle { transition: stroke 200ms ease, fill 200ms ease; }
+  .insul-svg .coil, .insul-svg .tap, .insul-svg .ring { transition: opacity 200ms ease; }
 }
 `;

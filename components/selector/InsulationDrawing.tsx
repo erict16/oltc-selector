@@ -19,7 +19,7 @@ const CHAIN = 132;
 
 const tip = (x: number, y: number, dir: "up" | "down" | "left" | "right") => {
   const [dx, dy] = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] }[dir];
-  return `M${x} ${y}l${dx * 7 + dy * 2.5} ${dy * 7 + dx * 2.5}l${-dy * 5} ${-dx * 5}Z`;
+  return `M${x} ${y}l${dx * 5.5 + dy * 1.8} ${dy * 5.5 + dx * 1.8}l${-dy * 3.6} ${-dx * 3.6}Z`;
 };
 
 /**
@@ -54,17 +54,21 @@ export function InsulationDrawing({ ids, hot, apart, onPick, onHot }: {
     const axis = x - LEAD;
     const coil = (y1: number, n: number) => `M${axis} ${y1}${`a${TURN / 2} ${TURN / 2} 0 0 0 0 ${TURN}`.repeat(n)}`;
     const contact = (cy: number, lit: boolean, key?: number) => (
-      <g key={key} className="tap" data-on={lit || undefined}><path d={`M${axis} ${cy}H${x - 3}`} /><circle cx={x} cy={cy} r={3} /></g>
+      <g key={key} className="tap" data-on={lit || undefined}>
+        <path d={`M${axis} ${cy}H${x}`} /><circle className="ring" cx={x} cy={cy} r={6.5} /><circle cx={x} cy={cy} r={2.6} /></g>
     );
     const take = at("c1") - 21, start = at("c1") + 21;
+    const end = top - (has("a1") ? 27 : 17);
     return <>
-      <path className="ink" d={`M${axis} ${top - (has("a1") ? 28 : 16)}V${top}`} />
-      <path className="ink" data-on={(isB && hot === "a") || undefined} d={coil(top, turns)} />
-      {isB && hot === "a1" ? <path className="ink" data-on d={coil(y(3), 1)} /> : null}
+      <path className="ink" d={`M${axis} ${end + 4.5}V${top}`} />
+      <circle className="node" cx={axis} cy={end} r={4.5} />
+      {has("b") ? <text x={axis - 9} y={end + 4} textAnchor="end">{isB ? "B" : "A"}</text> : null}
+      <path className="coil" data-on={(isB && hot === "a") || undefined} d={coil(top, turns)} />
+      {isB && hot === "a1" ? <path className="coil" data-on d={coil(y(3), 1)} /> : null}
       {Array.from({ length: turns + 1 }, (_, k) => contact(y(k), on(k), k))}
       {has("c1") ? <>
         {contact(take, isB && hot === "c1")}
-        <path className="ink" d={coil(start, 2)} />
+        <path className="coil" d={coil(start, 2)} />
         {contact(start, (isB && hot === "c1") || hot === "c2")}
       </> : null}
     </>;
@@ -75,7 +79,6 @@ export function InsulationDrawing({ ids, hot, apart, onPick, onHot }: {
     <g className="dim" data-hot={hot === id || undefined} onMouseEnter={() => onHot(id)} onMouseLeave={() => onHot(null)}
       onClick={() => onPick(id)}>
       <rect className="zone" x={zone[0]} y={zone[1]} width={zone[2] - zone[0]} height={zone[3] - zone[1]} rx={4} />
-      <line className="halo" x1={from + 3} x2="100%" y1={at(id)} y2={at(id)} />
       <line className="line" x1={from} x2="100%" y1={at(id)} y2={at(id)} />
       {body}
       <line className="grab" x1={from} x2="100%" y1={at(id)} y2={at(id)} />
@@ -83,7 +86,7 @@ export function InsulationDrawing({ ids, hot, apart, onPick, onHot }: {
   ) : null;
   const upright = (x: number, y1: number, y2: number) => <>
     <path className="ext" d={`M${B + 6} ${y1}H${x + 5}M${B + 6} ${y2}H${x + 5}`} />
-    <path className="line" d={`M${x} ${y1 + 5}V${y2 - 5}`} /><path className="tip" d={tip(x, y1, "up") + tip(x, y2, "down")} />
+    <path className="line" d={`M${x} ${y1 + 4}V${y2 - 4}`} /><path className="tip" d={tip(x, y1, "up") + tip(x, y2, "down")} />
   </>;
   /** Phase to phase, under the two points it is measured from. */
   const level = (id: "b" | "c2", from: number) => <>
@@ -95,9 +98,9 @@ export function InsulationDrawing({ ids, hot, apart, onPick, onHot }: {
   </>;
 
   return (
-    <svg className="insul-svg" height={floor + 10} aria-hidden>
+    <svg className="insul-svg" data-hot={hot ?? undefined} height={floor + 10} aria-hidden>
       {dimension("earth", [16, foot + 6, CHAIN, floor], CHAIN, <>
-        <path className="line" d={`M${CHAIN} ${foot + 5}V${floor - 5}`} />
+        <path className="line" d={`M${CHAIN} ${foot + 4}V${floor - 4}`} />
         <path className="tip" d={tip(CHAIN, foot, "up") + tip(CHAIN, floor, "down")} /></>)}
       {dimension("a", [B - LEAD - 14, top, CHAIN, foot], CHAIN, upright(CHAIN, top, foot))}
       {has("a1") ? dimension("a1", [B - LEAD - 14, y(3), B + 17, y(4)], B + 17, upright(B + 17, y(3), y(4))) : null}
@@ -107,8 +110,8 @@ export function InsulationDrawing({ ids, hot, apart, onPick, onHot }: {
       <g className="phases">
         {has("b") ? <g className="moves" style={moveA}>{phase(A, false)}</g> : null}
         {phase(B, true)}
-        <path className="ink" d={`M16 ${floor}H${CHAIN + 10}`} />
-        <path className="hatch" d={Array.from({ length: 12 }, (_, k) => `M${24 + k * 10} ${floor + 1}l-6 7`).join("")} />
+        <path className="ink" data-on={hot === "earth" || undefined} d={`M16 ${floor}H${CHAIN + 10}`} />
+        <path className="hatch" d={Array.from({ length: 11 }, (_, k) => `M${26 + k * 11} ${floor + 1.5}l-5.5 5.5`).join("")} />
       </g>
     </svg>
   );
