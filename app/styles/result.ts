@@ -1461,26 +1461,23 @@ html[data-theme="dark"] .result-dock {
 .row-pair input { scroll-margin-block: 1rem; }
 @media (max-width: 1023px) { .row-pair input { scroll-margin-block-start: 10rem; } }
 .row-reveal:focus-within { transition: none; }
-/* The reminder that jumps to its field: a hairline edge sets it apart from the
-   tags that do nothing, and its amber deepens under the pointer. */
+/* The reminder that jumps to its field looks like the other tags at rest
+   (2026-12-29 Eric); only the pointer deepens its amber. */
 button.result-data-note {
   cursor: pointer;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-warn) 26%, transparent);
-  transition: opacity 240ms ease-out, transform 320ms cubic-bezier(.2,.8,.2,1),
-    background-color 150ms ease, box-shadow 150ms ease;
+  transition: opacity 240ms ease-out, transform 320ms cubic-bezier(.2,.8,.2,1), background-color 180ms ease;
 }
 /* A finger-sized target around the 28 px tag. */
 button.result-data-note::after { content: ""; position: absolute; inset: -8px 0; }
 @media (hover: hover) {
   .plate-badge.result-data-note:is(button):hover {
     background: color-mix(in srgb, var(--color-warn) 16%, var(--surface));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-warn) 48%, transparent);
   }
 }
 .plate-badge.result-data-note:is(button):active {
-  background: color-mix(in srgb, var(--color-warn) 24%, var(--surface));
+  background: color-mix(in srgb, var(--color-warn) 22%, var(--surface));
 }
-button.result-data-note:focus-visible { outline: 2px solid var(--color-warn); outline-offset: 2px; }
+button.result-data-note:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 /* Withstand checks: the disclosure matches 计算过程, the figures read as the
    load rows above do (required in ink / rating in grey). */
 .insulation-table {
