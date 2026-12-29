@@ -281,7 +281,7 @@ html[data-look="pixel"] {
 }
 html[data-look="pixel"]:lang(vi) { --font-sans: var(--font-plex-sans, "IBM Plex Sans"), sans-serif; }
 html[data-look="pixel"] body { -webkit-font-smoothing: none; }
-/* Towers and transformers stand on the cards. */
+/* A starry night behind the cards. */
 html[data-look="pixel"] .selector-page::before { bottom: 0; background: url("looks/stars.png") center top / 320px 320px; image-rendering: pixelated; }
 html[data-look="pixel"] .page .topbar { margin-bottom: -2px; background: var(--surface-2); border-bottom: 3px solid #333c57; box-shadow: none; }
 html[data-look="pixel"] :is(.brand-name, .card-head h2) { font-size: 1.125rem; font-weight: 400; letter-spacing: 0; }
