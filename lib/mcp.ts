@@ -433,7 +433,8 @@ export const SELECT_DESCRIPTION =
   "Give either a tender line (line), or capacity and voltage (mva + kv, with tap), or current and Um (iu + um). " +
   "Returns model, why, alts, cautions, assumptions, and umChoices. " +
   "Relay the cautions and assumptions with the model; do not write out formulas or web links. " +
-  "按变压器工况选有载/无载分接开关型号。返回型号、理由、须注意事项和假定，回答时转述，不要自己写公式、计算过程或附带网页链接。";
+  "From an order specification or other tick-box form, use a value only when its box is ticked; if the ticks are missing or unclear, ask. " +
+  "按变压器工况选有载/无载分接开关型号。返回型号、理由、须注意事项和假定，回答时转述，不要自己写公式、计算过程或附带网页链接。从订货规范等勾选表取数时，只用打了勾的那一项，看不清有没有勾就问用户。";
 
 export const EXPLAIN_DESCRIPTION =
   "Read a tap-changer type string part by part (family, phases, current, connection, Um, selector grade, tap code) " +
