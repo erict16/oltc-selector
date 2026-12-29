@@ -3,8 +3,8 @@ import { runCli } from "./cli";
 import { selectOltc } from "./engine";
 import { normalizeTenderText } from "./nameplate";
 import { deriveDuty } from "./transformer";
-import { pickTap, setField, setVoltageKv } from "./formEdits";
-import { formSelectInput, INITIAL_FORM, pickKind, refusalKey, type FormState } from "./formState";
+import { pickTap, patchInput, setField, setVoltageKv } from "./formEdits";
+import { commitRange, formSelectInput, INITIAL_FORM, pickKind, pickOctc, refusalKey, type FormState } from "./formState";
 import type { SelectInput } from "./types";
 
 /** 2026-11-13 full review: one test for each defect it found. */
@@ -429,5 +429,20 @@ describe("why the page has no type", () => {
   });
   it("data that cannot be right asks for a check", () => {
     expect(why(auto(110, 220))).toEqual(["checkData", "自耦变高压要高于中压。"]);
+  });
+});
+
+describe("off circuit, 10 kV winding, 7 positions and more", () => {
+  it.each(["auto", "cage"] as const)("%s reaches the 72.5 kV cages and says so", (structure) => {
+    const f = patchInput(commitRange(setField(setVoltageKv(pickOctc(INITIAL_FORM), 10), "transformerMva", 20), 3, 3, 2.5), "preferStructure", structure);
+    const r = formSelectInput(f);
+    const first = r.ok ? selectOltc(r.input).results[0] : undefined;
+    expect(first?.model).toBe("WSLIV-1600Y/72.5-8x7D");
+    expect(first?.cautionsZh.join()).toContain("已自动上靠到 72.5 kV");
+  });
+  it("a class that fits at Um 12 stays there", () => {
+    const f = commitRange(setField(setVoltageKv(pickOctc(INITIAL_FORM), 10), "transformerMva", 10), 3, 3, 2.5);
+    const r = formSelectInput(f);
+    expect(r.ok && selectOltc(r.input).results[0]?.model).toBe("WSLIV-800Y/12-8x7B");
   });
 });

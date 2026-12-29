@@ -309,7 +309,7 @@ type Attempt = {
 };
 
 
-function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false): Attempt[] {
+function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false, octcEveryUm = false): Attempt[] {
   const out: Attempt[] = [];
   const eligible = familyEarthCoveringUms(s, input);
   if (!eligible.length) return out;
@@ -322,7 +322,7 @@ function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false): Atte
   // OCTC never takes the twin: WSL @72.5 used to beat WSG @40.5 by 4 points.
   // 2026-11-04: except a cage lock. The list has 5 WSL rows at 40.5; the 35 kV
   // class cage sales are all WSL @72.5. The Um overshoot keeps 40.5 first.
-  const ums = fixedWalk
+  const ums = fixedWalk || octcEveryUm
     ? eligible
     : !isOctcSeries(s) && (FAMILY_MIN_RANK[s.id] ?? s.rank) < 40
       ? covering
@@ -936,7 +936,10 @@ export function selectOltc(input: SelectInput): SelectOutput {
   // smallest covering currents (and the next step), as before; only when they
   // find nothing do the last passes walk every covering current. Walking all
   // at once put WSLIV-1600Y/145 ahead of the 600 A row one class up.
-  const passes: Array<{ wide: boolean; all: boolean }> = !wantOctc
+  // 2026-12-29: from Um 12 the next class is 40.5, so a 10 kV winding with ±3
+  // never reached the 72.5 kV cages that hold 7 positions. The last pass walks
+  // every class above; the ranking keeps the lowest and a caution names it.
+  const passes: Array<{ wide: boolean; all: boolean; everyUm?: boolean }> = !wantOctc
     ? [{ wide: false, all: false }]
     : octcWidePass
       ? [
@@ -944,12 +947,14 @@ export function selectOltc(input: SelectInput): SelectOutput {
           { wide: true, all: false },
           { wide: false, all: true },
           { wide: true, all: true },
+          { wide: true, all: true, everyUm: true },
         ]
       : [
           { wide: false, all: false },
           { wide: false, all: true },
+          { wide: true, all: true, everyUm: true },
         ];
-  for (const { wide, all } of passes) {
+  for (const { wide, all, everyUm } of passes) {
     if ((wide || all) && results.length) break;
     for (const s of candidates) {
       // 2026-11-07: per family, on the contacts it has.
@@ -976,7 +981,7 @@ export function selectOltc(input: SelectInput): SelectOutput {
         if (octcPos != null && octcPos > s.maxPositionsLinear) continue;
       }
 
-      for (const att of buildAttempts(s, input, wide)) {
+      for (const att of buildAttempts(s, input, wide, everyUm)) {
         const phaseCurrents = s.currents[att.phases] ?? s.currents.I ?? [];
 
         // Covering catalogue I: smallest first, then the next step so a
