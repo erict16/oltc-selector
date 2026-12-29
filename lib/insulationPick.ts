@@ -9,12 +9,14 @@ import type { ModelResult, SelectorSize } from "./types";
  * (2026-12-29 Eric: never hide the withstands). A picked class is the class on
  * the type; one that does not hold the typed values is not offered, and one
  * picked before they were typed gives way to Auto, which names what was used.
+ * So does a class the type is not made at (CM2 I has no 40.5): the row then
+ * names the next one up, and the result says why.
  */
-export function earthPick(f: FormState) {
+export function earthPick(f: FormState, model: ModelResult | null) {
   const { bilKv, pfKv, mounting } = f.input;
   const need = mounting !== "reactor" && (bilKv || pfKv) ? minFamilyEarthUm(bilKv, pfKv, isOctc(f)) : null;
   const holds = (um: number) => um >= (need ?? 0);
-  return { holds, picked: f.earthUm > 0 && holds(f.earthUm) ? f.earthUm : null };
+  return { holds, picked: f.earthUm > 0 && holds(f.earthUm) && (!model || model.umKv === f.earthUm) ? f.earthUm : null };
 }
 
 /** Contact circle of each cage size, mm (WSL / WDL brochure, 2021). */

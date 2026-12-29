@@ -98,7 +98,8 @@ export function NumberMenu({ label, value, options, unit, prefix = "", set, onVa
   /** Units the number may be given in: the others stand beside it in the box, one click away. */
   units?: readonly string[]; onUnit?: (unit: string) => void;
 }) {
-  const text = (n: number) => `${prefix}${n}${unit ? ` ${unit}` : ""}`;
+  // An MVA worked out from a current keeps eight decimals; three are enough to read.
+  const text = (n: number) => `${prefix}${+n.toFixed(3)}${unit ? ` ${unit}` : ""}`;
   const items: DropdownMenuItem[] = options.map((n) => ({ label: text(n), checked: n === value, onSelect: () => onValue(n, true) }));
   const box = (root: Element | null) => root?.querySelector<HTMLInputElement>(".form-type input") ?? null;
   // Another unit: the converted number is ready to be typed over.

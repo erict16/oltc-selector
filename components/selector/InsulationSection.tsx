@@ -35,7 +35,7 @@ export function InsulationSection({ lang, form, actions, model, earthRef }: {
   const [over, setOver] = useState<DistanceId | null>(null);
   const [typing, setTyping] = useState<DistanceId | null>(null);
   const hot = over ?? typing;
-  const earth = earthPick(form);
+  const earth = earthPick(form, model);
   const grade = gradePick(form, model);
   // The letter of an off-circuit cage is its outline size, as the brochure has it; on load it is an insulation grade.
   const gradeLabel = t(lang, octc ? "cageSize" : "selectorGradeShort");

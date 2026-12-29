@@ -23,7 +23,7 @@ const size = (f: FormState, g: SelectorSize) => patchInput(f, "selectorSize", g)
 /** What the two menus show beside the type. */
 const shown = (f: FormState) => {
   const m = first(f);
-  return { um: earthPick(f).picked, grade: gradePick(f, m)?.picked ?? null, type: `${m.umKv}${m.selectorSize}` };
+  return { um: earthPick(f, m).picked, grade: gradePick(f, m)?.picked ?? null, type: `${m.umKv}${m.selectorSize}` };
 };
 
 describe("menus and kV boxes agree with the type", () => {
@@ -49,7 +49,7 @@ describe("menus and kV boxes agree with the type", () => {
   });
   it("classes below the typed values are not offered", () => {
     const f = values(auto, { bilKv: 550, pfKv: 230, acrossTapBilKv: 351 });
-    expect([72.5, 126, 252].map(earthPick(f).holds)).toEqual([false, true, true]);
+    expect([72.5, 126, 252].map(earthPick(f, null).holds)).toEqual([false, true, true]);
     const g = gradePick(f, first(f))!;
     expect(g.sizes.filter(g.holds)).toEqual(["D", "DE"]);
   });
@@ -90,6 +90,8 @@ describe("a hand pick that changes the type says why", () => {
     expect(m.umKv).toBe(170);
     const said = [...replacedNotes("zh", f, m, null), ...m.cautionsZh].filter((x) => x.includes("145"));
     expect(said).toHaveLength(1);
+    // The row follows the type, not the class that could not be had.
+    expect(shown(f).um).toBeNull();
   });
   it("a Um without that grade does not blame the insulation", () => {
     const m = first(size(um(auto, 363), "C"));
