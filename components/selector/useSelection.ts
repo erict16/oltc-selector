@@ -79,6 +79,8 @@ export interface Selection {
   insuranceId: string | null;
   /** Types in the list that have margin on every load. */
   roomy: ReadonlySet<string>;
+  /** Types in the list near the limit of a load. */
+  tight: ReadonlySet<string>;
   duty: DutyBasis;
   review: ReturnType<typeof reviewFormModel>;
   earthPrompt?: string;
@@ -182,11 +184,13 @@ function selectionFor(
       : undefined;
   const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => r.id))];
   const loose = !!primary && !checkPrompt && !prompt && hasMargin(primary);
+  // An earth class still to confirm holds for every type alike and the card says so: the row keeps its margin.
   const roomy = new Set(alts.filter(r => {
-    if (prompt || noStep || !hasMargin(r)) return false;
+    if (noStep || !hasMargin(r)) return false;
     const alt = reviewModel(r);
     return alt && alt.status !== "outside" && !alt.ratingUnverified && !alt.regulationUnverified && !alt.insulation.some(x => x.state === "unverified");
   }).map(r => r.model));
+  const tight = new Set(alts.filter(r => !hasMargin(r)).map(r => r.model));
   const derivedA =
     form.currentMode === "capacity" && duty.ok && Number.isFinite(duty.dutyA) && duty.dutyA > 0
       ? duty.dutyA
@@ -264,6 +268,7 @@ function selectionFor(
     alts,
     insuranceId,
     roomy,
+    tight,
     review,
     earthPrompt: prompt,
     checkPrompt,

@@ -147,6 +147,11 @@ html[data-look] :is(.form-field, .form-box):hover { box-shadow: inset 0 0 0 1px 
 html[data-look] :is(.form-field[data-open], .insul-row .form-kv .form-box:focus) { background: var(--well-open); box-shadow: inset 0 0 0 1px var(--color-accent), var(--well-glow); }
 html[data-look] :is(.copy-btn, .alt-use) { border-radius: 999px; background: var(--pill); box-shadow: inset 0 0 0 1px var(--well-line); }
 html[data-look] :is(.copy-btn, .alt-use):hover { background: var(--pill-hover); box-shadow: inset 0 0 0 1px var(--well-hover); }
+/* The swap arrows in the water's own blue, a little heavier than on paper; they glow with the button. */
+html[data-look] .alt-pick-icon { color: var(--color-accent); }
+html[data-look] .alt-pick-icon svg { stroke-width: 1.6; }
+html[data-look] .alt-use:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 1px var(--well-hover), var(--well-glow); }
+html[data-look] .alt-use:is(:hover, :focus-visible) .alt-pick-icon { color: var(--color-accent-strong); }
 /* A load is a row of the same tiles. */
 html[data-look] .basis-row .basis-bar { --tiles: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 7px); height: 10px; margin-block: -3px; border-radius: 0; background: var(--tile-track); -webkit-mask: var(--tiles); mask: var(--tiles); }
 html[data-look] .basis-row .basis-bar i { border-radius: 0; }
@@ -154,7 +159,9 @@ html[data-look] .basis-row:not(.is-tight, .is-over) .basis-bar i { background: v
 html[data-look] .plate-badge { background: var(--sketch-ground); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 40%, transparent); }
 html[data-look] .stage-sketch { border: 0; border-radius: 12px; background-color: var(--sketch-ground); box-shadow: inset 0 0 0 1px var(--well-line); }
 html[data-look] .ui-dmc { --aui-radius-lg: 14px; --aui-radius-sm: 9px; --ui-dmc-radius: 14px; --ui-dmc-row-radius: 9px; --ui-dmc-shadow: var(--menu-edge); }
-@media (max-width: 639px) {
-  html[data-look] .alt-use { background: none; box-shadow: none; }
+/* On a phone the bare icon keeps its round ground, or a fish passing behind takes it away. The 44 px stay for the finger. */
+@media (max-width: 439px) {
+  html[data-look] .alt-use { position: relative; width: 2.25rem; min-width: 2.25rem; height: 2.25rem; margin-right: 0; border-radius: 999px; }
+  html[data-look] .alt-use::after { content: ""; position: absolute; inset: -4px; }
 }
 `;

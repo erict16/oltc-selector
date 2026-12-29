@@ -84,6 +84,7 @@ export function ResultCard({
     loose,
     alts,
     roomy,
+    tight,
     firstModel,
     duty,
     derivedA,
@@ -163,7 +164,7 @@ export function ResultCard({
                           <span translate="no" className="plate-type none-type">{modelNodes(shown)}</span>
                           <button type="button" className="alt-use no-print" onClick={() => onForm(n.form)} aria-label={`${change}, ${shown}`}>
                             <SwapArrows className="alt-pick-icon h-[15px] w-[15px] shrink-0" strokeWidth={1.35} />
-                            <span className="max-sm:sr-only">{t(lang, "switchShort")}</span>
+                            <span className="alt-word">{t(lang, "switchShort")}</span>
                           </button>
                         </li>
                       );
@@ -304,7 +305,7 @@ export function ResultCard({
                               >
                                 {modelNodes(shown)}
                               </span>
-                              {r.model === firstModel || safe ? (
+                              {safe || (r.model === firstModel && tight.has(r.model)) ? (
                                 <span
                                   className={cx("plate-badge plate-badge-sm shrink-0", safe && "is-roomy")}
                                   title={safe ? t(lang, "allRound") : undefined}
@@ -313,7 +314,7 @@ export function ResultCard({
                                     <ShieldCheckIcon className="h-[13px] w-[13px]" strokeWidth={2} aria-hidden />
                                   ) : null}
                                   {/* Phones keep the shield and its ground only (2026-12-12 Eric). */}
-                                  <span className={safe ? "max-sm:sr-only" : undefined}>
+                                  <span className={safe ? "alt-word" : undefined}>
                                     {t(lang, safe ? "allRound" : "recommended")}
                                   </span>
                                 </span>
@@ -341,7 +342,7 @@ export function ResultCard({
                             className="alt-use no-print"
                           >
                             <SwapArrows className="alt-pick-icon h-[15px] w-[15px] shrink-0" strokeWidth={1.35} />
-                            <span className="max-sm:sr-only">{t(lang, "switchShort")}</span>
+                            <span className="alt-word">{t(lang, "switchShort")}</span>
                           </button>
                         </div>
                       </li>

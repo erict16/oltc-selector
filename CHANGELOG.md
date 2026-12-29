@@ -21,6 +21,9 @@
 - Y-D and series-parallel on the page: the wiring no longer comes back with five positions after a switch to on load and back, a refusal names the current that does not fit, and no linear switch is offered in its place.
 - Dry mounting picked off circuit is linear once back on load; it used to come back as reversing and give no type.
 - Release notes of a selection-engine fix link to their GitHub issue: a small tag with GitHub's mark and the number at the end of the note. Links to test records carry the mark in front.
+- Other options: the 裕度充足 tag stays on a row while the earth insulation class is still to confirm, and 接近额定上限 no longer appears on a type with margin after a swap. The shield alone and the bare swap icon are for screens under 440 px; a side panel keeps the words.
+- AI assistants: the plugin skill and the tool descriptions say how to read an order specification (ticked boxes only, ask when unclear), to stop on stated and calculated figures that disagree, and that dry types are linear.
+- A public record of the tests on unusual duties: issue #179.
 - WLG is named a two-phase unit, as in the brochure, with a caution on the number of units (#171).
 - A refusal with the structure fixed names the drum or cage off-circuit types instead of every off-circuit type.
 - SV at 72.5 kV carries a caution: the brochure gives no internal insulation for it.
@@ -31,6 +34,8 @@
 - The header's language and theme menus are the same DropdownMenu, and the header's controls are 32 px high on a wide screen.
 - Two seas under a rule in the theme menu: shallow (light) and deep (dark), drawn live in characters on one canvas (`lib/deepSea.ts`, `components/DeepSea.tsx`) under frosted-glass cards. `html[data-look]` stands beside `html[data-theme]` (`app/styles/looks.ts`, last in the cascade); the drawing loads only when chosen. A host's own light / dark still wins, printing stays light, and the plugin panels leave the looks out.
 - Every icon comes from one set, Lucide (`components/icons.tsx`), instead of Heroicons. The (x) before the working stays Heroicons', as in 3.6.2.
+- The swap arrows keep their 3.6.2 drawing (Heroicons); in the two seas they stand in the accent colour, on a round ground on phones.
+- Single-phase switch with the bank's MVA: the caution says in plain words which setting to change, instead of asking to multiply by 3.
 - Off circuit at Um 12 kV with 7 positions or more above 1000 A: the search now reaches the 72.5 kV cages, with a caution, instead of reporting nothing.
 - With every value filled in, a refused duty says why (voltage above the catalogue, HV not above MV) instead of "Duty incomplete".
 - Off circuit, when each limit passes but no row is sold, the reason names the class, positions or current that has to give (`octcGap` in `lib/engine.ts`). It no longer prints `WSLIII-3000`, which is no type.

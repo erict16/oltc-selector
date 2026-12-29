@@ -434,9 +434,9 @@ export const result = css`
   padding-left: 0.5rem;
 }
 
-/* Phones show the shield alone on a 其他可选 row: a little wider than square
+/* Phones (under 440 px: a side panel has room for the words) show the shield alone on a 其他可选 row: a little wider than square
    (2026-12-12 Eric). */
-@media (max-width: 639px) {
+@media (max-width: 439px) {
   .alt-row .plate-badge-sm.is-roomy {
     padding: 0 0.4375rem;
   }
@@ -1119,7 +1119,15 @@ html[data-theme="dark"] .page .plate {
 
 /* Phones (2026-12-21 Eric: 手机端这里还是不行): a bare 44 px icon target
    keeps one-line room for long model strings. */
-@media (max-width: 639px) {
+@media (max-width: 439px) {
+  .alt-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .alt-use {
     height: 2.75rem;
     min-width: 2.75rem;
