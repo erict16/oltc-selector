@@ -481,6 +481,7 @@ export const docs = css`
 
 .log-rel-title {
   margin: 0.5rem 0 0;
+  text-wrap: balance;
   font-size: 1.1875rem;
   font-weight: 600;
   line-height: 1.35;

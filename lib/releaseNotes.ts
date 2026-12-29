@@ -74,7 +74,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "新增两个动态主题，选型引擎细节提升",
+      title: "新增两个动态主题，大量选型引擎问题修复优化，用 affectUI 重写了网页界面，提升了用户交互体验",
       groups: [
         { kind: "new", items: [
           "动态主题：新增浅海和深海，鲨鱼、水母和潜水员都由字符拼成，在页面背后慢慢游动。在右上角的外观里切换。",
@@ -718,7 +718,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Two animated themes and a more precise selection engine",
+      title: "Two animated themes, many selection engine fixes and improvements, and a web page rebuilt with affectUI for smoother use",
       groups: [
         { kind: "new", items: [
           "Animated themes — shallow or deep sea, with sharks, jellyfish and a diver made of characters swimming behind the page. Pick one at top right.",
@@ -1366,7 +1366,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Hai giao diện động và bộ máy chọn kiểu chính xác hơn",
+      title: "Hai giao diện động, nhiều sửa lỗi và cải tiến cho bộ máy chọn kiểu, trang web viết lại bằng affectUI để dễ dùng hơn",
       groups: [
         { kind: "new", items: [
           "Giao diện động — biển nông và biển sâu, có cá mập, sứa và thợ lặn bằng ký tự bơi sau trang. Chọn ở góc trên bên phải.",
@@ -2012,7 +2012,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Dos temas animados y un motor de selección más preciso",
+      title: "Dos temas animados, muchas correcciones y mejoras del motor de selección y una página rehecha con affectUI, más cómoda de usar",
       groups: [
         { kind: "new", items: [
           "Temas animados — mar somero o profundo, con tiburones, medusas y un buzo hechos de letras tras la página. Arriba a la derecha.",
@@ -2660,7 +2660,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "İki hareketli tema ve daha hassas bir seçim motoru",
+      title: "İki hareketli tema, seçim motorunda çok sayıda düzeltme ve iyileştirme, affectUI ile yeniden yazılan ve daha rahat kullanılan sayfa",
       groups: [
         { kind: "new", items: [
           "Hareketli temalar — sığ ve derin deniz; harflerden köpekbalıkları, denizanaları ve bir dalgıç arkada yüzer. Sağ üstten seçin.",
@@ -3306,7 +3306,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Dua tema bergerak dan mesin pemilihan yang lebih teliti",
+      title: "Dua tema bergerak, banyak perbaikan mesin pemilihan, dan halaman web yang ditulis ulang dengan affectUI agar lebih nyaman dipakai",
       groups: [
         { kind: "new", items: [
           "Tema bergerak — laut dangkal dan laut dalam, dengan hiu, ubur-ubur, dan penyelam dari huruf di balik halaman. Pilih di kanan atas.",
