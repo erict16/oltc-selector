@@ -136,7 +136,7 @@ export const selector = css`
     height: 100dvh;
     overflow: hidden;
   }
-  .selector-page.is-embed {
+  .selector-page.no-header {
     --topbar-h: 0px;
   }
   /* Two independent scroll columns spanning the full viewport width so

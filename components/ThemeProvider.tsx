@@ -42,14 +42,13 @@ const ThemeContext = createContext<ThemeState>({ pref: "system", theme: "light",
 export const useTheme = () => useContext(ThemeContext);
 
 /**
- * Keeps html[data-theme] on the user's choice (lib/theme.ts). An address
- * ?theme= (the DeepSeek Harness panel) wins and is followed by the panel's
- * messages; otherwise the stored choice, following the system when that is
- * "system". Printing is always light.
+ * Keeps html[data-theme] on the user's choice (lib/theme.ts). "system" follows
+ * the DeepSeek Harness in its panel (the address's ?theme=, then the panel's
+ * messages), else the system. Printing is always light.
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [pref, setPrefState] = useState<ThemePref>("system");
-  const [forced, setForced] = useState<Theme | null>(null);
+  const [host, setHost] = useState<Theme | null>(null);
   const [sys, setSys] = useState<Theme>("light");
   // Until the first effect has read the choice, THEME_INIT's attribute stands.
   const [ready, setReady] = useState(false);
@@ -57,14 +56,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // First client render: the same values THEME_INIT used before paint.
   useEffect(() => {
     setPrefState(storedThemePref());
-    setForced(addressTheme());
+    setHost(addressTheme());
     setSys(systemTheme());
     setReady(true);
   }, []);
 
-  // The Harness panel's scheme wins over a look too.
-  const look: Look | null = forced ? null : lookOf(pref);
-  const theme: Theme = forced ?? (look ? LOOK_SCHEME[look] : pref === "system" ? sys : (pref as Theme));
+  const look: Look | null = lookOf(pref);
+  const theme: Theme = look ? LOOK_SCHEME[look] : pref === "system" ? (host ?? sys) : (pref as Theme);
 
   useEffect(() => {
     if (ready) applyTheme(theme, look);
@@ -103,7 +101,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const on = (e: MessageEvent) => {
       const d = e.data as { source?: string; theme?: string } | null;
       if (e.source !== window.parent || !d || d.source !== THEME_MESSAGE) return;
-      if (d.theme === "light" || d.theme === "dark") setForced(d.theme);
+      const next = d.theme;
+      if (next !== "light" && next !== "dark") return;
+      const change = () => flushSync(() => setHost(next));
+      if (storedThemePref() === "system" && document.documentElement.dataset.theme !== next) crossFade(change);
+      else change();
     };
     window.addEventListener("message", on);
     return () => window.removeEventListener("message", on);
@@ -132,14 +134,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const setPref = useCallback((p: ThemePref) => {
     storeThemePref(p);
     crossFade(() => {
-      applyTheme(resolveTheme(p), lookOf(p));
-      flushSync(() => {
-        setPrefState(p);
-        setForced(null);
-      });
+      applyTheme(resolveTheme(p, host), lookOf(p));
+      flushSync(() => setPrefState(p));
       if (lookOf(p)) return seaDrawn();
     });
-  }, []);
+  }, [host]);
 
   return <ThemeContext.Provider value={{ pref, theme, look, setPref }}>{children}</ThemeContext.Provider>;
 }

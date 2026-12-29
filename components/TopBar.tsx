@@ -6,6 +6,7 @@ import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { LangSwitcher } from "@/components/LangSwitcher";
 import { APP_VERSION } from "@/lib/appVersion";
 import { setAppLang, t, type Lang } from "@/lib/i18n";
+import { EMBED, usePanelAddress } from "@/lib/embed";
 import { dshGuide } from "@/lib/i18nDsh";
 
 /** The header of every page: name, version, the
@@ -24,6 +25,7 @@ export function TopBar({
    *  Toggled straight on the header node in a coalesced frame so scrolling
    *  never triggers React re-renders or per-event DOM queries on phones. */
   const headerRef = useRef<HTMLElement | null>(null);
+  const address = usePanelAddress();
   useEffect(() => {
     let frame = 0;
     let was = false;
@@ -143,22 +145,25 @@ export function TopBar({
               brand
             )
           ) : (
-            <Link href="/" className="brand-link flex min-w-0 items-center gap-2.5">
+            <Link href={`/${address}`} className="brand-link flex min-w-0 items-center gap-2.5">
               {brand}
             </Link>
           )}
-          <Link href="/changelog/" className="topbar-version num">
-            v{APP_VERSION}
-          </Link>
+          {EMBED ? <span className="topbar-version num">v{APP_VERSION}</span> : (
+            <Link href="/changelog/" className="topbar-version num">
+              v{APP_VERSION}
+            </Link>
+          )}
         </div>
-        <nav className="topbar-nav ml-auto" aria-label={t(lang, "title")}>
+        {/* The panel's copy leaves these two pages out (scripts/pack-dsh.ts). */}
+        {EMBED ? null : <nav className="topbar-nav ml-auto" aria-label={t(lang, "title")}>
           <Link href="/plugin/" aria-current={current === "dsh" || current === "mcp" || current === "cli" ? "page" : undefined}>
             {dshGuide(lang).tab}
           </Link>
           <Link href="/changelog/" aria-current={current === "changelog" ? "page" : undefined}>
             {t(lang, "changelogTitle")}
           </Link>
-        </nav>
+        </nav>}
         <div className="topbar-lang">
           <LangSwitcher
             lang={lang}

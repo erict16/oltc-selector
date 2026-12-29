@@ -105,8 +105,8 @@ for (const f of ["index.js", "client.js"]) {
 }
 
 cpSync(path.join(src, "static"), dir, { recursive: true });
-// The panel shows the selector page only: the embed build has no header, so
-// the MCP, plugin, release-notes and CLI pages cannot be reached from it
+// The panel's header and footer link only the terms and privacy, so the MCP,
+// plugin, release-notes and CLI pages cannot be reached from it
 // (2026-12-13 Eric: leave them out to save size, about 0.6 MB). Privacy and
 // terms stay: the selector page links them.
 const PAGES_OUT = ["mcp", "dsh", "plugin", "changelog", "brand"];

@@ -11,15 +11,14 @@ import { ResultCard } from "@/components/selector/ResultCard";
 import { ResultDock } from "@/components/selector/ResultDock";
 import { FormPanel } from "@/components/selector/FormPanel";
 import { useFormActions } from "@/components/selector/useFormActions";
-import { useFormUrl } from "@/components/selector/useFormUrl";
+import { getLatestFormHash, useFormUrl } from "@/components/selector/useFormUrl";
 import { useSelection, type Choice } from "@/components/selector/useSelection";
 import { copyText } from "@/lib/clipboard";
 import { INITIAL_FORM, type FormState } from "@/lib/formState";
 import { t } from "@/lib/i18n";
+import { EMBED, NO_HEADER, usePanelAddress } from "@/lib/embed";
 import { dshGuide } from "@/lib/i18nDsh";
 
-/** The DeepSeek Harness plugin's own copy of the page (OLTC_EMBED build). */
-const EMBED = process.env.NEXT_PUBLIC_EMBED === "1";
 /** Loaded only with one of the seas. */
 const DeepSea = dynamic(() => import("@/components/DeepSea"), { ssr: false });
 
@@ -45,6 +44,7 @@ export function SelectorApp() {
     actions.replace(d.form);
     setReadText(d.line);
   });
+  const address = usePanelAddress(getLatestFormHash());
 
   const [copiedModel, setCopiedModel] = useState<string | null>(null);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -234,10 +234,9 @@ export function SelectorApp() {
   };
 
   return (
-    <div className={`page selector-page flex w-full min-w-0 flex-1 flex-col${EMBED ? " is-embed" : ""}`}>
+    <div className={`page selector-page flex w-full min-w-0 flex-1 flex-col${EMBED ? " is-embed" : ""}${NO_HEADER ? " no-header" : ""}`}>
       {look ? <DeepSea key={look} light={look === "pixel-light"} /> : null}
-      {/* The plugin panel has the chat's language and its own title (2026-12-12 Eric). */}
-      {EMBED ? null : <TopBar lang={lang} current="home" onReset={requestReset} />}
+      {NO_HEADER ? null : <TopBar lang={lang} current="home" onReset={requestReset} />}
       {confirmPhase !== "closed" ? (
         <div
           ref={confirmRef}
@@ -317,8 +316,8 @@ export function SelectorApp() {
               <Link prefetch={false} href="/plugin/" className="foot-dup">{dshGuide(lang).tab}</Link>
             </>
           )}
-          <Link prefetch={false} href="/terms/">{t(lang, "navTerms")}</Link>
-          <Link prefetch={false} href="/privacy/">{t(lang, "footPrivacy")}</Link>
+          <Link prefetch={false} href={`/terms/${address}`}>{t(lang, "navTerms")}</Link>
+          <Link prefetch={false} href={`/privacy/${address}`}>{t(lang, "footPrivacy")}</Link>
         </nav>
       </footer>
 

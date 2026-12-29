@@ -389,7 +389,8 @@ select:open {
   .topbar-nav {
     display: flex;
   }
-  .topbar-lang {
+  /* Without the links (the Harness panel) the two menus stay at the right. */
+  .topbar-nav + .topbar-lang {
     margin-left: 0.25rem;
   }
   /* The header already carries these two. */
@@ -472,7 +473,7 @@ select:open {
    the footer and the language menu keeps to the right edge (2026-12-18 Eric,
    the Claude Code sidebar at about 665 px). */
 @media (min-width: 768px) {
-  .page .topbar-lang {
+  .page .topbar-nav + .topbar-lang {
     margin-left: 0.25rem;
   }
 }

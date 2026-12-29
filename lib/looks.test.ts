@@ -46,7 +46,7 @@ describe("looks", () => {
     expect(SHEETS.looks).not.toContain("url(");
   });
 
-  it("the head script draws a stored look before paint; the address wins", () => {
+  it("the head script draws a stored look before paint, also in the Harness panel", () => {
     const run = (search: string, stored: string | null) => {
       const root = { dataset: {} as Record<string, string>, style: {} as Record<string, string> };
       const g = {
@@ -57,7 +57,8 @@ describe("looks", () => {
       return [root.dataset.theme, root.dataset.look ?? null];
     };
     for (const look of LOOKS) expect(run("", look)).toEqual([LOOK_SCHEME[look], look]);
-    expect(run("?theme=dark", "pixel-light")).toEqual(["dark", null]);
+    expect(run("?theme=dark", "pixel-light")).toEqual(["light", "pixel-light"]);
+    expect(run("?theme=light", null)).toEqual(["light", null]);
     // The three art styles that came before the seas fall back to the system.
     expect(run("", "gogh")).toEqual(["dark", null]);
     expect(run("", "toString")).toEqual(["dark", null]);

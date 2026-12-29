@@ -10,7 +10,7 @@ describe("theme", () => {
     expect(isThemePref("sepia")).toBe(false);
   });
 
-  it("the head script sets the attribute before paint, address first", () => {
+  it("the head script sets the attribute before paint: the choice, the Harness, the system", () => {
     const run = (search: string, stored: string | null, systemDark: boolean) => {
       const root = { dataset: {} as Record<string, string>, style: {} as Record<string, string> };
       const g = {
@@ -24,7 +24,9 @@ describe("theme", () => {
       new Function(...Object.keys(g), THEME_INIT)(...Object.values(g));
       return root.dataset.theme;
     };
-    expect(run("?theme=dark", "light", false)).toBe("dark");
+    expect(run("?theme=dark", "light", false)).toBe("light");
+    expect(run("?theme=dark", null, false)).toBe("dark");
+    expect(run("?theme=light", null, true)).toBe("light");
     expect(run("", "light", true)).toBe("light");
     expect(run("", null, true)).toBe("dark");
     expect(run("", null, false)).toBe("light");

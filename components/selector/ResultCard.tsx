@@ -13,6 +13,7 @@ import {
 } from "@/components/icons";
 import { TransformerSketch } from "@/components/TransformerPicker";
 import { displayModel } from "@/lib/domesticModel";
+import { usePanelAddress } from "@/lib/embed";
 import { useTypeNaming } from "@/lib/typeNaming";
 import { showsMinimumLabel } from "@/lib/engine";
 import { isOctc as formIsOctc, noSteps, type FormState } from "@/lib/formState";
@@ -22,6 +23,7 @@ import { SwapArrows } from "./SwapArrows";
 import { CopyButton } from "./CopyButton";
 import { cx } from "./fields";
 import { BasisTable, ModelSpec, TypeSegments, modelNodes, pageSettled, typeTokenSpans } from "./resultParts";
+import { getLatestFormHash } from "./useFormUrl";
 import type { Selection } from "./useSelection";
 import { webFormulaSteps } from "@/lib/working";
 import { Working } from "./Working";
@@ -35,6 +37,16 @@ function ResultAnnouncement({ liveText }: { liveText: string }) {
     return () => clearTimeout(id);
   }, [liveText]);
   return <p className="sr-only" aria-live="polite" aria-atomic="true">{announced}</p>;
+}
+
+function LegalLinks({ lang }: { lang: Lang }) {
+  const address = usePanelAddress(getLatestFormHash());
+  return (
+    <nav className="no-print" aria-label={t(lang, "navTerms")}>
+      <Link href={`/terms/${address}`}>{t(lang, "navTerms")}</Link>
+      <Link href={`/privacy/${address}`}>{t(lang, "navPrivacy")}</Link>
+    </nav>
+  );
 }
 
 /** The result: type, its coded parts, cautions, loads, sketch, ratings, alternatives. */
@@ -342,12 +354,7 @@ export function ResultCard({
         )}
         <div className="plate-foot">
           <p>{t(lang, "disclaimer")}</p>
-          {process.env.NEXT_PUBLIC_OFFLINE_PANEL === "1" ? null : (
-            <nav className="no-print" aria-label={t(lang, "navTerms")}>
-              <Link href="/terms/">{t(lang, "navTerms")}</Link>
-              <Link href="/privacy/">{t(lang, "navPrivacy")}</Link>
-            </nav>
-          )}
+          {process.env.NEXT_PUBLIC_OFFLINE_PANEL === "1" ? null : <LegalLinks lang={lang} />}
         </div>
       </section>
     </>

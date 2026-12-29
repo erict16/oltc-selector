@@ -6,8 +6,9 @@
  * THEME_INIT in app/layout.tsx and kept up to date here.
  *
  * The DeepSeek Harness panel passes the Harness's own scheme as ?theme= and
- * posts THEME_MESSAGE when the user switches it there, so the panel follows
- * the chat window. The address is for that one page and is never stored.
+ * posts THEME_MESSAGE when the user switches it there. In the panel "system"
+ * is the Harness, so it follows the chat window until the user picks a theme
+ * in the header. The address is for that one page and is never stored.
  */
 export type Theme = "light" | "dark";
 /**
@@ -72,9 +73,10 @@ export function systemTheme(): Theme {
   }
 }
 
-export function resolveTheme(p: ThemePref): Theme {
+/** `host` is the Harness's scheme, which "system" means in its panel. */
+export function resolveTheme(p: ThemePref, host: Theme | null = null): Theme {
   const look = lookOf(p);
-  return look ? LOOK_SCHEME[look] : p === "system" ? systemTheme() : (p as Theme);
+  return look ? LOOK_SCHEME[look] : p === "system" ? (host ?? systemTheme()) : (p as Theme);
 }
 
 /** Draw the page in this theme and look: the root attributes, native controls, the browser bar. */
@@ -117,6 +119,6 @@ export function crossFade(change: () => void | Promise<void>): void {
 
 /**
  * Runs in <head> before paint, so a dark page never flashes white: the
- * address, else the stored choice, else the system.
+ * stored choice, else the address (the Harness), else the system.
  */
-export const THEME_INIT = `(function(){try{var t=null;try{t=new URLSearchParams(location.search).get("theme")}catch(e){}if(t!=="light"&&t!=="dark"){var p=null;try{p=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})}catch(e){}var k=${JSON.stringify(LOOK_SCHEME)};if(k.hasOwnProperty(p)){document.documentElement.dataset.look=p;t=k[p]}else t=p==="light"||p==="dark"?p:(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}var d=document.documentElement;d.dataset.theme=t;d.style.colorScheme=t}catch(e){}})();`;
+export const THEME_INIT = `(function(){try{var t=null,p=null,d=document.documentElement;try{p=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})}catch(e){}var k=${JSON.stringify(LOOK_SCHEME)};if(k.hasOwnProperty(p)){d.dataset.look=p;t=k[p]}else if(p==="light"||p==="dark")t=p;else{try{t=new URLSearchParams(location.search).get("theme")}catch(e){}if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}d.dataset.theme=t;d.style.colorScheme=t}catch(e){}})();`;

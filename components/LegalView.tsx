@@ -15,6 +15,7 @@ import {
 } from "@/components/icons";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
+import { EMBED, usePanelAddress } from "@/lib/embed";
 import { t, type Lang } from "@/lib/i18n";
 import { dshGuide } from "@/lib/i18nDsh";
 import {
@@ -157,11 +158,11 @@ export function LegalView({ page }: { page: "terms" | "privacy" }) {
     document.title = `${doc.title} · ${t(lang, "title")}`;
   }, [lang, doc.title]);
 
-  const embed = process.env.NEXT_PUBLIC_EMBED === "1";
+  const address = usePanelAddress();
 
   return (
     <div className="page doc-page flex w-full min-w-0 flex-1 flex-col">
-      {embed ? null : <TopBar lang={lang} current="legal" />}
+      <TopBar lang={lang} current="legal" />
 
       <div ref={scrollRef} className="doc-scroll">
         <div key={page} lang={lang} className="legal mx-auto w-full">
@@ -258,7 +259,7 @@ export function LegalView({ page }: { page: "terms" | "privacy" }) {
                 ))}
               </ol>
 
-              <Link href={`/${otherPage}/`} className="legal-next">
+              <Link href={`/${otherPage}/${address}`} className="legal-next">
                 <div className="legal-next-copy">
                   <span className="legal-next-title">{otherDoc.title}</span>
                   <span className="legal-next-lead">{otherDoc.lead}</span>
@@ -271,11 +272,11 @@ export function LegalView({ page }: { page: "terms" | "privacy" }) {
 
         <footer className="page-foot">
           <nav aria-label={t(lang, "title")}>
-            <Link href="/">{t(lang, "title")}</Link>
-            <Link href={`/${otherPage}/`}>
+            <Link href={`/${address}`}>{t(lang, "title")}</Link>
+            <Link href={`/${otherPage}/${address}`}>
               {t(lang, otherPage === "terms" ? "navTerms" : "navPrivacy")}
             </Link>
-            {embed ? null : (
+            {EMBED ? null : (
               <>
                 <Link href="/plugin/" className="foot-dup">
                   {dshGuide(lang).tab}
