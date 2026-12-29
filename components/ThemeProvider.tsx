@@ -6,18 +6,21 @@ import {
   addressTheme,
   applyTheme,
   isThemePref,
+  lookOf,
+  LOOK_SCHEME,
   resolveTheme,
   storedThemePref,
   storeThemePref,
   systemTheme,
   THEME_MESSAGE,
   THEME_STORAGE_KEY,
+  type Look,
   type Theme,
   type ThemePref,
 } from "@/lib/theme";
 
 interface ThemeState {
-  /** What the user chose: system, light or dark. */
+  /** What the user chose: system, light, dark or a look. */
   pref: ThemePref;
   /** What the page is drawn in. */
   theme: Theme;
@@ -49,11 +52,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setReady(true);
   }, []);
 
-  const theme: Theme = forced ?? (pref === "system" ? sys : pref);
+  // The Harness panel's scheme wins over a look too.
+  const look: Look | null = forced ? null : lookOf(pref);
+  const theme: Theme = forced ?? (look ? LOOK_SCHEME[look] : pref === "system" ? sys : (pref as Theme));
 
   useEffect(() => {
-    if (ready) applyTheme(theme);
-  }, [ready, theme]);
+    if (ready) applyTheme(theme, look);
+  }, [ready, theme, look]);
 
   // The system scheme, live.
   useEffect(() => {
@@ -92,11 +97,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   // Paper is white: print in light, then put the theme back.
   useEffect(() => {
-    const before = () => applyTheme("light");
-    const after = () => applyTheme(document.documentElement.dataset.themeKeep === "dark" ? "dark" : "light");
+    let kept: { theme?: string; look?: string } | null = null;
     const mark = () => {
-      document.documentElement.dataset.themeKeep = document.documentElement.dataset.theme ?? "light";
-      before();
+      const { theme, look } = document.documentElement.dataset;
+      kept ??= { theme, look };
+      applyTheme("light");
+    };
+    const after = () => {
+      if (kept) applyTheme(kept.theme === "dark" ? "dark" : "light", (kept.look as Look | undefined) ?? null);
+      kept = null;
     };
     window.addEventListener("beforeprint", mark);
     window.addEventListener("afterprint", after);
@@ -111,7 +120,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setPrefState(p);
     setForced(null);
     // Follow the choice at once, even before React draws again.
-    applyTheme(resolveTheme(p));
+    applyTheme(resolveTheme(p), lookOf(p));
   }, []);
 
   return <ThemeContext.Provider value={{ pref, theme, setPref }}>{children}</ThemeContext.Provider>;

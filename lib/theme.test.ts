@@ -4,8 +4,8 @@ import { SHEETS } from "../app/styles";
 import { isThemePref, THEME_INIT, THEME_PREFS } from "./theme";
 
 describe("theme", () => {
-  it("knows the three choices", () => {
-    expect(THEME_PREFS).toEqual(["system", "light", "dark"]);
+  it("knows system, light, dark and the looks", () => {
+    expect(THEME_PREFS).toEqual(["system", "light", "dark", "ink", "bauhaus", "gogh", "pixel"]);
     expect(isThemePref("dark")).toBe(true);
     expect(isThemePref("sepia")).toBe(false);
   });

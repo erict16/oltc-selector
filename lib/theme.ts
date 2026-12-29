@@ -1,5 +1,6 @@
 /**
- * Light and dark (2026-12-13 Eric). The choice is system, light or dark,
+ * Light and dark (2026-12-13 Eric), and four looks (2026-12-29). The choice is
+ * system, light, dark or a look,
  * kept in the browser like the language. The page draws from
  * html[data-theme] (always the resolved light or dark), set before paint by
  * THEME_INIT in app/layout.tsx and kept up to date here.
@@ -8,17 +9,30 @@
  * posts THEME_MESSAGE when the user switches it there, so the panel follows
  * the chat window. The address is for that one page and is never stored.
  */
-export type ThemePref = "system" | "light" | "dark";
 export type Theme = "light" | "dark";
+/**
+ * A look is an art style (app/styles/looks.ts) on one of the two schemes:
+ * html[data-look] beside html[data-theme].
+ */
+export type Look = "ink" | "bauhaus" | "gogh" | "pixel";
+export type ThemePref = "system" | Theme | Look;
 
-export const THEME_PREFS: readonly ThemePref[] = ["system", "light", "dark"];
+export const LOOK_SCHEME: Record<Look, Theme> = { ink: "light", bauhaus: "light", gogh: "light", pixel: "dark" };
+export const LOOKS = Object.keys(LOOK_SCHEME) as readonly Look[];
+export const THEME_PREFS: readonly ThemePref[] = ["system", "light", "dark", ...LOOKS];
 export const THEME_STORAGE_KEY = "oltc-selector-theme";
 export const THEME_MESSAGE = "oltc-selector:theme";
 /** The browser bar's colour per theme: the header's background. */
-export const THEME_BAR: Record<Theme, string> = { light: "#ffffff", dark: "#161618" };
+export const THEME_BAR: Record<Theme | Look, string> = {
+  light: "#ffffff", dark: "#161618", ink: "#f3eee2", bauhaus: "#ffffff", gogh: "#fbf8ea", pixel: "#1f2338",
+};
 
 export function isThemePref(v: unknown): v is ThemePref {
-  return v === "system" || v === "light" || v === "dark";
+  return (THEME_PREFS as readonly unknown[]).includes(v);
+}
+
+export function lookOf(p: ThemePref): Look | null {
+  return p in LOOK_SCHEME ? (p as Look) : null;
 }
 
 /** The page address's ?theme= (light or dark only), else null. */
@@ -59,16 +73,19 @@ export function systemTheme(): Theme {
 }
 
 export function resolveTheme(p: ThemePref): Theme {
-  return p === "system" ? systemTheme() : p;
+  const look = lookOf(p);
+  return look ? LOOK_SCHEME[look] : p === "system" ? systemTheme() : (p as Theme);
 }
 
-/** Draw the page in this theme: the root attribute, native controls, the browser bar. */
-export function applyTheme(t: Theme): void {
+/** Draw the page in this theme and look: the root attributes, native controls, the browser bar. */
+export function applyTheme(t: Theme, look: Look | null = null): void {
   const d = document.documentElement;
   if (d.dataset.theme !== t) d.dataset.theme = t;
+  if (look) d.dataset.look = look;
+  else delete d.dataset.look;
   d.style.colorScheme = t;
   document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
-    meta.setAttribute("content", THEME_BAR[t]);
+    meta.setAttribute("content", THEME_BAR[look ?? t]);
   });
 }
 
@@ -76,4 +93,4 @@ export function applyTheme(t: Theme): void {
  * Runs in <head> before paint, so a dark page never flashes white: the
  * address, else the stored choice, else the system.
  */
-export const THEME_INIT = `(function(){try{var t=null;try{t=new URLSearchParams(location.search).get("theme")}catch(e){}if(t!=="light"&&t!=="dark"){var p=null;try{p=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})}catch(e){}t=p==="light"||p==="dark"?p:(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}var d=document.documentElement;d.dataset.theme=t;d.style.colorScheme=t}catch(e){}})();`;
+export const THEME_INIT = `(function(){try{var t=null;try{t=new URLSearchParams(location.search).get("theme")}catch(e){}if(t!=="light"&&t!=="dark"){var p=null;try{p=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})}catch(e){}var k=${JSON.stringify(LOOK_SCHEME)};if(k.hasOwnProperty(p)){document.documentElement.dataset.look=p;t=k[p]}else t=p==="light"||p==="dark"?p:(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}var d=document.documentElement;d.dataset.theme=t;d.style.colorScheme=t}catch(e){}})();`;
