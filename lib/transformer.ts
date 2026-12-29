@@ -671,8 +671,8 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       cautionsEn.push("Sized on the MVA of one single-phase unit: enter 110 for 110/√3 kV; for a unit between two lines (V/v traction), pick delta.");
     }
   } else if (spec.mva > 0 && spec.phases === "I" && !spec.singlePhaseMvaScaled) {
-    cautionsZh.push("单相按容量计算时，容量按三相组总容量、电压按系统线电压计；若只有单台单相容量，请乘 3 填入或改按电流输入。");
-    cautionsEn.push("Single-phase capacity mode expects 3-phase bank MVA and system line voltage; for a single-phase unit rating, multiply MVA by 3 or switch to current input.");
+    cautionsZh.push("容量已按三相组合计；若是单台容量，请把变压器相数改为单相。");
+    cautionsEn.push("The capacity is taken as the whole three-phase bank's; if it is one single-phase unit's, set the transformer phases to single-phase.");
   } else if (spec.mva > 0 && spec.phases === "II") {
     cautionsZh.push("两相按容量计算仍沿用三相公式，如为 V/V 或斯科特等两相接线，请改按电流输入。");
     cautionsEn.push("Two-phase capacity mode uses the three-phase current formula; for V/V, Scott, or other two-phase connections, switch to current input.");

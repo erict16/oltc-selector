@@ -508,12 +508,12 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Single-phase capacity mode expects 3-phase bank MVA and system line voltage; for a single-phase unit rating, multiply MVA by 3 or switch to current input\.$/,
+    /^The capacity is taken as the whole three-phase bank's; if it is one single-phase unit's, set the transformer phases to single-phase\.$/,
     () => ({
-      vi: `Chế độ nhập công suất cho 1 pha tính theo tổng MVA tổ 3 pha và điện áp dây hệ thống; nếu chỉ có công suất 1 máy 1 pha, hãy nhân 3 hoặc chuyển sang nhập dòng điện.`,
-      es: `El modo por potencia en monofásico espera la MVA del banco trifásico y la tensión de línea; para una unidad monofásica, multiplique la MVA por 3 o pase a entrada por corriente.`,
-      tr: `Tek fazlı güç girişi 3 fazlı grup MVA'sı ve sistem hat gerilimini esas alır; tek fazlı ünite gücü için MVA'yı 3 ile çarpın veya akım girişine geçin.`,
-      id: `Mode kapasitas 1 fasa memakai MVA bank 3 fasa dan tegangan saluran sistem; untuk kapasitas 1 unit 1 fasa, kalikan MVA dengan 3 atau beralih ke input arus.`,
+      vi: "Công suất được hiểu là của cả tổ ba pha; nếu là của một máy một pha, hãy đổi số pha máy biến áp thành một pha.",
+      es: "La potencia se toma como la de todo el banco trifásico; si es la de una sola unidad monofásica, cambie las fases del transformador a monofásico.",
+      tr: "Güç, üç fazlı grubun toplam gücü olarak alındı; tek fazlı bir ünitenin gücüyse trafo faz sayısını tek faz yapın.",
+      id: "Kapasitas dihitung sebagai total bank tiga fasa; bila ini kapasitas satu unit satu fasa, ubah fasa trafo menjadi satu fasa.",
     }),
   ],
   [
