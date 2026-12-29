@@ -30,7 +30,7 @@
 - The form's menus are affectUI's DropdownMenu (MIT, `components/selector/DropdownMenu.tsx`); `MenuSelect`, `NumberCombo` and the old section files are gone.
 - The header's language and theme menus are the same DropdownMenu, and the header's controls are 32 px high on a wide screen.
 - Two seas under a rule in the theme menu: shallow (light) and deep (dark), drawn live in characters on one canvas (`lib/deepSea.ts`, `components/DeepSea.tsx`) under frosted-glass cards. `html[data-look]` stands beside `html[data-theme]` (`app/styles/looks.ts`, last in the cascade); the drawing loads only when chosen. A host's own light / dark still wins, printing stays light, and the plugin panels leave the looks out.
-- Every icon comes from one set, Lucide (`components/icons.tsx`), instead of Heroicons.
+- Every icon comes from one set, Lucide (`components/icons.tsx`), instead of Heroicons. The (x) before the working stays Heroicons', as in 3.6.2.
 - Off circuit at Um 12 kV with 7 positions or more above 1000 A: the search now reaches the 72.5 kV cages, with a caution, instead of reporting nothing.
 - With every value filled in, a refused duty says why (voltage above the catalogue, HV not above MV) instead of "Duty incomplete".
 - Off circuit, when each limit passes but no row is sold, the reason names the class, positions or current that has to give (`octcGap` in `lib/engine.ts`). It no longer prints `WSLIII-3000`, which is no type.
