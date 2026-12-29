@@ -152,6 +152,8 @@ export interface DutyBasis {
   ok: boolean;
   errorZh?: string;
   errorEn?: string;
+  /** The data is fine but the voltage is above every catalogue class. */
+  outside?: true;
   /** Engine connection: Y = common star point, D = no common star point. */
   connection: Connection;
   /** Voltage whose system Um sets the switch insulation (kV). */
@@ -230,8 +232,9 @@ export interface DutyBasis {
 
 const SQRT3 = Math.sqrt(3);
 
-const fail = (zh: string, en: string): DutyBasis => ({
+const fail = (zh: string, en: string, outside?: true): DutyBasis => ({
   ok: false,
+  ...(outside ? { outside } : {}),
   errorZh: zh,
   errorEn: en,
   connection: "Y",
@@ -645,6 +648,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       return fail(
         `自耦变高压 Um ${umKv} kV、中压 Um ${mvClass} kV 均超出目录上限（最高 363 kV），请联系工程。`,
         `Autotransformer HV class (Um ${umKv} kV) and MV class (Um ${mvClass} kV) both exceed the catalogue maximum of 363 kV. Contact engineering.`,
+        true,
       );
     }
     return fail(
@@ -656,6 +660,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     return fail(
       "电压超出目录上限：开关最高设备电压为 Um 363 kV。",
       "Voltage exceeds the catalogue maximum: the highest tap-changer class is Um 363 kV.",
+      true,
     );
   }
 

@@ -14,7 +14,7 @@ import {
   primaryIsInsurance,
   selectOltc,
 } from "@/lib/engine";
-import { formSelectInput, formSpec, supportsSelectorGrade, type FormState } from "@/lib/formState";
+import { formSelectInput, formSpec, refusalKey, supportsSelectorGrade, type FormState } from "@/lib/formState";
 import { formatDataWarnings } from "@/lib/inputSanity";
 import { t, type Lang } from "@/lib/i18n";
 import { localizeNote, notesFor } from "@/lib/noteI18n";
@@ -113,9 +113,8 @@ function selectionFor(
   naming: Naming | string = lang,
 ): Selection {
   let calcFailed = false;
-  let held = false;
   let computedDuty: DutyBasis | undefined;
-  let need = false;
+  let refusal: ReturnType<typeof refusalKey> | null = null;
   let sized: SelectInput | null = null;
   let result: SelectOutput;
   try {
@@ -125,8 +124,7 @@ function selectionFor(
       sized = r.input;
       result = selectOltc(r.input);
     } else {
-      held = "held" in r && !!r.held;
-      need = "need" in r && !!r.need;
+      refusal = refusalKey(form, r);
       const msg =
         "msgKey" in r
           ? t(lang, r.msgKey)
@@ -232,7 +230,7 @@ function selectionFor(
     .map((c) => displayNote(c, naming))
     .filter((c, i, all) => all.indexOf(c) === i);
 
-  const emptyKey = calcFailed ? "calcFailed" : need ? "needMore" : held ? "checkData" : sized ? "noMatch" : "needInput";
+  const emptyKey = calcFailed ? "calcFailed" : refusal ?? "noMatch";
   const emptyNotes = primary
     ? []
     : notesFor(lang, result.errorsZh, result.errorsEn)

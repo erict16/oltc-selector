@@ -98,7 +98,7 @@ describe("release notes", () => {
   it("keeps the Ust volt picker behind ustV == null in SelectorApp", () => {
     const src = selectorSource();
     expect(src).toContain('const stepLabel = t(lang, "stepPercent")');
-    expect(src).toMatch(/ustV == null \? choice\("ust", t\(lang, "ust"\)/);
+    expect(src).toMatch(/ustV == null && \(sel\.sized \|\| sel\.emptyKey === "needInput"\) \? choice\("ust", t\(lang, "ust"\)/);
   });
 
   it("prints 综合保险 on the insurance row, not only on the primary card", () => {

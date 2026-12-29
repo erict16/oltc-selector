@@ -28,7 +28,7 @@ export function ResultDock({
   cardRef: RefObject<HTMLElement | null>;
   onJump: () => void;
 }) {
-  const { primary, loose, sized, calcFailed, emptyKey } = sel;
+  const { primary, loose, emptyKey } = sel;
   const warning = [sel.checkPrompt, sel.earthPrompt].filter(Boolean).join(" · ");
   const naming = useTypeNaming(lang);
   const minimum = primary ? showsMinimumLabel(loose) : false;
@@ -156,7 +156,7 @@ export function ResultDock({
             </span>
           </>
         ) : (
-          <span className={cx("dock-empty", (sized || calcFailed || (emptyKey === "checkData" || emptyKey === "needMore")) && "is-error")}>{t(lang, emptyKey)}</span>
+          <span className={cx("dock-empty", emptyKey !== "needInput" && "is-error")}>{t(lang, emptyKey)}</span>
         )}
       </button>
       <button

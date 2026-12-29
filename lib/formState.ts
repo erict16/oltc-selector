@@ -341,6 +341,20 @@ export function formSelectInput(f: FormState): FormSizing {
   return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: a }), duty: d };
 }
 
+/**
+ * What the card says when the page sends nothing. 工况未填全 only while a value
+ * is really missing (2026-12-29: 500 kV at the line end said so with every
+ * row ticked, and never that it is above the catalogue).
+ */
+export function refusalKey(f: FormState, r: Extract<FormSizing, { ok: false }>): "needInput" | "needMore" | "checkData" | "noMatch" {
+  if ("need" in r && r.need) return "needMore";
+  if ("held" in r && r.held) return "checkData";
+  const voltage = f.kind === "auto" ? f.hvKv > 0 && f.mvKv > 0 : f.windingRatedKv > 0;
+  const load = f.currentMode === "capacity" ? f.transformerMva > 0 : f.input.throughCurrentA > 0;
+  if (!voltage || !load) return "needInput";
+  return "duty" in r && r.duty.outside ? "noMatch" : "checkData";
+}
+
 /** One range as the form holds it: the selects, the live range and the geometry. */
 type RangeFields = Pick<FormState, "pm" | "tapPlus" | "tapMinus" | "tapRange"> &
   Geometry & { regulation: Regulation };

@@ -3,6 +3,8 @@ import { runCli } from "./cli";
 import { selectOltc } from "./engine";
 import { normalizeTenderText } from "./nameplate";
 import { deriveDuty } from "./transformer";
+import { pickTap, setField, setVoltageKv } from "./formEdits";
+import { formSelectInput, INITIAL_FORM, pickKind, refusalKey, type FormState } from "./formState";
 import type { SelectInput } from "./types";
 
 /** 2026-11-13 full review: one test for each defect it found. */
@@ -406,5 +408,26 @@ describe("autotransformer above the catalogue on both sides", () => {
     expect(d.ok).toBe(false);
     expect(d.errorEn).not.toMatch(/:\s+kV\./);
     expect(d.errorEn).toContain("Contact engineering");
+  });
+});
+
+/** 2026-12-29 review of the page. */
+describe("why the page has no type", () => {
+  const why = (f: FormState) => {
+    const r = formSelectInput(f);
+    return r.ok ? null : [refusalKey(f, r), "duty" in r ? r.duty.errorZh : r.msgKey];
+  };
+  const auto = (hvKv: number, mvKv: number) => ({ ...pickKind(INITIAL_FORM, "auto"), hvKv, mvKv });
+
+  it("says incomplete only while a value is missing", () => {
+    expect(why(setField(INITIAL_FORM, "transformerMva", 0))?.[0]).toBe("needInput");
+    expect(why(auto(0, 110))?.[0]).toBe("needInput");
+  });
+  it("a voltage above the catalogue is no match, and says the limit", () => {
+    expect(why(pickTap(setVoltageKv(INITIAL_FORM, 500), "line_end"))).toEqual(["noMatch", "电压超出目录上限：开关最高设备电压为 Um 363 kV。"]);
+    expect(why(auto(765, 400))?.[0]).toBe("noMatch");
+  });
+  it("data that cannot be right asks for a check", () => {
+    expect(why(auto(110, 220))).toEqual(["checkData", "自耦变高压要高于中压。"]);
   });
 });
