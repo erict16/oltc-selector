@@ -2,6 +2,7 @@ import { reviewFormModel } from "./formReview";
 import { patchInput, setArc, setMounting } from "./formEdits";
 import { formSelectInput, isOctc, pickPhases, type FormState } from "./formState";
 import { selectOltc } from "./engine";
+import { isTwoPosition } from "./octcRules";
 import type { Lang, t } from "./i18n";
 import type { ModelResult } from "./types";
 
@@ -24,7 +25,8 @@ function changes(f: FormState): Array<Omit<Nearby, "model">> {
   const { input } = f, octc = isOctc(f), out: Array<Omit<Nearby, "model">> = [];
   if ((input.preferStructure ?? "auto") !== "auto") out.push({ label: "specStructure", value: "auto", form: patchInput(f, "preferStructure", "auto") });
   if ((input.selectorSize ?? "auto") !== "auto") out.push({ label: octc ? "cageSize" : "selectorGradeShort", value: "auto", form: patchInput(f, "selectorSize", "auto") });
-  if (octc && (input.octcSeries ?? "auto") !== "auto") out.push({ label: "octcSeries", value: "auto", form: patchInput(f, "octcSeries", "auto") });
+  // Y-D and series-parallel are what the winding needs, not a choice of switch.
+  if (octc && (input.octcSeries ?? "auto") !== "auto" && !isTwoPosition(input.octcSeries)) out.push({ label: "octcSeries", value: "auto", form: patchInput(f, "octcSeries", "auto") });
   if (!f.singleUnit && input.phases !== "III") out.push({ label: "phases", value: "III", form: pickPhases(f, "III") });
   if (input.mounting === "on_tank" || input.mounting === "external_compartment") out.push({ label: "mounting", value: "mountIn", form: setMounting(f, "in_tank") });
   if (!octc && input.mounting !== "dry_type" && input.mounting !== "reactor") out.push({ label: "arcMode", value: input.preferVacuum ? "arcOil" : "arcVac", form: setArc(f, !input.preferVacuum) });

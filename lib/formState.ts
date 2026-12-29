@@ -627,7 +627,10 @@ export function pickOctc(f: FormState): FormState {
     positions: f.input.positions ?? f.tapPlus + f.tapMinus + 1,
     stepPercent: f.stepPercentPct > 0 ? f.stepPercentPct / 100 : null,
   };
-  return { ...commitRange({ ...toOctc(f), stepPercentPct: pct }, steps, steps, pct), oltcRange: own };
+  const next = toOctc(f);
+  // A Y-D or series-parallel wiring left from last time has two positions, not the preset's five.
+  if (isTwoPosition(next.input.octcSeries)) next.input = { ...next.input, octcSeries: "auto" };
+  return { ...commitRange({ ...next, stepPercentPct: pct }, steps, steps, pct), oltcRange: own };
 }
 
 /**
@@ -657,7 +660,8 @@ export function toOltc(from: FormState): FormState {
     stepPercentPct: own.stepPercent == null ? 0 : Math.round(own.stepPercent * 1e6) / 1e4,
     oltcRange: null,
   };
-  const next = withRange(f, rangeToOltc(f, f.oltcRegulation));
+  // Dry picked off circuit: the dry on-load types are linear only (#175).
+  const next = withRange(f, rangeToOltc(f, f.input.mounting === "dry_type" ? "linear" : f.oltcRegulation));
   return { ...next, input: { ...next.input, dutyKind: "oltc", octcContact: undefined, preferStructure: "auto", selectorSize: "auto" } };
 }
 

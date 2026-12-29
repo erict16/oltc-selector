@@ -2,8 +2,10 @@
 import { describe, expect, it } from "vitest";
 import { runCli } from "./cli";
 import { decodeForm } from "./formUrl";
-import { setField, setMounting } from "./formEdits";
-import { INITIAL_FORM, formSelectInput, pickOctc, pickOctcSeries, pickSingleUnit } from "./formState";
+import { patchInput, pickRatingEntry, setField, setMounting } from "./formEdits";
+import { selectOltc } from "./engine";
+import { nearbyTypes } from "./nearby";
+import { INITIAL_FORM, formSelectInput, pickOctc, pickOctcSeries, pickSingleUnit, toOltc, type FormState } from "./formState";
 import { explainType, readSelectorPanel, runSelect, selectionPanelHash } from "./mcp";
 import { commercialTypeExists } from "./typeExists";
 
@@ -260,5 +262,32 @@ describe("#178 Y-D and series-parallel switches have two positions", () => {
     const back = pickOctcSeries(viii, "auto");
     expect([back.tapPlus, back.tapMinus, back.input.positions]).toEqual([2, 2, 5]);
     expect(pickOctcSeries({ ...f, tapPlus: 3, tapMinus: 3 }, "VIII").tapPlus).toBe(3);
+  });
+  const typeOf = (f: FormState) => {
+    const r = formSelectInput(f);
+    return r.ok ? selectOltc(r.input).results[0]?.model : undefined;
+  };
+  it.each(["VI", "VIII"] as const)("%s, then on load, then off circuit again still gives a type", (series) => {
+    const again = pickOctc(toOltc(pickOctcSeries(pickOctc(INITIAL_FORM), series)));
+    expect([again.input.octcSeries, again.input.positions]).toEqual(["auto", 5]);
+    expect(typeOf(again)).toBe("WSLIV-600Y/72.5-6x5A");
+  });
+  it("the refusal names the current, and no linear switch is offered in place of the wiring", () => {
+    const refused = pick({ octc: true, iu: 2100, um: 252, series: "VIII" });
+    expect(refused.model).toBeNull();
+    expect(refused.errors![0]).toContain("无载开关最大 600 A");
+    const f = pickOctcSeries(pickOctc(INITIAL_FORM), "VIII");
+    const big = setField(patchInput(pickRatingEntry(f, "lowest_tap"), "throughCurrentA", 2100), "earthUm", 252);
+    expect(typeOf(big)).toBeUndefined();
+    expect(nearbyTypes(big, "zh").map((n) => n.label)).not.toContain("octcSeries");
+  });
+});
+
+describe("dry mounting picked off circuit (#175)", () => {
+  it("is linear once back on load", () => {
+    const f = toOltc(setMounting(pickOctc(INITIAL_FORM), "dry_type"));
+    expect(f.input.regulation).toBe("linear");
+    const r = formSelectInput(f);
+    expect(r.ok && selectOltc(r.input).results[0]?.model).toBe("3xCZI-500/72.5-17");
   });
 });

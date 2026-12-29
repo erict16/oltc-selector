@@ -770,10 +770,12 @@ function noFitReasons(
 function octcGap(input: SelectInput): { en: string; zh: string; limits?: SelectOutput["limits"] } | null {
   const fits = (x: Partial<SelectInput>) => selectOltc({ ...input, ...x }).ok;
   const um = formatUmKv(input.umKv);
-  const asked = octcPositionsAsked(input) ?? 5;
-  const few = { positions: 5, plusMinusSteps: undefined };
+  // Y-D and series-parallel switches have two positions (#178), the others start at five.
+  const least = isTwoPosition(input.octcSeries) ? 2 : 5;
+  const asked = octcPositionsAsked(input) ?? least;
+  const few = { positions: least, plusMinusSteps: undefined };
   if (fits({ ...few, throughCurrentA: 1 })) {
-    for (let n = asked - 1; n >= 5; n--) {
+    for (let n = asked - 1; n >= least; n--) {
       if (fits({ ...few, positions: n })) {
         return {
           en: `Off-circuit types for this current at Um ${um} kV go up to ${n} positions; ${asked} requested.`,

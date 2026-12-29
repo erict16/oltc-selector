@@ -18,6 +18,8 @@
 - **Incomplete types** (#176). `CV2III-350/…` without Y or D passed on both connections. The check now names the two complete types and asks. 0×, 6× and 9× a type, and 2× a three-phase one, do not exist.
 - **a above grade DE** (#177). The refusal names the DE limit and that the SHZVG brochure lists a grade E (670 / 180 kV) to confirm with the factory; it is still not offered.
 - **Y-D and series-parallel off-circuit types** (#178). 3×2, 4×2 and 5×2 have two positions (HM0.154.6001 App. 3, 5, 16 and 18; HM0.154.602 Fig. 1) and were offered for up to five. On the page the untouched ±2 becomes +1 / −0 with these wirings. The card shows the contact's own positions.
+- Y-D and series-parallel on the page: the wiring no longer comes back with five positions after a switch to on load and back, a refusal names the current that does not fit, and no linear switch is offered in its place.
+- Dry mounting picked off circuit is linear once back on load; it used to come back as reversing and give no type.
 - WLG is named a two-phase unit, as in the brochure, with a caution on the number of units (#171).
 - A refusal with the structure fixed names the drum or cage off-circuit types instead of every off-circuit type.
 - SV at 72.5 kV carries a caution: the brochure gives no internal insulation for it.
