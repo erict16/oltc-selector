@@ -93,7 +93,7 @@ describe("oltc CLI", () => {
     );
     expect(k2.throughCurrentA).toBe(700);
     const rated = cliToSelectInput(parseCliArgs(["--iu", "300", "--um", "72.5", "--basis", "rated"]));
-    expect(rated.throughCurrentA).toBeCloseTo(360);
+    expect(rated.throughCurrentA).toBe(300);
     const iu = cliToSelectInput(
       parseCliArgs(["--iu", "350", "--um", "40.5", "--conn", "D"]),
     );

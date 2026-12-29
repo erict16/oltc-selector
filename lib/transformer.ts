@@ -731,6 +731,17 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     if (!(statedStepV > 0) && derivedStepV != null && !junctionMv) autoStepEstimate = true;
   }
 
+  // With 1.0 as the factor on both (2026-12-29 Eric), a type sized on the rated
+  // current can be short at the lowest tap. A typed current has no MVA: the
+  // range alone gives the rise, on a two-winding transformer.
+  const lowestRise = ratedA > 0
+    ? maxA / ratedA
+    : !auto && maxStepFraction != null ? 1 / (1 - spec.minusSteps * maxStepFraction) : 1;
+  if (basis === "rated" && lowestRise > k + 1e-6) {
+    cautionsZh.push("按额定电流选，低于最负分接时的电流；最负分接也要满容量运行时，请改按最负分接电流选。");
+    cautionsEn.push("Sized on the rated current, below the lowest-tap current; for full capacity at the lowest tap, size on that current.");
+  }
+
     const iec = iecUmFromRatedKv(umSystemKv);
     return {
     ok: true,

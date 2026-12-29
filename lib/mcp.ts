@@ -54,8 +54,8 @@ export const SELECT_SHAPE = {
   kv: num("Rated voltage of the tapped winding (kV). Also pass it beside iu when the OS gives it: 330 kV and up raises the selector grade.").optional(),
   iu: num("Typed current (A): the lowest-tap current, or the rated current with basis rated; k multiplies it. Use instead of mva.").optional(),
   os_imax: num("Capacity path: the Imax the OS or maker states at the lowest tap (A).").optional(),
-  basis: z.enum(["lowest", "rated"]).describe("Current the safety factor multiplies: lowest (lowest-tap current, default) or rated (rated current; k then defaults to 1.2). With iu: what iu is. Use rated when the user says 按额定 / on rated current.").optional(),
-  k: num("Safety factor >= 1, on mva or iu. Default 1.0; 1.2 with basis rated.").optional(),
+  basis: z.enum(["lowest", "rated"]).describe("Current the safety factor multiplies: lowest (lowest-tap current, default) or rated (rated current). With iu: what iu is. Use rated when the user says 按额定 / on rated current.").optional(),
+  k: num("Safety factor >= 1, on mva or iu. Default 1.0.").optional(),
   kind: z.enum(["two", "auto"]).describe("Transformer kind: two-winding or autotransformer.").optional(),
   tap: z
     .enum(["neutral", "line", "mid", "junction", "mv-line"])

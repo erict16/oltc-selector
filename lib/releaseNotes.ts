@@ -80,6 +80,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "左侧按铭牌重排：分成变压器、调压、开关、绝缘四组，容量提到前面，照着铭牌从上往下填就行。",
           "绝缘对着接线图填：设备电压和选择器等级可以直接选，也可以填客户给的耐压值，每一项指的是哪一段，图上会亮出来。",
           "单相变压器：直接填单台容量，不用再自己乘 3。",
+          "选型方式三选一：按容量、最负分接电流或额定电流。按额定电流时，安全系数默认由 1.2 改为 1.0，不够最负分接用时会提醒。",
         ] },
         { kind: "fix", items: [
           "样本额定值更正：SV 的内部耐压、HWDK 的级电压和级容量以前偏高，可能选到不够用的开关，用过的结果请复核；SHZVG 偏低，已按样本上调。",
@@ -708,6 +709,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Nameplate order — four groups: transformer, tapping, tap changer, insulation. Capacity comes early, so you can fill it from the top down.",
           "Insulation beside a sketch — pick Um and selector grade, or enter the customer's withstands; the sketch lights up the distance each one means.",
           "Single-phase transformers — enter the MVA of one unit; no need to triple it.",
+          "One choice of input — capacity, lowest-tap or rated current. The rated factor starts at 1.0, not 1.2, with a caution if the lowest tap needs more.",
         ] },
         { kind: "fix", items: [
           "Brochure ratings — SV internal withstand and HWDK step limits were too high, so please recheck earlier results; SHZVG was too low and is raised.",
@@ -1340,6 +1342,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Theo thứ tự nhãn máy — bốn nhóm: máy biến áp, phân nấc, bộ điều áp, cách điện. Công suất đưa lên trước, cứ điền từ trên xuống.",
           "Cách điện cạnh sơ đồ — chọn Um và cấp bộ chọn, hoặc nhập điện áp chịu đựng; sơ đồ làm nổi khoảng cách tương ứng.",
           "Máy biến áp một pha — nhập công suất một máy, không phải nhân 3.",
+          "Một lựa chọn nhập — công suất, dòng nấc thấp nhất hoặc dòng định mức. Theo dòng định mức, hệ số mặc định là 1.0 thay cho 1.2, có cảnh báo khi thiếu.",
         ] },
         { kind: "fix", items: [
           "Thông số theo tài liệu — cách điện trong của SV và giới hạn nấc của HWDK trước đây quá cao, hãy kiểm tra lại kết quả cũ; SHZVG đã được nâng.",
@@ -1970,6 +1973,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Orden de la placa — cuatro grupos: transformador, tomas, cambiador y aislamiento. La potencia va al principio y se rellena de arriba abajo.",
           "Aislamiento junto al esquema — elija Um y clase del selector, o indique las tensiones soportadas; el esquema resalta cada distancia.",
           "Transformador monofásico — indique la potencia de una unidad, sin multiplicar por 3.",
+          "Una sola elección — potencia, corriente en la toma más baja o nominal. Con la nominal, el factor inicial pasa de 1.2 a 1.0 y se avisa si no alcanza.",
         ] },
         { kind: "fix", items: [
           "Valores de catálogo — el aislamiento interno de SV y los límites de HWDK eran demasiado altos: revise resultados anteriores; SHZVG sube.",
@@ -2602,6 +2606,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Etiket sırası — dört grup: transformatör, kademe, kademe değiştirici, yalıtım. Güç başa alındı; yukarıdan aşağı doldurmanız yeterli.",
           "Şemanın yanında yalıtım — Um ve seçici sınıfını seçin ya da dayanım değerlerini girin; şema ilgili mesafeyi vurgular.",
           "Tek fazlı transformatör — bir ünitenin gücünü girin, 3 ile çarpmak gerekmez.",
+          "Tek seçimle giriş — güç, en düşük kademe veya anma akımı. Anma akımında katsayı artık 1.2 değil 1.0 ile başlar; yetmezse uyarı verilir.",
         ] },
         { kind: "fix", items: [
           "Katalog değerleri — SV iç yalıtımı ve HWDK kademe sınırları fazla yüksekti; eski sonuçları yeniden kontrol edin. SHZVG yükseltildi.",
@@ -3232,6 +3237,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Urutan pelat nama — empat grup: transformator, tap, pengubah tap, isolasi. Kapasitas di awal, tinggal diisi dari atas ke bawah.",
           "Isolasi di samping skema — pilih Um dan kelas selektor, atau isi tegangan ketahanan; skema menyorot jarak yang dimaksud.",
           "Transformator satu fasa — isi kapasitas satu unit tanpa dikali 3.",
+          "Satu pilihan masukan — kapasitas, arus tap terendah, atau arus pengenal. Faktor awal arus pengenal kini 1.0, bukan 1.2; ada peringatan bila kurang.",
         ] },
         { kind: "fix", items: [
           "Nilai brosur — isolasi dalam SV dan batas langkah HWDK dulu terlalu tinggi, mohon periksa kembali hasil lama; SHZVG dinaikkan.",

@@ -327,7 +327,7 @@ export function formSelectInput(f: FormState): FormSizing {
     return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: d.dutyA }), duty: d };
   }
   // A typed current is rated or lowest-tap, times the factor (#124).
-  const a = typedDutyA(f.input.throughCurrentA, f.currentBasis, f.safetyK);
+  const a = typedDutyA(f.input.throughCurrentA, f.safetyK);
   return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: a }), duty: d };
 }
 

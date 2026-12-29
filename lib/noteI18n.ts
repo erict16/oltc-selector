@@ -44,6 +44,15 @@ const RULES: Rule[] = [
     }),
   ],
   [
+    /^Sized on the rated current, below the lowest-tap current; for full capacity at the lowest tap, size on that current\.$/,
+    () => ({
+      vi: `Đã chọn theo dòng định mức, thấp hơn dòng ở nấc thấp nhất; nếu cần đủ công suất ở nấc thấp nhất, hãy chọn theo dòng ở nấc đó.`,
+      es: `Dimensionado con la corriente nominal, inferior a la de la toma más baja; si esa toma debe dar plena potencia, use su corriente.`,
+      tr: `Anma akımına göre seçildi; en düşük kademe akımı daha yüksektir. O kademede tam güç gerekiyorsa o akıma göre seçin.`,
+      id: `Dipilih menurut arus pengenal, lebih rendah daripada arus tap terendah; bila tap itu harus berkapasitas penuh, pakai arusnya.`,
+    }),
+  ],
+  [
     /^Variable flux: sized on the worst tap; check the maker's table\.$/,
     () => ({
       vi: `Từ thông biến thiên: tính theo nấc bất lợi nhất; hãy đối chiếu bảng nấc của nhà sản xuất.`,
