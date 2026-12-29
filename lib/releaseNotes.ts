@@ -74,7 +74,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "新增两个动态主题，选不出型号时会给出替代型号",
+      title: "新增两个动态主题，选型引擎细节提升",
       groups: [
         { kind: "new", items: [
           "动态主题：新增浅海和深海，鲨鱼、水母和潜水员都由字符拼成，在页面背后慢慢游动。在右上角的外观里切换。",
@@ -94,7 +94,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "无励磁开关笼径：保留你指定的触头规格，笼径不符时提醒核对开孔。",
           "无载默认值：切到无载时从常用的 ±2 × 2.5 % 开始，不再带入有载级数。",
           "无载大电流：10 kV 绕组 ±3 级及以上、电流较大时，以前会提示超出目录；现在会选到 72.5 kV 的笼式开关并写明。",
-          "选不出的原因：电压超出目录时会直接说明，不再提示工况未填全。",
+          "选不出的原因：会写明卡在电压、级数还是电流，不再笼统提示。",
         ] },
       ],
     },
@@ -711,7 +711,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Two animated themes, and alternatives when no type fits",
+      title: "Two animated themes and a more precise selection engine",
       groups: [
         { kind: "new", items: [
           "Animated themes — shallow or deep sea, with sharks, jellyfish and a diver made of characters swimming behind the page. Pick one at top right.",
@@ -731,7 +731,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Off-circuit cage — the contact you specify is kept, with a prompt to check the opening when the cage differs.",
           "Off-circuit default — starts at the usual ±2 × 2.5 %, not the on-load steps.",
           "Off-circuit at high current — a 10 kV winding with ±3 steps or more now gets a 72.5 kV cage type, with a note, instead of no type.",
-          "Reason for no type — a voltage above the catalogue is now named as such.",
+          "Reason for no type — now names the voltage, steps or current at fault.",
         ] },
       ],
     },
@@ -1352,7 +1352,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Hai giao diện động, gợi ý kiểu khác khi không có kiểu phù hợp",
+      title: "Hai giao diện động và bộ máy chọn kiểu chính xác hơn",
       groups: [
         { kind: "new", items: [
           "Giao diện động — biển nông và biển sâu, có cá mập, sứa và thợ lặn bằng ký tự bơi sau trang. Chọn ở góc trên bên phải.",
@@ -1372,7 +1372,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Lồng OCTC — giữ tiếp điểm đã chỉ định và nhắc kiểm tra lỗ mở khi đường kính lồng khác.",
           "Mặc định OCTC — bắt đầu từ ±2 × 2.5 % thông dụng, không lấy số nấc OLTC.",
           "OCTC dòng lớn — cuộn dây 10 kV từ ±3 nấc trở lên nay chọn được kiểu lồng 72.5 kV kèm ghi chú, thay vì báo ngoài danh mục.",
-          "Lý do không có kiểu — điện áp vượt danh mục nay được ghi rõ.",
+          "Lý do không có kiểu — nay ghi rõ do điện áp, số nấc hay dòng điện.",
         ] },
       ],
     },
@@ -1991,7 +1991,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Dos temas animados y alternativas cuando ningún tipo encaja",
+      title: "Dos temas animados y un motor de selección más preciso",
       groups: [
         { kind: "new", items: [
           "Temas animados — mar somero o profundo, con tiburones, medusas y un buzo hechos de letras tras la página. Arriba a la derecha.",
@@ -2011,7 +2011,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Jaula sin tensión — se respeta el contacto; avisa si la jaula difiere.",
           "OCTC por defecto — parte del habitual ±2 × 2.5 %, no de las tomas OLTC.",
           "OCTC de alta corriente — un devanado de 10 kV con ±3 tomas o más recibe ahora una jaula de 72.5 kV, con aviso, en vez de ningún tipo.",
-          "Motivo sin tipo — ahora se indica si la tensión supera el catálogo.",
+          "Motivo sin tipo — indica si es la tensión, las tomas o la corriente.",
         ] },
       ],
     },
@@ -2632,7 +2632,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "İki hareketli tema ve uygun tip yoksa alternatif öneriler",
+      title: "İki hareketli tema ve daha hassas bir seçim motoru",
       groups: [
         { kind: "new", items: [
           "Hareketli temalar — sığ ve derin deniz; harflerden köpekbalıkları, denizanaları ve bir dalgıç arkada yüzer. Sağ üstten seçin.",
@@ -2652,7 +2652,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Yüksüz kafes — belirtilen kontak korunur; farklı kafeste uyarı verilir.",
           "OCTC varsayılanı — OLTC kademeleri yerine yaygın ±2 × 2.5 % ile başlar.",
           "Yüksek akımlı OCTC — ±3 ve üzeri kademeli 10 kV sargıda artık tip bulunamadı demek yerine notuyla 72.5 kV kafes tipi seçilir.",
-          "Tip çıkmama nedeni — gerilim kataloğu aşıyorsa artık açıkça yazılır.",
+          "Tip çıkmama nedeni — gerilim, kademe veya akım olduğu artık yazılır.",
         ] },
       ],
     },
@@ -3271,7 +3271,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Dua tema bergerak, dan alternatif bila tidak ada tipe yang cocok",
+      title: "Dua tema bergerak dan mesin pemilihan yang lebih teliti",
       groups: [
         { kind: "new", items: [
           "Tema bergerak — laut dangkal dan laut dalam, dengan hiu, ubur-ubur, dan penyelam dari huruf di balik halaman. Pilih di kanan atas.",
@@ -3291,7 +3291,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Sangkar tanpa beban — kontak yang ditentukan dipertahankan, dengan pengingat memeriksa bukaan bila sangkar berbeda.",
           "Bawaan OCTC — mulai dari ±2 × 2.5 % yang lazim, bukan jumlah tap OLTC.",
           "OCTC arus besar — belitan 10 kV dengan ±3 tap atau lebih kini mendapat tipe sangkar 72.5 kV beserta catatan, bukan tanpa hasil.",
-          "Alasan tanpa tipe — tegangan di atas katalog kini disebutkan jelas.",
+          "Alasan tanpa tipe — kini disebut: tegangan, jumlah tap, atau arus.",
         ] },
       ],
     },
