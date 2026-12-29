@@ -329,6 +329,8 @@ export function reviewDuty(
     internal,
     nearLimit,
     reference,
+    /** No brochure gives this current's step voltage and kVA. */
+    ratingUnverified: !!s.unratedCurrents?.includes(p.currentA),
     configurationFits: !incompatible,
     ...(cageMismatch ? { cageMismatch: { requested: requestedCage, actual: p.selectorSize } } : {}),
     ...(!octc && variableFlux ? { estimate: phrases[lang][9] } : {}),

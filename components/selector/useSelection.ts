@@ -174,13 +174,15 @@ function selectionFor(
   const tx = insulationText(lang);
   const unresolved = rows.filter(r => r.state === "unverified" || r.state === "fail");
   const checkPrompt = review?.status === "outside" ? tx.fail
-    : unresolved.length ? [...new Set(unresolved.map(r => r.id))].join("/") + " " + tx.unverified : undefined;
+    : unresolved.length || review?.ratingUnverified
+      ? [...new Set([...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...unresolved.map(r => r.id)])].join("/") + " " + tx.unverified
+      : undefined;
   const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => r.id))];
   const loose = !!primary && !checkPrompt && !prompt && hasMargin(primary);
   const roomy = new Set(alts.filter(r => {
     if (prompt || !hasMargin(r)) return false;
     const alt = reviewModel(r);
-    return alt && alt.status !== "outside" && !alt.insulation.some(x => x.state === "unverified");
+    return alt && alt.status !== "outside" && !alt.ratingUnverified && !alt.insulation.some(x => x.state === "unverified");
   }).map(r => r.model));
   const derivedA =
     form.currentMode === "capacity" && duty.ok && Number.isFinite(duty.dutyA) && duty.dutyA > 0

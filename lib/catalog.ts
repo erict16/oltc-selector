@@ -900,10 +900,13 @@ export const SERIES: SeriesDef[] = [
     medium: "dry",
     structure: "compound",
     vacuum: true,
+    // HM0.154.3301 Table 1 rates 160 A only, three-phase and (Chinese edition)
+    // single-phase. 200 A is known as CVTIII alone (#167).
     currents: {
-      I: [160, 200],
+      I: [160],
       III: [160, 200],
     },
+    unratedCurrents: [200],
     umKv: [12],
     usesSelectorSize: false,
     maxStepVoltageV: 500,
@@ -928,9 +931,13 @@ export const SERIES: SeriesDef[] = [
     medium: "dry",
     structure: "compound",
     vacuum: true,
+    // HM0.154.1102 Table 1 rates 500 A only. 600 A is known at 40.5 kV with 9
+    // positions (#168).
     currents: {
       I: [500, 600],
     },
+    unratedCurrents: [600],
+    onlyUpTo: { 600: { umKv: 40.5, positions: 9 } },
     umKv: [40.5, 72.5],
     usesSelectorSize: false,
     maxStepVoltageV: 950,
@@ -1062,8 +1069,8 @@ export const SERIES: SeriesDef[] = [
   {
     id: "wlg",
     code: "WLG",
-    nameEn: "WLG single-phase drum off-circuit tap changer (OCTC)",
-    nameZh: "WLG 单相鼓式无载分接开关（OCTC）",
+    nameEn: "WLG two-phase drum off-circuit tap changer (OCTC)",
+    nameZh: "WLG 两相鼓式无载分接开关（OCTC）",
     mounting: ["in_tank"],
     medium: "oil",
     structure: "drum",

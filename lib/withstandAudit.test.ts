@@ -25,8 +25,8 @@ describe("rated a1 LI / AC", () => {
     });
   }
   it("does not transfer the smaller dry type's table to another rating", () => {
-    const duty = { ...dry, iu: 501, um: 40.5, conn: "D", pos: 17, ust: 540, a1_ac: 6 } as const;
-    expect(runSelect(duty)).toMatchObject({ model: "3xCZI-600/40.5-17", status: "conditional", cautions: expect.arrayContaining([expect.stringContaining("a1")]) });
+    const duty = { ...dry, iu: 501, um: 40.5, conn: "D", pos: 9, ust: 540, a1_ac: 6 } as const;
+    expect(runSelect(duty)).toMatchObject({ model: "3xCZI-600/40.5-9", status: "conditional", cautions: expect.arrayContaining([expect.stringContaining("a1")]) });
   });
 });
 
@@ -53,7 +53,7 @@ describe("tender input safeguards", () => {
 
 describe("withstand explanations", () => {
   it("retains a class change on panel readback without claiming the lower rating is absent", () => {
-    const a = { ...dry, iu: 501, um: 40.5, conn: "D", pos: 17, ust: 540, earth_li: 201, earth_ac: 86 } as const;
+    const a = { ...dry, iu: 500, um: 40.5, conn: "D", pos: 17, ust: 540, earth_li: 201, earth_ac: 86 } as const;
     const panel = readSelectorPanel({ web: webHashFromArgv(selectArgv(a)) });
     for (const r of [runSelect(a), panel]) {
       expect(r.cautions).toEqual(expect.arrayContaining([expect.stringMatching(/40\.5.*72\.5/)]));

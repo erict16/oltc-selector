@@ -27,6 +27,8 @@ export type ReplayCase = {
   expectPrimary: string;
   /** Named backup / alternate from the same source, if any */
   expectBackup?: string;
+  /** The type stands alone: nothing larger is known for this duty. */
+  alone?: true;
   /** Non-catalogue tap: match family / I / Um / grade only. */
   match?: "full" | "family-i-um";
 };
@@ -408,7 +410,7 @@ export function runOrderReplay(): ReplayRow[] {
     if (c.expectBackup) {
       backupOk = next.some((m) => commercialMatch(m, c.expectBackup!));
     } else {
-      backupOk = next.length > 0 || c.input.dutyKind === "octc";
+      backupOk = next.length > 0 || c.alone === true || c.input.dutyKind === "octc";
     }
     return {
       id: c.id,

@@ -726,6 +726,33 @@ const RULES: Rule[] = [
     }),
   ],
   [
+    new RegExp(`^At Um ([\\d.]+) kV(?: with (\\d+) positions)?, through-current ([\\d.]+) A is above the largest (${SCOPE_RE}) rating \\(([\\d.]+) A, (\\S+)\\)\\.$`),
+    (m) => ({
+      vi: `Ở Um ${m[1]} kV${m[2] ? `, ${m[2]} vị trí` : ""}, dòng qua ${m[3]} A vượt định mức ${sc(m[4]).vi} lớn nhất (${m[5]} A, ${m[6]}).`,
+      es: `Con Um ${m[1]} kV${m[2] ? ` y ${m[2]} posiciones` : ""}, la corriente de ${m[3]} A supera la mayor capacidad ${sc(m[4]).es} (${m[5]} A, ${m[6]}).`,
+      tr: `Um ${m[1]} kV${m[2] ? ` ve ${m[2]} kademede` : " için"} ${m[3]} A akım, en büyük ${sc(m[4]).tr} anma değerinin üzerinde (${m[5]} A, ${m[6]}).`,
+      id: `Pada Um ${m[1]} kV${m[2] ? ` dengan ${m[2]} posisi` : ""}, arus ${m[3]} A di atas rating ${sc(m[4]).id} terbesar (${m[5]} A, ${m[6]}).`,
+    }),
+  ],
+  [
+    /^No brochure rating for (\S+) (\d+) A: step voltage and step capacity were checked on the (\d+) A figures and require factory confirmation\.$/,
+    (m) => ({
+      vi: `Tài liệu không có định mức cho ${m[1]} ${m[2]} A: điện áp nấc và công suất nấc được kiểm tra theo ${m[3]} A, cần nhà máy xác nhận.`,
+      es: `El catálogo no da valores para ${m[1]} ${m[2]} A: la tensión y la potencia de escalón se comprobaron con las de ${m[3]} A y requieren confirmación de fábrica.`,
+      tr: `Katalogda ${m[1]} ${m[2]} A için anma değeri yok: kademe gerilimi ve gücü ${m[3]} A değerleriyle kontrol edildi, fabrika onayı gerekir.`,
+      id: `Brosur tidak memberi rating untuk ${m[1]} ${m[2]} A: tegangan dan kapasitas langkah diperiksa dengan nilai ${m[3]} A dan perlu konfirmasi pabrik.`,
+    }),
+  ],
+  [
+    /^WLG is a two-phase unit; confirm the number of units with the factory\.$/,
+    () => ({
+      vi: "WLG là loại hai pha; cần nhà máy xác nhận số lượng.",
+      es: "WLG es una unidad bifásica; confirme con la fábrica el número de unidades.",
+      tr: "WLG iki fazlı bir ünitedir; ünite sayısını fabrikaya doğrulatın.",
+      id: "WLG adalah unit dua fasa; pastikan jumlah unit dengan pabrik.",
+    }),
+  ],
+  [
     /^WSG wiring (\S+) has no (\S+) contact; the brochure gives (.+)\.$/,
     (m) => ({
       vi: `WSG sơ đồ ${m[1]} không có tiếp điểm ${m[2]}; tài liệu cho ${m[3]}.`,

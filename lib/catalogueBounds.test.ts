@@ -11,6 +11,7 @@ const pick = (a: Parameters<typeof runSelect>[0]) =>
     ok: boolean; model: string | null; status?: string; alts: string[]; errors?: string[]; cautions: string[];
     review?: { checks: { key: string }[]; ratingUnverified?: boolean };
   };
+const all = (r: ReturnType<typeof pick>) => [r.model, ...r.alts].join(" ");
 
 describe("#166 linear: one contact per position", () => {
   const link = (pct: number, pitch: number, plus = 6, minus = 5) => {
@@ -33,6 +34,40 @@ describe("#166 linear: one contact per position", () => {
     for (const t of ["CV2III-350D/126-10120", "CV2III-350D/126-14193W", "CM2III-600Y/126C-10120"]) expect(commercialTypeExists(t)).toBe(false);
     for (const t of ["CV2III-350D/126-12120", "CV2III-350D/126-10193W"]) expect(commercialTypeExists(t)).toBe(true);
   });
+});
+
+describe("#167 CVT: 200 A is known three-phase only", () => {
+  const dry = { um: 12, reg: "0", pos: 9, ust: 144, mount: "dry" } as const;
+  it("single-phase stops at 160 A, and three-phase never takes three singles", () => {
+    expect(pick({ ...dry, iu: 160, phases: "I" }).model).toBe("CVTI-160/12-0909");
+    for (const iu of [200, 201]) expect(all(pick({ ...dry, iu, phases: "I" }))).not.toContain("CVT");
+    for (const iu of [160, 200]) expect(all(pick({ ...dry, iu, phases: "III" }))).not.toContain("3xCVT");
+    expect(commercialTypeExists("CVTI-200/12-0909")).toBe(false);
+  });
+  it("200 A says its rating is the 160 A one", () => {
+    const r = pick({ ...dry, iu: 200, phases: "III" });
+    expect(r).toMatchObject({ model: "CVTIII-200Y/12-0909", review: { ratingUnverified: true } });
+    expect(r.cautions.join()).toContain("级电压和级容量按 160 A 核");
+    expect(pick({ ...dry, iu: 160, phases: "III" }).review?.ratingUnverified).toBe(false);
+  });
+});
+
+describe("#168 CZ 600 A: 40.5 kV and 9 positions", () => {
+  const dry = { reg: "0", ust: 400, mount: "dry" } as const;
+  for (const um of [40.5, 72.5]) for (const pos of [9, 17]) {
+    it(`${um} kV, ${pos} positions`, () => {
+      const known = um === 40.5 && pos === 9;
+      const r500 = pick({ ...dry, iu: 500, um, pos });
+      expect(r500.model).toBe(`3xCZI-500/${um}-${pos}`);
+      expect(r500.alts.some((m) => m.includes("-600/"))).toBe(known);
+      for (const iu of [501, 600]) {
+        const r = pick({ ...dry, iu, um, pos });
+        expect(r.model).toBe(known ? "3xCZI-600/40.5-9" : null);
+        if (known) expect(r.review?.ratingUnverified).toBe(true);
+        else expect(r.errors![0]).toBe(`开关设备电压 ${um} kV、${pos} 档时，通过电流 ${iu} A 超出干式最大额定（500 A，3×CZI-500）。`);
+      }
+    });
+  }
 });
 
 describe("#169 a stated value far off the calculated one holds the type everywhere", () => {
@@ -59,5 +94,24 @@ describe("#169 a stated value far off the calculated one holds the type everywhe
     expect(cli(`${JOB} --imax 100`).code).toBe(1);
     const auto = "--kind auto --mva 25 --hv 220 --mv 110 --tap junction --regulates hv --pm 8 --step-pct 1.25";
     for (const [ust, code] of [[1500, 1], [1588, 0], [1700, 1]]) expect(cli(`${auto} --ust ${ust}`).code).toBe(code);
+  });
+});
+
+describe("#170 the reason names the rating at this Um", () => {
+  const duty = { ust: 1000, reg: "W", pm: 8 } as const;
+  it("3000 A at 363 kV, 3600 A at 252 kV, 500 kV above the catalogue", () => {
+    expect(pick({ ...duty, iu: 3000, um: 363 }).model).toContain("3xSHZVGI-3000/363DE");
+    expect(pick({ ...duty, iu: 3001, um: 363 }).errors![0]).toMatch(/^开关设备电压 363 kV 时，通过电流 3001 A .*3000 A/);
+    expect(pick({ ...duty, iu: 3001, um: 252 }).model).toContain("3xSHZVGI-3600/252");
+    expect(pick({ ...duty, iu: 3601, um: 252 }).errors![0]).toMatch(/^通过电流 3601 A .*3600 A/);
+    expect(pick({ ...duty, iu: 3000, um: 500 }).errors![0]).toContain("363 kV");
+  });
+});
+
+describe("#171 WLG is a two-phase unit", () => {
+  it("says the number of units needs confirming", () => {
+    const r = pick({ octc: true, structure: "drum", series: "VIII", iu: 800, um: 40.5, pos: 2, conn: "Y", phases: "III" });
+    expect(r.model).toBe("3xWLGVIII-800/40.5-4x2A");
+    expect(r.cautions).toContain("WLG 每台为两相，台数须厂家确认。");
   });
 });

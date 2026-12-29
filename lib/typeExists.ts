@@ -81,6 +81,8 @@ export function commercialTypeExists(
   if (s.highUm && parsed.umKv > s.highUm.aboveKv &&
       !(s.highUm.phases.includes(phase) && s.highUm.currents.includes(parsed.currentA))) return false;
 
+  if (!madeAt(s, parsed.currentA, parsed.umKv, Number(parsed.tapCode.slice(-2)))) return false;
+
   if (COMPOUND_NO_GRADE.has(s.id) && parsed.selectorSize) return false;
   if (s.id === "cv2" && parsed.currentA === 500) return false;
   if (s.id === "hwv" && parsed.selectorSize) return false;
@@ -108,6 +110,12 @@ export function commercialTypeExists(
     if (II_OMITS_CONNECTION.has(s.id) && parsed.connection) return false;
   }
   return true;
+}
+
+/** A current made only up to some Um and positions (CZ 600 A). */
+export function madeAt(s: SeriesDef, current: number, um: number, positions: number): boolean {
+  const only = s.onlyUpTo?.[current];
+  return !only || (um <= only.umKv + 0.1 && positions <= only.positions);
 }
 
 export function phaseConnectionLegal(

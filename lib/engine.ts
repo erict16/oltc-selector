@@ -24,6 +24,7 @@ import {
 } from "./catalog";
 import {
   commercialTypeExists,
+  madeAt,
   connectionLetterOnPhase,
   phaseConnectionLegal,
   resolveOctcListModel,
@@ -405,6 +406,8 @@ function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false, octcE
   if (isOctcSeries(s)) return out;
   if (
     s.currents.I?.length &&
+    // Three-phase dry jobs take the one CVTIII; no three CVTI set is known (#167).
+    s.id !== "cvt" &&
     // 2026-11-07: one I-unit per phase; a two-phase (II) delta job was quoted 3×.
     (input.phases === "III" || (connIllegal && input.phases === "II"))
   ) {
@@ -476,7 +479,11 @@ function diversifyResults(ranked: ModelResult[]): ModelResult[] {
 type TapFields = ReturnType<typeof resolveTapFields>;
 type LimitAxis = "um" | "current" | "positions" | "ust" | "kva";
 /** One catalogue limit a family misses: what the duty needs, what it has. */
-type LimitBlock = { axis: LimitAxis; need: number; limit: number; label: string };
+type LimitBlock = {
+  axis: LimitAxis; need: number; limit: number; label: string;
+  /** Set when the family makes more, but not at this Um (or this many linear positions). */
+  at?: { um: number; positions?: number };
+};
 type FamilyMiss = { s: SeriesDef; blocks: LimitBlock[]; worst: number };
 
 const LIMIT_AXES: LimitAxis[] = ["um", "current", "positions", "ust", "kva"];
@@ -503,7 +510,7 @@ function limitScope(input: SelectInput): { en: string; zh: string } {
 /** Every limit this family misses for the duty. Null when no type of it exists for the phase / connection. */
 function familyMiss(s: SeriesDef, input: SelectInput, tap: TapFields): FamilyMiss | null {
   const octc = isOctcSeries(s);
-  const ratings: { current: number; label: string }[] = [];
+  let ratings: { current: number; label: string }[] = [];
   // CZ is sold as 3 × phase I only.
   if (s.id === "cz") {
     const n = input.phases === "I" ? 1 : input.phases === "II" ? 2 : 3;
@@ -525,12 +532,25 @@ function familyMiss(s: SeriesDef, input: SelectInput, tap: TapFields): FamilyMis
         ratings.push({ current: c, label: octc ? s.code : `${s.code}${input.phases}-${c}` });
       }
     }
-    if (!octc && (input.phases === "III" || !legal)) {
+    if (!octc && s.id !== "cvt" && (input.phases === "III" || !legal)) {
       const mult = input.phases === "II" ? 2 : 3;
       for (const c of s.currents.I ?? []) ratings.push({ current: c, label: `${mult}×${s.code}I-${c}` });
     }
   }
   if (!ratings.length) return null;
+
+  // The rating limits selection uses at this Um, not the family's own top:
+  // SHZVG makes 3600 A but 3000 A at 363 kV (#170), CZ 600 A only at 40.5 kV.
+  const um = Math.min(...s.umKv.filter((u) => u >= input.umKv - 0.1));
+  const all = Math.max(...ratings.map((r) => r.current));
+  const linear = input.regulation === "linear";
+  if (Number.isFinite(um)) {
+    const made = ratings.filter((r) =>
+      madeAt(s, r.current, um, linear ? tap.positions : 0) &&
+      (!s.highUm || um <= s.highUm.aboveKv || s.highUm.currents.includes(r.current)));
+    if (made.length) ratings = made;
+  }
+  const narrowed = Math.max(...ratings.map((r) => r.current)) < all;
 
   const blocks: LimitBlock[] = [];
   if (!s.umKv.some((u) => u >= input.umKv)) {
@@ -539,7 +559,10 @@ function familyMiss(s: SeriesDef, input: SelectInput, tap: TapFields): FamilyMis
   const top = ratings.reduce((a, b) => (b.current > a.current ? b : a));
   const covering = ratings.filter((r) => ratingCoversDuty(input.throughCurrentA, r.current));
   if (!covering.length) {
-    blocks.push({ axis: "current", need: input.throughCurrentA, limit: top.current, label: top.label });
+    blocks.push({
+      axis: "current", need: input.throughCurrentA, limit: top.current, label: top.label,
+      ...(narrowed ? { at: { um: input.umKv, ...(linear && !octc ? { positions: tap.positions } : {}) } } : {}),
+    });
   }
   const pool = covering.length ? covering : [top];
 
@@ -607,6 +630,13 @@ function everyFamilyLine(
         zh: `Um ${n} kV 超出${scope.zh}最高等级（${max} kV，${b.label}）。`,
       };
     case "current":
+      if (b.at) {
+        const { um, positions } = b.at;
+        return {
+          en: `At Um ${formatUmKv(um)} kV${positions ? ` with ${positions} positions` : ""}, through-current ${n} A is above the largest ${scope.en} rating (${max} A, ${b.label}).`,
+          zh: `开关设备电压 ${formatUmKv(um)} kV${positions ? `、${positions} 档` : " "}时，通过电流 ${n} A 超出${scope.zh}最大额定（${max} A，${b.label}）。`,
+        };
+      }
       return {
         en: `Through-current ${n} A is above the largest ${scope.en} rating (${max} A, ${b.label}).`,
         zh: `通过电流 ${n} A 超出${scope.zh}最大额定（${max} A，${b.label}）。`,
@@ -1336,6 +1366,15 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
         if (s.id === "cvt" && input.regulation !== "linear") {
           cautionsEn.push("CVT is catalogued for linear regulation only; engineering confirmation is required for this regulation mode.");
           cautionsZh.push("CVT 样本只有线性调，正反调或粗细调须请工程师确认。");
+        }
+        if (s.unratedCurrents?.includes(current)) {
+          const from = Math.max(...phaseCurrents.filter((c) => !s.unratedCurrents!.includes(c)));
+          cautionsEn.push(`No brochure rating for ${s.code} ${current} A: step voltage and step capacity were checked on the ${from} A figures and require factory confirmation.`);
+          cautionsZh.push(`${s.code} ${current} A 样本没有额定值，级电压和级容量按 ${from} A 核，须厂家确认。`);
+        }
+        if (s.id === "wlg") {
+          cautionsEn.push("WLG is a two-phase unit; confirm the number of units with the factory.");
+          cautionsZh.push("WLG 每台为两相，台数须厂家确认。");
         }
         if (!octc) {
           // 厂家选型培训 (JL 2024-05): these go to technical special review.
