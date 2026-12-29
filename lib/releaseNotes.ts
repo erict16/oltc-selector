@@ -81,6 +81,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "逐项核对已填耐压，标出待核和不适用的项目。",
         ] },
         { kind: "fix", items: [
+          "修复了 DeepSeek Harness 中选型报错、无法给出型号的问题。",
           "AI 选型插件读到无效面板参数时，停止选型并提示重新发送。",
           "无载开关保留指定触头规格，笼径不符时提示核对开孔。",
           "AI 选型插件复核型号和读取面板时，保留耐压疑点和未核项目。",
@@ -709,6 +710,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Check entered withstands against ratings and see pending tests.",
         ] },
         { kind: "fix", items: [
+          "Selecting a type in DeepSeek Harness no longer fails with an error.",
           "Invalid panel data now prompts you to resend the form.",
           "Off-circuit checks retain contacts and flag cage size mismatches.",
           "Panel and type reviews retain input warnings and unchecked withstands.",
@@ -1341,6 +1343,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "So sánh từng yêu cầu với định mức và xem mục cần xác nhận.",
         ] },
         { kind: "fix", items: [
+          "Chọn mã trong DeepSeek Harness không còn báo lỗi.",
           "Hãy gửi lại biểu mẫu nếu dữ liệu trên bảng không hợp lệ.",
           "Giữ đúng tiếp điểm và cảnh báo khi cỡ lồng không khớp.",
           "Khi đọc bảng hoặc kiểm tra mã máy, vẫn hiện cảnh báo và mục chưa kiểm tra.",
@@ -1971,6 +1974,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Compare cada requisito con su límite y vea qué falta por verificar.",
         ] },
         { kind: "fix", items: [
+          "La selección en DeepSeek Harness ya no termina en error.",
           "Si los datos no son válidos, se pide volver a enviar el formulario.",
           "Se conserva el contacto y se avisa si la jaula cambia de tamaño.",
           "Al revisar el panel o el modelo se indican dudas y ensayos sin verificar.",
@@ -2603,6 +2607,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Her testi sınırıyla karşılaştırın ve bekleyen kontrolleri görün.",
         ] },
         { kind: "fix", items: [
+          "DeepSeek Harness'te tip seçimi artık hata vermiyor.",
           "Panel verileri geçersizse formu yeniden göndermeniz istenir.",
           "Kontak korunur ve kafes ölçüsü uyuşmazsa uyarı verilir.",
           "Panel ve tip kontrolünde uyarılar ve eksik testler korunur.",
@@ -3233,6 +3238,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Bandingkan tiap syarat dengan batasnya dan lihat yang perlu diperiksa.",
         ] },
         { kind: "fix", items: [
+          "Pemilihan tipe di DeepSeek Harness tidak lagi gagal.",
           "Jika data panel tidak valid, Anda diminta mengirim ulang formulir.",
           "Kontak dipertahankan dan ukuran sangkar yang berbeda ditandai.",
           "Peringatan dan uji yang belum diperiksa tetap ada saat meninjau tipe.",

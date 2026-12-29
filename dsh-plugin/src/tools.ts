@@ -73,6 +73,15 @@ function parse<T extends z.ZodRawShape>(shape: T, args: unknown): z.infer<z.ZodO
   return r.data;
 }
 
+/**
+ * The Harness refuses a whole result over one undefined field ("value is not
+ * lossless JSON"), where MCP's JSON.stringify drops it (2026-12-29: 3.6.2
+ * failed on every type it picked). Every tool returns through here.
+ */
+function defineTool(tool: ToolDef): ToolDef {
+  return { ...tool, execute: async (args) => JSON.parse(JSON.stringify(await tool.execute(args))) as Json };
+}
+
 const asText = (value: Json) => [{ type: "text" as const, text: JSON.stringify(value, null, 2) }];
 
 /** The result without the panel's form, which means nothing to the model. */
@@ -81,7 +90,7 @@ function forModel(value: Json): Json {
   return rest;
 }
 
-export const selectTool: ToolDef = {
+export const selectTool = defineTool({
   name: "select_tap_changer",
   description: `${SELECT_DESCRIPTION} ${NAMING_LINE}`,
   parameters: jsonSchema(SELECT_SHAPE),
@@ -104,9 +113,9 @@ export const selectTool: ToolDef = {
     // form anyway and show a type the tool never gave (2026-12-12).
     return { ...result, web: selectionPanelHash(a, result) };
   },
-};
+});
 
-export const explainTool: ToolDef = {
+export const explainTool = defineTool({
   name: "explain_type",
   description: EXPLAIN_DESCRIPTION,
   parameters: jsonSchema(EXPLAIN_SHAPE),
@@ -117,7 +126,7 @@ export const explainTool: ToolDef = {
     const a = parse(EXPLAIN_SHAPE, args);
     return explainType(a.type, a.lang, a.duty);
   },
-};
+});
 
 const PANEL_SHAPE = {
   web: z.string().describe("The form the panel sent, as given in the user's message (web=…)."),
@@ -130,7 +139,7 @@ function readPanel(web: string, naming: Naming = "domestic", lang: "zh" | "en" =
   return readSelectorPanel({ web, naming, lang }, { includeUpdateCheck: false });
 }
 
-export const panelTool: ToolDef = {
+export const panelTool = defineTool({
   name: "read_selector_panel",
   description:
     "The user changed parameters in the OLTC selector panel and sent the form back (web=…). " +
@@ -156,7 +165,7 @@ export const panelTool: ToolDef = {
     const lang = a.lang === "en" ? "en" : "zh";
     return readPanel(a.web, isNaming(a.naming) ? a.naming : lang === "en" ? "export" : "domestic", lang);
   },
-};
+});
 
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",

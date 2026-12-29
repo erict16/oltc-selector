@@ -336,7 +336,7 @@ export function reviewDuty(
     reference,
     configurationFits: !incompatible,
     ...(cageMismatch ? { cageMismatch: { requested: requestedCage, actual: p.selectorSize } } : {}),
-    estimate: !octc && variableFlux ? phrases[lang][9] : undefined,
+    ...(!octc && variableFlux ? { estimate: phrases[lang][9] } : {}),
     requirements: ids.map((n) => ({
       parameter: phrases[lang][n],
       item: n,

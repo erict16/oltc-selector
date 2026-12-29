@@ -28,8 +28,9 @@ const version = versionMatch[1];
 
 /** Harness versions the plugin was tried on: 0.2.2-rc.5 (2026-12-11) and
  *  0.3.0-rc.1 (2026-12-13; it refused to run 3.2.0, whose range stopped
- *  below 0.3). A caret on 0.x stops at the next minor: add each one tried. */
-const DSH_RANGE = "^0.2.2-rc.5 || ^0.3.0-rc.1";
+ *  below 0.3), 0.4.0-rc.1 (2026-12-29). A caret on 0.x stops at the next
+ *  minor: add each one tried. */
+const DSH_RANGE = "^0.2.2-rc.5 || ^0.3.0-rc.1 || ^0.4.0-rc.1";
 
 const FORBIDDEN = ["listRmb", "basePrices.data.json", "coefficients.ts", "quoteCases", "FOB Shanghai", "marketCoefficients"];
 
