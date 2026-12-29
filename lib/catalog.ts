@@ -311,8 +311,14 @@ export function fixedInternalInsulation(
           : [200, 85];
       return ins(a, b, c1, c2);
     }
-    case "cv":
     case "sv": {
+      // HM0.154.001 Table 2, SV columns: half of CV's impulse on a and on b in Y.
+      // The table has no SV b or c at 72.5 kV: the 40.5 kV values stand in as a
+      // floor, and the type carries a caution.
+      const a: [number, number] = pitch >= 12 ? [90, 50] : [100, 50];
+      return ins(a, conn === "D" ? [225, 85] : [100, 50], a, [350, 140]);
+    }
+    case "cv": {
       // HM0.154.001 Table 2 (note under Fig. 9: terminal 0 to upper selector = a).
       const a: [number, number] =
         pitch >= 14 ? [170, 50] : pitch >= 12 ? [180, 50] : [200, 50];
@@ -610,20 +616,25 @@ export const SERIES: SeriesDef[] = [
     medium: "oil_vacuum",
     structure: "combined",
     vacuum: true,
-    // 2025 list: III 1300/1500; I 1300/2000/3000. Um 72.5/126/170/252 only.
+    // HM0.154.7201 Table 2-1 (2026-12-29; SHZV's 4000 V and lower kVA stood here
+    // before). II 1300 is from the 2025 list.
     currents: {
-      I: [1300, 2000, 3000],
+      I: [1300, 1500, 2000, 2400, 3000, 3600],
       II: [1300],
       III: [1300, 1500],
     },
-    umKv: [72.5, 126, 170, 252],
+    umKv: [72.5, 126, 170, 252, 300, 363],
+    // The dimension tables of III and I 3600 stop at 252 kV.
+    highUm: { aboveKv: 252, phases: ["I"], currents: [1300, 1500, 2000, 2400, 3000] },
     usesSelectorSize: true,
-    maxStepVoltageV: 4000,
+    maxStepVoltageV: 6000,
     stepCapacityByCurrent: {
-      1300: 3000,
-      1500: 3500,
-      2000: 4400,
-      3000: 5600,
+      1300: 6000,
+      1500: 6000,
+      2000: 9600,
+      2400: 9600,
+      3000: 14400,
+      3600: 14400,
     },
     connections: ["Y", "D"],
     iiiConnections: ["Y"],
@@ -952,7 +963,9 @@ export const SERIES: SeriesDef[] = [
     // (sold HWDKI-1500/40.5-17), not Un.
     umKv: [40.5, 72.5],
     usesSelectorSize: false,
-    maxStepVoltageV: 6000,
+    // HWDK leaflet and 2026 catalogue: 2000 V, 2500 kVA for every current.
+    maxStepVoltageV: 2000,
+    stepCapacityByCurrent: { 1500: 2500, 2000: 2500, 2500: 2500 },
     connections: ["Y", "D", "any"],
     maxPositionsLinear: 18,
     maxPositionsWithChangeOver: 35,

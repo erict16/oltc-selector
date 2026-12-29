@@ -102,6 +102,15 @@ const RULES: Rule[] = [
     }),
   ],
   [
+    /^The brochure gives no internal insulation for SV at Um 72\.5 kV; confirm with the factory\.$/,
+    () => ({
+      vi: "Tài liệu không nêu cách điện bên trong của SV ở Um 72.5 kV; hãy xác nhận với nhà máy.",
+      es: "El catálogo no indica el aislamiento interno de SV para Um 72.5 kV; confírmelo con la fábrica.",
+      tr: "Katalog, SV için Um 72.5 kV iç yalıtım değerini vermiyor; fabrikaya doğrulatın.",
+      id: "Brosur tidak mencantumkan isolasi dalam SV pada Um 72.5 kV; konfirmasikan ke pabrik.",
+    }),
+  ],
+  [
     /^Selector grade (\S+) is not made at Um ([\d.]+) kV; grade (\S+) selected\.$/,
     ([, from, um, to]) => ({
       vi: `Um ${um} kV không có cấp bộ chọn ${from}; đã chọn cấp ${to}.`,

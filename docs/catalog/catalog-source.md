@@ -18,7 +18,7 @@ Early scaffold put **CV2 currents = 350 / 500 / 600**.
 | CV | 350 (I also 700) | Um 40.5 / 72.5 |
 | **SV** | **500** | Oil compound 500 A — not CV/CV2 |
 | CM / CM2 | III/II **500, 600**; I 500/600/800/1200/1500 | Um 72.5 / 126 / 170 / 252 |
-| SHZV | III/II 400/600/1000; I +1200/1500/1600/2400 | Um to 252 commercially; brochure also 300/363. SHZVG = 1300/1500 separate |
+| SHZV | III/II 400/600/1000; I +1200/1500/1600/2400 | Um to 252 commercially; brochure also 300/363. SHZVG (HM0.154.7201): III 1300/1500, I 1300/1500/2000/2400/3000/3600, 6000 V |
 | **SDZV** | III **400/600/1000**; I 400/600/1000/1600/2400 | Dual-break vacuum. **Ust 6000 V**. III-Y only. No II, no I-1200/1500, no III-1300. Positions 14 / 27. 2024-11-13 技术数据 + 样本 |
 | CMD | III 400/600/1000; I +1600/2400 | Positions 14 / 27 |
 | HWV | 400 / **800** / 1000 | No 600 A; Um 17.5 / 40.5 / 72.5 |

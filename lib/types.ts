@@ -139,6 +139,8 @@ export interface SeriesDef {
   /** Lower Ust ceiling for some currents (CMD 400/600 A: 3300 V). */
   maxStepVoltageByCurrent?: Record<number, number>;
   stepCapacityByCurrent?: Record<number, number>;
+  /** Above this Um only these frames are made. */
+  highUm?: { aboveKv: number; phases: PhaseCode[]; currents: number[] };
   /**
    * Step capacity (kVA) by Iᵤ, then by contact pitch, where the brochure
    * gives one per pitch (CV / SV Table 1). Wins over `stepCapacityByCurrent`.

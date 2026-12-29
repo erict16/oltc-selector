@@ -75,6 +75,8 @@ export function commercialTypeExists(
   const allowedI = s.currents[phase];
   if (!allowedI?.includes(parsed.currentA)) return false;
   if (!s.umKv.some((u) => u === parsed.umKv)) return false;
+  if (s.highUm && parsed.umKv > s.highUm.aboveKv &&
+      !(s.highUm.phases.includes(phase) && s.highUm.currents.includes(parsed.currentA))) return false;
 
   if (COMPOUND_NO_GRADE.has(s.id) && parsed.selectorSize) return false;
   if (s.id === "cv2" && parsed.currentA === 500) return false;

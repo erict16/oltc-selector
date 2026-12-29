@@ -2,6 +2,8 @@
 
 ## 3.6.3 (2026-12-29)
 
+- **Ratings corrected from the brochures** (tests in `lib/brochureRatings.test.ts`). SV used CV's internal insulation since 3.3.1: a is 100 / 50 and 90 / 50 kV at 10 / 12 contacts (was 200 / 180 LI), b in Y 100 / 50 (was 200 / 70). HWDK is 2000 V and 2500 kVA (was 6000 V, no kVA limit). SHZVG is 6000 V and 6000 / 9600 / 14400 kVA (was 4000 V and 3000–5600 kVA), with single-phase 1500, 2400 and 3600 A, and 300 / 363 kV on the single-phase frames up to 3000 A.
+- SV at 72.5 kV carries a caution: the brochure gives no internal insulation for it.
 - DeepSeek Harness plugin: fix `value is not lossless JSON`, which rejected every successful selection and panel read. Results left the plugin with an undefined field. `engines.dsh` also takes 0.4.x (tested on 0.4.0-rc.1).
 - Form: each insulation question is asked once, in the switch card. `开关设备电压` and `选择器等级` take Auto (showing the class it picked), a catalogue class with its LI / AC, or typed withstands; a class and typed values replace each other. Links that carry both keep both, the class as a floor. Types without a grade show `调压绕组耐压` in its place.
 - Form: on-load / off-circuit is the first row of Tapping, above every row it changes.

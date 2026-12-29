@@ -82,6 +82,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "逐项核对已填耐压，标出待核和不适用的项目。",
         ] },
         { kind: "fix", items: [
+          "按样本更正了 SV 的内部耐压、HWDK 的级电压和级容量。以前可能选到耐压或容量不够的开关，用过的结果请复核。",
+          "SHZVG 的级电压和级容量按样本上调，大电流时不再多选成三台。",
           "修复了 DeepSeek Harness 中选型报错、无法给出型号的问题。",
           "AI 选型插件读到无效面板参数时，停止选型并提示重新发送。",
           "无载开关保留指定触头规格，笼径不符时提示核对开孔。",
@@ -713,6 +715,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Check entered withstands against ratings and see pending tests.",
         ] },
         { kind: "fix", items: [
+          "SV internal withstand and HWDK step limits now follow the brochure. Earlier results could be under-rated, so please recheck them.",
+          "SHZVG step limits raised to the brochure: one unit where three were offered.",
           "Selecting a type in DeepSeek Harness no longer fails with an error.",
           "Invalid panel data now prompts you to resend the form.",
           "Off-circuit checks retain contacts and flag cage size mismatches.",
@@ -1348,6 +1352,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "So sánh từng yêu cầu với định mức và xem mục cần xác nhận.",
         ] },
         { kind: "fix", items: [
+          "Cách điện bên trong của SV và giới hạn nấc của HWDK đã theo đúng tài liệu. Kết quả cũ có thể thiếu định mức, vui lòng kiểm tra lại.",
+          "Giới hạn nấc của SHZVG tăng theo tài liệu: một bộ thay cho ba bộ.",
           "Chọn mã trong DeepSeek Harness không còn báo lỗi.",
           "Hãy gửi lại biểu mẫu nếu dữ liệu trên bảng không hợp lệ.",
           "Giữ đúng tiếp điểm và cảnh báo khi cỡ lồng không khớp.",
@@ -1981,6 +1987,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Compare cada requisito con su límite y vea qué falta por verificar.",
         ] },
         { kind: "fix", items: [
+          "El aislamiento interno de SV y los límites de HWDK ya siguen el catálogo. Revise los resultados anteriores: podían quedar cortos.",
+          "Límites de SHZVG según catálogo: una unidad donde antes salían tres.",
           "La selección en DeepSeek Harness ya no termina en error.",
           "Si los datos no son válidos, se pide volver a enviar el formulario.",
           "Se conserva el contacto y se avisa si la jaula cambia de tamaño.",
@@ -2616,6 +2624,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Her testi sınırıyla karşılaştırın ve bekleyen kontrolleri görün.",
         ] },
         { kind: "fix", items: [
+          "SV iç yalıtımı ve HWDK kademe sınırları kataloğa göre düzeltildi. Önceki sonuçlar yetersiz kalmış olabilir, lütfen yeniden kontrol edin.",
+          "SHZVG sınırları kataloğa göre yükseltildi: üç yerine tek ünite.",
           "DeepSeek Harness'te tip seçimi artık hata vermiyor.",
           "Panel verileri geçersizse formu yeniden göndermeniz istenir.",
           "Kontak korunur ve kafes ölçüsü uyuşmazsa uyarı verilir.",
@@ -3249,6 +3259,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Bandingkan tiap syarat dengan batasnya dan lihat yang perlu diperiksa.",
         ] },
         { kind: "fix", items: [
+          "Isolasi dalam SV dan batas langkah HWDK kini sesuai brosur. Hasil lama bisa kurang memadai, mohon diperiksa kembali.",
+          "Batas SHZVG dinaikkan sesuai brosur: satu unit, bukan tiga.",
           "Pemilihan tipe di DeepSeek Harness tidak lagi gagal.",
           "Jika data panel tidak valid, Anda diminta mengirim ulang formulir.",
           "Kontak dipertahankan dan ukuran sangkar yang berbeda ditandai.",

@@ -1343,6 +1343,10 @@ export function selectOltc(input: SelectInput): SelectOutput {
             cautionsZh.push(`${from} kV 级没有满足此工况的型号，开关设备电压已自动上靠到 ${att.um} kV。`);
           }
         }
+        if (s.id === "sv" && att.um > 40.5 + 0.1) {
+          cautionsEn.push("The brochure gives no internal insulation for SV at Um 72.5 kV; confirm with the factory.");
+          cautionsZh.push("样本没有给出 SV 在 72.5 kV 的内部耐压，请向厂家确认。");
+        }
         const gradeNotes = gradeCautions(input, att.um, grade, selectorSize);
         cautionsEn.push(...gradeNotes.en);
         cautionsZh.push(...gradeNotes.zh);

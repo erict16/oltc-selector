@@ -103,11 +103,11 @@ describe("SDZV catalogue lock (2024-11-13 dual-break brochure)", () => {
     );
   });
 
-  it("1000 A × 6000 V is past SDZV III-1000 4500 kVA → 3× I-2400, not an invented III", () => {
+  it("1000 A × 6000 V is past SDZV III-1000 4500 kVA → one SHZVGIII-1300 (6000 kVA), not three units", () => {
     const out = selectOltc(vacY({ throughCurrentA: 1000, stepVoltageV: 6000 }));
     expect(out.ok).toBe(true);
-    expect(out.results[0].model).toBe("3xSDZVI-1600/72.5B-10193W");
-    expect(out.results[0].unitCount).toBe(3);
+    expect(out.results[0].model).toBe("SHZVGIII-1300Y/72.5B-10193W");
+    expect(out.results[0].unitCount).toBe(1);
     expect(commercialTypeExists(out.results[0].model)).toBe(true);
     expect(out.results.some((r) => /SDZVIII-1000/.test(r.model))).toBe(false);
   });
