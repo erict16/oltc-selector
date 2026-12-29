@@ -1,3 +1,5 @@
+import { isTwoPosition } from "./octcRules";
+import { earthRequirement } from "./insulationRules";
 /**
  * The selector page's form as one value, and the transitions that change
  * more than one field at a time (read a tender line, switch 有载 / 无载,
@@ -8,9 +10,8 @@
  * winding's range, the OCTC ±2 on the way back to 有载). Each transition
  * here returns the whole next form; the page applies only what changed.
  */
-import { minFamilyEarthUm } from "./catalog";
 import { DEFAULT_WINDING_RATED_KV } from "./deriveUm";
-import { conflictingDuty } from "./transformer";
+import { conflictingDuty, conflictNote } from "./transformer";
 import {
   geometryForRange,
   lineMinusSteps,
@@ -87,6 +88,8 @@ export interface FormState {
   voltageMode: "winding" | "equipment";
   windingRatedKv: number;
   transformerMva: number;
+  /** A single-phase transformer: the capacity is one unit's, and the switch is single-phase. */
+  singleUnit: boolean;
   mvaCustom: boolean;
   safetyK: number;
   /** What the safety factor multiplies: lowest-tap current (default) or rated. */
@@ -110,6 +113,8 @@ export interface FormState {
   stepStated?: boolean;
   /** 调压方式 to put back on leaving 无载 (OCTC runs linear, as the CLI). */
   oltcRegulation: Regulation;
+  /** The on-load steps and step % to put back with it, when the page laid the off-circuit preset. */
+  oltcRange: ParsedTapRange | null;
 }
 
 const DEFAULT_INPUT: SelectInput = {
@@ -146,6 +151,7 @@ export const INITIAL_FORM: FormState = {
   voltageMode: "winding",
   windingRatedKv: DEFAULT_WINDING_RATED_KV,
   transformerMva: 25,
+  singleUnit: false,
   mvaCustom: false,
   safetyK: 1,
   currentBasis: "lowest_tap",
@@ -163,6 +169,7 @@ export const INITIAL_FORM: FormState = {
   market: "",
   lineRead: null,
   oltcRegulation: "reversing",
+  oltcRange: null,
 };
 
 /** Brochure (±N, mid) geometry for a SelectInput patch. */
@@ -183,6 +190,10 @@ export const supportsSelectorGrade = (f: Pick<FormState, "input">): boolean =>
   (f.input.dutyKind ?? "oltc") !== "octc" &&
   f.input.preferStructure !== "compound" &&
   f.input.mounting === "in_tank";
+/** An off-circuit cage (WSL / WDL) comes in sizes A / B / D / E; a drum has none. */
+export const CAGE_SIZES = ["A", "B", "D", "E"] as const;
+export const supportsCageSize = (f: Pick<FormState, "input">): boolean =>
+  f.input.dutyKind === "octc" && f.input.preferStructure !== "drum" && f.input.mounting === "in_tank";
 const isLinear = (f: FormState): boolean => isOctc(f) || f.input.regulation === "linear";
 /** The +/− range drives the duty only while its selects are on screen. */
 const rangeLive = (f: FormState): boolean => isLinear(f) || !f.pm;
@@ -195,7 +206,7 @@ function formStepFraction(f: FormState): number | null {
   return null;
 }
 
-function formMinusSteps(f: FormState): number {
+export function formMinusSteps(f: FormState): number {
   // Never below the read line's real minus (+4/−12 sized on −8 otherwise).
   const floor = lineMinusSteps(f.lineRead, isOctc(f));
   if (rangeLive(f) && f.tapRange && f.tapRange.minus >= 0 && f.tapRange.plus + f.tapRange.minus > 0) {
@@ -208,7 +219,7 @@ function formMinusSteps(f: FormState): number {
 }
 
 /** Plus steps: an uneven range's own, else the same as minus. */
-function formPlusSteps(f: FormState): number {
+export function formPlusSteps(f: FormState): number {
   if (rangeLive(f) && f.tapRange && f.tapRange.plus >= 0 && f.tapRange.minus >= 0 && f.tapRange.plus + f.tapRange.minus > 0) {
     return f.tapRange.plus;
   }
@@ -224,7 +235,9 @@ export function formSpec(f: FormState): TransformerSpec {
     tapPoint: f.tapPoint,
     winding: f.winding,
     phases: f.input.phases,
-    mva: f.currentMode === "capacity" ? f.transformerMva : 0,
+    // Three units make the bank the three-phase formulas are written for.
+    mva: f.currentMode === "capacity" ? f.transformerMva * (f.singleUnit ? 3 : 1) : 0,
+    ...(f.singleUnit ? { singleUnit: true } : {}),
     tapKv: f.windingRatedKv,
     hvKv: f.hvKv,
     mvKv: f.mvKv,
@@ -238,19 +251,7 @@ export function formSpec(f: FormState): TransformerSpec {
     stepFractionStated: f.stepStated === true,
     safetyK: f.safetyK,
     currentBasis: f.currentBasis,
-    ...(() => {
-      const fromWithstand =
-        f.input.mounting !== "reactor" && ((f.input.bilKv ?? 0) > 0 || (f.input.pfKv ?? 0) > 0)
-          ? minFamilyEarthUm(f.input.bilKv, f.input.pfKv, isOctc(f))
-          : null;
-      if (f.earthUm > 0 && fromWithstand != null) {
-        // Switch Um is the floor; higher transformer earth LI/AC raises it.
-        return { earthUmKv: Math.max(f.earthUm, fromWithstand) };
-      }
-      if (f.earthUm > 0) return { earthUmKv: f.earthUm };
-      if (fromWithstand != null) return { earthUmKv: fromWithstand };
-      return {};
-    })(),
+    ...earthRequirement(f.earthUm, f.input.bilKv, f.input.pfKv, isOctc(f), f.input.mounting === "reactor"),
     ...(f.currentMode === "capacity" && f.osImaxA > 0 ? { statedMaxA: f.osImaxA } : {}),
     ...(f.currentMode === "capacity" && f.osUstV > 0 ? { statedStepV: f.osUstV } : {}),
     ...(f.market ? { market: f.market } : {}),
@@ -276,13 +277,17 @@ function withOctcSeries(duty: SelectInput): SelectInput {
 
 type FormSizing =
   | { ok: true; input: SelectInput; duty: DutyBasis }
-  | { ok: false; msgKey: "kBelowOne" | "needMva" }
+  | { ok: false; msgKey: "kBelowOne" | "needMva" | "needInput" }
   | { ok: false; duty: DutyBasis; held?: true; need?: true };
+
+/** +0 / −0: a range that regulates nothing, never the ±8 of an untouched form. */
+export const noSteps = (f: FormState): boolean => !f.pm && f.tapRange == null && f.tapPlus <= 0 && f.tapMinus <= 0;
 
 /** What the page sends to the engine, or why it sends nothing. */
 export function formSelectInput(f: FormState): FormSizing {
   if (f.safetyK > 0 && f.safetyK < 1) return { ok: false, msgKey: "kBelowOne" };
   if (f.currentMode === "capacity" && !(f.transformerMva > 0)) return { ok: false, msgKey: "needMva" };
+  if (noSteps(f)) return { ok: false, msgKey: "needInput" };
   const spec = formSpec(f);
   const d = deriveDuty(spec);
   // An OS current or step voltage far off the calculated duty means a
@@ -290,18 +295,15 @@ export function formSelectInput(f: FormState): FormSizing {
   if (d.ok && !isOctc(f) && (spec.statedMaxA || spec.statedStepV)) {
     const base = deriveDuty({ ...spec, statedMaxA: undefined, statedStepV: undefined });
     if (conflictingDuty(base, spec.statedMaxA, spec.statedStepV, spec.stepFractionStated, f.kind === "auto") && base.ok) {
-      const pair = (a?: number, v?: number | null) =>
-        `${a ? +a.toFixed(1) : "–"} A / ${v ? +v.toFixed(1) : "–"} V`;
-      const os = pair(spec.statedMaxA, spec.statedStepV);
-      const calc = pair(base.maxA, base.stepV);
+      const note = conflictNote(base, spec.statedMaxA, spec.statedStepV);
       return {
         ok: false,
         held: true,
         duty: {
           ...d,
           ok: false,
-          errorZh: `订货表的 ${os} 与计算值 ${calc} 对不上，请核对接线图和分接表。`,
-          errorEn: `Order specification values (${os}) conflict with calculated values (${calc}); verify the winding diagram and tap table.`,
+          errorZh: note.zh,
+          errorEn: note.en,
         },
       };
     }
@@ -309,12 +311,15 @@ export function formSelectInput(f: FormState): FormSizing {
   if (!d.ok) return { ok: false, duty: d };
   const ust = d.stepV != null && d.stepV > 0 ? d.stepV : null;
   const octc = isOctc(f);
+  const cage = supportsCageSize(f) ? CAGE_SIZES.find((g) => g === f.input.selectorSize) : undefined;
   const sized: SelectInput = {
     ...f.input,
+    // A size asks for a cage, as a grade asks for a combined switch.
+    ...(cage ? { preferStructure: "cage" as const } : {}),
     // 2026-12-18 Eric: 绕组绝缘水平 offers B / C / D / DE again, beside 自动
     // and 填耐压值 (2026-12-11 had dropped the hand pick, #109). A grade below
     // the Um default is kept with a caution, as the CLI's --grade.
-    selectorSize: supportsSelectorGrade(f) ? (f.input.selectorSize ?? "auto") : "auto",
+    selectorSize: supportsSelectorGrade(f) ? (f.input.selectorSize ?? "auto") : (cage ?? "auto"),
     // Drop hidden withstand fields (e.g. from stale links) so they never apply silently.
     ...(octc ? NO_A1_INSULATION : {}),
     ...(octc || f.input.regulation !== "coarse_fine" ? NO_COARSE_INSULATION : {}),
@@ -336,6 +341,20 @@ export function formSelectInput(f: FormState): FormSizing {
   // A typed current is rated or lowest-tap, times the factor (#124).
   const a = typedDutyA(f.input.throughCurrentA, f.currentBasis, f.safetyK);
   return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: a }), duty: d };
+}
+
+/**
+ * What the card says when the page sends nothing. 工况未填全 only while a value
+ * is really missing (2026-12-29: 500 kV at the line end said so with every
+ * row ticked, and never that it is above the catalogue).
+ */
+export function refusalKey(f: FormState, r: Extract<FormSizing, { ok: false }>): "needInput" | "needMore" | "checkData" | "noMatch" {
+  if ("need" in r && r.need) return "needMore";
+  if ("held" in r && r.held) return "checkData";
+  const voltage = f.kind === "auto" ? f.hvKv > 0 && f.mvKv > 0 : f.windingRatedKv > 0;
+  const load = f.currentMode === "capacity" ? f.transformerMva > 0 : f.input.throughCurrentA > 0;
+  if (!voltage || !load || noSteps(f)) return "needInput";
+  return "duty" in r && r.duty.outside ? "noMatch" : "checkData";
 }
 
 /** One range as the form holds it: the selects, the live range and the geometry. */
@@ -505,6 +524,7 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean)
     currentMode: "capacity",
     voltageMode: "winding",
     transformerMva: s.mva,
+    singleUnit: false,
     mvaCustom: false,
     kind: s.kind,
     ...(s.kind === "auto"
@@ -535,6 +555,7 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean)
     stepStated: s.stepPct != null && s.stepPct > 0,
     input: {
       ...f.input,
+      octcContact: undefined,
       connection: connFor(s.tapPoint),
       umKv: 0,
       phases,
@@ -589,11 +610,59 @@ export function toOctc(f: FormState): FormState {
   };
 }
 
+/** What an off-circuit job starts from: five positions, ±2 × 2.5 % (2026-12-29 Eric: 选一个比较 popular 的 preset). */
+export const OCTC_PRESET = { steps: 2, pct: 2.5 } as const;
+
+/**
+ * 无载 picked on the page. The on-load steps never come along: ±9 and more is
+ * past every off-circuit type (17 positions), so the switch gave no type. The
+ * preset is in force, not a display: the current is that of its −5 % tap.
+ */
+export function pickOctc(f: FormState): FormState {
+  if (isOctc(f)) return f;
+  const { steps, pct } = OCTC_PRESET;
+  const own = {
+    plus: f.tapPlus,
+    minus: f.tapMinus,
+    positions: f.input.positions ?? f.tapPlus + f.tapMinus + 1,
+    stepPercent: f.stepPercentPct > 0 ? f.stepPercentPct / 100 : null,
+  };
+  const next = toOctc(f);
+  // A Y-D or series-parallel wiring left from last time has two positions, not the preset's five.
+  if (isTwoPosition(next.input.octcSeries)) next.input = { ...next.input, octcSeries: "auto" };
+  return { ...commitRange({ ...next, stepPercentPct: pct }, steps, steps, pct), oltcRange: own };
+}
+
+/**
+ * 接线方式 picked on the page. Y-D and series-parallel switches have two
+ * positions, so the untouched ±2 becomes +1 / −0 there and comes back after
+ * (#178). Steps somebody set stay, and the card says what does not fit.
+ */
+export function pickOctcSeries(f: FormState, series: SelectInput["octcSeries"]): FormState {
+  const next = { ...f, input: { ...f.input, octcSeries: series } };
+  const { steps } = OCTC_PRESET;
+  if (isTwoPosition(series) && f.tapPlus === steps && f.tapMinus === steps) return commitRange({ ...next, pm: "" }, 1, 0, f.stepPercentPct);
+  if (!isTwoPosition(series) && isTwoPosition(f.input.octcSeries) && f.tapPlus === 1 && f.tapMinus === 0) {
+    return commitRange({ ...next, pm: "" }, steps, steps, f.stepPercentPct);
+  }
+  return next;
+}
+
 /** 有载: put back the on-load 调压方式 and range. */
-export function toOltc(f: FormState): FormState {
-  if (!isOctc(f)) return f;
-  const next = withRange(f, rangeToOltc(f, f.oltcRegulation));
-  return { ...next, input: { ...next.input, dutyKind: "oltc", preferStructure: "auto" } };
+export function toOltc(from: FormState): FormState {
+  if (!isOctc(from)) return from;
+  const own = from.oltcRange;
+  const f: FormState = !own ? from : {
+    ...from,
+    tapPlus: own.plus,
+    tapMinus: own.minus,
+    tapRange: from.pm ? null : own,
+    stepPercentPct: own.stepPercent == null ? 0 : Math.round(own.stepPercent * 1e6) / 1e4,
+    oltcRange: null,
+  };
+  // Dry picked off circuit: the dry on-load types are linear only (#175).
+  const next = withRange(f, rangeToOltc(f, f.input.mounting === "dry_type" ? "linear" : f.oltcRegulation));
+  return { ...next, input: { ...next.input, dutyKind: "oltc", octcContact: undefined, preferStructure: "auto", selectorSize: "auto" } };
 }
 
 /** +/− selects (and a step % change while they drive the duty). */
@@ -708,7 +777,12 @@ export function pickRegulation(f: FormState, reg: Regulation): FormState {
   };
 }
 
-/** 相数 picked by hand. Single-phase drops b and c2. */
+/** Three-phase or single-phase transformer. One unit takes one single-phase switch. */
+export function pickSingleUnit(f: FormState, on: boolean): FormState {
+  return f.singleUnit === on ? f : pickPhases({ ...f, singleUnit: on }, on ? "I" : "III");
+}
+
+/** 开关相数 picked by hand. Single-phase drops b and c2. */
 export function pickPhases(f: FormState, phases: SelectInput["phases"]): FormState {
   return {
     ...f,

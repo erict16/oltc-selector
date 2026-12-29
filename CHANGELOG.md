@@ -1,5 +1,78 @@
 # Changelog
 
+## 3.6.3 (2026-12-30)
+
+- Switching back to MVA converts a typed current using the same tap and winding, without applying the safety factor twice.
+- Existing-type checks keep transformer duty cautions, including a rated current below the lowest-tap requirement.
+- An insufficient manual Um no longer lets a lone earth test lower the automatic class.
+- **Ratings corrected from the brochures** (tests in `lib/brochureRatings.test.ts`). SV used CV's internal insulation since 3.3.1: a is 100 / 50 and 90 / 50 kV at 10 / 12 contacts (was 200 / 180 LI), b in Y 100 / 50 (was 200 / 70). HWDK is 2000 V and 2500 kVA (was 6000 V, no kVA limit). SHZVG is 6000 V and 6000 / 9600 / 14400 kVA (was 4000 V and 3000–5600 kVA), with single-phase 1500, 2400 and 3600 A, and 300 / 363 kV on the single-phase frames up to 3000 A.
+- **Off-circuit drum contacts** (#165, brochure HM0.154.6001 Table 1-2 and Appendix 10–12, and the 2021 Chinese edition). WSG wiring and contact go together: II is 4×5 (5×7 on delta for 6 or 7 positions), IV is 5×5, V is 6×5. IV and V used to come out as 4×5. The second number is the operating positions, so 6×5 has five; WSG, and WDG on wiring V, used to take it for six. A contact of another wiring is refused with the reason. The letter on a WSG is the lead arrangement, always A here. Types of the wrong pairing (`WSGIV-…-4x5A`) no longer read as existing.
+- **Linear contacts** (#166). A linear selector has one contact per position. A link asking for 12 positions on 10 contacts was read as such, so CV2 was checked on the 10-contact 2000 V instead of 1500 V. The contact count now follows the positions, and a type with more linear positions than contacts, or with a contact count its family lacks (`CV2III-…-14193W`), does not exist.
+- **Dry types** (#167, #168). The CVT brochure rates 160 A and the CZ brochure 500 A only. CVT 200 A is offered three-phase only and never as three single-phase units; CZ 600 A only at 40.5 kV with up to 9 positions. Both are checked on the smaller current's step voltage and kVA, say so, and never read as ample margin.
+- **Stated against calculated** (#169). The internal adapter holds the type, as the page and the MCP do, when a stated maximum current or step voltage conflicts with the calculated one and a step % is given.
+- **Reason for a refusal** (#170). It names the largest current at that Um: 3001 A at 363 kV says 3000 A, not the general catalogue range.
+- **Unstated step voltage** (#172). The page link of an answer without one no longer brings the page's 1.25 % and a guessed kV with it, which changed 7 of 18 types. The page asks for it, and an answer whose link would give another type has no link.
+- **One unit's MVA in a tender line** (#173). A single-phase line of 100 MVA beside a typed total of 100 MVA was sized on a third of the current. A total that is not three times the unit now holds the type and asks; three times the unit, the line alone and the page's one-unit entry agree.
+- **Loaded tertiary** (#174). The internal adapter, text and JSON, holds a neutral-tap autotransformer until the maker's maximum current is given, as the MCP did. A held answer lists no types by Um.
+- **Dry types are linear** (#175). The CVT and CZ brochures give linear regulation only. Reversing or coarse-fine is no longer passed as checked, in a pick or in the check of a type, and the page says so beside the type. A dry job with a range and no stated regulation starts linear.
+- **Incomplete types** (#176). `CV2III-350/…` without Y or D passed on both connections. The check now names the two complete types and asks. 0×, 6× and 9× a type, and 2× a three-phase one, do not exist.
+- **a above grade DE** (#177). The refusal names the DE limit and that the SHZVG brochure lists a grade E (670 / 180 kV) to confirm with the factory; it is still not offered.
+- **Y-D and series-parallel off-circuit types** (#178). 3×2, 4×2 and 5×2 have two positions (HM0.154.6001 App. 3, 5, 16 and 18; HM0.154.602 Fig. 1) and were offered for up to five. On the page the untouched ±2 becomes +1 / −0 with these wirings. The card shows the contact's own positions.
+- Y-D and series-parallel on the page: the wiring no longer comes back with five positions after a switch to on load and back, a refusal names the current that does not fit, and no linear switch is offered in its place.
+- Dry mounting picked off circuit is linear once back on load; it used to come back as reversing and give no type.
+- Release notes of a selection-engine fix link to their GitHub issue: a small tag with GitHub's mark and the number at the end of the note. Links to test records carry the mark in front.
+- Other options: the 裕度充足 tag stays on a row while the earth insulation class is still to confirm, and 接近额定上限 no longer appears on a type with margin after a swap. The shield alone and the bare swap icon are for screens under 440 px; a side panel keeps the words.
+- AI assistants: the plugin skill and the tool descriptions say how to read an order specification (ticked boxes only, ask when unclear), to stop on stated and calculated figures that disagree, and that dry types are linear.
+- AI assistants: the plugin skill is rewritten around reading the data, judging the result and explaining it in plain words, without repeating the parameter descriptions. Hosts without the skill get the same rules in the MCP instructions and the DeepSeek Harness tool description. The MCP instructions stay under 2 KB, where Claude Code cuts them (a test).
+- **Single-phase units in a bank.** Three phases typed beside a tender line for single-phase transformers gave one three-phase switch (SHZVIII-1000Y for three 75 MVA units). Each unit now gets its own switch (CM2I-800), with a caution that a bank needs three. A 3× type on an existing order still checks.
+- Chinese cautions say 订货表 instead of OS, 最负分接 instead of 最低档 and 提高到 instead of 上靠; the ones on single-phase voltage, two-phase current and autotransformer step voltage say what to enter or check.
+- 浅海 / 深海: the sharks swim a third slower, tail beat with them.
+- Narrow screens: the two boxes of a pair (steps and step size, LI and AC) are the same width; their words start in line with the other rows from 440 px, and 0.625 % fits from 360 px up (it was cut at about 1152 px too).
+- A public record of the tests on unusual duties: issue #179.
+- WLG is named a two-phase unit, as in the brochure, with a caution on the number of units (#171).
+- A refusal with the structure fixed names the drum or cage off-circuit types instead of every off-circuit type.
+- SV at 72.5 kV carries a caution: the brochure gives no internal insulation for it.
+- DeepSeek Harness plugin (#181): fix `value is not lossless JSON`, which rejected every successful selection and panel read. Results left the plugin with an undefined field. `npm run pack:dsh` now tries the finished zip under the Harness's rules (`scripts/dsh-smoke.ts`) and keeps none that fails; the released 3.6.2 zip does. `engines.dsh` also takes 0.4.x (tested on 0.4.0-rc.1).
+- Form: three groups. Transformer, in nameplate order (on-load / off-circuit, type, transformer phases, capacity, voltage, steps × step size, winding, tap point), Insulation, and Duty (regulation, mid-positions, current basis, safety factor, switch phases, interrupter, construction, mounting). Values the user set are in ink, defaults muted.
+- Capacity and current share one row: the unit in its menu switches between MVA and A and converts the number. This replaces the 选型方式 row.
+- The form's menus are affectUI's DropdownMenu (MIT, `components/selector/DropdownMenu.tsx`); `MenuSelect`, `NumberCombo` and the old section files are gone.
+- The header's language and theme menus are the same DropdownMenu, and the header's controls are 32 px high on a wide screen.
+- Two seas under a rule in the theme menu: shallow (light) and deep (dark), drawn live in characters on one canvas (`lib/deepSea.ts`, `components/DeepSea.tsx`) under frosted-glass cards. `html[data-look]` stands beside `html[data-theme]` (`app/styles/looks.ts`, last in the cascade); the drawing loads only when chosen. A host's own light / dark still wins, printing stays light, and the plugin panels leave the looks out.
+- Every icon comes from one set, Lucide (`components/icons.tsx`), instead of Heroicons. The (x) before the working stays Heroicons', as in 3.6.2.
+- The swap arrows keep their 3.6.2 drawing (Heroicons); in the two seas they stand in the accent colour, on a round ground on phones.
+- Single-phase switch with the bank's MVA: the caution says in plain words which setting to change, instead of asking to multiply by 3.
+- Off circuit at Um 12 kV with 7 positions or more above 1000 A: the search now reaches the 72.5 kV cages, with a caution, instead of reporting nothing.
+- With every value filled in, a refused duty says why (voltage above the catalogue, HV not above MV) instead of "Duty incomplete".
+- Off circuit, when each limit passes but no row is sold, the reason names the class, positions or current that has to give (`octcGap` in `lib/engine.ts`). It no longer prints `WSLIII-3000`, which is no type.
+- +0 / −0 steps count as missing; the page used to size them as ±8.
+- The tap-range data warning reads the steps in force. It read the last typed +/− (±8 on a new page), so ±6 × 4 % was reported as 32 % and ±17 × 2 % was missed.
+- Single-phase units between two lines (V/v traction): the caution on a star winding says to pick delta. As a star, a 50 MVA unit at 220 kV gave 437 A and Um 72.5 kV; as delta it gives 253 A and 252 kV.
+- A theme change is one cross-fade of the whole page (`crossFade` in `lib/theme.ts`, a view transition), with the sea already drawn. The ground used to turn black in one frame while the words were still dark. Nothing on the page moves between the four themes.
+- Light theme: the white header has a hairline under it at all times, not only once the page scrolls.
+- The Um row gives way to Auto, with the class used, when the type is not made at the class picked; it used to go on showing the picked one.
+- Result card in the form's look: hairline buttons, no rules between the loads.
+- With no type, the card shows how far each load is over the highest rating there is (`limits` on `SelectOutput`) and the types one change of a switch choice gives (`lib/nearby.ts`). It never proposes a smaller safety factor or less insulation.
+- Menus open under their field while about six rows fit there, and line up with it; the menus of a pair take the whole column. Step counts are a grid, all on screen.
+- The insulation sketch is the same size in all six languages.
+- Windows draws Chinese in Noto Sans SC when it is installed, before Microsoft YaHei.
+- A caution shows when the rated current × factor is below the lowest-tap current (ranges below −16.7 % at the default 1.2). The factor still starts at 1.2 on the rated current and 1.0 on the lowest tap.
+- DeepSeek Harness plugin: the panel has the page's header (name, version, language, theme) and footer. Its theme menu's System follows the Harness; a theme picked there stays. Links to the terms and back keep the form, language and theme.
+- Single-phase transformers: pick Single-phase and enter the MVA of one unit. Before, that figure was read as the three-phase bank and gave a third of the current unless the user multiplied it by 3, as a caution asked.
+- Insulation: Um and selector grade are two menu rows; Auto says the class it came to, and each class lists its LI / AC. The withstands stand beside a sketch of the winding that lights what each one is measured between. A picked class counts when it holds the typed values; weaker classes are greyed out, and a pick made before a higher value was typed gives way to Auto.
+- The result of an off-circuit type gives its across-tap LI / AC (brochure Table 3, the same lookup the type check uses) and, for a cage, its diameter in place of the construction, which already stands under the type. Um 40.5, 145 and 363 kV have no cage figure in the brochure, so none is shown.
+- Off circuit on the page starts at ±2 × 2.5 % (`pickOctc`), and the current is that of its lowest tap. The on-load step count used to come along, so ±9 and more gave no type; and an untouched ±8 showed ±2 while the current stayed on −8. Going back restores the on-load steps and step %. The internal adapter keeps its own defaults.
+- Off-circuit cage types: the size (A / B / D / E) can be picked on the form. In Chinese it is 外形尺寸, and the on-load grade is 分接选择器等级, as in the brochures.
+- Only the grades made at the selected Um are offered. Say why when a grade moves the type from compound to combined, when a type is not made at the chosen Um, and when a Um has no such grade (363 kV is DE only; it used to blame the insulation requirement).
+- Result card: name the across-tap withstand in words instead of `(a)`.
+- Withstand checks: one row per distance with LI and AC side by side, only for the values entered.
+- Reject unreadable or duplicate panel parameters instead of returning a type based on default values.
+- Preserve the specified off-circuit contact and cage in both plugins. A fixed opening now constrains alternatives in the engine. An unlisted cage C cannot silently become a different size.
+- Keep suspect input values, excluded insulation tests and unverified ratings visible when reading a panel or reviewing an existing type.
+- Shorten the kV preset list by two rows. Keep the rating comparison folded and only show it when withstands are entered.
+- Jump to the missing test from the result, compare requirements against the selected unit and follow pending checks on mobile.
+- Identify the specific earth test and catalogue limit when a requirement exceeds the selected product range. Distinguish derived ratings from explicitly specified Um in the calculation.
+- Keep the automatic Um floor with only one earth test. Report missing, inapplicable, unverified, passing and failing insulation checks per candidate in selection and panel review.
+
 ## 3.6.2 (2026-12-26)
 
 - AI selection plugin — Tested selection and existing-type review in 150 special cases covering withstands, tap location, construction and off-circuit cage diameter. [Selection test records](https://github.com/erict16/oltc-selector/issues/157).

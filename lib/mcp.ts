@@ -18,19 +18,20 @@ import { bothNames, displayModel, isNaming, toExport, type Naming } from "./dome
 import { webHashFromArgv } from "./cliToForm";
 import { selectOltc } from "./engine";
 import { formSelectInput } from "./formState";
-import { decodeForm } from "./formUrl";
+import { decodePanelForm } from "./formUrl";
 import { updateField } from "./mcpUpdate";
 import { APP_VERSION } from "./appVersion";
 import { octcContactPositions } from "./octcRules";
 import { SERIES, wslOperatingPositions } from "./catalog";
-import { requiredCage } from "./octcRules";
-import { lookupType, reviewDuty } from "./dutyReview";
+import { lookupType, type reviewDuty } from "./dutyReview";
+import { checkFormSanity, reviewFormModel } from "./formReview";
+import { insulationWarnings, withstandFields, type WithstandArgs } from "./insulationReview";
 import { checkInputSanity, formatDataWarnings } from "./inputSanity";
 import { reviewSelection } from "./reviewSelection";
 import { classChangeNote, runCli } from "./cli";
 import { normalizeType, parseTypeString } from "./parseType";
 import { transformerTapsFromCode } from "./tapCode";
-import { commercialTypeExists } from "./typeExists";
+import { commercialTypeExists, openConnection } from "./typeExists";
 
 type Lang = "zh" | "en";
 
@@ -75,7 +76,7 @@ export const SELECT_SHAPE = {
   um: num("Equipment Um (kV), on the iu path.").optional(),
   ust: num("Step voltage (V), as the OS states it.").optional(),
   step_pct: num("Step as a percent (1.25 means 1.25 %). Capacity path only.").optional(),
-  reg: z.enum(["W", "G", "0"]).describe("Regulation: W reversing, G coarse-fine, 0 linear.").optional(),
+  reg: z.enum(["W", "G", "0"]).describe("Regulation: W reversing, G coarse-fine, 0 linear. Leave it out for a dry type unless stated: those are linear.").optional(),
   pm: z.number().int().describe("± steps, a whole number (8 for ±8).").optional(),
   pos: z.number().int().describe("Operating positions (linear and off-circuit).").optional(),
   range: z.string().describe('Tap range, e.g. "+4/-12x1.25%" or "±8x1.25%". For an even ±N, pm and step_pct do the same.').optional(),
@@ -83,7 +84,7 @@ export const SELECT_SHAPE = {
   mid: z.union([z.literal(1), z.literal(3)]).describe("Mid positions of the W/G diagram (3 as in 10193W, 1 as in 10191W). Leave it out unless the spec names the diagram or the positions.").optional(),
   conn: z.enum(["Y", "D"]).describe("Switch at the star point (Y) or line end / delta (D). iu path ONLY — never combine with tap or mva (use tap instead).").optional(),
   phases: z.enum(["I", "II", "III"]).describe(
-      "Phases of one tap-changer unit (II: two-phase, e.g. V/v traction). It does not make the transformer single-phase: for a single-phase transformer write \"single-phase\" in line with the line-to-line kV, e.g. \"75MVA 230/√3±8x1.25%/13.8kV single-phase\".",
+      "Phases to cover (II: two-phase, e.g. V/v traction). One three-phase transformer is III, also when three single-phase switches cover it (3x…). Single-phase transformers, also three in a bank, take one single-phase switch each: leave this out and write \"single-phase\" in line with the line-to-line kV, e.g. \"75MVA 230/√3±8x1.25%/13.8kV single-phase\".",
     ).optional(),
   tertiary_loaded: z.boolean().describe("Set true for a loaded tertiary on a neutral-end autotransformer. Supply maker worst-tap current as os_imax.").optional(),
   octc: z.boolean().describe("Off-circuit (de-energized) tap changer instead of on-load.").optional(),
@@ -105,8 +106,8 @@ export const SELECT_SHAPE = {
     .optional(),
   medium: z.enum(["vacuum", "oil"]).describe("Switching medium (on-load).").optional(),
   contact: z.string().describe('Off-circuit contact. Use 6x5A to require cage A, 6x5 to allow resizing.').optional(),
-  across_li: num("Stated LI withstand across the tap winding, distance a (kV, 调压绕组间/级间雷电). Applies to all OLTC and OCTC families.").optional(),
-  across_ac: num("Stated AC withstand across the tap winding, distance a (kV, 调压绕组间/级间工频).").optional(),
+  across_li: num("Stated LI withstand across the tap winding, distance a (kV, 调压绕组首末端间雷电). Applies to all OLTC and OCTC families.").optional(),
+  across_ac: num("Stated AC withstand across the tap winding, distance a (kV, 调压绕组首末端间工频).").optional(),
   b_li: num("Stated phase-to-phase LI withstand between tap windings of different phases, distance b (kV, 相间雷电). Applies to multi-phase (II/III) OLTC and OCTC (use b_li, NOT c1_li, for 相间耐压).").optional(),
   b_ac: num("Stated phase-to-phase AC withstand, distance b (kV, 相间工频). Applies to multi-phase (II/III) OLTC and OCTC.").optional(),
   a1_li: num("Stated LI withstand between the selected and preselected taps of the tap selector, distance a1 (kV, 调压级间雷电). On-load only.").optional(),
@@ -144,8 +145,6 @@ const VALUE_FLAGS: [keyof SelectArgs, string][] = [
   ["hv", "--hv"],
   ["mv", "--mv"],
   ["earth_um", "--earth-um"],
-  ["earth_li", "--earth-li"],
-  ["earth_ac", "--earth-ac"],
   ["um", "--um"],
   ["ust", "--ust"],
   ["step_pct", "--step-pct"],
@@ -161,16 +160,7 @@ const VALUE_FLAGS: [keyof SelectArgs, string][] = [
   ["series", "--series"],
   ["mount", "--mount"],
   ["contact", "--contact"],
-  ["across_li", "--across-li"],
-  ["across_ac", "--across-ac"],
-  ["b_li", "--b-li"],
-  ["b_ac", "--b-ac"],
-  ["a1_li", "--a1-li"],
-  ["a1_ac", "--a1-ac"],
-  ["c1_li", "--c1-li"],
-  ["c1_ac", "--c1-ac"],
-  ["c2_li", "--c2-li"],
-  ["c2_ac", "--c2-ac"],
+  ...withstandFields.map(({ param }): [keyof SelectArgs, string] => [param, "--" + param.replace("_", "-")]),
   ["grade", "--grade"],
 ];
 
@@ -189,13 +179,7 @@ export function selectArgv(a: SelectArgs): string[] {
   return argv;
 }
 
-
-function fitsCage(model: string, size: string): boolean {
-  const type = parseTypeString(model);
-  return !!type && (!["WSL", "WDL"].includes(type.family) || type.selectorSize === size);
-}
-
-export function runSelect(a: SelectArgs): Record<string, unknown> {
+function selectionContext(a: SelectArgs) {
   const lang: Lang = a.lang === "en" ? "en" : "zh";
   // Names follow the language, as on the web page (2026-12-12 Eric):
   // Chinese gives the domestic name first, English the export name.
@@ -210,9 +194,11 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
   // The working lives in the panel and on the web page's 计算过程 (2026-12-20/21
   // Eric): drop formulas and omit the parameterised web URL from the reply.
   const { formulas: _formulas, ...obj } = JSON.parse(out) as Record<string, unknown>;
-  const extra = obj.resolved ? reviewSelection(argv, obj.modelExport as string|null, lang==="en") : {};
+
   const basis = obj.basis as { ratedA?: number; maxA?: number; stepV?: number | null } | null | undefined;
   const parsedRange = a.range ? /^(\d+)\s*[/,-]\s*(\d+)$/.exec(a.range.trim()) : null;
+  const tests: WithstandArgs = {};
+  for (const { param, arg } of withstandFields) tests[arg] = a[param];
   const warnings = checkInputSanity({
     kind: a.kind === "auto" ? "auto" : "two_winding",
     phases: a.phases,
@@ -228,33 +214,32 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
     minus: a.minus ?? (parsedRange ? Number(parsedRange[2]) : undefined),
     stepPct: a.step_pct,
     earthUm: a.earth_um ?? a.um,
-    earthLi: a.earth_li,
-    earthAc: a.earth_ac,
-    acrossLi: a.across_li,
-    acrossAc: a.across_ac,
-    a1Li: a.a1_li,
-    a1Ac: a.a1_ac,
-    bLi: a.b_li,
-    bAc: a.b_ac,
-    c1Li: a.c1_li,
-    c1Ac: a.c1_ac,
-    c2Li: a.c2_li,
-    c2Ac: a.c2_ac,
+    ...tests,
     octc: a.octc,
     calcRatedA: basis?.ratedA,
     calcMaxA: basis?.maxA,
     calcStepV: basis?.stepV,
   });
-  const dataWarnings = formatDataWarnings(warnings, lang);
-  const fixedSize = a.octc && a.structure !== "drum" ? requiredCage(a.contact) : undefined;
-  if (fixedSize && Array.isArray(obj.alts)) {
-    obj.alts = obj.alts.filter((alt: string) => fitsCage(alt, fixedSize));
-  }
-  const outside = extra.review?.status === "outside";
-  const cage = extra.review?.cageMismatch;
+  return { obj, argv, lang, warnings: formatDataWarnings(warnings, lang) };
+}
+
+function reviewNotices(review: ReturnType<typeof reviewDuty> | undefined, lang: Lang, warnings: string[], notes: string[] = []) {
+  const dataWarnings = [...warnings];
+  const cage = review?.cageMismatch;
   if (cage) dataWarnings.push(lang === "zh"
     ? `指定 ${cage.requested} 笼，所列型号为 ${cage.actual} 笼。请核对开孔尺寸，未经确认不能替换。`
     : `Cage ${cage.requested} is required. The reference uses cage ${cage.actual}. Check the mounting opening before substitution.`);
+  return {
+    ...(dataWarnings.length ? { dataWarnings } : {}),
+    cautions: [...new Set([...dataWarnings, ...notes, ...insulationWarnings(review?.insulation ?? [], lang === "zh")])],
+  };
+}
+
+export function runSelect(a: SelectArgs): Record<string, unknown> {
+  const { obj, argv, lang, warnings } = selectionContext(a);
+  const extra = obj.resolved ? reviewSelection(argv, obj.modelExport as string | null, lang === "en") : {};
+  const review = "review" in extra ? extra.review : undefined;
+  const outside = review?.status === "outside";
   const baseCautions = Array.isArray(obj.cautions) ? (obj.cautions as string[]) : [];
   return {
     ...obj,
@@ -262,12 +247,7 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
     // Retain the stated-class reference for engineering, never a successful
     // recommendation or a panel link when a hard check failed.
     ...(outside ? outsideDuty(lang) : {}),
-    ...(dataWarnings.length
-      ? {
-          dataWarnings,
-          cautions: [...new Set([...dataWarnings, ...(extra.cautions ?? baseCautions)])],
-        }
-      : {}),
+    ...(warnings.length || review ? reviewNotices(review, lang, warnings, extra.cautions ?? baseCautions) : {}),
     disclaimer: DISCLAIMER[lang],
     ...updateField(APP_VERSION),
   };
@@ -361,6 +341,12 @@ export function explainType(raw: string, langIn?: string, duty?: SelectArgs): Re
     notes.push(lang === "zh" ? "清单有此规格，常规样本未列 2500 A，须工程确认。" :
       "Listed row only. The standard table omits 2500 A. Obtain engineering confirmation.");
   }
+  const open = exists ? openConnection(normalized) : null;
+  if (open) {
+    notes.push(lang === "zh"
+      ? `型号没写接法，请核实是 ${open[0]} 还是 ${open[1]}。`
+      : `The connection letter is missing. Confirm whether it is ${open[0]} or ${open[1]}.`);
+  }
   if (!series) {
     notes.push(lang === "zh" ? `不认识系列 ${parts.family}。` : `Unknown family ${parts.family}.`);
   } else if (lookupType(raw).reference) {
@@ -382,6 +368,7 @@ export function explainType(raw: string, langIn?: string, duty?: SelectArgs): Re
     ...bothNames(normalized),
     inputNaming: exportRaw === raw.trim() ? "export" : "domestic",
     exists,
+    ...(open ? { complete: false, candidates: open } : {}),
     family: series
       ? {
           code: parts.family,
@@ -406,12 +393,18 @@ export function explainType(raw: string, langIn?: string, duty?: SelectArgs): Re
   };
 }
 
-function checkExistingType(raw:string, duty:SelectArgs, lang:Lang) {
-  const args={...duty,lang};
-  const result=runSelect(args);
-  if(result.status==="unresolved" || !result.resolved) return {review:result};
-  const details=reviewSelection(selectArgv(args),raw,lang==="en");
-  return {review:details.review ?? {status:"unverified"},assumptions:result.assumptions};
+function checkExistingType(raw: string, duty: SelectArgs, lang: Lang) {
+  const { obj, argv, warnings } = selectionContext({ ...duty, lang });
+  if (!obj.resolved) return { review: obj, ...reviewNotices(null, lang, warnings) };
+  // Never copy the automatic replacement's ratings or warnings to the existing unit.
+  const details = reviewSelection(argv, raw, lang === "en", "existing");
+  if (details.status === "unresolved") return { review: details, ...reviewNotices(null, lang, warnings, details.cautions) };
+  const review = "review" in details ? details.review : undefined;
+  return {
+    review: review ?? { status: "unverified" },
+    assumptions: obj.assumptions,
+    ...reviewNotices(review, lang, warnings, details.cautions),
+  };
 }
 
 function outsideDuty(lang: Lang) {
@@ -426,21 +419,27 @@ function outsideDuty(lang: Lang) {
   };
 }
 
-const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (package oltc-selector ${APP_VERSION}). No prices.
-Use select_tap_changer to pick a type from the transformer duty, explain_type to read or check a type string.
-When dataWarnings is present, highlight every item first and tell the user the customer-supplied parameters may be wrong before relying on the type.
-When status is outside, never recommend the reference model. Report the failed checks and request confirmation. When status is unresolved, show the scenarios and ask for missing data. Never guess a tap or issue a type. For a proposed type pass duty to explain_type and report review.pending, failures and wiring exceptions. Otherwise give: the type (model), why, every item in cautions, and every item in assumptions (the defaults that could change the type), and umChoices when present. Do not write out formulas, calculation steps, or web links yourself. Ask the user about any assumption that may be wrong, then call again with that parameter set. Never make up a type yourself. End with the disclaimer.
-Errors name the CLI flag: --earth-um is the parameter earth_um, --iu is iu, and so on.
-Names follow the language, as on the web page: in Chinese (lang zh) the domestic name first with the export name in brackets, e.g. VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）; in English (lang en) the export name first with the domestic name in brackets, e.g. CV2III-350Y/72.5-10193W (domestic VCV-GIII-350Y/72.5-10193W). model is the first name; modelDomestic and modelExport give both. A type with only one name has one name (modelDomestic null); do not report that as missing. Never ask whether the job is domestic or export. Alternatives need only the first name. Set naming only when the user asks for the other name first.
-型号名字和网页版一致：中文对话国内型号在前、出口型号放括号里，例如 VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）；英文对话出口型号在前。只有一个名字的型号就给一个。不要问是国内还是出口项目。备选型号只给第一个名字。用户要求另一个名字在前时才设 naming。
-选型结果必须连同 why、cautions（须注意）、assumptions（假定）一起告诉用户；若返回 dataWarnings（客户数据疑误），必须第一时间醒目提醒用户核实客户参数是否填错；有 umChoices 时列出各 Um 档型号。不要自己写公式、计算过程或附带网页链接。不要自己编型号。`;
+/** How to judge a result and put it to the user. Hosts without the skill (DeepSeek Harness, plain MCP) get it here. */
+export const ANSWER_RULES =
+  "Judging: dataWarnings come first, the customer's own figures may be wrong. conditional: it fits the data given, name what was not checked. " +
+  "verify_wiring: a candidate only, the winding diagram must be confirmed first. unresolved: the data conflict or the switch position is open; give no type, show both sides and ask. " +
+  "outside: the type asked about does not fit, say what fails; if every load passes, the construction, phases, connection or positions differ, so check you passed them correctly. " +
+  "No type because a limit is exceeded is the answer: never change the customer's data, lower a requirement or drop a value to get a type. Insulation marked missing was not checked: never say it meets. " +
+  "Answering: plain words and whole sentences in the user's language, as one engineer to another. The type, then why it fits (what the job needs against what the switch can take), " +
+  "what was assumed and what the type becomes if that is wrong (umChoices), every caution (merge, never drop), and what the customer still has to send. " +
+  "Ordinary defaults go in one short line. Do not show parameter names, field names, status words or the raw list of assumptions; no formulas, web links or prices. End with the disclaimer.";
+
+/** Claude Code cuts a server's instructions at 2 KB, so keep this under 2000 characters (a test). */
+export const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (oltc-selector ${APP_VERSION}). select_tap_changer picks a type from the transformer duty; explain_type reads a type or, with duty, checks it. Never make up a type, and never guess where the switch sits.
+${ANSWER_RULES}
+Errors name the CLI flag: --earth-um is the parameter earth_um.
+Names: in Chinese the domestic name first, VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）; in English the export name first, with (domestic …). modelDomestic null means the type has one name. Alternatives need only the first name. Never ask domestic or export; set naming only when the user wants the other name first.`;
 
 export const SELECT_DESCRIPTION =
   "Pick the smallest catalogue on-load (OLTC) or off-circuit (OCTC) tap-changer type that covers a transformer duty. " +
   "Give either a tender line (line), or capacity and voltage (mva + kv, with tap), or current and Um (iu + um). " +
-  "Returns model, why, alts, cautions, assumptions, and umChoices. " +
-  "Relay the cautions and assumptions with the model; do not write out formulas or web links. " +
-  "按变压器工况选有载/无载分接开关型号。返回型号、理由、须注意事项和假定，回答时转述，不要自己写公式、计算过程或附带网页链接。";
+  "Pass only what is stated. From an order specification or other tick-box form, use a value only when its box is ticked; if the ticks are missing or unclear, ask. " +
+  "按变压器工况选有载/无载分接开关型号。从订货规范等勾选表取数时，只用打了勾的那一项，看不清就问用户。";
 
 export const EXPLAIN_DESCRIPTION =
   "Read a tap-changer type string part by part (family, phases, current, connection, Um, selector grade, tap code) " +
@@ -499,7 +498,16 @@ export function readSelectorPanel(
   const { includeUpdateCheck = true } = opts;
   const lang: Lang = args.lang === "en" ? "en" : "zh";
   const naming: Naming = isNaming(args.naming) ? args.naming : lang === "en" ? "export" : "domestic";
-  const { form } = decodeForm(args.web === "default" ? "" : args.web.replace(/^#/, ""));
+  const decoded = decodePanelForm(args.web);
+  if (!decoded) {
+    return {
+      ok: false, version: APP_VERSION, model: null, naming, lang,
+      errors: [lang === "en" ? "Invalid panel data. Send the form again from the panel." : "面板参数无效，请从面板重新发送。"],
+      disclaimer: DISCLAIMER[lang],
+      ...(includeUpdateCheck ? updateField(APP_VERSION) : {}),
+    };
+  }
+  const { form } = decoded;
   const sized = formSelectInput(form);
   if (!sized.ok) {
     const why =
@@ -526,7 +534,7 @@ export function readSelectorPanel(
       ...(includeUpdateCheck ? updateField(APP_VERSION) : {}),
     };
   }
-  const out = selectOltc(sized.input);
+  const out = selectOltc(sized.input, true);
   const best = out.results[0];
   const name = (m: string) => displayModel(m, naming);
   const dutyCautions = lang === "en" ? sized.duty.cautionsEn : sized.duty.cautionsZh;
@@ -540,12 +548,9 @@ export function readSelectorPanel(
       : null;
   const bestCautions = best ? (lang === "en" ? best.cautionsEn : best.cautionsZh) : [];
   const change = best && classChangeNote(form.earthUm || sized.input.umKv, best.umKv, lang === "en", bestCautions);
-  const cautions = [...new Set([...dutyCautions, ...(stepNote ? [stepNote] : []), ...bestCautions, ...(change ? [change] : [])])];
-  const review = best ? reviewDuty(sized.input, best.model, lang, sized.duty.umAssumed,
-    !!sized.duty.common || !!sized.duty.junctionMv, {
-      systemFloorKv: sized.duty.systemFloorKv,
-      statedTapTable: form.osImaxA > 0 && form.osUstV > 0,
-    }) : null;
+  const cautions = [...dutyCautions, ...(stepNote ? [stepNote] : []), ...bestCautions, ...(change ? [change] : [])];
+  const review = best ? reviewFormModel(form, sized.input, sized.duty, best.model, lang) : null;
+  const warnings = formatDataWarnings(checkFormSanity(form, sized.duty), lang);
   return {
     ok: best != null,
     ...(review ? { review, status: review.status } : {}),
@@ -559,13 +564,28 @@ export function readSelectorPanel(
     umKv: sized.input.umKv,
     stepVoltageV: sized.input.stepVoltageV ?? null,
     why: best ? (lang === "en" ? best.reasonsEn : best.reasonsZh) : [],
-    cautions,
+    ...reviewNotices(review, lang, warnings, cautions),
     errors: lang === "en" ? out.errorsEn : out.errorsZh,
     ...(review?.status === "outside" ? outsideDuty(lang) : {}),
     web: args.web,
     disclaimer: DISCLAIMER[lang],
     ...(includeUpdateCheck ? updateField(APP_VERSION) : {}),
   };
+}
+
+/** Neither plugin should open a panel that recommends a different contact. */
+const checksStep = (r: Record<string, unknown>): boolean =>
+  !!(r.review as { checks?: { key: string }[] } | undefined)?.checks?.some((c) => c.key === "V");
+
+export function selectionPanelHash(args: SelectArgs, result: Record<string, unknown>): string {
+  if (result.ok === false) return "";
+  const web = webHashFromArgv(selectArgv(args));
+  if (!web) return "";
+  // The page must give the same type from the same known values (#172): no link
+  // rather than a page that works out a step voltage nobody stated.
+  const panel = readSelectorPanel({ web }, { includeUpdateCheck: false });
+  if (!panel.ok || panel.modelExport !== result.modelExport) return "";
+  return checksStep(panel) === checksStep(result) ? web : "";
 }
 
 function asResult(obj: Record<string, unknown>, structured?: Record<string, unknown>) {
@@ -630,14 +650,7 @@ export function createOltcServer(): McpServer {
         };
       }
       const result = runSelect(args);
-      let web = result.ok === false ? "" : webHashFromArgv(selectArgv(args));
-      // A panel with an automatic diameter must not show a different cage.
-      const size = args.octc && args.structure !== "drum" ? requiredCage(args.contact) : undefined;
-      if (web && size) {
-        const panel = readSelectorPanel({ web }, { includeUpdateCheck: false });
-        if (panel.modelExport !== result.modelExport ||
-            (Array.isArray(panel.alts) && panel.alts.some((alt: string) => !fitsCage(alt, size)))) web = "";
-      }
+      const web = selectionPanelHash(args, result);
       const out = asResult(result, { ...result, web, lang });
       // A second, small text block with the page form: Claude Code's sidebar
       // hook reads it (plugins/oltc-selector/sidebar), as a host may pass the

@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useId, useRef, useState, type ComponentType } from "react";
-import { ChevronDownIcon, VariableIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon, VariableIcon } from "@/components/icons";
 import type { Lang } from "@/lib/i18n";
 import { WORKING_WORDS } from "@/lib/i18nWorking";
 import type { FormulaStep } from "@/lib/working";
@@ -135,7 +135,7 @@ export function Working({ lang, steps }: { lang: Lang; steps: FormulaStep[] }) {
         onClick={toggle}
         onPointerEnter={() => void loadBody()}
       >
-        {/* Heroicons Variable, (x): reads as formulas; the calculator's keypad blurred at 18 px (2026-12-21 Eric). */}
+        {/* Variable, (x): reads as formulas; the calculator's keypad blurred at 18 px (2026-12-21 Eric). */}
         <VariableIcon className="working-icon h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
         <span>{WORKING_WORDS[lang].title}</span>
         <ChevronDownIcon className="working-chev h-4 w-4" strokeWidth={2} aria-hidden />

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { coversInternal, internalInsulation, internalPeak, resolveSelectorSize } from "./catalog";
 import { runCli } from "./cli";
-import { selectOltc, statedDistances } from "./engine";
+import { selectOltc } from "./engine";
+import { statedDistances } from "./insulationRules";
 import { patchInput, setMounting } from "./formEdits";
 import {
   INITIAL_FORM,
@@ -166,7 +167,7 @@ describe("engine", () => {
     expect(picked.results[0]!.model).toMatch(/\/72\.5C-/);
     const clash = top({ ...duty, selectorSize: "C", preferStructure: "compound" });
     expect(clash.ok).toBe(false);
-    expect(clash.errorsZh[0]).toContain("复合式没有选择器等级");
+    expect(clash.errorsZh[0]).toContain("复合式没有分接选择器等级");
     expect(localizeNote(clash.errorsEn[0]!, "id")).not.toBe(clash.errorsEn[0]);
     const none = top({ ...duty, selectorSize: "C", mounting: "dry_type", medium: "dry" });
     expect(none.ok).toBe(false);
@@ -292,7 +293,7 @@ describe("engine", () => {
       acrossTapBilKv: 150,
     });
     expect(czOver.ok).toBe(false);
-    expect(czOver.errorsZh[0]).not.toContain("选择器等级");
+    expect(czOver.errorsZh[0]).not.toContain("分接选择器等级");
     expect(localizeNote(czOver.errorsEn[0]!, "es")).not.toBe(czOver.errorsEn[0]);
 
     // Dry CZ is linear-only: ±2 on a tender line gives 5 positions, not reversing 7.
@@ -362,7 +363,7 @@ describe("CLI matches the form", () => {
     expect(first(`${duty} --grade C`)).toMatch(/\/72\.5C-/);
     const raised = cli(`${duty} --grade B --b-li 300`);
     expect(raised.out.split(/\r?\n/)[0]).toMatch(/\/72\.5C-/);
-    expect(raised.out).toContain("选择器等级已按绝缘要求自动由 B 级升为 C 级。");
+    expect(raised.out).toContain("分接选择器等级已按绝缘要求自动由 B 级升为 C 级。");
   });
 
   it("refuses the on-load flags with --octc and a letter that is no grade", () => {
@@ -505,7 +506,7 @@ describe("OCTC brochure Table 3 & Table 4 rules", () => {
       octcSeries: "VI",
       throughCurrentA: 600,
       umKv: 72.5,
-      positions: 5,
+      positions: 2,
     });
     expect(res.ok).toBe(true);
     expect(res.results[0]!.model).toBe("WSLVI-600/72.5-3x2B");
@@ -514,7 +515,7 @@ describe("OCTC brochure Table 3 & Table 4 rules", () => {
       octcSeries: "VI",
       throughCurrentA: 600,
       umKv: 170,
-      positions: 5,
+      positions: 2,
     });
     expect(hi.ok).toBe(false);
   });

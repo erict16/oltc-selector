@@ -3,6 +3,10 @@ import { runCli } from "./cli";
 import { selectOltc } from "./engine";
 import { normalizeTenderText } from "./nameplate";
 import { deriveDuty } from "./transformer";
+import { patchInput, pickTap, pickWinding, setField, setTapSide, setVoltageKv } from "./formEdits";
+import { checkFormSanity } from "./formReview";
+import { commitRange, editStepPct, formSelectInput, INITIAL_FORM, pickKind, pickOctc, pickPm, pickSingleUnit, refusalKey, type FormState } from "./formState";
+import { localizeNote } from "./noteI18n";
 import type { SelectInput } from "./types";
 
 /** 2026-11-13 full review: one test for each defect it found. */
@@ -406,5 +410,93 @@ describe("autotransformer above the catalogue on both sides", () => {
     expect(d.ok).toBe(false);
     expect(d.errorEn).not.toMatch(/:\s+kV\./);
     expect(d.errorEn).toContain("Contact engineering");
+  });
+});
+
+/** 2026-12-29 review of the page. */
+describe("why the page has no type", () => {
+  const why = (f: FormState) => {
+    const r = formSelectInput(f);
+    return r.ok ? null : [refusalKey(f, r), "duty" in r ? r.duty.errorZh : r.msgKey];
+  };
+  const auto = (hvKv: number, mvKv: number) => ({ ...pickKind(INITIAL_FORM, "auto"), hvKv, mvKv });
+
+  it("says incomplete only while a value is missing", () => {
+    expect(why(setField(INITIAL_FORM, "transformerMva", 0))?.[0]).toBe("needInput");
+    expect(why(auto(0, 110))?.[0]).toBe("needInput");
+  });
+  it("a voltage above the catalogue is no match, and says the limit", () => {
+    expect(why(pickTap(setVoltageKv(INITIAL_FORM, 500), "line_end"))).toEqual(["noMatch", "电压超出目录上限：开关最高设备电压为 Um 363 kV。"]);
+    expect(why(auto(765, 400))?.[0]).toBe("noMatch");
+  });
+  it("+0 / −0 steps are missing steps, not the ±8 of an untouched form", () => {
+    const zero = setTapSide(setTapSide(pickPm(INITIAL_FORM, ""), "plus", 0), "minus", 0);
+    expect(why(zero)?.[0]).toBe("needInput");
+    expect(why(setTapSide(zero, "minus", 4))).toBeNull();
+  });
+  it("data that cannot be right asks for a check", () => {
+    expect(why(auto(110, 220))).toEqual(["checkData", "自耦变高压要高于中压。"]);
+  });
+});
+
+describe("off circuit, 10 kV winding, 7 positions and more", () => {
+  it.each(["auto", "cage"] as const)("%s reaches the 72.5 kV cages and says so", (structure) => {
+    const f = patchInput(commitRange(setField(setVoltageKv(pickOctc(INITIAL_FORM), 10), "transformerMva", 20), 3, 3, 2.5), "preferStructure", structure);
+    const r = formSelectInput(f);
+    const first = r.ok ? selectOltc(r.input).results[0] : undefined;
+    expect(first?.model).toBe("WSLIV-1600Y/72.5-8x7D");
+    expect(first?.cautionsZh.join()).toContain("已自动提高到 72.5 kV");
+  });
+  it("a class that fits at Um 12 stays there", () => {
+    const f = commitRange(setField(setVoltageKv(pickOctc(INITIAL_FORM), 10), "transformerMva", 10), 3, 3, 2.5);
+    const r = formSelectInput(f);
+    expect(r.ok && selectOltc(r.input).results[0]?.model).toBe("WSLIV-800Y/12-8x7B");
+  });
+});
+
+describe("off circuit, why nothing fits", () => {
+  const says = (f: FormState) => {
+    const r = formSelectInput(f);
+    const out = r.ok ? selectOltc(r.input, true) : null;
+    return out && !out.ok ? [out.errorsZh, out.errorsEn] : null;
+  };
+  const octc = (kv: number, mva: number) => setField(setVoltageKv(pickOctc(INITIAL_FORM), kv), "transformerMva", mva);
+  it("names the class, the positions or the current, in every language", () => {
+    const cases: [FormState, string][] = [
+      [pickTap(octc(220, 180), "line_end"), "开关设备电压 252 kV 没有适用于此工况的无载开关，最高到 170 kV。"],
+      [commitRange(octc(10, 40), 3, 3, 2.5), "开关设备电压 12 kV、此电流下，无载开关最多 5 档，要求 7 档。"],
+      [commitRange(pickTap(octc(110, 370), "line_end"), 8, 8, 2.5), "开关设备电压 126 kV、17 档时，无载开关最大 2000 A，需要 2428 A。"],
+    ];
+    for (const [f, zh] of cases) {
+      const got = says(f);
+      expect(got?.[0]).toEqual([zh]);
+      for (const l of ["vi", "es", "tr", "id"] as const) expect(localizeNote(got![1][0]!, l)).not.toBe(got![1][0]);
+    }
+  });
+  it("never writes WSLIII: the roman is the wiring", () => {
+    expect(says(octc(0.4, 2.5))?.flat().join()).not.toContain("WSLIII");
+  });
+});
+
+describe("the range in force is the one checked", () => {
+  const warns = (pm: string, pct: number) => {
+    const f = editStepPct(pickPm(INITIAL_FORM, pm), pct);
+    const r = formSelectInput(f);
+    return r.ok ? checkFormSanity(f, r.duty).filter((w) => w.code === "range_over_25pct").map((w) => w.zh) : null;
+  };
+  it("±6 × 4 % is 24 %, not the ±8 the page opens on", () => {
+    expect(warns("6", 4)).toEqual([]);
+    expect(warns("8", 4)?.[0]).toContain("8 级 × 4%");
+    expect(warns("17", 2)?.[0]).toContain("17 级 × 2%");
+  });
+  it("a single-phase unit between two lines takes the line voltage, and the star caution says so", () => {
+    const f = setField(setVoltageKv(pickSingleUnit(INITIAL_FORM, true), 220), "transformerMva", 50);
+    const duty = (g: FormState) => { const r = formSelectInput(g); return r.ok ? r.duty : null; };
+    const v = duty(pickWinding(f, "delta"));
+    expect(v?.ok && [Math.round(v.maxA!), Math.round(v.stepV!)]).toEqual([253, 2750]);
+    expect(v?.ok && v.cautionsZh.join()).not.toContain("单台");
+    const star = duty(f);
+    expect(star?.ok && star.cautionsZh.join()).toContain("请选角形");
+    if (star?.ok) for (const l of ["vi", "es", "tr", "id"] as const) for (const c of star.cautionsEn.filter((c) => c.includes("V/v"))) expect(localizeNote(c, l)).not.toBe(c);
   });
 });

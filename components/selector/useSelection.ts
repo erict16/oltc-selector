@@ -1,5 +1,9 @@
 "use client";
 
+import { checkFormSanity, reviewFormModel } from "@/lib/formReview";
+import { nearbyTypes, type Nearby } from "@/lib/nearby";
+import { autoFilledNotes, dutyReminder, replacedNotes } from "./autoFilled";
+import { earthPrompt, insulationText } from "./insulationText";
 import { useMemo } from "react";
 import { formatUmKv } from "@/lib/deriveUm";
 import { displayModel, displayNote, type Naming } from "@/lib/domesticModel";
@@ -10,8 +14,8 @@ import {
   primaryIsInsurance,
   selectOltc,
 } from "@/lib/engine";
-import { formSelectInput, formSpec, type FormState } from "@/lib/formState";
-import { checkInputSanity, formatDataWarnings } from "@/lib/inputSanity";
+import { formSelectInput, formSpec, isOctc, refusalKey, supportsSelectorGrade, type FormState } from "@/lib/formState";
+import { formatDataWarnings } from "@/lib/inputSanity";
 import { t, type Lang } from "@/lib/i18n";
 import { localizeNote, notesFor } from "@/lib/noteI18n";
 import { autoStepNote, deriveDuty, type DutyBasis } from "@/lib/transformer";
@@ -75,9 +79,12 @@ export interface Selection {
   insuranceId: string | null;
   /** Types in the list that have margin on every load. */
   roomy: ReadonlySet<string>;
+  /** Types in the list near the limit of a load. */
+  tight: ReadonlySet<string>;
   duty: DutyBasis;
-  /** The duty with no stated insulation class: what the rule alone gives. */
-  ruleDuty: DutyBasis;
+  review: ReturnType<typeof reviewFormModel>;
+  earthPrompt?: string;
+  checkPrompt?: string;
   /** Through-current the capacity gives; null in current entry. */
   derivedA: number | null;
   /** Step voltage the tap % and rated kV give; null when they cannot. */
@@ -86,6 +93,8 @@ export interface Selection {
   /** Why there is no type: could not calculate, nothing fits, or the duty is incomplete. */
   emptyKey: "calcFailed" | "noMatch" | "needInput" | "checkData" | "needMore";
   emptyNotes: string[];
+  /** With no type: what one change of a switch choice gives. */
+  nearby: Nearby[];
   /** What a screen reader hears once typing settles. */
   liveText: string;
 }
@@ -106,18 +115,18 @@ function selectionFor(
   naming: Naming | string = lang,
 ): Selection {
   let calcFailed = false;
-  let held = false;
-  let need = false;
+  let computedDuty: DutyBasis | undefined;
+  let refusal: ReturnType<typeof refusalKey> | null = null;
   let sized: SelectInput | null = null;
   let result: SelectOutput;
   try {
     const r = formSelectInput(form);
     if (r.ok) {
+      computedDuty = r.duty;
       sized = r.input;
-      result = selectOltc(r.input);
+      result = selectOltc(r.input, true);
     } else {
-      held = "held" in r && !!r.held;
-      need = "need" in r && !!r.need;
+      refusal = refusalKey(form, r);
       const msg =
         "msgKey" in r
           ? t(lang, r.msgKey)
@@ -156,58 +165,56 @@ function selectionFor(
       ? options.find((r) => r.model === chosen.model)
       : undefined) ?? first;
   const alts = options.filter((r) => r !== primary);
-  const loose = primary != null && hasMargin(primary);
-  const roomy = new Set(alts.filter(hasMargin).map((r) => r.model));
 
-  const duty = safe(() => deriveDuty(formSpec(form)), NO_DUTY);
+
+  const duty = computedDuty ?? safe(() => deriveDuty(formSpec(form)), NO_DUTY);
+  const reviewModel = (r: ModelResult) => sized && reviewFormModel(form, sized, duty, r.model, lang);
+  const review = primary && reviewModel(primary);
+  const rows = review?.insulation ?? [];
+  const { show, overload } = dutyReminder(lang, review, form, duty);
+  const prompt = show ? earthPrompt(lang, form.input) : undefined;
+  const tx = insulationText(lang);
+  const unresolved = rows.filter(r => r.state === "unverified" || r.state === "fail");
+  // Without a step voltage neither it nor the kVA is checked: no 裕度充足 (#172).
+  const noStep = !!primary && !isOctc(form) && !(pickedStepV > 0);
+  const checkPrompt = review?.status === "outside" ? tx.fail
+    : noStep ? t(lang, "needMore")
+    : unresolved.length || review?.ratingUnverified || review?.regulationUnverified
+      ? [...new Set([...(review?.regulationUnverified ? [t(lang, "regulation")] : []), ...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...unresolved.map(r => r.id)])].join("/") + " " + tx.unverified
+      : undefined;
+  const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => r.id))];
+  const loose = !!primary && !checkPrompt && !prompt && hasMargin(primary);
+  // An earth class still to confirm holds for every type alike and the card says so: the row keeps its margin.
+  const roomy = new Set(alts.filter(r => {
+    if (noStep || !hasMargin(r)) return false;
+    const alt = reviewModel(r);
+    return alt && alt.status !== "outside" && !alt.ratingUnverified && !alt.regulationUnverified && !alt.insulation.some(x => x.state === "unverified");
+  }).map(r => r.model));
+  const tight = new Set(alts.filter(r => !hasMargin(r)).map(r => r.model));
   const derivedA =
     form.currentMode === "capacity" && duty.ok && Number.isFinite(duty.dutyA) && duty.dutyA > 0
       ? duty.dutyA
       : null;
   const ustV = duty.ok && duty.stepV != null && duty.stepV > 0 ? duty.stepV : null;
-  const ruleDuty = safe(() => deriveDuty({ ...formSpec(form), earthUmKv: undefined }), NO_DUTY);
-  const sanityWarnings = safe(
-    () =>
-      checkInputSanity({
-        kind: form.kind,
-        phases: form.input.phases,
-        mva: form.currentMode === "capacity" ? form.transformerMva : undefined,
-        hv: form.kind === "auto" ? form.hvKv : undefined,
-        mv: form.kind === "auto" ? form.mvKv : undefined,
-        kv: form.kind === "two_winding" ? form.windingRatedKv : undefined,
-        iu: form.currentMode === "current" ? form.input.throughCurrentA : undefined,
-        osImax: form.osImaxA > 0 ? form.osImaxA : undefined,
-        ust: form.osUstV > 0 ? form.osUstV : undefined,
-        pm: form.input.plusMinusSteps,
-        plus: form.tapPlus,
-        minus: form.tapMinus,
-        stepPct: form.stepPercentPct > 0 ? form.stepPercentPct : undefined,
-        earthUm: form.earthUm > 0 ? form.earthUm : undefined,
-        earthLi: form.input.bilKv,
-        earthAc: form.input.pfKv,
-        acrossLi: form.input.acrossTapBilKv,
-        acrossAc: form.input.acrossTapPfKv,
-        a1Li: form.input.insulA1BilKv,
-        a1Ac: form.input.insulA1PfKv,
-        bLi: form.input.insulBBilKv,
-        bAc: form.input.insulBPfKv,
-        c1Li: form.input.insulC1BilKv,
-        c1Ac: form.input.insulC1PfKv,
-        c2Li: form.input.insulC2BilKv,
-        c2Ac: form.input.insulC2PfKv,
-        octc: form.input.dutyKind === "octc",
-        calcRatedA: duty.ok && Number.isFinite(duty.ratedA) ? duty.ratedA : undefined,
-        calcMaxA: duty.ok && Number.isFinite(duty.maxA) ? duty.maxA : undefined,
-        calcStepV: duty.ok ? duty.stepV : undefined,
-      }),
-    [],
-  );
+  const ruleDuty = form.earthUm > 0 ? safe(() => deriveDuty({ ...formSpec(form), earthUmKv: undefined }), NO_DUTY) : duty;
+  const sanityWarnings = safe(() => checkFormSanity(form, duty), []);
+
+  // Picking a grade drops the compound types: compare with the type Auto gives.
+  const graded = supportsSelectorGrade(form) && (form.input.selectorSize ?? "auto") !== "auto" &&
+    (form.input.preferStructure ?? "auto") === "auto";
+  const ungraded = primary && sized && graded
+    ? safe(() => selectOltc({ ...sized, selectorSize: "auto" }).results[0] ?? null, null)
+    : null;
 
   // Notes belong to a type: with no type the card says only why there is none.
   const cautions = (
     primary
       ? [
           ...formatDataWarnings(sanityWarnings, lang),
+          ...(ignored.length ? [ignored.join(" / ") + " · " + tx.excluded] : []),
+          ...replacedNotes(lang, form, primary, ungraded),
+          ...autoFilledNotes(lang, form, primary, rows, duty),
+          ...(overload ? [overload] : []),
           // An autotransformer tap at the junction or in the MV line is checked
           // against the MV class in deriveDuty, which says so itself.
           ...(form.earthUm > 0 && ruleDuty.ok && form.earthUm < ruleDuty.umKv &&
@@ -232,17 +239,19 @@ function selectionFor(
     .map((c) => displayNote(c, naming))
     .filter((c, i, all) => all.indexOf(c) === i);
 
-  const emptyKey = calcFailed ? "calcFailed" : need ? "needMore" : held ? "checkData" : sized ? "noMatch" : "needInput";
+  const emptyKey = calcFailed ? "calcFailed" : refusal ?? "noMatch";
   const emptyNotes = primary
     ? []
     : notesFor(lang, result.errorsZh, result.errorsEn)
         .filter(Boolean)
         .map((e) => displayNote(e, naming));
+  const nearby = emptyKey === "noMatch" && !primary ? nearbyTypes(form, lang) : [];
   // With no type the reader hears why, never the type that was there before.
   const stop = lang === "zh" ? "。" : ". ";
   const liveText = primary
     ? [
         displayModel(primary.model, naming),
+        ...[prompt, checkPrompt].filter(Boolean),
         ...(cautions.length > 0 ? [t(lang, "cautionCount", { n: cautions.length })] : []),
       ].join(stop)
     : [t(lang, emptyKey), ...emptyNotes].join(stop);
@@ -259,13 +268,17 @@ function selectionFor(
     alts,
     insuranceId,
     roomy,
+    tight,
+    review,
+    earthPrompt: prompt,
+    checkPrompt,
     duty,
-    ruleDuty,
     derivedA,
     ustV,
     cautions,
     emptyKey,
     emptyNotes,
+    nearby,
     liveText,
   };
 }

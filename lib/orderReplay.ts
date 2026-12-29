@@ -27,6 +27,8 @@ export type ReplayCase = {
   expectPrimary: string;
   /** Named backup / alternate from the same source, if any */
   expectBackup?: string;
+  /** The type stands alone: nothing larger is known for this duty. */
+  alone?: true;
   /** Non-catalogue tap: match family / I / Um / grade only. */
   match?: "full" | "family-i-um";
 };
@@ -408,7 +410,7 @@ export function runOrderReplay(): ReplayRow[] {
     if (c.expectBackup) {
       backupOk = next.some((m) => commercialMatch(m, c.expectBackup!));
     } else {
-      backupOk = next.length > 0 || c.input.dutyKind === "octc";
+      backupOk = next.length > 0 || c.alone === true || c.input.dutyKind === "octc";
     }
     return {
       id: c.id,
@@ -435,29 +437,4 @@ export function replaySummary(rows: ReplayRow[] = runOrderReplay()) {
     skip: ORDER_REPLAY_SKIPPED.length,
     engineBugFixed: 0,
   };
-}
-
-export function formatReplayMarkdown(rows: ReplayRow[]): string {
-  const lines = [
-    "# Order replay",
-    "",
-    "Shipped `selectOltc` on each QS/OS fixture.",
-    "",
-    "| id | tag | expected | #1 | next | pass |",
-    "|---|---|---|---|---|---|",
-  ];
-  for (const r of rows) {
-    const next = r.next.join(", ") || "—";
-    lines.push(
-      `| ${r.id} | ${r.tag} | \`${r.expected}\` | \`${r.actualPrimary}\` | ${next} | ${r.pass ? "pass" : "FAIL"} |`,
-    );
-  }
-  const failed = rows.filter((r) => !r.pass);
-  lines.push("");
-  lines.push(
-    failed.length
-      ? `Failed: ${failed.map((r) => r.id).join(", ")}`
-      : `All ${rows.length} replay rows passed.`,
-  );
-  return lines.join("\n") + "\n";
 }

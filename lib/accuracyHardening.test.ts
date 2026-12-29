@@ -89,7 +89,7 @@ describe("earth withstand (LI / AC) in web formState & URL", () => {
       safetyK: 1,
       earthUmKv: r.input.umKv,
     });
-    const notes = autoFilledNotes("zh", autoWithEarth, model, [], false, r.input.umKv);
+    const notes = autoFilledNotes("zh", autoWithEarth, out.results[0]!, [], duty);
     expect(notes.join(" ")).not.toContain("未填开关对地绝缘");
     const rev = reviewDuty(r.input, model, "zh", duty.umAssumed, false);
     expect(dutyReminder("zh", rev, autoWithEarth, duty).show).toBe(false);

@@ -25,8 +25,8 @@ describe("rated a1 LI / AC", () => {
     });
   }
   it("does not transfer the smaller dry type's table to another rating", () => {
-    const duty = { ...dry, iu: 501, um: 40.5, conn: "D", pos: 17, ust: 540, a1_ac: 6 } as const;
-    expect(runSelect(duty)).toMatchObject({ model: "3xCZI-600/40.5-17", status: "conditional", cautions: expect.arrayContaining([expect.stringContaining("a1")]) });
+    const duty = { ...dry, iu: 501, um: 40.5, conn: "D", pos: 9, ust: 540, a1_ac: 6 } as const;
+    expect(runSelect(duty)).toMatchObject({ model: "3xCZI-600/40.5-9", status: "conditional", cautions: expect.arrayContaining([expect.stringContaining("a1")]) });
   });
 });
 
@@ -53,11 +53,11 @@ describe("tender input safeguards", () => {
 
 describe("withstand explanations", () => {
   it("retains a class change on panel readback without claiming the lower rating is absent", () => {
-    const a = { ...dry, iu: 501, um: 40.5, conn: "D", pos: 17, ust: 540, earth_li: 201, earth_ac: 86 } as const;
+    const a = { ...dry, iu: 500, um: 40.5, conn: "D", pos: 17, ust: 540, earth_li: 201, earth_ac: 86 } as const;
     const panel = readSelectorPanel({ web: webHashFromArgv(selectArgv(a)) });
     for (const r of [runSelect(a), panel]) {
       expect(r.cautions).toEqual(expect.arrayContaining([expect.stringMatching(/40\.5.*72\.5/)]));
-      expect(JSON.stringify(r)).not.toMatch(/没有 40\.5 kV 等级|定选择器等级/);
+      expect(JSON.stringify(r)).not.toMatch(/没有 40\.5 kV 等级|定分接选择器等级/);
     }
   });
   it("does not invent an assumed neutral level for an out-of-table requirement", () => {
@@ -86,7 +86,7 @@ describe("off-circuit duty review", () => {
     const drum = { octc: true, iu: 799, um: 40.5, conn: "D", structure: "drum", series: "II", pos: 5, earth_li: 200 } as const;
     const type = "WSGII-800D/40.5-4x5A";
     expect(explainType("3xWDGV-800/40.5-6x5B")).toMatchObject({
-      wiring: "V", tapCodeParts: { operatingPositions: 6 },
+      wiring: "V", tapCodeParts: { operatingPositions: 5 },
     });
     expect(explainType(type, "en", drum)).toMatchObject({ review: {
       checks: expect.arrayContaining([{ key: "LI", required: 200, limit: 200, pass: true }]),

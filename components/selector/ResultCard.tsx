@@ -1,28 +1,29 @@
 "use client";
 
-import { autoFilledNotes, dutyReminder } from "./autoFilled";
-import { reviewDuty } from "@/lib/dutyReview";
+import { InsulationTable } from "./InsulationTable";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import {
   ArrowRightIcon,
-  CheckCircleIcon,
-  ExclamationCircleIcon,
-  ExclamationTriangleIcon,
-  PencilSquareIcon,
+  CircleCheckIcon,
+  CircleAlertIcon,
+  TriangleAlertIcon,
+  SquarePenIcon,
   ShieldCheckIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons";
 import { TransformerSketch } from "@/components/TransformerPicker";
 import { displayModel } from "@/lib/domesticModel";
+import { usePanelAddress } from "@/lib/embed";
 import { useTypeNaming } from "@/lib/typeNaming";
 import { showsMinimumLabel } from "@/lib/engine";
-import { isOctc as formIsOctc, type FormState } from "@/lib/formState";
+import { isOctc as formIsOctc, noSteps, type FormState } from "@/lib/formState";
 import { t, type Lang } from "@/lib/i18n";
 import type { TapPoint } from "@/lib/transformer";
 import { SwapArrows } from "./SwapArrows";
 import { CopyButton } from "./CopyButton";
 import { cx } from "./fields";
 import { BasisTable, ModelSpec, TypeSegments, modelNodes, pageSettled, typeTokenSpans } from "./resultParts";
+import { getLatestFormHash } from "./useFormUrl";
 import type { Selection } from "./useSelection";
 import { webFormulaSteps } from "@/lib/working";
 import { Working } from "./Working";
@@ -38,20 +39,33 @@ function ResultAnnouncement({ liveText }: { liveText: string }) {
   return <p className="sr-only" aria-live="polite" aria-atomic="true">{announced}</p>;
 }
 
+function LegalLinks({ lang }: { lang: Lang }) {
+  const address = usePanelAddress(getLatestFormHash());
+  return (
+    <nav className="no-print" aria-label={t(lang, "navTerms")}>
+      <Link href={`/terms/${address}`}>{t(lang, "navTerms")}</Link>
+      <Link href={`/privacy/${address}`}>{t(lang, "navPrivacy")}</Link>
+    </nav>
+  );
+}
+
 /** The result: type, its coded parts, cautions, loads, sketch, ratings, alternatives. */
 export function ResultCard({
   lang,
   form,
   sel,
   cardRef,
+  onEarth,
   onTap,
   onPickModel,
   copiedModel,
   copyModel,
+  onForm,
 }: {
   lang: Lang;
   form: FormState;
   sel: Selection;
+  onEarth: () => void;
   cardRef: RefObject<HTMLElement | null>;
   onTap: (p: TapPoint) => void;
   /** Puts a type from 其他可选 on the card. */
@@ -59,16 +73,18 @@ export function ResultCard({
   /** What shows 已复制 just now. */
   copiedModel: string | null;
   copyModel: (text: string) => void;
+  /** Puts a changed form in force. */
+  onForm: (f: FormState) => void;
 }) {
   const { input, kind, tapPoint, winding, windingRatedKv, hvKv, mvKv, currentMode } = form;
   const naming = useTypeNaming(lang);
   const {
     sized,
-    calcFailed,
     primary,
     loose,
     alts,
     roomy,
+    tight,
     firstModel,
     duty,
     derivedA,
@@ -104,19 +120,8 @@ export function ResultCard({
     ro.observe(el);
     return () => ro.disconnect();
   }, [hasAlts, alts.length]);
-  // Each value the page filled in for the user gets its own line (2026-12-18
-  // Eric: "每缺一个参数，都列一行…都要提醒这个是自动填的").
-  const review = primary && sized && !isOctc
-    ? reviewDuty(sized, primary.model, lang, duty.umAssumed, !!duty.common || !!duty.junctionMv, {
-        statedTapTable: form.osImaxA > 0 && form.osUstV > 0,
-      })
-    : null;
-  const { show: needsData, overload } = dutyReminder(lang, review, form, duty);
-  const rawAlerts = [
-    ...cautions,
-    ...autoFilledNotes(lang, form, primary?.model, cautions, isOctc, sized?.umKv),
-    ...(overload ? [overload] : []),
-  ];
+  const needsData = !!(sel.earthPrompt || sel.checkPrompt);
+  const rawAlerts = cautions;
   // Put the tie-in resistor inquiry note last so immediate insulation / duty cautions read first.
   const isTieInNote = (s: string) =>
     /电位电阻|tie-in resistor|điện trở ghim thế|resistencia de fijación|potansiyel direnci|resistor pengikat/i.test(s);
@@ -141,34 +146,48 @@ export function ResultCard({
             <WaitList lang={lang} form={form} />
           ) : !primary ? (
             <div>
-              <p
-                className={cx(
-                  "text-[0.9375rem] font-semibold",
-                  sized || calcFailed || (emptyKey === "checkData" || emptyKey === "needMore") ? "text-[var(--color-danger)]" : "text-[var(--color-ink)]",
-                )}
-              >
+              <span className="plate-badge is-none">
+                <CircleAlertIcon width={15} height={15} aria-hidden />
                 {t(lang, emptyKey)}
-              </p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-[0.8125rem] leading-snug text-[var(--color-ink-2)]">
-                {emptyNotes.map((e) => (
-                  <li key={e}>{e}</li>
-                ))}
-              </ul>
+              </span>
+              {emptyNotes.map((e) => <p key={e} className="none-why">{e.replace(/(\d) (?=(?:A|k?V|[kM]VA)(?![A-Za-z]))/g, "$1\u00a0")}</p>)}
+              {sel.nearby.length ? (
+                <>
+                  <h3 className="none-head">{t(lang, "changeOne")}</h3>
+                  <ul>
+                    {sel.nearby.map((n) => {
+                      const shown = displayModel(n.model.model, naming);
+                      const change = `${t(lang, n.label)}${lang === "zh" ? "：" : ": "}${n.value === "III" ? "III" : t(lang, n.value)}`;
+                      return (
+                        <li key={n.model.model} className="none-row">
+                          <span className="none-change">{change}</span>
+                          <span translate="no" className="plate-type none-type">{modelNodes(shown)}</span>
+                          <button type="button" className="alt-use no-print" onClick={() => onForm(n.form)} aria-label={`${change}, ${shown}`}>
+                            <SwapArrows className="alt-pick-icon h-[15px] w-[15px] shrink-0" strokeWidth={1.35} />
+                            <span className="alt-word">{t(lang, "switchShort")}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              ) : null}
             </div>
           ) : (
             <>
               <div className={cx("result-status", needsData && "result-status-pair")}>
                 <div className="result-badges">
-                  <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
-                    {showsMinimumLabel(loose) ? null : (
-                      <ShieldCheckIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
-                    )}
+                  {!needsData && <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
+                    {loose && <ShieldCheckIcon width={15} height={15} aria-hidden />}
                     {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
-                  </span>
-                  <span className="plate-badge result-data-note" hidden={!needsData}>
-                    <ExclamationCircleIcon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden />
-                    {t(lang, "confirmEarthUm")}
-                  </span>
+                  </span>}
+                  {sel.checkPrompt && <span className="plate-badge result-data-note">
+                    <CircleAlertIcon width={15} height={15} aria-hidden />{sel.checkPrompt}
+                  </span>}
+                  {sel.earthPrompt && <button type="button" onClick={onEarth} className="plate-badge result-data-note">
+                    <CircleAlertIcon width={15} height={15} aria-hidden />
+                    {sel.earthPrompt}
+                  </button>}
                 </div>
                 <span className="no-print flex flex-wrap items-center gap-2">
                   <CopyButton
@@ -213,6 +232,7 @@ export function ResultCard({
               dutyA={pickedDutyA ?? (currentMode === "capacity" ? derivedA : input.throughCurrentA)}
               stepV={pickedStepV || (emptyKey === "needMore" ? (sel.ustV ?? 0) : 0)}
               model={primary}
+              limits={sel.result.limits}
             />
             {/* The type's own data. It was a band under the sketch until
                 2026-11-14 01:24 and was taken out as clutter; Eric missed it
@@ -236,11 +256,14 @@ export function ResultCard({
           </div>
         </div>
 
+        {primary && sized && sel.review && <InsulationTable lang={lang} rows={sel.review.insulation}
+          model={primary} input={sized} earthUm={form.earthUm} />}
+
         {alerts.length > 0 ? (
           <ul className="caution-list">
             {alerts.map((c) => (
               <li key={c} className="caution-item">
-                <ExclamationTriangleIcon
+                <TriangleAlertIcon
                   className="mt-[2px] h-4 w-4 shrink-0 text-[var(--color-warn)]"
                   strokeWidth={1.75}
                   aria-hidden
@@ -282,7 +305,7 @@ export function ResultCard({
                               >
                                 {modelNodes(shown)}
                               </span>
-                              {r.model === firstModel || safe ? (
+                              {safe || (r.model === firstModel && tight.has(r.model)) ? (
                                 <span
                                   className={cx("plate-badge plate-badge-sm shrink-0", safe && "is-roomy")}
                                   title={safe ? t(lang, "allRound") : undefined}
@@ -291,7 +314,7 @@ export function ResultCard({
                                     <ShieldCheckIcon className="h-[13px] w-[13px]" strokeWidth={2} aria-hidden />
                                   ) : null}
                                   {/* Phones keep the shield and its ground only (2026-12-12 Eric). */}
-                                  <span className={safe ? "max-sm:sr-only" : undefined}>
+                                  <span className={safe ? "alt-word" : undefined}>
                                     {t(lang, safe ? "allRound" : "recommended")}
                                   </span>
                                 </span>
@@ -319,7 +342,7 @@ export function ResultCard({
                             className="alt-use no-print"
                           >
                             <SwapArrows className="alt-pick-icon h-[15px] w-[15px] shrink-0" strokeWidth={1.35} />
-                            <span className="max-sm:sr-only">{t(lang, "switchShort")}</span>
+                            <span className="alt-word">{t(lang, "switchShort")}</span>
                           </button>
                         </div>
                       </li>
@@ -332,12 +355,7 @@ export function ResultCard({
         )}
         <div className="plate-foot">
           <p>{t(lang, "disclaimer")}</p>
-          {process.env.NEXT_PUBLIC_OFFLINE_PANEL === "1" ? null : (
-            <nav className="no-print" aria-label={t(lang, "navTerms")}>
-              <Link href="/terms/">{t(lang, "navTerms")}</Link>
-              <Link href="/privacy/">{t(lang, "navPrivacy")}</Link>
-            </nav>
-          )}
+          {process.env.NEXT_PUBLIC_OFFLINE_PANEL === "1" ? null : <LegalLinks lang={lang} />}
         </div>
       </section>
     </>
@@ -356,12 +374,12 @@ function waitRows(lang: Lang, form: FormState): { label: string; value: string |
       : [{ label: t(lang, "umWinding"), value: kv(form.windingRatedKv) }];
   const duty =
     form.currentMode === "capacity"
-      ? { label: t(lang, "transformerMva"), value: form.transformerMva > 0 ? `${form.transformerMva} MVA` : null }
+      ? { label: t(lang, form.singleUnit ? "transformerMvaUnit" : form.input.phases === "I" ? "transformerMvaBank" : "transformerMva"), value: form.transformerMva > 0 ? `${form.transformerMva} MVA` : null }
       : {
           label: t(lang, form.currentBasis === "rated" ? "basisRated" : "basisLowest"),
           value: form.input.throughCurrentA > 0 ? `${form.input.throughCurrentA} A` : null,
         };
-  return [...voltage, duty];
+  return [...voltage, duty, ...(noSteps(form) ? [{ label: t(lang, "tapSteps"), value: null }] : [])];
 }
 
 /** Takes the person to a row of the form by its label and opens it. */
@@ -386,7 +404,7 @@ function WaitList({ lang, form }: { lang: Lang; form: FormState }) {
   return (
     <div className="plate-wait">
       <span className="plate-wait-icon" aria-hidden>
-        <PencilSquareIcon className="h-5 w-5" />
+        <SquarePenIcon className="h-5 w-5" />
       </span>
       <p className="plate-wait-title">{t(lang, "needInput")}</p>
       <ul className="plate-wait-list">
@@ -394,7 +412,7 @@ function WaitList({ lang, form }: { lang: Lang; form: FormState }) {
           <li key={r.label}>
             {r.value != null ? (
               <div className="plate-wait-row is-done">
-                <CheckCircleIcon className="plate-wait-mark h-5 w-5" aria-hidden />
+                <CircleCheckIcon className="plate-wait-mark h-5 w-5" aria-hidden />
                 <span className="plate-wait-k">{r.label}</span>
                 <span className="plate-wait-v">{r.value}</span>
               </div>

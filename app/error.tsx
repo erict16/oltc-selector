@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowPathIcon } from "@heroicons/react/24/outline";
+import { RefreshCwIcon } from "@/components/icons";
 import { useAppLang } from "@/components/LangProvider";
 import { t } from "@/lib/i18n";
 
@@ -26,7 +26,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
           }
         }}
       >
-        <ArrowPathIcon className="h-4 w-4" strokeWidth={1.7} aria-hidden />
+        <RefreshCwIcon className="h-4 w-4" strokeWidth={1.7} aria-hidden />
         {t(lang, "reload")}
       </button>
     </div>

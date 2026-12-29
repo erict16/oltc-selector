@@ -36,6 +36,8 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
       mdu: "none",
     },
     expectPrimary: "3xCZI-500/40.5-17",
+    // CZ 600 A is known with 9 positions only (#168).
+    alone: true,
   },
   {
     id: "Q065",

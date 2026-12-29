@@ -56,14 +56,13 @@ describe("ENGINE-5 a contact written with its grade letter is read", () => {
     expect(first(["--iu", "800", "--um", "72.5", "--octc", "--contact", "12 x 11"])).toBe(want);
   });
 
-  it("5x2B and 6x5B keep their contact (5x2 is VIII)", () => {
-    expect(first("--iu 800 --um 72.5 --octc --contact 5x2B")).toBe(
-      first("--iu 800 --um 72.5 --octc --contact 5x2"),
-    );
-    expect(first("--iu 800 --um 72.5 --octc --contact 5x2B")).toMatch(/^WSLVIII-.*-5x2/);
-    expect(first("--iu 800 --um 72.5 --octc --contact 6x5B")).toBe(
-      first("--iu 800 --um 72.5 --octc --contact 6x5"),
-    );
+  it("preserves an explicit cage even when the contact alone allows a smaller one", () => {
+    // Contact geometry determines wiring. Only a bare contact permits resizing.
+    const duty = "--iu 800 --um 72.5 --octc --contact ";
+    expect(first(duty + "5x2")).toBe("WSLVIII-800/72.5-5x2A");
+    expect(first(duty + "5x2B")).toBe("WSLVIII-800/72.5-5x2B");
+    expect(first(duty + "6x5")).toBe("WSLIV-800Y/72.5-6x5A");
+    expect(first(duty + "6x5B")).toBe("WSLIV-800Y/72.5-6x5B");
     expect(octcContactCode({ ...base, octcContact: "12x11D" }, "wsl")).toBe("12x11");
     expect(octcRoman("Y", "5x2B")).toBe("VIII");
   });
@@ -76,7 +75,7 @@ describe("ENGINE-5 a contact written with its grade letter is read", () => {
 });
 
 describe("ENGINE-6 OCTC auto falls back to the covering Ums when the duty Um has no row", () => {
-  const caution = "40.5 kV 级没有满足此工况的型号，开关设备电压已自动上靠到 72.5 kV。";
+  const caution = "40.5 kV 级没有满足此工况的型号，开关设备电压已自动提高到 72.5 kV。";
   it.each([
     ["--mva 6.3 --kv 36.75 --tap neutral --winding star --octc --pm 4 --step-pct 2.5", "WSLIV-600Y/72.5-10x9D"],
     ["--mva 16 --kv 35 --tap line --winding delta --octc --pm 4 --step-pct 1.25", "WSLIV-600D/72.5-10x9D"],
@@ -161,7 +160,7 @@ describe("ENGINE-8 the lowest-tap current is not capped at −45%", () => {
     const cur = Number(top.match(/-(\d+)\//)?.[1]);
     expect(cur).toBeGreaterThanOrEqual(600);
     expect(r.out).toContain("最低档 519.2 A");
-    expect(r.out).toContain("负分接范围 48% 偏大，最低档电流达 519.2 A，请核对 OS。");
+    expect(r.out).toContain("负分接范围 48% 偏大，最负分接电流达 519.2 A，请核对订货表。");
   });
 
   const spec = (o: Partial<TransformerSpec>): TransformerSpec => ({
@@ -203,7 +202,7 @@ describe("ENGINE-9 a typed drum contact settles the drum roman", () => {
   });
 
   it("drum 4x2 at 40.5 → 3xWLGVIII-800/40.5-4x2A", () => {
-    expect(first("--iu 800 --um 40.5 --octc --structure drum --pos 5 --contact 4x2")).toBe(
+    expect(first("--iu 800 --um 40.5 --octc --structure drum --pos 2 --contact 4x2")).toBe(
       "3xWLGVIII-800/40.5-4x2A",
     );
   });
@@ -230,7 +229,7 @@ describe("ENGINE-10 a stress step above the 330 kV-class step is named", () => {
   it("LI 500 gives DE with the stress caution, not the class caution", () => {
     const r = cli(args(`${argv} --across-li 500`));
     expect(r.out.split(/\r?\n/)[0]).toBe("SHZVIII-400Y/126DE-14273G");
-    expect(r.out).not.toContain("选择器等级上调一级为 DE");
+    expect(r.out).not.toContain("分接选择器等级上调一级为 DE");
     expect(r.out).toContain("选择器按给定的调压绕组间耐压定为 DE 级，330 kV 级已上调为 D 级。");
   });
 
@@ -251,7 +250,7 @@ describe("ORDERS-11 Turkish 110 kV-class star neutrals take 72.5C (buyer practic
     const input = cliToSelectInput(parseCliArgs([...args(tr154), "--no-update-check"]));
     const top = selectOltc({ ...input, market: "TR" }).results[0]!;
     expect(top.model).toBe("CM2III-500Y/72.5C-14273G");
-    expect(top.cautionsZh.join("\n")).toContain("按土耳其 110 kV 级惯例，选择器等级已自动取 C 级（B 级也满足）。");
+    expect(top.cautionsZh.join("\n")).toContain("按土耳其 110 kV 级惯例，分接选择器等级已自动取 C 级（B 级也满足）。");
   });
 
   it("no market stays 72.5B", () => {

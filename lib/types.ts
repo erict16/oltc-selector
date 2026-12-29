@@ -139,6 +139,12 @@ export interface SeriesDef {
   /** Lower Ust ceiling for some currents (CMD 400/600 A: 3300 V). */
   maxStepVoltageByCurrent?: Record<number, number>;
   stepCapacityByCurrent?: Record<number, number>;
+  /** Currents sold whose step voltage and kVA no brochure gives: the smaller current's figures screen them, with a caution. */
+  unratedCurrents?: number[];
+  /** Currents known only up to this Um and these positions. */
+  onlyUpTo?: Record<number, { umKv: number; positions: number }>;
+  /** Above this Um only these frames are made. */
+  highUm?: { aboveKv: number; phases: PhaseCode[]; currents: number[] };
   /**
    * Step capacity (kVA) by Iᵤ, then by contact pitch, where the brochure
    * gives one per pitch (CV / SV Table 1). Wins over `stepCapacityByCurrent`.
@@ -182,6 +188,7 @@ export interface ModelResult {
   connection: Connection;
   umKv: number;
   selectorSize: SelectorSize;
+  gradeFromUm?: boolean;
   umToken: string;
   tapCode: string;
   regulation: Regulation;
@@ -219,4 +226,6 @@ export interface SelectOutput {
   results: ModelResult[];
   errorsEn: string[];
   errorsZh: string[];
+  /** With no type: the highest rating of the allowed families on each load that rules them all out. */
+  limits?: { current?: number; ust?: number; kva?: number };
 }

@@ -5,52 +5,78 @@ description: Pick or check an on-load (OLTC) or off-circuit (OCTC) tap-changer t
 
 # Tap-changer selection
 
-Call the `select_tap_changer` tool of the oltc-selector MCP server. Never work the type out yourself, from memory, or from a catalogue on the web: only the tool's answer counts.
+The type always comes from the oltc-selector tools: `select_tap_changer` picks one, `explain_type` checks one, `read_selector_panel` reads the form a user sends back from the panel (`web=…`). Never build a type yourself, from memory or from a catalogue on the web. Each parameter is explained in the tool itself; below is what the tool cannot tell you.
 
-## Passing parameters
+## 1. Read what the customer gave
 
-1. Pass a tender line with MVA and kV as `line` (e.g. `25MVA 110±8x1.25%/10.5kV YNd11`); do not put prose without MVA into `line` (use `iu` + `um` instead). Add `tap` (`neutral` / `mid` / `line` / `junction` / `mv-line`), `winding` (`star` / `delta`), and any other stated options: `octc`, `mount` (`dry` / `on-tank` / `reactor`), `medium` (`oil`), `series` for off-circuit wiring (`II`=正反调, `IV`=线性, `V`=单桥跨接, `VI`=Y-D转换, `VII`=双桥跨接, `VIII`=串并联), and `phases` (`I` / `II` / `III`).
-2. Withstand values:
-   - Insulation to earth: pass LI/AC as `earth_li` / `earth_ac`, or Um class as `earth_um`. On two-winding transformers and autotransformers (except HWDK reactors), stated `earth_li` / `earth_ac` directly determine the earth Um class.
-   - Internal winding withstands: pass across-tap (`a`) as `across_li` / `across_ac`, adjacent-tap (`a1`, on-load only) as `a1_li` / `a1_ac`, phase-to-phase (`b`, multi-phase `II` / `III` OLTC and OCTC) as `b_li` / `b_ac`, and change-over (`c1` / `c2`, on-load coarse-fine `G` only, never OCTC; `c2` multi-phase `II` / `III` only) as `c1_li` / `c1_ac` / `c2_li` / `c2_ac`.
-3. Keep path-specific parameters clean: on the `iu` path do not pass `minus`, and never combine `conn` with `tap` or `mva`. Pass `regulates` only with `kind="auto"`: at the neutral, the side carrying the ± range; with `tap="junction"`, `mv` when HV is held and MV regulated; with `tap="mv-line"`, `hv` when the tap winding in the MV lead regulates HV with MV held.
-4. Single-phase and two-phase duties:
-   - Single-phase via `line`: include `"single-phase"` with the line-to-line kV (e.g. `75MVA 230/√3±8x1.25%/13.8kV single-phase`).
-   - Single-phase via `mva` + `phases="I"`: pass the 3-phase bank MVA (single-phase unit MVA × 3) with system line voltage, or switch to the `iu` path.
-   - Two-phase (`phases="II"`, e.g. V/V or Scott): use the `iu` path rather than `mva`.
-5. Shunt reactor above 72.5 kV: omit `mount`, pass Mvar as `mva`, and set `tap="neutral"`.
-6. If the tool refuses, read its error: it names the parameter to change. Fix that parameter and call again.
+- **On an order specification or any form with tick boxes, look at the ticks first.** A value counts only when its own box is ticked; a number beside an empty box is left over from the template. Text copied out of a PDF or Word file usually loses the ticks, so look at the page itself. If you only have the text, ask which boxes are ticked.
+- **Both boxes ticked, none ticked, or a mark you cannot read:** name that item and ask. Do not pick for the user.
+- Pass what is written, as written. Leave out what is not stated: the tool fills it in and says so, and a guess of yours looks like the customer's data.
+- Before the type, list the values taken from a form in one short line, so a wrong one is easy to spot.
 
-## Autotransformers and special duties
+## 2. Places where a wrong reading gives a wrong type
 
-- **Single-phase autotransformer bank:** pass one unit's MVA with `"single-phase"` in `line`.
-- **Missing tap position or regulated side:** if the inquiry does not say where the tap changer sits or which side a neutral tap regulates, the tool defaults to `junction` (series winding MV end) and `hv`; state this assumption and ask the user to confirm.
-- **HV line-end tap on an autotransformer:** enter it as a two-winding line-end tap (`kv` = HV, `tap="line"`, `winding="star"`).
-- **Manufacturer figures win:** pass a stated tap-changer maximum current in `os_imax` and a stated step voltage in `ust`.
-- **Reduced capacity (US practice):** when rated current applies below the rated tap, pass `basis="rated"` with `k=1` (setting `basis="rated"` alone defaults `k` to `1.2`, the rated-current safety margin), except at a neutral tap.
-- **Fixed cage diameter:** set `structure: cage` and include the required letter in contact (e.g. `6x5A`). Omit it only if resizing is allowed. Never substitute a different opening without approval.
-- **Loaded tertiary on a neutral-end autotransformer:** set `tertiary_loaded: true` even if the nameplate omits the load. This changes the common-winding current; ask the transformer manufacturer for the worst-tap current and pass it as `os_imax`.
-- **Neutral-end variable-flux estimates:** note that neutral step-voltage estimates assume average turns per step; confirm against the transformer tap table.
+- **One unit or the whole bank.** `mva` is the whole three-phase bank. For a single-phase transformer write one unit's MVA in `line` with "single-phase", and do not repeat it as `mva`. Taking one for the other leaves a third of the current and a switch that is too small.
+- **Where the switch sits** sets the current, the step voltage and the insulation. "Primary at the neutral side" does not say it: keep the words in `line`, leave `tap` out. An HV line-end switch on an autotransformer goes in as a two-winding one (`kv` = HV, `tap="line"`, `winding="star"`).
+- **± is a range, not a regulation.** Pass `reg` only when it is stated.
+- **Construction.** 复合式 is `compound`, 组合式 is `combined`. Swapping them rejects a good type and passes a wrong one.
+- **One tank or three.** A three-phase transformer in one tank is `phases="III"`, and `3x…` in its type means three single-phase switches in that tank. Three single-phase transformers have a tank each: every unit takes one single-phase switch, so give the type for one unit and say how many are needed. Leave `phases` out there.
+- **Two-phase (V/V, Scott):** enter the current (`iu`), not the MVA.
+- **Current entry (`iu`):** ask for the step voltage (`ust`). Without it neither the step voltage nor the step capacity is checked, and the answer has to say so.
+- **A maximum current or step voltage the customer states** goes in beside the capacity (`os_imax`, `ust`), so the tool can compare.
+- **Loaded tertiary on a neutral-end autotransformer:** set `tertiary_loaded` and ask the transformer maker for the largest current.
+- **Rated current kept below the rated tap (US practice):** `basis="rated"` with `k=1`, except at a neutral tap.
+- **A tank opening that cannot change:** put the size letter in `contact` (`6x5A`), and do not offer another size without approval.
 
-## Checking an existing type and unresolved inquiries
+## 3. Judge the result
 
-- **"Primary at the neutral side" alone does not establish the tap point:** preserve the wording in `line` and omit `tap` until confirmed.
-- **When `status` is `unresolved`:** stop, show the separate scenarios and stated data, and ask for the winding diagram and tap table. Never guess a missing field to force a result.
-- **When status is `outside`:** never recommend the reference model. Report failed checks, including any system voltage conflict, and confirm the application before selecting again.
-- Where a1 is specified, a candidate without a verified a1 limit is for engineering review only. Do not infer its rating from another current variant.
-- **Checking a proposed OLTC or OCTC:** pass both `type` and `duty` to `explain_type`, then report failed checks, pending data, and the customer information request (`review.request`). Catalogue spelling and standard position counts do not override an approved special diagram; a historical match is only a reference.
+Read `dataWarnings` first: the customer's own figures may be wrong, and then the type is too.
 
-## Formatting the answer
+| Result | What it means | What to do |
+|---|---|---|
+| `conditional` | Fits the data given; some data is still missing | Give the type and name what has not been checked |
+| `verify_wiring` | A candidate only, the wiring is unusual | Say the winding diagram must be confirmed first |
+| `unresolved` | The data conflict, or the switch position is open | Give no type. Show the two figures or cases side by side and ask |
+| `outside` | The type asked about does not fit | Say what fails. Do not recommend it |
+| no type, a limit exceeded | No standard type covers this duty | That is the answer. Say which limit and by how much |
 
-- Report the selected type (both domestic and export names as the tool returns them), why it was chosen, every caution, every assumption, and `umChoices` (alternate Um classes) when present.
-- Do not write out formulas, calculation steps, or web links yourself.
-- Ask the user about any assumption that may be wrong.
-- If the tool result includes `update.available`, add one short note at the end with `update.latest`, `update.url`, and the npm update command below.
-- No prices. End with: for reference only; confirm with engineering before finalizing the order specification.
+- **Never change the customer's data, lower a requirement or drop a value to get a type.** Call again only to correct something you filled in wrongly or to add what the user just told you.
+- **`outside` although every load passes** means the arrangement differs: construction, phases, connection or positions. Check first that you passed it correctly, then say which one does not match.
+- **Insulation marked `missing` was not checked.** Say "not checked", never "meets".
+- A type that exists in the catalogue is not yet a type that fits. Nor does an old order prove that it fits this job.
+- A special diagram the maker has approved overrides the standard position count: leave it to engineering.
+
+## 4. Explain it like one engineer to another
+
+Answer in the user's language (set `lang` to match) and in this order, leaving out what does not apply:
+
+1. **Any doubt about the customer's data**, before the type.
+2. **The type**, with both names as the tool gives them.
+3. **Why it fits**, in a sentence or two with the figures that decide it: what the job needs against what the switch can take.
+4. **What was assumed and could change the type.** Where the switch sits comes first, and on an autotransformer the side it regulates. Say what changes: "if the neutral needs 126 kV, it becomes …" (`umChoices`). Put the ordinary defaults in one short line.
+5. **Every caution**, in plain words. Merge those that say the same thing; never drop one.
+6. **What to send next:** the few items that are still missing, and what each one decides.
+7. For reference only; engineering confirms it before the order.
+
+Use whole sentences and the words a transformer engineer uses. Explain a symbol the first time (Um, the insulation class of the switch). In Chinese the tap with the largest current is 最负分接. Do not show parameter names, field names, status words or the raw list of assumptions. No formulas, no web links, no prices.
+
+Not like this: 「status=conditional，assumptions：k=1.0（默认）、W 正反调（默认）、箱内（默认），pending：恢复电压和绕组电容。」
+
+Like this:
+
+> 建议选 **VCV-GIII-350Y/72.5-10193W**（出口型号 CV2III-350Y/72.5-10193W）。
+>
+> 这台变压器在最负分接时电流约 146 A，开关能承受 350 A；每级电压约 794 V，上限 2000 V，都有余量。
+>
+> 有一处请先确认：资料里没写中性点的绝缘要求，我按 72.5 kV 选的。如果要求 126 kV，型号会变成 VCV-GIII-350Y/126-10193W。其余按常规考虑：真空、装在油箱内、正反调。
+>
+> 还没核对的有耐压、短路电流，以及要不要加装电位电阻。请提供对地和调压绕组的耐压要求、短路电流和持续时间、绕组电容。
+>
+> 型号仅供参考，下单前须经工程确认。
 
 ## Updating the plugin
 
-When `update.available` is reported or the user asks how to update (or reinstall) the plugin, give the npm command for their host (no git or GitHub needed; run the same command again to update, then start a new chat):
+When the result has `update.available`, or the user asks how to update or reinstall, add one short line at the end with the new version and the command for their app. The same command installs and updates; then start a new chat.
 
 - Claude Code: `npx -y oltc-selector@latest setup claude`
 - Codex: `npx -y oltc-selector@latest setup codex`

@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  ArrowDownTrayIcon,
+  DownloadIcon,
   CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
-  Square2StackIcon,
-  WrenchScrewdriverIcon,
-} from "@heroicons/react/24/outline";
+  CopyIcon,
+  WrenchIcon,
+} from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 import { useAppLang } from "@/components/LangProvider";
 import { Streamed, streamTokens } from "@/components/Landing";
@@ -112,7 +112,7 @@ function Mark({ id }: { id: HostId }) {
   if (id === "mcp") {
     return (
       <span className="plug-mark" aria-hidden>
-        <WrenchScrewdriverIcon className="h-4 w-4" />
+        <WrenchIcon className="h-4 w-4" />
       </span>
     );
   }
@@ -263,7 +263,7 @@ export function OtherPlugins({
                 await onCopy(sayId, sayText);
               }}
             >
-              {isCopied ? <CheckIcon className="h-4 w-4" aria-hidden /> : <Square2StackIcon className="h-4 w-4" aria-hidden />}
+              {isCopied ? <CheckIcon className="h-4 w-4" aria-hidden /> : <CopyIcon className="h-4 w-4" aria-hidden />}
               <span aria-live="polite">
                 {isCopied ? copiedLabel : (
                   <>
@@ -288,13 +288,13 @@ export function OtherPlugins({
           </button>
           {cur === "dsh" && (
             <a className="pa-offline" href={mcpFileUrl(DSH_FILE)} download title={copy.zipB}>
-              <ArrowDownTrayIcon className="h-3.5 w-3.5" aria-hidden />
+              <DownloadIcon className="h-3.5 w-3.5" aria-hidden />
               {copy.zipLink}
             </a>
           )}
           {cur === "mcp" && (
             <a className="pa-offline" href={mcpFileUrl(MCP_FILES.js)} download title={RELEASE_TAG}>
-              <ArrowDownTrayIcon className="h-3.5 w-3.5" aria-hidden />
+              <DownloadIcon className="h-3.5 w-3.5" aria-hidden />
               {isZh ? "离线 MCP 单文件" : "Offline MCP file"}
               <span>{RELEASE_TAG}</span>
             </a>
@@ -340,7 +340,7 @@ export function OtherPlugins({
 function SmallCopy({ done, label, onClick }: { done: boolean; label: string; onClick: () => void }) {
   return (
     <button type="button" className="plug-copy" onClick={onClick}>
-      {done ? <CheckIcon className="h-4 w-4" aria-hidden /> : <Square2StackIcon className="h-4 w-4" aria-hidden />}
+      {done ? <CheckIcon className="h-4 w-4" aria-hidden /> : <CopyIcon className="h-4 w-4" aria-hidden />}
       <span>{label}</span>
     </button>
   );

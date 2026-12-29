@@ -1,21 +1,20 @@
+import { compareInsulation, type Limits } from "./insulationReview";
 import {
   SERIES,
-  wsgInternalWithstand,
-  wslAcrossTapWithstand,
+  octcInternalWithstand,
   wslOperatingPositions,
-  wslPhaseBWithstand,
+  LINEAR_ONLY,
   a1Withstand,
   earthInsulationFor,
   fixedInternalInsulation,
   internalInsulation,
-  coversInternalTable,
+  maxStepVoltageForSeries,
   stepCapacityKva,
   ratingCoversDuty,
 } from "./catalog";
-import { requiredCage, normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
-import { maxStepVoltageForSeries, statedDistances } from "./engine";
+import { fixedCageFor, normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
 import { normalizeType, parseTypeString } from "./parseType";
-import { commercialTypeExists } from "./typeExists";
+import { commercialTypeExists, openConnection } from "./typeExists";
 import { toExport } from "./domesticModel";
 import { transformerTapsFromCode } from "./tapCode";
 import type { SelectInput, SelectorSize, Lang } from "./types";
@@ -116,7 +115,7 @@ const purposes: Record<Lang, string[]> = {
     "确定开关装在哪、流过多大电流",
     "核对每一档是否超限",
     "定开关对地 Um 等级",
-    "定选择器等级 B/C/D",
+    "定分接选择器等级 B/C/D",
     "核对过载能力",
     "确认档数能否接出",
     "核对短路耐受",
@@ -186,7 +185,7 @@ export function reviewDuty(
   lang: Lang,
   assumedUm = false,
   variableFlux = false,
-  opts: { statedTapTable?: boolean; systemFloorKv?: number } = {},
+  opts: { statedTapTable?: boolean; systemFloorKv?: number; statedInput?: SelectInput } = {},
 ) {
   const { original, reference, exists } = lookupType(raw);
   const p = parseTypeString(reference ?? original);
@@ -213,9 +212,6 @@ export function reviewDuty(
   // On a de-energized type the Roman numeral denotes wiring, not phases.
   const singleDrum = p.family === "WDG" || p.family === "WLG";
   const multi = octc ? !singleDrum && i.phases !== "I" : p.phases !== "I";
-  const need = statedDistances(i, multi ? "III" : "I", octc ? "linear" : i.regulation);
-  if (i.acrossTapBilKv || i.acrossTapPfKv)
-    need.a = { li: i.acrossTapBilKv || 0, pf: i.acrossTapPfKv || 0 };
   const table = octc ? null : p.selectorSize
     ? internalInsulation(s.id, p.selectorSize as SelectorSize)
     : fixedInternalInsulation(
@@ -249,37 +245,37 @@ export function reviewDuty(
   check("kVA", (i.stepVoltageV * i.throughCurrentA) / 1000, kva);
   if (!assumedUm) check("Um", i.umKv, p.umKv);
   check("systemUm", opts.systemFloorKv, p.umKv);
-  check("AC", i.pfKv, earth?.pf);
-  check("LI", i.bilKv, earth?.bil);
-  const a1Lim = a1Withstand(s.id, p.currentA);
-  const hasA1Need = (i.insulA1BilKv ?? 0) > 0 || (i.insulA1PfKv ?? 0) > 0;
-  if (a1Lim) {
-    check("a1_LI", i.insulA1BilKv, a1Lim.li);
-    check("a1_AC", i.insulA1PfKv, a1Lim.pf);
-  }
-  // OCTC contacts cover a range of operating positions. A stated contact
-  // code, unlike the number of taps, must match exactly.
-  check("taps", expected, taps, !octc);
-  let internal = table && Object.keys(need).length ? coversInternalTable(table, need) : null;
-  if (octc && (need.a || need.b)) {
-    const conn = p.connection === "D" ? "D" : "Y";
-    const size = p.selectorSize as SelectorSize;
-    const limits = cage ? {
-      a: size ? wslAcrossTapWithstand(size, wslOperatingPositions(p.tapCode), p.umKv, p.currentA, p.phases) : null,
-      b: size ? wslPhaseBWithstand(p.umKv, conn, p.phases, size) : null,
-    } : wsgInternalWithstand(p.umKv, conn);
-    const start = checks.length;
-    let unknown = false;
-    for (const key of ["a", "b"] as const) {
-      if (!need[key]) continue;
-      const pair = limits?.[key];
-      if (!pair) unknown = true;
-      check(key + "_LI", need[key].li, pair?.li);
-      check(key + "_AC", need[key].pf, pair?.pf);
+  const limits: Limits = { earth: earth ? { li: earth.bil, pf: earth.pf } : null };
+  limits.a1 = octc ? null : a1Withstand(s.id, p.currentA);
+  if (table) {
+    for (const key of ["a", "b", "c1", "c2"] as const) {
+      limits[key] = { li: table[`${key}_li`], pf: table[`${key}_pf`] };
     }
-    internal = checks.slice(start).some(c => !c.pass) ? false : unknown ? null : true;
   }
-  const special = !!expected && (octc ? !taps || taps < expected : taps !== expected);
+  if (octc) {
+    Object.assign(limits, octcInternalWithstand({
+      cage, size: p.selectorSize as SelectorSize | undefined, contact: p.tapCode, um: p.umKv,
+      conn: p.connection === "D" ? "D" : "Y", currentA: p.currentA, roman: p.phases,
+    }));
+  }
+
+  const insulation = compareInsulation(i, multi, limits, opts.statedInput);
+  const unchecked = insulation.filter(r => r.required && (r.state === "unverified" || r.state === "inapplicable"));
+  for (const row of insulation) {
+    if (row.state !== "pass" && row.state !== "fail") continue;
+    const key = row.id === "earth" ? row.test : row.id + "_" + row.test;
+    checks.push({ key, required: row.required!, limit: row.limit!, pass: row.state === "pass" });
+  }
+  // Keep the legacy aggregate scoped to the stated internal distances. a1
+  // screens the family independently and does not determine the grade.
+  const inner = insulation.filter(r => r.id !== "earth" && r.id !== "a1" && r.state !== "inapplicable");
+  const stated = inner.filter(r => r.required);
+  const internal = stated.some(r => r.state === "fail") ? false
+    : stated.length && stated.every(r => r.state === "pass") ? true : null;
+  check("taps", expected, taps, !octc);
+  // A dry type's string carries no W / G, which proves nothing about them (#175).
+  const regulationUnverified = LINEAR_ONLY.has(s.id) && i.regulation !== "linear";
+  const special = regulationUnverified || !!openConnection(raw) || !!expected && (octc ? !taps || taps < expected : taps !== expected);
   const nearLimit =
     i.throughCurrentA > p.currentA * 0.95 && i.throughCurrentA <= p.currentA;
   const missing = new Set<number>();
@@ -287,18 +283,8 @@ export function reviewDuty(
 
   if (!octc && (!i.stepVoltageV || (i.transformerKind === "auto" && !opts.statedTapTable) || !kva)) missing.add(1);
   if (assumedUm || !i.pfKv || !i.bilKv || !earth || (opts.systemFloorKv ?? 0) > p.umKv) missing.add(2);
-  if (
-    internal === null ||
-    (hasA1Need && !a1Lim) ||
-    !i.acrossTapBilKv ||
-    !i.acrossTapPfKv ||
-    (i.regulation === "coarse_fine" && (!i.insulC1BilKv || !i.insulC1PfKv)) ||
-    (multi &&
-      (!i.insulBBilKv ||
-        !i.insulBPfKv ||
-        (i.regulation === "coarse_fine" && (!i.insulC2BilKv || !i.insulC2PfKv))))
-  )
-    missing.add(3);
+  if (inner.some(r => r.state === "missing" || r.state === "unverified") ||
+      unchecked.some(r => r.id === "a1" && r.state === "unverified")) missing.add(3);
   if (nearLimit) missing.add(4);
   if (special || !expected) missing.add(5);
   if (reference) missing.add(8);
@@ -309,10 +295,10 @@ export function reviewDuty(
       ? "coarse_fine"
       : "linear";
   const units = i.phases.length; // I / II / III
-  const requestedCage = cage ? requiredCage(i.octcContact) : undefined;
-  const cageMismatch = !!requestedCage && p.selectorSize !== requestedCage;
+  const requestedCage = fixedCageFor(i);
+  const cageMismatch = cage && !!requestedCage && p.selectorSize !== requestedCage;
   const incompatible = octc
-    ? cageMismatch || !s.mounting.includes(i.mounting) ||
+    ? cageMismatch || (!!requestedCage && !cage) || !s.mounting.includes(i.mounting) ||
       (!!i.preferStructure && i.preferStructure !== "auto" && s.structure !== i.preferStructure) ||
       (!!i.octcSeries && i.octcSeries !== "auto" && i.octcSeries !== p.phases) ||
       (!!i.octcContact && normOctcContact(i.octcContact) !== p.tapCode) ||
@@ -335,19 +321,24 @@ export function reviewDuty(
       ? "outside"
       : special || reference
         ? "verify_wiring"
-        : missing.size
+        : missing.size || unchecked.length
           ? "conditional"
           : "screened";
   const ids = octc ? [...missing, 6] : [...missing, 6, 7];
   return {
     status,
     checks,
+    insulation,
     internal,
     nearLimit,
     reference,
+    /** No brochure gives this current's step voltage and kVA. */
+    ratingUnverified: !!s.unratedCurrents?.includes(p.currentA),
+    /** The brochure gives this family linear regulation only. */
+    regulationUnverified,
     configurationFits: !incompatible,
     ...(cageMismatch ? { cageMismatch: { requested: requestedCage, actual: p.selectorSize } } : {}),
-    estimate: !octc && variableFlux ? phrases[lang][9] : undefined,
+    ...(!octc && variableFlux ? { estimate: phrases[lang][9] } : {}),
     requirements: ids.map((n) => ({
       parameter: phrases[lang][n],
       item: n,
@@ -360,7 +351,9 @@ export function reviewDuty(
         id: "Periksa ketahanan isolasi internal",
       })[lang] : purposes[lang][n],
     })),
-    pending: ids.map((n) => phrases[lang][n]),
+    pending: [...ids.map((n) => phrases[lang][n]),
+      ...unchecked.map(r => `${r.id} ${r.test} ${r.required} kV`),
+    ],
     request:
       ({
         zh: "请提供以下资料，以便我们核对分接开关：\n",

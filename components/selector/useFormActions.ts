@@ -10,7 +10,8 @@ import {
   pickTap,
   pickWinding,
   setArc,
-  setCurrentEntry,
+  pickRatingEntry,
+  type RatingEntry,
   setField,
   setMounting,
   setTapSide,
@@ -20,9 +21,11 @@ import {
   editStepPct,
   pickKind,
   pickPhases,
+  pickSingleUnit,
   pickPm,
   pickRegulation,
-  toOctc,
+  pickOctc,
+  pickOctcSeries,
   toOltc,
   type FormState,
 } from "@/lib/formState";
@@ -53,7 +56,7 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
         run((f) => patchInput(f, k, v)),
       setTransformerMva: (n: number) => run((f) => setField(f, "transformerMva", n)),
       setMvaCustom: (on: boolean) => run((f) => setField(f, "mvaCustom", on)),
-      setCurrentEntry: (mode: FormState["currentMode"]) => run((f) => setCurrentEntry(f, mode)),
+      pickRatingEntry: (e: RatingEntry) => run((f) => pickRatingEntry(f, e)),
       // 2026-11-04 final UI-12: lib/formState pickRegulation, so the tests reach it.
       setRegulation: (reg: SelectInput["regulation"]) => run((f) => pickRegulation(f, reg)),
       // 2026-11-04 (r3 UI-6): lib/formState pickPm; 自定义 keeps the step %.
@@ -66,10 +69,12 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       // (+4/−12 → 10193W), not plus + minus + 1 positions on mid 1 (18171W).
       setTapSide: (side: "plus" | "minus", n: number) => run((f) => setTapSide(f, side, n)),
       applyMid: (raw: string) => run((f) => applyMid(f, raw)),
+      pickSingleUnit: (on: boolean) => run((f) => pickSingleUnit(f, on)),
       pickPhases: (phases: SelectInput["phases"]) => run((f) => pickPhases(f, phases)),
       // 2026-11-04 (r2 UI-2…4): a switch re-maps the read line for the new
       // mode and leaves no ±2 or winding behind.
-      setOffCircuit: (octc: boolean) => run(octc ? toOctc : toOltc),
+      setOctcSeries: (series: SelectInput["octcSeries"]) => run((f) => pickOctcSeries(f, series)),
+      setOffCircuit: (octc: boolean) => run(octc ? pickOctc : toOltc),
       setArc: (vacuum: boolean) => run((f) => setArc(f, vacuum)),
       setMounting: (m: SelectInput["mounting"]) => run((f) => setMounting(f, m)),
       commitSafetyK: (n: number) => run((f) => commitSafetyK(f, n)),

@@ -113,7 +113,10 @@ describe("CLI argv → web form (#113)", () => {
       } else {
         expect(form.windingRatedKv).toBeGreaterThan(0);
       }
-      expect(form.stepPercentPct).toBeGreaterThan(0);
+      // Except a step nobody stated beside a typed current: worked out from the
+      // page's 1.25 % it changed the type (#172). The page asks for it instead.
+      const unstated = form.currentMode === "current" && form.stepStated === false;
+      if (!unstated) expect(form.stepPercentPct).toBeGreaterThan(0);
       if (form.input.dutyKind !== "octc" && form.input.regulation !== "linear") {
         // Either a concrete ±N (pm) or custom +a/−b (tapPlus/tapMinus) is filled.
         if (form.pm) expect(Number(form.pm)).toBeGreaterThan(0);

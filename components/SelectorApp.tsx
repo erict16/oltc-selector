@@ -1,34 +1,36 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent, type UIEvent } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { CheckCircleIcon } from "@heroicons/react/24/outline";
+import { CircleCheckIcon } from "@/components/icons";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
+import { useTheme } from "@/components/ThemeProvider";
 import { ResultCard } from "@/components/selector/ResultCard";
 import { ResultDock } from "@/components/selector/ResultDock";
-import { CurrentSection } from "@/components/selector/CurrentSection";
-import { RegulationSection } from "@/components/selector/RegulationSection";
-import { SwitchSection } from "@/components/selector/SwitchSection";
-import { TransformerSection } from "@/components/selector/TransformerSection";
+import { FormPanel } from "@/components/selector/FormPanel";
 import { useFormActions } from "@/components/selector/useFormActions";
-import { useFormUrl } from "@/components/selector/useFormUrl";
+import { getLatestFormHash, useFormUrl } from "@/components/selector/useFormUrl";
 import { useSelection, type Choice } from "@/components/selector/useSelection";
 import { copyText } from "@/lib/clipboard";
 import { INITIAL_FORM, type FormState } from "@/lib/formState";
 import { t } from "@/lib/i18n";
+import { EMBED, NO_HEADER, usePanelAddress } from "@/lib/embed";
 import { dshGuide } from "@/lib/i18nDsh";
 
-/** The DeepSeek Harness plugin's own copy of the page (OLTC_EMBED build). */
-const EMBED = process.env.NEXT_PUBLIC_EMBED === "1";
+/** Loaded only with one of the seas. */
+const DeepSea = dynamic(() => import("@/components/DeepSea"), { ssr: false });
 
 export function SelectorApp() {
   const lang = useAppLang();
+  const { look } = useTheme();
   // First paint is lib/formState INITIAL_FORM, so the tests start where the page does.
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const actions = useFormActions(setForm);
   /** A type picked from 其他可选; it lapses when the inputs give another first type. */
   const [choice, setChoice] = useState<Choice | null>(null);
+  const earthRef = useRef<() => void>(null);
   const sel = useSelection(form, lang, choice);
   const pickModel = (model: string) => {
     if (!sel.firstModel) return;
@@ -42,6 +44,7 @@ export function SelectorApp() {
     actions.replace(d.form);
     setReadText(d.line);
   });
+  const address = usePanelAddress(getLatestFormHash());
 
   const [copiedModel, setCopiedModel] = useState<string | null>(null);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -231,9 +234,9 @@ export function SelectorApp() {
   };
 
   return (
-    <div className={`page selector-page flex w-full min-w-0 flex-1 flex-col${EMBED ? " is-embed" : ""}`}>
-      {/* The plugin panel has the chat's language and its own title (2026-12-12 Eric). */}
-      {EMBED ? null : <TopBar lang={lang} current="home" onReset={requestReset} />}
+    <div className={`page selector-page flex w-full min-w-0 flex-1 flex-col${EMBED ? " is-embed" : ""}${NO_HEADER ? " no-header" : ""}`}>
+      {look ? <DeepSea key={look} light={look === "pixel-light"} /> : null}
+      {NO_HEADER ? null : <TopBar lang={lang} current="home" onReset={requestReset} />}
       {confirmPhase !== "closed" ? (
         <div
           ref={confirmRef}
@@ -261,7 +264,7 @@ export function SelectorApp() {
         </div>
       ) : resetToast ? (
         <div key={resetToast.id} className="reset-toast" role="status" aria-live="polite">
-          <CheckCircleIcon className="h-4 w-4 shrink-0 text-[var(--color-accent)]" strokeWidth={1.75} aria-hidden />
+          <CircleCheckIcon className="h-4 w-4 shrink-0 text-[var(--color-accent)]" strokeWidth={1.75} aria-hidden />
           <span>{t(lang, resetToast.key)}</span>
         </div>
       ) : null}
@@ -276,10 +279,7 @@ export function SelectorApp() {
           <div className="w-full">
 
           <div className="sheet">
-            <TransformerSection lang={lang} form={form} actions={actions} />
-            <CurrentSection lang={lang} form={form} actions={actions} />
-            <RegulationSection lang={lang} form={form} actions={actions} sel={sel} />
-            <SwitchSection lang={lang} form={form} actions={actions} />
+            <FormPanel earthRef={earthRef} lang={lang} form={form} actions={actions} sel={sel} />
           </div>
           </div>
         </form>
@@ -294,8 +294,13 @@ export function SelectorApp() {
             lang={lang}
             form={form}
             sel={sel}
+            onEarth={() => {
+              jump.current?.abort();
+              earthRef.current?.();
+            }}
             cardRef={resultCardRef}
             onTap={actions.pickTap}
+            onForm={actions.replace}
             onPickModel={pickModel}
             copiedModel={copiedModel}
             copyModel={copyModel}
@@ -311,8 +316,8 @@ export function SelectorApp() {
               <Link prefetch={false} href="/plugin/" className="foot-dup">{dshGuide(lang).tab}</Link>
             </>
           )}
-          <Link prefetch={false} href="/terms/">{t(lang, "navTerms")}</Link>
-          <Link prefetch={false} href="/privacy/">{t(lang, "footPrivacy")}</Link>
+          <Link prefetch={false} href={`/terms/${address}`}>{t(lang, "navTerms")}</Link>
+          <Link prefetch={false} href={`/privacy/${address}`}>{t(lang, "footPrivacy")}</Link>
         </nav>
       </footer>
 

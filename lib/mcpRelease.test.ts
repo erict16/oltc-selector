@@ -63,6 +63,8 @@ describe("MCP page and release", () => {
     const pack = readFileSync(path.join(root, "scripts", "pack-dsh.ts"), "utf8");
     expect(pack).toContain('OLTC_EMBED: "1"');
     expect(pack).toContain("oltc-selector-dsh-${version}.zip");
+    // No zip leaves the pack untried (#181: 3.6.2 failed on every selection).
+    expect(pack.indexOf('"scripts/dsh-smoke.ts", zip')).toBeGreaterThan(pack.indexOf('"zip", ["-qr"'));
   });
 
   it("has the plugin page in every language", () => {

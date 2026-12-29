@@ -10,6 +10,7 @@ import {
   formSelectInput,
   readLine,
   stepMovesRange,
+  pickOctcSeries,
   toOctc,
   toOltc,
   type FormState,
@@ -78,7 +79,7 @@ describe("UI-2: 无载 first paint", () => {
       ["VI", "WSLVI-600/72.5-3x2B"],
       ["VIII", "WSLVIII-600/72.5-5x2A"],
     ] as const) {
-      const g = { ...f, input: { ...f.input, octcSeries: ser } };
+      const g = pickOctcSeries(f, ser);
       expect(web(g).model).toBe(want);
       expect(web(g).model).toBe(cli(["--mva", "25", "--kv", "110", "--octc", "--series", ser]).model);
     }

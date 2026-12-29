@@ -378,7 +378,6 @@ export const result = css`
 
 .plate-hero {
   border-bottom: 1px solid var(--color-line);
-  background: var(--surface-2);
 }
 
 @media (min-width: 640px) {
@@ -417,6 +416,12 @@ export const result = css`
   color: var(--color-ok);
 }
 
+/* In the same place when there is no type. */
+.plate-badge.is-none {
+  background: color-mix(in srgb, var(--color-danger) 8%, var(--surface));
+  color: var(--color-danger);
+}
+
 /* The same tag on a 其他可选 row (2026-12-12 Eric). */
 .plate-badge-sm {
   height: 1.375rem;
@@ -429,9 +434,9 @@ export const result = css`
   padding-left: 0.5rem;
 }
 
-/* Phones show the shield alone on a 其他可选 row: a little wider than square
+/* Phones (under 440 px: a side panel has room for the words) show the shield alone on a 其他可选 row: a little wider than square
    (2026-12-12 Eric). */
-@media (max-width: 639px) {
+@media (max-width: 439px) {
   .alt-row .plate-badge-sm.is-roomy {
     padding: 0 0.4375rem;
   }
@@ -460,19 +465,18 @@ export const result = css`
   flex-shrink: 0;
   align-items: center;
   gap: 0.375rem;
-  border: 1px solid var(--color-control-line);
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--surface);
-  box-shadow: var(--shadow-control);
+  box-shadow: 0 0 0 1px var(--edge), var(--drop);
   padding: 0 0.875rem;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-ink);
-  transition: border-color 150ms ease, color 150ms ease, transform 120ms ease;
+  transition: box-shadow 140ms ease, color 150ms ease, transform 120ms ease;
 }
 
 .copy-btn:hover {
-  border-color: var(--color-muted);
+  box-shadow: 0 0 0 1px var(--edge-hover), var(--drop);
 }
 
 .copy-btn:active {
@@ -484,9 +488,8 @@ export const result = css`
 }
 
 .copy-btn:focus-visible {
-  outline: none;
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 22%, transparent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .type-segs {
@@ -570,16 +573,12 @@ html[data-theme="dark"] .page .plate {
     grid-template-columns: none;
   }
   .type-segs > div {
-    padding: 0.75rem 0.875rem;
-    border-left: 1px solid var(--color-line);
+    padding: 0.75rem 1rem;
   }
-  .type-segs > div:nth-child(n + 2) {
-    border-top: 0;
+  .type-segs > div + div {
     border-left: 1px solid var(--color-line);
-    padding-left: 0.875rem;
   }
   .type-segs > div:first-child {
-    border-left: 0;
     padding-left: 0;
   }
 }
@@ -607,13 +606,10 @@ html[data-theme="dark"] .page .plate {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: 0.375rem 0.75rem;
-  padding: 0.8125rem 0;
-  border-top: 1px solid var(--color-line);
+  gap: 0.5rem 0.75rem;
 }
 
 .basis-row:first-child {
-  border-top: 0;
   padding-top: 0;
 }
 
@@ -650,7 +646,7 @@ html[data-theme="dark"] .page .plate {
   grid-column: 1 / -1;
   display: block;
   width: 100%;
-  height: 0.375rem;
+  height: 0.25rem;
   background: var(--surface-3);
 }
 
@@ -682,7 +678,7 @@ html[data-theme="dark"] .page .plate {
   display: grid;
   place-items: center;
   border: 1px solid var(--color-line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--surface-2) radial-gradient(circle, var(--sketch-dot) 1px, transparent 1.2px) 0 0 / 16px 16px;
   padding: 1rem;
 }
@@ -723,10 +719,6 @@ html[data-theme="dark"] .page .plate {
   flex-shrink: 0;
 }
 
-.page .plate-hero {
-  background: var(--surface-2);
-}
-
 .page .basis-bar {
   background: var(--surface-3);
 }
@@ -743,10 +735,6 @@ html[data-theme="dark"] .page .plate {
 
 .page .basis-row.is-over .basis-bar i {
   background: var(--color-danger);
-}
-
-.page .stage-sketch {
-  background: var(--surface-2) radial-gradient(circle, var(--sketch-dot) 1px, transparent 1.2px) 0 0 / 16px 16px;
 }
 
 /* Loads beside the sketch only when the card itself is wide enough
@@ -986,10 +974,8 @@ html[data-theme="dark"] .page .plate {
   border-radius: 12px;
 }
 
-.copy-btn,
-.page .stage-sketch,
 .page .caution-list {
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 /* Other types, at the card's foot over the disclaimer (2026-11-17). */
@@ -1007,9 +993,6 @@ html[data-theme="dark"] .page .plate {
   }
   .type-segs {
     margin-top: 1.5rem;
-  }
-  .type-segs > div {
-    padding-inline: 1rem;
   }
 }
 
@@ -1031,7 +1014,7 @@ html[data-theme="dark"] .page .plate {
 }
 
 .basis-row {
-  padding-block: 0.75rem;
+  padding-block: 0.625rem;
 }
 
 .basis-row:first-child {
@@ -1046,6 +1029,37 @@ html[data-theme="dark"] .page .plate {
 
 .basis-row:last-child {
   padding-bottom: 1.25rem;
+}
+
+/* No type: why, and what one change would give. */
+.none-why {
+  margin-top: 0.875rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--color-ink);
+  text-wrap: pretty;
+}
+.none-why + .none-why { margin-top: 0.25rem; }
+.none-head {
+  margin-top: 1.5rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+.none-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding-block: 0.625rem;
+}
+.none-row + .none-row { border-top: 1px solid var(--color-line); }
+.none-change { font-size: 0.875rem; color: var(--color-ink-2); }
+.none-type { font-size: 0.9375rem; color: var(--color-ink); }
+@container (max-width: 34rem) {
+  .none-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .none-type { grid-row: 2; }
+  .none-row .alt-use { grid-row: 1 / span 2; grid-column: 2; }
 }
 
 /* 其他可选 (2026-12-21, second pass: 不要重复设计). One muted caption, rows
@@ -1081,17 +1095,16 @@ html[data-theme="dark"] .page .plate {
   align-items: center;
   gap: 0.375rem;
   padding: 0 0.75rem 0 0.625rem;
-  border: 1px solid var(--color-control-line);
   border-radius: 8px;
   background: var(--surface);
-  box-shadow: var(--shadow-control);
+  box-shadow: 0 0 0 1px var(--edge), var(--drop);
   font-size: 0.8125rem;
   color: var(--color-ink-2);
-  transition: border-color 150ms ease, color 150ms ease;
+  transition: box-shadow 140ms ease, color 150ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .alt-use:hover {
-  border-color: var(--color-muted);
+  box-shadow: 0 0 0 1px var(--edge-hover), var(--drop);
   color: var(--color-ink);
 }
 
@@ -1106,20 +1119,28 @@ html[data-theme="dark"] .page .plate {
 
 /* Phones (2026-12-21 Eric: 手机端这里还是不行): a bare 44 px icon target
    keeps one-line room for long model strings. */
-@media (max-width: 639px) {
+@media (max-width: 439px) {
+  .alt-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .alt-use {
     height: 2.75rem;
     min-width: 2.75rem;
     justify-content: center;
     margin-right: -0.75rem;
     padding: 0;
-    border: 0;
     border-radius: 10px;
     background: none;
     box-shadow: none;
     color: var(--icon-soft);
   }
   .alt-use:hover {
+    box-shadow: none;
     color: var(--color-ink);
   }
 }
@@ -1163,6 +1184,8 @@ html[data-theme="dark"] .page .plate {
 @media (prefers-reduced-motion: reduce) {
   .alt-pick-icon .swap-r,
   .alt-pick-icon .swap-l { transition: none; transform: none !important; }
+  .alt-use { transition: none; }
+  .alt-use:active { transform: none; }
 }
 
 .legal-toc a .num {
@@ -1457,6 +1480,79 @@ html[data-theme="dark"] .result-dock {
   box-shadow: 0 -1px 0 var(--color-line), 0 -10px 30px rgb(0 0 0 / 0.45);
 }
 
+.dock-tag.dock-warning { color: var(--color-warn); }
+.row-reveal:focus-within { transition: none; }
+/* The reminder that jumps to its field looks like the other tags at rest
+   (2026-12-29 Eric); only the pointer deepens its amber. */
+button.result-data-note {
+  cursor: pointer;
+  transition: opacity 240ms ease-out, transform 320ms cubic-bezier(.2,.8,.2,1), background-color 180ms ease;
+}
+/* A finger-sized target around the 28 px tag. */
+button.result-data-note::after { content: ""; position: absolute; inset: -8px 0; }
+@media (hover: hover) {
+  .plate-badge.result-data-note:is(button):hover {
+    background: color-mix(in srgb, var(--color-warn) 16%, var(--surface));
+  }
+}
+.plate-badge.result-data-note:is(button):active {
+  background: color-mix(in srgb, var(--color-warn) 22%, var(--surface));
+}
+button.result-data-note:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+/* Withstand checks: the disclosure matches 计算过程, the figures read as the
+   load rows above do (required in ink / rating in grey). */
+.insulation-table {
+  margin: 0 2rem 1rem;
+  font-size: .8125rem;
+  color: var(--color-ink-2);
+}
+.insulation-table summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  min-height: 2.75rem;
+  transition: color 150ms ease;
+}
+.insulation-table summary:hover { color: var(--color-ink); }
+.insulation-table summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+.insulation-table summary::-webkit-details-marker { display: none; }
+.insulation-table summary svg {
+  color: var(--color-muted);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.insulation-table[open] summary svg { color: var(--color-ink); transform: rotate(180deg); }
+.insulation-table p { margin-block-end: .5rem; line-height: 1.5; }
+.insulation-table table { width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.insulation-table th, .insulation-table td {
+  border-top: 1px solid var(--color-line);
+  text-align: end;
+  vertical-align: baseline;
+  padding: .625rem 0 .625rem .5rem;
+  font-weight: 400;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+.insulation-table thead th { border-top: 0; padding-block: .25rem .5rem; }
+.insulation-table th:first-child { width: 36%; text-align: start; padding-inline-start: 0; }
+.insulation-table tbody th { color: var(--color-ink-2); }
+.insulation-table td b { font-weight: 400; color: var(--color-ink); }
+.insulation-table [data-state="pass"] > td:last-child { color: var(--color-ok); }
+.insulation-table :is([data-state="fail"],[data-state="unverified"]) > td:last-child,
+.insulation-table td:is([data-state="fail"],[data-state="unverified"]) b { color: var(--color-warn); }
+@media (max-width: 639px) {
+  .insulation-table { margin-inline: 1rem; }
+  .insulation-table th:first-child { width: 32%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .insulation-table summary, .insulation-table summary svg { transition: none; }
+}
+
 /* The reminder can come and go without moving the margin badge. */
 .result-status {
   display: grid;
@@ -1507,8 +1603,15 @@ html[data-theme="dark"] .result-dock {
 @media (max-width: 639px) {
   .result-status .copy-btn {
     min-width: 2.75rem;
-    min-height: 2.75rem;
+    position: relative;
+    height: 2.25rem;
     justify-content: center;
+  }
+  /* Extend the touch target to 44px without enlarging the painted button. */
+  .result-status .copy-btn::after {
+    content: "";
+    position: absolute;
+    inset: -0.25rem 0;
   }
   .result-status .copy-swap-words {
     white-space: nowrap;

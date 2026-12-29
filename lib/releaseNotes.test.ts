@@ -87,10 +87,30 @@ describe("release notes", () => {
     }
   });
 
+  it("every item of the newest release opens with a lead the page sets bolder", () => {
+    for (const { id } of LANG_OPTIONS) {
+      for (const line of RELEASES[id][0]!.groups.flatMap((g) => g.items)) {
+        expect(line.replace(/^#\d+ /, "")).toMatch(id === "zh" ? /^[^：]{1,14}：/ : /^(?:(?! — ).){1,38} — /);
+      }
+    }
+  });
+
+  it("links a note to the same issue in every language", () => {
+    const issues = (id: (typeof LANG_OPTIONS)[number]["id"]) =>
+      RELEASES[id].map((r) => r.groups.map((g) => g.items.map((line) => /^#(\d+) /.exec(line)?.[1] ?? "")));
+    for (const { id } of LANG_OPTIONS) expect(issues(id), id).toEqual(issues("zh"));
+    expect(issues("zh")[0]!.flat().filter(Boolean)).toEqual(expect.arrayContaining(["165", "167", "168"]));
+    for (const { id } of LANG_OPTIONS) {
+      for (const line of RELEASES[id].flatMap((r) => r.groups.flatMap((g) => g.items))) {
+        expect(line).not.toMatch(/^#(?!\d+ \S)/);
+      }
+    }
+  });
+
   it("keeps the Ust volt picker behind ustV == null in SelectorApp", () => {
     const src = selectorSource();
-    expect(src).toContain('label={t(lang, "stepPercent")}');
-    expect(src).toMatch(/ustV == null \?[\s\S]{0,80}label=\{t\(lang, "ust"\)\}/);
+    expect(src).toContain('const stepLabel = t(lang, "stepPercent")');
+    expect(src).toMatch(/ustV == null && \(sel\.sized \|\| sel\.emptyKey === "needInput"\) \? choice\("ust", t\(lang, "ust"\)/);
   });
 
   it("prints 综合保险 on the insurance row, not only on the primary card", () => {

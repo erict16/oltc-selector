@@ -4,9 +4,22 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { explainTool, panelTool, selectTool, webFile, WEB_PATH } from "./src/tools";
 import { COPY } from "./src/client";
+import { DUTIES, lossy } from "./calls";
 import { decodeForm } from "../lib/formUrl";
 
 describe("DeepSeek Harness plugin tools (#113)", () => {
+  it.each(DUTIES)("gives results the Harness accepts: %j", async (duty) => {
+    const r = await selectTool.execute(duty);
+    expect(lossy(r)).toEqual([]);
+    expect(lossy(selectTool.output.presentationMeta!(duty, r))).toEqual([]);
+    const type = (r.model as string | null) ?? "VCV-GIII-350Y/72.5-10193W";
+    expect(lossy(await explainTool.execute({ type, duty }))).toEqual([]);
+    const web = (r.web as string) || "default";
+    const p = await panelTool.execute({ web });
+    expect(lossy(p)).toEqual([]);
+    expect(lossy(panelTool.output.presentationMeta!({ web }, p))).toEqual([]);
+  });
+
   it("select_tap_changer gives the MCP's result and the panel's form", async () => {
     const r = await selectTool.execute({ line: "25MVA 110±8x1.25%/10.5kV YNd11" });
     expect(r.model).toBe("VCV-GIII-350Y/72.5-10193W");
@@ -26,6 +39,16 @@ describe("DeepSeek Harness plugin tools (#113)", () => {
     expect(p.model).toBe(r.model);
     const exp = await panelTool.execute({ web: r.web as string, naming: "export" });
     expect(exp.model).not.toBe(r.model);
+  });
+
+  it("preserves the required cage on readback and withholds a failed substitution", async () => {
+    const duty = { octc: true, structure: "cage", series: "IV", conn: "Y", iu: 580, um: 72.5, pos: 5 };
+    const fixed = await selectTool.execute({ ...duty, contact: "6×5b", across_li: 150 });
+    expect(fixed.web).toBeTruthy();
+    expect(await panelTool.execute({ web: fixed.web })).toMatchObject({ ok: true, modelExport: "WSLIV-600Y/72.5-6x5B" });
+    expect(await selectTool.execute({ ...duty, contact: "6x5A", across_li: 158.1 })).toMatchObject({
+      web: "", ok: false, status: "outside",
+    });
   });
 
   it("the untouched panel reads as the default form", async () => {

@@ -74,6 +74,9 @@ export function earthInsulationFor(
   return (octc ? OCTC_EARTH_INSULATION : EARTH_INSULATION)[um];
 }
 
+/** Dry types whose brochures give linear regulation only (HM0.154.3301 Table 1, HM0.154.1102 §5). */
+export const LINEAR_ONLY = new Set(["cvt", "cz"]);
+
 /** Discrete Um choices for UI dropdown (brochure + 2025 sales). No 35 / 69 — those are HWDK Un. */
 export const UM_OPTIONS_KV = [
   12, 17.5, 40.5, 72.5, 126, 145, 170, 252, 300, 363,
@@ -142,6 +145,11 @@ const SELECTOR_SIZES_BY_UM: Record<number, SelectorSize[]> = {
   300: ["D", "DE"],
   363: ["DE"],
 };
+
+/** The selector sizes made at this Um; all of them while the Um is open. */
+export const selectorSizesForUm = (um: number): SelectorSize[] => [
+  ...(SELECTOR_SIZES_BY_UM[um] ?? (["B", "C", "D", "DE"] as const)),
+];
 
 /** Rank selector sizes weakest → strongest */
 export const SIZE_ORDER: SelectorSize[] = ["B", "C", "D", "DE"];
@@ -306,8 +314,14 @@ export function fixedInternalInsulation(
           : [200, 85];
       return ins(a, b, c1, c2);
     }
-    case "cv":
     case "sv": {
+      // HM0.154.001 Table 2, SV columns: half of CV's impulse on a and on b in Y.
+      // The table has no SV b or c at 72.5 kV: the 40.5 kV values stand in as a
+      // floor, and the type carries a caution.
+      const a: [number, number] = pitch >= 12 ? [90, 50] : [100, 50];
+      return ins(a, conn === "D" ? [225, 85] : [100, 50], a, [350, 140]);
+    }
+    case "cv": {
       // HM0.154.001 Table 2 (note under Fig. 9: terminal 0 to upper selector = a).
       const a: [number, number] =
         pitch >= 14 ? [170, 50] : pitch >= 12 ? [180, 50] : [200, 50];
@@ -460,6 +474,22 @@ export function stepCapacityKva(
   return rated;
 }
 
+/** CV2 brochure: 2000 V @ 10 contacts, 1500 V @ 12 contacts (approx by pitch). */
+export function maxStepVoltageForSeries(
+  s: SeriesDef,
+  pitch: number,
+  current?: number,
+): number {
+  const byCurrent = current != null ? s.maxStepVoltageByCurrent?.[current] : undefined;
+  if (byCurrent != null) return byCurrent;
+  if (s.id === "cv2" || s.id === "cv" || s.id === "sv") {
+    if (pitch <= 10) return s.id === "cv2" ? 2000 : 1500;
+    if (pitch <= 12) return s.id === "cv2" ? 1500 : 1400;
+    return s.id === "cv2" ? 1500 : 1000;
+  }
+  return s.maxStepVoltageV;
+}
+
 /**
  * Family preference when vacuum preferred / in-tank (lower = more preferred as minimum path).
  * Training: CV2 before CM2 before SHZV when each is eligible.
@@ -589,20 +619,25 @@ export const SERIES: SeriesDef[] = [
     medium: "oil_vacuum",
     structure: "combined",
     vacuum: true,
-    // 2025 list: III 1300/1500; I 1300/2000/3000. Um 72.5/126/170/252 only.
+    // HM0.154.7201 Table 2-1 (2026-12-29; SHZV's 4000 V and lower kVA stood here
+    // before). II 1300 is from the 2025 list.
     currents: {
-      I: [1300, 2000, 3000],
+      I: [1300, 1500, 2000, 2400, 3000, 3600],
       II: [1300],
       III: [1300, 1500],
     },
-    umKv: [72.5, 126, 170, 252],
+    umKv: [72.5, 126, 170, 252, 300, 363],
+    // The dimension tables of III and I 3600 stop at 252 kV.
+    highUm: { aboveKv: 252, phases: ["I"], currents: [1300, 1500, 2000, 2400, 3000] },
     usesSelectorSize: true,
-    maxStepVoltageV: 4000,
+    maxStepVoltageV: 6000,
     stepCapacityByCurrent: {
-      1300: 3000,
-      1500: 3500,
-      2000: 4400,
-      3000: 5600,
+      1300: 6000,
+      1500: 6000,
+      2000: 9600,
+      2400: 9600,
+      3000: 14400,
+      3600: 14400,
     },
     connections: ["Y", "D"],
     iiiConnections: ["Y"],
@@ -868,10 +903,13 @@ export const SERIES: SeriesDef[] = [
     medium: "dry",
     structure: "compound",
     vacuum: true,
+    // HM0.154.3301 Table 1 rates 160 A only, three-phase and (Chinese edition)
+    // single-phase. 200 A is known as CVTIII alone (#167).
     currents: {
-      I: [160, 200],
+      I: [160],
       III: [160, 200],
     },
+    unratedCurrents: [200],
     umKv: [12],
     usesSelectorSize: false,
     maxStepVoltageV: 500,
@@ -896,9 +934,13 @@ export const SERIES: SeriesDef[] = [
     medium: "dry",
     structure: "compound",
     vacuum: true,
+    // HM0.154.1102 Table 1 rates 500 A only. 600 A is known at 40.5 kV with 9
+    // positions (#168).
     currents: {
       I: [500, 600],
     },
+    unratedCurrents: [600],
+    onlyUpTo: { 600: { umKv: 40.5, positions: 9 } },
     umKv: [40.5, 72.5],
     usesSelectorSize: false,
     maxStepVoltageV: 950,
@@ -931,7 +973,9 @@ export const SERIES: SeriesDef[] = [
     // (sold HWDKI-1500/40.5-17), not Un.
     umKv: [40.5, 72.5],
     usesSelectorSize: false,
-    maxStepVoltageV: 6000,
+    // HWDK leaflet and 2026 catalogue: 2000 V, 2500 kVA for every current.
+    maxStepVoltageV: 2000,
+    stepCapacityByCurrent: { 1500: 2500, 2000: 2500, 2500: 2500 },
     connections: ["Y", "D", "any"],
     maxPositionsLinear: 18,
     maxPositionsWithChangeOver: 35,
@@ -988,10 +1032,10 @@ export const SERIES: SeriesDef[] = [
     usesSelectorSize: false,
     maxStepVoltageV: 10000,
     connections: ["Y", "D"],
-    // 2026-11-04: contacts are 4x5 / 6x5 only. 12 let a 6x5 stand for 7–12
-    // positions; no WSG string was ever sold.
-    maxPositionsLinear: 6,
-    maxPositionsWithChangeOver: 6,
+    // Reversing on delta reaches 7 (5×7), every other WSG contact 5
+    // (wsgContacts in lib/octcRules.ts). No WSG string was ever sold.
+    maxPositionsLinear: 7,
+    maxPositionsWithChangeOver: 7,
     defaultMdu: "CMA7",
     notesEn:
       "Drum OCTC (WG sheet). dutyKind=octc only. Wiring roman follows octcSeries (form default IV). Auto D → WSGII (quoted WSG II-800D/40.5-4x5A).",
@@ -1028,8 +1072,8 @@ export const SERIES: SeriesDef[] = [
   {
     id: "wlg",
     code: "WLG",
-    nameEn: "WLG single-phase drum off-circuit tap changer (OCTC)",
-    nameZh: "WLG 单相鼓式无载分接开关（OCTC）",
+    nameEn: "WLG two-phase drum off-circuit tap changer (OCTC)",
+    nameZh: "WLG 两相鼓式无载分接开关（OCTC）",
     mounting: ["in_tank"],
     medium: "oil",
     structure: "drum",
@@ -1267,12 +1311,11 @@ export function umForEarthInsulation(
 /**
  * Operating positions a WSL/WDL cage contact covers (brochure Fig. 1:
  * contact pitch × operating positions, e.g. 6x5 → 5, 9x8 → 8, 12x11 → 11,
- * 18x17 → 17). Special bridging / change-over codes keep their operating band.
+ * 18x17 → 17), change-over codes too: 5x2 and 3x2 have two (#178).
  */
 export function wslOperatingPositions(contact: string): number {
   const c = contact.trim().toLowerCase().replace(/[×*✕]/g, "x");
-  if (c === "12x12" || c === "12x2") return 11;
-  if (c === "5x2" || c === "4x2" || c === "3x2" || c === "4x3" || c === "5x4") return 5;
+  if (c === "12x12") return 11;
   const m = /^(\d+)x(\d+)$/.exec(c);
   if (!m) return 5;
   return Number(m[2]) || 5;
@@ -1412,6 +1455,33 @@ export function wsgInternalWithstand(
   return { a, b };
 }
 
+/**
+ * a and b of an off-circuit type as its brochure's Table 3 gives them, for the
+ * check of a type and for the result card. Null where the table has no figure
+ * (a cage at Um 40.5, 145 or 363): never filled in from a neighbouring class.
+ */
+export function octcInternalWithstand(p: {
+  cage: boolean;
+  size?: SelectorSize;
+  contact: string;
+  um: number;
+  conn: "Y" | "D";
+  currentA: number;
+  roman: string;
+}): { a: { pf: number; li: number } | null; b: { pf: number; li: number } | null } | null {
+  if (!p.cage) return wsgInternalWithstand(p.um, p.conn);
+  if (!p.size) return { a: null, b: null };
+  return {
+    a: wslAcrossTapWithstand(p.size, wslOperatingPositions(p.contact), p.um, p.currentA, p.roman),
+    b: wslPhaseBWithstand(p.um, p.conn, p.roman, p.size),
+  };
+}
+
+/** A contact ring of more than six needs Ø600 whatever its positions: 12x2 has two and is sold as D. */
+export function cageHoldsRing(size: SelectorSize, contact: string): boolean {
+  return wslOperatingPositions(contact) > 5 || parseInt(contact, 10) <= 6 || size === "D" || size === "E";
+}
+
 const WSL_CAGE_ORDER: SelectorSize[] = ["A", "B", "D", "E"];
 
 /**
@@ -1442,7 +1512,7 @@ export function resolveWslCageSize(
   for (let i = startIdx; i < WSL_CAGE_ORDER.length; i++) {
     const cand = WSL_CAGE_ORDER[i]!;
     const w = wslAcrossTapWithstand(cand, pos, tableUm, currentA, roman);
-    if (!w) continue;
+    if (!w || !cageHoldsRing(cand, contact)) continue;
     if (needALi > 0 && w.li < needALi) continue;
     if (needAPf > 0 && w.pf < needAPf) continue;
     if (typed && cand !== typed) return { size: cand, raisedFrom: typed };

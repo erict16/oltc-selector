@@ -18,6 +18,8 @@ const SCOPE: Record<string, Tr> = {
   "on-tank": { vi: "ngoài thùng", es: "fuera de cuba", tr: "kazan dışı", id: "luar tangki" },
   "dry-type": { vi: "kiểu khô", es: "de tipo seco", tr: "kuru tip", id: "tipe kering" },
   reactor: { vi: "kiểu điện kháng", es: "de reactancia", tr: "reaktör tipi", id: "tipe reaktor" },
+  "drum OCTC": { vi: "không tải (OCTC) kiểu trống", es: "sin tensión (OCTC) de tambor", tr: "yüksüz (OCTC) tambur tipi", id: "tanpa beban (OCTC) tipe drum" },
+  "cage OCTC": { vi: "không tải (OCTC) kiểu lồng", es: "sin tensión (OCTC) de jaula", tr: "yüksüz (OCTC) kafes tipi", id: "tanpa beban (OCTC) tipe sangkar" },
   OCTC: { vi: "không tải (OCTC)", es: "sin tensión (OCTC)", tr: "yüksüz (OCTC)", id: "tanpa beban (OCTC)" },
 };
 const SCOPE_RE = Object.keys(SCOPE)
@@ -35,6 +37,24 @@ const REVIEW_ITEM: Record<keyof Tr, Array<[string, string]>> = {
 
 const RULES: Rule[] = [
   [
+    /^Earth (LI|AC) ([\d.]+) kV exceeds the catalogue limit of ([\d.]+) kV\.$/,
+    ([, test, need, limit]) => ({
+      vi: `${test} với đất ${need} kV vượt giới hạn danh mục ${limit} kV.`,
+      es: `${test} a tierra de ${need} kV supera el límite de catálogo de ${limit} kV.`,
+      tr: `Toprak ${test} değeri ${need} kV, katalog sınırı olan ${limit} kV değerini aşıyor.`,
+      id: `${test} ke tanah ${need} kV melebihi batas katalog ${limit} kV.`,
+    }),
+  ],
+  [
+    /^Sized on the rated current, below the lowest-tap current; for full capacity at the lowest tap, size on that current\.$/,
+    () => ({
+      vi: `Đã chọn theo dòng định mức, thấp hơn dòng ở nấc thấp nhất; nếu cần đủ công suất ở nấc thấp nhất, hãy chọn theo dòng ở nấc đó.`,
+      es: `Dimensionado con la corriente nominal, inferior a la de la toma más baja; si esa toma debe dar plena potencia, use su corriente.`,
+      tr: `Anma akımına göre seçildi; en düşük kademe akımı daha yüksektir. O kademede tam güç gerekiyorsa o akıma göre seçin.`,
+      id: `Dipilih menurut arus pengenal, lebih rendah daripada arus tap terendah; bila tap itu harus berkapasitas penuh, pakai arusnya.`,
+    }),
+  ],
+  [
     /^Variable flux: sized on the worst tap; check the maker's table\.$/,
     () => ({
       vi: `Từ thông biến thiên: tính theo nấc bất lợi nhất; hãy đối chiếu bảng nấc của nhà sản xuất.`,
@@ -44,12 +64,12 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^CVT is catalogued for linear regulation only; engineering confirmation is required for this regulation mode\.$/,
-    () => ({
-      vi: `CVT trong catalogue chỉ có kiểu điều chỉnh tuyến tính; cần bộ phận kỹ thuật xác nhận cho chế độ điều chỉnh này.`,
-      es: `CVT figura en catálogo solo para regulación lineal; se requiere confirmación de ingeniería para este modo de regulación.`,
-      tr: `CVT katalogda yalnızca doğrusal ayar içindir; bu ayar modu için mühendislik onayı gerekir.`,
-      id: `CVT di katalog hanya untuk regulasi linear; diperlukan konfirmasi teknis untuk mode regulasi ini.`,
+    /^(CVT|CZ) is catalogued for linear regulation only; engineering confirmation is required for this regulation mode\.$/,
+    (m) => ({
+      vi: `${m[1]} trong catalogue chỉ có kiểu điều chỉnh tuyến tính; cần bộ phận kỹ thuật xác nhận cho chế độ điều chỉnh này.`,
+      es: `${m[1]} figura en catálogo solo para regulación lineal; se requiere confirmación de ingeniería para este modo de regulación.`,
+      tr: `${m[1]} katalogda yalnızca doğrusal ayar içindir; bu ayar modu için mühendislik onayı gerekir.`,
+      id: `${m[1]} di katalog hanya untuk regulasi linear; diperlukan konfirmasi teknis untuk mode regulasi ini.`,
     }),
   ],
   // Engine cautions. The 1% over-rating note went with the tolerance
@@ -90,6 +110,24 @@ const RULES: Rule[] = [
       es: `Ningún modelo con clase de selector se ajusta a este montaje y medio de corte; cambie la clase ${m[1]} a Automático.`,
       tr: `Bu montaj ve kesme ortamına uyan seçici sınıflı model yok; ${m[1]} sınıfını Otomatik yapın.`,
       id: `Tidak ada model berkelas selektor yang sesuai untuk pemasangan dan media ini; ubah kelas ${m[1]} ke Otomatis.`,
+    }),
+  ],
+  [
+    /^The brochure gives no internal insulation for SV at Um 72\.5 kV; confirm with the factory\.$/,
+    () => ({
+      vi: "Tài liệu không nêu cách điện bên trong của SV ở Um 72.5 kV; hãy xác nhận với nhà máy.",
+      es: "El catálogo no indica el aislamiento interno de SV para Um 72.5 kV; confírmelo con la fábrica.",
+      tr: "Katalog, SV için Um 72.5 kV iç yalıtım değerini vermiyor; fabrikaya doğrulatın.",
+      id: "Brosur tidak mencantumkan isolasi dalam SV pada Um 72.5 kV; konfirmasikan ke pabrik.",
+    }),
+  ],
+  [
+    /^Selector grade (\S+) is not made at Um ([\d.]+) kV; grade (\S+) selected\.$/,
+    ([, from, um, to]) => ({
+      vi: `Um ${um} kV không có cấp bộ chọn ${from}; đã chọn cấp ${to}.`,
+      es: `No existe la clase de selector ${from} para Um ${um} kV; se seleccionó la clase ${to}.`,
+      tr: `Um ${um} kV için ${from} seçici sınıfı yok; ${to} sınıfı seçildi.`,
+      id: `Um ${um} kV tidak memiliki kelas selektor ${from}; kelas ${to} dipilih.`,
     }),
   ],
   [
@@ -461,12 +499,21 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Single-phase capacity mode expects 3-phase bank MVA and system line voltage; for a single-phase unit rating, multiply MVA by 3 or switch to current input\.$/,
+    /^Sized on the MVA of one single-phase unit: enter 110 for 110\/√3 kV; for a unit between two lines \(V\/v traction\), pick delta\.$/,
     () => ({
-      vi: `Chế độ nhập công suất cho 1 pha tính theo tổng MVA tổ 3 pha và điện áp dây hệ thống; nếu chỉ có công suất 1 máy 1 pha, hãy nhân 3 hoặc chuyển sang nhập dòng điện.`,
-      es: `El modo por potencia en monofásico espera la MVA del banco trifásico y la tensión de línea; para una unidad monofásica, multiplique la MVA por 3 o pase a entrada por corriente.`,
-      tr: `Tek fazlı güç girişi 3 fazlı grup MVA'sı ve sistem hat gerilimini esas alır; tek fazlı ünite gücü için MVA'yı 3 ile çarpın veya akım girişine geçin.`,
-      id: `Mode kapasitas 1 fasa memakai MVA bank 3 fasa dan tegangan saluran sistem; untuk kapasitas 1 unit 1 fasa, kalikan MVA dengan 3 atau beralih ke input arus.`,
+      vi: "Đã tính theo công suất một máy 1 pha: 110/√3 kV thì nhập 110; máy nối giữa hai dây (kéo tàu V/v) thì chọn tam giác.",
+      es: "Calculado con la potencia de una unidad monofásica: indique 110 para 110/√3 kV; si va entre dos líneas (tracción V/v), elija triángulo.",
+      tr: "Tek fazlı bir ünitenin gücüne göre hesaplandı: 110/√3 kV için 110 girin; iki hat arasına bağlıysa (V/v cer) üçgeni seçin.",
+      id: "Dihitung dari kapasitas satu unit 1 fasa: isi 110 untuk 110/√3 kV; bila terhubung antara dua saluran (traksi V/v), pilih delta.",
+    }),
+  ],
+  [
+    /^The capacity is taken as the whole three-phase bank's; if it is one single-phase unit's, set the transformer phases to single-phase\.$/,
+    () => ({
+      vi: "Công suất được hiểu là của cả tổ ba pha; nếu là của một máy một pha, hãy đổi số pha máy biến áp thành một pha.",
+      es: "La potencia se toma como la de todo el banco trifásico; si es la de una sola unidad monofásica, cambie las fases del transformador a monofásico.",
+      tr: "Güç, üç fazlı grubun toplam gücü olarak alındı; tek fazlı bir ünitenin gücüyse trafo faz sayısını tek faz yapın.",
+      id: "Kapasitas dihitung sebagai total bank tiga fasa; bila ini kapasitas satu unit satu fasa, ubah fasa trafo menjadi satu fasa.",
     }),
   ],
   [
@@ -631,6 +678,34 @@ const RULES: Rule[] = [
       id: "Parameter di luar rentang katalog (arus, Um, tegangan tap, atau jumlah posisi).",
     }),
   ],
+  // Off circuit, no row sold (engine octcGap)
+  [
+    /^No off-circuit type at Um ([\d.]+) kV fits this duty; the highest is ([\d.]+) kV\.$/,
+    (m) => ({
+      vi: `Không có kiểu OCTC ở Um ${m[1]} kV cho chế độ này; cao nhất là ${m[2]} kV.`,
+      es: `Ningún tipo OCTC con Um ${m[1]} kV sirve para este servicio; el máximo es ${m[2]} kV.`,
+      tr: `Um ${m[1]} kV için bu göreve uyan OCTC tipi yok; en yüksek ${m[2]} kV.`,
+      id: `Tidak ada tipe OCTC pada Um ${m[1]} kV untuk kondisi ini; tertinggi ${m[2]} kV.`,
+    }),
+  ],
+  [
+    /^Off-circuit types for this current at Um ([\d.]+) kV go up to (\d+) positions; (\d+) requested\.$/,
+    (m) => ({
+      vi: `Với dòng điện này ở Um ${m[1]} kV, OCTC có tối đa ${m[2]} vị trí; yêu cầu ${m[3]}.`,
+      es: `Con esta corriente y Um ${m[1]} kV, los OCTC llegan a ${m[2]} posiciones; se piden ${m[3]}.`,
+      tr: `Bu akımda ve Um ${m[1]} kV'ta OCTC en fazla ${m[2]} kademeli; istenen ${m[3]}.`,
+      id: `Untuk arus ini pada Um ${m[1]} kV, OCTC paling banyak ${m[2]} posisi; diminta ${m[3]}.`,
+    }),
+  ],
+  [
+    /^Off-circuit types with (\d+) positions at Um ([\d.]+) kV go up to (\d+) A; (\d+) A needed\.$/,
+    (m) => ({
+      vi: `OCTC ${m[1]} vị trí ở Um ${m[2]} kV có tối đa ${m[3]} A; cần ${m[4]} A.`,
+      es: `Los OCTC de ${m[1]} posiciones con Um ${m[2]} kV llegan a ${m[3]} A; se necesitan ${m[4]} A.`,
+      tr: `Um ${m[2]} kV'ta ${m[1]} kademeli OCTC en fazla ${m[3]} A; gereken ${m[4]} A.`,
+      id: `OCTC ${m[1]} posisi pada Um ${m[2]} kV paling besar ${m[3]} A; perlu ${m[4]} A.`,
+    }),
+  ],
   // No-result lines: one limit blocks every family (engine everyFamilyLine)
   [
     new RegExp(`^Um ([\\d.]+) kV is above the highest (${SCOPE_RE}) class \\(([\\d.]+) kV, (\\S+)\\)\\.$`),
@@ -648,6 +723,72 @@ const RULES: Rule[] = [
       es: `La corriente de ${m[1]} A supera la mayor nominal ${sc(m[2]).es} (${m[3]} A, ${m[4]}).`,
       tr: `${m[1]} A akım, en büyük ${sc(m[2]).tr} anma değerinin üzerinde (${m[3]} A, ${m[4]}).`,
       id: `Arus ${m[1]} A di atas rating ${sc(m[2]).id} terbesar (${m[3]} A, ${m[4]}).`,
+    }),
+  ],
+  [
+    new RegExp(`^At Um ([\\d.]+) kV(?: with (\\d+) positions)?, through-current ([\\d.]+) A is above the largest (${SCOPE_RE}) rating \\(([\\d.]+) A, (\\S+)\\)\\.$`),
+    (m) => ({
+      vi: `Ở Um ${m[1]} kV${m[2] ? `, ${m[2]} vị trí` : ""}, dòng qua ${m[3]} A vượt định mức ${sc(m[4]).vi} lớn nhất (${m[5]} A, ${m[6]}).`,
+      es: `Con Um ${m[1]} kV${m[2] ? ` y ${m[2]} posiciones` : ""}, la corriente de ${m[3]} A supera la mayor capacidad ${sc(m[4]).es} (${m[5]} A, ${m[6]}).`,
+      tr: `Um ${m[1]} kV${m[2] ? ` ve ${m[2]} kademede` : " için"} ${m[3]} A akım, en büyük ${sc(m[4]).tr} anma değerinin üzerinde (${m[5]} A, ${m[6]}).`,
+      id: `Pada Um ${m[1]} kV${m[2] ? ` dengan ${m[2]} posisi` : ""}, arus ${m[3]} A di atas rating ${sc(m[4]).id} terbesar (${m[5]} A, ${m[6]}).`,
+    }),
+  ],
+  [
+    /^No brochure rating for (\S+) (\d+) A: step voltage and step capacity were checked on the (\d+) A figures and require factory confirmation\.$/,
+    (m) => ({
+      vi: `Tài liệu không có định mức cho ${m[1]} ${m[2]} A: điện áp nấc và công suất nấc được kiểm tra theo ${m[3]} A, cần nhà máy xác nhận.`,
+      es: `El catálogo no da valores para ${m[1]} ${m[2]} A: la tensión y la potencia de escalón se comprobaron con las de ${m[3]} A y requieren confirmación de fábrica.`,
+      tr: `Katalogda ${m[1]} ${m[2]} A için anma değeri yok: kademe gerilimi ve gücü ${m[3]} A değerleriyle kontrol edildi, fabrika onayı gerekir.`,
+      id: `Brosur tidak memberi rating untuk ${m[1]} ${m[2]} A: tegangan dan kapasitas langkah diperiksa dengan nilai ${m[3]} A dan perlu konfirmasi pabrik.`,
+    }),
+  ],
+  [
+    /^WLG is a two-phase unit; confirm the number of units with the factory\.$/,
+    () => ({
+      vi: "WLG là loại hai pha; cần nhà máy xác nhận số lượng.",
+      es: "WLG es una unidad bifásica; confirme con la fábrica el número de unidades.",
+      tr: "WLG iki fazlı bir ünitedir; ünite sayısını fabrikaya doğrulatın.",
+      id: "WLG adalah unit dua fasa; pastikan jumlah unit dengan pabrik.",
+    }),
+  ],
+  [
+    /^Wiring (VI|VIII) \((Y-D|series-parallel)\) has 2 positions; (\d+) requested\.$/,
+    (m) => {
+      const yd = m[1] === "VI";
+      return {
+        vi: `Sơ đồ ${m[1]} (${yd ? "Y-D" : "nối tiếp - song song"}) chỉ có 2 vị trí; yêu cầu ${m[3]}.`,
+        es: `La conexión ${m[1]} (${yd ? "Y-D" : "serie-paralelo"}) tiene 2 posiciones; se piden ${m[3]}.`,
+        tr: `${m[1]} bağlantısı (${yd ? "Y-D" : "seri-paralel"}) 2 kademelidir; ${m[3]} isteniyor.`,
+        id: `Sambungan ${m[1]} (${yd ? "Y-D" : "seri-paralel"}) hanya punya 2 posisi; diminta ${m[3]}.`,
+      };
+    },
+  ],
+  [
+    /^Stated a \(LI \/ AC (.+?)\) is above grade DE \((.+?)\), the highest offered here\. The SHZVG brochure also lists grade E \((.+?)\); confirm with the factory whether it is made for this duty\.$/,
+    (m) => ({
+      vi: `a yêu cầu ${m[1]}, vượt cấp DE (${m[2]}), cấp cao nhất chọn được ở đây. Tài liệu SHZVG còn có cấp E (${m[3]}); cần hỏi nhà máy có sản xuất cho điều kiện này không.`,
+      es: `a exige ${m[1]}, por encima del grado DE (${m[2]}), el mayor que se ofrece aquí. El catálogo de SHZVG incluye también el grado E (${m[3]}); confirme con la fábrica si se fabrica para este servicio.`,
+      tr: `a için ${m[1]} isteniyor; burada sunulan en yüksek sınıf olan DE’yi (${m[2]}) aşıyor. SHZVG kataloğunda E sınıfı da (${m[3]}) var; bu koşul için üretilip üretilmediğini fabrikaya sorun.`,
+      id: `a diminta ${m[1]}, di atas kelas DE (${m[2]}), yang tertinggi di sini. Brosur SHZVG juga memuat kelas E (${m[3]}); tanyakan ke pabrik apakah dibuat untuk kondisi ini.`,
+    }),
+  ],
+  [
+    /^Stated a \(LI \/ AC (.+?)\) is above every grade in the brochures, SHZVG grade E \((.+?)\) included\. Contact engineering\.$/,
+    (m) => ({
+      vi: `a yêu cầu ${m[1]}, vượt mọi cấp trong tài liệu, kể cả cấp E của SHZVG (${m[2]}). Hãy liên hệ bộ phận kỹ thuật.`,
+      es: `a exige ${m[1]}, por encima de todos los grados de los catálogos, incluido el E de SHZVG (${m[2]}). Consulte a ingeniería.`,
+      tr: `a için ${m[1]} isteniyor; SHZVG’nin E sınıfı (${m[2]}) dahil kataloglardaki tüm sınıfları aşıyor. Mühendislikle görüşün.`,
+      id: `a diminta ${m[1]}, di atas semua kelas dalam brosur, termasuk kelas E SHZVG (${m[2]}). Hubungi engineering.`,
+    }),
+  ],
+  [
+    /^WSG wiring (\S+) has no (\S+) contact; the brochure gives (.+)\.$/,
+    (m) => ({
+      vi: `WSG sơ đồ ${m[1]} không có tiếp điểm ${m[2]}; tài liệu cho ${m[3]}.`,
+      es: `WSG con conexión ${m[1]} no tiene contacto ${m[2]}; el catálogo da ${m[3]}.`,
+      tr: `WSG ${m[1]} bağlantısında ${m[2]} kontağı yok; katalogda ${m[3]} var.`,
+      id: `WSG sambungan ${m[1]} tidak punya kontak ${m[2]}; brosur memberi ${m[3]}.`,
     }),
   ],
   [

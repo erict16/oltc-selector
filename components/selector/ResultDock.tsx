@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { ArrowUpIcon, ShieldCheckIcon } from "@heroicons/react/24/outline";
+import { ArrowUpIcon, ShieldCheckIcon } from "@/components/icons";
 import { displayModel } from "@/lib/domesticModel";
 import { useTypeNaming } from "@/lib/typeNaming";
 import { showsMinimumLabel } from "@/lib/engine";
@@ -28,7 +28,8 @@ export function ResultDock({
   cardRef: RefObject<HTMLElement | null>;
   onJump: () => void;
 }) {
-  const { primary, loose, sized, calcFailed, emptyKey } = sel;
+  const { primary, loose, emptyKey } = sel;
+  const warning = [sel.checkPrompt, sel.earthPrompt].filter(Boolean).join(" · ");
   const naming = useTypeNaming(lang);
   const minimum = primary ? showsMinimumLabel(loose) : false;
   const barRef = useRef<HTMLDivElement>(null);
@@ -80,7 +81,7 @@ export function ResultDock({
       setInView(seen >= Math.min(120, r.height * 0.15));
     };
     const schedule = (e?: Event) => {
-      if (e?.target instanceof Element && e.target.closest(".menu-scroll")) return;
+      if (e?.target instanceof Element && e.target.closest(".ui-dmc__list")) return;
       if (window.innerWidth >= 1024) return;
       if (frame) return;
       frame = requestAnimationFrame(measure);
@@ -142,9 +143,9 @@ export function ResultDock({
       <button type="button" onClick={onJump} className="dock-fit">
         {primary ? (
           <>
-            <span className={cx("dock-tag", !minimum && "is-roomy")}>
+            <span className={cx("dock-tag", warning ? "dock-warning" : !minimum && "is-roomy")}>
               {minimum ? null : <ShieldCheckIcon strokeWidth={2} aria-hidden />}
-              {t(lang, minimum ? "recommended" : "allRound")}
+              {warning || t(lang, minimum ? "recommended" : "allRound")}
             </span>
             <span
               translate="no"
@@ -155,7 +156,7 @@ export function ResultDock({
             </span>
           </>
         ) : (
-          <span className={cx("dock-empty", (sized || calcFailed || (emptyKey === "checkData" || emptyKey === "needMore")) && "is-error")}>{t(lang, emptyKey)}</span>
+          <span className={cx("dock-empty", emptyKey !== "needInput" && "is-error")}>{t(lang, emptyKey)}</span>
         )}
       </button>
       <button

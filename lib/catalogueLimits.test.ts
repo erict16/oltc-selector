@@ -100,13 +100,13 @@ describe("internal insulation per family", () => {
 
 describe("no-result reason names the limit", () => {
   it("current above every in-tank vacuum rating", () => {
-    const out = selectOltc({ ...vac, throughCurrentA: 3280, umKv: 126, stepVoltageV: 1000 });
+    const out = selectOltc({ ...vac, throughCurrentA: 3700, umKv: 126, stepVoltageV: 1000 });
     expect(out.ok).toBe(false);
     expect(out.errorsEn).toEqual([
-      "Through-current 3280 A is above the largest in-tank vacuum rating (3000 A, 3×SHZVGI-3000).",
+      "Through-current 3700 A is above the largest in-tank vacuum rating (3600 A, 3×SHZVGI-3600).",
     ]);
     expect(out.errorsZh).toEqual([
-      "通过电流 3280 A 超出箱内真空最大额定（3000 A，3×SHZVGI-3000）。",
+      "通过电流 3700 A 超出箱内真空最大额定（3600 A，3×SHZVGI-3600）。",
     ]);
   });
 
@@ -119,10 +119,10 @@ describe("no-result reason names the limit", () => {
 
   it("step voltage and step capacity above every family", () => {
     expect(selectOltc({ ...vac, throughCurrentA: 500, umKv: 126, stepVoltageV: 7000 }).errorsEn).toEqual([
-      "Step voltage 7000 V is above every in-tank vacuum family at pitch 10 (max 6000 V, SDZV).",
+      "Step voltage 7000 V is above every in-tank vacuum family at pitch 10 (max 6000 V, SDZV/SHZVG).",
     ]);
-    expect(selectOltc({ ...vac, throughCurrentA: 2000, umKv: 126, stepVoltageV: 5000 }).errorsEn).toEqual([
-      "Step capacity 10000 kVA is above every in-tank vacuum family at pitch 10 (max 8400 kVA, 3×SDZVI-2400).",
+    expect(selectOltc({ ...vac, throughCurrentA: 3000, umKv: 126, stepVoltageV: 5000 }).errorsEn).toEqual([
+      "Step capacity 15000 kVA is above every in-tank vacuum family at pitch 10 (max 14400 kVA, 3×SHZVGI-3000).",
     ]);
   });
 
@@ -154,7 +154,7 @@ describe("no-result reason names the limit", () => {
     expect(out.errorsEn).toEqual(["Um 126 kV is above the highest dry-type class (72.5 kV, CZ)."]);
   });
 
-  it("4950 V at 35 positions: SHZV is short on Ust, SDZV on positions", () => {
+  it("4950 V at 35 positions: SHZV is short on Ust, SDZV on positions, SHZVG covers both", () => {
     const out = selectOltc({
       ...vac,
       throughCurrentA: 500,
@@ -163,14 +163,8 @@ describe("no-result reason names the limit", () => {
       plusMinusSteps: 17,
       midPositions: 1,
     });
-    expect(out.errorsEn).toEqual([
-      "SHZV: step voltage 4950 V is above its 4000 V at pitch 18.",
-      "SDZV: 35 positions are above its 27.",
-    ]);
-    expect(out.errorsZh).toEqual([
-      "SHZV：级电压 4950 V 超出其节距 18 下的 4000 V。",
-      "SDZV：35 个工作位置超出其 27。",
-    ]);
+    expect(out.results[0]?.model).toBe("SHZVGIII-1300Y/126C-18351W");
+    expect(out.results.every((r) => r.seriesId === "shzvg")).toBe(true);
   });
 
   it("across-tap above DE keeps its own message", () => {

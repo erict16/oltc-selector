@@ -375,12 +375,12 @@ describe("mid-winding umAssumed and 1/2-phase capacity cautions (3.5.8)", () => 
   });
   it("warns when single-phase or two-phase uses capacity mode", () => {
     const one = deriveDuty(spec({ phases: "I", mva: 100, tapKv: 220 }));
-    expect(one.cautionsEn.join(" ")).toContain("3-phase bank MVA");
-    expect(one.cautionsZh.join(" ")).toContain("三相组总容量");
+    expect(one.cautionsEn.join(" ")).toContain("whole three-phase bank");
+    expect(one.cautionsZh.join(" ")).toContain("按三相组合计");
     const two = deriveDuty(spec({ phases: "II", mva: 40, tapKv: 110 }));
     expect(two.cautionsEn.join(" ")).toContain("Two-phase capacity mode");
-    expect(two.cautionsZh.join(" ")).toContain("两相按容量计算");
+    expect(two.cautionsZh.join(" ")).toContain("两相的电流是按三相公式算的");
     const noMva = deriveDuty(spec({ phases: "I", mva: 0, tapKv: 220 }));
-    expect(noMva.cautionsEn.join(" ")).not.toContain("3-phase bank MVA");
+    expect(noMva.cautionsEn.join(" ")).not.toContain("whole three-phase bank");
   });
 });

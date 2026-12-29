@@ -10,6 +10,7 @@
  * served at /oltc-selector, no visit statistics). The plugin is that page,
  * the Host half (index.js, the engine bundled in) and the Client half
  * (client.js, React from the Harness). No dependencies, no install scripts.
+ * The zip is then tried by scripts/dsh-smoke.ts, and thrown away if it fails.
  * Same leak check as the npm pack: no list RMB, coefficients or quote data.
  */
 import { execFileSync } from "node:child_process";
@@ -28,8 +29,9 @@ const version = versionMatch[1];
 
 /** Harness versions the plugin was tried on: 0.2.2-rc.5 (2026-12-11) and
  *  0.3.0-rc.1 (2026-12-13; it refused to run 3.2.0, whose range stopped
- *  below 0.3). A caret on 0.x stops at the next minor: add each one tried. */
-const DSH_RANGE = "^0.2.2-rc.5 || ^0.3.0-rc.1";
+ *  below 0.3), 0.4.0-rc.1 (2026-12-29). A caret on 0.x stops at the next
+ *  minor: add each one tried. */
+const DSH_RANGE = "^0.2.2-rc.5 || ^0.3.0-rc.1 || ^0.4.0-rc.1";
 
 const FORBIDDEN = ["listRmb", "basePrices.data.json", "coefficients.ts", "quoteCases", "FOB Shanghai", "marketCoefficients"];
 
@@ -104,8 +106,8 @@ for (const f of ["index.js", "client.js"]) {
 }
 
 cpSync(path.join(src, "static"), dir, { recursive: true });
-// The panel shows the selector page only: the embed build has no header, so
-// the MCP, plugin, release-notes and CLI pages cannot be reached from it
+// The panel's header and footer link only the terms and privacy, so the MCP,
+// plugin, release-notes and CLI pages cannot be reached from it
 // (2026-12-13 Eric: leave them out to save size, about 0.6 MB). Privacy and
 // terms stay: the selector page links them.
 const PAGES_OUT = ["mcp", "dsh", "plugin", "changelog", "brand"];
@@ -174,5 +176,17 @@ if (process.platform === "win32") {
   );
 } else {
   execFileSync("zip", ["-qr", "-X", zip, "oltc-selector-dsh"], { cwd: outRoot });
+}
+// The zip as a user gets it, run under the Harness's rules. One that fails is not kept.
+try {
+  execFileSync(process.platform === "win32" ? "npx.cmd" : "npx", ["vite-node", "scripts/dsh-smoke.ts", zip, version], {
+    cwd: root,
+    stdio: "inherit",
+    shell: process.platform === "win32",
+  });
+} catch {
+  rmSync(zip, { force: true });
+  rmSync(dir, { recursive: true, force: true });
+  throw new Error("pack: the packed plugin fails in the Harness (scripts/dsh-smoke.ts); nothing to publish");
 }
 console.log(`dsh plugin ${version}: ${(size(dir) / 1e6).toFixed(1)} MB → ${path.relative(root, zip)} (${(statSync(zip).size / 1e6).toFixed(1)} MB)`);

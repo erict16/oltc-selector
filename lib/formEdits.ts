@@ -9,6 +9,9 @@ import {
   commitRange,
   formSpec,
   geometryForPm,
+  isOctc,
+  pickPm,
+  pickRegulation,
   type FormState,
 } from "./formState";
 import { BASIS_DEFAULT_K } from "./safetyK";
@@ -50,8 +53,12 @@ export function patchInput<K extends keyof SelectInput>(
 ): FormState {
   const input = { ...f.input, [k]: v };
   if (k === "connection" && f.voltageMode === "winding") input.umKv = 0;
-  // Compound switches carry no selector grade: clear it when the control hides.
-  if (k === "preferStructure" && v === "compound") input.selectorSize = "auto";
+  // A different construction or wiring scheme starts a new contact arrangement.
+  if ((k === "preferStructure" || k === "octcSeries") && f.input[k] !== v) input.octcContact = undefined;
+  // Compound switches carry no selector grade, drums no cage size: clear it when the control hides.
+  if (k === "preferStructure" && (v === "compound" || v === "drum")) input.selectorSize = "auto";
+  // The size picked here replaces the letter a stated contact came with (12x11D).
+  if (k === "selectorSize" && input.octcContact) input.octcContact = input.octcContact.replace(/[a-e]$/i, "");
   return { ...f, input };
 }
 
@@ -180,6 +187,35 @@ export function setCurrentBasis(f: FormState, basis: CurrentBasis): FormState {
   return commitSafetyK({ ...f, currentBasis: basis }, ownK ? f.safetyK : BASIS_DEFAULT_K[basis]);
 }
 
+/** 选型方式 as one choice: the capacity, or which current the user has. */
+export type RatingEntry = "capacity" | CurrentBasis;
+
+/**
+ * The basis is set before the current is carried over, so the figure is the
+ * one its label names. A carried figure nobody has changed is taken again on
+ * the new basis; a typed one stays as typed.
+ */
+export function pickRatingEntry(f: FormState, entry: RatingEntry): FormState {
+  if (entry === "capacity" && f.currentMode === "capacity") return f;
+  const byCapacity: FormState = { ...f, currentMode: "capacity" };
+  const a = f.voltageMode === "winding" ? capacityBasisA(byCapacity) : null;
+  const carried = a != null && f.input.throughCurrentA === Math.round(a * 10) / 10;
+  if (entry === "capacity") {
+    const next = setCurrentEntry(f, "capacity");
+    if (carried) return next; // Keep the original MVA despite rounding the displayed amps.
+    // The basis current is proportional to MVA, before k. Let the same winding,
+    // tap and single-unit rules supply the ratio. A fixed OS current has no inverse.
+    const fixed = f.currentBasis === "lowest_tap" && f.osImaxA > 0;
+    const perMva = !fixed && f.voltageMode === "winding"
+      ? capacityBasisA({ ...next, transformerMva: 1 }) : null;
+    const mva = perMva && f.input.throughCurrentA > 0 ? f.input.throughCurrentA / perMva : 0;
+    // Use the link's precision without nudging an exact catalogue current above its limit.
+    return { ...next, transformerMva: Math.floor(mva * 1e8) / 1e8 };
+  }
+  const from = carried ? byCapacity : f;
+  return setCurrentEntry(setCurrentBasis(from, entry), "current");
+}
+
 export function setArc(f: FormState, vacuum: boolean): FormState {
   return {
     ...f,
@@ -187,7 +223,18 @@ export function setArc(f: FormState, vacuum: boolean): FormState {
   };
 }
 
-export function setMounting(f: FormState, mounting: SelectInput["mounting"]): FormState {
+export function setMounting(from: FormState, mounting: SelectInput["mounting"]): FormState {
+  let f = from;
+  const dry = mounting === "dry_type", wasDry = from.input.mounting === "dry_type";
+  // The dry types are linear only (#175): dry starts there, and leaving it
+  // puts back the 调压方式 it had, with its ±N.
+  if (!isOctc(from) && dry && !wasDry) {
+    f = { ...from, oltcRegulation: from.input.regulation };
+    if (from.input.regulation !== "linear") f = pickRegulation(f, "linear");
+  } else if (!isOctc(from) && wasDry && !dry && from.input.regulation === "linear" && from.oltcRegulation !== "linear") {
+    f = pickRegulation(from, from.oltcRegulation);
+    if (from.tapPlus === from.tapMinus) f = pickPm(f, String(from.tapPlus));
+  }
   return {
     ...f,
     input: {

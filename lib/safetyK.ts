@@ -1,6 +1,13 @@
 import type { CurrentBasis } from "./transformer";
 
-/** The safety factor each current basis starts on (2026-12-11 Eric). */
+/**
+ * The safety factor each current basis starts on (2026-12-11 Eric; 1.0 on both
+ * for a day, back on 2026-12-29). The switch must carry the highest current
+ * the transformer can carry for long, which is at the lowest tap: that one is
+ * exact, so 1. The rated current leaves out the rise to the lowest tap
+ * (1.11 at −10 %, 1.18 at −15 %), which 1.2 covers up to −16.7 %; beyond that
+ * a caution shows. At 1.0 one duty in seven at −10 % came out too small.
+ */
 export const BASIS_DEFAULT_K: Record<CurrentBasis, number> = { lowest_tap: 1, rated: 1.2 };
 
 /**

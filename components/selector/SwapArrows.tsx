@@ -1,5 +1,6 @@
 /**
- * Heroicons 24/outline arrows-right-left, its one path split in two so each
+ * Heroicons 24/outline arrows-right-left (MIT, © Tailwind Labs, Inc.), as in 3.6.2
+ * (2026-12-30 Eric: 换回上个版本的), its one path split in two so each
  * arrow can move on its own: on a 其他可选 hover the top one reaches right and
  * the bottom one left (2026-12-12 Eric). The geometry is Heroicons' own.
  *

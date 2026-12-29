@@ -1,17 +1,17 @@
 "use client";
 
 import {
-  ArrowDownTrayIcon,
-  ArrowLongRightIcon,
-  ArrowTopRightOnSquareIcon,
+  DownloadIcon,
+  MoveRightIcon,
+  ExternalLinkIcon,
   CheckIcon,
   ChevronDownIcon,
-  CubeIcon,
-  DocumentIcon,
-  ExclamationTriangleIcon,
-  ServerStackIcon,
-  Square2StackIcon,
-} from "@heroicons/react/24/outline";
+  BoxIcon,
+  FileTextIcon,
+  TriangleAlertIcon,
+  ServerIcon,
+  CopyIcon,
+} from "@/components/icons";
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Cmd, CopyBtn, GuideStep } from "@/components/GuideParts";
@@ -252,7 +252,7 @@ export function DshGuide() {
             <div className="sample-text">
               <p>{prompt}</p>
               <button type="button" className="sample-copy" onClick={() => onCopy(sampleId, prompt)}>
-                {copied === sampleId ? <CheckIcon className="h-4 w-4" aria-hidden /> : <Square2StackIcon className="h-4 w-4" aria-hidden />}
+                {copied === sampleId ? <CheckIcon className="h-4 w-4" aria-hidden /> : <CopyIcon className="h-4 w-4" aria-hidden />}
                 {copied === sampleId ? c.copied : isZh ? "复制提问" : "Copy prompt"}
               </button>
               <div className="sample-answer">
@@ -280,7 +280,7 @@ export function DshGuide() {
         {legacyServer && <details id="server" className="land-more" open>
           <summary>
             <span className="land-more-head land-more-t">
-              <ServerStackIcon className="h-5 w-5 shrink-0" aria-hidden />
+              <ServerIcon className="h-5 w-5 shrink-0" aria-hidden />
               {m.serverT}
             </span>
             <ChevronDownIcon className="land-more-chev h-4 w-4" aria-hidden />
@@ -291,14 +291,14 @@ export function DshGuide() {
               <div className="mcp-dl">
                 <div className="mcp-dl-main">
                   <span className="mcp-dl-icon" aria-hidden>
-                    <DocumentIcon className="h-5 w-5" />
+                    <FileTextIcon className="h-5 w-5" />
                   </span>
                   <div className="mcp-dl-text">
                     <p className="mcp-dl-name">{MCP_FILES.js}</p>
                     <p className="mcp-dl-meta">Node.js 20+ · {MCP_FILE_SIZE}</p>
                   </div>
                   <a className="mcp-btn" href={mcpFileUrl(MCP_FILES.js)} download>
-                    <ArrowDownTrayIcon className="h-4 w-4" aria-hidden />
+                    <DownloadIcon className="h-4 w-4" aria-hidden />
                     {m.download}
                   </a>
                 </div>
@@ -310,13 +310,13 @@ export function DshGuide() {
                     ] as const
                   ).map(([arch, cpu, file]) => (
                     <li key={arch} className="mcp-dl-row">
-                      <CubeIcon className="mcp-dl-row-icon h-4 w-4" aria-hidden />
+                      <BoxIcon className="mcp-dl-row-icon h-4 w-4" aria-hidden />
                       <span className="mcp-dl-row-k">Docker</span>
                       <span className="mcp-dl-row-arch">
                         {cpu} <span>{arch}</span>
                       </span>
                       <a className="mcp-btn-ghost" href={mcpFileUrl(file)} aria-label={`${m.download}: ${file}`}>
-                        <ArrowDownTrayIcon className="h-4 w-4" aria-hidden />
+                        <DownloadIcon className="h-4 w-4" aria-hidden />
                         {m.download}
                       </a>
                     </li>
@@ -351,7 +351,7 @@ export function DshGuide() {
                 ))}
                 <Cmd id="health" command={HEALTH} {...copyProps} />
                 <p className="cli-out">
-                  <ArrowLongRightIcon className="h-4 w-4 shrink-0" aria-hidden />
+                  <MoveRightIcon className="h-4 w-4 shrink-0" aria-hidden />
                   <code>{`{"ok":true,"version":"${DOWNLOAD_VERSION}"}`}</code>
                 </p>
               </div>
@@ -372,13 +372,13 @@ export function DshGuide() {
 
         <div className="cli-end">
           <p className="cli-limit">
-            <ExclamationTriangleIcon className="h-4 w-4 shrink-0" aria-hidden />
+            <TriangleAlertIcon className="h-4 w-4 shrink-0" aria-hidden />
             {c.limit}
           </p>
           {legacyServer && <span className="mcp-end-links">
             <a className="cli-link" href={MCP_DOCS_URL} target="_blank" rel="noreferrer">
               MCP {m.docs}
-              <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" aria-hidden />
+              <ExternalLinkIcon className="h-3.5 w-3.5" aria-hidden />
             </a>
           </span>}
         </div>

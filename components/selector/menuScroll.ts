@@ -22,14 +22,14 @@ function fullHeight(list: HTMLElement): number {
  * Place the list directly under (or above) its anchor at least as wide as the
  * anchor, clamped inside the viewport horizontally so wide labels never clip.
  */
-export function placeMenu(anchor: HTMLElement, list: HTMLElement) {
+export function placeMenu(anchor: HTMLElement, list: HTMLElement, maxHeight = MAX_HEIGHT) {
   const r = anchor.getBoundingClientRect();
   const below = window.innerHeight - r.bottom - GAP - EDGE;
   const above = r.top - GAP - EDGE;
-  const want = Math.min(fullHeight(list) + 2, MAX_HEIGHT);
+  const want = Math.min(fullHeight(list) + 2, maxHeight);
   const up = below < want && above > below;
   list.style.minWidth = `${r.width}px`;
-  list.style.maxHeight = `${Math.max(96, Math.min(MAX_HEIGHT, up ? above : below))}px`;
+  list.style.maxHeight = `${Math.max(96, Math.min(maxHeight, up ? above : below))}px`;
   list.style.top = up ? "" : `${r.bottom + GAP}px`;
   list.style.bottom = up ? `${window.innerHeight - r.top + GAP}px` : "";
   const maxLeft = Math.max(EDGE, window.innerWidth - list.offsetWidth - EDGE);

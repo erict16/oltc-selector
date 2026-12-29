@@ -12,6 +12,9 @@ import { createHash } from "node:crypto";
 import { Features, transform } from "lightningcss";
 import { base } from "./base";
 import { docs } from "./docs";
+import { form } from "./form";
+import { looks } from "./looks";
+import { menu } from "./menu";
 import { plugin } from "./plugin";
 import { result } from "./result";
 import { selector } from "./selector";
@@ -20,7 +23,7 @@ import { tokens } from "./tokens";
 import { working } from "./working";
 
 /** Every sheet in cascade order, as written. */
-export const SHEETS = { tailwind, tokens, base, selector, result, working, docs, plugin };
+export const SHEETS = { tailwind, tokens, base, selector, menu, form, result, working, docs, plugin, looks };
 
 const version = (major: number, minor: number) => (major << 16) | (minor << 8);
 
@@ -38,5 +41,7 @@ export function buildCss(source: string): string {
 }
 
 export const appCss = buildCss(Object.values(SHEETS).join("\n"));
+/** Without the art styles, whose pictures and typefaces are files: the offline panel has no theme menu. */
+export const plainCss = (): string => buildCss(Object.entries(SHEETS).filter(([name]) => name !== "looks").map(([, sheet]) => sheet).join("\n"));
 /** Short content hash for the stylesheet link. */
 export const appCssHash = createHash("sha256").update(appCss).digest("hex").slice(0, 10);

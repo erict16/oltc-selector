@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
+import { GitHubMark } from "@/components/icons";
 import { ACTIVITY_FROM, ACTIVITY_TO, COMMITS_PER_DAY, COMMIT_TOTAL } from "@/lib/activity";
 import { APP_VERSION } from "@/lib/appVersion";
 import { t, type Lang } from "@/lib/i18n";
@@ -21,6 +22,8 @@ const KIND_ORDER: NoteKind[] = ["new", "imp", "fix"];
 const DAY_MS = 86_400_000;
 /** "/oltc-selector" on GitHub Pages, "" locally: files in public/ need it. */
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+const ISSUES = "https://github.com/erict16/oltc-selector/issues/";
 
 function anchor(version: string) {
   return `v${version.replaceAll(".", "-")}`;
@@ -64,6 +67,7 @@ function withCode(text: string) {
     if (link) {
       return (
         <a key={`l${si}`} href={link[2]} target="_blank" rel="noreferrer" className="log-link">
+          {link[2]!.startsWith(ISSUES) ? <GitHubMark /> : null}
           {link[1]}
         </a>
       );
@@ -386,14 +390,29 @@ function Activity({ lang, releases }: { lang: Lang; releases: Release[] }) {
   );
 }
 
-/** Highlight a short lead-in hook before `：` (zh) or ` — ` (Latin) for fast scanning. */
-function renderNoteLine(line: string) {
+/** The issue a fix came from: GitHub's mark and the number, after the note (2026-12-29 Eric). */
+function IssueTag({ issue }: { issue: string }) {
+  return (
+    <>
+      {" "}
+      <a className="log-issue" href={`${ISSUES}${issue}`} target="_blank" rel="noreferrer">
+        <GitHubMark />#{issue}
+      </a>
+    </>
+  );
+}
+
+/** Highlight a short lead-in hook before `：` (zh) or ` — ` (Latin) for fast scanning. "#165 " in front names the note's issue. */
+function renderNoteLine(item: string) {
+  const [, issue, line] = /^(?:#(\d+) )?(.*)$/s.exec(item)!;
+  const tag = issue ? <IssueTag issue={issue} /> : null;
   const zhAt = line.indexOf("：");
   if (zhAt > 0 && zhAt <= 14) {
     return (
       <>
         <strong className="log-lead">{line.slice(0, zhAt + 1)}</strong>
         {withCode(line.slice(zhAt + 1))}
+        {tag}
       </>
     );
   }
@@ -404,10 +423,16 @@ function renderNoteLine(line: string) {
         <strong className="log-lead">{line.slice(0, dashAt)}</strong>
         {" — "}
         {withCode(line.slice(dashAt + 3))}
+        {tag}
       </>
     );
   }
-  return withCode(line);
+  return (
+    <>
+      {withCode(line)}
+      {tag}
+    </>
+  );
 }
 
 function ReleaseEntry({ rel, lang }: { rel: Release; lang: Lang }) {

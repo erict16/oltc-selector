@@ -77,6 +77,8 @@ export interface TransformerSpec {
   phases?: PhaseCode;
   /** True when a single-phase unit rating from a tender line was already scaled ×3 to 3-phase bank MVA. */
   singlePhaseMvaScaled?: boolean;
+  /** The form's single-phase transformer: `mva` is three times the unit entered. */
+  singleUnit?: boolean;
   mva: number;
   /** Two-winding: rated kV of the tapped winding. */
   tapKv: number;
@@ -112,6 +114,8 @@ export interface TransformerSpec {
    * transformer maker states it. Undefined = rule below.
    */
   earthUmKv?: number;
+  /** A single test sets a minimum, never evidence for lowering the automatic class. */
+  earthFromTests?: "partial" | "derived";
   /**
    * Max through-current the OS / maker states (A). Russian OS forms stop at
    * about −5/−6% (maximum-current tapping): 63 MVA 115 kV ±9×1.78% says
@@ -148,6 +152,8 @@ export interface DutyBasis {
   ok: boolean;
   errorZh?: string;
   errorEn?: string;
+  /** The data is fine but the voltage is above every catalogue class. */
+  outside?: true;
   /** Engine connection: Y = common star point, D = no common star point. */
   connection: Connection;
   /** Voltage whose system Um sets the switch insulation (kV). */
@@ -157,6 +163,7 @@ export interface DutyBasis {
   /** Catalogue Um class sent to the engine. */
   umKv: number;
   umRule: UmRule;
+  earthFromTests?: "partial" | "derived";
   /** With a stated Um: the class the winding voltage alone would give. */
   ruleUmKv?: number;
   /** Required line potential, distinct from the preferred neutral class. */
@@ -198,6 +205,8 @@ export interface DutyBasis {
   junctionUm?: { mvKv: number; mvClassKv: number };
   calc?: {
     mva: number;
+    /** `mva` is three times one single-phase unit. */
+    singleUnit?: boolean;
     minusSteps: number;
     /** Step fraction maxA was taken on (null: no range, or OS Imax). */
     maxStepFraction: number | null;
@@ -223,8 +232,9 @@ export interface DutyBasis {
 
 const SQRT3 = Math.sqrt(3);
 
-const fail = (zh: string, en: string): DutyBasis => ({
+const fail = (zh: string, en: string, outside?: true): DutyBasis => ({
   ok: false,
+  ...(outside ? { outside } : {}),
   errorZh: zh,
   errorEn: en,
   connection: "Y",
@@ -442,7 +452,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       : ratedA;
   if (minusDrop > 0.45 && Number.isFinite(derivedMaxA)) {
     const pct = String(Math.round(minusDrop * 1000) / 10);
-    cautionsZh.push(`负分接范围 ${pct}% 偏大，最低档电流达 ${fmtA(derivedMaxA)} A，请核对 OS。`);
+    cautionsZh.push(`负分接范围 ${pct}% 偏大，最负分接电流达 ${fmtA(derivedMaxA)} A，请核对订货表。`);
     cautionsEn.push(`Negative tapping range (${pct}%) is unusually wide, giving a lowest-tap current of ${fmtA(derivedMaxA)} A; verify against the order specification.`);
   }
   let maxA = derivedMaxA;
@@ -460,15 +470,15 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       // 1.2 A), not a maker's cap. Keep the full-range current, not rated.
       maxA = derivedMaxA;
       maxRule = "full_range";
-      cautionsZh.push(`OS 最大电流 ${fmtA(statedMaxA)} A 低于额定电流，已改按计算值 ${fmtA(derivedMaxA)} A 选，请核对 OS。`);
+      cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 比额定电流还小，已按计算值 ${fmtA(derivedMaxA)} A 选，请核对。`);
       cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is below the rated current; sized on the calculated ${fmtA(derivedMaxA)} A. Verify against the order specification.`);
     } else if (Number.isFinite(derivedMaxA) && statedMaxA < 0.97 * derivedMaxA) {
       const capPct = ((1 - ratedA / statedMaxA) * 100).toFixed(1);
-      cautionsZh.push(`OS 最大电流 ${fmtA(statedMaxA)} A 低于计算值 ${fmtA(derivedMaxA)} A，视为 −${capPct}% 以下限流，按 OS 值选。`);
+      cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 低于计算值 ${fmtA(derivedMaxA)} A，当作 −${capPct}% 以下降容量运行，已按订货表选。`);
       cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is below the calculated ${fmtA(derivedMaxA)} A; treated as current-limited below −${capPct}% and sized on the specified value.`);
     } else if (Number.isFinite(derivedMaxA) && statedMaxA > 1.25 * derivedMaxA) {
       // Reference delta row: OS Imax 577 A = 2.0× rated; delta rows give the line current.
-      cautionsZh.push(`OS 最大电流 ${fmtA(statedMaxA)} A 远高于计算值 ${fmtA(derivedMaxA)} A，已按 OS 值选，请确认是否填错。`);
+      cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 远高于计算值 ${fmtA(derivedMaxA)} A，已按订货表选，请确认有没有填错。`);
       cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is far above the calculated ${fmtA(derivedMaxA)} A; sized on the specified value. Verify against the order specification.`);
     }
   }
@@ -490,11 +500,11 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     const ratio = derivedStepV != null && derivedStepV > 0 ? statedStepV / derivedStepV : 0;
     // 60 OS rows write a star winding's Ust as √3 × the phase step.
     if ((auto || spec.winding === "star") && ratio >= 1.7 && ratio <= 1.76) {
-      cautionsZh.push(`OS 级电压 ${Math.round(statedStepV)} V 像是线电压，计算值为 ${Math.round(derivedStepV!)} V，已按 OS 值选，请核对 OS。`);
+      cautionsZh.push(`订货表的级电压 ${Math.round(statedStepV)} V 像是线电压，按相电压算是 ${Math.round(derivedStepV!)} V；已按订货表选，请核对。`);
       cautionsEn.push(`Specified step voltage (${Math.round(statedStepV)} V) appears to be a line-to-line value (calculated phase step: ${Math.round(derivedStepV!)} V); sized on the specified value. Verify against the order specification.`);
     } else if (derivedStepV != null && statedStepV < derivedStepV * 0.97) {
       // A lower stated Ust was dropped with no word (checker, track B).
-      cautionsZh.push(`OS 级电压 ${Math.round(statedStepV)} V 低于计算值，已改按 ${Math.round(derivedStepV)} V 选，请核对 OS。`);
+      cautionsZh.push(`订货表的级电压 ${Math.round(statedStepV)} V 低于计算值，已按 ${Math.round(derivedStepV)} V 选，请核对。`);
       cautionsEn.push(`Specified step voltage (${Math.round(statedStepV)} V) is below the calculated ${Math.round(derivedStepV)} V; sized on ${Math.round(derivedStepV)} V. Verify against the order specification.`);
     } else if (
       // 2026-11-04 final ENGINE-12: --ust 1588 on 110 kV with no step % is
@@ -519,10 +529,10 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
           maxA = impliedMaxA;
           maxStepFraction = implied;
         }
-        cautionsZh.push(`OS 级电压 ${ust} V 对应每级 ${pct(implied)}%，最低档电流已按 ${pct(implied)}% 算。`);
+        cautionsZh.push(`订货表的级电压 ${ust} V 相当于每级 ${pct(implied)}%，最负分接电流已按 ${pct(implied)}% 算。`);
         cautionsEn.push(`Specified step voltage (${ust} V) corresponds to ${pct(implied)}% per step rather than ${pct(spec.stepFraction!)}%; lowest-tap current calculated at ${pct(implied)}%.`);
       } else if (spec.stepFractionStated) {
-        cautionsZh.push(`OS 级电压 ${ust} V 对应每级 ${pct(implied)}%，与给定的 ${pct(spec.stepFraction!)}% 不符，请核对 OS。`);
+        cautionsZh.push(`订货表的级电压 ${ust} V 相当于每级 ${pct(implied)}%，和填写的 ${pct(spec.stepFraction!)}% 对不上，请核对。`);
         cautionsEn.push(`Specified step voltage (${ust} V) corresponds to ${pct(implied)}% per step, which conflicts with the entered ${pct(spec.stepFraction!)}%; verify against the order specification.`);
       }
     }
@@ -604,7 +614,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
           : 0;
     if (floor > 0) systemFloorKv = floor;
     // An IEC Um is its catalogue class: 123 is the 126 class, not below it.
-    if (catalogueClassOfUm(spec.earthUmKv) < floor - 0.01) {
+    if (spec.earthFromTests !== "partial" && catalogueClassOfUm(spec.earthUmKv) < floor - 0.01) {
       cautionsZh.push(`填写的开关设备电压 ${spec.earthUmKv} kV 低于该处系统等级 ${floor} kV，请核对订货规范。`);
       cautionsEn.push(`Specified insulation to earth (Um ${spec.earthUmKv} kV) is below the system class (Um ${floor} kV) at this tap position; verify against the order specification.`);
     }
@@ -624,7 +634,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
               ? undefined
               : Math.min(umKv, NEUTRAL_DEFAULT_UM)
             : umKv;
-    umKv = spec.earthUmKv;
+    umKv = spec.earthFromTests === "partial" ? Math.max(umKv, spec.earthUmKv) : spec.earthUmKv;
     umRule = "explicit";
     umAssumed = false;
   }
@@ -638,6 +648,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       return fail(
         `自耦变高压 Um ${umKv} kV、中压 Um ${mvClass} kV 均超出目录上限（最高 363 kV），请联系工程。`,
         `Autotransformer HV class (Um ${umKv} kV) and MV class (Um ${mvClass} kV) both exceed the catalogue maximum of 363 kV. Contact engineering.`,
+        true,
       );
     }
     return fail(
@@ -649,14 +660,21 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     return fail(
       "电压超出目录上限：开关最高设备电压为 Um 363 kV。",
       "Voltage exceeds the catalogue maximum: the highest tap-changer class is Um 363 kV.",
+      true,
     );
   }
 
-  if (spec.mva > 0 && spec.phases === "I" && !spec.singlePhaseMvaScaled) {
-    cautionsZh.push("单相按容量计算时，容量按三相组总容量、电压按系统线电压计；若只有单台单相容量，请乘 3 填入或改按电流输入。");
-    cautionsEn.push("Single-phase capacity mode expects 3-phase bank MVA and system line voltage; for a single-phase unit rating, multiply MVA by 3 or switch to current input.");
+  if (spec.mva > 0 && spec.singleUnit) {
+    // Between two lines the winding takes the line voltage as it stands: nothing to get wrong.
+    if (spec.kind === "auto" || spec.winding !== "delta") {
+      cautionsZh.push("电压请填线电压，110/√3 kV 填 110；接在两线之间的（如 V/v 牵引变）请选角形。");
+      cautionsEn.push("Sized on the MVA of one single-phase unit: enter 110 for 110/√3 kV; for a unit between two lines (V/v traction), pick delta.");
+    }
+  } else if (spec.mva > 0 && spec.phases === "I" && !spec.singlePhaseMvaScaled) {
+    cautionsZh.push("容量已按三相组合计；若是单台容量，请把变压器相数改为单相。");
+    cautionsEn.push("The capacity is taken as the whole three-phase bank's; if it is one single-phase unit's, set the transformer phases to single-phase.");
   } else if (spec.mva > 0 && spec.phases === "II") {
-    cautionsZh.push("两相按容量计算仍沿用三相公式，如为 V/V 或斯科特等两相接线，请改按电流输入。");
+    cautionsZh.push("两相的电流是按三相公式算的；V/v、斯科特等接法请直接填电流。");
     cautionsEn.push("Two-phase capacity mode uses the three-phase current formula; for V/V, Scott, or other two-phase connections, switch to current input.");
   }
 
@@ -721,6 +739,17 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     if (!(statedStepV > 0) && derivedStepV != null && !junctionMv) autoStepEstimate = true;
   }
 
+  // With 1.0 as the factor on both (2026-12-29 Eric), a type sized on the rated
+  // current can be short at the lowest tap. A typed current has no MVA: the
+  // range alone gives the rise, on a two-winding transformer.
+  const lowestRise = ratedA > 0
+    ? maxA / ratedA
+    : !auto && maxStepFraction != null ? 1 / (1 - spec.minusSteps * maxStepFraction) : 1;
+  if (basis === "rated" && lowestRise > k + 1e-6) {
+    cautionsZh.push("按额定电流选，低于最负分接时的电流；最负分接也要满容量运行时，请改按最负分接电流选。");
+    cautionsEn.push("Sized on the rated current, below the lowest-tap current; for full capacity at the lowest tap, size on that current.");
+  }
+
     const iec = iecUmFromRatedKv(umSystemKv);
     return {
     ok: true,
@@ -729,6 +758,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     actualUmKv: Number.isFinite(iec) ? iec : Math.round(umSystemKv * 1.1),
     umKv,
     umRule,
+    ...(spec.earthFromTests ? { earthFromTests: spec.earthFromTests } : {}),
     ...(systemFloorKv != null ? { systemFloorKv } : {}),
     ...(ruleUmKv != null ? { ruleUmKv } : {}),
     ...(junctionUm && umRule === "auto_hv" ? { junctionUm } : {}),
@@ -745,7 +775,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     ...(junctionMvDuty ? { junctionMv: junctionMvDuty.junctionMv } : {}),
     stepV,
     calc: {
-      mva: spec.mva,
+      mva: spec.mva, ...(spec.singleUnit ? { singleUnit: true } : {}),
       minusSteps: spec.minusSteps,
       maxStepFraction: maxRule === "stated" ? null : maxStepFraction,
       stepBaseV,
@@ -814,6 +844,18 @@ export function conflictingDuty(base:DutyBasis|null, current?:number, step?:numb
       (step<base.stepV*0.97 || (auto && step>base.stepV*1.03))));
 }
 
+/** The words for such a conflict, one for every entry (#169). */
+export function conflictNote(base: DutyBasis, current?: number, step?: number): { zh: string; en: string } {
+  const pair = (a?: number | null, v?: number | null) =>
+    `${a ? +a.toFixed(1) : "–"} A / ${v ? +v.toFixed(1) : "–"} V`;
+  const os = pair(current, step);
+  const calc = pair(base.maxA, base.stepV);
+  return {
+    zh: `订货表的 ${os} 与计算值 ${calc} 对不上，请核对接线图和分接表。`,
+    en: `Order specification values (${os}) conflict with calculated values (${calc}); verify the winding diagram and tap table.`,
+  };
+}
+
 /**
  * Autotransformer, junction or MV line, no Ust given. Constant flux, so in
  * theory every step equals the rated-tap figure; makers' tables still run a
@@ -838,7 +880,7 @@ export function autoStepNote(
   if (lim >= est * AUTO_STEP_SPREAD) return null;
   const v = Math.floor(lim);
   return {
-    zh: `自耦变额定档级电压 ${Math.round(est)} V，最大档超过 ${v} V 时本型号不够。`,
+    zh: `额定档的级电压约 ${Math.round(est)} V；其他档若超过 ${v} V，本型号不够用，请用分接表核对。`,
     en: `Autotransformer step voltage is ${Math.round(est)} V at the rated tap; this model is limited to ${v} V at the highest-voltage step.`,
   };
 }

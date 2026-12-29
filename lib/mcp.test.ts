@@ -3,7 +3,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, expect, it } from "vitest";
 import { APP_VERSION } from "./appVersion";
 import { KNOWN_FLAGS, runCli } from "./cli";
-import { createOltcServer, explainType, SELECT_SHAPE, selectArgv, type SelectArgs } from "./mcp";
+import { createOltcServer, explainType, INSTRUCTIONS, SELECT_SHAPE, selectArgv, type SelectArgs } from "./mcp";
 import { commercialTypeExists } from "./typeExists";
 
 async function connect() {
@@ -21,6 +21,10 @@ function cliJson(argv: string[]): Record<string, unknown> {
 }
 
 describe("oltc MCP server", () => {
+  it("keeps its instructions whole where a host cuts them at 2 KB", () => {
+    expect(Buffer.byteLength(INSTRUCTIONS)).toBeLessThan(2000);
+  });
+
   it("offers three read-only tools and says to relay assumptions", async () => {
     const client = await connect();
     const { tools } = await client.listTools();

@@ -4,7 +4,7 @@
  * through the page's own edit functions, the way a person would fill it.
  * `lib/cliToForm.test.ts` holds the CLI and the page to the same type.
  */
-import { cliTapPoint, parseCliArgs, type CliArgs } from "./cli";
+import { cliTapPoint, cliToSelectInput, parseCliArgs, type CliArgs } from "./cli";
 import {
   applyMid,
   commitSafetyK,
@@ -29,12 +29,15 @@ import {
   pickKind,
   pickPhases,
   pickPm,
+  pickOctcSeries,
   pickRegulation,
   readLine,
   toOctc,
   type FormState,
 } from "./formState";
+import { statedWithstands } from "./insulationReview";
 import { encodeForm } from "./formUrl";
+import { cageCoverage, normOctcContact, octcContactPositions, requiredCage } from "./octcRules";
 
 /** Usual rated voltage (kV) of each Um class, for a CLI call that gave only Um. */
 const RATED_FOR_UM: Record<number, number> = {
@@ -166,12 +169,18 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
       }
     }
   }
+  // A current with no step figure: the CLI leaves Ust and kVA unchecked, so the
+  // page must not work them out from its own 1.25 % and a guessed kV (#172).
+  if (args.mva == null && args.iu != null && !args.octc && !(cliToSelectInput(args).stepVoltageV > 0)) {
+    f = editStepPct(f, 0, true);
+  }
   if (args.osImax != null) f = setField(f, "osImaxA", args.osImax);
   if (args.basis === "rated") f = setCurrentBasis(f, "rated");
   if (args.k != null) f = commitSafetyK(f, args.k);
   if (args.earthUm != null) f = setField(f, "earthUm", args.earthUm);
   if (given("phases")) f = pickPhases(f, args.phases);
   if (given("mount")) f = setMounting(f, args.mount);
+  if (!args.octc && (given("reg") || args.mount === "dry_type") && f.input.regulation !== args.reg) f = pickRegulation(f, args.reg);
   if (args.oil) f = setArc(f, false);
   else if (args.vacuum) f = setArc(f, true);
   if (args.structure !== "auto") {
@@ -180,36 +189,19 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
       : args.structure === "combined" || args.structure === "compound";
     if (valid) f = patchInput(f, "preferStructure", args.structure);
   }
-  if (args.series) f = patchInput(f, "octcSeries", args.series);
-  // The page has no contact field: it follows the ± range (6x5 = five positions, ±2).
-  const contact = args.contact?.trim().match(/^\d+[x×*✕](\d+)/i);
-  if (args.octc && contact) {
-    const pos = Number(contact[1]);
-    if (pos >= 2) {
-      const plus = Math.ceil((pos - 1) / 2);
-      const minus = Math.floor((pos - 1) / 2);
-      f = commitRange(f, plus, minus, args.stepPct ?? f.stepPercentPct);
+  if (args.series) f = args.positions == null && !given("pm") && !args.range ? pickOctcSeries(f, args.series) : patchInput(f, "octcSeries", args.series);
+  if (args.octc && args.contact) {
+    // A fixed contact is a constraint. Its capacity cannot overwrite a stated range.
+    const code = normOctcContact(args.contact);
+    if (args.positions == null && !given("pm") && !args.range) {
+      const pos = args.structure === "drum" ? octcContactPositions(code) : cageCoverage(code);
+      if (pos >= 2) {
+        f = commitRange({ ...f, pm: "" }, Math.ceil((pos - 1) / 2), Math.floor((pos - 1) / 2), f.stepPercentPct);
+      }
     }
+    f = patchInput(f, "octcContact", code + (requiredCage(args.contact) ?? ""));
   }
-  // --grade is a choice under 绕组绝缘水平 again (2026-12-18).
-  const insul: Array<[keyof CliArgs, Parameters<typeof patchInput>[1]]> = [
-    ["earthLi", "bilKv"],
-    ["earthAc", "pfKv"],
-    ["acrossLi", "acrossTapBilKv"],
-    ["acrossAc", "acrossTapPfKv"],
-    ["bLi", "insulBBilKv"],
-    ["bAc", "insulBPfKv"],
-    ["a1Li", "insulA1BilKv"],
-    ["a1Ac", "insulA1PfKv"],
-    ["c1Li", "insulC1BilKv"],
-    ["c1Ac", "insulC1PfKv"],
-    ["c2Li", "insulC2BilKv"],
-    ["c2Ac", "insulC2PfKv"],
-  ];
-  for (const [from, to] of insul) {
-    const v = args[from];
-    if (typeof v === "number") f = patchInput(f, to, v as never);
-  }
+  f = { ...f, input: { ...f.input, ...statedWithstands(args) } };
   if (args.grade && !args.octc) f = patchInput(f, "selectorSize", args.grade);
   return f;
 }

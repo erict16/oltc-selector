@@ -481,6 +481,7 @@ export const docs = css`
 
 .log-rel-title {
   margin: 0.5rem 0 0;
+  text-wrap: balance;
   font-size: 1.1875rem;
   font-weight: 600;
   line-height: 1.35;
@@ -566,6 +567,43 @@ export const docs = css`
 .log-notes li .log-lead {
   font-weight: 500;
   color: var(--color-ink);
+}
+
+/* The issue after a note: GitHub's mark and its number. */
+.log-notes li a.log-issue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.4375rem;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--color-line);
+  font-size: 0.8125rem;
+  line-height: 1.375rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: -0.09em;
+  transition: color 160ms ease, box-shadow 160ms ease;
+}
+
+.log-notes li a.log-issue:hover {
+  box-shadow: 0 0 0 1px var(--color-line-2);
+  color: var(--color-ink);
+}
+
+.log-notes li a.log-issue svg {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+/* A link in the words to an issue that holds test results. */
+.log-notes li a.log-link svg {
+  display: inline-block;
+  width: 0.9375em;
+  height: 0.9375em;
+  margin-right: 0.3125rem;
+  vertical-align: -0.125em;
 }
 
 .log-notes li::before {

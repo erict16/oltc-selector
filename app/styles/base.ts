@@ -134,9 +134,6 @@ select:open {
   .lang-btn {
     width: 2.75rem;
   }
-  .lang-item {
-    height: 2.75rem;
-  }
 }
 
 /* Language: an icon button that opens a small menu. */
@@ -146,8 +143,8 @@ select:open {
 
 .lang-btn {
   display: grid;
-  height: 2.5rem;
-  width: 2.5rem;
+  height: 2rem;
+  width: 2rem;
   place-items: center;
   border-radius: 9px;
   color: var(--color-ink-2);
@@ -168,7 +165,7 @@ select:open {
   z-index: -1;
   pointer-events: none;
   border-radius: inherit;
-  background: var(--surface-3);
+  background: var(--bar-tint);
   opacity: 0;
 }
 
@@ -182,7 +179,7 @@ select:open {
 .lang-btn[data-open]::before,
 .lang-btn:active::before { opacity: 1; }
 
-.lang-btn:active::before { background: var(--color-line); }
+.lang-btn:active::before { background: var(--bar-tint-2); }
 
 @media (prefers-reduced-motion: no-preference) {
   .lang-btn {
@@ -222,85 +219,16 @@ select:open {
   to { transform: scale(1); background-color: var(--surface-3); }
 }
 
-.lang-btn,
-.lang-item {
+.lang-btn{
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-
-.lang-item:active { background-color: var(--surface-3); }
 
 .lang-btn:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
 
-.lang-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 40;
-  display: flex;
-  min-width: 12.5rem;
-  flex-direction: column;
-  gap: 1px;
-  padding: 0.3125rem;
-  border: 1px solid var(--color-line, #e4e4e7);
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow:
-    0 1px 2px rgb(var(--shadow-rgb) / 0.06),
-    0 12px 32px rgb(var(--shadow-rgb) / 0.14);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .lang-menu {
-    transform-origin: top right;
-    animation: lang-menu-in 180ms cubic-bezier(.16, 1, .3, 1);
-  }
-  .lang-item {
-    transition: background-color 120ms ease, color 120ms ease, transform 140ms cubic-bezier(.22, 1, .36, 1);
-  }
-  .lang-item:active {
-    transform: scale(.975);
-    transition-duration: 70ms;
-  }
-}
-
-@keyframes lang-menu-in {
-  from { opacity: 0; transform: translateY(-6px) scale(.95); }
-}
-
-.lang-item {
-  display: flex;
-  height: 2.25rem;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0 0.625rem 0 0.75rem;
-  border-radius: 8px;
-  color: var(--color-ink-2);
-  font-size: 0.875rem;
-  text-align: left;
-  cursor: pointer;
-}
-
-.lang-item:hover,
-.lang-item:focus-visible {
-  background: var(--surface-3);
-  color: var(--color-ink);
-  outline: none;
-}
-
-.lang-item[aria-checked="true"] {
-  color: var(--color-accent);
-  font-weight: 600;
-}
-
-.lang-tick {
-  height: 1rem;
-  width: 1rem;
-  flex: none;
-}
 
 /* Links to the other pages, under the form and the result. */
 .page-foot {
@@ -441,7 +369,7 @@ select:open {
 }
 
 .topbar-nav a:hover {
-  background-color: var(--surface-3);
+  background-color: var(--bar-tint);
   color: var(--color-ink);
 }
 
@@ -461,7 +389,8 @@ select:open {
   .topbar-nav {
     display: flex;
   }
-  .topbar-lang {
+  /* Without the links (the Harness panel) the two menus stay at the right. */
+  .topbar-nav + .topbar-lang {
     margin-left: 0.25rem;
   }
   /* The header already carries these two. */
@@ -475,20 +404,11 @@ select:open {
   border-radius: 8px;
 }
 
-.lang-menu {
-  padding: 0.25rem;
-  border-radius: 10px;
-}
-
-.lang-item {
-  border-radius: 6px;
-}
-
 /* Second detail pass (2026-11-14), from 2x WebKit screenshots. */
 /* Header: solid, so the form does not show through as it scrolls under
    (the 8 px blur did not hide text in Safari). */
 .page .topbar {
-  background: var(--surface);
+  background: var(--bar-ground);
   backdrop-filter: none;
 }
 
@@ -505,10 +425,11 @@ select:open {
 
 /* Header (2026-11-17, Eric was not happy with the bare title row): the
    app's mark, the name, the version as a tag; CLI and the release notes;
-   the language button says which language is on. A hairline and a soft
-   shadow come in once the page moves under it. */
+   the language button says which language is on. A hairline parts it from
+   the page at all times (2026-12-29 Eric: 没让你 merge 进背景); a soft shadow
+   comes in once the page moves under it. */
 .page .topbar {
-  border-bottom-color: transparent;
+  border-bottom-color: var(--color-line);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
@@ -530,7 +451,7 @@ select:open {
   height: 1.375rem;
   align-items: center;
   border-radius: 999px;
-  background: var(--surface-3);
+  background: var(--bar-tint);
   padding: 0 0.5rem;
   font-size: 0.6875rem;
   font-weight: 400;
@@ -539,12 +460,12 @@ select:open {
 }
 
 .page .topbar-version:hover {
-  background: var(--surface-hover);
+  background: var(--bar-tint-2);
   color: var(--color-ink);
 }
 
 .page .topbar-nav a {
-  height: 2.25rem;
+  height: 2rem;
   border-radius: 8px;
   color: var(--color-ink-2);
 }
@@ -553,10 +474,8 @@ select:open {
    the footer and the language menu keeps to the right edge (2026-12-18 Eric,
    the Claude Code sidebar at about 665 px). */
 @media (min-width: 768px) {
-  .page .topbar-lang {
-    margin-left: 0.5rem;
-    padding-left: 0.5rem;
-    border-left: 1px solid var(--color-line);
+  .page .topbar-nav + .topbar-lang {
+    margin-left: 0.25rem;
   }
 }
 
@@ -572,13 +491,25 @@ select:open {
   .brand-name { font-size: .9375rem; }
 }
 
+/* A theme change is one cross-fade of the whole page (crossFade in lib/theme.ts). */
+html[data-fading] *,
+html[data-fading] *::before,
+html[data-fading] *::after {
+  transition: none !important;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(.4, 0, .2, 1);
+}
+
 /* Until the page is drawn in the reader's language (app/layout LANG_WAIT). */
 html.lang-wait body {
   visibility: hidden;
 }
 
 .topbar-nav a[aria-current="page"] {
-  background: var(--surface-3);
+  background: var(--bar-tint);
   color: var(--color-ink);
 }
 
@@ -788,13 +719,12 @@ html.lang-wait body {
   }
 }
 
-/* The header sits on the page ground; cards stand on it. */
 /* The header is one step above the ground with a hairline under it at
    all times: in dark the two grounds are too close to part by tone alone
    (2026-12-13 Eric). Scrolled, the line firms up and a shadow comes in. */
 html[data-theme="dark"] .topbar,
 html[data-theme="dark"] .page .topbar {
-  background: var(--surface-2);
+  background: var(--bar-ground);
   border-bottom-color: var(--color-line);
 }
 
@@ -809,7 +739,7 @@ html[data-theme="dark"] .page .topbar[data-scrolled] {
   .selector-page .topbar,
   .selector-page .topbar[data-scrolled] {
     transition: none;
-    border-bottom-color: transparent;
+    border-bottom-color: var(--color-line);
     box-shadow: none;
   }
   .selector-page .topbar::after {
@@ -841,7 +771,7 @@ html[data-theme="dark"] ::selection {
 }
 
 /* The plain select's arrow is a picture: give it the dark muted ink. */
-html[data-theme="dark"] select:not(.row-control) {
+html[data-theme="dark"] select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239d9da5' d='M3 4.5L6 8l3-3.5'/%3E%3C/svg%3E");
 }
 
@@ -853,21 +783,6 @@ html[data-theme="dark"] select:not(.row-control) {
   gap: 0.125rem;
 }
 
-.theme-menu {
-  min-width: 10.5rem;
-}
-
-.theme-item-icon {
-  width: 1.125rem;
-  height: 1.125rem;
-  flex: none;
-  color: var(--color-muted);
-}
-
-.lang-item[aria-checked="true"] .theme-item-icon {
-  color: var(--color-ink);
-}
-
 .theme-btn .theme-on-dark {
   display: none;
 }
@@ -877,6 +792,16 @@ html[data-theme="dark"] .theme-btn .theme-on-light {
 }
 
 html[data-theme="dark"] .theme-btn .theme-on-dark {
+  display: block;
+}
+
+/* A sea shows its own icon. */
+.theme-btn .theme-on-look,
+html[data-look] .theme-btn :is(.theme-on-light, .theme-on-dark) {
+  display: none;
+}
+html[data-look="pixel-light"] .theme-btn .theme-on-pixel-light,
+html[data-look="pixel"] .theme-btn .theme-on-pixel {
   display: block;
 }
 

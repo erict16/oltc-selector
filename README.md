@@ -39,7 +39,7 @@ OLTC Selector computes the duty locally and returns **the smallest real catalogu
 
 - **Catalogue-exact** — every emitted designation is checked against technical brochures and catalogue tables; it never invents a buildable-looking phantom type.
 - **Full working, not a black box** — load bars against switch ratings, an interactive IEC winding schematic, step-by-step KaTeX formulas, and upfront sanity checks for swapped `LI / AC`, `a1 > a`, or 3× / √3× current mismatches.
-- **Transformer & switch cleanly separated** — enter the transformer's earth and winding withstands (`LI / AC kV`) directly; the engine maps them to each family's real table and checks them against any switch `Um` or selector grade floor.
+- **Insulation asked once** — pick the switch `Um` or selector grade if you know it, or enter the tender's withstands (`LI / AC kV`) and the engine maps them to each family's real table.
 - **Same engine in web & AI** — runs offline in your browser or as a local MCP server across Claude Code, Codex, Antigravity, WorkBuddy, and DeepSeek Harness.
 
 > [!NOTE]
@@ -177,7 +177,7 @@ npm run lint             # ESLint
 npm run build            # Static export to out/
 npm run mcp -- --http    # Run MCP server over HTTP from source
 npm run pack:mcp         # Build npm package in pack/
-npm run pack:dsh         # Build DeepSeek Harness plugin in pack-dsh/
+npm run pack:dsh         # Build and try the DeepSeek Harness plugin in pack-dsh/
 ```
 
 | Path | Purpose |

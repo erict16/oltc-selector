@@ -203,7 +203,11 @@ function makePanel(ctx: ClientContext) {
       const onMessage = (e: MessageEvent) => {
         if (e.source !== frame.current?.contentWindow) return;
         const d = e.data as { source?: unknown; hash?: unknown } | null;
-        if (d?.source === FORM_MESSAGE && typeof d.hash === "string") latest.current = d.hash;
+        if (d?.source !== FORM_MESSAGE || typeof d.hash !== "string") return;
+        latest.current = d.hash;
+        // The page is listening now: a scheme switched while it loaded.
+        const now = hostTheme();
+        if (now !== loadTheme.current) frame.current?.contentWindow?.postMessage({ source: THEME_MESSAGE, theme: now }, "*");
       };
       window.addEventListener("message", onMessage);
       return () => window.removeEventListener("message", onMessage);

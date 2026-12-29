@@ -1,3 +1,5 @@
+import { applicable, distances, statedWithstands, type WithstandArgs } from "./insulationReview";
+import { earthRequirement } from "./insulationRules";
 import { cliErrorLines } from "./cliErrorsZh";
 import { APP_VERSION } from "./appVersion";
 import { parseDecimal } from "./decimal";
@@ -5,6 +7,8 @@ import { typedDutyA } from "./safetyK";
 import { formulaLines } from "./working";
 import { octcRoman, optionsWithInsurance, selectOltc } from "./engine";
 import {
+  conflictingDuty,
+  conflictNote,
   deriveDuty,
   umChoices,
   type DutyBasis,
@@ -35,11 +39,12 @@ import type {
   PhaseCode,
   Regulation,
   SelectInput,
+  SelectOutput,
   StructureKind,
   SwitchingMedium,
 } from "./types";
 
-export type CliArgs = {
+export type CliArgs = WithstandArgs & {
   /** Output language: zh (default) or en (2026-11-07: overseas engineers). */
   lang?: "zh" | "en";
   /** Type names: export (default) or domestic, the Chinese brochures' (#110). */
@@ -62,9 +67,6 @@ export type CliArgs = {
   mv?: number;
   /** OLTC insulation to earth as a catalogue Um class (OS or maker). */
   earthUm?: number;
-  /** Stated earth insulation LI / AC withstand (kV), checked against each family's brochure table. */
-  earthLi?: number;
-  earthAc?: number;
   reg: Regulation;
   pm?: number;
   positions?: number;
@@ -88,19 +90,6 @@ export type CliArgs = {
   regulates?: RegulatedSide;
   /** OS / maker Imax on the --mva path (--os-imax, or --imax beside --mva). */
   osImax?: number;
-  /** Buyer's country (ISO code) for the neutral Um practice. */
-  /** Stated across-tap-winding LI / AC (kV). */
-  acrossLi?: number;
-  acrossAc?: number;
-  /** Stated b / c1 / c2 LI / AC (kV): the other selector distances. */
-  bLi?: number;
-  bAc?: number;
-  a1Li?: number;
-  a1Ac?: number;
-  c1Li?: number;
-  c1Ac?: number;
-  c2Li?: number;
-  c2Ac?: number;
   /** --grade: a selector grade picked by hand. */
   grade?: "B" | "C" | "D" | "DE";
   /** Mid positions of the W/G diagram (--mid, or the +a/−b geometry). */
@@ -111,6 +100,8 @@ export type CliArgs = {
   lineOctcKv?: number;
   /** --line range the reader guessed (from a position count or a bare %), for the 假定 echo. */
   lineRangeAssumed?: boolean;
+  /** Phases typed beside a line for single-phase transformers, where each unit takes a one-phase switch. */
+  bankPhases?: PhaseCode;
   /** flags the user actually passed; everything else is a silent default */
   given: Set<string>;
   /** Flag names as typed on the command line (not what --line filled in). */
@@ -675,6 +666,7 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
     throw unknownFlag(a);
   }
   out.typed = seenFlags;
+  dryIsLinear(out, rangeRaw != null);
   if (rangeRaw != null) {
     const r = parseTapRange(rangeRaw);
     if (!r) throw new CliError(`--range must look like +4/-12, +4/-12x1.25% or ±8x1.25%`);
@@ -740,6 +732,13 @@ function applyRange(out: CliArgs, plus: number, minus: number): void {
   if (out.mid == null && (g.mid === 1 || g.mid === 3)) out.mid = g.mid;
 }
 
+/** The dry types are linear only (#175): a dry job with a range and no stated regulation is read as linear. */
+function dryIsLinear(out: CliArgs, ranged: boolean): void {
+  if (out.mount !== "dry_type" || out.octc || out.given.has("reg") || out.given.has("mid")) return;
+  if (!ranged && !out.given.has("pm") && !out.given.has("positions")) return;
+  out.reg = "linear";
+}
+
 /**
  * Fill the capacity path from a tender line. A flag typed beside --line
  * wins. A field the line only implies (tap point, star winding) is not
@@ -757,6 +756,10 @@ function applyTenderLine(out: CliArgs, raw: string): void {
   // 2026-11-07: a line that names only an off-circuit tap changer is OCTC duty.
   if (t?.offCircuitOnly && !out.given.has("octc")) out.octc = true;
   if (t?.dryType && !out.given.has("mount")) out.mount = "dry_type";
+  dryIsLinear(out, !!t && !t.assumed.includes("range"));
+  if (/(?:第三|三次|三|第3)绕组\s*(?:持续|连续|正常|长期|已|同时|实际|运行中|需|将|仍)?(?:带负荷|带负载|带载|负载运行|接负荷|有负荷)|\btertiary(?:\s+winding)?(?:\s+is)?(?:\s+continuously)?\s+(?:loaded|under load|carries load)\b|(?<!not )\bloaded tertiary\b/i.test(raw)) {
+    out.tertiaryLoaded = true;
+  }
   const r = t ? tenderLineSettings(t, { octc: out.octc }) : null;
   if (r && !r.ok && r.reason === "auto_needs_mv") {
     throw new CliError(
@@ -790,6 +793,12 @@ function applyTenderLine(out: CliArgs, raw: string): void {
   // 2026-11-04 R4: an MVA the reader had to guess (a "31.500 kVA" thousands misread) is echoed.
   fill("mva", () => (out.mva = s.mva), !t.assumed.includes("mva"));
   if (s.phases) fill("phases", () => (out.phases = s.phases!));
+  // Single-phase units stand in their own tanks: III typed for the bank gave
+  // one three-phase switch, SHZVIII for three 75 MVA units (2026-12-30).
+  if (t.phases === "I" && out.phases !== "I") {
+    out.bankPhases = out.phases;
+    out.phases = "I";
+  }
   if (s.kind === "auto") {
     if (s.hvKv != null) fill("hv", () => (out.hv = s.hvKv!));
     if (s.mvKv != null) fill("mv", () => (out.mv = s.mvKv!));
@@ -1045,24 +1054,12 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     args.winding ?? (tap === "neutral" || args.conn === "Y" ? "star" : "delta");
   const pct =
     args.stepPct != null && args.stepPct > 0 ? args.stepPct / 100 : 0.0125;
-  // Stated earth withstand alone sets the earth Um class (reactor HWDK has
-  // its own 400 kV LI @ 72.5 kV table checked in the engine).
-  const earthFromWithstand =
-    args.mount !== "reactor" && ((args.earthLi ?? 0) > 0 || (args.earthAc ?? 0) > 0)
-      ? (minFamilyEarthUm(args.earthLi, args.earthAc, args.octc) ?? undefined)
-      : undefined;
-  const earth =
-    args.earthUm != null && args.earthUm > 0
-      ? args.earthUm
-      : args.um != null && args.um > 0
-        ? args.um
-        : earthFromWithstand;
   return deriveDuty({
     kind: args.kind,
     tapPoint: tap,
     winding,
     phases: args.phases,
-    ...(args.line?.phases === "I" && !args.typed?.has("--mva") ? { singlePhaseMvaScaled: true } : {}),
+    ...(args.line?.phases === "I" && (!args.typed?.has("--mva") || (!args.line.assumed.includes("mva") && !unitMvaClash(args))) ? { singlePhaseMvaScaled: true } : {}),
     mva: args.mva ?? 0,
     tapKv: args.kv ?? 0,
     hvKv: args.hv ?? 0,
@@ -1082,7 +1079,7 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     // 2026-12-11 Eric: rated × factor starts at 1.2, the lowest tap at 1.0.
     safetyK: args.k != null && args.k > 0 ? args.k : args.basis === "rated" ? 1.2 : 1.0,
     currentBasis: args.basis === "rated" ? "rated" : "lowest_tap",
-    ...(earth != null ? { earthUmKv: earth } : {}),
+    ...earthRequirement(args.earthUm || args.um, args.earthLi, args.earthAc, args.octc, args.mount === "reactor"),
     ...(args.osImax != null && args.osImax > 0 ? { statedMaxA: args.osImax } : {}),
     // --ust used to replace Ust after deriveDuty: basis.stepV disagreed (D3).
     ...(args.ust != null && args.ust > 0 ? { statedStepV: args.ust } : {}),
@@ -1256,18 +1253,7 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     stepVoltageV: ust,
     regulation: args.octc ? "linear" : args.reg,
     selectorSize: args.grade ?? "auto",
-    ...(args.earthLi != null && args.earthLi > 0 ? { bilKv: args.earthLi } : {}),
-    ...(args.earthAc != null && args.earthAc > 0 ? { pfKv: args.earthAc } : {}),
-    ...(args.acrossLi != null && args.acrossLi > 0 ? { acrossTapBilKv: args.acrossLi } : {}),
-    ...(args.acrossAc != null && args.acrossAc > 0 ? { acrossTapPfKv: args.acrossAc } : {}),
-    ...(args.bLi != null && args.bLi > 0 ? { insulBBilKv: args.bLi } : {}),
-    ...(args.bAc != null && args.bAc > 0 ? { insulBPfKv: args.bAc } : {}),
-    ...(args.a1Li != null && args.a1Li > 0 ? { insulA1BilKv: args.a1Li } : {}),
-    ...(args.a1Ac != null && args.a1Ac > 0 ? { insulA1PfKv: args.a1Ac } : {}),
-    ...(args.c1Li != null && args.c1Li > 0 ? { insulC1BilKv: args.c1Li } : {}),
-    ...(args.c1Ac != null && args.c1Ac > 0 ? { insulC1PfKv: args.c1Ac } : {}),
-    ...(args.c2Li != null && args.c2Li > 0 ? { insulC2BilKv: args.c2Li } : {}),
-    ...(args.c2Ac != null && args.c2Ac > 0 ? { insulC2PfKv: args.c2Ac } : {}),
+    ...statedWithstands(args),
     preferStructure: args.structure,
     mdu: "none",
   };
@@ -1323,13 +1309,10 @@ export function assumptionsFromArgs(args: CliArgs, family?: string): string[] {
 // A supplied value must not appear as a checked requirement if its
 // insulation distance does not exist in this configuration.
 function unusedDistances(a: CliArgs): string[] {
-  const unused: string[] = [];
-  const single = a.phases === "I";
-  const coarse = a.reg === "coarse_fine";
-  if (single && (a.bLi || a.bAc)) unused.push("b");
-  if (!coarse && (a.c1Li || a.c1Ac)) unused.push("c1");
-  if ((!coarse || single) && (a.c2Li || a.c2Ac)) unused.push("c2");
-  return unused;
+  const stated = statedWithstands(a);
+  return distances.filter(d =>
+    (stated[d.li] || stated[d.pf]) && !applicable(d.id, a.phases !== "I", a.reg === "coarse_fine", a.octc),
+  ).map(d => d.id);
 }
 
 function assumptionsCore(args: CliArgs, family?: string): string[] {
@@ -1440,7 +1423,7 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
     const parts = [(li ?? 0) > 0 ? `LI ${li}` : "", (ac ?? 0) > 0 ? `AC ${ac}` : ""].filter(Boolean);
     if (parts.length && !unused.includes(name)) items.push(`${name} ${parts.join(" / ")} kV`);
   }
-  if (args.grade) items.push(`选择器等级=${args.grade}（指定）`);
+  if (args.grade) items.push(`分接选择器等级=${args.grade}（指定）`);
   const phases = `相数=${args.phases}${mark("phases")}`;
   if (args.octc) {
     if (args.positions != null) {
@@ -1565,8 +1548,8 @@ const ASSUMPTION_EN: Array<[RegExp | string, string]> = [
   ["开关在绕组中部", "tap at mid-winding"],
   ["开关在", "tap at "],
   ["绕组中部", "mid-winding"],
-  [/^选择器等级=([A-Z]+)\s*（指定）$/, "selector grade=$1 (specified)"],
-  ["选择器等级=", "selector grade="],
+  [/^分接选择器等级=([A-Z]+)\s*（指定）$/, "selector grade=$1 (specified)"],
+  ["分接选择器等级=", "selector grade="],
   ["（指定）", " (specified)"],
   ["自耦变", "autotransformer"],
   ["双绕组", "two-winding"],
@@ -1619,7 +1602,7 @@ const signedPct = (x: number): string => `${x < 0 ? "−" : "+"}${Math.round(Mat
 function basisLineEn(d: DutyBasis): string {
   const div = d.currentDivisor === "three" ? "3" : "√3";
   const um =
-    d.umRule === "explicit"
+    d.earthFromTests ? `Um to earth ${d.umKv} (derived)` : d.umRule === "explicit"
       ? `Um to earth ${d.umKv} (stated)`
       : d.umRule === "neutral_assumed" || d.umRule === "neutral_full"
         ? `neutral Um ${d.umKv}`
@@ -1648,7 +1631,7 @@ function basisLineEn(d: DutyBasis): string {
 function basisLineZh(d: DutyBasis): string {
   const div = d.currentDivisor === "three" ? "3" : "√3";
   const um =
-    d.umRule === "explicit"
+    d.earthFromTests ? `对地 Um ${d.umKv}（推算）` : d.umRule === "explicit"
       ? `对地 Um ${d.umKv}（指定）`
       : d.umRule === "neutral_assumed" || d.umRule === "neutral_full"
         ? `中性点 Um ${d.umKv}`
@@ -1682,7 +1665,7 @@ function basisLineZh(d: DutyBasis): string {
 /** Keep the reason factual: the lower class can exist but fail LI, AC,
  * internal insulation or another constraint. Several classes may be skipped. */
 export function classChangeNote(from: number, to: number, en: boolean, notes: string[]): string | null {
-  if (to <= from + 0.01 || notes.some((c) => /stepped up to Um|next class|上一级|下一级|自动上靠/.test(c))) return null;
+  if (to <= from + 0.01 || notes.some((c) => /stepped up to Um|next class|上一级|下一级|自动提高到/.test(c))) return null;
   return en
     ? `For this duty, stepped up to Um ${to} kV from ${from} kV.`
     : `按本工况要求，开关设备电压已从 ${from} kV 上调至 ${to} kV。`;
@@ -1711,6 +1694,11 @@ function cliNotes(
     notes.push(en
       ? `${unused} does not apply to this phase or regulation arrangement and was not checked. Verify the winding diagram.`
       : `当前相数或调压方式不适用 ${unused}，未校验这些耐压值，请核对绕组接线图。`);
+  }
+  if (args.bankPhases) {
+    notes.push(en
+      ? "Each single-phase transformer takes its own switch; a bank of three needs three."
+      : "单相变压器每台配一只开关，三台一组共需 3 只。");
   }
   const duty = cliDuty(args);
   if (duty?.ok && duty.ruleUmKv != null && catalogueClassOfUm(duty.umKv) < duty.ruleUmKv - 0.01) {
@@ -1746,8 +1734,51 @@ function noTypeHint(args: CliArgs | undefined, en: boolean): string | null {
   return null;
 }
 
+/**
+ * A loaded tertiary shifts the common-winding current of a neutral tap: only
+ * the maker's own maximum sizes it. Every entry asks here (#174).
+ */
+export function tertiaryNeedsCurrent(args: CliArgs): boolean {
+  return !!args.tertiaryLoaded && args.kind === "auto" && !!args.mva && cliTapPoint(args) === "neutral" && !(args.osImax && args.osImax > 0);
+}
+
+export const TERTIARY_NOTE = {
+  zh: "第三绕组带载，请提供厂家确认的各档最大通过电流后再选型。",
+  en: "The tertiary carries load. Obtain the manufacturer's maximum through-current over all taps before selecting.",
+};
+
+/**
+ * A line that gives one single-phase unit's MVA beside a typed total that is
+ * not three times it (#173): 100 typed beside "100 MVA single-phase" sized
+ * the switch on a third of the current. Null when they agree.
+ */
+export function unitMvaClash(args: CliArgs): { zh: string; en: string } | null {
+  const unit = args.line?.phases === "I" && !args.line.assumed.includes("mva") ? args.line.mva : null;
+  if (!unit || !args.mva || !args.typed?.has("--mva")) return null;
+  const bank = +(3 * unit).toFixed(3);
+  if (Math.abs(args.mva - bank) <= bank * 0.02) return null;
+  return {
+    zh: `招标行是单台 ${unit} MVA，三相组共 ${bank} MVA，另填的总容量却是 ${args.mva} MVA，请核对容量。`,
+    en: `The line gives ${unit} MVA per single-phase unit, ${bank} MVA for the bank, but the total entered is ${args.mva} MVA; verify the capacity.`,
+  };
+}
+
+/** A stated current or step voltage far off the calculated one holds the type, as on the page (#169). */
+function selectUnlessHeld(input: SelectInput, args?: CliArgs): SelectOutput & { held?: true } {
+  const why = args && (tertiaryNeedsCurrent(args) ? TERTIARY_NOTE : unitMvaClash(args));
+  if (why) return { ok: false, held: true, results: [], errorsEn: [why.en], errorsZh: [why.zh] };
+  if (args && !args.octc && args.mva && (args.osImax || args.ust)) {
+    const base = cliDuty({ ...args, osImax: undefined, ust: undefined });
+    if (base?.ok && conflictingDuty(base, args.osImax, args.ust, args.given.has("stepPct"), args.kind === "auto")) {
+      const note = conflictNote(base, args.osImax, args.ust);
+      return { ok: false, held: true, results: [], errorsEn: [note.en], errorsZh: [note.zh] };
+    }
+  }
+  return selectOltc(input, true);
+}
+
 export function formatCliText(input: SelectInput, args?: CliArgs): string {
-  const out = selectOltc(input);
+  const out = selectUnlessHeld(input, args);
   const en = args?.lang === "en";
   if (!out.ok || !out.results.length) {
     const hint = noTypeHint(args, en);
@@ -1831,7 +1862,7 @@ function otherNameLine(model: string, naming: Naming, en: boolean): string[] {
 }
 
 export function formatCliJson(input: SelectInput, args?: CliArgs): string {
-  const out = selectOltc(input);
+  const out = selectUnlessHeld(input, args);
   const primary = out.results[0] ?? null;
   // Same gate as the text output.
   if (primary && !commercialTypeExists(primary.model)) {
@@ -1908,6 +1939,7 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
             actualUmKv: d.actualUmKv,
             umKv: d.umKv,
             umRule: d.umRule,
+            ...(d.earthFromTests ? { earthFromTests: d.earthFromTests } : {}),
             umAssumed: d.umAssumed,
             ...(d.common
               ? {
@@ -1924,7 +1956,7 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
         : null;
     })(),
     formulas: formulaLines(dutyJ, input, primary, en),
-    umChoices: args && dutyJ ? umChoicesFor(args, input).map((c) => ({ ...c, model: c.model ? nm(c.model) : null })) : [],
+    umChoices: args && dutyJ && !out.held ? umChoicesFor(args, input).map((c) => ({ ...c, model: c.model ? nm(c.model) : null })) : [],
     assumptions: args
       ? assumptionsFromArgs(args, primary?.seriesCode).map((a) => (en ? assumptionEn(a) : a))
       : [],

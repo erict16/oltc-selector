@@ -993,20 +993,6 @@ export const tailwind = css`
     outline-color: var(--color-accent);
   }
 
-  @media not all and (width >= 40rem) {
-    .max-sm\:sr-only {
-      clip-path: inset(50%);
-      white-space: nowrap;
-      border-width: 0;
-      width: 1px;
-      height: 1px;
-      margin: -1px;
-      padding: 0;
-      position: absolute;
-      overflow: hidden;
-    }
-  }
-
   @media (width >= 40rem) {
     .sm\:not-sr-only {
       clip-path: none;

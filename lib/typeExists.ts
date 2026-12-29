@@ -2,10 +2,12 @@ import {
   iiiTypeAllowsConnection,
   SERIES,
   wslAcrossTapWithstand,
+  cageHoldsRing,
   wslOperatingPositions,
   wslPhaseBWithstand,
 } from "./catalog";
 import { compactTypeKey, listRowExists, resolveOctcListKey } from "./listIndex";
+import { wsgContacts } from "./octcRules";
 import { parseTypeString } from "./parseType";
 import { toExport } from "./domesticModel";
 import type { PhaseCode, SelectorSize, SeriesDef } from "./types";
@@ -35,6 +37,9 @@ export function commercialTypeExists(
     SERIES.find((row) => row.code === family);
   if (!s) return false;
   if (s.code !== family) return false;
+  // One unit, or one per phase: 0x, 9x and 2x of a three-phase unit are no type (#176).
+  if (parsed.unitCount < 1 || parsed.unitCount > 3) return false;
+  if (s.dutyKind !== "octc" && parsed.phases !== "I" && parsed.unitCount !== 1) return false;
 
   if (s.dutyKind === "octc") {
     // WSG has no 2025-list sheet — catalogue axes only.
@@ -42,12 +47,10 @@ export function commercialTypeExists(
       const i = s.currents.III?.includes(parsed.currentA) ||
         s.currents.II?.includes(parsed.currentA) ||
         s.currents.I?.includes(parsed.currentA);
-      // 2026-11-04: quoted / engine romans and contacts only (no WSGVIII, no 12x12).
-      const roman = ["II", "IV", "V"].includes(parsed.phases);
-      const contact = parsed.tapCode === "4x5" || parsed.tapCode === "6x5";
+      // Wiring and contact go together (#165): no WSGIV-…-4x5, no WSGVIII.
+      const contact = wsgContacts(parsed.phases, parsed.connection || "D").includes(parsed.tapCode);
       return Boolean(
         i &&
-          roman &&
           contact &&
           s.umKv.some((u) => u === parsed.umKv),
       );
@@ -62,6 +65,7 @@ export function commercialTypeExists(
   if (/[WG]$/.test(parsed.tapCode)) {
     const diagram = /^(10|12|14|16|18)(\d{2})([13])[WG]$/.exec(parsed.tapCode);
     if (!diagram) return false;
+    if (s.pitches && !s.pitches.includes(Number(diagram[1]))) return false;
     const positions = Number(diagram[2]);
     // Keep the documented SDZV sale outside the regular 27-position range (sdzv.test).
     const soldException = toExport(model) === "SDZVIII-1000Y/72.5B-18353W";
@@ -70,11 +74,18 @@ export function commercialTypeExists(
   } else if (s.id !== "cvt" && s.id !== "cz" && s.id !== "hwdk") {
     const linear = /^(10|12|14|16|18)(\d{2})0$/.exec(parsed.tapCode);
     if (!linear || Number(linear[2]) < 2 || Number(linear[2]) > s.maxPositionsLinear) return false;
+    // One contact per position, on a contact count the family has (#166).
+    if (Number(linear[2]) > Number(linear[1])) return false;
+    if (s.pitches && !s.pitches.includes(Number(linear[1]))) return false;
   }
   const phase = parsed.phases as PhaseCode;
   const allowedI = s.currents[phase];
   if (!allowedI?.includes(parsed.currentA)) return false;
   if (!s.umKv.some((u) => u === parsed.umKv)) return false;
+  if (s.highUm && parsed.umKv > s.highUm.aboveKv &&
+      !(s.highUm.phases.includes(phase) && s.highUm.currents.includes(parsed.currentA))) return false;
+
+  if (!madeAt(s, parsed.currentA, parsed.umKv, Number(parsed.tapCode.slice(-2)))) return false;
 
   if (COMPOUND_NO_GRADE.has(s.id) && parsed.selectorSize) return false;
   if (s.id === "cv2" && parsed.currentA === 500) return false;
@@ -103,6 +114,26 @@ export function commercialTypeExists(
     if (II_OMITS_CONNECTION.has(s.id) && parsed.connection) return false;
   }
   return true;
+}
+
+/**
+ * A three-phase type written without Y or D where the family makes both: the
+ * two complete types it may stand for (#176). Null when the string is complete.
+ */
+export function openConnection(model: string): [string, string] | null {
+  const type = toExport(model.trim());
+  const p = parseTypeString(type);
+  const s = p && SERIES.find((row) => row.code === p.family);
+  if (!p || !s || s.dutyKind === "octc" || p.phases !== "III" || p.connection) return null;
+  if (!iiiTypeAllowsConnection(s, "III", "Y") || !iiiTypeAllowsConnection(s, "III", "D")) return null;
+  const at = (c: string) => type.replace(/(III-\d+)(?=[/-])/i, `$1${c}`);
+  return [at("Y"), at("D")];
+}
+
+/** A current made only up to some Um and positions (CZ 600 A). */
+export function madeAt(s: SeriesDef, current: number, um: number, positions: number): boolean {
+  const only = s.onlyUpTo?.[current];
+  return !only || (um <= only.umKv + 0.1 && positions <= only.positions);
 }
 
 export function phaseConnectionLegal(
@@ -152,6 +183,7 @@ function wslBrochureTypeExists(model: string): boolean {
   const sz = parsed.selectorSize as SelectorSize;
   if (!["A", "B", "D", "E"].includes(sz)) return false;
   const pos = wslOperatingPositions(tap);
+  if (!cageHoldsRing(sz, tap)) return false;
   if (!wslAcrossTapWithstand(sz, pos, parsed.umKv, parsed.currentA, parsed.phases)) return false;
   if (parsed.family === "WSL") {
     const conn = parsed.connection === "D" ? "D" : "Y";
