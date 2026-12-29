@@ -146,6 +146,41 @@ describe("F2 WSG covers its positions and quoted romans only", () => {
   });
 });
 
+describe("#165 WSG: each wiring has its own contact, and 6x5 is five positions", () => {
+  const drum = { preferStructure: "drum", connection: "D", throughCurrentA: 800 } as const;
+  const wsg = (o: Parameters<typeof run>[0]) => run({ ...drum, ...o }).results.filter((r) => r.seriesId === "wsg");
+  it.each([
+    ["II", 5, "WSGII-800D/40.5-4x5A", 5],
+    ["IV", 5, "WSGIV-800D/40.5-5x5A", 5],
+    ["V", 5, "WSGV-800D/40.5-6x5A", 5],
+    ["II", 6, "WSGII-800D/40.5-5x7A", 7],
+    ["II", 7, "WSGII-800D/40.5-5x7A", 7],
+  ] as const)("%s, %i positions → %s", (octcSeries, positions, model, reach) => {
+    const [first] = wsg({ octcSeries, positions });
+    expect([first!.model, first!.positions]).toEqual([model, reach]);
+    expect(commercialTypeExists(model)).toBe(true);
+  });
+  it.each(["IV", "V"] as const)("%s has no six-position drum", (octcSeries) => {
+    const out = run({ ...drum, octcSeries, positions: 6 });
+    expect(out.ok).toBe(false);
+    expect(out.errorsZh.join("")).toBe(`6 个工作位置超出无载鼓式所有系列（最多 5，WSG${octcSeries}）。`);
+    // WDG V on Y: 6x5 is five positions there too.
+    expect(run({ ...drum, connection: "Y", octcSeries, positions: 6 }).ok).toBe(false);
+  });
+  it("a typed contact of another wiring is refused, on its own it names the wiring", () => {
+    expect(wsg({ octcSeries: "IV", positions: 5, octcContact: "4x5" })).toEqual([]);
+    expect(wsg({ octcSeries: "II", positions: 5, octcContact: "6x5" })).toEqual([]);
+    expect(run({ ...drum, octcSeries: "II", positions: 5, octcContact: "6x5" }).errorsZh).toEqual(["WSG 的 II 接线没有 6x5 触头，样本为 4x5 / 5x7。"]);
+    expect(wsg({ positions: 5, octcContact: "6x5" })[0]!.model).toBe("WSGV-800D/40.5-6x5A");
+    expect(wsg({ positions: 5, octcContact: "5x5" })[0]!.model).toBe("WSGIV-800D/40.5-5x5A");
+  });
+  it("mixed strings do not exist; 5x7 is delta only", () => {
+    for (const t of ["WSGIV-800D/40.5-4x5A", "WSGV-800D/40.5-4x5A", "WSGIV-800D/40.5-6x5A", "WSGII-800D/40.5-6x5A", "WSGII-800Y/40.5-5x7A"]) {
+      expect(commercialTypeExists(t)).toBe(false);
+    }
+  });
+});
+
 describe("F3 cage lock on a 35 kV class winding", () => {
   it("40 MVA / 38.5 kV ±2 cage → WSLIV-800Y/72.5-6x5A", () => {
     expect(
@@ -281,7 +316,7 @@ describe("F10 auto wiring reaches the engine", () => {
     expect(cliFirst(["--octc", "--mva", "40", "--kv", "38.5", "--pm", "2", "--step-pct", "2.5", "--tap", "line", "--winding", "delta", "--structure", "drum"])).toBe(
       "WSGII-600D/40.5-4x5A",
     );
-    expect(models({ ...d, octcSeries: "IV" })[0]).toBe("WSGIV-600D/40.5-4x5A");
+    expect(models({ ...d, octcSeries: "IV" })[0]).toBe("WSGIV-600D/40.5-5x5A");
   });
 });
 

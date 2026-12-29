@@ -6,6 +6,7 @@ import {
   wslPhaseBWithstand,
 } from "./catalog";
 import { compactTypeKey, listRowExists, resolveOctcListKey } from "./listIndex";
+import { wsgContacts } from "./octcRules";
 import { parseTypeString } from "./parseType";
 import { toExport } from "./domesticModel";
 import type { PhaseCode, SelectorSize, SeriesDef } from "./types";
@@ -42,12 +43,10 @@ export function commercialTypeExists(
       const i = s.currents.III?.includes(parsed.currentA) ||
         s.currents.II?.includes(parsed.currentA) ||
         s.currents.I?.includes(parsed.currentA);
-      // 2026-11-04: quoted / engine romans and contacts only (no WSGVIII, no 12x12).
-      const roman = ["II", "IV", "V"].includes(parsed.phases);
-      const contact = parsed.tapCode === "4x5" || parsed.tapCode === "6x5";
+      // Wiring and contact go together (#165): no WSGIV-…-4x5, no WSGVIII.
+      const contact = wsgContacts(parsed.phases, parsed.connection || "D").includes(parsed.tapCode);
       return Boolean(
         i &&
-          roman &&
           contact &&
           s.umKv.some((u) => u === parsed.umKv),
       );

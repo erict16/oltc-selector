@@ -102,7 +102,7 @@ describe("off-circuit panel constraints", () => {
     const duty = { ...cage, structure: "auto", contact: "6x5B", across_li: 150 } as const;
     expect(runSelect(duty)).toMatchObject({ ok: true, modelExport: "WSLIV-600Y/72.5-6x5B" });
     expect(panel(duty).modelExport).toBe(runSelect(duty).modelExport);
-    expect(explainType("WSGIV-800Y/40.5-6x5A", "en", { ...duty, um: 40.5 }).review)
+    expect(explainType("WSGV-800Y/40.5-6x5A", "en", { ...duty, um: 40.5 }).review)
       .toMatchObject({ configurationFits: false });
   });
   it("never replaces a stated seven-position duty with the five contacts available", () => {

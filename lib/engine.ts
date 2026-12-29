@@ -37,6 +37,8 @@ import {
   fixedCageFor,
   octcContactCode,
   octcContactPositions,
+  wsgContacts,
+  wsgMaxPositions,
   octcPositionsAsked,
   octcRoman,
   octcSizeLetter,
@@ -481,7 +483,11 @@ const LIMIT_AXES: LimitAxis[] = ["um", "current", "positions", "ust", "kva"];
 
 /** Mounting + arc medium words for a no-result line (noteI18n translates them). */
 function limitScope(input: SelectInput): { en: string; zh: string } {
-  if (input.dutyKind === "octc") return { en: "OCTC", zh: "无载" };
+  if (input.dutyKind === "octc") {
+    if (input.preferStructure === "drum") return { en: "drum OCTC", zh: "无载鼓式" };
+    if (input.preferStructure === "cage") return { en: "cage OCTC", zh: "无载笼式" };
+    return { en: "OCTC", zh: "无载" };
+  }
   if (input.mounting === "dry_type") return { en: "dry-type", zh: "干式" };
   if (input.mounting === "reactor") return { en: "reactor", zh: "电抗式" };
   const on =
@@ -540,8 +546,10 @@ function familyMiss(s: SeriesDef, input: SelectInput, tap: TapFields): FamilyMis
   if (octc) {
     let pos = input.positions;
     if (input.plusMinusSteps != null && input.plusMinusSteps > 0) pos = 2 * input.plusMinusSteps + 1;
-    if (pos != null && pos > s.maxPositionsLinear) {
-      blocks.push({ axis: "positions", need: pos, limit: s.maxPositionsLinear, label: s.code });
+    const wsg = s.id === "wsg" ? wsgMaxPositions(input) : null;
+    const most = wsg?.positions ?? s.maxPositionsLinear;
+    if (pos != null && pos > most) {
+      blocks.push({ axis: "positions", need: pos, limit: most, label: wsg ? `${s.code}${wsg.roman}` : s.code });
     }
   } else {
     const maxPos =
@@ -691,7 +699,7 @@ function noFitReasons(
       const label =
         ax === "current" || ax === "kva"
           ? ceiling.label
-          : [...new Set(blocks.filter((x) => x.b.limit === ceiling.limit).map((x) => x.m.s.code))]
+          : [...new Set(blocks.filter((x) => x.b.limit === ceiling.limit).map((x) => ax === "positions" ? x.b.label : x.m.s.code))]
               .slice(0, 3)
               .join("/");
       const line = everyFamilyLine({ ...ceiling, label }, scope, pitch);
@@ -1084,7 +1092,8 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           acrossTapShort = true;
           continue;
         }
-        let selectorSize: SelectorSize = octc
+        // On a WSG the letter is the lead arrangement, A from the middle; it is no size.
+        let selectorSize: SelectorSize = s.id === "wsg" ? "A" : octc
           ? octcSizeLetter(
               att.um,
               contact,
@@ -1567,7 +1576,9 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           regulation: input.regulation,
           changeOver: octc ? "0" : tap.changeOver,
           pitch: octc ? 0 : tap.pitch,
-          positions: octc
+          positions: s.id === "wsg"
+            ? octcContactPositions(contact)
+            : octc
             ? input.positions ??
               (input.plusMinusSteps != null && input.plusMinusSteps > 0
                 ? 2 * input.plusMinusSteps + 1
@@ -1698,6 +1709,19 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
         errorsEn: [`Contact ${hinted} covers up to ${cov} positions; ${asked} requested.`, ...(why?.en ?? [])],
         errorsZh: [`触头 ${hinted} 只覆盖 ${cov} 个工作位置，要求 ${asked} 个。`, ...(why?.zh ?? [])],
       };
+    }
+    // #165: on delta the only drum is WSG, and each wiring has its own contacts.
+    if (wantOctc && hinted && input.preferStructure === "drum" && input.connection === "D") {
+      const roman = octcRoman("D", hinted, input.octcSeries, "WSG");
+      const made = wsgContacts(roman, "D");
+      if (made.length && !made.includes(hinted)) {
+        return {
+          ok: false,
+          results: [],
+          errorsEn: [`WSG wiring ${roman} has no ${hinted} contact; the brochure gives ${made.join(" / ")}.`, ...(why?.en ?? [])],
+          errorsZh: [`WSG 的 ${roman} 接线没有 ${hinted} 触头，样本为 ${made.join(" / ")}。`, ...(why?.zh ?? [])],
+        };
+      }
     }
     // 2026-11-04 r2 ENGINE-3: WDG/WLG left by the Y/D filter used to read as
     // "Um above the highest OCTC class". Name the connection when that family

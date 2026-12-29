@@ -1022,10 +1022,10 @@ export const SERIES: SeriesDef[] = [
     usesSelectorSize: false,
     maxStepVoltageV: 10000,
     connections: ["Y", "D"],
-    // 2026-11-04: contacts are 4x5 / 6x5 only. 12 let a 6x5 stand for 7–12
-    // positions; no WSG string was ever sold.
-    maxPositionsLinear: 6,
-    maxPositionsWithChangeOver: 6,
+    // Reversing on delta reaches 7 (5×7), every other WSG contact 5
+    // (wsgContacts in lib/octcRules.ts). No WSG string was ever sold.
+    maxPositionsLinear: 7,
+    maxPositionsWithChangeOver: 7,
     defaultMdu: "CMA7",
     notesEn:
       "Drum OCTC (WG sheet). dutyKind=octc only. Wiring roman follows octcSeries (form default IV). Auto D → WSGII (quoted WSG II-800D/40.5-4x5A).",

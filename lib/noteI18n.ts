@@ -18,6 +18,8 @@ const SCOPE: Record<string, Tr> = {
   "on-tank": { vi: "ngoài thùng", es: "fuera de cuba", tr: "kazan dışı", id: "luar tangki" },
   "dry-type": { vi: "kiểu khô", es: "de tipo seco", tr: "kuru tip", id: "tipe kering" },
   reactor: { vi: "kiểu điện kháng", es: "de reactancia", tr: "reaktör tipi", id: "tipe reaktor" },
+  "drum OCTC": { vi: "không tải (OCTC) kiểu trống", es: "sin tensión (OCTC) de tambor", tr: "yüksüz (OCTC) tambur tipi", id: "tanpa beban (OCTC) tipe drum" },
+  "cage OCTC": { vi: "không tải (OCTC) kiểu lồng", es: "sin tensión (OCTC) de jaula", tr: "yüksüz (OCTC) kafes tipi", id: "tanpa beban (OCTC) tipe sangkar" },
   OCTC: { vi: "không tải (OCTC)", es: "sin tensión (OCTC)", tr: "yüksüz (OCTC)", id: "tanpa beban (OCTC)" },
 };
 const SCOPE_RE = Object.keys(SCOPE)
@@ -721,6 +723,15 @@ const RULES: Rule[] = [
       es: `La corriente de ${m[1]} A supera la mayor nominal ${sc(m[2]).es} (${m[3]} A, ${m[4]}).`,
       tr: `${m[1]} A akım, en büyük ${sc(m[2]).tr} anma değerinin üzerinde (${m[3]} A, ${m[4]}).`,
       id: `Arus ${m[1]} A di atas rating ${sc(m[2]).id} terbesar (${m[3]} A, ${m[4]}).`,
+    }),
+  ],
+  [
+    /^WSG wiring (\S+) has no (\S+) contact; the brochure gives (.+)\.$/,
+    (m) => ({
+      vi: `WSG sơ đồ ${m[1]} không có tiếp điểm ${m[2]}; tài liệu cho ${m[3]}.`,
+      es: `WSG con conexión ${m[1]} no tiene contacto ${m[2]}; el catálogo da ${m[3]}.`,
+      tr: `WSG ${m[1]} bağlantısında ${m[2]} kontağı yok; katalogda ${m[3]} var.`,
+      id: `WSG sambungan ${m[1]} tidak punya kontak ${m[2]}; brosur memberi ${m[3]}.`,
     }),
   ],
   [

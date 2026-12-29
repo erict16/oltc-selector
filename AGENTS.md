@@ -59,6 +59,7 @@ TypeScript only (2026-12-21 Eric: 全部整理进 TypeScript): no `.css`, `.js` 
 ## Types
 
 - Emit only a type that exists in the brochure / catalogue list (`lib/typeExists.ts`; WSL/WDL catalogue keys in `lib/listIndex.ts`, plus WSL brochure Table 1 & Table 3 cage/insulation rules). Not "always 3×": `CM2III-500D` does not exist (CM2 III is Y); `3xCM2I-…` covers delta because that single-phase type exists. `CV2III-…D` and `HWVIII-…D` exist. 3× I and CM2/CM/CMD II omit Y/D after the current. CV2 has no II. SHZVG: III Y only (catalogue notes). SDZV: Ust 6000 V, III 400/600/1000, I 400/600/1000/1600/2400, positions 14/27; no III D, no II, no I-1200/1500, no III-1300.
+- **Drum contacts** (#165, brochure HM0.154.6001): the code is pitch × positions, so 6x5 has 5 positions, 5x7 and 8x7 have 7. WSG: II 4x5 (5x7 on delta), IV 5x5, V 6x5, always A (`wsgContacts` in `lib/octcRules.ts`).
 - Tap codes: `P = 2 × (±N) + mid` (brochure Fig. 3-3, `lib/tapCode.ts`). Never invent one. `10193W` = 19 mechanical / 17 transformer positions.
 - **Names** (#110): the engine uses export codes (CM2, CV2, SHZVG). CLI and MCP give both (`domesticCode` in `lib/catalog.ts`): second line 出口型号：…, JSON `modelDomestic` / `modelExport`. The CLI puts domestic first; `--naming export` swaps the order. The web page and the MCP pick by language: Chinese domestic first (国内（出口型号 …）), English export first. Never ask domestic or export.
 

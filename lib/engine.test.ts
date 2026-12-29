@@ -1433,7 +1433,8 @@ describe("OCTC / WSL (dutyKind=octc)", () => {
   it("octcRoman: explicit series is independent of Y/D and contact", () => {
     expect(octcRoman("D", "6x5")).toBe("IV");
     expect(octcRoman("Y", "6x5")).toBe("IV");
-    expect(octcRoman("D", "6x5", "auto", "WSG")).toBe("II");
+    expect(octcRoman("D", undefined, "auto", "WSG")).toBe("II");
+    expect(octcRoman("D", "6x5", "auto", "WSG")).toBe("V");
     expect(octcRoman("D", "6x5", "V")).toBe("V");
     expect(octcRoman("Y", "5x2", "IV")).toBe("IV");
     expect(octcRoman("D", "6x5", "VII")).toBe("VII");

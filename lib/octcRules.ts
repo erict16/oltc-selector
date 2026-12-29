@@ -34,10 +34,39 @@ export function normOctcContact(raw: string | undefined): string {
   return `${Number(m[1])}x${Number(m[2])}`;
 }
 
-/** Positions a DETC contact covers: the first number; 4x5 / 5x5 / 4x2 / 5x2 cover 5. */
+/**
+ * WSG A type, drum brochure HM0.154.6001 Appendix 10–12 and the 2021 Chinese
+ * edition: each wiring has its own contacts, least positions first. The first
+ * number is the contact pitch, the second the operating positions (Fig. 1).
+ * 5×7 is listed on delta only. #165: IV and V used to come out as 4×5.
+ */
+const WSG_CONTACTS: Partial<Record<OctcSeriesRoman, readonly string[]>> = {
+  II: ["4x5", "5x7"],
+  IV: ["5x5"],
+  V: ["6x5"],
+};
+
+/** The contacts a WSG is made with on this wiring and connection. */
+export function wsgContacts(roman: string, connection: string): readonly string[] {
+  const all = WSG_CONTACTS[roman as OctcSeriesRoman] ?? [];
+  return connection === "D" ? all : all.filter((c) => c !== "5x7");
+}
+
+/** The most positions a WSG reaches on the wiring and connection asked for. */
+export function wsgMaxPositions(input: SelectInput): { roman: OctcSeriesRoman; positions: number } {
+  const conn = input.connection === "D" ? "D" : "Y";
+  const roman = octcRoman(conn, input.octcContact, input.octcSeries, "WSG");
+  return { roman, positions: Math.max(0, ...wsgContacts(roman, conn).map(octcContactPositions)) };
+}
+
+/**
+ * Positions a drum contact covers: pitch × positions, so 6×5 is 5 and 8×7 is 7
+ * (#165: 6×5 used to count as 6). 4×2 / 5×2 are the VIII rows, sold for 5.
+ */
 export function octcContactPositions(contact: string): number {
   const c = normOctcContact(contact);
-  if (c === "4x5" || c === "5x5" || c === "4x2" || c === "5x2") return 5;
+  if (["4x5", "5x5", "6x5", "4x2", "5x2"].includes(c)) return 5;
+  if (c === "5x7" || c === "8x7") return 7;
   return Number(c.split("x")[0]) || 0;
 }
 
@@ -71,13 +100,10 @@ export function octcContactCode(
   // 2026-11-04: drum contacts must cover the positions; "" = no type. A 6x5
   // used to stand for 7–12 positions and a 12x12 hint made WSGVII strings.
   if (seriesId === "wsg") {
-    if (pos != null && pos > 6) return "";
-    // A typed contact must cover the positions too (4x5 → 5, 6x5 → 6).
-    if (hinted === "4x5") return pos == null || pos <= 5 ? hinted : "";
-    if (hinted === "6x5") return hinted;
-    if (hinted) return "";
-    if (pos == null || pos <= 5) return "4x5";
-    return "6x5";
+    const conn = input.connection === "D" ? "D" : "Y";
+    // A typed contact must be made on this wiring and cover the positions too.
+    return wsgContacts(octcRoman(conn, hinted, input.octcSeries, "WSG"), conn)
+      .find((c) => (!hinted || c === hinted) && octcContactPositions(c) >= (pos ?? 0)) ?? "";
   }
   if (seriesId === "wdg" || seriesId === "wlg") {
     const roman = input.octcSeries ?? "auto";
@@ -90,7 +116,7 @@ export function octcContactCode(
         drum = "4x2";
       }
     } else if (roman === "V" || hintRoman) {
-      if (pos == null || pos <= 6) drum = "6x5";
+      if (pos == null || pos <= 5) drum = "6x5";
     } else if (roman === "auto" || roman === "IV") {
       if (pos == null || pos <= 5) drum = "5x5";
     }
@@ -162,7 +188,11 @@ export function octcRoman(
   // r3 ENGINE-9: the sold drum rows tie the contact to the roman.
   if (familyCode === "WDG" && c === "6x5") return "V";
   if (familyCode === "WLG" && c === "4x2") return "VIII";
-  if (familyCode === "WSG" && connection === "D") return "II";
+  if (familyCode === "WSG") {
+    // The contact settles it, else delta is the quoted reversing row (#165).
+    const own = (["II", "IV", "V"] as const).find((r) => WSG_CONTACTS[r]!.includes(c));
+    return own ?? (connection === "D" ? "II" : "IV");
+  }
   return "IV";
 }
 

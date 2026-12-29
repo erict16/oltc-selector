@@ -86,7 +86,7 @@ describe("off-circuit duty review", () => {
     const drum = { octc: true, iu: 799, um: 40.5, conn: "D", structure: "drum", series: "II", pos: 5, earth_li: 200 } as const;
     const type = "WSGII-800D/40.5-4x5A";
     expect(explainType("3xWDGV-800/40.5-6x5B")).toMatchObject({
-      wiring: "V", tapCodeParts: { operatingPositions: 6 },
+      wiring: "V", tapCodeParts: { operatingPositions: 5 },
     });
     expect(explainType(type, "en", drum)).toMatchObject({ review: {
       checks: expect.arrayContaining([{ key: "LI", required: 200, limit: 200, pass: true }]),
