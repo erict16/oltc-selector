@@ -87,6 +87,14 @@ describe("release notes", () => {
     }
   });
 
+  it("every item of the newest release opens with a lead the page sets bolder", () => {
+    for (const { id } of LANG_OPTIONS) {
+      for (const line of RELEASES[id][0]!.groups.flatMap((g) => g.items)) {
+        expect(line).toMatch(id === "zh" ? /^[^：]{1,14}：/ : /^(?:(?! — ).){1,38} — /);
+      }
+    }
+  });
+
   it("keeps the Ust volt picker behind ustV == null in SelectorApp", () => {
     const src = selectorSource();
     expect(src).toContain('label={t(lang, "stepPercent")}');

@@ -92,6 +92,7 @@ Claude Code sidebar (2026-12-18 Eric 「看 DSH 插件是怎么弄的」): `plug
     - `lowest tap` = 最负分接 (produces **maximum** current — never Spanish `corriente mínima`).
     - `off-circuit` = 无励磁 / off-circuit (never "offline").
     - Chinese `Um` = `开关设备电压` or `对地绝缘`.
+  - **Lead words** (2026-12-29 Eric missed them in 3.6.3): from 3.6.0 on every item opens with a short lead, 「小标题：」 in Chinese (≤ 14 characters) and `Lead — ` in the others (≤ 38), which the page sets bolder. A test checks the newest release.
   - **Release gate**: if the last tag already holds `APP_VERSION`, bump the patch first (`package.json`, `package-lock.json`, `lib/appVersion.ts`, the three plugin manifests, `RELEASE_META`), then run `npm run gen:activity`. Always show Eric the Chinese title + items for sign-off and never push the `v…` tag until he approves. Notes before 3.0.0 stay as written.
 - **Git commits (atomic, 2026-12-25 Eric)**: commit each coherent, verified unit of work separately (`fix:`, `feat:`, `refactor:`, `docs:`, then the `x.y.z` release commit) as soon as its tests pass. Never accumulate unrelated engine fixes, UI polish, refactors, and release bumps into one giant commit.
 - **Dev server & `npm run build`** (2026-12-25 Eric): `npm run build` overwrites `.next/` and breaks a running `npm run dev`. Whenever Eric is previewing `localhost:3000`, stop `next dev` before `npm run build` and **always restart `npm run dev` right after** before replying.
