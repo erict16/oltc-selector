@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { runCli } from "./cli";
 import { commitSafetyK, patchInput, pickRatingEntry, setCurrentBasis } from "./formEdits";
-import { INITIAL_FORM, formSelectInput, type FormState } from "./formState";
+import { INITIAL_FORM, pickKind, pickSingleUnit, formSelectInput, type FormState } from "./formState";
 import { decodeForm, encodeForm } from "./formUrl";
 import { explainType, runSelect, selectArgv } from "./mcp";
 import { deriveDuty, type TransformerSpec } from "./transformer";
@@ -106,7 +106,23 @@ describe("选型方式 as one choice", () => {
     const typed = patchInput(pickRatingEntry(INITIAL_FORM, "lowest_tap"), "throughCurrentA", 437);
     expect(amps(pickRatingEntry(typed, "rated"))).toBe(437);
   });
+  it.each([
+    INITIAL_FORM, pickSingleUnit(INITIAL_FORM, true), pickKind(INITIAL_FORM, "auto"),
+    { ...INITIAL_FORM, currentBasis: "rated" as const, safetyK: 1.2 },
+  ])("converts a typed current back to MVA before k ($kind, $currentBasis, single=$singleUnit)", (form) => {
+    const current = patchInput(pickRatingEntry(form, form.currentBasis), "throughCurrentA", 437);
+    const capacity = pickRatingEntry(current, "capacity");
+    const sized = formSelectInput(decodeForm(encodeForm(capacity)).form);
+    expect(sized.ok && sized.input.throughCurrentA).toBeCloseTo(437 * form.safetyK, 5);
+    expect(amps(pickRatingEntry(capacity, form.currentBasis))).toBe(437);
+  });
+  it("does not substitute the old MVA when current cannot be converted", () => {
+    const current = pickRatingEntry(INITIAL_FORM, "lowest_tap");
+    expect(pickRatingEntry({ ...current, osImaxA: 160 }, "capacity").transformerMva).toBe(0);
+    expect(pickRatingEntry(patchInput(current, "throughCurrentA", 0), "capacity").transformerMva).toBe(0);
+  });
   it("goes back to the capacity", () => {
+    expect(pickRatingEntry(pickRatingEntry(INITIAL_FORM, "lowest_tap"), "capacity").transformerMva).toBe(25);
     expect(pickRatingEntry(pickRatingEntry(INITIAL_FORM, "lowest_tap"), "capacity").currentMode).toBe("capacity");
   });
 });

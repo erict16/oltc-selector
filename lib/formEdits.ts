@@ -185,10 +185,22 @@ export type RatingEntry = "capacity" | CurrentBasis;
  * the new basis; a typed one stays as typed.
  */
 export function pickRatingEntry(f: FormState, entry: RatingEntry): FormState {
-  if (entry === "capacity") return setCurrentEntry(f, "capacity");
+  if (entry === "capacity" && f.currentMode === "capacity") return f;
   const byCapacity: FormState = { ...f, currentMode: "capacity" };
   const a = f.voltageMode === "winding" ? capacityBasisA(byCapacity) : null;
   const carried = a != null && f.input.throughCurrentA === Math.round(a * 10) / 10;
+  if (entry === "capacity") {
+    const next = setCurrentEntry(f, "capacity");
+    if (carried) return next; // Keep the original MVA despite rounding the displayed amps.
+    // The basis current is proportional to MVA, before k. Let the same winding,
+    // tap and single-unit rules supply the ratio. A fixed OS current has no inverse.
+    const fixed = f.currentBasis === "lowest_tap" && f.osImaxA > 0;
+    const perMva = !fixed && f.voltageMode === "winding"
+      ? capacityBasisA({ ...next, transformerMva: 1 }) : null;
+    const mva = perMva && f.input.throughCurrentA > 0 ? f.input.throughCurrentA / perMva : 0;
+    // Use the link's precision without nudging an exact catalogue current above its limit.
+    return { ...next, transformerMva: Math.floor(mva * 1e8) / 1e8 };
+  }
   const from = carried ? byCapacity : f;
   return setCurrentEntry(setCurrentBasis(from, entry), "current");
 }
