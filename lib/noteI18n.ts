@@ -102,6 +102,15 @@ const RULES: Rule[] = [
     }),
   ],
   [
+    /^Selector grade (\S+) is not made at Um ([\d.]+) kV; grade (\S+) selected\.$/,
+    ([, from, um, to]) => ({
+      vi: `Um ${um} kV không có cấp bộ chọn ${from}; đã chọn cấp ${to}.`,
+      es: `No existe la clase de selector ${from} para Um ${um} kV; se seleccionó la clase ${to}.`,
+      tr: `Um ${um} kV için ${from} seçici sınıfı yok; ${to} sınıfı seçildi.`,
+      id: `Um ${um} kV tidak memiliki kelas selektor ${from}; kelas ${to} dipilih.`,
+    }),
+  ],
+  [
     /^Selector grade automatically raised from (\S+) to (\S+) to meet the insulation requirements\.$/,
     (m) => ({
       vi: `Cấp bộ chọn đã tự động nâng từ ${m[1]} lên ${m[2]} để đáp ứng yêu cầu cách điện.`,

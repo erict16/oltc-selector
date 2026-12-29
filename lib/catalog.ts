@@ -143,6 +143,11 @@ const SELECTOR_SIZES_BY_UM: Record<number, SelectorSize[]> = {
   363: ["DE"],
 };
 
+/** The selector sizes made at this Um; all of them while the Um is open. */
+export const selectorSizesForUm = (um: number): SelectorSize[] => [
+  ...(SELECTOR_SIZES_BY_UM[um] ?? (["B", "C", "D", "DE"] as const)),
+];
+
 /** Rank selector sizes weakest → strongest */
 export const SIZE_ORDER: SelectorSize[] = ["B", "C", "D", "DE"];
 

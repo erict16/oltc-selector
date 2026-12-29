@@ -1,5 +1,5 @@
 import { coversAcrossTap, defaultSelectorSizeForUm, earthInsulationFor, minFamilyEarthUm,
-  resolveSelectorSize, SIZE_ORDER, type InternalNeed } from "./catalog";
+  resolveSelectorSize, selectorSizesForUm, SIZE_ORDER, type InternalNeed } from "./catalog";
 import { applicable, distances, missingEarth } from "./insulationReview";
 import { isOctcSeries } from "./octcRules";
 import type { PhaseCode, SelectInput, SelectorSize, SeriesDef } from "./types";
@@ -154,7 +154,11 @@ export function gradeCautions(input: SelectInput, um: number,
   const { gradePick, classBump, trBump, umDefault } = grade;
   const cautionsEn: string[] = [];
   const cautionsZh: string[] = [];
-  if (gradePick?.raisedFrom) {
+  // No withstand asked for more: this Um simply has no such size (363 kV is DE only).
+  if (gradePick?.raisedFrom && !selectorSizesForUm(um).includes(gradePick.raisedFrom)) {
+    cautionsEn.push(`Selector grade ${gradePick.raisedFrom} is not made at Um ${um} kV; grade ${selectorSize} selected.`);
+    cautionsZh.push(`开关设备电压 ${um} kV 没有 ${gradePick.raisedFrom} 级选择器，已自动按 ${selectorSize} 级选。`);
+  } else if (gradePick?.raisedFrom) {
     cautionsEn.push(
       `Selector grade automatically raised from ${gradePick.raisedFrom} to ${selectorSize} to meet the insulation requirements.`,
     );
