@@ -561,14 +561,18 @@ export function readSelectorPanel(
 }
 
 /** Neither plugin should open a panel that recommends a different contact. */
+const checksStep = (r: Record<string, unknown>): boolean =>
+  !!(r.review as { checks?: { key: string }[] } | undefined)?.checks?.some((c) => c.key === "V");
+
 export function selectionPanelHash(args: SelectArgs, result: Record<string, unknown>): string {
   if (result.ok === false) return "";
   const web = webHashFromArgv(selectArgv(args));
-  if (web && args.octc && args.contact) {
-    const panel = readSelectorPanel({ web }, { includeUpdateCheck: false });
-    if (!panel.ok || panel.modelExport !== result.modelExport) return "";
-  }
-  return web;
+  if (!web) return "";
+  // The page must give the same type from the same known values (#172): no link
+  // rather than a page that works out a step voltage nobody stated.
+  const panel = readSelectorPanel({ web }, { includeUpdateCheck: false });
+  if (!panel.ok || panel.modelExport !== result.modelExport) return "";
+  return checksStep(panel) === checksStep(result) ? web : "";
 }
 
 function asResult(obj: Record<string, unknown>, structured?: Record<string, unknown>) {

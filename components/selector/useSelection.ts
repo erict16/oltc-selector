@@ -14,7 +14,7 @@ import {
   primaryIsInsurance,
   selectOltc,
 } from "@/lib/engine";
-import { formSelectInput, formSpec, refusalKey, supportsSelectorGrade, type FormState } from "@/lib/formState";
+import { formSelectInput, formSpec, isOctc, refusalKey, supportsSelectorGrade, type FormState } from "@/lib/formState";
 import { formatDataWarnings } from "@/lib/inputSanity";
 import { t, type Lang } from "@/lib/i18n";
 import { localizeNote, notesFor } from "@/lib/noteI18n";
@@ -173,14 +173,17 @@ function selectionFor(
   const prompt = show ? earthPrompt(lang, form.input) : undefined;
   const tx = insulationText(lang);
   const unresolved = rows.filter(r => r.state === "unverified" || r.state === "fail");
+  // Without a step voltage neither it nor the kVA is checked: no 裕度充足 (#172).
+  const noStep = !!primary && !isOctc(form) && !(pickedStepV > 0);
   const checkPrompt = review?.status === "outside" ? tx.fail
+    : noStep ? t(lang, "needMore")
     : unresolved.length || review?.ratingUnverified
       ? [...new Set([...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...unresolved.map(r => r.id)])].join("/") + " " + tx.unverified
       : undefined;
   const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => r.id))];
   const loose = !!primary && !checkPrompt && !prompt && hasMargin(primary);
   const roomy = new Set(alts.filter(r => {
-    if (prompt || !hasMargin(r)) return false;
+    if (prompt || noStep || !hasMargin(r)) return false;
     const alt = reviewModel(r);
     return alt && alt.status !== "outside" && !alt.ratingUnverified && !alt.insulation.some(x => x.state === "unverified");
   }).map(r => r.model));

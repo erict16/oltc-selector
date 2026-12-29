@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { runCli } from "./cli";
 import { decodeForm } from "./formUrl";
 import { formSelectInput } from "./formState";
-import { readSelectorPanel, runSelect } from "./mcp";
+import { readSelectorPanel, runSelect, selectionPanelHash } from "./mcp";
 import { commercialTypeExists } from "./typeExists";
 
 const pick = (a: Parameters<typeof runSelect>[0]) =>
@@ -113,5 +113,32 @@ describe("#171 WLG is a two-phase unit", () => {
     const r = pick({ octc: true, structure: "drum", series: "VIII", iu: 800, um: 40.5, pos: 2, conn: "Y", phases: "III" });
     expect(r.model).toBe("3xWLGVIII-800/40.5-4x2A");
     expect(r.cautions).toContain("WLG 每台为两相，台数须厂家确认。");
+  });
+});
+
+describe("#172 the page link keeps an unstated step voltage unstated", () => {
+  const cases = [40.5, 72.5, 126, 145, 252, 363].flatMap((um) => [350, 600, 1500].map((iu) => [um, iu] as const));
+  const panelOf = (a: Parameters<typeof runSelect>[0]) => {
+    const r = runSelect(a);
+    const web = selectionPanelHash(a, r);
+    expect(web).not.toBe("");
+    return [r, readSelectorPanel({ web, naming: a.naming, lang: a.lang }, { includeUpdateCheck: false })] as [Record<string, unknown>, Record<string, unknown>];
+  };
+  const keys = (r: Record<string, unknown>) => (r.review as { checks: { key: string }[] }).checks.map((c) => c.key);
+  it.each(cases)("Um %s kV, %i A", (um, iu) => {
+    const [r, panel] = panelOf({ iu, um, conn: "D", reg: "W", pm: 8, naming: "export", lang: "zh" });
+    expect(panel.modelExport).toBe(r.modelExport);
+    for (const x of [r, panel]) {
+      expect(keys(x)).not.toContain("V");
+      expect(keys(x)).not.toContain("kVA");
+      expect((x.cautions as string[]).join()).toContain("未给级电压");
+    }
+  });
+  it("a stated step voltage, D or Y, is checked on both sides", () => {
+    for (const conn of ["D", "Y"] as const) {
+      const [r, panel] = panelOf({ iu: 600, um: 145, conn, reg: "W", pm: 8, ust: 1650, naming: "export", lang: "zh" });
+      expect(panel.modelExport).toBe(r.modelExport);
+      for (const x of [r, panel]) expect(keys(x)).toContain("V");
+    }
   });
 });

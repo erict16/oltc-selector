@@ -4,7 +4,7 @@
  * through the page's own edit functions, the way a person would fill it.
  * `lib/cliToForm.test.ts` holds the CLI and the page to the same type.
  */
-import { cliTapPoint, parseCliArgs, type CliArgs } from "./cli";
+import { cliTapPoint, cliToSelectInput, parseCliArgs, type CliArgs } from "./cli";
 import {
   applyMid,
   commitSafetyK,
@@ -167,6 +167,11 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
         f = patchInput(editStepPct(f, 0, true), "stepVoltageV", args.ust);
       }
     }
+  }
+  // A current with no step figure: the CLI leaves Ust and kVA unchecked, so the
+  // page must not work them out from its own 1.25 % and a guessed kV (#172).
+  if (args.mva == null && args.iu != null && !args.octc && !(cliToSelectInput(args).stepVoltageV > 0)) {
+    f = editStepPct(f, 0, true);
   }
   if (args.osImax != null) f = setField(f, "osImaxA", args.osImax);
   if (args.basis === "rated") f = setCurrentBasis(f, "rated");

@@ -156,7 +156,7 @@ export function FormPanel({ lang, form, actions, sel, earthRef }: {
           {/* Only when kV and step % cannot give the step voltage. */}
           {sel.ustV == null && (sel.sized || sel.emptyKey === "needInput") ? choice("ust", t(lang, "ust"), String(input.stepVoltageV), String(init.input.stepVoltageV),
             STEP_VOLTAGE_MENU.map((m) => ({ value: String(m.value), label: currentLabel(lang, m.labelZh, m.labelEn) })),
-            (v) => actions.patch("stepVoltageV", Number(v)), `${input.stepVoltageV} V`) : null}
+            (v) => actions.patch("stepVoltageV", Number(v)), input.stepVoltageV > 0 ? `${input.stepVoltageV} V` : "—") : null}
           {kind === "two_winding" ? choice<WindingConnection>("winding", t(lang, "winding"), winding, init.winding,
             [{ value: "star", label: t(lang, "windingStar") }, { value: "delta", label: t(lang, "windingDelta") }], actions.pickWinding) : null}
           {choice<TapPoint>("tap", t(lang, "tapPoint"), tapPoint, init.tapPoint,
