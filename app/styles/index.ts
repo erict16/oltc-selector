@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 import { Features, transform } from "lightningcss";
 import { base } from "./base";
 import { docs } from "./docs";
+import { insulation } from "./insulation";
 import { plugin } from "./plugin";
 import { result } from "./result";
 import { selector } from "./selector";
@@ -20,7 +21,7 @@ import { tokens } from "./tokens";
 import { working } from "./working";
 
 /** Every sheet in cascade order, as written. */
-export const SHEETS = { tailwind, tokens, base, selector, result, working, docs, plugin };
+export const SHEETS = { tailwind, tokens, base, selector, insulation, result, working, docs, plugin };
 
 const version = (major: number, minor: number) => (major << 16) | (minor << 8);
 

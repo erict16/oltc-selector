@@ -278,7 +278,7 @@ export function SelectorApp() {
           <div className="sheet">
             <TransformerSection lang={lang} form={form} actions={actions} />
             <SwitchSection lang={lang} form={form} actions={actions} sel={sel} />
-            <InsulationSection earthRef={earthRef} lang={lang} form={form} actions={actions} model={sel.primary} />
+            <InsulationSection earthRef={earthRef} lang={lang} form={form} actions={actions} model={sel.primary} limits={sel.review?.insulation ?? []} />
           </div>
           </div>
         </form>

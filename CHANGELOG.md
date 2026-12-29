@@ -6,7 +6,7 @@
 - SV at 72.5 kV carries a caution: the brochure gives no internal insulation for it.
 - DeepSeek Harness plugin: fix `value is not lossless JSON`, which rejected every successful selection and panel read. Results left the plugin with an undefined field. `engines.dsh` also takes 0.4.x (tested on 0.4.0-rc.1).
 - Form: three groups. Transformer (now with capacity / current), Tap changer (on-load / off-circuit and phases first, then tapping, interrupter, construction, mounting) and Insulation.
-- Insulation: Um and selector grade each stand above the withstands they must hold, all always on screen. Auto names the class it used. A picked class counts when it holds the typed values; weaker classes are not offered, and a pick made before a higher value was typed gives way to Auto.
+- Insulation: Um and selector grade are scales led by Auto, with the class it came to ringed. The withstands stand beside a wiring sketch, each dimension line running into its LI / AC boxes; a box shows the limit of the switch and how much of it is used. A picked class counts when it holds the typed values; weaker classes are greyed out, and a pick made before a higher value was typed gives way to Auto.
 - Only the grades made at the selected Um are offered. Say why when a grade moves the type from compound to combined, when a type is not made at the chosen Um, and when a Um has no such grade (363 kV is DE only; it used to blame the insulation requirement).
 - Result card: name the across-tap withstand in words instead of `(a)`.
 - Withstand checks: one row per distance with LI and AC side by side, only for the values entered.
