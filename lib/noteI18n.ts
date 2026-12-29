@@ -676,6 +676,34 @@ const RULES: Rule[] = [
       id: "Parameter di luar rentang katalog (arus, Um, tegangan tap, atau jumlah posisi).",
     }),
   ],
+  // Off circuit, no row sold (engine octcGap)
+  [
+    /^No off-circuit type at Um ([\d.]+) kV fits this duty; the highest is ([\d.]+) kV\.$/,
+    (m) => ({
+      vi: `Không có kiểu OCTC ở Um ${m[1]} kV cho chế độ này; cao nhất là ${m[2]} kV.`,
+      es: `Ningún tipo OCTC con Um ${m[1]} kV sirve para este servicio; el máximo es ${m[2]} kV.`,
+      tr: `Um ${m[1]} kV için bu göreve uyan OCTC tipi yok; en yüksek ${m[2]} kV.`,
+      id: `Tidak ada tipe OCTC pada Um ${m[1]} kV untuk kondisi ini; tertinggi ${m[2]} kV.`,
+    }),
+  ],
+  [
+    /^Off-circuit types for this current at Um ([\d.]+) kV go up to (\d+) positions; (\d+) requested\.$/,
+    (m) => ({
+      vi: `Với dòng điện này ở Um ${m[1]} kV, OCTC có tối đa ${m[2]} vị trí; yêu cầu ${m[3]}.`,
+      es: `Con esta corriente y Um ${m[1]} kV, los OCTC llegan a ${m[2]} posiciones; se piden ${m[3]}.`,
+      tr: `Bu akımda ve Um ${m[1]} kV'ta OCTC en fazla ${m[2]} kademeli; istenen ${m[3]}.`,
+      id: `Untuk arus ini pada Um ${m[1]} kV, OCTC paling banyak ${m[2]} posisi; diminta ${m[3]}.`,
+    }),
+  ],
+  [
+    /^Off-circuit types with (\d+) positions at Um ([\d.]+) kV go up to (\d+) A; (\d+) A needed\.$/,
+    (m) => ({
+      vi: `OCTC ${m[1]} vị trí ở Um ${m[2]} kV có tối đa ${m[3]} A; cần ${m[4]} A.`,
+      es: `Los OCTC de ${m[1]} posiciones con Um ${m[2]} kV llegan a ${m[3]} A; se necesitan ${m[4]} A.`,
+      tr: `Um ${m[2]} kV'ta ${m[1]} kademeli OCTC en fazla ${m[3]} A; gereken ${m[4]} A.`,
+      id: `OCTC ${m[1]} posisi pada Um ${m[2]} kV paling besar ${m[3]} A; perlu ${m[4]} A.`,
+    }),
+  ],
   // No-result lines: one limit blocks every family (engine everyFamilyLine)
   [
     new RegExp(`^Um ([\\d.]+) kV is above the highest (${SCOPE_RE}) class \\(([\\d.]+) kV, (\\S+)\\)\\.$`),

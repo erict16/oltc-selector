@@ -276,13 +276,17 @@ function withOctcSeries(duty: SelectInput): SelectInput {
 
 type FormSizing =
   | { ok: true; input: SelectInput; duty: DutyBasis }
-  | { ok: false; msgKey: "kBelowOne" | "needMva" }
+  | { ok: false; msgKey: "kBelowOne" | "needMva" | "needInput" }
   | { ok: false; duty: DutyBasis; held?: true; need?: true };
+
+/** +0 / −0: a range that regulates nothing, never the ±8 of an untouched form. */
+export const noSteps = (f: FormState): boolean => !f.pm && f.tapRange == null && f.tapPlus <= 0 && f.tapMinus <= 0;
 
 /** What the page sends to the engine, or why it sends nothing. */
 export function formSelectInput(f: FormState): FormSizing {
   if (f.safetyK > 0 && f.safetyK < 1) return { ok: false, msgKey: "kBelowOne" };
   if (f.currentMode === "capacity" && !(f.transformerMva > 0)) return { ok: false, msgKey: "needMva" };
+  if (noSteps(f)) return { ok: false, msgKey: "needInput" };
   const spec = formSpec(f);
   const d = deriveDuty(spec);
   // An OS current or step voltage far off the calculated duty means a
@@ -351,7 +355,7 @@ export function refusalKey(f: FormState, r: Extract<FormSizing, { ok: false }>):
   if ("held" in r && r.held) return "checkData";
   const voltage = f.kind === "auto" ? f.hvKv > 0 && f.mvKv > 0 : f.windingRatedKv > 0;
   const load = f.currentMode === "capacity" ? f.transformerMva > 0 : f.input.throughCurrentA > 0;
-  if (!voltage || !load) return "needInput";
+  if (!voltage || !load || noSteps(f)) return "needInput";
   return "duty" in r && r.duty.outside ? "noMatch" : "checkData";
 }
 

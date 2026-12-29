@@ -521,7 +521,7 @@ export function readSelectorPanel(
       ...(includeUpdateCheck ? updateField(APP_VERSION) : {}),
     };
   }
-  const out = selectOltc(sized.input);
+  const out = selectOltc(sized.input, true);
   const best = out.results[0];
   const name = (m: string) => displayModel(m, naming);
   const dutyCautions = lang === "en" ? sized.duty.cautionsEn : sized.duty.cautionsZh;

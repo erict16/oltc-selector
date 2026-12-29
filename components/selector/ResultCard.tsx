@@ -15,7 +15,7 @@ import { TransformerSketch } from "@/components/TransformerPicker";
 import { displayModel } from "@/lib/domesticModel";
 import { useTypeNaming } from "@/lib/typeNaming";
 import { showsMinimumLabel } from "@/lib/engine";
-import { isOctc as formIsOctc, type FormState } from "@/lib/formState";
+import { isOctc as formIsOctc, noSteps, type FormState } from "@/lib/formState";
 import { t, type Lang } from "@/lib/i18n";
 import type { TapPoint } from "@/lib/transformer";
 import { SwapArrows } from "./SwapArrows";
@@ -366,12 +366,12 @@ function waitRows(lang: Lang, form: FormState): { label: string; value: string |
       : [{ label: t(lang, "umWinding"), value: kv(form.windingRatedKv) }];
   const duty =
     form.currentMode === "capacity"
-      ? { label: t(lang, "transformerMva"), value: form.transformerMva > 0 ? `${form.transformerMva} MVA` : null }
+      ? { label: t(lang, form.singleUnit ? "transformerMvaUnit" : form.input.phases === "I" ? "transformerMvaBank" : "transformerMva"), value: form.transformerMva > 0 ? `${form.transformerMva} MVA` : null }
       : {
           label: t(lang, form.currentBasis === "rated" ? "basisRated" : "basisLowest"),
           value: form.input.throughCurrentA > 0 ? `${form.input.throughCurrentA} A` : null,
         };
-  return [...voltage, duty];
+  return [...voltage, duty, ...(noSteps(form) ? [{ label: t(lang, "tapSteps"), value: null }] : [])];
 }
 
 /** Takes the person to a row of the form by its label and opens it. */

@@ -28,7 +28,7 @@ import {
   phaseConnectionLegal,
   resolveOctcListModel,
 } from "./typeExists";
-import { catalogueUmFromRatedKv } from "./deriveUm";
+import { catalogueUmFromRatedKv, formatUmKv } from "./deriveUm";
 import { DRUM_SOLD_ROWS, exactListRow } from "./listIndex";
 import {
   cageCoverage,
@@ -515,7 +515,8 @@ function familyMiss(s: SeriesDef, input: SelectInput, tap: TapFields): FamilyMis
     const legal = phaseConnectionLegal(s, input.phases, input.connection);
     if (legal) {
       for (const c of s.currents[input.phases] ?? []) {
-        ratings.push({ current: c, label: `${s.code}${input.phases}-${c}` });
+        // Off circuit the roman is the wiring, never the phases: WSLIII-3000 is no type.
+        ratings.push({ current: c, label: octc ? s.code : `${s.code}${input.phases}-${c}` });
       }
     }
     if (!octc && (input.phases === "III" || !legal)) {
@@ -722,7 +723,45 @@ function noFitReasons(
   return { en, zh };
 }
 
-export function selectOltc(input: SelectInput): SelectOutput {
+/**
+ * Off circuit every limit can pass on its own and still no row be sold: which
+ * one to give way (2026-12-29: 220 kV at the line end only said "out of range").
+ */
+function octcGap(input: SelectInput): { en: string; zh: string; limits?: SelectOutput["limits"] } | null {
+  const fits = (x: Partial<SelectInput>) => selectOltc({ ...input, ...x }).ok;
+  const um = formatUmKv(input.umKv);
+  const asked = octcPositionsAsked(input) ?? 5;
+  const few = { positions: 5, plusMinusSteps: undefined };
+  if (fits({ ...few, throughCurrentA: 1 })) {
+    for (let n = asked - 1; n >= 5; n--) {
+      if (fits({ ...few, positions: n })) {
+        return {
+          en: `Off-circuit types for this current at Um ${um} kV go up to ${n} positions; ${asked} requested.`,
+          zh: `开关设备电压 ${um} kV、此电流下，无载开关最多 ${n} 档，要求 ${asked} 档。`,
+        };
+      }
+    }
+    const most = [2500, 2000, 1600, 1200, 1000, 800, 600, 400, 300].find((a) => a < input.throughCurrentA && fits({ throughCurrentA: a }));
+    if (most) {
+      return {
+        en: `Off-circuit types with ${asked} positions at Um ${um} kV go up to ${most} A; ${Math.ceil(input.throughCurrentA)} A needed.`,
+        zh: `开关设备电压 ${um} kV、${asked} 档时，无载开关最大 ${most} A，需要 ${Math.ceil(input.throughCurrentA)} A。`,
+        limits: { current: most },
+      };
+    }
+  }
+  // The stated earth withstands belong to the class asked for, not to a lower one.
+  const lower = [252, 170, 126, 72.5, 40.5].find((u) => u < input.umKv && fits({ umKv: u, bilKv: undefined, pfKv: undefined }));
+  return lower
+    ? {
+        en: `No off-circuit type at Um ${um} kV fits this duty; the highest is ${formatUmKv(lower)} kV.`,
+        zh: `开关设备电压 ${um} kV 没有适用于此工况的无载开关，最高到 ${formatUmKv(lower)} kV。`,
+      }
+    : null;
+}
+
+/** `explain`: for whoever shows the refusal; it tries more duties to find what is in the way, so a yes or no goes without. */
+export function selectOltc(input: SelectInput, explain = false): SelectOutput {
   const errorsEn: string[] = [];
   const errorsZh: string[] = [];
 
@@ -1709,6 +1748,8 @@ export function selectOltc(input: SelectInput): SelectOutput {
     if (why) {
       return { ok: false, results: [], errorsEn: why.en, errorsZh: why.zh, limits: why.limits };
     }
+    const gap = explain && wantOctc && !acrossTapShort && !a1Short ? octcGap(input) : null;
+    if (gap) return { ok: false, results: [], errorsEn: [gap.en], errorsZh: [gap.zh], limits: gap.limits };
     const noGradeOnly = !wantOctc && candidates.every((s) => !s.usesSelectorSize);
     return {
       ok: false,

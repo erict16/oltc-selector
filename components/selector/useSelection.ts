@@ -122,7 +122,7 @@ function selectionFor(
     if (r.ok) {
       computedDuty = r.duty;
       sized = r.input;
-      result = selectOltc(r.input);
+      result = selectOltc(r.input, true);
     } else {
       refusal = refusalKey(form, r);
       const msg =

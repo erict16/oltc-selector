@@ -1705,7 +1705,7 @@ function noTypeHint(args: CliArgs | undefined, en: boolean): string | null {
 }
 
 export function formatCliText(input: SelectInput, args?: CliArgs): string {
-  const out = selectOltc(input);
+  const out = selectOltc(input, true);
   const en = args?.lang === "en";
   if (!out.ok || !out.results.length) {
     const hint = noTypeHint(args, en);
@@ -1789,7 +1789,7 @@ function otherNameLine(model: string, naming: Naming, en: boolean): string[] {
 }
 
 export function formatCliJson(input: SelectInput, args?: CliArgs): string {
-  const out = selectOltc(input);
+  const out = selectOltc(input, true);
   const primary = out.results[0] ?? null;
   // Same gate as the text output.
   if (primary && !commercialTypeExists(primary.model)) {

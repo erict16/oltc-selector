@@ -16,6 +16,8 @@
 - Every icon comes from one set, Lucide (`components/icons.tsx`), instead of Heroicons.
 - Off circuit at Um 12 kV with 7 positions or more above 1000 A: the search now reaches the 72.5 kV cages, with a caution, instead of reporting nothing.
 - With every value filled in, a refused duty says why (voltage above the catalogue, HV not above MV) instead of "Duty incomplete".
+- Off circuit, when each limit passes but no row is sold, the reason names the class, positions or current that has to give (`octcGap` in `lib/engine.ts`). It no longer prints `WSLIII-3000`, which is no type.
+- +0 / −0 steps count as missing; the page used to size them as ±8.
 - The Um row gives way to Auto, with the class used, when the type is not made at the class picked; it used to go on showing the picked one.
 - Result card in the form's look: hairline buttons, no rules between the loads.
 - With no type, the card shows how far each load is over the highest rating there is (`limits` on `SelectOutput`) and the types one change of a switch choice gives (`lib/nearby.ts`). It never proposes a smaller safety factor or less insulation.
