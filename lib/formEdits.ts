@@ -11,6 +11,7 @@ import {
   geometryForPm,
   type FormState,
 } from "./formState";
+import { BASIS_DEFAULT_K } from "./safetyK";
 import { lookupByPositions } from "./tapCode";
 import {
   TAP_POINTS_FOR,
@@ -171,9 +172,16 @@ export function commitSafetyK(f: FormState, n: number): FormState {
   return { ...f, safetyK: n };
 }
 
-/** Size on the lowest-tap or the rated current. The factor stays as set. */
+export { BASIS_DEFAULT_K };
+
+/**
+ * Size on the lowest-tap or the rated current. The factor moves to the new
+ * basis's default unless the user set one of their own.
+ */
 export function setCurrentBasis(f: FormState, basis: CurrentBasis): FormState {
-  return basis === f.currentBasis ? f : { ...f, currentBasis: basis };
+  if (basis === f.currentBasis) return f;
+  const ownK = f.safetyK > 0 && f.safetyK !== BASIS_DEFAULT_K[f.currentBasis];
+  return commitSafetyK({ ...f, currentBasis: basis }, ownK ? f.safetyK : BASIS_DEFAULT_K[basis]);
 }
 
 /** 选型方式 as one choice: the capacity, or which current the user has. */

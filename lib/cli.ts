@@ -868,8 +868,8 @@ Flags:
   --basis lowest|rated
                      Current the safety factor multiplies: the lowest-tap current
                      (default) or the rated current. With --iu: what --iu is.
-  --k n              Safety factor (default 1.0, same as the web app).
-                     With --iu it multiplies --iu.
+  --k n              Safety factor (default 1.0; 1.2 with --basis rated, same as
+                     the web app). With --iu it multiplies --iu.
   --conn Y|D         Switch connection (star point / line end). Default Y.
                      --iu path only. With --mva or --line it is an error: use --tap.
   --reg W|G|0        Reversing / coarse-fine / linear. Default W.
@@ -1053,8 +1053,8 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     // 2026-11-04 final ENGINE-12: a defaulted 1.25 % yields to the step --ust implies.
     stepFractionStated: args.given.has("stepPct"),
     // 与网页版首屏一致：容量路径默认不额外加安全系数
-    // 2026-12-29 Eric: 1.0 on the rated current too (was 1.2).
-    safetyK: args.k != null && args.k > 0 ? args.k : 1.0,
+    // 2026-12-11 Eric: rated × factor starts at 1.2, the lowest tap at 1.0.
+    safetyK: args.k != null && args.k > 0 ? args.k : args.basis === "rated" ? 1.2 : 1.0,
     currentBasis: args.basis === "rated" ? "rated" : "lowest_tap",
     ...earthRequirement(args.earthUm || args.um, args.earthLi, args.earthAc, args.octc, args.mount === "reactor"),
     ...(args.osImax != null && args.osImax > 0 ? { statedMaxA: args.osImax } : {}),
@@ -1205,7 +1205,7 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
   }
   // 2026-12-12 Eric (#124): a typed current is rated or lowest-tap, and the
   // safety factor works on it as on the capacity path (same as the page).
-  if (args.mva == null) iu = typedDutyA(iu, args.k);
+  if (args.mva == null) iu = typedDutyA(iu, args.basis === "rated" ? "rated" : "lowest_tap", args.k);
   if (um == null || !(um > 0)) {
     throw new CliError("Need --um, or --mva/--kv so Um can be derived");
   }
@@ -1342,13 +1342,15 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
   // --iu 路径：只在给了 --basis / --k 时说一声
   if (args.mva == null && (args.basis != null || args.given.has("k"))) {
     if (args.basis === "rated") items.push("选型电流按额定");
-    items.push(args.given.has("k") ? `k=${args.k}` : "k=1.0（默认）");
+    if (args.given.has("k") || args.basis === "rated") {
+      items.push(args.given.has("k") ? `k=${args.k}` : "k=1.2（默认）");
+    }
   }
   // 容量路径上 k 和 step-pct 也会静默生效，必须喊出来
   if (args.mva != null) {
     if (args.basis === "rated") items.push("选型电流按额定");
     items.push(
-      args.given.has("k") ? `k=${args.k}` : "k=1.0（默认）",
+      args.given.has("k") ? `k=${args.k}` : args.basis === "rated" ? "k=1.2（默认）" : "k=1.0（默认）",
     );
     items.push(
       args.given.has("stepPct") ? `每级 ${args.stepPct}%` : "每级 1.25%（默认）",

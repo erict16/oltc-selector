@@ -6,6 +6,7 @@ import { WINDING_RATED_KV } from "@/lib/deriveUm";
 import { INITIAL_FORM, OCTC_PRESET, isOctc as formIsOctc, type FormState } from "@/lib/formState";
 import { currentLabel, t, type Lang } from "@/lib/i18n";
 import { parseTypeString } from "@/lib/parseType";
+import { BASIS_DEFAULT_K } from "@/lib/safetyK";
 import { midControl, pmStepOptionsFor } from "@/lib/tapCode";
 import { TAP_POINTS_FOR, type CurrentBasis, type RegulatedSide, type TapPoint, type TransformerKind, type WindingConnection } from "@/lib/transformer";
 import { OCTC_SERIES_ROMANS, type SelectInput } from "@/lib/types";
@@ -94,7 +95,7 @@ export function FormPanel({ lang, form, actions, sel, earthRef }: {
     byCapacity ? actions.setCurrentBasis : actions.pickRatingEntry);
   more.push({
     key: "k", label: t(lang, "safetyK"),
-    control: <NumberMenu label={t(lang, "safetyK")} value={form.safetyK} options={SAFETY} unit="" prefix="×" set={set("k", form.safetyK !== init.safetyK)}
+    control: <NumberMenu label={t(lang, "safetyK")} value={form.safetyK} options={SAFETY} unit="" prefix="×" set={set("k", form.safetyK !== BASIS_DEFAULT_K[form.currentBasis])}
       onValue={(n) => did("k", () => actions.commitSafetyK(n))} />,
   });
   if (!form.singleUnit) add("phases", t(lang, "phases"), input.phases, init.input.phases,

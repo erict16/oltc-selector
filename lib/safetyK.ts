@@ -1,9 +1,21 @@
+import type { CurrentBasis } from "./transformer";
+
+/**
+ * The safety factor each current basis starts on (2026-12-11 Eric; 1.0 on both
+ * for a day, back on 2026-12-29). The switch must carry the highest current
+ * the transformer can carry for long, which is at the lowest tap: that one is
+ * exact, so 1. The rated current leaves out the rise to the lowest tap
+ * (1.11 at −10 %, 1.18 at −15 %), which 1.2 covers up to −16.7 %; beyond that
+ * a caution shows. At 1.0 one duty in seven at −10 % came out too small.
+ */
+export const BASIS_DEFAULT_K: Record<CurrentBasis, number> = { lowest_tap: 1, rated: 1.2 };
+
 /**
  * A typed current (page 按电流, CLI --iu) is the rated or the lowest-tap
  * current; the switch is sized on it times the factor, as on the capacity
- * path (2026-12-12 Eric, #124). No factor is 1.0 on either current
- * (2026-12-29 Eric; rated used to start at 1.2).
+ * path (2026-12-12 Eric, #124).
  */
-export function typedDutyA(a: number, k?: number | null): number {
-  return a * (k != null && k > 0 ? k : 1);
+export function typedDutyA(a: number, basis: CurrentBasis, k?: number | null): number {
+  const f = k != null && k > 0 ? k : BASIS_DEFAULT_K[basis];
+  return a * f;
 }
