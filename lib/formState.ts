@@ -87,6 +87,8 @@ export interface FormState {
   voltageMode: "winding" | "equipment";
   windingRatedKv: number;
   transformerMva: number;
+  /** A single-phase transformer: the capacity is one unit's, and the switch is single-phase. */
+  singleUnit: boolean;
   mvaCustom: boolean;
   safetyK: number;
   /** What the safety factor multiplies: lowest-tap current (default) or rated. */
@@ -146,6 +148,7 @@ export const INITIAL_FORM: FormState = {
   voltageMode: "winding",
   windingRatedKv: DEFAULT_WINDING_RATED_KV,
   transformerMva: 25,
+  singleUnit: false,
   mvaCustom: false,
   safetyK: 1,
   currentBasis: "lowest_tap",
@@ -224,7 +227,9 @@ export function formSpec(f: FormState): TransformerSpec {
     tapPoint: f.tapPoint,
     winding: f.winding,
     phases: f.input.phases,
-    mva: f.currentMode === "capacity" ? f.transformerMva : 0,
+    // Three units make the bank the three-phase formulas are written for.
+    mva: f.currentMode === "capacity" ? f.transformerMva * (f.singleUnit ? 3 : 1) : 0,
+    ...(f.singleUnit ? { singleUnit: true } : {}),
     tapKv: f.windingRatedKv,
     hvKv: f.hvKv,
     mvKv: f.mvKv,
@@ -493,6 +498,7 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean)
     currentMode: "capacity",
     voltageMode: "winding",
     transformerMva: s.mva,
+    singleUnit: false,
     mvaCustom: false,
     kind: s.kind,
     ...(s.kind === "auto"
@@ -697,7 +703,12 @@ export function pickRegulation(f: FormState, reg: Regulation): FormState {
   };
 }
 
-/** 相数 picked by hand. Single-phase drops b and c2. */
+/** Three-phase or single-phase transformer. One unit takes one single-phase switch. */
+export function pickSingleUnit(f: FormState, on: boolean): FormState {
+  return f.singleUnit === on ? f : pickPhases({ ...f, singleUnit: on }, on ? "I" : "III");
+}
+
+/** 开关相数 picked by hand. Single-phase drops b and c2. */
 export function pickPhases(f: FormState, phases: SelectInput["phases"]): FormState {
   return {
     ...f,

@@ -102,6 +102,7 @@ const TOP: TopSpec = {
   windingRatedKv: ["kv", num(2000)],
   transformerMva: ["mva", num(100000)],
   mvaCustom: ["mc", bool],
+  singleUnit: ["su", bool],
   safetyK: ["k", num(100)],
   currentBasis: ["cb", oneOf("lowest_tap", "rated")],
   kind: ["kd", oneOf("two_winding", "auto")],
@@ -225,6 +226,7 @@ function plausible(f: FormState): boolean {
   if (!TAP_POINTS_FOR[f.kind].includes(f.tapPoint)) return false;
   if (f.kind === "two_winding" && f.winding === "delta" && f.tapPoint === "neutral") return false;
   // A hand-edited link must not show one thing in a dropdown and size another.
+  if (f.singleUnit && f.input.phases !== "I") return false;
   const octc = f.input.dutyKind === "octc";
   const st = f.input.preferStructure ?? "auto";
   if (octc && f.input.regulation !== "linear") return false;

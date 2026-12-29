@@ -488,6 +488,15 @@ const RULES: Rule[] = [
     }),
   ],
   [
+    /^Sized on the MVA of one single-phase unit; enter the line-to-line rated voltage \(110 for 110\/√3 kV\)\.$/,
+    () => ({
+      vi: "Đã tính theo công suất một máy 1 pha; hãy nhập điện áp dây định mức (110/√3 kV thì nhập 110).",
+      es: "Calculado con la potencia de una unidad monofásica; indique la tensión nominal de línea (110 para 110/√3 kV).",
+      tr: "Tek fazlı bir ünitenin gücüne göre hesaplandı; anma hat gerilimini girin (110/√3 kV için 110).",
+      id: "Dihitung dari kapasitas satu unit 1 fasa; isi tegangan nominal antar-saluran (110 untuk 110/√3 kV).",
+    }),
+  ],
+  [
     /^Single-phase capacity mode expects 3-phase bank MVA and system line voltage; for a single-phase unit rating, multiply MVA by 3 or switch to current input\.$/,
     () => ({
       vi: `Chế độ nhập công suất cho 1 pha tính theo tổng MVA tổ 3 pha và điện áp dây hệ thống; nếu chỉ có công suất 1 máy 1 pha, hãy nhân 3 hoặc chuyển sang nhập dòng điện.`,

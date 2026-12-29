@@ -20,7 +20,7 @@ export function checkFormSanity(form: FormState, duty: DutyBasis) {
   return checkInputSanity({
     kind: form.kind,
     phases: form.input.phases,
-    mva: form.currentMode === "capacity" ? form.transformerMva : undefined,
+    mva: form.currentMode === "capacity" ? form.transformerMva * (form.singleUnit ? 3 : 1) : undefined,
     hv: form.kind === "auto" ? form.hvKv : undefined,
     mv: form.kind === "auto" ? form.mvKv : undefined,
     kv: form.kind === "two_winding" ? form.windingRatedKv : undefined,

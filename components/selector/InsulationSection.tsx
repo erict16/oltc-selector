@@ -67,7 +67,7 @@ function ClassScale({ label, auto, value, unit, note, used, pinned, classes, onA
 const between = (v: number | null | undefined, lo: number, hi: number) =>
   v ? Math.min(1, Math.max(0, (v - lo) / (hi - lo))) : 0;
 
-/** Card 3: the switch's Um and selector grade, and the withstands they must hold, on a drawing of what each one spans. */
+/** Card 4: the switch's Um and selector grade, and the withstands they must hold, on a drawing of what each one spans. */
 export function InsulationSection({ lang, form, actions, model, limits, earthRef }: {
   lang: Lang;
   form: FormState;

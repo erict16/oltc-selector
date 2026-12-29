@@ -77,6 +77,8 @@ export interface TransformerSpec {
   phases?: PhaseCode;
   /** True when a single-phase unit rating from a tender line was already scaled ×3 to 3-phase bank MVA. */
   singlePhaseMvaScaled?: boolean;
+  /** The form's single-phase transformer: `mva` is three times the unit entered. */
+  singleUnit?: boolean;
   mva: number;
   /** Two-winding: rated kV of the tapped winding. */
   tapKv: number;
@@ -201,6 +203,8 @@ export interface DutyBasis {
   junctionUm?: { mvKv: number; mvClassKv: number };
   calc?: {
     mva: number;
+    /** `mva` is three times one single-phase unit. */
+    singleUnit?: boolean;
     minusSteps: number;
     /** Step fraction maxA was taken on (null: no range, or OS Imax). */
     maxStepFraction: number | null;
@@ -655,7 +659,10 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     );
   }
 
-  if (spec.mva > 0 && spec.phases === "I" && !spec.singlePhaseMvaScaled) {
+  if (spec.mva > 0 && spec.singleUnit) {
+    cautionsZh.push("单相变压器已按单台容量计算，额定电压请填线电压（如 110/√3 kV 填 110）。");
+    cautionsEn.push("Sized on the MVA of one single-phase unit; enter the line-to-line rated voltage (110 for 110/√3 kV).");
+  } else if (spec.mva > 0 && spec.phases === "I" && !spec.singlePhaseMvaScaled) {
     cautionsZh.push("单相按容量计算时，容量按三相组总容量、电压按系统线电压计；若只有单台单相容量，请乘 3 填入或改按电流输入。");
     cautionsEn.push("Single-phase capacity mode expects 3-phase bank MVA and system line voltage; for a single-phase unit rating, multiply MVA by 3 or switch to current input.");
   } else if (spec.mva > 0 && spec.phases === "II") {
@@ -749,7 +756,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     ...(junctionMvDuty ? { junctionMv: junctionMvDuty.junctionMv } : {}),
     stepV,
     calc: {
-      mva: spec.mva,
+      mva: spec.mva, ...(spec.singleUnit ? { singleUnit: true } : {}),
       minusSteps: spec.minusSteps,
       maxStepFraction: maxRule === "stated" ? null : maxStepFraction,
       stepBaseV,

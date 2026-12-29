@@ -10,11 +10,11 @@ import {
   type WindingConnection,
 } from "@/lib/transformer";
 import { CardHead, Field, FieldSelect, controlClass } from "./fields";
-import { CurrentRows } from "./CurrentRows";
+import { MarginRows, RatingRows } from "./CurrentRows";
 import { KvField } from "./NumberCombo";
 import type { FormActions } from "./useFormActions";
 
-/** Card 1: the transformer, where the switch sits, and its capacity or current. */
+/** Card 1: the transformer as its nameplate reads, where the switch sits, and the current taken from it. */
 export function TransformerSection({
   lang,
   form,
@@ -49,6 +49,17 @@ export function TransformerSection({
               </option>
             </FieldSelect>
           </Field>
+          <Field label={t(lang, "unitPhases")}>
+            <FieldSelect
+              className={controlClass}
+              value={form.singleUnit ? "1" : "3"}
+              onChange={(e) => actions.pickSingleUnit(e.target.value === "1")}
+            >
+              <option value="3">{t(lang, "unitThree")}</option>
+              <option value="1">{t(lang, "unitSingle")}</option>
+            </FieldSelect>
+          </Field>
+          <RatingRows lang={lang} form={form} actions={actions} />
           <Field label={t(lang, "tapPoint")}>
             <FieldSelect
               className={controlClass}
@@ -115,7 +126,7 @@ export function TransformerSection({
               onKv={setVoltageKv}
             />
           )}
-          <CurrentRows lang={lang} form={form} actions={actions} />
+          <MarginRows lang={lang} form={form} actions={actions} />
       </div>
     </section>
   );

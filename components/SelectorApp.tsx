@@ -8,6 +8,7 @@ import { useAppLang } from "@/components/LangProvider";
 import { ResultCard } from "@/components/selector/ResultCard";
 import { ResultDock } from "@/components/selector/ResultDock";
 import { InsulationSection } from "@/components/selector/InsulationSection";
+import { RegulationSection } from "@/components/selector/RegulationSection";
 import { SwitchSection } from "@/components/selector/SwitchSection";
 import { TransformerSection } from "@/components/selector/TransformerSection";
 import { useFormActions } from "@/components/selector/useFormActions";
@@ -277,7 +278,8 @@ export function SelectorApp() {
 
           <div className="sheet">
             <TransformerSection lang={lang} form={form} actions={actions} />
-            <SwitchSection lang={lang} form={form} actions={actions} sel={sel} />
+            <RegulationSection lang={lang} form={form} actions={actions} sel={sel} />
+            <SwitchSection lang={lang} form={form} actions={actions} />
             <InsulationSection earthRef={earthRef} lang={lang} form={form} actions={actions} model={sel.primary} limits={sel.review?.insulation ?? []} />
           </div>
           </div>

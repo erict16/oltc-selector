@@ -88,7 +88,7 @@ export function formulaSteps(
       }
     } else if (c && c.mva > 0) {
       const div = d.currentDivisor === "three" ? "3" : "\\sqrt{3}";
-      eq("rated", "额定电流", "Rated current", "I_N", [`\\frac{S}{${div}\\,U}`, `\\frac{${u(c.mva * 1000, "kVA")}}{${div} \\times ${u(d.currentKv, "kV")}}`, u(d.ratedA, "A")], ["S", "U"]);
+      eq("rated", "额定电流", "Rated current", "I_N", [`\\frac{S}{${div}\\,U}`, `\\frac{${c.singleUnit ? `3 \\times ${u((c.mva * 1000) / 3, "kVA")}` : u(c.mva * 1000, "kVA")}}{${div} \\times ${u(d.currentKv, "kV")}}`, u(d.ratedA, "A")], ["S", "U"]);
       if (d.maxRule === "stated") eq("lowest_stated", "最负分接电流", "Lowest-tap current", "I_{max}", ["I_{OS}", u(d.maxA, "A")], ["I_{OS}"]);
       else if (d.junctionMv?.held === "mv")
         eq("lowest_held_mv", "最负分接电流（中压不变，各档相同）", "Lowest-tap current (MV held: same on every tap)", "I_{max}", ["I_N", u(d.maxA, "A")]);

@@ -20,6 +20,7 @@ import {
   editStepPct,
   pickKind,
   pickPhases,
+  pickSingleUnit,
   pickPm,
   pickRegulation,
   toOctc,
@@ -66,6 +67,7 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       // (+4/−12 → 10193W), not plus + minus + 1 positions on mid 1 (18171W).
       setTapSide: (side: "plus" | "minus", n: number) => run((f) => setTapSide(f, side, n)),
       applyMid: (raw: string) => run((f) => applyMid(f, raw)),
+      pickSingleUnit: (on: boolean) => run((f) => pickSingleUnit(f, on)),
       pickPhases: (phases: SelectInput["phases"]) => run((f) => pickPhases(f, phases)),
       // 2026-11-04 (r2 UI-2…4): a switch re-maps the read line for the new
       // mode and leaves no ±2 or winding behind.

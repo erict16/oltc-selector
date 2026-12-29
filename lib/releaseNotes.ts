@@ -77,7 +77,8 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "对地绝缘与选择器耐压校验",
       groups: [
         { kind: "imp", items: [
-          "左侧改为变压器、开关、绝缘三组。绝缘这组可以直接选设备电压和选择器等级，也可以填耐压值；选自动时会写明用的是哪一级。",
+          "左侧按铭牌顺序分为变压器、调压、开关、绝缘四组。绝缘可以直接选等级，也可以对着接线图填耐压；选自动时会标出用的是哪一级。",
+          "单相变压器可以直接填单台容量，不用再乘 3。",
           "逐项核对已填耐压，标出待核和不适用的项目。",
         ] },
         { kind: "fix", items: [
@@ -709,7 +710,8 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Earth and selector withstand checks",
       groups: [
         { kind: "imp", items: [
-          "The form now has three groups: transformer, tap changer, insulation. Pick Um and selector grade, or enter withstands; Auto names its choice.",
+          "The form now follows the nameplate: transformer, tapping, tap changer, insulation. Pick a class or enter withstands beside the sketch.",
+          "For a single-phase transformer, enter the MVA of one unit; no need to triple it.",
           "Check entered withstands against ratings and see pending tests.",
         ] },
         { kind: "fix", items: [
@@ -1345,7 +1347,8 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Kiểm tra cách điện với đất và bộ chọn",
       groups: [
         { kind: "imp", items: [
-          "Biểu mẫu gồm ba nhóm: máy biến áp, bộ điều áp, cách điện. Chọn Um và cấp bộ chọn hoặc nhập kV; Tự động ghi rõ cấp đã dùng.",
+          "Biểu mẫu theo thứ tự nhãn máy: máy biến áp, phân nấc, bộ điều áp, cách điện. Chọn cấp hoặc nhập kV cạnh sơ đồ; Tự động chỉ rõ cấp đã dùng.",
+          "Với máy biến áp một pha, chỉ cần nhập công suất một máy, không phải nhân 3.",
           "So sánh từng yêu cầu với định mức và xem mục cần xác nhận.",
         ] },
         { kind: "fix", items: [
@@ -1979,7 +1982,8 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Aislamiento a tierra y del selector",
       groups: [
         { kind: "imp", items: [
-          "El formulario tiene tres grupos: transformador, cambiador y aislamiento. Elija Um y clase, o indique los kV; Auto muestra su elección.",
+          "El formulario sigue la placa: transformador, tomas, cambiador y aislamiento. Elija la clase o indique los kV junto al esquema; Auto la señala.",
+          "En un transformador monofásico, indique la potencia de una unidad, sin multiplicar por 3.",
           "Compare cada requisito con su límite y vea qué falta por verificar.",
         ] },
         { kind: "fix", items: [
@@ -2615,7 +2619,8 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Toprak ve seçici yalıtım kontrolü",
       groups: [
         { kind: "imp", items: [
-          "Form üç gruba ayrıldı: transformatör, kademe değiştirici, yalıtım. Um ve sınıfı seçin veya kV girin; Otomatik kullandığı sınıfı yazar.",
+          "Form etiket sırasını izler: transformatör, kademe, kademe değiştirici, yalıtım. Sınıfı seçin veya şemanın yanında kV girin.",
+          "Tek fazlı transformatörde bir ünitenin gücünü girin; 3 ile çarpmak gerekmez.",
           "Her testi sınırıyla karşılaştırın ve bekleyen kontrolleri görün.",
         ] },
         { kind: "fix", items: [
@@ -3249,7 +3254,8 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Pemeriksaan isolasi ke tanah dan selektor",
       groups: [
         { kind: "imp", items: [
-          "Formulir kini tiga grup: transformator, pengubah tap, isolasi. Pilih Um dan kelas selektor atau isi kV; Otomatis menyebut pilihannya.",
+          "Formulir mengikuti pelat nama: transformator, tap, pengubah tap, isolasi. Pilih kelas atau isi kV di samping skema; Otomatis menandainya.",
+          "Untuk transformator satu fasa, isi kapasitas satu unit tanpa dikali 3.",
           "Bandingkan tiap syarat dengan batasnya dan lihat yang perlu diperiksa.",
         ] },
         { kind: "fix", items: [

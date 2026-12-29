@@ -298,7 +298,7 @@ export function TypeSegments({
     cells.push({
       id: "phases",
       code: `${triple ? "3×" : ""}${r.phases}`,
-      says: t(lang, "phases"),
+      says: t(lang, "unitPhases"),
     });
   cells.push({ id: "amps", code: String(r.currentA), unit: "A", says: t(lang, "segAmps") });
   // The rest is cut from the string as shown: a single-phase type has no
