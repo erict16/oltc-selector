@@ -179,6 +179,22 @@ describe("#173 one unit's MVA in the line, a total beside it", () => {
   });
 });
 
+describe("single-phase units in a bank take one single-phase switch each", () => {
+  const units = { line: "single-phase transformer 75 MVA per unit, three units in a three-phase bank, 230/√3 ±8×1.25% / 13.8 kV", tap: "neutral" } as const;
+  it("III typed for the bank never gives a three-phase switch, and says how many", () => {
+    const alone = runSelect(units), bank = runSelect({ ...units, phases: "III" });
+    expect(bank.modelExport).toBe("CM2I-800/72.5B-10193W");
+    expect(bank.modelExport).toBe(alone.modelExport);
+    expect(bank.cautions).toContain("单相变压器每台配一只开关，三台一组共需 3 只。");
+  });
+  it("an order's 3x type for the bank still checks", () => {
+    for (const type of ["CM2I-800/72.5B-10193W", "3xCM2I-800/72.5B-10193W"]) {
+      const r = explainType(type, "zh", { ...units, phases: "III" }) as { review?: { configurationFits: boolean } };
+      expect(r.review?.configurationFits).toBe(true);
+    }
+  });
+});
+
 describe("#174 a loaded tertiary needs the maker's current", () => {
   const T = flags("--mva 250 --kind auto --hv 230 --mv 115 --tap neutral --pm 8 --step-pct 1.25");
   it("text and JSON hold the type, 690 A releases it", () => {

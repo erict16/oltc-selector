@@ -105,7 +105,9 @@ export function reviewSelection(
     };
   }
   if (!model) return {};
-  const input = cliToSelectInput(a);
+  // An order may write the three switches of a bank as one type, 3×…I.
+  const bank = source === "existing" && a.bankPhases === "III" && /^3\s*[x×]/i.test(model);
+  const input = { ...cliToSelectInput(a), ...(bank ? { phases: "III" as const } : {}) };
   const review = reviewDuty(
     input,
     model,

@@ -100,6 +100,8 @@ export type CliArgs = WithstandArgs & {
   lineOctcKv?: number;
   /** --line range the reader guessed (from a position count or a bare %), for the 假定 echo. */
   lineRangeAssumed?: boolean;
+  /** Phases typed beside a line for single-phase transformers, where each unit takes a one-phase switch. */
+  bankPhases?: PhaseCode;
   /** flags the user actually passed; everything else is a silent default */
   given: Set<string>;
   /** Flag names as typed on the command line (not what --line filled in). */
@@ -791,6 +793,12 @@ function applyTenderLine(out: CliArgs, raw: string): void {
   // 2026-11-04 R4: an MVA the reader had to guess (a "31.500 kVA" thousands misread) is echoed.
   fill("mva", () => (out.mva = s.mva), !t.assumed.includes("mva"));
   if (s.phases) fill("phases", () => (out.phases = s.phases!));
+  // Single-phase units stand in their own tanks: III typed for the bank gave
+  // one three-phase switch, SHZVIII for three 75 MVA units (2026-12-30).
+  if (t.phases === "I" && out.phases !== "I") {
+    out.bankPhases = out.phases;
+    out.phases = "I";
+  }
   if (s.kind === "auto") {
     if (s.hvKv != null) fill("hv", () => (out.hv = s.hvKv!));
     if (s.mvKv != null) fill("mv", () => (out.mv = s.mvKv!));
@@ -1686,6 +1694,11 @@ function cliNotes(
     notes.push(en
       ? `${unused} does not apply to this phase or regulation arrangement and was not checked. Verify the winding diagram.`
       : `当前相数或调压方式不适用 ${unused}，未校验这些耐压值，请核对绕组接线图。`);
+  }
+  if (args.bankPhases) {
+    notes.push(en
+      ? "Each single-phase transformer takes its own switch; a bank of three needs three."
+      : "单相变压器每台配一只开关，三台一组共需 3 只。");
   }
   const duty = cliDuty(args);
   if (duty?.ok && duty.ruleUmKv != null && catalogueClassOfUm(duty.umKv) < duty.ruleUmKv - 0.01) {
