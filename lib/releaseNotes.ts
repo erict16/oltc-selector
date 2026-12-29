@@ -74,10 +74,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "照着铭牌填就能选型，还有四个艺术主题",
+      title: "照着铭牌填就能选型，还有会动的海洋主题",
       groups: [
         { kind: "new", items: [
-          "四个艺术主题：水墨、包豪斯、梵高和像素，各有自己的背景和负载条；像素是一片会动的深海，鲨鱼和水母都由字符拼成。在右上角的外观里切换。",
+          "海洋主题：新增浅海和深海，鲨鱼、水母和潜水员都由字符拼成，在页面背后慢慢游动。在右上角的外观里切换。",
           "容量与电流换算：填入额定或最负分接电流后，切回 MVA 可按当前工况反算容量。",
           "单相变压器：直接填单台容量，程序会自己折算，不用先乘 3。",
           "选不出型号时：会写明超出多少，并列出改一项就能选到的型号。",
@@ -93,6 +93,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "耐压校验：手选的设备电压不满足耐压要求时，恢复自动选型。只填雷电或工频一项不会降低自动选出的电压等级。",
           "无励磁开关笼径：保留你指定的触头规格，笼径不符时提醒核对开孔。",
           "无载默认值：切到无载时从常用的 ±2 × 2.5 % 开始，不再带入有载级数。",
+          "无载大电流：10 kV 绕组 ±3 级及以上、电流较大时，以前会提示超出目录；现在会选到 72.5 kV 的笼式开关并写明。",
+          "选不出的原因：电压超出目录时会直接说明，不再提示工况未填全。",
         ] },
       ],
     },
@@ -709,10 +711,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Fill it in from the nameplate, in four new art themes",
+      title: "Fill it in from the nameplate, with a living sea behind",
       groups: [
         { kind: "new", items: [
-          "Four art themes — ink wash, Bauhaus, Van Gogh and pixel, a living sea of sharks and jellyfish made of characters. Pick one at top right.",
+          "Sea themes — shallow or deep, with sharks, jellyfish and a diver made of characters swimming behind the page. Pick one at top right.",
           "Capacity and current — enter rated or lowest-tap current and switch back to MVA to calculate capacity for the same duty.",
           "Single-phase transformers — enter the MVA of one unit; no need to triple it.",
           "No type fits — see by how much, and the types one change would give.",
@@ -728,6 +730,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Withstand checks — if the selected Um fails a test, sizing returns to Auto. A single test cannot lower the automatic class.",
           "Off-circuit cage — the contact you specify is kept, with a prompt to check the opening when the cage differs.",
           "Off-circuit default — starts at the usual ±2 × 2.5 %, not the on-load steps.",
+          "Off-circuit at high current — a 10 kV winding with ±3 steps or more now gets a 72.5 kV cage type, with a note, instead of no type.",
+          "Reason for no type — a voltage above the catalogue is now named as such.",
         ] },
       ],
     },
@@ -1348,10 +1352,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Điền theo nhãn máy, thêm bốn giao diện nghệ thuật",
+      title: "Điền theo nhãn máy, thêm giao diện biển sống động",
       groups: [
         { kind: "new", items: [
-          "Bốn giao diện nghệ thuật — thủy mặc, Bauhaus, Van Gogh và pixel, biển sâu có cá mập và sứa bằng ký tự đang bơi. Chọn ở góc trên bên phải.",
+          "Giao diện biển — biển nông và biển sâu, có cá mập, sứa và thợ lặn bằng ký tự bơi sau trang. Chọn ở góc trên bên phải.",
           "Công suất và dòng điện — nhập dòng định mức hoặc dòng ở nấc thấp nhất rồi đổi sang MVA để tính công suất.",
           "Máy biến áp một pha — nhập công suất một máy, không phải nhân 3.",
           "Không có kiểu phù hợp — ghi rõ vượt bao nhiêu và kiểu có khi đổi một mục.",
@@ -1367,6 +1371,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Kiểm tra cách điện — nếu Um đã chọn không đạt, hệ thống tự chọn lại. Một kết quả thử không làm giảm cấp tự động.",
           "Lồng OCTC — giữ tiếp điểm đã chỉ định và nhắc kiểm tra lỗ mở khi đường kính lồng khác.",
           "Mặc định OCTC — bắt đầu từ ±2 × 2.5 % thông dụng, không lấy số nấc OLTC.",
+          "OCTC dòng lớn — cuộn dây 10 kV từ ±3 nấc trở lên nay chọn được kiểu lồng 72.5 kV kèm ghi chú, thay vì báo ngoài danh mục.",
+          "Lý do không có kiểu — điện áp vượt danh mục nay được ghi rõ.",
         ] },
       ],
     },
@@ -1985,10 +1991,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Se rellena siguiendo la placa, con cuatro temas artísticos",
+      title: "Se rellena siguiendo la placa, con un mar en movimiento",
       groups: [
         { kind: "new", items: [
-          "Cuatro temas artísticos — tinta china, Bauhaus, Van Gogh y píxel, un mar vivo de tiburones y medusas hechos de letras. Arriba a la derecha.",
+          "Temas marinos — mar somero o profundo, con tiburones, medusas y un buzo hechos de letras tras la página. Arriba a la derecha.",
           "Potencia y corriente — introduzca la corriente nominal o la de la toma más baja y vuelva a MVA para calcular la potencia.",
           "Transformador monofásico — indique la potencia de una unidad, sin multiplicar por 3.",
           "Sin tipo — se indica cuánto se excede y qué tipos salen con un cambio.",
@@ -2004,6 +2010,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Aislamiento — si el Um elegido no cumple, se vuelve al modo automático. Un solo ensayo no reduce la clase automática.",
           "Jaula sin tensión — se respeta el contacto; avisa si la jaula difiere.",
           "OCTC por defecto — parte del habitual ±2 × 2.5 %, no de las tomas OLTC.",
+          "OCTC de alta corriente — un devanado de 10 kV con ±3 tomas o más recibe ahora una jaula de 72.5 kV, con aviso, en vez de ningún tipo.",
+          "Motivo sin tipo — ahora se indica si la tensión supera el catálogo.",
         ] },
       ],
     },
@@ -2624,10 +2632,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Etikete bakarak doldurun, dört sanat temasıyla",
+      title: "Etikete bakarak doldurun, hareketli deniz temasıyla",
       groups: [
         { kind: "new", items: [
-          "Dört sanat teması — mürekkep, Bauhaus, Van Gogh ve piksel: harflerden köpekbalıkları ve denizanalarıyla canlı bir deniz. Sağ üstten seçin.",
+          "Deniz temaları — sığ ve derin deniz; harflerden köpekbalıkları, denizanaları ve bir dalgıç arkada yüzer. Sağ üstten seçin.",
           "Güç ve akım — anma akımını veya en düşük kademe akımını girip gücü hesaplamak için MVA birimine dönün.",
           "Tek fazlı transformatör — bir ünitenin gücünü girin, 3 ile çarpmak gerekmez.",
           "Uygun tip yoksa — aşım miktarı ve tek değişiklikle çıkan tipler yazılır.",
@@ -2643,6 +2651,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Yalıtım kontrolü — seçilen Um yetersizse otomatik seçime dönülür. Tek bir deney otomatik sınıfı düşürmez.",
           "Yüksüz kafes — belirtilen kontak korunur; farklı kafeste uyarı verilir.",
           "OCTC varsayılanı — OLTC kademeleri yerine yaygın ±2 × 2.5 % ile başlar.",
+          "Yüksek akımlı OCTC — ±3 ve üzeri kademeli 10 kV sargıda artık tip bulunamadı demek yerine notuyla 72.5 kV kafes tipi seçilir.",
+          "Tip çıkmama nedeni — gerilim kataloğu aşıyorsa artık açıkça yazılır.",
         ] },
       ],
     },
@@ -3261,10 +3271,10 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Isi mengikuti pelat nama, dengan empat tema seni",
+      title: "Isi mengikuti pelat nama, dengan tema laut yang bergerak",
       groups: [
         { kind: "new", items: [
-          "Empat tema seni — lukisan tinta, Bauhaus, Van Gogh, dan piksel, laut hidup berisi hiu dan ubur-ubur dari huruf. Pilih di kanan atas.",
+          "Tema laut — laut dangkal dan laut dalam, dengan hiu, ubur-ubur, dan penyelam dari huruf di balik halaman. Pilih di kanan atas.",
           "Kapasitas dan arus — masukkan arus pengenal atau arus tap terendah lalu kembali ke MVA untuk menghitung kapasitas.",
           "Transformator satu fasa — isi kapasitas satu unit tanpa dikali 3.",
           "Tanpa tipe cocok — tertulis selisihnya, juga tipe bila satu hal diubah.",
@@ -3280,6 +3290,8 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Pemeriksaan isolasi — jika Um yang dipilih tidak memenuhi syarat, pemilihan kembali otomatis. Satu uji tidak menurunkan kelas otomatis.",
           "Sangkar tanpa beban — kontak yang ditentukan dipertahankan, dengan pengingat memeriksa bukaan bila sangkar berbeda.",
           "Bawaan OCTC — mulai dari ±2 × 2.5 % yang lazim, bukan jumlah tap OLTC.",
+          "OCTC arus besar — belitan 10 kV dengan ±3 tap atau lebih kini mendapat tipe sangkar 72.5 kV beserta catatan, bukan tanpa hasil.",
+          "Alasan tanpa tipe — tegangan di atas katalog kini disebutkan jelas.",
         ] },
       ],
     },

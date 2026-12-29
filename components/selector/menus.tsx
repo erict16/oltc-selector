@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon } from "@/components/icons";
 import { DecimalInput } from "./fields";
 import { DropdownMenu, type DropdownMenuItem } from "./DropdownMenu";
 

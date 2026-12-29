@@ -1,6 +1,6 @@
 /*
  * affectUI "dropdown-menu-clean", https://github.com/flohoeller/affectui: the click twin of its Context Menu.
- * Changed here: the styles are in app/styles/menu.ts and the icons are Heroicons.
+ * Changed here: the styles are in app/styles/menu.ts and the icons are Lucide.
  *
  * MIT License
  *
@@ -38,7 +38,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
-import { CheckIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+import { CheckIcon, ChevronRightIcon } from "@/components/icons";
 
 /*
  * Dropdown Menu – a single self-contained file, clean style.

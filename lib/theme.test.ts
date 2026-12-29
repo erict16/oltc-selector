@@ -5,7 +5,7 @@ import { isThemePref, THEME_INIT, THEME_PREFS } from "./theme";
 
 describe("theme", () => {
   it("knows system, light, dark and the looks", () => {
-    expect(THEME_PREFS).toEqual(["system", "light", "dark", "ink", "bauhaus", "gogh", "pixel"]);
+    expect(THEME_PREFS).toEqual(["system", "light", "dark", "pixel-light", "pixel"]);
     expect(isThemePref("dark")).toBe(true);
     expect(isThemePref("sepia")).toBe(false);
   });

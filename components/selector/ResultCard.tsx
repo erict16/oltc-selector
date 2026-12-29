@@ -5,12 +5,12 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import {
   ArrowRightIcon,
-  CheckCircleIcon,
-  ExclamationCircleIcon,
-  ExclamationTriangleIcon,
-  PencilSquareIcon,
+  CircleCheckIcon,
+  CircleAlertIcon,
+  TriangleAlertIcon,
+  SquarePenIcon,
   ShieldCheckIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons";
 import { TransformerSketch } from "@/components/TransformerPicker";
 import { displayModel } from "@/lib/domesticModel";
 import { useTypeNaming } from "@/lib/typeNaming";
@@ -134,7 +134,7 @@ export function ResultCard({
           ) : !primary ? (
             <div>
               <span className="plate-badge is-none">
-                <ExclamationCircleIcon width={15} height={15} aria-hidden />
+                <CircleAlertIcon width={15} height={15} aria-hidden />
                 {t(lang, emptyKey)}
               </span>
               {emptyNotes.map((e) => <p key={e} className="none-why">{e.replace(/(\d) (?=(?:A|k?V|[kM]VA)(?![A-Za-z]))/g, "$1\u00a0")}</p>)}
@@ -169,10 +169,10 @@ export function ResultCard({
                     {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
                   </span>}
                   {sel.checkPrompt && <span className="plate-badge result-data-note">
-                    <ExclamationCircleIcon width={15} height={15} aria-hidden />{sel.checkPrompt}
+                    <CircleAlertIcon width={15} height={15} aria-hidden />{sel.checkPrompt}
                   </span>}
                   {sel.earthPrompt && <button type="button" onClick={onEarth} className="plate-badge result-data-note">
-                    <ExclamationCircleIcon width={15} height={15} aria-hidden />
+                    <CircleAlertIcon width={15} height={15} aria-hidden />
                     {sel.earthPrompt}
                   </button>}
                 </div>
@@ -250,7 +250,7 @@ export function ResultCard({
           <ul className="caution-list">
             {alerts.map((c) => (
               <li key={c} className="caution-item">
-                <ExclamationTriangleIcon
+                <TriangleAlertIcon
                   className="mt-[2px] h-4 w-4 shrink-0 text-[var(--color-warn)]"
                   strokeWidth={1.75}
                   aria-hidden
@@ -396,7 +396,7 @@ function WaitList({ lang, form }: { lang: Lang; form: FormState }) {
   return (
     <div className="plate-wait">
       <span className="plate-wait-icon" aria-hidden>
-        <PencilSquareIcon className="h-5 w-5" />
+        <SquarePenIcon className="h-5 w-5" />
       </span>
       <p className="plate-wait-title">{t(lang, "needInput")}</p>
       <ul className="plate-wait-list">
@@ -404,7 +404,7 @@ function WaitList({ lang, form }: { lang: Lang; form: FormState }) {
           <li key={r.label}>
             {r.value != null ? (
               <div className="plate-wait-row is-done">
-                <CheckCircleIcon className="plate-wait-mark h-5 w-5" aria-hidden />
+                <CircleCheckIcon className="plate-wait-mark h-5 w-5" aria-hidden />
                 <span className="plate-wait-k">{r.label}</span>
                 <span className="plate-wait-v">{r.value}</span>
               </div>

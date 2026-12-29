@@ -12,8 +12,10 @@
 - Capacity and current share one row: the unit in its menu switches between MVA and A and converts the number. This replaces the 选型方式 row.
 - The form's menus are affectUI's DropdownMenu (MIT, `components/selector/DropdownMenu.tsx`); `MenuSelect`, `NumberCombo` and the old section files are gone.
 - The header's language and theme menus are the same DropdownMenu, and the header's controls are 32 px high on a wide screen.
-- Art styles under a rule in the theme menu: ink wash, Bauhaus and Van Gogh (light), pixel (dark). `html[data-look]` stands beside `html[data-theme]`; a style brings its own picture, typeface, lines and bars (`app/styles/looks.ts`, last in the cascade) with files in `public/looks/` that load only when it is chosen. A host's own light / dark still wins, printing stays light, and the plugin panels leave the styles out. `npm run gen:looks` cuts the typefaces to the characters the site uses; `lib/looks.test.ts` checks the roles, the contrast and that no character is missing.
-- The pixel style is a living sea drawn in characters on one canvas (`lib/deepSea.ts`, `components/DeepSea.tsx`) under frosted-glass cards. It replaces the starry night, the Fusion Pixel typeface and Pixelarticons. The Van Gogh backdrop is a little whiter.
+- Two seas under a rule in the theme menu: shallow (light) and deep (dark), drawn live in characters on one canvas (`lib/deepSea.ts`, `components/DeepSea.tsx`) under frosted-glass cards. `html[data-look]` stands beside `html[data-theme]` (`app/styles/looks.ts`, last in the cascade); the drawing loads only when chosen. A host's own light / dark still wins, printing stays light, and the plugin panels leave the looks out.
+- Every icon comes from one set, Lucide (`components/icons.tsx`), instead of Heroicons.
+- Off circuit at Um 12 kV with 7 positions or more above 1000 A: the search now reaches the 72.5 kV cages, with a caution, instead of reporting nothing.
+- With every value filled in, a refused duty says why (voltage above the catalogue, HV not above MV) instead of "Duty incomplete".
 - The Um row gives way to Auto, with the class used, when the type is not made at the class picked; it used to go on showing the picked one.
 - Result card in the form's look: hairline buttons, no rules between the loads.
 - With no type, the card shows how far each load is over the highest rating there is (`limits` on `SelectOutput`) and the types one change of a switch choice gives (`lib/nearby.ts`). It never proposes a smaller safety factor or less insulation.

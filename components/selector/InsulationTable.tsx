@@ -1,4 +1,4 @@
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon } from "@/components/icons";
 import { internalInsulation, SIZE_ORDER } from "@/lib/catalog";
 import { t, type Lang } from "@/lib/i18n";
 import { distances, type InsulationRows } from "@/lib/insulationReview";

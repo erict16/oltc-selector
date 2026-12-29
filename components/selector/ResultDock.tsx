@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { ArrowUpIcon, ShieldCheckIcon } from "@heroicons/react/24/outline";
+import { ArrowUpIcon, ShieldCheckIcon } from "@/components/icons";
 import { displayModel } from "@/lib/domesticModel";
 import { useTypeNaming } from "@/lib/typeNaming";
 import { showsMinimumLabel } from "@/lib/engine";

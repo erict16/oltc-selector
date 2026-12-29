@@ -12,8 +12,23 @@ const LEVELS = 14;
 const SOLID = " .:itsSX%8@";
 const GLOW = " .:-=otsSX%8#";
 const GLYPHS = [...new Set(SOLID + GLOW)].join("");
-/** Colour at full light, by tint. */
-const COLOUR: Record<number, readonly [number, number, number]> = {
+type RGB = readonly [number, number, number];
+/** A cell's colours: the tile under the letter (null for none) and the letter. */
+type Ink = (tint: number, style: Style, light: number) => readonly [tile: string | null, letter: string];
+interface Water {
+  /** What the animals swim in front of. */
+  ground: string;
+  /** A faint weave of the cells, as on paper; null for plain water. */
+  weave: string | null;
+  ink: Ink;
+  /** A few scales catch another colour. */
+  glints: readonly string[];
+}
+const rgb = (c: RGB, k = 1) => `rgb(${c.map((v) => Math.round(Math.min(255, v * k))).join(" ")})`;
+const blend = (a: RGB, b: RGB, k: number) => rgb([0, 1, 2].map((i) => a[i]! + (b[i]! - a[i]!) * k) as unknown as RGB);
+
+/** On black, light is what a cell gives back. */
+const GLOWING: Record<number, RGB> = {
   [TINT.slate]: [206, 218, 240],
   [TINT.warm]: [232, 224, 214],
   [TINT.sand]: [234, 220, 184],
@@ -23,8 +38,43 @@ const COLOUR: Record<number, readonly [number, number, number]> = {
   [TINT.diver]: [158, 222, 212],
   [TINT.drift]: [186, 204, 212],
 };
-/** A few scales catch another colour. */
-const GLINTS = ["rgb(196 92 104 / 0.42)", "rgb(96 184 142 / 0.4)", "rgb(112 104 226 / 0.45)", "rgb(222 196 96 / 0.4)"];
+const NIGHT: Water = {
+  ground: "#000",
+  weave: null,
+  ink: (tint, style, k) => {
+    const c = GLOWING[tint]!;
+    if (style === LETTER) return [tint === TINT.drift ? null : rgb(c, k * 0.13), rgb(c, 0.1 + k * 0.95)];
+    return [rgb(c, k * 0.86), style === HOT ? "#fff" : k < 0.3 ? rgb(c, k * 1.5) : rgb(c, k * 0.2)];
+  },
+  glints: ["rgb(196 92 104 / 0.42)", "rgb(96 184 142 / 0.4)", "rgb(112 104 226 / 0.45)", "rgb(222 196 96 / 0.4)"],
+};
+
+/** On paper the sharks are stamped from shade to lit; the rest is written, the brighter the darker. */
+const PAPER: RGB = [245, 246, 246];
+const STAMPED: Record<number, readonly [shade: RGB, lit: RGB]> = {
+  [TINT.slate]: [[86, 95, 120], [170, 179, 203]],
+  [TINT.warm]: [[102, 96, 91], [182, 176, 170]],
+  [TINT.sand]: [[120, 102, 74], [196, 179, 146]],
+};
+const WRITTEN: Record<number, RGB> = {
+  [TINT.teal]: [58, 134, 134],
+  [TINT.violet]: [104, 94, 178],
+  [TINT.abyss]: [104, 146, 168],
+  [TINT.diver]: [36, 104, 116],
+  [TINT.drift]: [116, 132, 146],
+};
+const DAY: Water = {
+  ground: rgb(PAPER),
+  weave: "rgb(90 110 130 / 0.045)",
+  ink: (tint, style, k) => {
+    const stamped = STAMPED[tint];
+    if (stamped) return style === HOT ? [rgb(stamped[0], 0.62), "#fff"] : [blend(...stamped, k), blend(stamped[1], [255, 255, 255], 0.45 + k * 0.45)];
+    const c = WRITTEN[tint]!;
+    if (style === LETTER) return [tint === TINT.drift ? null : blend(PAPER, c, k * 0.09), blend(PAPER, c, 0.14 + k * 0.86)];
+    return [blend(PAPER, c, k * 0.8), "#fff"];
+  },
+  glints: ["rgb(214 92 104 / 0.5)", "rgb(70 168 122 / 0.5)", "rgb(100 92 214 / 0.5)", "rgb(52 160 168 / 0.5)"],
+};
 
 type Style = 0 | 1 | 2;
 const TILE: Style = 0;
@@ -32,8 +82,8 @@ const LETTER: Style = 1;
 const HOT: Style = 2;
 
 /** Every character in every tint and brightness, drawn once. */
-function makeAtlas(cw: number, ch: number, font: string) {
-  const tints = Object.keys(COLOUR).map(Number);
+function makeAtlas(cw: number, ch: number, font: string, ink: Ink) {
+  const tints = Object.keys(GLOWING).map(Number);
   const canvas = document.createElement("canvas");
   canvas.width = cw * GLYPHS.length * LEVELS;
   canvas.height = ch * tints.length * 3;
@@ -41,26 +91,18 @@ function makeAtlas(cw: number, ch: number, font: string) {
   g.font = `600 ${Math.round(ch * 0.8)}px ${font}`;
   g.textAlign = "center";
   g.textBaseline = "middle";
-  const ink = (c: readonly number[], k: number) => `rgb(${c.map((v) => Math.round(Math.min(255, v * k))).join(" ")})`;
   tints.forEach((tint, row) => {
-    const c = COLOUR[tint]!;
     for (const style of [TILE, LETTER, HOT]) {
       for (let level = 0; level < LEVELS; level++) {
-        const k = (level + 1) / LEVELS;
+        const [tile, letter] = ink(tint, style, (level + 1) / LEVELS);
         for (let n = 0; n < GLYPHS.length; n++) {
           const x = (level * GLYPHS.length + n) * cw;
           const y = (row * 3 + style) * ch;
-          if (style === LETTER) {
-            if (tint !== TINT.drift) {
-              g.fillStyle = ink(c, k * 0.13);
-              g.fillRect(x, y, cw - 1, ch - 1);
-            }
-            g.fillStyle = ink(c, 0.1 + k * 0.95);
-          } else {
-            g.fillStyle = ink(c, k * 0.86);
+          if (tile) {
+            g.fillStyle = tile;
             g.fillRect(x, y, cw - 1, ch - 1);
-            g.fillStyle = style === HOT ? "#fff" : k < 0.3 ? ink(c, k * 1.5) : ink(c, k * 0.2);
           }
+          g.fillStyle = letter;
           g.fillText(GLYPHS[n]!, x + (cw - 1) / 2, y + ch / 2 + ch * 0.03);
         }
       }
@@ -73,9 +115,25 @@ function makeAtlas(cw: number, ch: number, font: string) {
   };
 }
 
+/** The empty water, drawn once. */
+function makeGround(width: number, height: number, cw: number, ch: number, { ground, weave }: Water) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const g = canvas.getContext("2d", { alpha: false })!;
+  g.fillStyle = ground;
+  g.fillRect(0, 0, width, height);
+  if (weave) {
+    g.fillStyle = weave;
+    for (let x = cw - 1; x < width; x += cw) g.fillRect(x, 0, 1, height);
+    for (let y = ch - 1; y < height; y += ch) g.fillRect(0, y, width, 1);
+  }
+  return canvas;
+}
+
 type Stamp = ReturnType<typeof makeAtlas>;
 
-function paint(to: CanvasRenderingContext2D, g: Grid, cw: number, ch: number, stamp: Stamp, tick: number) {
+function paint(to: CanvasRenderingContext2D, g: Grid, cw: number, ch: number, stamp: Stamp, tick: number, glints: readonly string[]) {
   for (let r = 0; r < g.rows; r++) {
     for (let q = 0; q < g.cols; q++) {
       const i = r * g.cols + q;
@@ -96,7 +154,7 @@ function paint(to: CanvasRenderingContext2D, g: Grid, cw: number, ch: number, st
       if (isSolid(tint)) {
         stamp(to, x, y, tint, roll > 0.965 && light > 0.35 ? HOT : TILE, light, glyph);
         if (roll < 0.022) {
-          to.fillStyle = GLINTS[Math.floor(roll * 1e5) % GLINTS.length]!;
+          to.fillStyle = glints[Math.floor(roll * 1e5) % glints.length]!;
           to.fillRect(x, y, cw - 1, ch - 1);
         }
       } else {
@@ -106,8 +164,9 @@ function paint(to: CanvasRenderingContext2D, g: Grid, cw: number, ch: number, st
   }
 }
 
-/** The pixel look's backdrop: one canvas behind the cards, still under reduced motion and while hidden. */
-export default function DeepSea() {
+/** The backdrop of the two seas: one canvas behind the cards, still under reduced motion and while hidden. */
+export default function DeepSea({ light }: { light: boolean }) {
+  const water = light ? DAY : NIGHT;
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -131,18 +190,18 @@ export default function DeepSea() {
       const px = (v: number) => Math.max(2, Math.round(v * dpr));
       const [cw, ch, fw, fh] = [px(COARSE[0]), px(COARSE[1]), px(FINE[0]), px(FINE[1])];
       const font = getComputedStyle(canvas).fontFamily;
-      const coarse = makeAtlas(cw, ch, font);
-      const fine = makeAtlas(fw, fh, font);
+      const coarse = makeAtlas(cw, ch, font, water.ink);
+      const fine = makeAtlas(fw, fh, font, water.ink);
+      const ground = makeGround(canvas.width, canvas.height, cw, ch, water);
       const before = sea;
       sea = new Sea(w, h, { coarse: [cw / dpr, ch / dpr], fine: [fw / dpr, fh / dpr] });
       if (before) sea.resume(before);
       const now = sea;
       draw = () => {
         now.render();
-        to.fillStyle = "#000";
-        to.fillRect(0, 0, canvas.width, canvas.height);
-        paint(to, now.coarse, cw, ch, coarse, tick);
-        paint(to, now.fine, fw, fh, fine, tick);
+        to.drawImage(ground, 0, 0);
+        paint(to, now.coarse, cw, ch, coarse, tick, water.glints);
+        paint(to, now.fine, fw, fh, fine, tick, water.glints);
       };
       draw();
     };
@@ -189,7 +248,7 @@ export default function DeepSea() {
       document.removeEventListener("visibilitychange", run);
       window.removeEventListener("pointerdown", touch);
     };
-  }, []);
+  }, [water]);
 
   return <canvas ref={ref} className="deep-sea" aria-hidden />;
 }

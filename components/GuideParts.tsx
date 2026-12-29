@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon, Square2StackIcon } from "@heroicons/react/24/outline";
+import { CheckIcon, CopyIcon } from "@/components/icons";
 import type { ReactNode } from "react";
 
 export function GuideStep({
@@ -53,7 +53,7 @@ export function CopyBtn({
       {is ? (
         <CheckIcon className="h-4 w-4" aria-hidden />
       ) : (
-        <Square2StackIcon className="h-4 w-4" aria-hidden />
+        <CopyIcon className="h-4 w-4" aria-hidden />
       )}
       <span aria-live="polite">{is ? copiedLabel : copyLabel}</span>
     </button>
@@ -98,7 +98,7 @@ export function Cmd({
           {is ? (
             <CheckIcon className="h-4 w-4" aria-hidden />
           ) : (
-            <Square2StackIcon className="h-4 w-4" aria-hidden />
+            <CopyIcon className="h-4 w-4" aria-hidden />
           )}
           <span className="sr-only sm:not-sr-only">{is ? copiedLabel : copyLabel}</span>
         </span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon, Square2StackIcon } from "@heroicons/react/24/outline";
+import { CheckIcon, CopyIcon } from "@/components/icons";
 import { t, type Lang } from "@/lib/i18n";
 import { cx } from "./fields";
 
@@ -17,7 +17,7 @@ function SwapIcon({ copied, small }: { copied: boolean; small?: boolean }) {
       data-on={copied ? "" : undefined}
       aria-hidden
     >
-      <Square2StackIcon
+      <CopyIcon
         className="copy-swap-idle"
         strokeWidth={small ? 1.75 : 1.6}
       />

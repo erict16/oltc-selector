@@ -1,5 +1,5 @@
 /**
- * Light and dark (2026-12-13 Eric), and four looks (2026-12-29). The choice is
+ * Light and dark (2026-12-13 Eric), and two looks (2026-12-29). The choice is
  * system, light, dark or a look,
  * kept in the browser like the language. The page draws from
  * html[data-theme] (always the resolved light or dark), set before paint by
@@ -11,20 +11,20 @@
  */
 export type Theme = "light" | "dark";
 /**
- * A look is an art style (app/styles/looks.ts) on one of the two schemes:
+ * A look is a living sea (app/styles/looks.ts) on one of the two schemes:
  * html[data-look] beside html[data-theme].
  */
-export type Look = "ink" | "bauhaus" | "gogh" | "pixel";
+export type Look = "pixel-light" | "pixel";
 export type ThemePref = "system" | Theme | Look;
 
-export const LOOK_SCHEME: Record<Look, Theme> = { ink: "light", bauhaus: "light", gogh: "light", pixel: "dark" };
+export const LOOK_SCHEME: Record<Look, Theme> = { "pixel-light": "light", pixel: "dark" };
 export const LOOKS = Object.keys(LOOK_SCHEME) as readonly Look[];
 export const THEME_PREFS: readonly ThemePref[] = ["system", "light", "dark", ...LOOKS];
 export const THEME_STORAGE_KEY = "oltc-selector-theme";
 export const THEME_MESSAGE = "oltc-selector:theme";
 /** The browser bar's colour per theme: the header's background. */
 export const THEME_BAR: Record<Theme | Look, string> = {
-  light: "#ffffff", dark: "#161618", ink: "#f3eee2", bauhaus: "#ffffff", gogh: "#fbf8ea", pixel: "#05080c",
+  light: "#ffffff", dark: "#161618", "pixel-light": "#fbfcfc", pixel: "#05080c",
 };
 
 export function isThemePref(v: unknown): v is ThemePref {

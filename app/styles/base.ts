@@ -782,14 +782,12 @@ html[data-theme="dark"] .theme-btn .theme-on-dark {
   display: block;
 }
 
-/* An art style shows its own icon. */
+/* A sea shows its own icon. */
 .theme-btn .theme-on-look,
 html[data-look] .theme-btn :is(.theme-on-light, .theme-on-dark) {
   display: none;
 }
-html[data-look="ink"] .theme-btn .theme-on-ink,
-html[data-look="bauhaus"] .theme-btn .theme-on-bauhaus,
-html[data-look="gogh"] .theme-btn .theme-on-gogh,
+html[data-look="pixel-light"] .theme-btn .theme-on-pixel-light,
 html[data-look="pixel"] .theme-btn .theme-on-pixel {
   display: block;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon } from "@/components/icons";
 import Link from "next/link";
 import { useAppLang } from "@/components/LangProvider";
 import { t } from "@/lib/i18n";

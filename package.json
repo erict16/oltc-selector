@@ -14,14 +14,13 @@
     "mcp": "npx vite-node scripts/oltc-mcp.ts",
     "pack:mcp": "vite-node scripts/pack-mcp.ts",
     "pack:dsh": "vite-node scripts/pack-dsh.ts",
-    "gen:activity": "vite-node scripts/gen-activity.ts",
-    "gen:looks": "vite-node scripts/look-fonts.ts"
+    "gen:activity": "vite-node scripts/gen-activity.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/ibm-plex-sans": "^5.3.1",
-    "@heroicons/react": "^2.2.0",
     "katex": "^0.16.47",
+    "lucide-react": "^1.96.0",
     "next": "^15.5.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
@@ -39,7 +38,6 @@
     "eslint-config-next": "^15.5.29",
     "jiti": "^2.7.0",
     "lightningcss": "^1.33.0",
-    "subset-font": "^2.10.0",
     "typescript": "~5.8.3",
     "vite-node": "^6.0.0",
     "vitest": "^5.0.5",

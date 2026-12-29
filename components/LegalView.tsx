@@ -1,17 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ComponentType, type MouseEvent, type SVGProps } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import {
+  type Icon,
   ArrowRightIcon,
-  ChartBarIcon,
-  ClipboardDocumentCheckIcon,
-  ComputerDesktopIcon,
-  EnvelopeIcon,
-  NoSymbolIcon,
+  ChartColumnIcon,
+  ClipboardCheckIcon,
+  MonitorIcon,
+  MailIcon,
+  BanIcon,
   ScaleIcon,
   UserIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { t, type Lang } from "@/lib/i18n";
@@ -26,13 +27,13 @@ import {
   type LegalIcon,
 } from "@/lib/legalText";
 
-const ICONS: Record<LegalIcon, ComponentType<SVGProps<SVGSVGElement>>> = {
+const ICONS: Record<LegalIcon, Icon> = {
   person: UserIcon,
-  check: ClipboardDocumentCheckIcon,
+  check: ClipboardCheckIcon,
   scale: ScaleIcon,
-  noAds: NoSymbolIcon,
-  local: ComputerDesktopIcon,
-  chart: ChartBarIcon,
+  noAds: BanIcon,
+  local: MonitorIcon,
+  chart: ChartColumnIcon,
 };
 
 /** Flags and environment settings in the text set in mono. */
@@ -249,7 +250,7 @@ export function LegalView({ page }: { page: "terms" | "privacy" }) {
                     ))}
                     {s.mail ? (
                       <a className="legal-mail" href={`mailto:${LEGAL_MAIL}`}>
-                        <EnvelopeIcon className="h-4 w-4" aria-hidden />
+                        <MailIcon className="h-4 w-4" aria-hidden />
                         <span>{LEGAL_MAIL}</span>
                       </a>
                     ) : null}

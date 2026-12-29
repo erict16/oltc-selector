@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent, type UIEvent } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { CheckCircleIcon } from "@heroicons/react/24/outline";
+import { CircleCheckIcon } from "@/components/icons";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
 import { useTheme } from "@/components/ThemeProvider";
@@ -20,7 +20,7 @@ import { dshGuide } from "@/lib/i18nDsh";
 
 /** The DeepSeek Harness plugin's own copy of the page (OLTC_EMBED build). */
 const EMBED = process.env.NEXT_PUBLIC_EMBED === "1";
-/** Loaded only with the pixel look. */
+/** Loaded only with one of the seas. */
 const DeepSea = dynamic(() => import("@/components/DeepSea"), { ssr: false });
 
 export function SelectorApp() {
@@ -235,7 +235,7 @@ export function SelectorApp() {
 
   return (
     <div className={`page selector-page flex w-full min-w-0 flex-1 flex-col${EMBED ? " is-embed" : ""}`}>
-      {look === "pixel" ? <DeepSea /> : null}
+      {look ? <DeepSea key={look} light={look === "pixel-light"} /> : null}
       {/* The plugin panel has the chat's language and its own title (2026-12-12 Eric). */}
       {EMBED ? null : <TopBar lang={lang} current="home" onReset={requestReset} />}
       {confirmPhase !== "closed" ? (
@@ -265,7 +265,7 @@ export function SelectorApp() {
         </div>
       ) : resetToast ? (
         <div key={resetToast.id} className="reset-toast" role="status" aria-live="polite">
-          <CheckCircleIcon className="h-4 w-4 shrink-0 text-[var(--color-accent)]" strokeWidth={1.75} aria-hidden />
+          <CircleCheckIcon className="h-4 w-4 shrink-0 text-[var(--color-accent)]" strokeWidth={1.75} aria-hidden />
           <span>{t(lang, resetToast.key)}</span>
         </div>
       ) : null}
