@@ -26,7 +26,7 @@ const SINGLE_PHASE_YD = /(?:CM2|CM|CMD|SHZV|SDZV|SHZVG)I-\d+[YD]\//;
 const CM2_II_YD = /(?:CM2|CM|CMD)II-\d+[YD]\//;
 
 describe("commercialTypeExists (brochure oracle, not list Y/D twin)", () => {
-  it("rejects CM2III-…D even if a 2025 list row aliases D to Y", () => {
+  it("rejects CM2III-…D even if a type list row aliases D to Y", () => {
     const fake = "CM2III-500D/170D-10193W";
     expect(commercialTypeExists(fake)).toBe(false);
   });

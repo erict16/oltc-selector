@@ -1,3 +1,4 @@
+import { isNetworkLevel } from "./shortCircuit";
 import { earthInsulationFor } from "./catalog";
 import type { WithstandArgs } from "./insulationReview";
 import type { Lang } from "./types";
@@ -22,6 +23,10 @@ export type SanityCheckInput = WithstandArgs & {
   calcRatedA?: number;
   calcMaxA?: number;
   calcStepV?: number | null;
+  /** Short-circuit rms / peak as stated (kA), and the current the switch is sized on (A). */
+  scKa?: number;
+  scPeak?: number;
+  throughA?: number;
 };
 
 export type DataWarning = {
@@ -34,7 +39,8 @@ export type DataWarning = {
     | "ust_magnitude"
     | "range_over_25pct"
     | "earth_um_withstand_conflict"
-    | "auto_ratio_unusual";
+    | "auto_ratio_unusual"
+    | "short_network_level";
   zh: string;
   en: string;
 };
@@ -46,6 +52,17 @@ export type DataWarning = {
  */
 export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
   const out: DataWarning[] = [];
+
+  // 0. The network's fault level given as the current through the switch.
+  if (inp.throughA && isNetworkLevel(inp.throughA, inp.scKa, inp.scPeak)) {
+    const ka = inp.scKa ? `${inp.scKa} kA` : `${inp.scPeak} kA peak`;
+    const kaZh = inp.scKa ? `${inp.scKa} kA` : `峰值 ${inp.scPeak} kA`;
+    out.push({
+      code: "short_network_level",
+      zh: `短路电流 ${kaZh} 超过通过电流 ${Math.round(inp.throughA)} A 的 30 倍，像是系统短路水平，没有用来核对。流过开关的短路电流受变压器阻抗限制，请提供短路阻抗，或该分接下流过开关的短路电流。`,
+      en: `${ka} is over 30 times the through-current of ${Math.round(inp.throughA)} A and looks like the network fault level, so it was not used. The transformer impedance limits the current through the switch: ask for the impedance, or for that current at the same tap.`,
+    });
+  }
 
   // 1. LI vs AC swapped (AC >= LI is physically impossible on any insulation distance).
   const pairs: Array<[string, string, number | undefined, number | undefined]> = [

@@ -59,9 +59,9 @@ describe("engine: off-circuit list rows", () => {
     expect(first("--octc", "--iu", "63", "--um", "145", "--pos", "5")).toBe("WSLIV-600Y/170-6x5B");
   });
 
-  it("a list row with no size letter can be chosen", () => {
+  it("a partial list row cannot strip a verified cage size", () => {
     expect(first("--octc", "--iu", "900", "--um", "252", "--conn", "Y", "--pos", "5")).toBe(
-      "WSLIV-1000Y/252-6x5",
+      "WSLIV-1000Y/252-6x5B",
     );
   });
 });
@@ -94,7 +94,7 @@ describe("engine: dry-type CVT follows its brochure", () => {
     );
   });
 
-  it("a ± range still gets the sold CVT, with a note that it is a linear type", () => {
+  it("a ± range still gets CVT, with a note that it is a linear type", () => {
     const r = selectOltc({ ...dry, plusMinusSteps: 4 }).results[0]!;
     expect(r.model).toBe("CVTIII-160Y/12-0909");
     expect(r.cautionsEn.join(" ")).toContain("linear regulation only");
@@ -139,7 +139,7 @@ describe("CLI: flags that used to be dropped are errors", () => {
     [["--octc", "--structure", "combined", "--iu", "400", "--um", "72.5"], /cage or drum/],
     [["--octc", "--vacuum", "--iu", "400", "--um", "72.5"], /--vacuum does not apply/],
     [["--mount", "dry", "--oil", "--iu", "150", "--um", "12"], /--oil does not apply/],
-    [["--mount", "reactor", "--vacuum", "--iu", "400", "--um", "40.5"], /--vacuum does not apply/],
+    [["--mount", "reactor", "--oil", "--iu", "400", "--um", "40.5"], /--oil does not apply/],
     [["--pm", "8", "--pos", "23", "--iu", "400", "--um", "72.5"], /disagree/],
     [["--iu", "400", "--um", "72.5", "--iu", "500"], /given twice/],
     [["--iu", "400", "--um", "72.5", "--earth-um", "126"], /not both/],
@@ -303,7 +303,7 @@ describe("CLI: --json", () => {
 
   it("--line with a bare 'off-circuit' is off-circuit duty; 'no-load losses' is not", () => {
     // 2026-11-14: "Dyn11 off-circuit ±2x2.5%" was sized as an on-load CV2.
-    expect(first("--line", "31.5MVA 33/11 kV Dyn11 off-circuit ±2x2.5%")).toBe("WSGII-600D/40.5-4x5A");
+    expect(first("--line", "31.5MVA 33/11 kV Dyn11 off-circuit ±2x2.5%")).toBe("WSGII-400D/40.5-4x5A");
     expect(first("--line", "31.5MVA 33±8x1.25%/11 kV Dyn11, no-load losses 18 kW")).toMatch(/^CV2III-/);
   });
 
@@ -465,7 +465,7 @@ describe("off circuit, why nothing fits", () => {
     const cases: [FormState, string][] = [
       [pickTap(octc(220, 180), "line_end"), "开关设备电压 252 kV 没有适用于此工况的无载开关，最高到 170 kV。"],
       [commitRange(octc(10, 40), 3, 3, 2.5), "开关设备电压 12 kV、此电流下，无载开关最多 5 档，要求 7 档。"],
-      [commitRange(pickTap(octc(110, 370), "line_end"), 8, 8, 2.5), "开关设备电压 126 kV、17 档时，无载开关最大 2000 A，需要 2428 A。"],
+      [commitRange(pickTap(octc(110, 370), "line_end"), 8, 8, 2.5), "开关设备电压 126 kV、17 档时，无载开关最大 2400 A，需要 2427 A。"],
     ];
     for (const [f, zh] of cases) {
       const got = says(f);

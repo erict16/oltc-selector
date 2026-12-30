@@ -86,7 +86,7 @@ export function useReveal(root: RefObject<HTMLElement | null>) {
  *  the MCP and the plugin pages (2026-12-13 Eric). */
 const EDGE_TYPES: { domestic: string; export: string }[] = [
   { domestic: "3xVCMI-600/252D-10193W", export: "3xCM2I-600/252D-10193W" },
-  { domestic: "HWDKIII-1500/40.5-7", export: "HWDKIII-1500/40.5-7" },
+  { domestic: "HWDKIII-1500Y/40.5-7", export: "HWDKIII-1500Y/40.5-7" },
   { domestic: "CVTIII-160D/12-0909", export: "CVTIII-160D/12-0909" },
   { domestic: "VCV-GIII-350D/40.5-10071W", export: "CV2III-350D/40.5-10071W" },
 ];

@@ -2,11 +2,13 @@ import { mkdtempSync, existsSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { APP_VERSION } from "./appVersion";
 import {
   MARKET_ENTRIES,
   codexNeedsRemove,
   copyMarket,
   installAntigravityDirect,
+  installedAt,
   pickDshProfile,
   planSetup,
 } from "../scripts/oltc-setup";
@@ -20,7 +22,7 @@ describe("oltc-mcp setup (#149)", () => {
       const p = planSetup(agent, dir);
       const all = [...p.steps.flatMap((s) => s.args), ...(p.manual ?? [])].join(" ");
       expect(all).not.toMatch(/github|erict16/);
-      expect(all).toContain(dir);
+      expect(all.replaceAll("\\", "/")).toContain(dir.replaceAll("\\", "/"));
       expect(p.after.join(" ")).toMatch(/new chat/);
     }
   });
@@ -35,6 +37,15 @@ describe("oltc-mcp setup (#149)", () => {
     ]);
   });
 
+  it("finds the DeepSeek Harness desktop app on Windows, which is not on PATH", () => {
+    const key = (id: string, name: string, dir: string) =>
+      `HKEY_CURRENT_USER\\Software\\Uninstall\\${id}\r\n    DisplayName    REG_SZ    ${name}\r\n    InstallLocation    REG_SZ    ${dir}\r\n\r\n`;
+    const reg = key("a", "DeepSeek Harness Helper", "C:\\Other") + key("b", "DeepSeek Harness", "D:\\My Apps\\DeepSeek Harness");
+    expect(installedAt(reg, "DeepSeek Harness")).toBe("D:\\My Apps\\DeepSeek Harness");
+    expect(installedAt(key("b", "DeepSeek Harness 0.4.0-rc.1", "C:\\X"), "DeepSeek Harness")).toBe("C:\\X");
+    expect(installedAt(key("a", "Something", "C:\\X"), "DeepSeek Harness")).toBeUndefined();
+  });
+
   it("DeepSeek Harness takes the latest package into the desktop profile by default", () => {
     expect(pickDshProfile(["desktop", "headless"])).toBe("desktop");
     expect(pickDshProfile([])).toBe("desktop");
@@ -42,7 +53,7 @@ describe("oltc-mcp setup (#149)", () => {
     expect(pickDshProfile(["a", "b"])).toHaveProperty("error");
     expect(pickDshProfile(["a", "b"], "b")).toBe("b");
     expect(planSetup("dsh", dir, { profile: "desktop" }).steps[0]!.args).toEqual([
-      "plugin", "--profile", "desktop", "add", "oltc-selector-dsh@latest",
+      "plugin", "--profile", "desktop", "add", `oltc-selector-dsh@${APP_VERSION}`,
     ]);
   });
 

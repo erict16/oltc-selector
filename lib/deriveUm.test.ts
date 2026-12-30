@@ -161,7 +161,7 @@ describe("star vs line-end → OLTC Um", () => {
     expect(oltcUmFromRatedKv(138, "D")).toBe(145);
   });
 
-  it("110 / 115 kV star → 72.5 (2026 OS majority)", () => {
+  it("110 / 115 kV star → 72.5", () => {
     expect(oltcUmFromRatedKv(110, "Y")).toBe(72.5);
     expect(oltcUmFromRatedKv(115, "Y")).toBe(72.5);
   });
@@ -181,7 +181,7 @@ describe("star vs line-end → OLTC Um", () => {
     expect(oltcUmFromRatedKv(33, "D")).toBe(40.5);
   });
 
-  it("220 / 230 / 330 kV star neutral → 72.5 assumed (Russia 18 of 20 at 220 kV)", () => {
+  it("220 / 230 / 330 kV star neutral → 72.5 assumed", () => {
     expect(oltcUmFromRatedKv(220, "Y")).toBe(72.5);
     expect(oltcUmFromRatedKv(230, "Y")).toBe(72.5);
     expect(oltcUmFromRatedKv(330, "Y")).toBe(72.5);
@@ -318,7 +318,7 @@ describe("350 MVA case via 132 kV tap-side", () => {
   });
 });
 
-describe("training cases from tap-side Un", () => {
+describe("worked cases from tap-side Un", () => {
   it("33 kV Δ → 40.5", () => {
     expect(oltcUmFromRatedKv(33, "D")).toBe(40.5);
     const out = selectOltc({
@@ -329,7 +329,7 @@ describe("training cases from tap-side Un", () => {
     expect(out.results[0]?.model).toBe(FIXTURES.case1Cv2.expectModel);
   });
 
-  it("138 kV Y → 72.5 (103 MVA training)", () => {
+  it("138 kV Y → 72.5 (103 MVA)", () => {
     expect(oltcUmFromRatedKv(138, "Y")).toBe(72.5);
   });
 });

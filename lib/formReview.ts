@@ -1,5 +1,5 @@
 import { reviewDuty } from "./dutyReview";
-import { formMinusSteps, formPlusSteps, type FormState } from "./formState";
+import { formMinusSteps, formPlusSteps, liveInput, type FormState } from "./formState";
 import { withstandFields, type WithstandArgs } from "./insulationReview";
 import { checkInputSanity } from "./inputSanity";
 import type { DutyBasis } from "./transformer";
@@ -16,7 +16,8 @@ export function reviewFormModel(form: FormState, sized: SelectInput, duty: DutyB
 
 export function checkFormSanity(form: FormState, duty: DutyBasis) {
   const tests: WithstandArgs = {};
-  for (const { field, arg } of withstandFields) tests[arg] = form.input[field];
+  const live = liveInput(form);
+  for (const { field, arg } of withstandFields) tests[arg] = live[field];
   return checkInputSanity({
     kind: form.kind,
     phases: form.input.phases,

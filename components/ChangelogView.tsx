@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { TopBar } from "@/components/TopBar";
 import { useAppLang } from "@/components/LangProvider";
-import { GitHubMark } from "@/components/icons";
 import { ACTIVITY_FROM, ACTIVITY_TO, COMMITS_PER_DAY, COMMIT_TOTAL } from "@/lib/activity";
 import { APP_VERSION } from "@/lib/appVersion";
 import { t, type Lang } from "@/lib/i18n";
@@ -22,8 +21,6 @@ const KIND_ORDER: NoteKind[] = ["new", "imp", "fix"];
 const DAY_MS = 86_400_000;
 /** "/oltc-selector" on GitHub Pages, "" locally: files in public/ need it. */
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-
-const ISSUES = "https://github.com/erict16/oltc-selector/issues/";
 
 function anchor(version: string) {
   return `v${version.replaceAll(".", "-")}`;
@@ -61,29 +58,16 @@ function releaseDate(rel: Release, lang: Lang) {
  * strip of space on the right (2026-12-14 Eric).
  */
 function withCode(text: string) {
-  const segments = text.split(/(\[[^\]]+\]\(https?:\/\/[^)]+\))/);
-  return segments.map((seg, si) => {
-    const link = /^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/.exec(seg);
-    if (link) {
-      return (
-        <a key={`l${si}`} href={link[2]} target="_blank" rel="noreferrer" className="log-link">
-          {link[2]!.startsWith(ISSUES) ? <GitHubMark /> : null}
-          {link[1]}
-        </a>
-      );
-    }
-    const parts = seg.split(/(--[a-z][a-z0-9-]*(?:=[^\s，。；、,;)）]+)?)/);
-    return parts.map((p, i) =>
-      i % 2 ? (
-        <Fragment key={`${si}-${i}`}>
-          <wbr />
-          <code>{p}</code>
-        </Fragment>
-      ) : (
-        <Fragment key={`${si}-${i}`}>{p}</Fragment>
-      ),
-    );
-  });
+  return text.split(/(--[a-z][a-z0-9-]*(?:=[^\s，。；、,;)）]+)?)/).map((p, i) =>
+    i % 2 ? (
+      <Fragment key={i}>
+        <wbr />
+        <code>{p}</code>
+      </Fragment>
+    ) : (
+      <Fragment key={i}>{p}</Fragment>
+    ),
+  );
 }
 
 /** Release notes that show the work (2026-11-17 Eric: "we update the app
@@ -390,29 +374,14 @@ function Activity({ lang, releases }: { lang: Lang; releases: Release[] }) {
   );
 }
 
-/** The issue a fix came from: GitHub's mark and the number, after the note (2026-12-29 Eric). */
-function IssueTag({ issue }: { issue: string }) {
-  return (
-    <>
-      {" "}
-      <a className="log-issue" href={`${ISSUES}${issue}`} target="_blank" rel="noreferrer">
-        <GitHubMark />#{issue}
-      </a>
-    </>
-  );
-}
-
-/** Highlight a short lead-in hook before `：` (zh) or ` — ` (Latin) for fast scanning. "#165 " in front names the note's issue. */
-function renderNoteLine(item: string) {
-  const [, issue, line] = /^(?:#(\d+) )?(.*)$/s.exec(item)!;
-  const tag = issue ? <IssueTag issue={issue} /> : null;
+/** Highlight a short lead-in hook before `：` (zh) or ` — ` (Latin) for fast scanning. */
+function renderNoteLine(line: string) {
   const zhAt = line.indexOf("：");
   if (zhAt > 0 && zhAt <= 14) {
     return (
       <>
         <strong className="log-lead">{line.slice(0, zhAt + 1)}</strong>
         {withCode(line.slice(zhAt + 1))}
-        {tag}
       </>
     );
   }
@@ -423,16 +392,10 @@ function renderNoteLine(item: string) {
         <strong className="log-lead">{line.slice(0, dashAt)}</strong>
         {" — "}
         {withCode(line.slice(dashAt + 3))}
-        {tag}
       </>
     );
   }
-  return (
-    <>
-      {withCode(line)}
-      {tag}
-    </>
-  );
+  return <>{withCode(line)}</>;
 }
 
 function ReleaseEntry({ rel, lang }: { rel: Release; lang: Lang }) {

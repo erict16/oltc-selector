@@ -11,7 +11,7 @@
  * Run again to update: the folder is replaced and the CLIs refresh.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { APP_VERSION } from "../lib/appVersion";
@@ -84,7 +84,7 @@ export function installAntigravityDirect(srcPlugin: string, destPlugin: string):
 }
 
 /** The packaged `market/` beside `bin/`, or the repository when run from source. */
-function marketSource(binFile: string): string {
+export function marketSource(binFile: string): string {
   const packed = path.join(path.dirname(binFile), "..", "market");
   if (existsSync(path.join(packed, "plugins", "oltc-selector"))) return packed;
   return path.join(path.dirname(binFile), "..");
@@ -137,11 +137,14 @@ export function planSetup(
         after: ["Type the two lines above in the WorkBuddy chat, one at a time, then start a new chat."],
       };
     case "dsh":
+      // The exact version, never @latest: the Harness's pnpm 11 passes over a
+      // release younger than 24 hours and quietly takes an older one (2026-12-30:
+      // @latest gave 3.5.9 with 3.6.3 out for 15 hours, and the Harness refused it).
       return {
         steps: [
-          { cmd: opts.dshBin ?? "dsh", args: ["plugin", "--profile", opts.profile ?? "desktop", "add", `${DSH_PACKAGE}@latest`] },
+          { cmd: opts.dshBin ?? "dsh", args: ["plugin", "--profile", opts.profile ?? "desktop", "add", `${DSH_PACKAGE}@${APP_VERSION}`] },
         ],
-        after: ["In DeepSeek Harness open Plugins, press Refresh and enable OLTC Selector if it is off, then start a new chat."],
+        after: ["Quit DeepSeek Harness fully and open it again: until then it runs the old version. If OLTC Selector is off under Plugins, enable it, then start a new chat."],
       };
   }
 }
@@ -174,9 +177,22 @@ function has(cmd: string): boolean {
   return r.status === 0;
 }
 
-/** DeepSeek Harness: on PATH, or inside the macOS app. */
+/** Where the Windows installer put an app, from the `reg query … /s` print of its Uninstall keys. */
+export function installedAt(reg: string, app: string): string | undefined {
+  const key = reg.split(/\r?\n(?=HKEY_)/).find((k) => new RegExp(`^\\s*DisplayName\\s+REG_SZ\\s+${app}(?: [\\d.]\\S*)?\\s*$`, "m").test(k));
+  return /^\s*InstallLocation\s+REG_SZ\s+(.+?)\s*$/m.exec(key ?? "")?.[1];
+}
+
+/** DeepSeek Harness: on PATH, or inside the desktop app (its installer puts nothing on PATH). */
 function findDsh(): string | undefined {
   if (has("dsh")) return "dsh";
+  if (isWin) {
+    const keys = String.raw`HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall`;
+    const reg = spawnSync("reg", ["query", keys, "/s"], { encoding: "utf8", maxBuffer: 1e8 });
+    const dir = installedAt(reg.stdout ?? "", "DeepSeek Harness");
+    const bin = dir && path.join(dir, "resources", "runtime", "cli", "bin", "dsh.cmd");
+    return bin && existsSync(bin) ? bin : undefined;
+  }
   const mac = "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh";
   return existsSync(mac) ? mac : undefined;
 }
@@ -199,6 +215,22 @@ export function pickDshProfile(names: string[], asked?: string): string | { erro
 export function codexNeedsRemove(list: string, dir: string): boolean {
   const row = new RegExp(`^${MARKET}\\s+(.+)$`, "m").exec(list);
   return !!row && path.resolve(row[1]!.trim()) !== path.resolve(dir);
+}
+
+/**
+ * True when Claude Code already has the plugin from this folder. It reads a
+ * local marketplace in place, so the copy alone updates it: the desktop app
+ * has no `claude` command on PATH to run.
+ */
+export function claudeReadsFolder(config: string, dir: string): boolean {
+  try {
+    const read = (f: string) => JSON.parse(readFileSync(path.join(config, "plugins", f), "utf8"));
+    const source = read("known_marketplaces.json")[MARKET]?.source;
+    return source?.source === "directory" && path.resolve(source.path) === path.resolve(dir) &&
+      !!read("installed_plugins.json").plugins?.[PLUGIN]?.length;
+  } catch {
+    return false;
+  }
 }
 
 const CLI_NAME: Record<SetupAgent, string> = {
@@ -256,7 +288,7 @@ export async function runSetup(argv: string[], binFile: string): Promise<number>
     }
     plan = planSetup("dsh", dir, { dshBin: bin, profile: p });
     if (!bin) {
-      err(`DeepSeek Harness's dsh command was not found. In DeepSeek Harness open Plugins › Add plugin, enter ${DSH_PACKAGE}, then Install and Enable now.`);
+      err(`DeepSeek Harness's dsh command was not found. In DeepSeek Harness open Plugins › Add plugin, enter ${DSH_PACKAGE}@${APP_VERSION}, then Install and Enable now.`);
       return 1;
     }
   } else {
@@ -280,6 +312,11 @@ export async function runSetup(argv: string[], binFile: string): Promise<number>
       out(`agy command not found; synced OLTC Selector ${APP_VERSION} directly to ${destPlugin}.`);
       for (const a of plan.after) out(a);
       out("Then ask, for example: 25 MVA, 110±8×1.25%/10.5 kV, YNd11, which on-load tap changer?");
+      return 0;
+    }
+    if (agent === "claude" && claudeReadsFolder(process.env.CLAUDE_CONFIG_DIR || path.join(homedir(), ".claude"), dir)) {
+      out("Claude Code reads the plugin from this folder, so it is up to date.");
+      for (const a of plan.after) out(a);
       return 0;
     }
     err(`The ${CLI_NAME[agent]} command was not found on this computer. Install it, or run these yourself once it is:`);

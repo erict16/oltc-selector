@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { ChevronDownIcon } from "@/components/icons";
 import { DecimalInput } from "./fields";
 import { DropdownMenu, type DropdownMenuItem } from "./DropdownMenu";
+import { UnitSwitch } from "./UnitSwitch";
 
 export function Row({ label, children, pair }: { label: string; children: ReactNode; pair?: boolean }) {
   return (
@@ -12,6 +13,16 @@ export function Row({ label, children, pair }: { label: string; children: ReactN
       <span className="form-value" data-pair={pair || undefined}>{children}</span>
     </div>
   );
+}
+
+/** Scrolls a menu's list to the row in force, on a whole row so that the first one is not cut through. */
+function showChosen(root: Element | null) {
+  const list = root?.querySelector<HTMLElement>(".ui-dmc__list");
+  if (!list) return;
+  const on = list.querySelector<HTMLElement>(':scope > [aria-checked="true"]');
+  const want = on ? on.offsetTop - (list.clientHeight - on.offsetHeight) / 2 : 0;
+  const first = [...list.querySelectorAll<HTMLElement>(":scope > [data-index]")].find((row) => row.offsetTop >= want);
+  list.scrollTop = want > 0 && first ? first.offsetTop : 0;
 }
 
 /** A field that opens an affectUI menu. `set`: chosen by the user, not the program's default. */
@@ -43,16 +54,7 @@ export function PickMenu({ label, shown, set, items, columns, header, onOpen }: 
     if (cut) setWidth(undefined);
   }, [open, width]);
   // A long list opens on the value in force, before paint.
-  useLayoutEffect(() => {
-    const list = open ? root.current?.querySelector<HTMLElement>(".ui-dmc__list") : null;
-    const on = list?.querySelector<HTMLElement>(':scope > [aria-checked="true"]');
-    if (!list || !on) return;
-    // On a whole row, so that the first one is not cut through.
-    const want = on.offsetTop - (list.clientHeight - on.offsetHeight) / 2;
-    if (list.scrollHeight <= list.clientHeight) return;
-    const first = [...list.querySelectorAll<HTMLElement>(":scope > [data-index]")].find((row) => row.offsetTop >= want);
-    list.scrollTop = want > 0 && first ? first.offsetTop : 0;
-  }, [open]);
+  useLayoutEffect(() => { if (open) showChosen(root.current); }, [open]);
   const opened = useRef(onOpen);
   opened.current = onOpen;
   useEffect(() => { if (open && root.current) opened.current?.(root.current); }, [open]);
@@ -102,15 +104,24 @@ export function NumberMenu({ label, value, options, unit, prefix = "", set, onVa
   const text = (n: number) => `${prefix}${+n.toFixed(3)}${unit ? ` ${unit}` : ""}`;
   const items: DropdownMenuItem[] = options.map((n) => ({ label: text(n), checked: n === value, onSelect: () => onValue(n, true) }));
   const box = (root: Element | null) => root?.querySelector<HTMLInputElement>(".form-type input") ?? null;
-  // Another unit: the converted number is ready to be typed over.
+  // Another unit: its number and its list come in from the side the key went to,
+  // and the converted number is ready to be typed over.
   const root = useRef<HTMLSpanElement>(null);
   const was = useRef(unit);
-  useEffect(() => {
-    if (was.current === unit) return;
+  useLayoutEffect(() => {
+    const from = was.current;
+    if (from === unit) return;
     was.current = unit;
     const input = box(root.current);
+    showChosen(root.current);
+    if (input && units && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const side = units.indexOf(unit) > units.indexOf(from) ? 1 : -1;
+      const come = [{ opacity: 0, transform: `translateX(${side * 14}px)` }, { opacity: 1, transform: "none" }];
+      const how = { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" };
+      for (const el of [input, ...root.current!.querySelectorAll(".ui-dmc__list > [data-index]")]) el.animate(come, how);
+    }
     if (input && matchMedia("(pointer: fine)").matches) { input.focus({ preventScroll: true }); input.select(); }
-  }, [unit]);
+  }, [unit, units]);
   const onKeys = (e: KeyboardEvent<HTMLElement>) => {
     if (e.target instanceof HTMLInputElement || !/^[\d.,]$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
     // A digit typed over the list goes into the box, not to the list's own search.
@@ -139,12 +150,7 @@ export function NumberMenu({ label, value, options, unit, prefix = "", set, onVa
                 }
               }} />
             {units ? (
-              <span className="form-type-units">
-                {units.map((u) => (
-                  <button key={u} type="button" className="form-type-unit" aria-pressed={u === unit}
-                    onClick={() => { if (u !== unit) onUnit?.(u); }}>{u}</button>
-                ))}
-              </span>
+              <UnitSwitch units={units} unit={unit} onUnit={onUnit} />
             ) : unit ? <span>{unit}</span> : null}
           </div>
         )} />

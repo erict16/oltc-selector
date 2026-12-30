@@ -48,7 +48,7 @@ describe("order-replay parse / match", () => {
   });
 });
 
-describe("order-replay: shipped selectOltc on real QS/OS", () => {
+describe("order-replay: shipped selectOltc on worked duties", () => {
   it("every fixture drives selectOltc (no mock)", () => {
     for (const c of ORDER_REPLAY) {
       const out = selectOltc(c.input);
@@ -57,7 +57,7 @@ describe("order-replay: shipped selectOltc on real QS/OS", () => {
     }
   });
 
-  it("min-adequate #1 matches the ordered type (criterion 2)", () => {
+  it("min-adequate #1 matches the expected type (criterion 2)", () => {
     for (const c of ORDER_REPLAY.filter((x) => x.tag === "min-adequate")) {
       const out = selectOltc(c.input);
       expect(
@@ -171,7 +171,7 @@ describe("order-replay: shipped selectOltc on real QS/OS", () => {
     expect(commercialTypeExists("CV2III-350D/40.5-10193W")).toBe(true);
   });
 
-  it("2026 OS-style #1 and other options are commercial types", () => {
+  it("#1 and other options are commercial types", () => {
     const duties = [
       {
         mounting: "in_tank" as const,
@@ -223,11 +223,11 @@ describe("order-replay: shipped selectOltc on real QS/OS", () => {
     }
   });
 
-  it("closed skips only: MDU, CV2-500, under-duty, multi-QS, 2-unit", () => {
+  it("closed skips only: MDU, CV2-500, under-duty, several duties, 2-unit", () => {
     const reasons = ORDER_REPLAY_SKIPPED.map((s) => s.reason);
     for (const r of reasons) {
       const ok =
-        /MDU-only|CV2-500|below transformer duty|two |price list of several|2-unit set|catalogue max|WDLVIII|2025 list/.test(
+        /MDU-only|CV2-500|below transformer duty|two |several types on one|2-unit set|catalogue max|WDLVIII|type list/.test(
           r,
         );
       expect(ok, r).toBe(true);

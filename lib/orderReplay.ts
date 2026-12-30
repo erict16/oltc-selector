@@ -1,8 +1,7 @@
 /**
- * Real-order replay corpus: quoted orders (skip MDU/OCTC) plus signed
- * Order-spec types that already carry duty.
+ * Worked duties with the expected type (no drives, no OCTC here).
  *
- * Each case is a duty input taken from the QS/OS, the commercially chosen
+ * Each case is a duty input, the expected
  * type string, and an optional named backup. Incomplete-duty sources are
  * listed in docs comments / inventory, not invented here.
  */
@@ -20,10 +19,10 @@ export type ReplayCase = {
   id: string;
   source: string;
   tag: ReplayTag;
-  /** Why customer-specified, or why this is the min-adequate path */
+  /** Why it was asked for, or why this is the min-adequate path */
   note: string;
   input: SelectInput;
-  /** Commercially chosen / quoted type (no MDU) */
+  /** Expected type (no MDU) */
   expectPrimary: string;
   /** Named backup / alternate from the same source, if any */
   expectBackup?: string;
@@ -52,13 +51,13 @@ const inTankOil = {
 };
 
 export const ORDER_REPLAY: ReplayCase[] = [
-  // ── 2026 quote batch 1 ────────────────────────────────────────
+  // ── batch 1 ────────────────────────────────────────
   {
     id: "O01",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     note:
-      "I=357 A, Ust≈1986 V (1.25% of 275 kV Y). Min-adequate is CM2-500; buyer locked oil CM-600.",
+      "I=357 A, Ust≈1986 V (1.25% of 275 kV Y). Min-adequate is CM2-500; asked for oil CM-600.",
     input: {
       ...inTankOil,
       connection: "Y",
@@ -72,7 +71,7 @@ export const ORDER_REPLAY: ReplayCase[] = [
   },
   {
     id: "O02",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "I=262 A, Ust=412.5 V (Δ×1.25%). CV2-350 covers.",
     input: {
@@ -87,10 +86,10 @@ export const ORDER_REPLAY: ReplayCase[] = [
   },
   {
     id: "O03",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note:
-      "I=787 A > CM2 III 600; Ust=953 V. Um 72.5 and grade C as quoted (not 145).",
+      "I=787 A > CM2 III 600; Ust=953 V. Um 72.5 and grade C as stated (not 145).",
     input: {
       ...inTankVac,
       connection: "Y",
@@ -104,10 +103,10 @@ export const ORDER_REPLAY: ReplayCase[] = [
   },
   {
     id: "O04",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     note:
-      "1000 A / 126 kV / 853 V: min-adequate is CM2I-1200. Buyer locked SHZV I 1000 (3× singles on the QS).",
+      "1000 A / 126 kV / 853 V: min-adequate is CM2I-1200. Asked for SHZV I 1000 (3× singles).",
     input: {
       ...inTankVac,
       phases: "I",
@@ -122,7 +121,7 @@ export const ORDER_REPLAY: ReplayCase[] = [
   },
   {
     id: "O05",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note:
       "I=630 A > CM2 600; Ust=1588 V. Table phase/Um are template noise; model 170D stands.",
@@ -139,9 +138,9 @@ export const ORDER_REPLAY: ReplayCase[] = [
   },
   {
     id: "O06",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
-    note: "I=777 A > CM2 600; Ust=1986 V; Um 72.5 C as quoted.",
+    note: "I=777 A > CM2 600; Ust=1986 V; Um 72.5 C as stated.",
     input: {
       ...inTankVac,
       connection: "Y",
@@ -155,10 +154,10 @@ export const ORDER_REPLAY: ReplayCase[] = [
   },
   {
     id: "O07",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     note:
-      "I=388 A, Ust=1986 V (pitch 12). CV2 max 1500 V @ 12 contacts → CM2-500 is min-adequate. The buyer locked SHZV-600.",
+      "I=388 A, Ust=1986 V (pitch 12). CV2 max 1500 V @ 12 contacts → CM2-500 is min-adequate. Asked for SHZV-600.",
     input: {
       ...inTankVac,
       connection: "Y",
@@ -172,7 +171,7 @@ export const ORDER_REPLAY: ReplayCase[] = [
   },
   {
     id: "O08",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "Same transformer duty as 005 (later sheet).",
     input: {
@@ -188,7 +187,7 @@ export const ORDER_REPLAY: ReplayCase[] = [
   },
   {
     id: "O09",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "On-tank lock. I=175 A, Ust=476 V. HWV III floor is 400 A.",
     input: {
@@ -208,10 +207,10 @@ export const ORDER_REPLAY: ReplayCase[] = [
   },
   {
     id: "O10",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note:
-      "Worksheet: 1360 A → Iᵤ 1500 (1360 > 1300×0.97). Ust=238 V. Grade C as quoted.",
+      "Worksheet: 1360 A → Iᵤ 1500 (1360 > 1300×0.97). Ust=238 V. Grade C as stated.",
     input: {
       ...inTankVac,
       connection: "Y",
@@ -224,13 +223,13 @@ export const ORDER_REPLAY: ReplayCase[] = [
     expectPrimary: "SHZVGIII-1500Y/72.5C-10193W",
   },
 
-  // ── Signed OS (duty present) ──────────────────────────────────
+  // ── batch 2 ──────────────────────────────────
   {
     id: "S01",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     note:
-      "Imax 179.62 A / Ust 1624 V / Um 72.5 / ±8. Min-adequate is CV2-350; buyer locked CM2-500.",
+      "Imax 179.62 A / Ust 1624 V / Um 72.5 / ±8. Min-adequate is CV2-350; asked for CM2-500.",
     input: {
       ...inTankVac,
       connection: "Y",
@@ -244,7 +243,7 @@ export const ORDER_REPLAY: ReplayCase[] = [
   },
   {
     id: "S02",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note:
       "Imax 376.6 A sits above 350×0.97 → CV2-600. ±9 mid1 → 10191W.",
@@ -261,10 +260,10 @@ export const ORDER_REPLAY: ReplayCase[] = [
   },
   {
     id: "S03",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     note:
-      "Signed appendix is 72.5C (drawing filename 126C is not the contract). Imax 571 A fits CV2-600; buyer locked SHZV-1000.",
+      "Um 72.5C. Imax 571 A fits CV2-600; asked for SHZV-1000.",
     input: {
       ...inTankVac,
       connection: "Y",
@@ -278,7 +277,7 @@ export const ORDER_REPLAY: ReplayCase[] = [
   },
   {
     id: "S04",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note:
       "27 positions exclude CV2 (max 23). 300 A / 40.5 / 202 V → oil CV-350, ±13 → 14271W.",
@@ -295,10 +294,10 @@ export const ORDER_REPLAY: ReplayCase[] = [
   },
   {
     id: "S05",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     note:
-      "400 A / 23 pos / 260 V. Vacuum min-adequate is CV2-600; buyer locked oil SV-500.",
+      "400 A / 23 pos / 260 V. Vacuum min-adequate is CV2-600; asked for oil SV-500.",
     input: {
       ...inTankOil,
       connection: "D",
@@ -312,10 +311,10 @@ export const ORDER_REPLAY: ReplayCase[] = [
   },
   {
     id: "S06",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     note:
-      "Imax 227 A / 257 V / 40.5 / ±8. Vacuum min-adequate is CV2-350; buyer locked oil CV.",
+      "Imax 227 A / 257 V / 40.5 / ±8. Vacuum min-adequate is CV2-350; asked for oil CV.",
     input: {
       ...inTankOil,
       connection: "D",
@@ -330,7 +329,7 @@ export const ORDER_REPLAY: ReplayCase[] = [
   ...QUOTE_REPLAY,
 ];
 
-/** Skipped quote / OS rows — recorded so inventory does not invent duty. */
+/** Skipped cases — recorded so nobody does invent duty. */
 export const ORDER_REPLAY_SKIPPED: Array<{
   id: string;
   source: string;
@@ -338,18 +337,18 @@ export const ORDER_REPLAY_SKIPPED: Array<{
 }> = [
   {
     id: "O11",
-    source: "quote",
+    source: "case",
     reason:
-      "QS table is catalogue max (2400 A / 4000 V) with no transformer MVA/kV/Ust. Signed OS 851-2533P01 is a scan; duty not recoverable without inventing Ust.",
+      "The table is catalogue max (2400 A / 4000 V) with no transformer MVA/kV/Ust. Duty not recoverable without inventing Ust.",
   },
   {
     id: "O12",
-    source: "quote",
+    source: "case",
     reason: "MDU-only (SHM-D for an existing CM). Selector does not pick drives.",
   },
   {
     id: "O13",
-    source: "quote",
+    source: "case",
     reason:
       "WDLVIII-2000-145; no recoverable transformer Ust. Do not invent OCTC duty.",
   },

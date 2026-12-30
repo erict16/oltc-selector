@@ -4,7 +4,7 @@
  * short keys. Reading never throws: a value it cannot read is skipped, and a
  * form the page could not have made gives the default form back.
  */
-import { INITIAL_FORM, type FormState } from "./formState";
+import { INITIAL_FORM, type DutyPicks, type FormState } from "./formState";
 import { parseTenderLine } from "./nameplate";
 import type { ParsedTapRange } from "./tapCode";
 import { TAP_POINTS_FOR } from "./transformer";
@@ -85,6 +85,22 @@ const tapRange: Codec<ParsedTapRange | null> = {
   },
 };
 
+const CONTACT_RE = /^\d{1,5}x\d{1,5}[A-E]?$/i;
+const STRUCTURE = oneOf("auto", "combined", "compound", "cage", "drum");
+const SIZE = oneOf("auto", "A", "B", "C", "D", "DE", "E", "");
+
+const dutyPicks: Codec<DutyPicks | null> = {
+  enc: (v) => (v ? [v.preferStructure ?? "auto", v.selectorSize ?? "auto", v.octcContact ?? ""].join("_") : ""),
+  dec: (s) => {
+    if (s === "") return null;
+    const p = s.split("_");
+    if (p.length !== 3) return BAD;
+    const preferStructure = STRUCTURE.dec(p[0]!), selectorSize = SIZE.dec(p[1]!);
+    if (preferStructure === BAD || selectorSize === BAD || (p[2] && !CONTACT_RE.test(p[2]))) return BAD;
+    return { preferStructure, selectorSize, octcContact: p[2] || undefined };
+  },
+};
+
 type TopKey = Exclude<keyof FormState, "input" | "lineRead">;
 type TopSpec = { [K in TopKey]: [short: string, codec: Codec<FormState[K]>] };
 
@@ -104,6 +120,7 @@ const TOP: TopSpec = {
   mvaCustom: ["mc", bool],
   singleUnit: ["su", bool],
   safetyK: ["k", num(100)],
+  safetyKOwn: ["ko", optional(bool)],
   currentBasis: ["cb", oneOf("lowest_tap", "rated")],
   kind: ["kd", oneOf("two_winding", "auto")],
   tapPoint: ["tap", oneOf("neutral", "line_end", "winding_mid", "auto_junction", "auto_mv_line")],
@@ -115,11 +132,14 @@ const TOP: TopSpec = {
   autoRegLine: ["arl", oneOf("hv", "mv")],
   earthUm: ["um", num(2000)],
   osImaxA: ["oi", num(100000)],
+  osOverload: ["ov", optional(bool)],
   osUstV: ["ou", num(100000)],
   market: ["mk", text(/^[A-Z]{0,3}$/)],
   stepStated: ["ss", optional(bool)],
   oltcRegulation: ["or", REGULATION],
   oltcRange: ["olr", tapRange],
+  octcRange: ["ocr", tapRange],
+  otherDuty: ["od", dutyPicks],
 };
 
 /** Input fields the page can change. The engine-side ones are derived on every render. */
@@ -153,10 +173,18 @@ type InputKey =
   | "insulC1BilKv"
   | "insulC1PfKv"
   | "insulC2BilKv"
-  | "insulC2PfKv";
+  | "insulC2PfKv"
+  | "shortKa"
+  | "shortS"
+  | "shortPeakKa";
 type InputSpec = { [K in InputKey]: [short: string, codec: Codec<SelectInput[K]>] };
 
 const INPUT: InputSpec = {
+  // No field on the page: they come with a link from the AI plugins, so the
+  // panel sizes for the same short circuit as the answer in the chat.
+  shortKa: ["ska", optional(num(1000))],
+  shortS: ["sks", optional(num(100))],
+  shortPeakKa: ["skp", optional(num(1000))],
   mounting: ["mt", oneOf("in_tank", "on_tank", "external_compartment", "dry_type", "reactor")],
   medium: ["md", oneOf("oil", "oil_vacuum", "dry")],
   preferVacuum: ["pv", bool],
@@ -170,12 +198,12 @@ const INPUT: InputSpec = {
   positions: ["ps", optional(num(199))],
   plusMinusSteps: ["pms", optional(num(99))],
   midPositions: ["mid", optional(oneOfNum(0, 1, 3))],
-  octcContact: ["oc", optional(text(/^\d{1,5}x\d{1,5}[A-E]?$/i))],
+  octcContact: ["oc", optional(text(CONTACT_RE))],
   octcSeries: ["os", optional(oneOf("auto", "II", "IV", "V", "VI", "VII", "VIII"))],
   // A read line with ±1…±3 holds pitch 4, 6 or 8, outside the brochure's type.
   pitch: ["pt", optional(oneOfNum(4, 6, 8, 10, 12, 14, 16, 18)) as Codec<SelectInput["pitch"]>],
-  selectorSize: ["sz", optional(oneOf("auto", "A", "B", "C", "D", "DE", "E", ""))],
-  preferStructure: ["st", optional(oneOf("auto", "combined", "compound", "cage", "drum"))],
+  selectorSize: ["sz", optional(SIZE)],
+  preferStructure: ["st", optional(STRUCTURE)],
   bilKv: ["eli", optional(num(5000))],
   pfKv: ["eac", optional(num(5000))],
   acrossTapBilKv: ["bil", optional(num(5000))],
@@ -191,13 +219,24 @@ const INPUT: InputSpec = {
 };
 
 const LINE_KEY = "ln";
+/** The type picked from 其他可选: `first|picked`. */
+const PICK_KEY = "pk";
+const PICK_RE = /^([\w/.-]{4,60})\|([\w/.-]{4,60})$/;
+
+/** A type picked from 其他可选, and the first type it was picked against. */
+export interface Choice {
+  first: string;
+  model: string;
+}
 
 /**
  * The hash for a form, without the leading "#". Empty for the default form.
  * `line` is the tender line the form was last read from, kept so the reader's
- * figures (its real minus steps) come back with the link.
+ * figures (its real minus steps) come back with the link. `pick` is the type
+ * the user switched to, so the chat reads the type on the card (2026-12-30:
+ * a switched type was sent back as the first one).
  */
-export function encodeForm(f: FormState, line = ""): string {
+export function encodeForm(f: FormState, line = "", pick: Choice | null = null): string {
   const p = new URLSearchParams();
   for (const k of Object.keys(TOP) as TopKey[]) {
     const [short, codec] = TOP[k] as [string, Codec<unknown>];
@@ -211,6 +250,7 @@ export function encodeForm(f: FormState, line = ""): string {
   }
   const text = line.trim();
   if (f.lineRead && text && text.length <= MAX_LINE) p.set(LINE_KEY, text);
+  if (pick) p.set(PICK_KEY, `${pick.first}|${pick.model}`);
   return p.toString();
 }
 
@@ -218,9 +258,11 @@ export interface DecodedForm {
   form: FormState;
   /** Tender line the form was read from; "" when none. */
   line: string;
+  /** Type picked from 其他可选; null when the first one stands. */
+  pick: Choice | null;
 }
 
-const DEFAULTS: DecodedForm = { form: INITIAL_FORM, line: "" };
+const DEFAULTS: DecodedForm = { form: INITIAL_FORM, line: "", pick: null };
 
 /** A form the page's own controls could have produced. */
 function plausible(f: FormState): boolean {
@@ -268,7 +310,11 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
         touched = true;
       }
     }
-    if (!touched) return null;
+    const picked = p.get(PICK_KEY);
+    const m = picked == null ? null : PICK_RE.exec(picked);
+    if (strict && picked != null && (!m || p.getAll(PICK_KEY).length !== 1)) return null;
+    const pick = m ? { first: m[1]!, model: m[2]! } : null;
+    if (!touched && !pick) return null;
     let form: FormState = {
       ...INITIAL_FORM,
       ...(top as Partial<FormState>),
@@ -283,7 +329,7 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
       if (read) form = { ...form, lineRead: read };
       else line = "";
     }
-    return { form, line };
+    return { form, line, pick };
   } catch {
     return null;
   }

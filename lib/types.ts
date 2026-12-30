@@ -24,7 +24,7 @@ export type Regulation = "linear" | "reversing" | "coarse_fine";
 export type ChangeOver = "0" | "W" | "G"; // linear / reversing / coarse-fine
 export type SelectorSize = "A" | "B" | "C" | "D" | "DE" | "E" | "";
 export type DutyKind = "oltc" | "octc";
-/** WSL/WSG product series roman. Not phase. I and III are not in the 2025 list. */
+/** WSL/WSG product series roman. Not phase. I and III are not in the type list. */
 export type OctcSeriesRoman = "II" | "IV" | "V" | "VI" | "VII" | "VIII";
 export type OctcSeriesChoice = "auto" | OctcSeriesRoman;
 export const OCTC_SERIES_ROMANS: readonly OctcSeriesRoman[] = [
@@ -75,7 +75,7 @@ export interface SelectInput {
   /**
    * WSL/WSG wiring (product series roman). Independent of Y/D.
    * Unset / `auto` is linear IV (Y and D). Special contacts still pick V/VI/VII/VIII.
-   * WSG auto on D stays II. Ask for II when the quote is reversing.
+   * WSG auto on D stays II. Ask for II when reversing is wanted.
    * The form always sends an explicit roman when dutyKind=octc.
    */
   octcSeries?: OctcSeriesChoice;
@@ -94,7 +94,7 @@ export interface SelectInput {
   tapWindingKv?: number;
   /** Autotransformer HV rated kV, for the tie-in resistor note at any tap point. */
   autoHvKv?: number;
-  /** Buyer's country (ISO code), as `--market`. Drives buyer-practice grades (TR). */
+  /** Country (ISO code), as `--market`. Drives country-practice grades (TR). */
   market?: string;
   /** Optional transformer BIL (kV) to earth */
   bilKv?: number;
@@ -116,6 +116,10 @@ export interface SelectInput {
   /** Distance c2, change-over (−) contacts of different phases: LI / PF (kV). */
   insulC2BilKv?: number;
   insulC2PfKv?: number;
+  /** Short-circuit current through the switch (In / Zk, not the network level): rms kA, its time in s, peak kA. */
+  shortKa?: number;
+  shortS?: number;
+  shortPeakKa?: number;
   switchesPerDay?: number;
   mdu?: "CMA7" | "SHM-D" | "SHM-DA" | "none" | "auto";
 }
@@ -139,7 +143,7 @@ export interface SeriesDef {
   /** Lower Ust ceiling for some currents (CMD 400/600 A: 3300 V). */
   maxStepVoltageByCurrent?: Record<number, number>;
   stepCapacityByCurrent?: Record<number, number>;
-  /** Currents sold whose step voltage and kVA no brochure gives: the smaller current's figures screen them, with a caution. */
+  /** Currents whose step voltage and kVA no brochure gives: the smaller current's figures screen them, with a caution. */
   unratedCurrents?: number[];
   /** Currents known only up to this Um and these positions. */
   onlyUpTo?: Record<number, { umKv: number; positions: number }>;

@@ -6,7 +6,7 @@
  *  - read_selector_panel: the type for a form the user changed in the panel.
  *  - /oltc-selector/: the web page itself, from the plugin's web/ folder.
  */
-import { readFile, stat } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
@@ -183,8 +183,31 @@ const TYPES: Record<string, string> = {
   ".woff": "font/woff",
 };
 
+/** Every file under the web folder, read once. */
+async function readAll(dir: string, into: Map<string, Uint8Array<ArrayBuffer>>): Promise<typeof into> {
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const f = path.join(dir, e.name);
+    if (e.isDirectory()) await readAll(f, into);
+    else into.set(f, new Uint8Array(await readFile(f)));
+  }
+  return into;
+}
+
+let pages: Promise<Map<string, Uint8Array<ArrayBuffer>>> | undefined;
+/**
+ * The page is held in memory from the moment the plugin loads. An update
+ * replaces the files on disk while the Harness still runs the old engine
+ * (2026-12-30: 9 of 14 page files gone, a blank panel): the open copy keeps
+ * its own page until the Harness restarts.
+ */
+export function holdPages(root = WEB_ROOT): Promise<Map<string, Uint8Array<ArrayBuffer>>> {
+  return (pages ??= readAll(root, new Map()).catch(() => new Map()));
+}
+
 /** A file of the page, or null. Never leaves the web folder. */
-export async function webFile(root: string, pathname: string): Promise<{ file: string; type: string } | null> {
+export function webFile(
+  root: string, pathname: string, files: { has(file: string): boolean },
+): { file: string; type: string } | null {
   let rel: string;
   try {
     rel = decodeURIComponent(pathname.slice(WEB_PATH.length)) || "/";
@@ -196,8 +219,7 @@ export async function webFile(root: string, pathname: string): Promise<{ file: s
   for (const t of tries) {
     const file = path.resolve(root, `.${t}`);
     if (file !== root && !file.startsWith(root + path.sep)) return null;
-    const st = await stat(file).catch(() => null);
-    if (st?.isFile()) {
+    if (files.has(file)) {
       const type = TYPES[path.extname(file).toLowerCase()];
       return type ? { file, type } : null;
     }
@@ -212,9 +234,10 @@ export async function serveWeb(request: Request): Promise<Response> {
       headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
     });
   }
-  const hit = await webFile(WEB_ROOT, pathname);
+  const files = await holdPages();
+  const hit = webFile(WEB_ROOT, pathname, files);
   if (!hit) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } });
-  const body = request.method === "HEAD" ? null : await readFile(hit.file);
+  const body = request.method === "HEAD" ? null : files.get(hit.file)!;
   const immutable = pathname.includes("/_next/static/");
   return new Response(body, {
     headers: {

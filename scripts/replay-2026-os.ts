@@ -403,8 +403,8 @@ function identityMatch(actual: string, expected: string): boolean {
 }
 
 function classify(sold: string, models: string[]): Verdict {
-  // 2026-11-04: the OS writes WDGIV-800/40.5-5x5A for a 3-, 6- or 12-unit
-  // drum order, so the set count is not part of the drum answer.
+  // 2026-11-04: the OS writes WDGIV-800/40.5-5x5A for a set of any size
+  // of drums, so the set count is not part of the drum answer.
   if (/^(?:\d+x)?W[DL]G/i.test(sold)) {
     sold = sold.replace(/^\d+x/i, "");
     models = models.map((m) => m.replace(/^\d+x/i, ""));

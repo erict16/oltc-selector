@@ -88,7 +88,7 @@ Chinese mode automatically displays domestic designations first (`VCV-G` for `CV
 | `CV` · `SV` | Oil · Compound | In tank |
 | `CM` · `CMD` | Oil · Combined | In tank |
 | `CVT` · `CZ` | Vacuum · Dry-type transformers | Dry-type |
-| `HWDK` | Oil · Regulating shunt reactors | Reactor |
+| `HWDK` | Vacuum · Regulating shunt reactors | Reactor |
 | `WSL` · `WDL` | Off-circuit · Cage | In tank |
 | `WDG` · `WLG` · `WSG` | Off-circuit · Drum | In tank |
 
@@ -145,12 +145,12 @@ Full setup guide and offline zips: **[oltc-selector.vercel.app/plugin](https://o
 <br>
 
 1. **Smallest that covers it.** On-load vacuum order: `CV2 → CM2 → SHZV → SDZV → SHZVG`. `SDZV` (double break, Ust 6000 V) is picked only when `SHZV` is short on step voltage or step capacity. One three-phase unit is preferred over three single-phase units when the `III` type exists.
-2. **Catalogue-backed only.** On-load types come from the brochure and catalogue (`lib/catalog.ts`), not from price-list rows.
+2. **Catalogue-backed only.** On-load types come from the brochure and catalogue (`lib/catalog.ts`), never from a guess.
 3. **No CV2-500.** `CV2 III` is manufactured in 350 A and 600 A only.
 4. **Combined three-phase types are star point (Y).** `CM`, `CM2`, `CMD`, `SHZV`, `SDZV`, and `SHZVG` cover delta with three single-phase `3x…I-` units where available. Compound `CV` / `CV2` / `SV` and on-tank `HWV` offer `III D`. No `SDZV II`, `I-1200/1500`, or `III-1300`.
 5. **Selector grades.** Compound types carry no grade letter; combined in-tank types carry `B / C / D / DE` after `Um` as required by insulation.
 6. **WSL / WDL types follow the brochure and catalogue list.** Cage size (`A / B / D / E`) follows operating positions and across-tap withstand (`a`); stated phase-to-phase withstand (`b`) upgrades star neutral (`Y`) to full phase insulation (`D`) when required.
-7. **Off-circuit drum (`WDG` / `WLG` / `WSG`).** Sold single-phase `WDG` / `WLG` (`3x` per three-phase set): `WDG IV` is `5x5` up to 5 positions, `V` is `6x5` up to 6, none on delta. `WSG` follows catalogue series `II / IV / V` up to 6 positions.
+7. **Off-circuit drum (`WDG` / `WLG` / `WSG`).** Single-phase `WDG` / `WLG` (`3x` per three-phase set): `WDG IV` is `5x5` up to 5 positions, `V` is `6x5` up to 6, none on delta. `WSG` follows catalogue series `II / IV / V` up to 6 positions.
 8. **Typed current.** Taken as the selected basis current multiplied by the safety factor `k`.
 9. **Um follows the tap point** (`lib/transformer.ts`). Line end uses the winding's Um class (`132 kV → 145`, `220 kV → 252`). Neutral uses the full class up to `72.5 kV`; above that, `72.5 kV` is assumed and flagged with a caution. Autotransformers use combined types only.
 10. **220 kV and above.** Tapped windings rated 220 kV and up use combined types only.
@@ -188,8 +188,6 @@ npm run pack:dsh         # Build and try the DeepSeek Harness plugin in pack-dsh
 | `dsh-plugin/` | DeepSeek Harness offline sidebar plugin |
 | `components/SelectorApp.tsx`, `components/selector/` | Interactive web selector UI |
 | `app/styles/`, `app/fonts.ts` | TypeScript CSS pipeline (lightningcss), light/dark tokens, bundled IBM Plex fonts |
-
-> **Order regression data:** `docs/replay/` (sold-order validation data) is kept local and never committed. When present, `npm test` replays every complete order through `selectOltc` to guarantee zero illegal types; when absent, those tests skip cleanly.
 
 </details>
 

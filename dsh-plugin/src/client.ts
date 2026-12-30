@@ -17,7 +17,7 @@ export const ID = "oltc-selector-dsh";
 export const KIND = "oltc-selector";
 const NS = "oltcSelector";
 const WEB_PATH = "/oltc-selector";
-const PUBLIC_PAGE = "https://erict16.github.io/oltc-selector/";
+const PUBLIC_PAGE = "https://oltc-selector.vercel.app/";
 
 type Copy = {
   title: string;

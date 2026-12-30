@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.6.4": { day: "2026-12-30" },
   "3.6.3": { day: "2026-12-30", image: "/changelog/v3.6.3.webp", size: [1280, 728] },
   "3.6.2": { day: "2026-12-26" },
   "3.6.1": { day: "2026-12-26" },
@@ -72,41 +73,43 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
     {
-      version: "3.6.3",
+      version: "3.6.4",
       date: "2026-12",
-      title: "新增两个动态主题；大量选型问题修复优化；用 affectUI 重写了网页界面，并提升了用户交互体验",
+      title: "修正无载开关选型，AI 选型插件新增短路核对和特殊工况提醒",
       groups: [
         { kind: "new", items: [
-          "浅海、深海主题：鲨鱼、水母和潜水员都由字符拼成，在页面背后慢慢游动。在右上角的外观里切换。",
-          "电流反算容量：填入额定或最负分接电流后，切回 MVA 会按当前工况换算。",
-          "单相只填单台容量：不用先乘 3；V/v 牵引变请选角形。",
+          "AI 选型插件提醒特殊工况：电炉、整流、低温或酯类油，会说明还要补什么资料。",
+          "能核对短路电流：告诉 AI 选型插件短路电流，它会核对开关能否承受，不够就另选。",
+        ] },
+        { kind: "imp", items: [
+          "鼓式无载型号更全：少见的规格现在也能选出，并会提醒先和用户确认。",
+        ] },
+        { kind: "fix", items: [
+          "修正无载开关选型：相数、接线、笼径和引线都会按你的要求给出；没有合适的型号时，会说明卡在哪一项。",
+          "调低偏高的上限：CV、SV 的级电压和部分型号的耐压、电流上限已按样本改低；刚好用满时，会给出刚好够用的型号。",
+          "来回切换不丢参数：有载、无载切换后，填过的耐压、等级和安全系数都还在。",
+          "换用的型号能发回对话：在 DSH 里换型号后发回，AI 助手会按新型号回答；从这一版起，更新插件时面板也照常可用。",
+        ] },
+      ],
+    },
+    {
+      version: "3.6.3",
+      date: "2026-12",
+      title: "新增浅海、深海主题，重做网页界面，修正多处选型问题",
+      groups: [
+        { kind: "new", items: [
+          "浅海、深海主题：鲨鱼、水母和潜水员在页面背后慢慢游动，右上角可切换。",
           "选不出时该改什么：会写明超出多少，并列出改一项就能选到的型号。",
         ] },
         { kind: "imp", items: [
-          "顺序和铭牌一致：左侧分成变压器、绝缘、工况三组，从上往下填就行；自己填过的数值颜色更深，和默认值分得开。",
-          "客户耐压逐项填：对着绕组图填客户给的耐压值；开关设备电压、分接选择器等级和无载笼式的外形尺寸也能直接选。",
-          "额定电流默认 ×1.2：乘完仍低于最负分接电流时会提醒。",
-          "DSH 里换语言和主题：选型时可以直接换，也能查看使用条款。",
-          "读订货规范先看勾：用 AI 助手选型时，只采用打了勾的数值，看不清会先问。",
-          "AI 回答更好懂：先说型号和理由，再说明哪些是假定、换个条件会选什么，以及还缺哪些资料。",
-          "非常规工况测试：专挑刚好压线、少用接线和单相组，在网页上选型 87 次，查出的问题都已修正，[查看测试记录](https://github.com/erict16/oltc-selector/issues/179)。",
+          "照着铭牌往下填：变压器、绝缘、工况依次填写；客户耐压可以逐项填，单相只填单台容量，填了电流也能换算成容量。",
+          "AI 助手会讲理由：先给型号和理由，再说明哪些是假定、还缺哪些资料；读订货规范时，只采用打了勾的数值。",
         ] },
         { kind: "fix", items: [
-          "SV、HWDK 额定值偏高：已按样本改低，偏低的 SHZVG 已上调；以前可能选到不够用的开关，用过的结果请复核。",
-          "#165 WSG 型号给错：IV、V 接线的触头代号，以及 6 个工作位置误选的 6×5，都已按样本更正；用过的型号请复核。",
-          "#167 CVT 200 A 误选单相：现在只推荐三相，并提醒向厂家确认额定值。",
-          "#168 CZ 600 A 超范围推荐：以前会选到 72.5 kV、17 档；现在最高 40.5 kV、9 档，并提醒向厂家确认额定值。",
-          "#172 网页和 AI 型号不同：没给级电压时，从对话打开网页会换成别的型号；现在两边一致，网页会请你补上级电压。",
-          "#175 干式误用正反调：CVT 和 CZ 样本只有线性调，选干式时会自动改成线性调；要用其他调压方式，请先向厂家确认。",
-          "#178 Y-D、串并联位置算错：这两种无载接线只有 2 个工作位置，以前会按 5 个给出型号；用过的型号请复核。",
-          "单相三台误配三相开关：用 AI 助手选型时，现在每台单相变压器各配一只开关，并提醒一组共需 3 只。",
-          "#181 DSH 里选不出型号：在 DeepSeek Harness 里能正常选型了；读不懂填写的参数时，会停下来请你重新发送。",
-          "#158 只填一项耐压，等级偏低：只填雷电或工频，不会再拉低自动选出的电压等级；手选的设备电压不够时，会改回自动。",
-          "无载笼径被改掉：现在保留你指定的触头规格，笼径不符时提醒核对开孔。",
-          "无载沿用有载级数：现在切到无载，会从常用的 ±2 × 2.5 % 开始。",
-          "无载大电流选不出：10 kV 绕组 ±3 级及以上、电流较大时，现在会选到 72.5 kV 的笼式开关并写明。",
-          "#170 选不出却不说原因：现在会写明卡在电压、级数还是电流。",
-          "调压范围误报：按所选级数判断，±6 × 4 % 这类不再提醒。",
+          "调低偏高的上限：SV、HWDK、CZ 的上限已按样本改低；只填一项耐压时，自动选的电压等级也不会因此降低。",
+          "修正无载接线：Y-D 和串并联按 2 个工作位置选，WSG 的触头代号也已改对。",
+          "调整单相和干式默认值：每台单相变压器配一只开关，干式默认用线性调。",
+          "网页和 AI 型号一致：没给级电压时两边也相同，DSH 里能正常选型。",
         ] },
       ],
     },
@@ -116,7 +119,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "AI 选型插件完成 150 组特殊工况测试",
       groups: [
         { kind: "imp", items: [
-          "AI 选型插件：用 150 组特殊工况测试选型和原型号复核，重点检查耐压、分接位置、开关结构和无励磁开关笼径。[查看选型测试记录](https://github.com/erict16/oltc-selector/issues/157)。",
+          "AI 选型插件：用 150 组特殊工况测试选型和原型号复核，重点检查耐压、分接位置、开关结构和无励磁开关笼径。",
           "手机滚动：快速上下滑动时减少停顿，一键平滑回到页首。",
         ] },
         { kind: "fix", items: [
@@ -246,7 +249,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "自耦变填了对地耐压，就按耐压定开关设备电压，不再一律按 170 kV。",
-          "330 kV 级以上的中性点调压，自耦变也算在内，开关设备电压不超过 170 kV 时选择器等级自动上调一级，与已售订单一致。",
+          "330 kV 级以上的中性点调压，自耦变也算在内，开关设备电压不超过 170 kV 时选择器等级自动上调一级。",
           "网页只用一种灰和一种蓝，深色模式的底色、文字和强调色都重新调过。",
           "用 AI 选型插件选自耦变时，单相组、高压线端和美标降容量都能正确填。",
           "其他可选的每个型号旁边有「换用」，点它即可换成该型号。",
@@ -257,7 +260,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "按电流填写的自耦变，打开选型链接时型号与 AI 选型插件的回答一致了。",
           "填 123 kV 等 IEC 电压时，按所属等级比较，不再误报低于系统等级。",
           "用中文对话时，AI 选型插件列出的待补资料也用中文。",
-          "按真实询价写了 48 个自耦变工况来压力测试选型程序，电流和级电压与手算全部一致。",
+          "写了 48 个自耦变工况来压力测试选型程序，电流和级电压与手算全部一致。",
           "自耦变填了对地耐压时，110 kV 以上电位电阻的提醒不再漏掉。",
         ] },
       ],
@@ -293,7 +296,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       version: "3.5.0",
       date: "2026-12",
       title: "加回选择器等级，测试了 60 个自耦变工况",
-      groups: [{ kind: "new", items: ["Claude Code 侧边栏开始测试：用 AI 选型插件选完型，旁边会打开这次的选型页面。", "新增提示「需要提供更多参数」：缺的参数可能改变型号，例如自耦变没给对地绝缘。", "加回选项「选择器等级」：可以直接选 B、C、D 或 DE 级，也可以留自动。", "新增「a1 调压级间」耐压（选中和预选分接之间），按各系列样本校核。", "「开关位置」新增「绕组中部」：电流和级电压按线端算。", "自耦变没说开关位置时，AI 选型插件先列出各位置的电流和级电压，请你确认。"] }, { kind: "imp", items: ["没选选择器等级时，170 kV 默认 C 级（原来是 D 级），与多数已售订单一致。", "自耦变开关在串联绕组中压端、没给对地绝缘时，按中压等级选，至少 170 kV。", "程序自动填的值，每个都单独写一句提醒，例如按开关设备电压定的选择器等级。", "订货表的电流或级电压和计算值相差太多时，先请你核对，不直接给型号。", "转换选择器耐压「c1」「c2」只在粗细调时填写。", "35 kV 及以下的自耦变也可以选复合式开关，与实际供货一致。"] }, { kind: "fix", items: ["用 30 个自耦变工况测试了选型程序，修复了单相自耦变读不出等 5 个问题（[查看测试记录](https://github.com/erict16/oltc-selector/issues/143)）。", "按用户原话测试了 AI 选型插件的 30 个自耦变非常规工况（单相 500 kV、美标 ±16 级、765 kV 等），全部选对（[查看测试记录](https://github.com/erict16/oltc-selector/issues/144)）。", "只写正向调压范围的铭牌（如 230+16×0.625%）现在也能读出。"] }],
+      groups: [{ kind: "new", items: ["Claude Code 侧边栏开始测试：用 AI 选型插件选完型，旁边会打开这次的选型页面。", "新增提示「需要提供更多参数」：缺的参数可能改变型号，例如自耦变没给对地绝缘。", "加回选项「选择器等级」：可以直接选 B、C、D 或 DE 级，也可以留自动。", "新增「a1 调压级间」耐压（选中和预选分接之间），按各系列样本校核。", "「开关位置」新增「绕组中部」：电流和级电压按线端算。", "自耦变没说开关位置时，AI 选型插件先列出各位置的电流和级电压，请你确认。"] }, { kind: "imp", items: ["没选选择器等级时，170 kV 默认 C 级（原来是 D 级）。", "自耦变开关在串联绕组中压端、没给对地绝缘时，按中压等级选，至少 170 kV。", "程序自动填的值，每个都单独写一句提醒，例如按开关设备电压定的选择器等级。", "订货表的电流或级电压和计算值相差太多时，先请你核对，不直接给型号。", "转换选择器耐压「c1」「c2」只在粗细调时填写。", "35 kV 及以下的自耦变也可以选复合式开关。"] }, { kind: "fix", items: ["用 30 个自耦变工况测试了选型程序，修复了单相自耦变读不出等 5 个问题。", "按用户原话测试了 AI 选型插件的 30 个自耦变非常规工况（单相 500 kV、美标 ±16 级、765 kV 等），全部选对。", "只写正向调压范围的铭牌（如 230+16×0.625%）现在也能读出。"] }],
     },
     {
       version: "3.4.1",
@@ -309,7 +312,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "实测 390 组工况并修正边界选型，下架独立命令行工具",
       groups: [
         { kind: "imp", items: ["下架了独立命令行工具，后续统一通过网页或 AI 选型插件选型。", "三相笼式无载开关支持目录内 3000 A 型号。"] },
-        { kind: "fix", items: ["完成了 390 组工况实测与 451 个目录型号核查，集中修正了多项边界选型与型号识别问题（[查看测试记录](https://github.com/erict16/oltc-selector/issues/137#issuecomment-7757230500)）。", "电流略超额定时不再向下凑整（如 350.01 A 不再选 350 A），理由里的电流显示也更简洁，级电压、级容量和绝缘按上限严格校验。", "笼式无载开关按实际工作档数校核，要求 18 档时不再误选只有 17 档的型号。", "AI 选型插件现在能识别目录内 WDL 型号并拦截含干变、电抗器在内的无效分接码，同时在面板里保留线端位置与不对称调压范围（如 +4/−12）。"] },
+        { kind: "fix", items: ["完成了 390 组工况实测与 451 个目录型号核查，集中修正了多项边界选型与型号识别问题。", "电流略超额定时不再向下凑整（如 350.01 A 不再选 350 A），理由里的电流显示也更简洁，级电压、级容量和绝缘按上限严格校验。", "笼式无载开关按实际工作档数校核，要求 18 档时不再误选只有 17 档的型号。", "AI 选型插件现在能识别目录内 WDL 型号并拦截含干变、电抗器在内的无效分接码，同时在面板里保留线端位置与不对称调压范围（如 +4/−12）。"] },
       ],
     },
     {
@@ -349,7 +352,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           kind: "fix",
           items: [
             "iPhone 上点选参数不再放大页面，点空白处也能直接收起选项。",
-            "用 Codex 实测 ChatGPT Astra 6.3 Medium 20 个非常规工况，修复了干式档位、对地耐压直填和报错提示问题（[查看测试记录](https://github.com/erict16/oltc-selector/issues/135)）。",
+            "用 Codex 实测 ChatGPT Astra 6.3 Medium 20 个非常规工况，修复了干式档位、对地耐压直填和报错提示问题。",
             "AI 自动填写选型面板时，非标准 ± 级数（如干变 ±2）、超大档位及非常规 Um 不再显示为空白，并同步带上对地耐压值；侧边栏面板滑到底也不再出现多余空白和双滚动条。",
           ],
         },
@@ -683,7 +686,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         {
           kind: "fix",
           items: [
-            "不会再选出样本册或 2025 型号表里不存在的型号，比如三相角接的 CM2。",
+            "不会再选出样本册或型号表里不存在的型号，比如三相角接的 CM2。",
             "组合式三相有载开关只用于中性点；角接或线端工况会自动改用三台单相。",
           ],
         },
@@ -721,41 +724,43 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   en: [
     {
+      version: "3.6.4",
+      date: "2026-12",
+      title: "Off-circuit selection corrected; AI plugin adds short-circuit and special-duty checks",
+      groups: [
+        { kind: "new", items: [
+          "Special duties — the AI plugin asks for more on furnaces, cold or esters.",
+          "Short circuit in the AI plugin — give the current and it checks the switch.",
+        ] },
+        { kind: "imp", items: [
+          "More drum types — less common ones appear, with a note to ask the customer.",
+        ] },
+        { kind: "fix", items: [
+          "Off-circuit types match the brochure — phases, wiring, cage and drum leads follow what you ask; if no type fits, you are told what stops it.",
+          "Limits corrected to the brochure — CV and SV step voltage and some withstand and current limits are lower than before; an exact fit gets that type.",
+          "Entries kept when you switch — insulation, grade and safety factor stay.",
+          "Switched type carried back in DSH — the AI assistant reads the type you switched to; from this version on, the panel keeps working during an update.",
+        ] },
+      ],
+    },
+    {
       version: "3.6.3",
       date: "2026-12",
-      title: "Two animated themes; many selection fixes and improvements; the web page rebuilt with affectUI and smoother to use",
+      title: "Two sea themes, a rebuilt page, and many selection fixes",
       groups: [
         { kind: "new", items: [
           "Shallow and deep sea themes — sharks, jellyfish and a diver made of characters swim behind the page. Pick one from the theme menu at top right.",
-          "From current back to MVA — enter rated or lowest-tap current, then switch to MVA and it converts for the same duty.",
-          "One unit's MVA for single-phase — no ×3 needed; pick delta for V/v.",
           "What to change when nothing fits — by how much, and one change that works.",
         ] },
         { kind: "imp", items: [
-          "Same order as the nameplate — three groups: transformer, insulation, duty. Fill it from the top down; the values you set read darker than the defaults.",
-          "Customer withstands, one by one — enter them beside a winding sketch; Um, selector grade and off-circuit cage size can be picked directly too.",
-          "Rated current is still ×1.2 — with a caution if the lowest tap needs more.",
-          "Language and theme in DeepSeek Harness — change both while selecting.",
-          "Order forms: ticked values only — AI assistants ask if a tick is unclear.",
-          "Clearer answers from AI assistants — the type and why it fits, then what was assumed, what would change it and which data are still missing.",
-          "Tested on unusual duties — values right at the limit, rare wirings and single-phase banks: 87 runs on the page. [See the test record](https://github.com/erict16/oltc-selector/issues/179).",
+          "Fill it in nameplate order — transformer, insulation, duty. Enter withstands one by one and one unit's MVA for single-phase; a current converts to MVA.",
+          "AI assistants explain the choice — the type and why it fits, then what was assumed and what is missing; on order forms they use ticked values only.",
         ] },
         { kind: "fix", items: [
-          "SV and HWDK ratings too high — lowered to the brochure, and SHZVG, which was too low, is raised. Please recheck earlier results.",
-          "#165 Wrong WSG types — the contact code for wiring IV and V, and 6×5 offered for 6 positions, are corrected; please recheck types already used.",
-          "#167 CVT 200 A offered single-phase — now three-phase only, with a prompt to confirm the rating with the factory.",
-          "#168 CZ 600 A offered out of range — it went up to 72.5 kV and 17 positions; now 40.5 kV and 9, with a prompt to confirm the rating.",
-          "#172 Page and AI gave different types — without a step voltage, the page opened from the chat changed the type; now they agree and the page asks for it.",
-          "#175 Dry types with reversing — the CVT and CZ brochures give linear regulation only, so dry now starts linear; ask the factory before using another.",
-          "#178 Wrong Y-D and series-parallel count — these off-circuit types have 2 positions but were offered for 5; please recheck types already used.",
-          "Wrong switch for single-phase units — AI assistants now get one switch for each transformer, with a reminder that a bank needs three.",
-          "#181 No type in DeepSeek Harness — selection works again; values that cannot be read stop with a request to send them again.",
-          "#158 Class too low from one withstand — LI or AC alone no longer lowers the automatic class; if the Um you picked fails a test, Auto takes over.",
-          "Off-circuit cage was changed — the contact you specify is now kept, with a prompt to check the opening when the cage differs.",
-          "On-load steps kept off circuit — now starts at the usual ±2 × 2.5 %.",
-          "No off-circuit type at high current — a 10 kV winding with ±3 steps or more now gets a 72.5 kV cage type, with a note.",
-          "#170 No type and no reason — now names voltage, steps or current.",
-          "False tap-range warning — uses the steps you picked; ±6 × 4 % passes.",
+          "Limits corrected to the brochure — SV, HWDK and CZ limits are lower than before; entering one withstand alone does not lower the voltage class.",
+          "Off-circuit wiring to the brochure — Y-D and series-parallel now have 2 positions, and WSG IV and V use the contact code printed in the brochure.",
+          "Single-phase and dry types — one switch per unit; dry starts linear.",
+          "Page and AI give the same type — also without a step voltage, and in DSH.",
         ] },
       ],
     },
@@ -765,7 +770,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "AI selection plugin tested on 150 special cases",
       groups: [
         { kind: "imp", items: [
-          "AI selection plugin — 150 cases covered type selection and review, including withstands, tap location, construction and off-circuit cage size. [Selection test results](https://github.com/erict16/oltc-selector/issues/157).",
+          "AI selection plugin — 150 cases covered type selection and review, including withstands, tap location, construction and off-circuit cage size.",
           "Mobile — Scroll more smoothly and return to the very top with one tap.",
         ] },
         { kind: "fix", items: [
@@ -895,7 +900,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "A stated earth withstand on an autotransformer now sets its Um, instead of 170 kV every time.",
-          "Neutral taps of 330 kV class and above, autotransformers included, get one selector grade higher up to Um 170 kV, as sold.",
+          "Neutral taps of 330 kV class and above, autotransformers included, get one selector grade higher up to Um 170 kV.",
           "The page uses one grey and one blue; dark mode has new surfaces, text and accent colors.",
           "With the AI Agent Plugin, single-phase banks, HV line-end taps and US reduced capacity are entered correctly.",
           "Each type in Other options has a “Use” button that switches to it.",
@@ -942,7 +947,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       version: "3.5.0",
       date: "2026-12",
       title: "Selector grade back, 60 autotransformer duties tested",
-      groups: [{ kind: "new", items: ["The Claude Code sidebar is in testing: after the AI selection plugin picks a type, the selector page opens beside the chat with that result.", "New tag More data needed: it shows when missing data could change the type, such as earth insulation on an autotransformer.", "The selector grade option is back: pick grade B, C, D or DE, or leave it on Auto.", "New a1 withstand (between the selected and preselected taps), checked against each series' brochure.", "Tap position now offers the middle of the winding, with line-end current and step voltage.", "When an autotransformer line gives no tap point, the AI selection plugin lists each one's current and step voltage for you to confirm."] }, { kind: "imp", items: ["With no selector grade picked, Um 170 kV now defaults to grade C (was D), as most sold orders.", "At an autotransformer's series winding MV end with no earth insulation given, the MV class is taken, at least 170 kV.", "Every value filled in automatically gets its own caution, such as the grade taken from Um.", "When the OS current or step voltage is far off the calculation, you check it before a type is given.", "Change-over selector withstand c1 and c2 is asked only for coarse / fine regulation.", "Autotransformers of 35 kV and below can take a compound OLTC, as sold."] }, { kind: "fix", items: ["Tested the selection program on 30 autotransformer duties, and fixed 5 problems such as unread single-phase lines ([view test results](https://github.com/erict16/oltc-selector/issues/143)).", "Tested the AI selection plugin on 30 unusual autotransformer duties asked in users' own words (single-phase 500 kV, US ±16 steps, 765 kV…): all right ([view test results](https://github.com/erict16/oltc-selector/issues/144)).", "A range with plus steps only (230+16×0.625%) is now read."] }],
+      groups: [{ kind: "new", items: ["The Claude Code sidebar is in testing: after the AI selection plugin picks a type, the selector page opens beside the chat with that result.", "New tag More data needed: it shows when missing data could change the type, such as earth insulation on an autotransformer.", "The selector grade option is back: pick grade B, C, D or DE, or leave it on Auto.", "New a1 withstand (between the selected and preselected taps), checked against each series' brochure.", "Tap position now offers the middle of the winding, with line-end current and step voltage.", "When an autotransformer line gives no tap point, the AI selection plugin lists each one's current and step voltage for you to confirm."] }, { kind: "imp", items: ["With no selector grade picked, Um 170 kV now defaults to grade C (was D).", "At an autotransformer's series winding MV end with no earth insulation given, the MV class is taken, at least 170 kV.", "Every value filled in automatically gets its own caution, such as the grade taken from Um.", "When the OS current or step voltage is far off the calculation, you check it before a type is given.", "Change-over selector withstand c1 and c2 is asked only for coarse / fine regulation.", "Autotransformers of 35 kV and below can take a compound OLTC."] }, { kind: "fix", items: ["Tested the selection program on 30 autotransformer duties, and fixed 5 problems such as unread single-phase lines.", "Tested the AI selection plugin on 30 unusual autotransformer duties asked in users' own words (single-phase 500 kV, US ±16 steps, 765 kV…): all right.", "A range with plus steps only (230+16×0.625%) is now read."] }],
     },
     {
       version: "3.4.1",
@@ -958,7 +963,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "390-case boundary fixes and standalone CLI retirement",
       groups: [
         { kind: "imp", items: ["The standalone CLI has been retired; use the web selector or the AI Agent Plugin instead.", "Listed three-phase 3000 A cage OCTC types are now supported."] },
-        { kind: "fix", items: ["Verified 390 duties and 451 catalogue keys to fix boundary selection and type lookup gaps ([view test results](https://github.com/erict16/oltc-selector/issues/137#issuecomment-7757230500)).", "Current slightly above a rating now steps up (350.01 A no longer picks 350 A) with cleaner current formatting in reasons, alongside strict limits on step voltage, capacity and insulation.", "Cage OCTC selection now checks actual operating positions, so 18-position duties no longer pick a 17-position switch.", "The AI Agent Plugin recognises listed WDL types, rejects invalid tap codes including dry-type and reactor models, and keeps line-end and asymmetric ranges such as +4/−12 in the panel."] },
+        { kind: "fix", items: ["Verified 390 duties and 451 catalogue keys to fix boundary selection and type lookup gaps.", "Current slightly above a rating now steps up (350.01 A no longer picks 350 A) with cleaner current formatting in reasons, alongside strict limits on step voltage, capacity and insulation.", "Cage OCTC selection now checks actual operating positions, so 18-position duties no longer pick a 17-position switch.", "The AI Agent Plugin recognises listed WDL types, rejects invalid tap codes including dry-type and reactor models, and keeps line-end and asymmetric ranges such as +4/−12 in the panel."] },
       ],
     },
     {
@@ -998,7 +1003,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           kind: "fix",
           items: [
             "On iPhone, tapping an option no longer zooms in, and clicking blank space beside a field closes open options cleanly.",
-            "Tested 20 tricky duties with Codex on ChatGPT Astra 6.3 Medium and fixed dry-type position counts, direct earth-withstand inputs for the AI plugin, and error wording for non-grade families ([full test report](https://github.com/erict16/oltc-selector/issues/135)).",
+            "Tested 20 tricky duties with Codex on ChatGPT Astra 6.3 Medium and fixed dry-type position counts, direct earth-withstand inputs for the AI plugin, and error wording for non-grade families.",
             "AI-filled panels no longer leave dropdowns blank on unusual ± steps (such as ±2 on dry-type), large step counts, or non-GB Um classes, carry stated earth withstand values, and no longer scroll past the footer into a blank band with a second scrollbar.",
           ],
         },
@@ -1336,7 +1341,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         {
           kind: "fix",
           items: [
-            "Types that are not in the brochure or the 2025 list no longer appear, for example three-phase delta CM2.",
+            "Types that are not in the brochure or the type list no longer appear, for example three-phase delta CM2.",
             "Combined three-phase on-load switches are star-point only; delta or line-end duties switch to three single-phase units.",
           ],
         },
@@ -1374,41 +1379,43 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.6.4",
+      date: "2026-12",
+      title: "Sửa việc chọn loại không điện; plugin AI thêm kiểm tra ngắn mạch và chế độ đặc biệt",
+      groups: [
+        { kind: "new", items: [
+          "Chế độ đặc biệt — plugin AI báo cần thêm gì cho lò điện hoặc dầu ester.",
+          "Ngắn mạch trong plugin AI — đưa dòng ngắn mạch để kiểm tra bộ chuyển nấc.",
+        ] },
+        { kind: "imp", items: [
+          "Thêm mã kiểu trống — nay có cả loại ít gặp, kèm lời nhắc hỏi khách hàng.",
+        ] },
+        { kind: "fix", items: [
+          "Loại không điện theo tài liệu — số pha, sơ đồ, cỡ lồng và đầu dây theo đúng yêu cầu của bạn; không có mã phù hợp thì nêu rõ vướng ở đâu.",
+          "Giới hạn sửa theo tài liệu — điện áp nấc của CV, SV và một số mức cách điện, dòng điện thấp hơn trước; trị số vừa đủ sẽ nhận đúng mã đó.",
+          "Giữ dữ liệu khi chuyển đổi — cách điện, cấp và hệ số an toàn vẫn còn.",
+          "Kiểu đã đổi được gửi về trong DSH — trợ lý AI đọc đúng kiểu bạn đổi sang; từ bản này, bảng chọn vẫn dùng được trong lúc cập nhật plugin.",
+        ] },
+      ],
+    },
+    {
       version: "3.6.3",
       date: "2026-12",
-      title: "Hai giao diện động; nhiều sửa lỗi và cải tiến khi chọn kiểu; trang web viết lại bằng affectUI, dễ dùng hơn",
+      title: "Hai giao diện biển, trang web làm lại và nhiều sửa lỗi khi chọn kiểu",
       groups: [
         { kind: "new", items: [
           "Giao diện biển nông và biển sâu — cá mập, sứa và thợ lặn bằng ký tự bơi sau trang. Chọn trong mục giao diện ở góc trên bên phải.",
-          "Đổi dòng điện về MVA — nhập dòng định mức hoặc dòng ở nấc thấp nhất rồi chọn MVA để tính lại công suất.",
-          "Một pha: nhập công suất một máy — không cần nhân 3; V/v chọn tam giác.",
           "Cần đổi gì khi không có kiểu — ghi mức vượt và một thay đổi phù hợp.",
         ] },
         { kind: "imp", items: [
-          "Cùng thứ tự với nhãn máy — ba nhóm: máy biến áp, cách điện, điều kiện vận hành. Cứ điền từ trên xuống; giá trị bạn đặt đậm hơn mặc định.",
-          "Nhập từng mức chịu đựng của khách — điền cạnh sơ đồ cuộn dây; Um, cấp bộ chọn và cỡ lồng OCTC cũng chọn được trực tiếp.",
-          "Dòng định mức vẫn ×1.2 — có cảnh báo khi nấc thấp nhất cần lớn hơn.",
-          "Đổi ngôn ngữ, giao diện trong DSH — thực hiện ngay khi chọn mã.",
-          "Phiếu đặt hàng: chỉ lấy ô đã đánh dấu — trợ lý AI sẽ hỏi nếu không rõ.",
-          "Trợ lý AI trả lời dễ hiểu hơn — nêu mã và lý do, rồi các giả định, điều gì làm đổi mã và những dữ liệu còn thiếu.",
-          "Thử với điều kiện ít gặp — trị số sát giới hạn, sơ đồ hiếm và tổ máy một pha: 87 lần trên trang. [Xem kết quả thử](https://github.com/erict16/oltc-selector/issues/179).",
+          "Điền theo thứ tự nhãn máy — máy biến áp, cách điện, điều kiện vận hành. Nhập từng mức chịu đựng, công suất một máy một pha, hoặc đổi dòng ra MVA.",
+          "Trợ lý AI giải thích lựa chọn — nêu mã và lý do, rồi các giả định và dữ liệu còn thiếu; với phiếu đặt hàng, chỉ lấy ô đã đánh dấu.",
         ] },
         { kind: "fix", items: [
-          "Định mức SV và HWDK quá cao — đã hạ theo tài liệu, còn SHZVG quá thấp đã được nâng. Hãy kiểm tra lại kết quả cũ.",
-          "#165 Sai mã WSG — mã tiếp điểm của sơ đồ IV, V và 6×5 chọn cho 6 vị trí đã được sửa theo tài liệu; hãy kiểm tra lại mã đã dùng.",
-          "#167 CVT 200 A bị chọn loại một pha — nay chỉ đề xuất ba pha và nhắc xác nhận định mức với nhà máy.",
-          "#168 CZ 600 A vượt phạm vi — trước đây chọn tới 72,5 kV và 17 vị trí; nay chỉ đến 40,5 kV và 9 vị trí, kèm nhắc xác nhận định mức.",
-          "#172 Trang web và AI ra mã khác nhau — khi thiếu điện áp nấc, trang mở từ hội thoại từng đổi mã; nay hai bên giống nhau và trang sẽ hỏi giá trị này.",
-          "#175 Kiểu khô dùng đảo cực — tài liệu CVT và CZ chỉ có điều chỉnh tuyến tính nên nay mặc định như vậy; muốn dùng kiểu khác hãy hỏi nhà máy.",
-          "#178 Sai số vị trí Y-D, nối tiếp-song song — loại không điện này chỉ có 2 vị trí nhưng từng được chọn cho 5; hãy kiểm tra lại mã đã dùng.",
-          "Chọn nhầm bộ ba pha cho máy một pha — khi dùng trợ lý AI, nay mỗi máy một bộ điều áp và có nhắc một tổ cần ba bộ.",
-          "#181 DeepSeek Harness không ra mã — nay chọn được bình thường; khi thông số không đọc được, plugin dừng và đề nghị gửi lại.",
-          "#158 Cấp thấp khi chỉ nhập một mức thử — LI hoặc AC riêng lẻ không còn làm giảm cấp tự động; Um đã chọn không đạt thì hệ thống tự chọn lại.",
-          "Lồng OCTC bị đổi — nay giữ tiếp điểm đã chỉ định và nhắc kiểm tra lỗ mở nếu lồng khác.",
-          "OCTC dùng số nấc của OLTC — nay bắt đầu từ ±2 × 2.5 % thông dụng.",
-          "OCTC dòng lớn không có kiểu — cuộn dây 10 kV từ ±3 nấc trở lên nay chọn được kiểu lồng 72.5 kV kèm ghi chú.",
-          "#170 Không có kiểu, không rõ lý do — nay ghi điện áp, số nấc hay dòng.",
-          "Báo sai dải điều chỉnh — tính theo số nấc đã chọn, ±6 × 4 % không báo.",
+          "Giới hạn sửa theo tài liệu — giới hạn của SV, HWDK và CZ thấp hơn trước; chỉ nhập một mức thử cũng không làm giảm cấp điện áp tự động.",
+          "Sơ đồ không điện theo tài liệu — Y-D và nối tiếp-song song nay có 2 vị trí, WSG IV và V dùng mã tiếp điểm in trong tài liệu.",
+          "Loại một pha và loại khô — mỗi máy một bộ; loại khô mặc định tuyến tính.",
+          "Trang web và AI ra cùng mã — cả khi thiếu điện áp nấc và trong DSH.",
         ] },
       ],
     },
@@ -1418,7 +1425,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Thử nghiệm tiện ích AI với 150 trường hợp đặc biệt",
       groups: [
         { kind: "imp", items: [
-          "Tiện ích chọn kiểu bằng AI — 150 trường hợp chọn và kiểm tra kiểu, gồm điện áp chịu đựng, vị trí nấc, kết cấu và đường kính lồng không tải. [Kết quả thử nghiệm](https://github.com/erict16/oltc-selector/issues/157).",
+          "Tiện ích chọn kiểu bằng AI — 150 trường hợp chọn và kiểm tra kiểu, gồm điện áp chịu đựng, vị trí nấc, kết cấu và đường kính lồng không tải.",
           "Điện thoại — Cuộn mượt hơn và chạm một lần để về đầu trang.",
         ] },
         { kind: "fix", items: [
@@ -1548,7 +1555,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Máy tự ngẫu có ghi cách điện chịu đựng với đất thì Um lấy theo đó, không còn luôn là 170 kV.",
-          "Điều áp ở trung tính từ cấp 330 kV trở lên, kể cả máy tự ngẫu, được nâng bộ chọn một cấp khi Um đến 170 kV, như các đơn đã bán.",
+          "Điều áp ở trung tính từ cấp 330 kV trở lên, kể cả máy tự ngẫu, được nâng bộ chọn một cấp khi Um đến 170 kV.",
           "Trang chỉ dùng một màu xám và một màu xanh; chế độ tối có nền, chữ và màu nhấn mới.",
           "Với Plugin AI, bộ ba máy một pha, nấc ở đầu cao áp và giảm công suất kiểu Mỹ đều nhập đúng.",
           "Mỗi mã trong Lựa chọn khác có nút “Dùng” để đổi sang mã đó.",
@@ -1595,7 +1602,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       version: "3.5.0",
       date: "2026-12",
       title: "Cấp bộ chọn trở lại, thử 60 trường hợp biến áp tự ngẫu",
-      groups: [{ kind: "new", items: ["Thanh bên Claude Code đang thử nghiệm: sau khi plugin chọn bằng AI chọn mã, trang chọn mở bên cạnh với kết quả đó.", "Nhãn mới Cần thêm thông số xuất hiện khi giá trị còn thiếu có thể đổi mã, ví dụ cách điện với đất của biến áp tự ngẫu.", "Mục cấp bộ chọn đã trở lại: chọn cấp B, C, D hoặc DE, hoặc để tự động.", "Thêm mức chịu đựng a1 (giữa nấc đang chọn và nấc chọn trước), kiểm tra theo catalogue từng dòng.", "Vị trí bộ điều áp có thêm giữa cuộn dây, dòng và điện áp bước tính như đầu dây.", "Khi mô tả biến áp tự ngẫu không nói vị trí, plugin chọn bằng AI liệt kê dòng và điện áp bước của từng vị trí để bạn xác nhận."] }, { kind: "imp", items: ["Khi không chọn cấp bộ chọn, Um 170 kV nay mặc định cấp C (trước là D), như phần lớn đơn đã bán.", "Ở đầu trung áp cuộn nối tiếp của biến áp tự ngẫu, nếu chưa có cách điện với đất thì lấy cấp trung áp, tối thiểu 170 kV.", "Mỗi giá trị được điền tự động có một cảnh báo riêng, ví dụ cấp bộ chọn lấy theo Um.", "Khi dòng hoặc điện áp bước trong OS lệch xa giá trị tính, cần kiểm tra trước khi chọn mã.", "Mức chịu đựng c1 và c2 của bộ đảo cực chỉ hỏi khi điều chỉnh thô / tinh.", "Biến áp tự ngẫu từ 35 kV trở xuống chọn được OLTC phức hợp, đúng như hàng đã bán."] }, { kind: "fix", items: ["Đã thử chương trình chọn với 30 trường hợp biến áp tự ngẫu, sửa 5 lỗi như không đọc được mô tả một pha ([xem kết quả thử](https://github.com/erict16/oltc-selector/issues/143)).", "Đã thử plugin chọn bằng AI với 30 trường hợp biến áp tự ngẫu đặc biệt hỏi theo lời người dùng (một pha 500 kV, chuẩn Mỹ ±16 nấc, 765 kV…): đều đúng ([xem kết quả thử](https://github.com/erict16/oltc-selector/issues/144)).", "Dải chỉ có nấc cộng (230+16×0.625%) nay đọc được."] }],
+      groups: [{ kind: "new", items: ["Thanh bên Claude Code đang thử nghiệm: sau khi plugin chọn bằng AI chọn mã, trang chọn mở bên cạnh với kết quả đó.", "Nhãn mới Cần thêm thông số xuất hiện khi giá trị còn thiếu có thể đổi mã, ví dụ cách điện với đất của biến áp tự ngẫu.", "Mục cấp bộ chọn đã trở lại: chọn cấp B, C, D hoặc DE, hoặc để tự động.", "Thêm mức chịu đựng a1 (giữa nấc đang chọn và nấc chọn trước), kiểm tra theo catalogue từng dòng.", "Vị trí bộ điều áp có thêm giữa cuộn dây, dòng và điện áp bước tính như đầu dây.", "Khi mô tả biến áp tự ngẫu không nói vị trí, plugin chọn bằng AI liệt kê dòng và điện áp bước của từng vị trí để bạn xác nhận."] }, { kind: "imp", items: ["Khi không chọn cấp bộ chọn, Um 170 kV nay mặc định cấp C (trước là D).", "Ở đầu trung áp cuộn nối tiếp của biến áp tự ngẫu, nếu chưa có cách điện với đất thì lấy cấp trung áp, tối thiểu 170 kV.", "Mỗi giá trị được điền tự động có một cảnh báo riêng, ví dụ cấp bộ chọn lấy theo Um.", "Khi dòng hoặc điện áp bước trong OS lệch xa giá trị tính, cần kiểm tra trước khi chọn mã.", "Mức chịu đựng c1 và c2 của bộ đảo cực chỉ hỏi khi điều chỉnh thô / tinh.", "Biến áp tự ngẫu từ 35 kV trở xuống chọn được OLTC phức hợp."] }, { kind: "fix", items: ["Đã thử chương trình chọn với 30 trường hợp biến áp tự ngẫu, sửa 5 lỗi như không đọc được mô tả một pha.", "Đã thử plugin chọn bằng AI với 30 trường hợp biến áp tự ngẫu đặc biệt hỏi theo lời người dùng (một pha 500 kV, chuẩn Mỹ ±16 nấc, 765 kV…): đều đúng.", "Dải chỉ có nấc cộng (230+16×0.625%) nay đọc được."] }],
     },
     {
       version: "3.4.1",
@@ -1611,7 +1618,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Sửa lỗi chọn biên qua 390 trường hợp và gỡ bỏ CLI độc lập",
       groups: [
         { kind: "imp", items: ["Đã gỡ bỏ công cụ dòng lệnh độc lập; hãy dùng trang web hoặc Plugin AI để chọn bộ đổi nấc.", "Hỗ trợ các kiểu lồng ba pha 3000 A trong danh mục."] },
-        { kind: "fix", items: ["Đã kiểm tra 390 trường hợp cùng 451 mã danh mục để sửa lỗi chọn biên và nhận diện kiểu ([xem kết quả kiểm thử](https://github.com/erict16/oltc-selector/issues/137#issuecomment-7757230500)).", "Dòng điện hơi vượt định mức sẽ lên cấp cao hơn (350,01 A không còn chọn 350 A) với cách hiển thị dòng gọn hơn trong lý do chọn, đồng thời kiểm tra chặt điện áp nấc, công suất và cách điện.", "Bộ đổi nấc không tải kiểu lồng kiểm tra đúng số vị trí vận hành, không còn chọn kiểu 17 vị trí khi cần 18 vị trí.", "Plugin AI nhận diện đúng các kiểu WDL trong danh mục, loại mã nấc không hợp lệ kể cả kiểu khô và kháng điện, đồng thời giữ vị trí đầu dây và dải bất đối xứng như +4/−12."] },
+        { kind: "fix", items: ["Đã kiểm tra 390 trường hợp cùng 451 mã danh mục để sửa lỗi chọn biên và nhận diện kiểu.", "Dòng điện hơi vượt định mức sẽ lên cấp cao hơn (350,01 A không còn chọn 350 A) với cách hiển thị dòng gọn hơn trong lý do chọn, đồng thời kiểm tra chặt điện áp nấc, công suất và cách điện.", "Bộ đổi nấc không tải kiểu lồng kiểm tra đúng số vị trí vận hành, không còn chọn kiểu 17 vị trí khi cần 18 vị trí.", "Plugin AI nhận diện đúng các kiểu WDL trong danh mục, loại mã nấc không hợp lệ kể cả kiểu khô và kháng điện, đồng thời giữ vị trí đầu dây và dải bất đối xứng như +4/−12."] },
       ],
     },
     {
@@ -1651,7 +1658,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           kind: "fix",
           items: [
             "Trên iPhone, chạm lựa chọn không còn phóng to trang, và bấm khoảng trống bên cạnh sẽ đóng gọn danh sách đang mở.",
-            "Thử thực tế 20 chế độ khó bằng Codex với ChatGPT Astra 6.3 Medium, đã sửa lỗi đếm vị trí công tắc khô, bổ sung tham số chịu áp với đất trực tiếp cho plugin AI và chỉnh lại câu báo lỗi cho các dòng không có cấp bộ chọn ([xem báo cáo thử nghiệm](https://github.com/erict16/oltc-selector/issues/135)).",
+            "Thử thực tế 20 chế độ khó bằng Codex với ChatGPT Astra 6.3 Medium, đã sửa lỗi đếm vị trí công tắc khô, bổ sung tham số chịu áp với đất trực tiếp cho plugin AI và chỉnh lại câu báo lỗi cho các dòng không có cấp bộ chọn.",
             "Khi AI tự điền bảng chọn mã, các số cấp ± ít gặp (như ±2 trên máy khô), số nấc lớn hay cấp Um ngoài bảng chuẩn không còn bị để trống, giữ đúng mức chịu áp với đất, và khung bên không còn cuộn thừa khoảng trống hay hiện hai thanh cuộn.",
           ],
         },
@@ -1987,7 +1994,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         {
           kind: "fix",
           items: [
-            "Không còn chọn kiểu không có trong catalogue hoặc bảng 2025, ví dụ CM2 ba pha đấu tam giác.",
+            "Không còn chọn kiểu không có trong catalogue hoặc bảng kiểu, ví dụ CM2 ba pha đấu tam giác.",
             "Máy có tải ba pha kiểu tổ hợp chỉ dùng cho điểm trung tính; đấu tam giác hoặc đầu dây tự chuyển sang ba máy một pha.",
           ],
         },
@@ -2025,41 +2032,43 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   es: [
     {
+      version: "3.6.4",
+      date: "2026-12",
+      title: "Selección sin tensión corregida; el complemento de IA revisa cortocircuito y servicios especiales",
+      groups: [
+        { kind: "new", items: [
+          "Servicios especiales — con horno, rectificador, frío o aceite éster, el complemento de IA dice qué datos añadir.",
+          "Cortocircuito en el complemento de IA — verifica la corriente que indique.",
+        ] },
+        { kind: "imp", items: [
+          "Más tipos de tambor — también los raros, con aviso de consultar al cliente.",
+        ] },
+        { kind: "fix", items: [
+          "Tipos sin tensión según catálogo — fases, conexión, jaula y salidas siguen lo que usted pide; si no hay tipo, se indica qué lo impide.",
+          "Límites según catálogo — la tensión de escalón de CV y SV y algunos límites son más bajos que antes; si el valor cumple justo, se da ese tipo.",
+          "Datos conservados al cambiar — aislamiento, clase y factor se mantienen.",
+          "Tipo cambiado de vuelta en DSH — el asistente de IA lee el tipo elegido; desde esta versión, el panel sigue funcionando al actualizar.",
+        ] },
+      ],
+    },
+    {
       version: "3.6.3",
       date: "2026-12",
-      title: "Dos temas animados; muchas correcciones y mejoras en la selección; página rehecha con affectUI y más cómoda de usar",
+      title: "Dos temas marinos, página rehecha y muchas correcciones en la selección",
       groups: [
         { kind: "new", items: [
           "Temas mar somero y mar profundo — tiburones, medusas y un buzo hechos de letras nadan tras la página. Se eligen arriba a la derecha.",
-          "De corriente a MVA — introduzca la corriente nominal o la de la toma más baja y pase a MVA para convertirla.",
-          "Monofásico: MVA de una unidad — sin multiplicar por 3; V/v, triángulo.",
           "Qué cambiar si no hay tipo — indica el exceso y un cambio que sirve.",
         ] },
         { kind: "imp", items: [
-          "Mismo orden que la placa — tres grupos: transformador, aislamiento y servicio. Se rellena de arriba abajo; lo que usted indica se ve más oscuro.",
-          "Tensiones del cliente, una a una — se indican junto al esquema del devanado; Um, clase del selector y tamaño de jaula también se eligen.",
-          "Corriente nominal, sigue ×1.2 — avisa si la toma más baja exige más.",
-          "Idioma y tema en DeepSeek Harness — se cambian durante la selección.",
-          "Pedidos: solo casillas marcadas — el asistente de IA pregunta si hay duda.",
-          "Respuestas de IA más claras — primero el tipo y por qué sirve; luego qué se supuso, qué lo cambiaría y qué datos faltan.",
-          "Pruebas con servicios poco comunes — valores al límite, conexiones raras y bancos monofásicos: 87 en la página. [Ver las pruebas](https://github.com/erict16/oltc-selector/issues/179).",
+          "Se rellena como la placa — transformador, aislamiento y servicio. Tensiones del cliente una a una, MVA de una unidad monofásica, o corriente a MVA.",
+          "El asistente de IA explica su elección — el tipo y por qué sirve, qué se supuso y qué falta; en los pedidos solo usa las casillas marcadas.",
         ] },
         { kind: "fix", items: [
-          "SV y HWDK con valores muy altos — se han bajado según el catálogo; SHZVG, demasiado bajo, sube. Revise los resultados anteriores.",
-          "#165 Tipos WSG erróneos — se corrigen el contacto de las conexiones IV y V y el 6×5 que se daba para 6 posiciones; revise los tipos ya usados.",
-          "#167 CVT 200 A dado como monofásico — ahora solo trifásico, con aviso de confirmar el valor con fábrica.",
-          "#168 CZ 600 A fuera de rango — llegaba a 72,5 kV y 17 posiciones; ahora hasta 40,5 kV y 9, con aviso de confirmar el valor con fábrica.",
-          "#172 La página y la IA daban otro tipo — sin tensión de escalón, la página abierta desde el chat lo cambiaba; ahora coinciden y se pide ese dato.",
-          "#175 Secos con regulación inversora — los catálogos de CVT y CZ solo dan la lineal, que ahora es la inicial; para otra, consulte a fábrica.",
-          "#178 Posiciones Y-D y serie-paralelo — estos cambiadores sin tensión tienen 2 y se daban para 5; revise los tipos ya usados.",
-          "Trifásico en unidades monofásicas — con asistentes de IA, ahora cada transformador lleva su cambiador y se avisa que un banco necesita tres.",
-          "#181 Sin tipo en DeepSeek Harness — la selección vuelve a funcionar; si los datos no se pueden leer, se detiene y pide enviarlos de nuevo.",
-          "#158 Clase baja con un solo ensayo — indicar solo LI o AC ya no reduce la clase automática; si el Um elegido no cumple, vuelve al automático.",
-          "Jaula sin tensión cambiada — ahora se respeta el contacto indicado y, si la jaula difiere, se avisa para comprobar la abertura.",
-          "OCTC con las tomas del OLTC — ahora parte del habitual ±2 × 2.5 %.",
-          "OCTC sin tipo a alta corriente — un devanado de 10 kV con ±3 tomas o más recibe ahora una jaula de 72.5 kV, con aviso.",
-          "#170 Sin tipo y sin motivo — ahora indica tensión, tomas o corriente.",
-          "Falso aviso del rango — usa los pasos elegidos; ±6 × 4 % ya no avisa.",
+          "Límites según catálogo — los de SV, HWDK y CZ son más bajos que antes; indicar un solo ensayo no baja la clase de tensión automática.",
+          "Conexión sin tensión según catálogo — Y-D y serie-paralelo tienen ahora 2 posiciones, y WSG IV y V llevan el código de contacto del catálogo.",
+          "Monofásicos y secos — un cambiador por unidad; los secos, lineales.",
+          "La página y la IA dan el mismo tipo — también en DSH y sin escalón.",
         ] },
       ],
     },
@@ -2069,7 +2078,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "150 casos especiales con el complemento de selección por IA",
       groups: [
         { kind: "imp", items: [
-          "Selección por IA — 150 casos de selección y revisión de modelos cubrieron la rigidez dieléctrica, la ubicación, la construcción y el diámetro de jaula sin tensión. [Resultados de las pruebas](https://github.com/erict16/oltc-selector/issues/157).",
+          "Selección por IA — 150 casos de selección y revisión de modelos cubrieron la rigidez dieléctrica, la ubicación, la construcción y el diámetro de jaula sin tensión.",
           "Móvil — Desplázate con más fluidez y vuelve al inicio con un toque.",
         ] },
         { kind: "fix", items: [
@@ -2199,7 +2208,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "En un autotransformador, el aislamiento a tierra indicado fija ahora la Um, en vez de 170 kV siempre.",
-          "Las tomas en el neutro de 330 kV o más, autotransformadores incluidos, suben un grado de selector hasta Um 170 kV, como en los pedidos.",
+          "Las tomas en el neutro de 330 kV o más, autotransformadores incluidos, suben un grado de selector hasta Um 170 kV.",
           "La página usa un gris y un azul; el modo oscuro tiene nuevos fondos, textos y acentos.",
           "Con el complemento AI, bancos monofásicos, tomas en el extremo AT y capacidad reducida de EE. UU. se introducen bien.",
           "Cada tipo en Otras opciones tiene «Usar» para cambiar a él.",
@@ -2246,7 +2255,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       version: "3.5.0",
       date: "2026-12",
       title: "Vuelve la clase del selector, 60 casos de autotransformador probados",
-      groups: [{ kind: "new", items: ["El panel lateral de Claude Code está en pruebas: cuando el complemento de selección con IA elige un modelo, la página del selector se abre al lado con ese resultado.", "Nueva etiqueta Faltan datos: aparece cuando un dato pendiente podría cambiar el modelo, como el aislamiento a tierra de un autotransformador.", "Vuelve la opción de clase del selector: elija la clase B, C, D o DE, o déjela en automático.", "Nueva tensión soportada a1 (entre la toma seleccionada y la preseleccionada), verificada con el catálogo de cada serie.", "La posición del cambiador incluye el centro del devanado, con la corriente y la tensión por toma de línea.", "Si un autotransformador no indica la posición, el complemento de selección con IA muestra la corriente y la tensión por toma de cada una para que usted confirme."] }, { kind: "imp", items: ["Sin clase del selector elegida, Um 170 kV toma ahora la clase C (antes D), como la mayoría de los pedidos vendidos.", "En el extremo MT del devanado serie de un autotransformador, sin aislamiento a tierra indicado, se toma la clase de MT, como mínimo 170 kV.", "Cada valor rellenado automáticamente lleva su propio aviso, como la clase tomada de Um.", "Si la corriente o la tensión por toma del pedido se alejan mucho del cálculo, se revisan antes de dar un modelo.", "Las tensiones soportadas c1 y c2 del preselector solo se piden con regulación gruesa / fina.", "Los autotransformadores de 35 kV o menos pueden llevar un OLTC compuesto, como se ha vendido."] }, { kind: "fix", items: ["Se probó el programa de selección con 30 casos de autotransformador, y se corrigieron 5 problemas, como descripciones monofásicas que no se leían ([ver resultados](https://github.com/erict16/oltc-selector/issues/143)).", "Se probó el complemento de selección con IA con 30 casos atípicos de autotransformador planteados con palabras del usuario (monofásico 500 kV, ±16 tomas norma EE. UU., 765 kV…): todos correctos ([ver resultados](https://github.com/erict16/oltc-selector/issues/144)).", "Ya se lee un rango solo con tomas positivas (230+16×0.625%)."] }],
+      groups: [{ kind: "new", items: ["El panel lateral de Claude Code está en pruebas: cuando el complemento de selección con IA elige un modelo, la página del selector se abre al lado con ese resultado.", "Nueva etiqueta Faltan datos: aparece cuando un dato pendiente podría cambiar el modelo, como el aislamiento a tierra de un autotransformador.", "Vuelve la opción de clase del selector: elija la clase B, C, D o DE, o déjela en automático.", "Nueva tensión soportada a1 (entre la toma seleccionada y la preseleccionada), verificada con el catálogo de cada serie.", "La posición del cambiador incluye el centro del devanado, con la corriente y la tensión por toma de línea.", "Si un autotransformador no indica la posición, el complemento de selección con IA muestra la corriente y la tensión por toma de cada una para que usted confirme."] }, { kind: "imp", items: ["Sin clase del selector elegida, Um 170 kV toma ahora la clase C (antes D).", "En el extremo MT del devanado serie de un autotransformador, sin aislamiento a tierra indicado, se toma la clase de MT, como mínimo 170 kV.", "Cada valor rellenado automáticamente lleva su propio aviso, como la clase tomada de Um.", "Si la corriente o la tensión por toma del pedido se alejan mucho del cálculo, se revisan antes de dar un modelo.", "Las tensiones soportadas c1 y c2 del preselector solo se piden con regulación gruesa / fina.", "Los autotransformadores de 35 kV o menos pueden llevar un OLTC compuesto."] }, { kind: "fix", items: ["Se probó el programa de selección con 30 casos de autotransformador, y se corrigieron 5 problemas, como descripciones monofásicas que no se leían.", "Se probó el complemento de selección con IA con 30 casos atípicos de autotransformador planteados con palabras del usuario (monofásico 500 kV, ±16 tomas norma EE. UU., 765 kV…): todos correctos.", "Ya se lee un rango solo con tomas positivas (230+16×0.625%)."] }],
     },
     {
       version: "3.4.1",
@@ -2262,7 +2271,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Correcciones tras 390 pruebas y retirada de la CLI independiente",
       groups: [
         { kind: "imp", items: ["Se ha retirado la herramienta CLI independiente; utilice la web o el complemento AI en su lugar.", "Se admiten los modelos de jaula trifásicos de 3000 A del catálogo."] },
-        { kind: "fix", items: ["Se verificaron 390 casos y 451 claves del catálogo para corregir límites de selección y reconocimiento de tipos ([ver resultados](https://github.com/erict16/oltc-selector/issues/137#issuecomment-7757230500)).", "Una corriente ligeramente superior al calibre sube al siguiente (350,01 A ya no elige 350 A) con un formato de corriente más limpio en los motivos, aplicando límites estrictos de tensión de escalón, potencia y aislamiento.", "Los conmutadores de jaula verifican las posiciones reales de servicio y ya no eligen un modelo de 17 posiciones cuando se piden 18.", "El complemento AI reconoce los modelos WDL del catálogo, rechaza códigos de toma inválidos incluso en tipos secos y de reactor, y conserva el extremo de línea y rangos asimétricos como +4/−12."] },
+        { kind: "fix", items: ["Se verificaron 390 casos y 451 claves del catálogo para corregir límites de selección y reconocimiento de tipos.", "Una corriente ligeramente superior al calibre sube al siguiente (350,01 A ya no elige 350 A) con un formato de corriente más limpio en los motivos, aplicando límites estrictos de tensión de escalón, potencia y aislamiento.", "Los conmutadores de jaula verifican las posiciones reales de servicio y ya no eligen un modelo de 17 posiciones cuando se piden 18.", "El complemento AI reconoce los modelos WDL del catálogo, rechaza códigos de toma inválidos incluso en tipos secos y de reactor, y conserva el extremo de línea y rangos asimétricos como +4/−12."] },
       ],
     },
     {
@@ -2302,7 +2311,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           kind: "fix",
           items: [
             "En iPhone, tocar una opción ya no amplía la página, y hacer clic en el espacio vacío junto al campo cierra las opciones abiertas.",
-            "Probamos 20 casos límite con Codex en ChatGPT Astra 6.3 Medium y corregimos el conteo de posiciones en tipo seco, los parámetros directos de aislamiento a tierra en el plugin de IA y los avisos de error para familias sin grado selector ([ver informe de pruebas](https://github.com/erict16/oltc-selector/issues/135)).",
+            "Probamos 20 casos límite con Codex en ChatGPT Astra 6.3 Medium y corregimos el conteo de posiciones en tipo seco, los parámetros directos de aislamiento a tierra en el plugin de IA y los avisos de error para familias sin grado selector.",
             "Al rellenar el panel con IA, los pasos ± poco habituales (como ±2 en tipo seco), rangos grandes o clases Um no estándar ya no quedan en blanco, conservan el aislamiento a tierra y el panel lateral ya no se desplaza hacia un hueco vacío ni muestra doble barra.",
           ],
         },
@@ -2640,7 +2649,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         {
           kind: "fix",
           items: [
-            "Ya no aparecen tipos que no están en el catálogo ni en la lista 2025, por ejemplo CM2 trifásico en triángulo.",
+            "Ya no aparecen tipos que no están en el catálogo ni en la lista de tipos, por ejemplo CM2 trifásico en triángulo.",
             "Los cambiadores en carga trifásicos combinados son solo para punto neutro; en triángulo o extremo de línea se pasa a tres unidades monofásicas.",
           ],
         },
@@ -2678,41 +2687,43 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.6.4",
+      date: "2026-12",
+      title: "Yüksüz tip seçimi düzeltildi; AI eklentisine kısa devre ve özel koşul denetimi eklendi",
+      groups: [
+        { kind: "new", items: [
+          "Özel çalışma koşulları — ocak, redresör, soğuk yer veya ester yağında AI eklentisi hangi verinin ekleneceğini söyler.",
+          "AI eklentisinde kısa devre — verdiğiniz akıma göre anahtarı denetler.",
+        ] },
+        { kind: "imp", items: [
+          "Daha çok tambur tipi — az görülenler de çıkar, müşteriye sorma notuyla.",
+        ] },
+        { kind: "fix", items: [
+          "Yüksüz tipler kataloğa göre — faz, bağlantı, kafes ve uçlar istediğinize uyar; uygun tip yoksa neyin engellediği yazılır.",
+          "Sınırlar kataloğa göre düzeltildi — CV ve SV kademe gerilimi ile bazı yalıtım ve akım sınırları eskisinden düşük; tam yeten değerde o tip verilir.",
+          "Geçişte girişler korunur — yalıtım, sınıf ve emniyet katsayısı kalır.",
+          "DSH’de değiştirilen tip geri gider — AI asistanı seçtiğiniz tipi okur; bu sürümden itibaren panel, güncelleme sırasında da çalışır.",
+        ] },
+      ],
+    },
+    {
       version: "3.6.3",
       date: "2026-12",
-      title: "İki hareketli tema; tip seçiminde çok sayıda düzeltme ve iyileştirme; affectUI ile yeniden yazılan, daha rahat kullanılan sayfa",
+      title: "İki deniz teması, yenilenen sayfa ve tip seçiminde birçok düzeltme",
       groups: [
         { kind: "new", items: [
           "Sığ ve derin deniz temaları — harflerden köpekbalıkları, denizanaları ve bir dalgıç sayfanın arkasında yüzer. Sağ üstten seçin.",
-          "Akımdan MVA’ya dönüş — anma akımını veya en düşük kademe akımını girip MVA seçince güç aynı çalışma için hesaplanır.",
-          "Tek fazda bir ünitenin gücü — 3 ile çarpmak gerekmez; V/v için üçgen.",
           "Tip yoksa ne değişmeli — aşım ve tip veren tek değişiklik yazılır.",
         ] },
         { kind: "imp", items: [
-          "Etiketle aynı sıra — üç grup: transformatör, yalıtım, çalışma. Yukarıdan aşağı doldurun; girdiğiniz değerler varsayılanlardan koyu görünür.",
-          "Müşteri dayanımları tek tek — sargı şemasının yanına girilir; Um, seçici sınıfı ve kafes boyutu da doğrudan seçilebilir.",
-          "Anma akımı yine ×1.2 — en düşük kademeye yetmezse uyarı verilir.",
-          "DeepSeek Harness’te dil ve tema — seçim yaparken değiştirilebilir.",
-          "Sipariş formunda işaretli değerler — yapay zekâ emin değilse sorar.",
-          "Yapay zekâ yanıtları daha anlaşılır — önce tip ve gerekçesi; sonra varsayımlar, tipi neyin değiştireceği ve eksik veriler.",
-          "Sıra dışı koşullarla test — tam sınırdaki değerler, az kullanılan bağlantılar ve tek fazlı gruplar: sayfada 87 deneme. [Test kaydı](https://github.com/erict16/oltc-selector/issues/179).",
+          "Etiket sırasıyla doldurun — transformatör, yalıtım, çalışma. Dayanımlar tek tek, tek fazda bir ünitenin gücü girilir; akım da MVA’ya çevrilir.",
+          "AI asistanı seçimi açıklar — önce tip ve gerekçesi, sonra varsayımlar ve eksik veriler; sipariş formunda yalnızca işaretli değerleri kullanır.",
         ] },
         { kind: "fix", items: [
-          "SV ve HWDK değerleri fazla yüksekti — kataloğa göre düşürüldü, düşük kalan SHZVG yükseltildi. Eski sonuçları yeniden kontrol edin.",
-          "#165 WSG tipi yanlış çıkıyordu — IV ve V bağlantısının kontak kodu ile 6 kademeye verilen 6×5 düzeltildi; kullandığınız tipleri kontrol edin.",
-          "#167 CVT 200 A tek fazlı öneriliyordu — artık yalnızca üç fazlı; anma değerini fabrikaya doğrulatmanız istenir.",
-          "#168 CZ 600 A sınırı aşıyordu — 72,5 kV ve 17 kademeye kadar çıkıyordu; artık en çok 40,5 kV ve 9 kademe, fabrika onayı uyarısıyla.",
-          "#172 Sayfa ve yapay zekâ farklı tip verdi — kademe gerilimi yokken sohbetten açılan sayfa tipi değiştiriyordu; artık aynı, eksik değer sorulur.",
-          "#175 Kuru tipte ters ayar — CVT ve CZ kataloglarında yalnızca doğrusal ayar var, kuru tip artık böyle başlar; başkası için fabrikaya danışın.",
-          "#178 Y-D ve seri-paralel kademe sayısı — bu boşta değiştiriciler 2 kademeli, eskiden 5 için veriliyordu; kullandığınız tipleri kontrol edin.",
-          "Tek fazlı üniteye üç fazlı tip — yapay zekâ ile seçimde artık her transformatöre bir değiştirici verilir; grup için üç adet gerektiği belirtilir.",
-          "#181 DeepSeek Harness’te tip çıkmıyordu — seçim yeniden çalışıyor; veriler okunamazsa durup yeniden gönderilmesini ister.",
-          "#158 Tek deneyle düşük sınıf — yalnızca LI veya AC girmek otomatik sınıfı artık düşürmez; seçilen Um yetersizse otomatik seçime dönülür.",
-          "OCTC kafesi değişiyordu — belirtilen kontak artık korunur; kafes farklıysa açıklığı kontrol etmeniz istenir.",
-          "OCTC’de OLTC kademeleri — artık yaygın ±2 × 2.5 % ile başlar.",
-          "Yüksek akımda OCTC çıkmıyordu — ±3 ve üzeri kademeli 10 kV sargıda artık notuyla 72.5 kV kafes tipi seçilir.",
-          "#170 Tip yok, neden yok — artık gerilim, kademe veya akım yazılır.",
-          "Yanlış aralık uyarısı — seçilen kademeye bakar; ±6 × 4 % uyarı vermez.",
+          "Sınırlar kataloğa göre düzeltildi — SV, HWDK ve CZ sınırları eskisinden düşük; tek dayanım değeri girmek otomatik gerilim sınıfını düşürmez.",
+          "Yüksüz bağlantı kataloğa göre — Y-D ve seri-paralel artık 2 konumlu, WSG IV ve V de katalogdaki kontak kodunu kullanır.",
+          "Tek fazlı ve kuru tipler — üniteye bir adet; kuru tip doğrusal başlar.",
+          "Sayfa ve AI aynı tipi verir — kademe gerilimi yokken ve DSH’de de.",
         ] },
       ],
     },
@@ -2722,7 +2733,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Yapay zekâ seçim eklentisi 150 özel durumda denendi",
       groups: [
         { kind: "imp", items: [
-          "Yapay zekâ ile seçim — 150 örnekte tip seçimi ve kontrolü, dayanım, kademe yeri, yapı ve enerjisiz değiştirici kafes çapı sınandı. [Test sonuçları](https://github.com/erict16/oltc-selector/issues/157).",
+          "Yapay zekâ ile seçim — 150 örnekte tip seçimi ve kontrolü, dayanım, kademe yeri, yapı ve enerjisiz değiştirici kafes çapı sınandı.",
           "Telefon — Daha akıcı kaydırın ve tek dokunuşla sayfa başına dönün.",
         ] },
         { kind: "fix", items: [
@@ -2852,7 +2863,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Ototransformatörde belirtilen toprağa karşı dayanım artık Um’yi belirler, her seferinde 170 kV değil.",
-          "330 kV ve üzeri nötr kademelerinde, ototransformatörler dahil, Um 170 kV’a kadar seçici sınıfı satılanlar gibi bir kademe yükselir.",
+          "330 kV ve üzeri nötr kademelerinde, ototransformatörler dahil, Um 170 kV’a kadar seçici sınıfı bir kademe yükselir.",
           "Sayfa tek bir gri ve tek bir mavi kullanır; koyu modun zemin, yazı ve vurgu renkleri yenilendi.",
           "AI eklentisiyle tek fazlı gruplar, YG hat ucu kademeleri ve ABD tipi azaltılmış güç doğru girilir.",
           "Diğer seçeneklerdeki her tipin yanında o tipe geçen «Kullan» var.",
@@ -2899,7 +2910,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       version: "3.5.0",
       date: "2026-12",
       title: "Seçici sınıfı geri geldi, 60 ototransformatör durumu test edildi",
-      groups: [{ kind: "new", items: ["Claude Code yan paneli testte: AI seçim eklentisi model seçince seçici sayfası yanında o sonuçla açılır.", "Yeni Ek veri gerekli etiketi, eksik bir değer modeli değiştirebilecekse görünür; örneğin ototransformatörün toprağa yalıtımı.", "Seçici sınıfı seçeneği geri geldi: B, C, D veya DE sınıfını seçin ya da otomatik bırakın.", "Yeni a1 dayanımı (seçili ve ön seçili kademe arası), her serinin kataloğuna göre kontrol edilir.", "Kademe değiştirici konumuna sargı ortası eklendi; akım ve kademe gerilimi hat ucu gibi hesaplanır.", "Ototransformatör tanımında konum yoksa AI seçim eklentisi onaylamanız için her konumun akım ve kademe gerilimini listeler."] }, { kind: "imp", items: ["Seçici sınıfı seçilmezse Um 170 kV artık C sınıfı alır (önce D), satılan siparişlerin çoğu gibi.", "Ototransformatörde seri sargının OG ucunda toprağa yalıtım verilmemişse OG sınıfı alınır, en az 170 kV.", "Otomatik doldurulan her değerin kendi uyarısı vardır, örneğin Um'den alınan sınıf.", "Siparişteki akım veya kademe gerilimi hesaptan çok farklıysa, model verilmeden önce kontrol edilir.", "Ön seçici c1 ve c2 dayanımı yalnızca kaba / ince ayarda sorulur.", "35 kV ve altındaki ototransformatörler satıldığı gibi kompound OLTC alabilir."] }, { kind: "fix", items: ["Seçim programı 30 ototransformatör durumuyla test edildi; okunamayan tek fazlı tanımlar gibi 5 sorun düzeltildi ([test sonuçları](https://github.com/erict16/oltc-selector/issues/143)).", "AI seçim eklentisi, kullanıcının kendi sözleriyle sorulan 30 olağan dışı ototransformatör durumuyla test edildi (tek fazlı 500 kV, ABD ±16 kademe, 765 kV…): hepsi doğru ([test sonuçları](https://github.com/erict16/oltc-selector/issues/144)).", "Yalnızca artı kademeli aralık (230+16×0.625%) artık okunuyor."] }],
+      groups: [{ kind: "new", items: ["Claude Code yan paneli testte: AI seçim eklentisi model seçince seçici sayfası yanında o sonuçla açılır.", "Yeni Ek veri gerekli etiketi, eksik bir değer modeli değiştirebilecekse görünür; örneğin ototransformatörün toprağa yalıtımı.", "Seçici sınıfı seçeneği geri geldi: B, C, D veya DE sınıfını seçin ya da otomatik bırakın.", "Yeni a1 dayanımı (seçili ve ön seçili kademe arası), her serinin kataloğuna göre kontrol edilir.", "Kademe değiştirici konumuna sargı ortası eklendi; akım ve kademe gerilimi hat ucu gibi hesaplanır.", "Ototransformatör tanımında konum yoksa AI seçim eklentisi onaylamanız için her konumun akım ve kademe gerilimini listeler."] }, { kind: "imp", items: ["Seçici sınıfı seçilmezse Um 170 kV artık C sınıfı alır (önce D).", "Ototransformatörde seri sargının OG ucunda toprağa yalıtım verilmemişse OG sınıfı alınır, en az 170 kV.", "Otomatik doldurulan her değerin kendi uyarısı vardır, örneğin Um'den alınan sınıf.", "Siparişteki akım veya kademe gerilimi hesaptan çok farklıysa, model verilmeden önce kontrol edilir.", "Ön seçici c1 ve c2 dayanımı yalnızca kaba / ince ayarda sorulur.", "35 kV ve altındaki ototransformatörler kompound OLTC alabilir."] }, { kind: "fix", items: ["Seçim programı 30 ototransformatör durumuyla test edildi; okunamayan tek fazlı tanımlar gibi 5 sorun düzeltildi.", "AI seçim eklentisi, kullanıcının kendi sözleriyle sorulan 30 olağan dışı ototransformatör durumuyla test edildi (tek fazlı 500 kV, ABD ±16 kademe, 765 kV…): hepsi doğru.", "Yalnızca artı kademeli aralık (230+16×0.625%) artık okunuyor."] }],
     },
     {
       version: "3.4.1",
@@ -2915,7 +2926,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "390 durum testiyle sınır düzeltmeleri ve bağımsız CLI'nin kaldırılması",
       groups: [
         { kind: "imp", items: ["Bağımsız CLI aracı kaldırıldı; bunun yerine web sayfasını veya AI eklentisini kullanın.", "Katalogdaki üç fazlı 3000 A kafes tipi yüksüz kademe değiştiriciler desteklenir."] },
-        { kind: "fix", items: ["390 işletme durumu ve 451 katalog kaydı doğrulanarak sınır seçimi ve tip tanıma hataları düzeltildi ([test sonuçlarını gör](https://github.com/erict16/oltc-selector/issues/137#issuecomment-7757230500)).", "Anma akımını az da olsa aşan değerler bir üst kademeye çıkar (350,01 A artık 350 A seçmez), gerekçelerdeki akım gösterimi sadeleşti ve kademe gerilimi, gücü ile yalıtım üst sınırları sıkı denetlenir.", "Kafes tipi yüksüz değiştiriciler gerçek işletme konumlarına göre seçilir; 18 konum istendiğinde artık 17 konumlu model önerilmez.", "AI eklentisi katalogdaki WDL tiplerini tanır, kuru tip ve reaktör modelleri dahil geçersiz kademe kodlarını reddeder ve panelde hat ucu ile +4/−12 gibi asimetrik aralıkları korur."] },
+        { kind: "fix", items: ["390 işletme durumu ve 451 katalog kaydı doğrulanarak sınır seçimi ve tip tanıma hataları düzeltildi.", "Anma akımını az da olsa aşan değerler bir üst kademeye çıkar (350,01 A artık 350 A seçmez), gerekçelerdeki akım gösterimi sadeleşti ve kademe gerilimi, gücü ile yalıtım üst sınırları sıkı denetlenir.", "Kafes tipi yüksüz değiştiriciler gerçek işletme konumlarına göre seçilir; 18 konum istendiğinde artık 17 konumlu model önerilmez.", "AI eklentisi katalogdaki WDL tiplerini tanır, kuru tip ve reaktör modelleri dahil geçersiz kademe kodlarını reddeder ve panelde hat ucu ile +4/−12 gibi asimetrik aralıkları korur."] },
       ],
     },
     {
@@ -2955,7 +2966,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           kind: "fix",
           items: [
             "iPhone'da seçeneğe dokunmak artık yakınlaştırmıyor ve alan yanındaki boşluğa tıklamak açık seçenekleri kapatıyor.",
-            "Codex ile ChatGPT Astra 6.3 Medium üzerinde 20 zorlu koşul test edildi; kuru tip kademe sayısı, yapay zekâ eklentisinde doğrudan toprağa dayanım girişi ve seçici sınıfı olmayan ailelerin hata metni düzeltildi ([test raporunu gör](https://github.com/erict16/oltc-selector/issues/135)).",
+            "Codex ile ChatGPT Astra 6.3 Medium üzerinde 20 zorlu koşul test edildi; kuru tip kademe sayısı, yapay zekâ eklentisinde doğrudan toprağa dayanım girişi ve seçici sınıfı olmayan ailelerin hata metni düzeltildi.",
             "Yapay zekâ paneli doldururken alışılmadık ± kademeleri (kuru tipte ±2 gibi), büyük aralıklar veya standart dışı Um sınıfları artık boş görünmüyor, toprağa dayanım değerlerini koruyor ve yan panel altbilginin altına boşluk veya çift kaydırma çubuğu açmıyor.",
           ],
         },
@@ -3291,7 +3302,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         {
           kind: "fix",
           items: [
-            "Katalogda veya 2025 listesinde olmayan tipler artık çıkmaz, örneğin üç faz üçgen CM2.",
+            "Katalogda veya tip listesinde olmayan tipler artık çıkmaz, örneğin üç faz üçgen CM2.",
             "Kombine üç faz yük-altı kademe değiştiriciler yalnızca yıldız noktası içindir; üçgen veya hat ucu işletmelerde üç tek fazlı üniteye geçilir.",
           ],
         },
@@ -3329,41 +3340,43 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   id: [
     {
+      version: "3.6.4",
+      date: "2026-12",
+      title: "Pemilihan tanpa beban dikoreksi; plugin AI kini memeriksa hubung singkat dan kondisi khusus",
+      groups: [
+        { kind: "new", items: [
+          "Kondisi khusus — untuk tungku, penyearah, lokasi dingin, atau minyak ester, plugin AI menyebut data yang perlu ditambah.",
+          "Hubung singkat di plugin AI — beri arusnya, dan sakelar akan diperiksa.",
+        ] },
+        { kind: "imp", items: [
+          "Lebih banyak tipe drum — yang jarang pun muncul, dengan saran tanya pelanggan.",
+        ] },
+        { kind: "fix", items: [
+          "Tipe tanpa beban sesuai brosur — fasa, sambungan, sangkar, dan susunan kabel mengikuti permintaan Anda; bila tidak ada, penyebabnya disebutkan.",
+          "Batas dikoreksi sesuai brosur — tegangan tingkat CV, SV dan sebagian batas isolasi dan arus lebih rendah dari dulu; nilai yang pas mendapat tipe itu.",
+          "Isian tetap saat beralih — isolasi, kelas, dan faktor keamanan tersimpan.",
+          "Tipe pengganti terbawa di DSH — asisten AI membaca tipe yang Anda pilih; mulai versi ini, panel tetap jalan saat plugin diperbarui.",
+        ] },
+      ],
+    },
+    {
       version: "3.6.3",
       date: "2026-12",
-      title: "Dua tema bergerak; banyak perbaikan pemilihan tipe; halaman web ditulis ulang dengan affectUI dan lebih nyaman dipakai",
+      title: "Dua tema laut, halaman yang dibuat ulang, dan banyak perbaikan pemilihan",
       groups: [
         { kind: "new", items: [
           "Tema laut dangkal dan laut dalam — hiu, ubur-ubur, dan penyelam dari huruf berenang di balik halaman. Pilih di kanan atas.",
-          "Dari arus kembali ke MVA — masukkan arus pengenal atau arus tap terendah, lalu pilih MVA untuk menghitung kapasitas.",
-          "Satu fasa cukup isi satu unit — tidak perlu dikali 3; V/v pilih delta.",
           "Yang diubah bila tanpa tipe — selisihnya dan satu perubahan yang cocok.",
         ] },
         { kind: "imp", items: [
-          "Urutan sama dengan pelat nama — tiga grup: transformator, isolasi, kondisi kerja. Isi dari atas ke bawah; nilai yang Anda isi tampak lebih gelap.",
-          "Ketahanan dari pelanggan satu per satu — isi di samping skema belitan; Um, kelas selektor, dan ukuran sangkar juga bisa dipilih langsung.",
-          "Arus pengenal tetap ×1.2 — ada peringatan bila tap terendah perlu lebih.",
-          "Bahasa dan tema di DeepSeek Harness — bisa diganti saat memilih tipe.",
-          "Formulir pesanan: hanya yang dicentang — asisten AI bertanya bila ragu.",
-          "Jawaban AI lebih mudah dipahami — tipe dan alasannya, lalu apa yang diasumsikan, apa yang mengubahnya, dan data yang masih kurang.",
-          "Diuji pada kondisi tak lazim — nilai tepat di batas, sambungan langka, dan bank satu fasa: 87 kali di halaman. [Lihat catatan uji](https://github.com/erict16/oltc-selector/issues/179).",
+          "Isi sesuai urutan pelat nama — transformator, isolasi, kondisi kerja. Isi ketahanan satu per satu dan MVA satu unit; arus bisa diubah ke MVA.",
+          "Asisten AI menjelaskan pilihannya — tipe dan alasannya, lalu asumsi dan data yang kurang; dari formulir pesanan, hanya nilai yang dicentang.",
         ] },
         { kind: "fix", items: [
-          "Nilai SV dan HWDK terlalu tinggi — diturunkan sesuai brosur, sedangkan SHZVG yang terlalu rendah dinaikkan. Periksa kembali hasil lama.",
-          "#165 Tipe WSG salah — kode kontak sambungan IV dan V serta 6×5 yang diberikan untuk 6 posisi sudah dikoreksi; periksa kembali tipe yang dipakai.",
-          "#167 CVT 200 A ditawarkan satu fasa — kini hanya tiga fasa, dengan anjuran konfirmasi rating ke pabrik.",
-          "#168 CZ 600 A melebihi batas — dulu sampai 72,5 kV dan 17 posisi; kini sampai 40,5 kV dan 9, dengan anjuran konfirmasi rating ke pabrik.",
-          "#172 Tipe di halaman dan AI berbeda — tanpa tegangan langkah, halaman dari percakapan mengganti tipe; kini sama dan halaman meminta nilainya.",
-          "#175 Tipe kering memakai pembalik — brosur CVT dan CZ hanya memuat regulasi linear, jadi kini mulai linear; untuk yang lain, tanyakan ke pabrik.",
-          "#178 Posisi Y-D dan seri-paralel salah — tipe tanpa beban ini hanya punya 2, dulu ditawarkan untuk 5; periksa kembali tipe yang dipakai.",
-          "Tipe tiga fasa untuk unit satu fasa — lewat asisten AI, kini tiap transformator mendapat satu pengubah sadapan; satu bank perlu tiga.",
-          "#181 Tanpa tipe di DeepSeek Harness — pemilihan berjalan lagi; bila data tidak terbaca, plugin berhenti dan meminta dikirim ulang.",
-          "#158 Kelas terlalu rendah dari satu uji — LI atau AC saja tidak lagi menurunkan kelas otomatis; jika Um pilihan tidak memenuhi, kembali otomatis.",
-          "Sangkar tanpa beban berubah — kontak yang Anda tentukan kini dipertahankan, dengan pengingat memeriksa bukaan bila sangkar berbeda.",
-          "OCTC memakai tap OLTC — kini mulai dari ±2 × 2.5 % yang lazim.",
-          "OCTC arus besar tanpa tipe — belitan 10 kV dengan ±3 tap atau lebih kini mendapat tipe sangkar 72.5 kV beserta catatan.",
-          "#170 Tanpa tipe, tanpa alasan — kini disebut tegangan, tap, atau arus.",
-          "Peringatan rentang keliru — memakai tap yang dipilih; ±6 × 4 % lolos.",
+          "Batas dikoreksi sesuai brosur — batas SV, HWDK, dan CZ lebih rendah dari dulu; mengisi satu uji saja tidak menurunkan kelas tegangan otomatis.",
+          "Sambungan tanpa beban sesuai brosur — Y-D dan seri-paralel kini punya 2 posisi, dan WSG IV dan V memakai kode kontak di brosur.",
+          "Tipe satu fasa dan kering — satu per unit; tipe kering mulai linear.",
+          "Halaman dan AI memberi tipe sama — juga tanpa tegangan tingkat dan di DSH.",
         ] },
       ],
     },
@@ -3373,7 +3386,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Plugin pemilihan AI diuji pada 150 kondisi khusus",
       groups: [
         { kind: "imp", items: [
-          "Plugin pemilihan AI — 150 kasus pemilihan dan pemeriksaan tipe mencakup ketahanan isolasi, posisi sadapan, konstruksi dan diameter sangkar tanpa tegangan. [Hasil pengujian](https://github.com/erict16/oltc-selector/issues/157).",
+          "Plugin pemilihan AI — 150 kasus pemilihan dan pemeriksaan tipe mencakup ketahanan isolasi, posisi sadapan, konstruksi dan diameter sangkar tanpa tegangan.",
           "Ponsel — Gulir lebih lancar dan kembali ke atas dengan satu ketukan.",
         ] },
         { kind: "fix", items: [
@@ -3503,7 +3516,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Ketahanan isolasi ke tanah yang disebut kini menentukan Um autotrafo, bukan selalu 170 kV.",
-          "Tap netral kelas 330 kV ke atas, termasuk autotrafo, naik satu tingkat selektor hingga Um 170 kV, sesuai pesanan yang terjual.",
+          "Tap netral kelas 330 kV ke atas, termasuk autotrafo, naik satu tingkat selektor hingga Um 170 kV.",
           "Halaman hanya memakai satu abu-abu dan satu biru; mode gelap punya latar, teks, dan aksen baru.",
           "Dengan Plugin AI, bank satu fasa, tap di ujung TT, dan kapasitas berkurang ala AS diisi dengan benar.",
           "Tiap tipe di Opsi lain punya tombol “Pakai” untuk beralih ke tipe itu.",
@@ -3550,7 +3563,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       version: "3.5.0",
       date: "2026-12",
       title: "Kelas selector kembali, 60 kasus autotransformator diuji",
-      groups: [{ kind: "new", items: ["Sidebar Claude Code sedang diuji: setelah plugin pemilihan AI memilih tipe, halaman selector terbuka di samping dengan hasil itu.", "Label baru Perlu data tambahan muncul jika data yang kurang bisa mengubah tipe, misalnya isolasi ke tanah pada autotransformator.", "Pilihan kelas selector kembali: pilih kelas B, C, D atau DE, atau biarkan otomatis.", "Ketahanan a1 baru (antara tap terpilih dan tap pra-pilih), diperiksa terhadap katalog tiap seri.", "Posisi tap changer kini mencakup tengah belitan, dengan arus dan tegangan langkah seperti ujung saluran.", "Jika deskripsi autotransformator tidak menyebut posisi, plugin pemilihan AI menampilkan arus dan tegangan langkah tiap posisi untuk Anda konfirmasi."] }, { kind: "imp", items: ["Jika kelas selector tidak dipilih, Um 170 kV kini memakai kelas C (sebelumnya D), seperti sebagian besar pesanan terjual.", "Di ujung TM belitan seri autotransformator tanpa isolasi ke tanah yang disebut, dipakai kelas TM, minimal 170 kV.", "Setiap nilai yang diisi otomatis punya peringatan sendiri, misalnya kelas yang diambil dari Um.", "Jika arus atau tegangan langkah di OS jauh dari hitungan, periksa dulu sebelum tipe diberikan.", "Ketahanan c1 dan c2 pra-selektor hanya ditanyakan pada pengaturan kasar / halus.", "Autotransformator 35 kV ke bawah bisa memakai OLTC majemuk, sesuai yang pernah dijual."] }, { kind: "fix", items: ["Program pemilihan diuji dengan 30 kasus autotransformator, dan 5 masalah diperbaiki, seperti deskripsi satu fase yang tidak terbaca ([lihat hasil uji](https://github.com/erict16/oltc-selector/issues/143)).", "Plugin pemilihan AI diuji dengan 30 kasus autotransformator tidak biasa yang ditanyakan dengan kata-kata pengguna (satu fase 500 kV, ±16 langkah standar AS, 765 kV…): semua benar ([lihat hasil uji](https://github.com/erict16/oltc-selector/issues/144)).", "Rentang dengan tap plus saja (230+16×0.625%) kini terbaca."] }],
+      groups: [{ kind: "new", items: ["Sidebar Claude Code sedang diuji: setelah plugin pemilihan AI memilih tipe, halaman selector terbuka di samping dengan hasil itu.", "Label baru Perlu data tambahan muncul jika data yang kurang bisa mengubah tipe, misalnya isolasi ke tanah pada autotransformator.", "Pilihan kelas selector kembali: pilih kelas B, C, D atau DE, atau biarkan otomatis.", "Ketahanan a1 baru (antara tap terpilih dan tap pra-pilih), diperiksa terhadap katalog tiap seri.", "Posisi tap changer kini mencakup tengah belitan, dengan arus dan tegangan langkah seperti ujung saluran.", "Jika deskripsi autotransformator tidak menyebut posisi, plugin pemilihan AI menampilkan arus dan tegangan langkah tiap posisi untuk Anda konfirmasi."] }, { kind: "imp", items: ["Jika kelas selector tidak dipilih, Um 170 kV kini memakai kelas C (sebelumnya D).", "Di ujung TM belitan seri autotransformator tanpa isolasi ke tanah yang disebut, dipakai kelas TM, minimal 170 kV.", "Setiap nilai yang diisi otomatis punya peringatan sendiri, misalnya kelas yang diambil dari Um.", "Jika arus atau tegangan langkah di OS jauh dari hitungan, periksa dulu sebelum tipe diberikan.", "Ketahanan c1 dan c2 pra-selektor hanya ditanyakan pada pengaturan kasar / halus.", "Autotransformator 35 kV ke bawah bisa memakai OLTC majemuk."] }, { kind: "fix", items: ["Program pemilihan diuji dengan 30 kasus autotransformator, dan 5 masalah diperbaiki, seperti deskripsi satu fase yang tidak terbaca.", "Plugin pemilihan AI diuji dengan 30 kasus autotransformator tidak biasa yang ditanyakan dengan kata-kata pengguna (satu fase 500 kV, ±16 langkah standar AS, 765 kV…): semua benar.", "Rentang dengan tap plus saja (230+16×0.625%) kini terbaca."] }],
     },
     {
       version: "3.4.1",
@@ -3566,7 +3579,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Perbaikan batas dari 390 kasus uji dan penghentian CLI mandiri",
       groups: [
         { kind: "imp", items: ["Alat CLI mandiri telah dihentikan; gunakan halaman web atau Plugin AI untuk pemilihan.", "Tipe sangkar tiga fase 3000 A dalam katalog kini didukung."] },
-        { kind: "fix", items: ["Memverifikasi 390 kondisi dan 451 entri katalog untuk memperbaiki pemilihan batas dan pengenalan tipe ([lihat hasil uji](https://github.com/erict16/oltc-selector/issues/137#issuecomment-7757230500)).", "Arus sedikit di atas nilai nominal kini naik ke tingkat berikutnya (350,01 A tidak lagi memilih 350 A) dengan tampilan arus yang lebih ringkas pada alasan, serta batas ketat untuk tegangan langkah, daya, dan isolasi.", "Pemilihan OCTC tipe sangkar memeriksa jumlah posisi operasi aktual, sehingga kebutuhan 18 posisi tidak lagi memilih model 17 posisi.", "Plugin AI mengenali tipe WDL dalam katalog, menolak kode sadapan tidak valid termasuk tipe kering dan reaktor, serta mempertahankan posisi ujung saluran dan rentang asimetris seperti +4/−12 di panel."] },
+        { kind: "fix", items: ["Memverifikasi 390 kondisi dan 451 entri katalog untuk memperbaiki pemilihan batas dan pengenalan tipe.", "Arus sedikit di atas nilai nominal kini naik ke tingkat berikutnya (350,01 A tidak lagi memilih 350 A) dengan tampilan arus yang lebih ringkas pada alasan, serta batas ketat untuk tegangan langkah, daya, dan isolasi.", "Pemilihan OCTC tipe sangkar memeriksa jumlah posisi operasi aktual, sehingga kebutuhan 18 posisi tidak lagi memilih model 17 posisi.", "Plugin AI mengenali tipe WDL dalam katalog, menolak kode sadapan tidak valid termasuk tipe kering dan reaktor, serta mempertahankan posisi ujung saluran dan rentang asimetris seperti +4/−12 di panel."] },
       ],
     },
     {
@@ -3606,7 +3619,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           kind: "fix",
           items: [
             "Di iPhone, mengetuk pilihan tidak lagi memperbesar halaman, dan mengklik ruang kosong di samping isian menutup pilihan yang terbuka.",
-            "Menguji 20 kondisi tak biasa dengan Codex di ChatGPT Astra 6.3 Medium, lalu memperbaiki hitungan posisi tipe kering, input langsung tahanan ke tanah di plugin AI, dan pesan galat untuk seri tanpa kelas selektor ([lihat laporan uji](https://github.com/erict16/oltc-selector/issues/135)).",
+            "Menguji 20 kondisi tak biasa dengan Codex di ChatGPT Astra 6.3 Medium, lalu memperbaiki hitungan posisi tipe kering, input langsung tahanan ke tanah di plugin AI, dan pesan galat untuk seri tanpa kelas selektor.",
             "Saat AI mengisi panel otomatis, langkah ± tak umum (seperti ±2 pada tipe kering), jumlah tahap besar, atau kelas Um di luar daftar standar tidak lagi tampil kosong, tetap membawa tahanan ke tanah, dan panel samping tidak lagi bergulir ke area kosong atau menampilkan dua bilah gulir.",
           ],
         },
@@ -3944,7 +3957,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         {
           kind: "fix",
           items: [
-            "Tipe yang tidak ada di brosur atau daftar 2025 tidak lagi muncul, misalnya CM2 tiga fasa delta.",
+            "Tipe yang tidak ada di brosur atau daftar tipe tidak lagi muncul, misalnya CM2 tiga fasa delta.",
             "OLTC berbeban kombinasi tiga fasa hanya untuk titik netral; kondisi kerja delta atau ujung saluran beralih ke tiga unit satu fasa.",
           ],
         },

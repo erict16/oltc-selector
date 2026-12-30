@@ -25,4 +25,6 @@ export const DUTIES: Record<string, unknown>[] = [
   { octc: true, iu: 580, um: 72.5, conn: "Y", pos: 5 },
   { octc: true, iu: 56.1, um: 12, conn: "D", pm: 2, step_pct: 2.5 },
   { mva: 25, kv: 110, across_li: 9999 },
+  { mva: 100, kv: 110, sc_ka: 9, sc_s: 3 },
+  { mva: 25, kv: 110, sc_ka: 40 },
 ];

@@ -71,7 +71,7 @@ const run = (o: Partial<SelectInput>) => selectOltc({ ...base, ...o });
 const JOB_115 = "--mva 63 --kv 115 --tap neutral --pm 9 --step-pct 1.78";
 
 describe("D1 OS Imax on the capacity path", () => {
-  it("334 A stated → CVIII-350Y (reference order, sold 10×); caution names the cap", () => {
+  it("334 A stated → CVIII-350Y (as stated); caution names the cap", () => {
     const j = cliJson(`${JOB_115} --imax 334 --oil`);
     expect(j.model).toBe("CVIII-350Y/72.5-10191W");
     expect(j.basis?.maxA).toBe(334);
@@ -90,7 +90,7 @@ describe("D1 OS Imax on the capacity path", () => {
     expect(cliJson(`${JOB_115} --os-imax 351 --oil`).model).not.toMatch(/-350Y/);
   });
 
-  it("vacuum gives CV2III-350Y, as sold", () => {
+  it("vacuum gives CV2III-350Y", () => {
     expect(cliJson(`${JOB_115} --imax 334`).model).toBe("CV2III-350Y/72.5-10191W");
   });
 
@@ -111,7 +111,7 @@ describe("D1 OS Imax on the capacity path", () => {
     expect(d.cautionsEn.join()).toContain("far above the calculated");
   });
 
-  it("a stated Imax above full range but within 25% is taken as is (E-M260122)", () => {
+  it("a stated Imax above full range but within 25% is taken as is", () => {
     const d = deriveDuty(
       spec({ kind: "auto", tapPoint: "auto_mv_line", hvKv: 230, mvKv: 121, mva: 250, minusSteps: 6, stepFraction: 0.01, statedMaxA: 1269 }),
     );
@@ -127,7 +127,7 @@ describe("D1 OS Imax on the capacity path", () => {
 });
 
 describe("D2 no 1% over-rating tolerance", () => {
-  it("351 A never on CVIII-350Y (reference order)", () => {
+  it("351 A never on CVIII-350Y", () => {
     const out = run({ ...oil, throughCurrentA: 351, plusMinusSteps: 9, midPositions: 1, stepVoltageV: 1182 });
     expect(out.results[0]!.model).not.toMatch(/^CVIII-350/);
     expect(out.results.every((r) => r.currentA >= 351)).toBe(true);
@@ -213,7 +213,7 @@ describe("FAM-1 oil CV/SV past the 90% Ust line → CM primary", () => {
     expect(r.model).toMatch(/^CMIII-500Y\/72\.5.*-10193G$/);
   });
 
-  it("CV is the first other family in the ranked list (reference order bought it)", () => {
+  it("CV is the first other family in the ranked list", () => {
     const out = run({ ...oil, throughCurrentA: 156, stepVoltageV: 1368 });
     const i = out.results.findIndex((r) => r.model === "CVIII-350Y/72.5-10193W");
     expect(i).toBeGreaterThan(0);
@@ -245,7 +245,7 @@ describe("FAM-2 / FAM-3 SHZV on high tapped windings", () => {
 
   // deriveDuty marks a 220 kV-class winding combined-only.
   const w225: Partial<SelectInput> = { umKv: 72.5, stepVoltageV: 1624, tapWindingKv: 225, combinedOnly: true };
-  it("225 kV, one III unit at 571 A: SHZV (sold case)", () => {
+  it("225 kV, one III unit at 571 A: SHZV", () => {
     expect(run({ ...w225, throughCurrentA: 571 }).results[0]!.seriesCode).toBe("SHZV");
   });
 
@@ -254,7 +254,7 @@ describe("FAM-2 / FAM-3 SHZV on high tapped windings", () => {
     expect(run({ ...w225, throughCurrentA: 433 }).results[0]!.seriesCode).toBe("SHZV");
   });
 
-  it("446 A on a 150 kV winding stays CM2 (HMT-Green 161 kV bought CM2III-600Y)", () => {
+  it("446 A on a 150 kV winding stays CM2", () => {
     expect(run({ ...w225, tapWindingKv: 150, throughCurrentA: 446 }).results[0]!.seriesCode).toBe("CM2");
   });
 
@@ -271,7 +271,7 @@ describe("FAM-4 single-phase vacuum takes CM2I, not CV2I", () => {
     expect(out.results.some((r) => r.model.startsWith("CV2I-600"))).toBe(true);
   });
 
-  it("oil single-phase CVI stays (quoted CVI-350/72.5-10070)", () => {
+  it("oil single-phase CVI stays (CVI-350/72.5-10070)", () => {
     const r = run({
       ...oil,
       phases: "I",
@@ -360,7 +360,7 @@ describe("UM-4 400 kV-class autotransformer junction", () => {
     expect(auto({ earthUmKv: 170 }).cautionsEn.join()).toContain("below the system class (Um 252 kV)");
   });
 
-  it("HMR 170 note only where Um is 170", () => {
+  it("the 170 note only where Um is 170", () => {
     const mv400 = auto({ tapPoint: "auto_mv_line" });
     expect(mv400.umKv).toBe(252);
     expect(mv400.cautionsEn.join()).not.toContain("230/121");
@@ -371,7 +371,7 @@ describe("UM-4 400 kV-class autotransformer junction", () => {
 });
 
 describe("UM-5 35 kV neutral caution", () => {
-  it("names no market or buyer; choices 40.5 and 72.5", () => {
+  it("names no market; choices 40.5 and 72.5", () => {
     const s = spec({ tapKv: 35, mva: 20 });
     const d = deriveDuty(s);
     expect(d.umKv).toBe(40.5);

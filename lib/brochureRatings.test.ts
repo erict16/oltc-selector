@@ -11,7 +11,7 @@ if (!sized.ok) throw new Error("default form");
 const pick = (over: Partial<SelectInput>) => selectOltc({ ...sized.input, umKv: 72.5, connection: "Y", ...over });
 const family = (id: string) => SERIES.find((s) => s.id === id)!;
 
-describe("SV: HM0.154.001 Table 2", () => {
+describe("SV: CV / SV brochure Table 2", () => {
   const oil = {
     throughCurrentA: 450, stepVoltageV: 700, umKv: 40.5, preferVacuum: false,
     medium: "oil", preferStructure: "compound",
@@ -41,7 +41,7 @@ describe("SV: HM0.154.001 Table 2", () => {
   });
 });
 
-describe("SHZVG: HM0.154.7201 Table 2-1", () => {
+describe("SHZVG: SHZVG brochure Table 2-1", () => {
   it.each([[1300, 6000], [1500, 6000], [2000, 9600], [2400, 9600], [3000, 14400], [3600, 14400]])("%i A: %i kVA", (a, kva) => {
     expect(stepCapacityKva(family("shzvg"), a, 10)).toBe(kva);
     expect(maxStepVoltageForSeries(family("shzvg"), 10, a)).toBe(6000);

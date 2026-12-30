@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { selectOltc } from "./engine";
 import { patchInput } from "./formEdits";
-import { formSelectInput, INITIAL_FORM, pickPm, toOctc, toOltc, type FormState } from "./formState";
+import { liveInput, formSelectInput, INITIAL_FORM, pickPm, toOctc, toOltc, type FormState } from "./formState";
 import { gradePick } from "./insulationPick";
 
 const run = (f: FormState) => {
@@ -31,13 +31,15 @@ describe("off-circuit cage size", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("a drum shows no size, and going back to on-load drops it", () => {
+  it("a drum shows no size, on-load has none of it, and both ways back bring it back", () => {
     const f = patchInput(toOctc(INITIAL_FORM), "selectorSize", "D");
     expect(run(f)?.selectorSize).toBe("D");
     const drum = patchInput(f, "preferStructure", "drum");
-    expect(drum.input.selectorSize).toBe("auto");
+    expect(liveInput(drum).selectorSize).toBe("auto");
     expect(gradePick(drum, run(drum))).toBeNull();
+    expect(run(patchInput(drum, "preferStructure", "auto"))?.selectorSize).toBe("D");
     expect(toOltc(f).input.selectorSize).toBe("auto");
+    expect(run(toOctc(toOltc(f)))?.selectorSize).toBe("D");
   });
 
   it("a size picked here replaces the letter of a stated contact", () => {

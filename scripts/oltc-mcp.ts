@@ -18,13 +18,15 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { APP_VERSION } from "../lib/appVersion";
 import { createOltcServer } from "../lib/mcp";
-import { startMcpUpdateCheck } from "../lib/mcpUpdate";
+import { mcpUpdateCheckEnabled, startMcpUpdateCheck } from "../lib/mcpUpdate";
 import { fileURLToPath } from "node:url";
-import { runSetup } from "./oltc-setup";
+import { marketSource, runSetup } from "./oltc-setup";
+import { localDoctor, reminder } from "./oltc-doctor";
 
 const HELP = `oltc-mcp ${APP_VERSION} — OLTC/OCTC type selection as an MCP server (no prices)
 
   oltc-mcp                     stdio
+  oltc-mcp doctor codex       check installed plugin and skill against this package (offline)
   oltc-mcp setup <agent>       install the plugin: claude, codex, workbuddy, antigravity, dsh
   oltc-mcp --http              Streamable HTTP at http://<host>:<port>/mcp
     --port <n>                 default 8787 (or PORT)
@@ -141,8 +143,29 @@ function serveHttp({ port, host }: Opts) {
 
 async function main() {
   // npx -y oltc-selector@latest setup codex (#149): install, then exit; no server.
+  const source = marketSource(fileURLToPath(import.meta.url));
+  if (process.argv[2] === "doctor") {
+    if (process.argv[3] && process.argv[3] !== "codex") {
+      console.error("Usage: oltc-mcp doctor codex");
+      process.exitCode = 2;
+      return;
+    }
+    const report = localDoctor(source);
+    console.log(JSON.stringify(report, null, 2));
+    if (!report.ok) {
+      console.error("Check the plugin source. To refresh Codex, run npx -y oltc-selector@latest setup codex and start a new chat.");
+      process.exitCode = 1;
+    }
+    return;
+  }
   if (process.argv[2] === "setup") {
     process.exitCode = await runSetup(process.argv.slice(3), fileURLToPath(import.meta.url));
+    if (process.exitCode === 0 && process.argv[3] === "codex" && !process.argv.includes("--help")) {
+      if (!localDoctor(source).ok) {
+        console.error("Could not verify the installed Codex skill. Run oltc-mcp doctor codex to inspect it.");
+        process.exitCode = 1;
+      }
+    }
     return;
   }
   let opts: ReturnType<typeof parseArgs>;
@@ -158,7 +181,8 @@ async function main() {
   startMcpUpdateCheck({ env: process.env });
   if (opts.http) return serveHttp(opts);
   // stdout carries the protocol; anything for people goes to stderr.
-  await createOltcServer().connect(new StdioServerTransport());
+  const notify = mcpUpdateCheckEnabled(process.env) ? reminder(source, process.env) : undefined;
+  await createOltcServer(notify).connect(new StdioServerTransport());
 }
 
 void main();

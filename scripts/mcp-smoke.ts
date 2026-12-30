@@ -63,7 +63,7 @@ if (init.body?.result?.serverInfo?.name !== "oltc-selector") fail(`initialize: $
 
 const list = await rpc("tools/list", {});
 const names = list.body?.result?.tools?.map((t) => t.name) ?? [];
-if (names.join() !== "select_tap_changer,read_selector_panel,explain_type") fail(`tools: ${names.join()}`);
+if (names.join() !== "selection_guide,select_tap_changer,read_selector_panel,explain_type") fail(`tools: ${names.join()}`);
 
 const call = await rpc("tools/call", {
   name: "select_tap_changer",

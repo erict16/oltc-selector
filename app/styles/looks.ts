@@ -95,7 +95,7 @@ html[data-look="pixel-light"] {
   --ink-hover: #2c3947;
   --icon-soft: #6f7d89;
   --control-hover-line: #93a3b0;
-  --sketch-dot: #cfd7dc;
+  --sketch-dot: #dce3e8;
   --land-title-end: #465360;
   --caution-ink: #5f3d10;
   --pulse-hi: #3f7da6;
@@ -118,14 +118,13 @@ html[data-look="pixel-light"] {
   --well-glow: 0 0 0 3px rgb(35 90 128 / 0.13);
   --pill: rgb(255 255 255 / 0.74);
   --pill-hover: #ffffff;
-  --sketch-ground: rgb(255 255 255 / 0.42);
+  --sketch-ground: rgb(255 255 255 / 0.62);
   --tile-track: rgb(70 95 115 / 0.15);
   --tile-fill: linear-gradient(90deg, #9fb0bd, #40566a);
   --menu-edge: 0 0 0 1px rgb(100 125 145 / 0.3), 0 18px 44px -14px rgb(40 62 82 / 0.38);
 }
 
 html[data-look] .selector-page { position: relative; isolation: isolate; background: var(--sea); }
-html[data-look] .insul-ground { background: none; }
 html[data-look] ::selection { background: color-mix(in srgb, var(--color-accent) 28%, transparent); }
 html[data-look] .pulse { background: var(--surface); }
 html[data-look] #pulse-fill stop { stop-color: var(--bar-fill); }
@@ -153,11 +152,25 @@ html[data-look] .alt-pick-icon svg { stroke-width: 1.6; }
 html[data-look] .alt-use:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 1px var(--well-hover), var(--well-glow); }
 html[data-look] .alt-use:is(:hover, :focus-visible) .alt-pick-icon { color: var(--color-accent-strong); }
 /* A load is a row of the same tiles. */
-html[data-look] .basis-row .basis-bar { --tiles: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 7px); height: 10px; margin-block: -3px; border-radius: 0; background: var(--tile-track); -webkit-mask: var(--tiles); mask: var(--tiles); }
+/* Squares of 6 every 8 px: 8 is a whole number of screen pixels at 125, 150 and 175 % too, so every gap is as wide
+   (7 was 10.5 at 150 %, and the gaps took turns). The load ends on a whole square, one at least. */
+html[data-look] .basis-row .basis-bar { --tiles: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); height: 6px; margin-block: -1px; border-radius: 0; background: var(--tile-track); -webkit-mask: var(--tiles); mask: var(--tiles); }
 html[data-look] .basis-row .basis-bar i { border-radius: 0; }
+@supports (width: round(1%, 1px)) {
+  html[data-look] .basis-row .basis-bar i { right: auto; width: calc(max(8px, round(var(--use), 8px)) - 1px); transform: none !important; transition-property: width; }
+}
 html[data-look] .basis-row:not(.is-tight, .is-over) .basis-bar i { background: var(--tile-fill); }
 html[data-look] .plate-badge { background: var(--sketch-ground); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 40%, transparent); }
+/* On paper the same frame, a little paler (2026-12-30 Eric). */
+html[data-look="pixel-light"] .plate-badge { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); }
 html[data-look] .stage-sketch { border: 0; border-radius: 12px; background-color: var(--sketch-ground); box-shadow: inset 0 0 0 1px var(--well-line); }
+/* On paper the dots were cut at the right edge: here the grid is a whole number of steps, centred, and even all
+   over, behind the winding too. The black sea keeps its own (2026-12-30 Eric). */
+html[data-look="pixel-light"] .stage-sketch { position: relative; isolation: isolate; background-image: none; }
+html[data-look="pixel-light"] .stage-sketch::before { content: ""; position: absolute; z-index: -1; inset: 0; margin: auto; background: radial-gradient(circle, var(--sketch-dot) 1px, transparent 1.2px) 0 0 / 16px 16px; pointer-events: none; }
+@supports (width: round(down, 1%, 1px)) {
+  html[data-look="pixel-light"] .stage-sketch::before { width: round(down, 100% - 8px, 16px); height: round(down, 100% - 8px, 16px); }
+}
 html[data-look] .ui-dmc { --aui-radius-lg: 14px; --aui-radius-sm: 9px; --ui-dmc-radius: 14px; --ui-dmc-row-radius: 9px; --ui-dmc-shadow: var(--menu-edge); }
 /* On a phone the bare icon keeps its round ground, or a fish passing behind takes it away. The 44 px stay for the finger. */
 @media (max-width: 439px) {

@@ -1,15 +1,9 @@
 // 2026-11-04: off-circuit (drum WDG/WLG, WSG gate, cage Um), dry CVT and
 // reactor HWDK fixes from the OS audit (track C: F1–F3, F5–F12).
-import { HAS_REPLAY_DATA, readSalesJson } from "./replayData";
 import { describe, expect, it } from "vitest";
 import { cliToSelectInput, parseCliArgs, runCli } from "./cli";
 import { octcSizeLetter, selectOltc } from "./engine";
 import { listRowExists, resolveOctcListKey } from "./listIndex";
-import {
-  buildOsHonestOctcInput,
-  loadOsSales,
-  replayOsRow,
-} from "./osReplay";
 import { parseTypeString } from "./parseType";
 import { commercialTypeExists } from "./typeExists";
 import type { SelectInput } from "./types";
@@ -36,16 +30,7 @@ function cliFirst(argv: string[]): string {
   return out.trim().split(/\r?\n/)[0] ?? "";
 }
 
-function osRow(year: string, serial: string) {
-  const rows = loadOsSales(
-    readSalesJson(year),
-  );
-  const row = rows.find((r) => r.serial === serial);
-  if (!row) throw new Error(`no OS row ${serial}`);
-  return row;
-}
-
-describe("F1 drum OCTC is the sold WDG/WLG", () => {
+describe("F1 drum OCTC is WDG/WLG", () => {
   it("parses the OS drum strings", () => {
     expect(parseTypeString("3xWDGIV-400/72.5-5x5A")).toMatchObject({
       unitCount: 3,
@@ -59,10 +44,11 @@ describe("F1 drum OCTC is the sold WDG/WLG", () => {
     expect(parseTypeString("3xWLGVIII-800/40.5-4x2A")?.family).toBe("WLG");
   });
 
-  it("sold rows exist; unsold axes do not", () => {
+  it("listed types exist; other axes do not", () => {
     expect(listRowExists("WDGIV-800/40.5-5x5A")).toBe(true);
     expect(commercialTypeExists("3xWDGIV-800/40.5-5x5A")).toBe(true);
-    expect(commercialTypeExists("WDGIV-1250/40.5-5x5A")).toBe(false);
+    expect(commercialTypeExists("WDGIV-1250/40.5-5x5A")).toBe(true); // drawn in both brochure editions (#171)
+    expect(commercialTypeExists("WDGIV-2500/40.5-5x5A")).toBe(false);
     expect(resolveOctcListKey("3xWDGIV-300/72.5-5x5")).toBe(
       "3xWDGIV-300/72.5-5x5B",
     );
@@ -75,13 +61,13 @@ describe("F1 drum OCTC is the sold WDG/WLG", () => {
     expect(out.results[0]?.selectorSize).toBe("A");
   });
 
-  it("Y 995 A / 72.5 → 3xWDGIV-1250/72.5-5x5A (E-WG250050-051, E-WG260044)", () => {
+  it("Y 995 A / 72.5 → 3xWDGIV-1250/72.5-5x5A", () => {
     expect(
       models({ preferStructure: "drum", throughCurrentA: 995, umKv: 72.5, positions: 5 })[0],
     ).toBe("3xWDGIV-1250/72.5-5x5A");
   });
 
-  it("drum lock takes the next Um when the 40.5 row was never sold", () => {
+  it("drum lock takes the next Um when there is no 40.5 row", () => {
     expect(
       models({ preferStructure: "drum", throughCurrentA: 995, positions: 5 })[0],
     ).toBe("3xWDGIV-1250/72.5-5x5A");
@@ -97,12 +83,12 @@ describe("F1 drum OCTC is the sold WDG/WLG", () => {
     );
   });
 
-  it("D keeps the quoted WSG first; no WDG on D", () => {
+  it("D keeps WSG first; no WDG on D", () => {
     const m = models({ preferStructure: "drum", connection: "D", throughCurrentA: 800, positions: 5 });
     expect(m[0]).toBe("WSGII-800D/40.5-4x5A");
     expect(m.some((x) => /W[DL]G/.test(x))).toBe(false);
     expect(models({ connection: "D", throughCurrentA: 364, plusMinusSteps: 2 })[0]).toBe(
-      "WSGII-600D/40.5-4x5A",
+      "WSGII-400D/40.5-4x5A",
     );
   });
 
@@ -111,24 +97,24 @@ describe("F1 drum OCTC is the sold WDG/WLG", () => {
     expect(models({ preferStructure: "drum", positions: 9 }).some((x) => x.includes("WDG"))).toBe(false);
   });
 
-  it("WDG beats the never-sold WSG on Y (500 A)", () => {
+  it("WDG beats WSG on Y (500 A)", () => {
     expect(models({ throughCurrentA: 500 })[0]).toBe("3xWDGIV-800/40.5-5x5A");
   });
 
   it("WLG only on an explicit VIII drum", () => {
-    expect(models({ preferStructure: "drum", octcSeries: "VIII", throughCurrentA: 606 })[0]).toBe(
-      "3xWLGVIII-800/40.5-4x2A",
+    expect(models({ preferStructure: "drum", octcSeries: "VIII", phases: "II", throughCurrentA: 606 })[0]).toBe(
+      "WLGVIII-800/40.5-4x2A",
     );
     expect(models({ preferStructure: "drum", throughCurrentA: 606 }).some((x) => x.includes("WLG"))).toBe(false);
   });
 });
 
-describe("F2 WSG covers its positions and quoted romans only", () => {
-  it("Um 12, 100 A, Y, 7 positions, II → no WSG; drum lock names positions", () => {
+describe("F2 WSG covers its positions and listed romans only", () => {
+  it("Um 12, 100 A, Y, 7 positions, II → no WSG A; a drum lock finds the C one", () => {
     expect(models({ umKv: 12, throughCurrentA: 100, positions: 7, octcSeries: "II" }).some((x) => x.startsWith("WSG"))).toBe(false);
     const drum = run({ umKv: 12, throughCurrentA: 100, positions: 7, octcSeries: "II", preferStructure: "drum" });
-    expect(drum.ok).toBe(false);
-    expect(drum.errorsEn.join(" ")).toMatch(/7 positions/);
+    expect(drum.results[0]?.model).toBe("WSGII-400Y/12-5x7C");
+    expect(drum.results[0]?.cautionsZh.join()).toMatch(/只有 C 型.*少见的鼓式规格/);
   });
 
   it("no WSGVII / WSGVIII and no 12x12 hint", () => {
@@ -163,14 +149,14 @@ describe("#165 WSG: each wiring has its own contact, and 6x5 is five positions",
   it.each(["IV", "V"] as const)("%s has no six-position drum", (octcSeries) => {
     const out = run({ ...drum, octcSeries, positions: 6 });
     expect(out.ok).toBe(false);
-    expect(out.errorsZh.join("")).toBe(`6 个工作位置超出无载鼓式所有系列（最多 5，WSG${octcSeries}）。`);
-    // WDG V on Y: 6x5 is five positions there too.
-    expect(run({ ...drum, connection: "Y", octcSeries, positions: 6 }).ok).toBe(false);
+    expect(out.errorsZh.join("")).toMatch(new RegExp(`^WSG ${octcSeries} \\dx5A 有 5 档，需要 6 档。`));
+    // On Y three WDG V reach seven with 8x7 (#171); IV stops at five there too.
+    expect(run({ ...drum, connection: "Y", octcSeries, positions: 6 }).results[0]?.model).toBe(octcSeries === "V" ? "3xWDGV-800/40.5-8x7A" : undefined);
   });
   it("a typed contact of another wiring is refused, on its own it names the wiring", () => {
     expect(wsg({ octcSeries: "IV", positions: 5, octcContact: "4x5" })).toEqual([]);
     expect(wsg({ octcSeries: "II", positions: 5, octcContact: "6x5" })).toEqual([]);
-    expect(run({ ...drum, octcSeries: "II", positions: 5, octcContact: "6x5" }).errorsZh).toEqual(["WSG 的 II 接线没有 6x5 触头，样本为 4x5 / 5x7。"]);
+    expect(run({ ...drum, octcSeries: "II", positions: 5, octcContact: "6x5" }).errorsZh).toEqual(["WSG II 的触头只有 4x5A / 5x7A，没有 6x5。"]);
     expect(wsg({ positions: 5, octcContact: "6x5" })[0]!.model).toBe("WSGV-800D/40.5-6x5A");
     expect(wsg({ positions: 5, octcContact: "5x5" })[0]!.model).toBe("WSGIV-800D/40.5-5x5A");
   });
@@ -199,47 +185,19 @@ describe("F3 cage lock on a 35 kV class winding", () => {
   });
 });
 
-describe.skipIf(!HAS_REPLAY_DATA)("F5 OS replay judges drum rows without the answer", () => {
-  it("E-WG250021-026 is judged, not skipped", () => {
-    const r = replayOsRow(osRow("2025", "E-WG250021-026"));
-    expect(r.skip).toBeUndefined();
-    expect(r.models[0]).toBe("3xWDGIV-800/40.5-5x5A");
-    expect(r.soldCovered).toBe(true);
-  });
-
-  it("honest input drops the sold contact, roman and Um", () => {
-    const row = osRow("2025", "E-WG250001");
-    const parsed = parseTypeString(row.sold_type!)!;
-    const h = buildOsHonestOctcInput(row, parsed);
-    expect("skip" in h).toBe(false);
-    if ("skip" in h) return;
-    expect(h.octcContact).toBeUndefined();
-    expect(h.octcSeries).toBe("auto");
-    expect(h.preferStructure).toBe("drum");
-    expect(h.umKv).toBe(40.5); // 38.5 kV neutral; the OS sold 72.5
-    expect(h.plusMinusSteps).toBe(2);
-  });
-
-  it("honest E-W250008 (WSLVIII, no rated kV) is skipped, not fed the answer", () => {
-    const row = osRow("2025", "E-W250008");
-    const h = buildOsHonestOctcInput(row, parseTypeString(row.sold_type!)!);
-    expect("skip" in h).toBe(true);
-  });
-});
-
 describe("F6 / F7 reactor HWDK", () => {
-  it("--mount reactor is oil HWDK with the sold Um and 17 positions", () => {
+  it("--mount reactor is vacuum HWDK with the stated Um and 17 positions", () => {
     const args = parseCliArgs(["--mount", "reactor", "--iu", "765", "--um", "40.5", "--phases", "I", "--reg", "0", "--pos", "17"]);
     const input = cliToSelectInput(args);
     expect(input.mounting).toBe("reactor");
-    expect(input.medium).toBe("oil");
-    expect(input.preferVacuum).toBe(false);
+    expect(input.medium).toBe("oil_vacuum");
+    expect(input.preferVacuum).toBe(true);
     expect(selectOltc(input).results[0]?.model).toBe("HWDKI-1500/40.5-17");
   });
 
-  it("±8 on a 10 kV reactor → HWDKI-1500/40.5-17 (sold E-HWDK250001-003)", () => {
+  it("±8 on a 10 kV reactor → HWDKI-1500/40.5-17", () => {
     expect(
-      cliFirst(["--iu", "765", "--um", "12", "--phases", "I", "--mount", "on-tank", "--oil", "--pm", "8"]),
+      cliFirst(["--iu", "765", "--um", "12", "--phases", "I", "--mount", "reactor", "--pm", "8"]),
     ).toBe("HWDKI-1500/40.5-17");
   });
 
@@ -258,8 +216,7 @@ describe("F6 / F7 reactor HWDK", () => {
     expect(out.results[0]?.model).toBe("HWDKI-1500/72.5-17");
   });
 
-  it("the input the web now sends for reactor finds HWDK", () => {
-    // Web defaults are vacuum; reactor now goes out as oil.
+  it("a caller that still says oil finds HWDK too", () => {
     const out = selectOltc({
       ...octc,
       dutyKind: "oltc",
@@ -292,10 +249,10 @@ describe("F8 web OCTC first paint", () => {
 });
 
 describe("F9 VIII without a contact field", () => {
-  it("VIII D 794 A / 72.5 / 2 positions → WSLVIII-800/72.5-5x2A", () => {
+  it("VIII D 794 A / 72.5 / 2 positions → WSLVIII-800/72.5-5x2B", () => {
     expect(
       models({ octcSeries: "VIII", connection: "D", throughCurrentA: 794, umKv: 72.5, positions: 2 })[0],
-    ).toBe("WSLVIII-800/72.5-5x2A");
+    ).toBe("WSLVIII-800/72.5-5x2B");
   });
   it("an explicit contact still wins", () => {
     expect(
@@ -312,11 +269,11 @@ describe("F9 VIII without a contact field", () => {
 describe("F10 auto wiring reaches the engine", () => {
   it("delta line end drum, auto → WSGII like the CLI; IV only when asked", () => {
     const d = { connection: "D" as const, throughCurrentA: 364.5, plusMinusSteps: 2, preferStructure: "drum" as const };
-    expect(models({ ...d, octcSeries: "auto" })[0]).toBe("WSGII-600D/40.5-4x5A");
+    expect(models({ ...d, octcSeries: "auto" })[0]).toBe("WSGII-400D/40.5-4x5A");
     expect(cliFirst(["--octc", "--mva", "40", "--kv", "38.5", "--pm", "2", "--step-pct", "2.5", "--tap", "line", "--winding", "delta", "--structure", "drum"])).toBe(
-      "WSGII-600D/40.5-4x5A",
+      "WSGII-400D/40.5-4x5A",
     );
-    expect(models({ ...d, octcSeries: "IV" })[0]).toBe("WSGIV-600D/40.5-5x5A");
+    expect(models({ ...d, octcSeries: "IV" })[0]).toBe("WSGIV-400D/40.5-5x5A");
   });
 });
 

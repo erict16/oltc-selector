@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import {
   SERIES,
   fixedInternalInsulation,
@@ -173,7 +173,7 @@ export function BasisTable({
               {pct != null ? (
                 <span className="basis-bar" aria-hidden>
                   <i
-                    style={{ transform: `scaleX(${Math.min(100, pct) / 100})` }}
+                    style={{ "--use": `${Math.min(100, pct)}%`, transform: `scaleX(${Math.min(100, pct) / 100})` } as CSSProperties}
                   />
                 </span>
               ) : null}

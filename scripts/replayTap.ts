@@ -1,5 +1,5 @@
 /**
- * Sold tap codes the OS replays must not read as plain ±N or linear counts
+ * Tap codes the OS replays must not read as plain ±N or linear counts
  * (2026-11-04 r2 ORDERS-2). Shared by scripts/replay-2026-os.ts and
  * scripts/nameplateReplay.ts.
  */
@@ -81,9 +81,9 @@ export function osLowestTapCurrent(o: {
 }
 
 /**
- * 2026-11-04 r3 ORDERS-11: the --market a user would type for this buyer.
+ * 2026-11-04 r3 ORDERS-11: the --market a user would type for this country.
  * Only Turkey changes the engine (72.5C on 110 kV-class neutrals).
  */
 export function osMarket(customer: string | undefined): string | undefined {
-  return /土耳其|\bHMT\b/i.test(customer ?? "") ? "TR" : undefined;
+  return /土耳其/.test(customer ?? "") ? "TR" : undefined;
 }

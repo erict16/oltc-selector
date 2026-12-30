@@ -6,6 +6,7 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFi
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, buildSync } from "esbuild";
+import { findLeak } from "./leakPatterns";
 import { MARKET_ENTRIES } from "./oltc-setup";
 import { panelCss } from "./panelCss";
 
@@ -118,6 +119,8 @@ const panelHtml = await buildPanelHtml();
   }
   const panels = bundled.split("<title>OLTC Selector</title>").length - 1;
   if (panels !== 1) throw new Error(`pack: ${file} holds the panel ${panels} times, not once`);
+  const leak = findLeak(bundled);
+  if (leak) throw new Error(`pack leak: bundled ${file} contains ${leak}`);
   for (const needle of FORBIDDEN) {
     if (bundled.includes(needle)) {
       throw new Error(`pack leak: bundled ${file} contains ${needle}`);
@@ -168,6 +171,14 @@ for (const e of MARKET_ENTRIES) {
   mkdirSync(path.dirname(path.join(marketDir, e)), { recursive: true });
   cpSync(path.join(root, e), path.join(marketDir, e), { recursive: true });
 }
+// The package used to install the skill can be older than the npx engine.
+for (const config of [".mcp.json", "mcp_config.json"]) {
+  const file = path.join(marketDir, "plugins", "oltc-selector", config);
+  const json = JSON.parse(readFileSync(file, "utf8"));
+  const server = json.mcpServers["oltc-selector"];
+  server.env = { ...server.env, OLTC_PLUGIN_VERSION: VERSION };
+  writeFileSync(file, JSON.stringify(json, null, 2) + "\n");
+}
 /** Every file under a folder, for the leak check. */
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -177,6 +188,8 @@ function walk(dir: string): string[] {
 }
 for (const f of walk(marketDir)) {
   const text = readFileSync(f, "utf8");
+  const leak = findLeak(text);
+  if (leak) throw new Error(`pack leak: ${path.relative(packDir, f)} contains ${leak}`);
   for (const needle of FORBIDDEN) {
     if (text.includes(needle)) throw new Error(`pack leak: ${path.relative(packDir, f)} contains ${needle}`);
   }

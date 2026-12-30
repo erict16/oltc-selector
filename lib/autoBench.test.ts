@@ -1,5 +1,5 @@
-// Autotransformer bench, 3.4.2 (2026-12-18). Three real orders (no names) and
-// 27 hand-worked duties, run through the MCP tool as an AI agent would call it.
+// Autotransformer bench, 3.4.2 (2026-12-18). 30 hand-worked
+// duties, run through the MCP tool as an AI agent would call it.
 // Currents and step voltages were checked by hand; neutral-end values against an
 // independent turns-and-flux derivation. Report: GitHub issue linked in 3.4.2 notes.
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -68,7 +68,7 @@ describe("autotransformer bench (30 duties)", () => {
   });
 });
 
-it("a 20 kV autotransformer may take a compound type, as sold (CVIII-350D/40.5)", async () => {
+it("a 20 kV autotransformer may take a compound type (CVIII-350D/40.5)", async () => {
   const r = (await client.callTool({ name: "select_tap_changer", arguments: { line: "10MVA 20±8x1.25%/11kV YNa0d11", kind: "auto", tap: "junction", lang: "en" } })).structuredContent as Result;
   expect(r.modelExport ?? r.model).toBe("CV2III-350D/40.5-10193W");
 });

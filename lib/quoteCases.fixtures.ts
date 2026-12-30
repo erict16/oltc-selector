@@ -1,5 +1,5 @@
 /**
- * Quote-case gold corpus. Latest-R only; older revs are inventory/superseded.
+ * Worked duties, continued.
  * orderReplay concatenates these onto O01–013 — do not drop those.
  */
 import type { ReplayCase } from "./orderReplay";
@@ -8,9 +8,9 @@ import { QUOTE_PROMOTED } from "./quoteCases.promoted";
 export const QUOTE_REPLAY: ReplayCase[] = [
   {
     id: "Q001",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
-    note: "Quoted CV2-350. I=192.5 A, Ust=1082.5 V. Smallest 2025 vacuum compound.",
+    note: "Stated CV2-350. I=192.5 A, Ust=1082.5 V. Smallest vacuum compound.",
     input: {
       mounting: "in_tank",
       medium: "oil_vacuum",
@@ -28,9 +28,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q002",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "Buyer locked oil CV-350; vacuum CV2/CM2 may be min-adequate.",
+    note: "Asked for oil CV-350; vacuum CV2/CM2 may be min-adequate.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -48,9 +48,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q003",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "Buyer locked oil CV-350; vacuum CV2/CM2 may be min-adequate.",
+    note: "Asked for oil CV-350; vacuum CV2/CM2 may be min-adequate.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -68,7 +68,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q004",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "I=125.5 A, Ust=1659.9 V, Um=170.0 — CV2 out; CM2-500 floor.",
     input: {
@@ -89,9 +89,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q005",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "Buyer locked oil CV-350; vacuum CV2/CM2 may be min-adequate.",
+    note: "Asked for oil CV-350; vacuum CV2/CM2 may be min-adequate.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -109,9 +109,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q006",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "Buyer locked oil CV-350; vacuum CV2/CM2 may be min-adequate.",
+    note: "Asked for oil CV-350; vacuum CV2/CM2 may be min-adequate.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -129,9 +129,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q007",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "Buyer locked oil CV-350; vacuum CV2/CM2 may be min-adequate.",
+    note: "Asked for oil CV-350; vacuum CV2/CM2 may be min-adequate.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -150,9 +150,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q008",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
-    note: "Quoted CV2-350. I=115.5 A, Ust=1082.5 V. Smallest 2025 vacuum compound.",
+    note: "Stated CV2-350. I=115.5 A, Ust=1082.5 V. Smallest vacuum compound.",
     input: {
       mounting: "in_tank",
       medium: "oil_vacuum",
@@ -170,7 +170,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q009",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "I=656.1 A > CM2 600; SHZV-1000 is min-adequate.",
     input: {
@@ -191,9 +191,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q010",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
-    note: "On-tank HWV lock. I=523.0 A, quoted HWV-800.",
+    note: "On-tank HWV lock. I=523.0 A, stated HWV-800.",
     input: {
       mounting: "on_tank",
       medium: "oil_vacuum",
@@ -211,7 +211,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q011",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "I=251.0 A, Ust=1659.9 V, Um=170.0 — CV2 out; CM2-500 floor.",
     input: {
@@ -232,9 +232,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q012",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "I=568.6 A fits CV2/CM2; buyer locked SHZV-1000.",
+    note: "I=568.6 A fits CV2/CM2; asked for SHZV-1000.",
     input: {
       mounting: "in_tank",
       medium: "oil_vacuum",
@@ -255,9 +255,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q013",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "Buyer locked oil CV-350; vacuum CV2/CM2 may be min-adequate.",
+    note: "Asked for oil CV-350; vacuum CV2/CM2 may be min-adequate.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -275,9 +275,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q014",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "Buyer locked oil CM-600; vacuum CV2/CM2 may be min-adequate.",
+    note: "Asked for oil CM-600; vacuum CV2/CM2 may be min-adequate.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -296,9 +296,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q015",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "Buyer locked oil SV-500; vacuum CV2/CM2 may be min-adequate.",
+    note: "Asked for oil SV-500; vacuum CV2/CM2 may be min-adequate.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -316,9 +316,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q016",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "I=320.8 A fits CV2/CM2; buyer locked SHZV-600.",
+    note: "I=320.8 A fits CV2/CM2; asked for SHZV-600.",
     input: {
       mounting: "in_tank",
       medium: "oil_vacuum",
@@ -337,9 +337,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q017",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
-    note: "On-tank HWV lock. I=209.2 A, quoted HWV-400.",
+    note: "On-tank HWV lock. I=209.2 A, stated HWV-400.",
     input: {
       mounting: "on_tank",
       medium: "oil_vacuum",
@@ -357,7 +357,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q018",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "60 MVA / 115 kV Δ → I=301.2 A. 10193G ±8 at 1.25% D → Ust=1437.5 V. Um 126. CV2-350 covers.",
     input: {
@@ -377,7 +377,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q019",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "30 MVA / 66 kV Y → I=262.4 A. 10193W ±8 at 1.25% Y → Ust=476.3 V. CV2-350 covers.",
     input: {
@@ -397,7 +397,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q020",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "30 MVA / 66 kV Δ → I=262.4 A. 10193W ±8 at 1.25% D → Ust=825 V. CV2-350 covers.",
     input: {
@@ -417,7 +417,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q021",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "On-tank. Tech table I=400 A (no transformer MVA). HWV-400 floor.",
     input: {
@@ -437,7 +437,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q022",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "I=349.9 A is S/√3U rounding of 350 — 97%+1 A epsilon keeps CV2-350 eligible.",
     input: {
@@ -457,7 +457,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q023",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "Same 30 MVA / 66 kV Y duty as Q019. CV2-350 covers.",
     input: {
@@ -477,9 +477,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q024",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "Single-phase oil CVI-700 linear 10070. Printed I=700 A. Vacuum min-adequate is CM2I-800; buyer locked oil CV.",
+    note: "Single-phase oil CVI-700 linear 10070. Printed I=700 A. Vacuum min-adequate is CM2I-800; asked for oil CV.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -499,7 +499,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q025",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "140 MVA, no winding kV. Tech table I=600 A. Printed Ust 1500 is catalogue max (would exceed CV2-600 Psin). I=600 → CV2-600.",
     input: {
@@ -519,7 +519,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q026",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "On-tank. 10 MVA / 20 kV Δ → I=288.7 A. HWV-400 floor. ±9 → 10191W.",
     input: {
@@ -540,9 +540,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q027",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "10 MVA / 33 kV Δ → I=175.0 A fits CV2-350. Buyer locked CV2-600.",
+    note: "10 MVA / 33 kV Δ → I=175.0 A fits CV2-350. Asked for CV2-600.",
     input: {
       mounting: "in_tank",
       medium: "oil_vacuum",
@@ -560,7 +560,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q028",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "24 MVA / 60 kV Δ → I=230.9 A. 12233W ±10. CV2-350 covers.",
     input: {
@@ -580,7 +580,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q029",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "Auto-transformer; Um 72.5 so do not use 225 kV for I. Tech table I=1000 A > CM2 600 → SHZV-1000.",
     input: {
@@ -601,7 +601,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q030",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "Primary 250 MVA line. Tech table I=1000 A (Um 72.5 — not 220 kV winding). SHZV-1000. Sister 80 MVA is CM2-500.",
     input: {
@@ -622,7 +622,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q031",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "Copy of Q030 250 MVA line. Tech table I=1000 A → SHZV-1000.",
     input: {
@@ -643,9 +643,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q032",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
-    note: "On-tank retrofit. Tech table I=400 A. Quoted 10191W (±9) over tech-table 9 pos.",
+    note: "On-tank retrofit. Tech table I=400 A. Stated 10191W (±9) over tech-table 9 pos.",
     input: {
       mounting: "on_tank",
       medium: "oil_vacuum",
@@ -664,7 +664,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q033",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "15.8 MVA / 13.8 kV Y → I=661.0 A > CM2 600. ±16 → 18353W. SHZV-1000.",
     input: {
@@ -685,7 +685,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q034",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "Same 20 MVA / 33 kV Δ I=349.9 A as Q022. Epsilon keeps CV2-350.",
     input: {
@@ -705,7 +705,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q035",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "Printed I=1300 A. SHZV III is 400/600/1000 only — do not add SHZV-1300. Min-adequate is SHZVG-1300.",
     input: {
@@ -726,9 +726,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q036",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
-    note: "Mail OS: 15.24 MVA / 22 kV D, printed I=400 A, Ust=550 V, 10091W. 400 A > CV2-350 → CV2-600.",
+    note: "15.24 MVA / 22 kV D, printed I=400 A, Ust=550 V, 10091W. 400 A > CV2-350 → CV2-600.",
     input: {
       mounting: "in_tank",
       medium: "oil_vacuum",
@@ -747,9 +747,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q037",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "Mail: 12.5 MVA / 35 kV Δ → I=206.2 A. 10193W ±8 × 1.25% D → Ust=437.5 V. Vacuum min-adequate is CV2-350; buyer locked oil CV.",
+    note: "12.5 MVA / 35 kV Δ → I=206.2 A. 10193W ±8 × 1.25% D → Ust=437.5 V. Vacuum min-adequate is CV2-350; asked for oil CV.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -767,9 +767,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q038",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
-    note: "OCTC. Printed I=800 A, 5 pos linear Y / 170. 2025 list has 6x5B not buyer-locked 6x5A.",
+    note: "OCTC. Printed I=800 A, 5 pos linear Y / 170. type list has 6x5B not the asked-for 6x5A.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -789,7 +789,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q039",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "OCTC. Printed I=600 A, 6 operating positions (7x6), cage E (brochure Table 3).",
     input: {
@@ -811,9 +811,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q040",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
-    note: "OCTC. Printed I=600 A D / 72.5. Quoted linear IV. Unset wiring stays IV.",
+    note: "OCTC. Printed I=600 A D / 72.5. Stated linear IV. Unset wiring stays IV.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -833,9 +833,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
 
   {
     id: "Q041",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
-    note: "OCTC. Printed I=800 A D / 72.5 / 6x5A. Quote says reversing II.",
+    note: "OCTC. Printed I=800 A D / 72.5 / 6x5A. Stated as reversing II.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -855,7 +855,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q042",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "OCTC. Printed I=600 A Y / 72.5 / 6x5A (5 operating positions).",
     input: {
@@ -876,7 +876,7 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q043",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "OCTC. Same 600 A Y / 72.5 / 6x5A duty as Q042.",
     input: {
@@ -897,9 +897,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q044",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
-    note: "OCTC. Printed I=1000 A Y / 126 / 6x5B. Quoted WDL — engine-correct family is WSL.",
+    note: "OCTC. Printed I=1000 A Y / 126 / 6x5B. Stated WDL — engine-correct family is WSL.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -918,9 +918,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q045",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
-    note: "OCTC. Printed I=800 A D / 72.5 / 6x5A. Quote says reversing II.",
+    note: "OCTC. Printed I=800 A D / 72.5 / 6x5A. Stated as reversing II.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -940,9 +940,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q046",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
-    note: "OCTC. 18.5 MVA / 67 kV Δ → I=159.4 A, 11 pos → 12x11D (brochure D cage). Quote says reversing II.",
+    note: "OCTC. 18.5 MVA / 67 kV Δ → I=159.4 A, 11 pos → 12x11D (brochure D cage). Stated as reversing II.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -963,9 +963,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q047",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
-    note: "OCTC. Tech-table I=800 A (11 kV line would exceed WSL 2400 — do not use as winding). Quote says reversing II, 6x5A.",
+    note: "OCTC. Tech-table I=800 A (11 kV line would exceed WSL 2400 — do not use as winding). Stated as reversing II, 6x5A.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -985,9 +985,9 @@ export const QUOTE_REPLAY: ReplayCase[] = [
   },
   {
     id: "Q048",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
-    note: "OCTC. Printed I=600 A Y / 72.5 / 6x5A (5 operating positions). Mail PO26-035 confirms manual drive.",
+    note: "OCTC. Printed I=600 A Y / 72.5 / 6x5A (5 operating positions). Manual drive.",
     input: {
       mounting: "in_tank",
       medium: "oil",
@@ -1014,78 +1014,78 @@ export const QUOTE_REPLAY_SKIPPED: Array<{
 }> = [
   {
     id: "Q049",
-    source: "quote",
+    source: "case",
     reason: "MDU-only. Selector does not pick drives.",
   },
   {
     id: "Q050",
-    source: "quote",
-    reason: "2025 list has no WSLIV-2000D/126-6x5 row (quoted linear wiring). Do not invent it.",
+    source: "case",
+    reason: "type list has no WSLIV-2000D/126-6x5 row (stated linear wiring). Do not invent it.",
   },
   {
     id: "Q051",
-    source: "quote",
+    source: "case",
     reason: "MDU-only. Selector does not pick drives.",
   },
   {
     id: "Q052",
-    source: "quote",
-    reason: "quoted Iᵤ 500 A below transformer duty I=721.7 A; do not invent a cover.",
+    source: "case",
+    reason: "stated Iᵤ 500 A below transformer duty I=721.7 A; do not invent a cover.",
   },
   {
     id: "Q053",
-    source: "quote",
-    reason: "price list of several types on one QS — not a single duty.",
+    source: "case",
+    reason: "several types on one sheet — not a single duty.",
   },
   {
     id: "Q054",
-    source: "quote",
-    reason: "two ratings on one QS; not a single replay row.",
+    source: "case",
+    reason: "two ratings on one sheet; not a single duty.",
   },
   {
     id: "Q055",
-    source: "quote",
-    reason: "two transformers on one QS; not a single replay row.",
+    source: "case",
+    reason: "two transformers on one sheet; not a single duty.",
   },
   {
     id: "Q056",
-    source: "quote",
-    reason: "quoted Iᵤ 350 A below transformer duty I=355.6 A; do not invent a cover.",
+    source: "case",
+    reason: "stated Iᵤ 350 A below transformer duty I=355.6 A; do not invent a cover.",
   },
   {
     id: "Q057",
-    source: "quote",
-    reason: "quoted Iᵤ 600 A below transformer duty I=682.3 A; do not invent a cover.",
+    source: "case",
+    reason: "stated Iᵤ 600 A below transformer duty I=682.3 A; do not invent a cover.",
   },
   {
     id: "Q058",
-    source: "quote",
-    reason: "CV2-500 is not a 2025 catalogue row.",
+    source: "case",
+    reason: "CV2-500 is not a catalogue row.",
   },
   {
     id: "Q059",
-    source: "quote",
-    reason: "quoted Iᵤ 1500 A below transformer duty; do not invent a cover.",
+    source: "case",
+    reason: "stated Iᵤ 1500 A below transformer duty; do not invent a cover.",
   },
   {
     id: "Q060",
-    source: "quote",
-    reason: "two OLTC types on one QS; not a single replay row.",
+    source: "case",
+    reason: "two OLTC types on one sheet; not a single duty.",
   },
   {
     id: "Q061",
-    source: "quote",
+    source: "case",
     reason: "2-unit set; engine models 1 or 3, not 2.",
   },
   {
     id: "Q062",
-    source: "quote",
-    reason: "CV2-500 is not a 2025 catalogue row.",
+    source: "case",
+    reason: "CV2-500 is not a catalogue row.",
   },
   {
     id: "Q063",
-    source: "quote",
-    reason: "quoted Iᵤ 500 A below transformer duty I=836.7 A; do not invent a cover.",
+    source: "case",
+    reason: "stated Iᵤ 500 A below transformer duty I=836.7 A; do not invent a cover.",
   },
 ];
 

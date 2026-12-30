@@ -13,7 +13,7 @@ describe("README selection rules", () => {
     expect(md).toContain("Smallest that covers it");
     expect(md).not.toContain("npx oltc-selector --");
     expect(md).toContain("https://www.npmjs.com/package/oltc-selector");
-    expect(md).toContain("not from price-list rows");
+    expect(md).toContain("never from a guess");
   });
 
 });

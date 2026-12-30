@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormState } from "@/lib/formState";
 import { postFormToParent } from "@/lib/frameMessage";
-import { decodeForm, encodeForm, type DecodedForm } from "@/lib/formUrl";
+import { decodeForm, encodeForm, type Choice, type DecodedForm } from "@/lib/formUrl";
 
 /** Where the public page keeps the job for a reload in the same tab. */
 const SAVED_KEY = "oltc-selector-form";
@@ -51,9 +51,10 @@ function clearAddress() {
 export function useFormUrl(
   form: FormState,
   line: string,
+  pick: Choice | null,
   restore: (d: DecodedForm) => void,
 ): () => string {
-  const hash = encodeForm(form, line);
+  const hash = encodeForm(form, line, pick);
   latestFormHash = hash;
   const [ready, setReady] = useState(false);
   const restoreRef = useRef(restore);
@@ -70,7 +71,7 @@ export function useFormUrl(
         // Persist before stripping the link. A repeated mount effect must
         // not restore the previous job over the one just opened.
         try {
-          sessionStorage.setItem(SAVED_KEY, encodeForm(decoded.form, decoded.line));
+          sessionStorage.setItem(SAVED_KEY, encodeForm(decoded.form, decoded.line, decoded.pick));
         } catch {
           /* blocked storage */
         }

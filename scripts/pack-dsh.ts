@@ -13,11 +13,13 @@
  * The zip is then tried by scripts/dsh-smoke.ts, and thrown away if it fails.
  * Same leak check as the npm pack: no list RMB, coefficients or quote data.
  */
+import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSync } from "esbuild";
+import { findLeak } from "./leakPatterns";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const src = path.join(root, "dsh-plugin");
@@ -35,15 +37,16 @@ const DSH_RANGE = "^0.2.2-rc.5 || ^0.3.0-rc.1 || ^0.4.0-rc.1";
 
 const FORBIDDEN = ["listRmb", "basePrices.data.json", "coefficients.ts", "quoteCases", "FOB Shanghai", "marketCoefficients"];
 
+// Invoke the installed CLIs directly so paths with spaces survive Windows packaging.
+const resolveCli = createRequire(import.meta.url).resolve;
 if (!process.env.OLTC_SKIP_EMBED_BUILD) {
   execFileSync(
-    process.platform === "win32" ? "npx.cmd" : "npx",
-    ["next", "build"],
+    process.execPath,
+    [resolveCli("next/dist/bin/next"), "build"],
     {
       cwd: root,
       env: { ...process.env, NODE_ENV: "production", OLTC_EMBED: "1" },
       stdio: "inherit",
-      shell: process.platform === "win32",
     },
   );
 }
@@ -100,6 +103,8 @@ ${cjs}
 
 for (const f of ["index.js", "client.js"]) {
   const text = readFileSync(path.join(dir, f), "utf8");
+  const leak = findLeak(text);
+  if (leak) throw new Error(`pack leak: ${f} contains ${leak}`);
   for (const needle of FORBIDDEN) {
     if (text.includes(needle)) throw new Error(`pack leak: ${f} contains ${needle}`);
   }
@@ -121,6 +126,18 @@ cpSync(web, path.join(dir, "web"), {
   recursive: true,
   filter: (f) => !LEAVE_OUT.some((o) => f === o || f.startsWith(o + path.sep)),
 });
+/** The page files ship too: look through every text one. */
+function checkPages(folder: string): void {
+  for (const f of readdirSync(folder)) {
+    const p = path.join(folder, f);
+    if (statSync(p).isDirectory()) checkPages(p);
+    else if (/\.(js|css|html|txt|json|svg)$/.test(f)) {
+      const leak = findLeak(readFileSync(p, "utf8"));
+      if (leak) throw new Error(`pack leak: ${path.relative(dir, p)} contains ${leak}`);
+    }
+  }
+}
+checkPages(dir);
 // The npm page: the same text the Plugins page shows.
 cpSync(path.join(src, "static/docs/DETAIL.md"), path.join(dir, "README.md"));
 
@@ -134,7 +151,7 @@ writeFileSync(
       description: "OLTC / OCTC tap-changer type selection for DeepSeek Harness, offline.",
       type: "module",
       license: "MIT",
-      homepage: "https://erict16.github.io/oltc-selector/plugin/",
+      homepage: "https://oltc-selector.vercel.app/plugin/",
       repository: { type: "git", url: "git+https://github.com/erict16/oltc-selector.git" },
       keywords: ["deepseek-harness", "dsh-plugin", "OLTC", "OCTC", "tap-changer"],
       exports: {
@@ -179,10 +196,11 @@ if (process.platform === "win32") {
 }
 // The zip as a user gets it, run under the Harness's rules. One that fails is not kept.
 try {
-  execFileSync(process.platform === "win32" ? "npx.cmd" : "npx", ["vite-node", "scripts/dsh-smoke.ts", zip, version], {
+  const pkg = resolveCli("vite-node/package.json");
+  const cli = path.resolve(path.dirname(pkg), JSON.parse(readFileSync(pkg, "utf8")).bin["vite-node"]);
+  execFileSync(process.execPath, [cli, "scripts/dsh-smoke.ts", zip, version], {
     cwd: root,
     stdio: "inherit",
-    shell: process.platform === "win32",
   });
 } catch {
   rmSync(zip, { force: true });

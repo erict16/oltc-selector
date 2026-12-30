@@ -90,20 +90,14 @@ describe("release notes", () => {
   it("every item of the newest release opens with a lead the page sets bolder", () => {
     for (const { id } of LANG_OPTIONS) {
       for (const line of RELEASES[id][0]!.groups.flatMap((g) => g.items)) {
-        expect(line.replace(/^#\d+ /, "")).toMatch(id === "zh" ? /^[^：]{1,14}：/ : /^(?:(?! — ).){1,38} — /);
+        expect(line).toMatch(id === "zh" ? /^[^：]{1,14}：/ : /^(?:(?! — ).){1,38} — /);
       }
     }
   });
 
-  it("links a note to the same issue in every language", () => {
-    const issues = (id: (typeof LANG_OPTIONS)[number]["id"]) =>
-      RELEASES[id].map((r) => r.groups.map((g) => g.items.map((line) => /^#(\d+) /.exec(line)?.[1] ?? "")));
-    for (const { id } of LANG_OPTIONS) expect(issues(id), id).toEqual(issues("zh"));
-    expect(issues("zh")[0]!.flat().filter(Boolean)).toEqual(expect.arrayContaining(["165", "167", "168"]));
-    for (const { id } of LANG_OPTIONS) {
-      for (const line of RELEASES[id].flatMap((r) => r.groups.flatMap((g) => g.items))) {
-        expect(line).not.toMatch(/^#(?!\d+ \S)/);
-      }
+  it("carries no links and no issue numbers: the repository is not for readers", () => {
+    for (const { id } of LANG_OPTIONS) for (const r of RELEASES[id]) for (const line of r.groups.flatMap((g) => g.items)) {
+      expect(line, `${id} v${r.version}`).not.toMatch(/https?:|\]\(|github\.com|#\d{2,}/i);
     }
   });
 

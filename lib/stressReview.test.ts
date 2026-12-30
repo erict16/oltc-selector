@@ -40,7 +40,7 @@ describe("across-tap above every grade", () => {
     expect(out.results[0]?.model).toBe("CM2III-600Y/252DE-10193W");
   });
 
-  // 2026-11-04 GRADE-3: 252 B is a sold grade now, so the raise needs a
+  // 2026-11-04 GRADE-3: 252 B is a listed grade now, so the raise needs a
   // stress B (LI 265) does not cover.
   it("a typed grade below the stress is raised and says so", () => {
     const out = run({ umKv: 252, throughCurrentA: 600, stepVoltageV: 2500, selectorSize: "B", acrossTapBilKv: 300 });

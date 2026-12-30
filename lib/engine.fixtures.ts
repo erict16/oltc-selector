@@ -1,6 +1,6 @@
-/** Regression helpers + training-case fixtures */
+/** Regression helpers + worked-case fixtures */
 export const FIXTURES = {
-  ueHwv: {
+  onTankHwv: {
     input: {
       mounting: "on_tank" as const,
       medium: "oil_vacuum" as const,
@@ -110,7 +110,7 @@ export const FIXTURES = {
     },
     expectModel: "CM2III-500Y/252D-10193W",
   },
-  /** Training case 1 — 10 MVA 33 kV Δ coarse-fine → CV2-350 not SHZV */
+  /** Worked case 1 — 10 MVA 33 kV Δ coarse-fine → CV2-350 not SHZV */
   case1Cv2: {
     input: {
       mounting: "in_tank" as const,
@@ -129,7 +129,7 @@ export const FIXTURES = {
     },
     expectModel: "CV2III-350D/40.5-10193G",
   },
-  /** Training case 2 — 489.7 A stays on CM2-500; 600 is the insurance step. Grade C from across-tap BIL 285. */
+  /** Worked case 2 — 489.7 A stays on CM2-500; 600 is the insurance step. Grade C from across-tap BIL 285. */
   case2Cm2: {
     input: {
       mounting: "in_tank" as const,
@@ -152,9 +152,9 @@ export const FIXTURES = {
     },
     expectModel: "CM2III-500Y/72.5C-10193W",
   },
-  /** Training case 5 — CV2-600D/145 */
+  /** Worked case 5 — CV2-600D/145 */
   /**
-   * Training case 5 — CV2 @ 145 kV Δ, 12-contact path.
+   * Worked case 5 — CV2 @ 145 kV Δ, 12-contact path.
    * Brochure: max Ust 1500 V @ 12 contacts (not 1650). Use 1500 so CV2 remains valid.
    */
   case5Cv2_145: {
@@ -178,7 +178,7 @@ export const FIXTURES = {
     expectModel: "CV2III-350D/145-12233W",
   },
   /**
-   * Training sheet: 220 MVA Δ, I≈626 → 3×CM2I-800.
+   * Worked case: 220 MVA Δ, I≈626 → 3×CM2I-800.
    * Combined III is star-point only — do not emit SHZVIII-1000D.
    */
   case7Cm2I800: {
@@ -202,10 +202,9 @@ export const FIXTURES = {
     expectModel: "3xCM2I-800/72.5C-10191W",
   },
   /**
-   * 2025 shipment volume anchors (sales reference year=2025).
-   * CV2-600D/145 is among top vacuum compound models.
+   * CV2-600D/145, a common vacuum compound type.
    */
-  sales2025Cv2_145: {
+  cv2_145: {
     input: {
       mounting: "in_tank" as const,
       medium: "oil_vacuum" as const,

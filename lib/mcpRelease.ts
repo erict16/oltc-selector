@@ -10,7 +10,8 @@ const base = `${RELEASE_REPO}/releases/download/${RELEASE_TAG}`;
 const { zip, ...files } = assetNames(DOWNLOAD_VERSION);
 export const MCP_FILES = files;
 export const DSH_FILE = zip;
-export const DSH_PACKAGE = "oltc-selector-dsh";
+/** With its version: DeepSeek Harness passes over a release younger than 24 hours and takes an older one. */
+export const DSH_PACKAGE = `oltc-selector-dsh@${DOWNLOAD_VERSION}`;
 export const MCP_FILE_SIZE = (assets.js / 1e6).toFixed(1) + " MB";
 
 export const mcpFileUrl = (name: string) => `${base}/${name}`;

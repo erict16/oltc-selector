@@ -1,7 +1,8 @@
 import { conflictingDuty } from "./transformer";
 import { similarOrders } from "./localCases";
-import { TERTIARY_NOTE, cliDuty, cliTapPoint, cliToSelectInput, parseCliArgs, tertiaryNeedsCurrent, unitMvaClash } from "./cli";
+import { TERTIARY_NOTE, cliDuty, cliTapPoint, cliToSelectInput, knownOverload, parseCliArgs, tertiaryNeedsCurrent, unitMvaClash } from "./cli";
 import { reviewDuty } from "./dutyReview";
+import { typeReviewNote } from "./factoryReview";
 
 // Keep the OS pair and the unmodified calculation separate. In particular
 // never turn two different winding arrangements into one switching duty.
@@ -29,7 +30,7 @@ export function reviewSelection(
   const base = cliDuty({ ...a, osImax: undefined, ust: undefined });
   const conflict =
     !a.octc && !!a.mva &&
-    conflictingDuty(base, a.osImax, a.ust, a.given.has("stepPct"), auto);
+    conflictingDuty(base, a.osImax, a.ust, a.given.has("stepPct"), auto, knownOverload(a));
   if (uncertain || conflict || missingCurrent || clash) {
     const taps = auto
       ? a.line?.tapIndex === 1 || a.regulates === "mv"
@@ -124,12 +125,18 @@ export function reviewSelection(
         input.plusMinusSteps,
       )
     : [];
+  // What the typed type itself has to clear with the factory on this duty.
+  const factory = source === "existing" ? typeReviewNote(model, input) : null;
+  const own = [
+    ...((en ? d?.cautionsEn : d?.cautionsZh) ?? []),
+    ...(factory ? [en ? factory.en : factory.zh] : []),
+  ];
   return review
     ? {
         review: history.length ? { ...review, history } : review,
         status: review.status,
         // An existing type shares the transformer duty, not the replacement's own cautions.
-        ...(source === "existing" && d ? { cautions: en ? d.cautionsEn : d.cautionsZh } : {}),
+        ...(source === "existing" && (d || factory) ? { cautions: own } : {}),
       }
     : {};
 }

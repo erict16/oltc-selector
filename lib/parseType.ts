@@ -12,7 +12,8 @@ type TypeParts = {
 /** Normalize commercial type strings from QS/OS (spaces, ×, *, en-dash). */
 export function normalizeType(raw: string): string {
   let t = raw
-    .replace(/[×*]/g, "x")
+    .replace(/[×*✕]/g, "x")
+    .replace(/(\d)X(?=\d)/g, "$1x")
     .replace(/[–—－]/g, "-")
     .replace(/,/g, ".")
     .replace(/（/g, "(")
@@ -31,7 +32,7 @@ export function normalizeType(raw: string): string {
   return t;
 }
 
-// 2026-11-04: WDG/WLG are the single-phase drum OCTC the maker sells (45 OS rows).
+// WDG is single-phase, WLG two-phase. The Roman suffix is wiring.
 const OCTC_TYPE_RE =
   /^(?:(\d+)x)?(WSL|WDL|WSG|WDG|WLG)(VIII|VII|III|II|IV|VI|IX|V|I)-(\d+)([YD])?[/-](\d+(?:\.\d+)?)-(\d+)x(\d+)(?:\((\d+)x(\d+)\))?(?:\(([A-E])\)|([A-E]))?$/i;
 
@@ -46,6 +47,9 @@ export function parseTypeString(raw: string): TypeParts | null {
   const t = normalizeType(raw);
   const octc = t.match(OCTC_TYPE_RE);
   if (octc) {
+    // Only the documented 4×3(6×5) cage shorthand has a second contact.
+    if (octc[9] && (!/^(WSL|WDL)$/i.test(octc[2]!) ||
+        [octc[7], octc[8], octc[9], octc[10]].join(",") !== "4,3,6,5")) return null;
     const contact =
       octc[9] && octc[10]
         ? `${Number(octc[9])}x${Number(octc[10])}`

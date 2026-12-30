@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 /**
- * Sold-order sheets (buyer names, serials) are not in the repository:
+ * Replay sheets are private and not in the repository:
  * docs/replay is git-ignored and stays on the maintainer's disk.
  * Tests that replay them skip when the files are absent (CI, a fresh clone).
  */

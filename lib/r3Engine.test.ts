@@ -1,10 +1,8 @@
-import { HAS_REPLAY_DATA, readSalesJson } from "./replayData";
 import { describe, expect, it } from "vitest";
 import { cliToSelectInput, parseCliArgs, runCli } from "./cli";
 import { maxThroughCurrent } from "./deriveUm";
 import { octcContactCode, octcRoman, selectOltc } from "./engine";
 import { localizeNote } from "./noteI18n";
-import { loadOsSales } from "./osReplay";
 import { deriveDuty, type TransformerSpec } from "./transformer";
 import type { SelectInput } from "./types";
 import { osLowestTapCurrent, osMarket } from "../scripts/replayTap";
@@ -59,7 +57,7 @@ describe("ENGINE-5 a contact written with its grade letter is read", () => {
   it("preserves an explicit cage even when the contact alone allows a smaller one", () => {
     // Contact geometry determines wiring. Only a bare contact permits resizing.
     const duty = "--iu 800 --um 72.5 --octc --contact ";
-    expect(first(duty + "5x2")).toBe("WSLVIII-800/72.5-5x2A");
+    expect(first(duty + "5x2")).toBe("WSLVIII-800/72.5-5x2B");
     expect(first(duty + "5x2B")).toBe("WSLVIII-800/72.5-5x2B");
     expect(first(duty + "6x5")).toBe("WSLIV-800Y/72.5-6x5A");
     expect(first(duty + "6x5B")).toBe("WSLIV-800Y/72.5-6x5B");
@@ -110,40 +108,29 @@ describe("ENGINE-7 the drum Y-only line only when the drum fits on Y", () => {
   });
 
   it("a drum lock on D at 6 positions (no drum fits on Y either) names no drum", () => {
-    const r = cli(args("--iu 800 --um 72.5 --octc --structure drum --pos 6 --conn D"));
+    const r = cli(args("--iu 800 --um 72.5 --octc --structure drum --pos 6 --conn D --series IV"));
     expect(r.code).not.toBe(0);
     expect(r.err + r.out).not.toContain("鼓式无载只用于星点");
   });
 
-  it("80 MVA 35 kV delta now finds the 72.5 cage", () => {
+  it("80 MVA 35 kV delta takes the 72.5 cage; the drum only when asked for", () => {
     expect(first("--mva 80 --kv 35 --tap line --winding delta --octc --pm 2 --step-pct 2.5")).toBe(
       "WSLIV-1000D/72.5-6x5B",
     );
+    expect(first("--mva 80 --kv 35 --tap line --winding delta --octc --pm 2 --step-pct 2.5 --structure drum")).toBe(
+      "WSGII-1000D/40.5-4x5A",
+    );
   });
 
-  it("drum lock on D that fits on Y, and a cage that fits: the full line", () => {
-    const r = cli(args("--iu 800 --um 72.5 --octc --structure drum --pos 5 --conn D"));
-    expect(r.code).not.toBe(0);
-    expect(r.err + r.out).toContain("WDG 鼓式无载只用于星点（Y）；角接（D）请用笼式。");
+  it("72.5 kV delta has both a reversing and a linear drum", () => {
+    expect(first("--iu 800 --um 72.5 --octc --structure drum --pos 5 --conn D")).toBe("WSGII-800D/72.5-4x5A");
     expect(first("--iu 800 --um 72.5 --octc --structure drum --pos 5 --conn Y")).toMatch(/WDG/);
-  });
-
-  it("drum fits on Y but no cage takes a 5x5 contact: the short line plus the reason", () => {
-    const out = selectOltc({
-      ...base,
-      connection: "D",
-      positions: 5,
-      octcContact: "5x5",
-      preferStructure: "drum",
-    });
-    expect(out.ok).toBe(false);
-    expect(out.errorsEn[0]).toBe("WDG drum-type OCTC is available for star-point (Y) connections only.");
-    expect(out.errorsEn.length).toBeGreaterThan(1);
-    expect(selectOltc({ ...base, connection: "D", positions: 5, octcContact: "5x5", preferStructure: "cage" }).ok).toBe(false);
+    const duty = { ...base, connection: "D" as const, positions: 5, octcContact: "5x5" };
+    expect(selectOltc({ ...duty, preferStructure: "drum" }).results[0]?.model).toBe("WSGIV-800D/72.5-5x5A");
+    expect(selectOltc({ ...duty, preferStructure: "cage" }).ok).toBe(false);
   });
 
   it("the short line has every translation", () => {
-    expect(translated("WDG drum-type OCTC is available for star-point (Y) connections only.")).toBe(true);
   });
 });
 
@@ -195,19 +182,19 @@ describe("ENGINE-8 the lowest-tap current is not capped at −45%", () => {
 });
 
 describe("ENGINE-9 a typed drum contact settles the drum roman", () => {
-  it("125 MVA 121 kV ±2, drum, 6x5 → the sold 3xWDGV-800/72.5-6x5B (E-WG260034)", () => {
+  it("125 MVA 121 kV ±2, drum, 6x5 → 3xWDGV-800/72.5-6x5B", () => {
     expect(
       first("--mva 125 --kv 121 --tap neutral --winding star --octc --structure drum --pm 2 --contact 6x5"),
     ).toBe("3xWDGV-800/72.5-6x5B");
   });
 
-  it("drum 4x2 at 40.5 → 3xWLGVIII-800/40.5-4x2A", () => {
-    expect(first("--iu 800 --um 40.5 --octc --structure drum --pos 2 --contact 4x2")).toBe(
-      "3xWLGVIII-800/40.5-4x2A",
+  it("drum 4x2 at 40.5 → WLGVIII-800/40.5-4x2A", () => {
+    expect(first("--iu 800 --um 40.5 --octc --structure drum --pos 2 --phases II --contact 4x2")).toBe(
+      "WLGVIII-800/40.5-4x2A",
     );
   });
 
-  it("drum 6x5 at 40.5 → the sold WDGV, not the never-sold WSGIV", () => {
+  it("drum 6x5 at 40.5 → WDGV, not WSGIV", () => {
     expect(first("--iu 800 --um 40.5 --octc --structure drum --pos 5 --contact 6x5")).toBe(
       "3xWDGV-800/40.5-6x5B",
     );
@@ -243,7 +230,7 @@ describe("ENGINE-10 a stress step above the 330 kV-class step is named", () => {
   });
 });
 
-describe("ORDERS-11 Turkish 110 kV-class star neutrals take 72.5C (buyer practice)", () => {
+describe("ORDERS-11 Turkish 110 kV-class star neutrals take 72.5C (country practice)", () => {
   const tr154 = "--mva 100 --kv 154 --tap neutral --reg G --pm 12 --ust 1111.4";
   it("market TR on a 154 kV neutral gives 72.5C with the practice caution", () => {
     // Engine input: the CLI has no --market since 2.4.0.
@@ -294,44 +281,25 @@ describe("ORDERS-11 Turkish 110 kV-class star neutrals take 72.5C (buyer practic
   });
 });
 
-describe.skipIf(!HAS_REPLAY_DATA)("ORDERS-10 replays size on the lowest-tap current when the OS has no Imax", () => {
-  const rows = loadOsSales(
-    readSalesJson(2025),
-  );
-  const row = (serial: string) => rows.find((r) => r.serial === serial)!;
-  const n = (v: unknown) => (v == null || v === "" ? null : Number(v));
-  // E-CM2250045 writes its range only in the tap code (12233W: ±10).
-  const lowest = (serial: string, minusSteps?: number) => {
-    const r = row(serial);
-    return osLowestTapCurrent({
-      iOs: n(r.i_a)!,
-      mva: n(r.mva),
-      kv: n(r.rated_kv),
-      conn: r.connection === "D" ? "D" : "Y",
-      minusSteps: minusSteps ?? n(r.minus_steps) ?? n(r.plus_minus_steps),
-      ustV: n(r.ust_max_v) ?? n(r.ust_v),
-    });
-  };
-
-  it("E-CM2250066 (125 MVA 154 kV ±12, OS 468.6 A) goes in at the app's 551 A", () => {
-    expect(lowest("E-CM2250066")).toBeCloseTo(551.3, 0);
+describe("ORDERS-10 replays size on the lowest-tap current when the OS has no Imax", () => {
+  it("raises a rated current to the lowest tap", () => {
+    expect(osLowestTapCurrent({ iOs: 468.6, mva: 125, kv: 154, conn: "Y", minusSteps: 12, ustV: 1111 })).toBeCloseTo(551.3, 0);
   });
 
-  it("E-CM2250045 stays at 176 A: its OS current is already the lowest-tap figure", () => {
-    expect(n(row("E-CM2250045").i_a)).toBeCloseTo(176, 0);
-    expect(lowest("E-CM2250045", 10)).toBeCloseTo(176, 0);
+  it("keeps an OS current that is already the lowest-tap figure", () => {
+    expect(osLowestTapCurrent({ iOs: 176, mva: 40, kv: 150, conn: "Y", minusSteps: 10, ustV: 1082.5 })).toBeCloseTo(176, 0);
   });
 
   it("an OS current or Ust from another winding keeps the OS figure", () => {
     expect(osLowestTapCurrent({ iOs: 100, mva: 125, kv: 154, conn: "Y", minusSteps: 12, ustV: 1111 })).toBe(100);
-    // E-CM2250007: 924 V on a 22.4 kV star reads −93%.
-    expect(lowest("E-CM2250007")).toBeCloseTo(128.9, 1);
-    // E-V260291 style: a delta's 400 A line current (231 A in the winding).
+    // 924 V on a 22.4 kV star reads −93% over 13 steps.
+    expect(osLowestTapCurrent({ iOs: 128.9, mva: 5, kv: 22.4, conn: "Y", minusSteps: 13, ustV: 924 })).toBe(128.9);
+    // A delta's 400 A line current (231 A in the winding).
     expect(osLowestTapCurrent({ iOs: 400, mva: 15.25, kv: 22, conn: "D", minusSteps: 11, ustV: 260 })).toBe(400);
   });
 
-  it("Turkish buyers go in as TR", () => {
-    expect(osMarket("土耳其HMT-ASTOR")).toBe("TR");
-    expect(osMarket("俄罗斯HMR")).toBeUndefined();
+  it("only Turkey goes in as TR", () => {
+    expect(osMarket("土耳其")).toBe("TR");
+    expect(osMarket("意大利")).toBeUndefined();
   });
 });

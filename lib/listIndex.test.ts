@@ -20,7 +20,7 @@ describe("priceless WSL/WDL list index", () => {
     expect(listRowExists("WSLIV-800Y/170-6x5B")).toBe(true);
     expect(listRowExists("WSLII-800D/72.5-6x5A")).toBe(true);
     expect(listRowExists("WSLIV-600Y/72.5-6x5A")).toBe(true);
-    expect(listRowExists("WDLIV-1000Y/126-6x5B")).toBe(true);
+    expect(listRowExists("WDLIV-1000Y/126-6x5B")).toBe(false); // WSL is not evidence of a WDL row
     expect(listRowExists("WSLIV-2000D/126-6x5B")).toBe(false);
     expect(resolveOctcListKey("WSLIV-2000D/126-6x5B")).toBeNull();
     // Valid brochure WSL combinations are still accepted by commercialTypeExists.

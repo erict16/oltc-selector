@@ -343,7 +343,7 @@ describe("oltc CLI uneven ranges and tender lines", () => {
   const first = (argv: string[]) => capture(argv).out.trim().split(/\r?\n/)[0];
   const json = (argv: string[]) => JSON.parse(capture(["--json", ...argv]).out);
 
-  it("an uneven line takes the Fig. 3-3 row the maker sold (UNEVEN-1, WC-05)", () => {
+  it("an uneven line takes the Fig. 3-3 row (UNEVEN-1, WC-05)", () => {
     // B01/B02 +7/−10 → 10181W; W02 +12/−8 had no type (21 linear positions).
     expect(first(["--line", "65MVA 150+7-10x1.5%/20kV YNd11"])).toBe("CV2III-350Y/72.5-10181W");
     expect(first(["--line", "165MVA 150+7-10x1.5%/20kV YNd11"])).toBe("SHZVIII-1000Y/72.5B-10181W");
@@ -351,9 +351,8 @@ describe("oltc CLI uneven ranges and tender lines", () => {
     expect(first(["--line", "120MVA 110+6-10x1.25%/33kV YNd11"])).toBe("SHZVIII-1000Y/72.5B-10193W");
     expect(first(["--line", "130MVA 132+6-4x2.5%/33kV YNd11"])).toBe("SHZVIII-1000Y/72.5B-12111W");
     expect(first(["--line", "110MVA 64+10-15x1.5%/20kV YNd11"])).toBe("SHZVGIII-1300Y/72.5B-14271W");
-    // 432 A on a 275 kV class III unit: SHZV first (FAM-3; W02 was quoted SHZV).
+    // 432 A on a 275 kV class III unit: SHZV first (FAM-3).
     expect(first(["--line", "185 MVA, 275/33 kV, YNd11, +12/-8 x 1.25%"])).toBe("SHZVIII-600Y/72.5B-12233W");
-    // A19 and TRAEL were 3 × single-phase 18170.
     expect(first(["--line", "7.5MVA 20+2-14x2.5%/0.4kV YNd11 line end", "--oil"])).toBe("CVIII-350D/40.5-10193W");
     expect(first(["--line", "20MVA 69+4-12x1.25%/13.8kV Dyn1", "--oil"])).toBe("CVIII-350D/72.5-10193W");
     // G rows
@@ -370,9 +369,8 @@ describe("oltc CLI uneven ranges and tender lines", () => {
     const b = json(["--line", "65MVA 150+7-10x1.5%/20kV YNd11"]).basis;
     expect([b.maxA, b.stepV]).toEqual([294.3, 1299]);
     expect(json(["--line", "370MVA 275+12-8x1.25%/33kV YNd11"]).basis.maxA).toBe(863.1);
-    // Reference order: sold CV2III-600Y/40.5-10193W at OS 369.15 A
-    const weg = json(["--line", "7.5MVA 13.8+4-12x1.25%/0.44kV YNd11"]);
-    expect([weg.model, weg.basis.maxA]).toEqual(["CV2III-600Y/40.5-10193W", 369.1]);
+    const low = json(["--line", "7.5MVA 13.8+4-12x1.25%/0.44kV YNd11"]);
+    expect([low.model, low.basis.maxA]).toEqual(["CV2III-600Y/40.5-10193W", 369.1]);
   });
 
   it("an uneven S ≤ 9 stays linear unless --reg says otherwise (UNEVEN-6)", () => {
@@ -398,7 +396,7 @@ describe("oltc CLI uneven ranges and tender lines", () => {
     expect(a.out).toContain("+0/-30% read as +0/−16 × 1.875 %");
   });
 
-  it("±7 G is 10173G, as sold (UNEVEN-5)", () => {
+  it("±7 G is 10173G (UNEVEN-5)", () => {
     expect(first(["--iu", "525", "--um", "72.5", "--reg", "G", "--pm", "7", "--oil"])).toBe(
       "CMIII-600Y/72.5B-10173G",
     );
@@ -437,9 +435,8 @@ describe("oltc CLI uneven ranges and tender lines", () => {
 
   it("sizes a single-phase unit on 3 × MVA, single-phase (WC-03)", () => {
     const a = json(["--line", "333 MVA single-phase 500/220 kV, 500 kV ±13x1.25%, regulation at the neutral point"]);
-    // 500 kV-class neutral: Um 126 assumed (UM-1, 11 of 13 orders).
-    // 2026-11-04 r2 ORDERS-1: 330 kV-class neutral one grade up, C → D (T05;
-    // Reference single-phase order was sold 126DE).
+    // 500 kV-class neutral: Um 126 assumed (UM-1).
+    // 2026-11-04 r2 ORDERS-1: 330 kV-class neutral one grade up, C → D (T05).
     expect(a.model).toBe("SHZVI-2400/126D-14271W");
     expect(a.basis.maxA).toBe(1377.4); // tender Imax 1377.33 A
   });
@@ -448,7 +445,7 @@ describe("oltc CLI uneven ranges and tender lines", () => {
     expect(first(["--line", "15 MVA, 33/11 kV, ±8x1.25%, D connection"])).toBe("CV2III-350D/40.5-10193W");
     expect(first(["--line", "10 MVA, 33/11.5 kV, Dyn11, ±8x1.25% coarse/fine"])).toBe("CV2III-350D/40.5-10193G");
     expect(first(["--line", "130 MVA 132/33 kV, +15%/-10%, 11 positions (2.5% steps), linear"])).toMatch(/-12110$/);
-    // 571 A on a 225 kV class III unit: SHZV first (FAM-3; buyer PO26-667 sold SHZVIII-1000Y).
+    // 571 A on a 225 kV class III unit: SHZV first (FAM-3).
     expect(first(["--line", "200 MVA, 225/115 kV; Auto-transformer, vector group YNd11d11; ±8x1.25%"])).toBe(
       "SHZVIII-600Y/72.5B-10193W",
     );

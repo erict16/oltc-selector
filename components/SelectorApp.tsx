@@ -12,7 +12,8 @@ import { ResultDock } from "@/components/selector/ResultDock";
 import { FormPanel } from "@/components/selector/FormPanel";
 import { useFormActions } from "@/components/selector/useFormActions";
 import { getLatestFormHash, useFormUrl } from "@/components/selector/useFormUrl";
-import { useSelection, type Choice } from "@/components/selector/useSelection";
+import { useSelection } from "@/components/selector/useSelection";
+import type { Choice } from "@/lib/formUrl";
 import { copyText } from "@/lib/clipboard";
 import { INITIAL_FORM, type FormState } from "@/lib/formState";
 import { t } from "@/lib/i18n";
@@ -40,9 +41,12 @@ export function SelectorApp() {
   /** The tender line a shared link was filled from; it stays in the link. */
   const [readText, setReadText] = useState("");
 
-  useFormUrl(form, readText, (d) => {
+  // Only while the picked type is the one on the card.
+  const switched = choice && choice.first === sel.firstModel && choice.model === sel.primary?.model ? choice : null;
+  useFormUrl(form, readText, switched, (d) => {
     actions.replace(d.form);
     setReadText(d.line);
+    setChoice(d.pick);
   });
   const address = usePanelAddress(getLatestFormHash());
 

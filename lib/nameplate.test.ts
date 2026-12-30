@@ -84,7 +84,7 @@ describe("parseTenderLine", () => {
 
   it("never sends the Vietnam autotransformer to a compound type", () => {
     const model = typeFor(vn)!;
-    // Sold at 252; with no earth Um the default is 170 and 252 is offered (2026-12-18).
+    // With no earth Um the default is 170 and 252 is offered (2026-12-18).
     expect(model).toMatch(/^3x(CM2|SHZV)I-\d+\/170C-10193W$/);
   });
 
@@ -211,7 +211,7 @@ describe("parseTenderLine: percent ranges (UNEVEN-4, WC-08)", () => {
     const t = parseTenderLine(line)!;
     return [t.plus, t.minus, t.stepPct];
   };
-  it("splits +0/-30 % into 16 × 1.875 %, as sold (B05/B06), marked assumed", () => {
+  it("splits +0/-30 % into 16 × 1.875 %, marked assumed", () => {
     const t = parseTenderLine("10MVA 20/0.4kV +0/-30% Dyn11")!;
     expect([t.plus, t.minus, t.stepPct, t.tapKv]).toEqual([0, 16, 1.875, 20]);
     expect(t.assumed).toContain("range");
@@ -402,7 +402,7 @@ describe("geometryForRange (UNEVEN-1, UNEVEN-6, WC-05)", () => {
       pitch: g.pitch,
     }).tapCode;
   };
-  it("takes the Fig. 3-3 row the maker sold", () => {
+  it("takes the Fig. 3-3 row", () => {
     expect(geometryForRange(4, 12, "reversing")).toEqual({ plusMinusSteps: 8, positions: 19, mid: 3, pitch: 10 });
     expect(code(4, 12, "reversing")).toBe("10193W");
     expect(code(0, 16, "reversing")).toBe("10193W");

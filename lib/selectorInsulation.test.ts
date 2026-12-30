@@ -4,7 +4,7 @@ import { runCli } from "./cli";
 import { selectOltc } from "./engine";
 import { statedDistances } from "./insulationRules";
 import { patchInput, setMounting } from "./formEdits";
-import {
+import { liveInput,
   INITIAL_FORM,
   formSelectInput,
   pickPhases,
@@ -306,7 +306,7 @@ describe("engine", () => {
     // CLI --earth-li checks each family's own brochure earth table (OCTC 72.5 is 325 kV; HWDK 72.5 is 400 kV).
     expect(first("--octc --iu 600 --um 72.5 --pos 5 --conn Y --earth-li 350")).toBe("WSLIV-600Y/126-6x5A");
     expect(first("--mount reactor --iu 1500 --um 72.5 --earth-li 400 --b-li 350 --across-li 250")).toBe(
-      "HWDKIII-1500/72.5-17",
+      "HWDKIII-1500Y/72.5-17",
     );
   });
 
@@ -323,7 +323,7 @@ describe("engine", () => {
       acrossTapBilKv: 250,
     });
     expect(r.ok).toBe(true);
-    expect(r.results[0]!.model).toMatch(/^HWDKIII-1500\/72\.5-/);
+    expect(r.results[0]!.model).toMatch(/^HWDKIII-1500Y\/72\.5-/);
     expect(r.results[0]!.earthBilKv).toBe(400);
     const overA = top({
       mounting: "reactor",
@@ -337,7 +337,7 @@ describe("engine", () => {
     expect(overA.ok).toBe(false);
   });
 
-  it("SHZVG C-grade b covers 365 kV LI per HM0.154.7201 Table 4-3", () => {
+  it("SHZVG C-grade b covers 365 kV LI per SHZVG brochure Table 4-3", () => {
     expect(internalInsulation("shzvg", "C").b_li).toBe(365);
     const r = top({
       throughCurrentA: 1300,
@@ -401,18 +401,18 @@ describe("form", () => {
     const next = readLine(patchInput(typed, "selectorSize", "D"), "40 MVA 110/11 kV YNd11 ±8×1.25%");
     expect(next.input.selectorSize).toBe("auto");
     const off = toOctc(typed);
-    expect(off.input.insulC1BilKv).toBeUndefined();
+    expect(liveInput(off).insulC1BilKv).toBeUndefined();
     expect(off.input.acrossTapBilKv).toBe(350);
     expect(off.input.insulBPfKv).toBe(82);
   });
 
-  it("switching to compound or non-in-tank mounting clears a picked selector grade", () => {
+  it("a picked selector grade does not count on compound or non-in-tank types", () => {
     const picked = patchInput(INITIAL_FORM, "selectorSize", "C");
     expect(supportsSelectorGrade(picked)).toBe(true);
 
     const comp = patchInput(picked, "preferStructure", "compound");
     expect(supportsSelectorGrade(comp)).toBe(false);
-    expect(comp.input.selectorSize).toBe("auto");
+    expect(liveInput(comp).selectorSize).toBe("auto");
     const compSized = formSelectInput(comp);
     expect(compSized.ok).toBe(true);
     if (compSized.ok) {
@@ -423,16 +423,14 @@ describe("form", () => {
     for (const mounting of ["on_tank", "external_compartment", "dry_type", "reactor"] as const) {
       const moved = setMounting(picked, mounting);
       expect(supportsSelectorGrade(moved), mounting).toBe(false);
-      expect(moved.input.selectorSize, mounting).toBe("auto");
-      // Even a stale URL carrying sz=C with a hidden grade falls back to auto.
-      const stale = { ...moved, input: { ...moved.input, selectorSize: "C" as const } };
-      const sized = formSelectInput(stale);
+      const sized = formSelectInput(moved);
       expect(sized.ok, mounting).toBe(true);
       if (sized.ok) expect(sized.input.selectorSize, mounting).toBe("auto");
+      expect(liveInput(setMounting(moved, "in_tank")).selectorSize, mounting).toBe("C");
     }
   });
 
-  it("switching regulation away from coarse_fine clears c1 / c2 and single-phase clears b / c2", () => {
+  it("c1 / c2 count on coarse_fine only and b / c2 on several phases only", () => {
     const coarse = {
       ...pickRegulation(INITIAL_FORM, "coarse_fine"),
       input: {
@@ -444,14 +442,15 @@ describe("form", () => {
       },
     };
     const rev = pickRegulation(coarse, "reversing");
-    expect(rev.input.insulC1BilKv).toBeUndefined();
-    expect(rev.input.insulC2PfKv).toBeUndefined();
+    expect(liveInput(rev).insulC1BilKv).toBeUndefined();
+    expect(liveInput(rev).insulC2PfKv).toBeUndefined();
+    expect(liveInput(pickRegulation(rev, "coarse_fine"))).toMatchObject({ insulC1BilKv: 560, insulC2PfKv: 200 });
     expect(rev.input.acrossTapBilKv).toBe(300);
     expect(rev.input.insulBBilKv).toBe(320);
 
     const lin = pickRegulation(coarse, "linear");
-    expect(lin.input.insulC1BilKv).toBeUndefined();
-    expect(lin.input.insulC2PfKv).toBeUndefined();
+    expect(liveInput(lin).insulC1BilKv).toBeUndefined();
+    expect(liveInput(lin).insulC2PfKv).toBeUndefined();
 
     // Even a stale URL carrying c1/c2 on reversing drops them before sizing.
     const staleRev = { ...rev, input: { ...rev.input, insulC1BilKv: 560, insulC2PfKv: 200 } };
@@ -462,13 +461,14 @@ describe("form", () => {
       expect(sizedRev.input.insulC2PfKv).toBeUndefined();
     }
 
-    // Two-phase keeps b and c2; single-phase clears them.
+    // Two-phase has b and c2; single-phase does not.
     const two = pickPhases(coarse, "II");
     expect(two.input.insulBBilKv).toBe(320);
     expect(two.input.insulC2PfKv).toBe(200);
     const one = pickPhases(coarse, "I");
-    expect(one.input.insulBBilKv).toBeUndefined();
-    expect(one.input.insulC2PfKv).toBeUndefined();
+    expect(liveInput(one).insulBBilKv).toBeUndefined();
+    expect(liveInput(one).insulC2PfKv).toBeUndefined();
+    expect(liveInput(pickPhases(one, "III"))).toMatchObject({ insulBBilKv: 320, insulC2PfKv: 200 });
     expect(one.input.insulC1BilKv).toBe(560);
   });
 });

@@ -1,12 +1,57 @@
 # Changelog
 
+## 3.6.4 (2026-12-30)
+
+- Comments, tests, docs and old notes carry no maker's name, document number, order serial, buyer or sales figure. `scripts/leakPatterns.ts` holds the patterns; `lib/noLeaks.test.ts` runs them over every tracked file and both pack scripts over what they ship.
+- The amber badge reads "Confirm insulation to earth" (待确认对地绝缘): the customer gives that figure, the equipment voltage follows from it.
+- Off-circuit at 12 kV with 6 to 11 positions keeps the listed cage B. Special contacts need a catalogue row at the duty's own current (#187). WSG above 800 A is offered only when a drum is asked for (#183).
+- Eleven missing cage sizes restored in the type list, special designs readable with a drawing note, never offered (#171).
+- Cage withstands for VII, VIII and B at 6 to 11 positions follow cage brochure Table 3 (#188). SHZV 1200 A and 1500 A lookups ask for factory confirmation (#189). The current limit named is one that can be picked (#190).
+- The header on the release notes, plugin and terms pages is composited like the selector's (#156).
+- Check off-circuit phases, lead arrangements, cage sizes and drum insulation against the appropriate construction. Correct position and assembly comparisons in order replay (#171, #182–184, #186).
+- Short circuit: `sc_ka`, `sc_s` and `sc_peak` take the current through the switch and are checked against the brochure figure of each family and current. A type that is too weak gives way to the next that fits, with the reason; never to a current whose withstand the book does not give (CZ 600 A, CMDI-1200). A figure over 30 times the through-current is the network level: it is not used, and the answer asks for the impedance. `explain_type` and the review give the type's withstand and recovery-voltage limit.
+- The plugin's rules moved from the installed skill into the engine (`selection_guide`), so they are always the current version. A reminder comes only when the installed files really differ from the current ones.
+- Check the Codex skill with `doctor codex`. Claude Code and Codex report a stale plugin once per session: Claude Code by the plugin folder it loaded, so installs from before 3.6.4 are recognised too. `setup claude` no longer fails without a `claude` command when Claude Code already reads the folder it refreshed. DeepSeek Harness keeps its own update process (#185).
+- The insulation sketch follows the brochures' wiring figure: coarse winding over fine with the change-over between them, the selector arm and the output below; c1 and the distance to earth end at the output. It was drawn with the coarse winding underneath and no output. Single-phase off-circuit types no longer draw the ground through the winding (`lib/insulationSketch.test.ts`). No ground or frame behind it; the name of the distance in hand and kV stay under it, level with the foot of the last box; own measures on a phone. In Chinese a type without selector grades reads 无等级 instead of 不分级. A hairline parts the menus from the distances.
+- HWDK is a vacuum switch (leaflet: 外挂电抗式真空有载分接开关, vacuum interrupters as arc contacts) and was held as oil. It is offered for the reactor mounting only; on-tank with arcing in oil now says there is no such type instead of giving a 1500 A HWDK for a 300 A duty. `--mount reactor` takes `--vacuum`, not `--oil`. HWV has 30 duties at the edges of its brochure as tests (`lib/hwv.test.ts`).
+- CV and SV: the brochure (CV / SV brochure) also limits the sum of the step voltages over the tap winding, 13500 / 13200 / 13000 V on 10 / 12 / 14 contacts. On 12 contacts that is 1320 V over 10 steps (±10, linear 11) and 1200 V over 11 (±11, linear 12); 1400 V was allowed. Picking, checking a type and the limit shown all follow it.
+- An off-circuit duty refused for its earth withstand names that withstand and its limit, not a lower equipment voltage.
+- CMD, CZ, SV, CV, WLG and HWV have 78 duties at the edges of their brochures as tests (`lib/edgeDuties.test.ts`).
+- MVA / A in the rating menu is one key on a track: click, slide or flick it. The number and the list come in from the side it went to, and the list opens on the value in force.
+- The badge beside a type stands on the type's own 24 px line, level at Windows 125, 150 and 200 %. In 浅海 the dots behind the winding sketch are paler and whole at every size. The badge's frame there is a little paler.
+- Load bars in the two sea themes: squares of 6 px every 8 px instead of 6 every 7, which is no whole number of screen pixels at 150 % and made the gaps take turns between one and two. The load ends on a whole square and the bar is 6 px high, not 10.
+
+- Double bridging (VII) with 6 to 11 positions takes cage D or E again. The B default came from a PDF taken for the 2024 edition; it is the 2013 one, uploaded in December 2024. The 2021 book and the 2026 leaflet stop size B at 5 positions. A stated B opening is still checked, on the lower b of the two editions. Reversing at 170 kV, size B: b 105 / 240.
+- Where the Chinese and English data books disagree, the type stays and the factory-review caution names the figure (`lib/factoryReview.ts`): CM2 above 2500 V, above 1250 kVA at 500 A or 3000 kVA at 1200 A, and at 252 kV; CZ above 900 V, 250 kVA or 13 positions; SHZV above 600 A with 16 or 18 contacts; CMD 400 A above its curve; CV2 at 40.5 kV above 200 / 85 kV to earth; a drum above its 2 s short-circuit figure; cage B above 5 positions. Checking an existing type says the same.
+- CMD grade D: a and b 460 kV LI (was 490), the lower of its two books.
+- A tender line naming a furnace, rectifier, ester liquid or a temperature below −25 °C carries what the selecting manual asks for. A furnace's stated maximum current no longer counts as a contradiction.
+- The page rounds the step voltage to 1 mV: 1500 V worked back from a percent came out as 1500.0000007 V and moved a duty at the limit to the next larger type. Links from the AI plugins carry the short-circuit data, so the panel gives the same type as the chat. A current-and-Um duty at 252 kV and above follows the same family practice as the page.
+- 66 duties on the edge of a printed limit, worked out by hand first, run on the engine and through the page's form (`lib/weakSpots.cases.ts`).
+- The type switched to under 其他可选 is part of the form link (`pk=first|picked`). "Send to chat" from the DeepSeek Harness and MCP App panels gave the first type back; `read_selector_panel` now reads the picked one and names the other in `switchedFrom`. It lapses when the first type is another.
+- DeepSeek Harness plugin: the page is held in memory from the start. An update replaces the files while the Harness still runs the old engine, and 9 of 14 page files were gone until a restart.
+- `setup dsh` finds the Windows desktop app through its installer's record; it is not on PATH, so the command always stopped there. It asks for a restart afterwards. It names the exact version: the Harness's pnpm 11 passes over a release younger than 24 hours, so `@latest` gave 3.5.9 with 3.6.3 out.
+- The image smoke test expects `selection_guide`.
+- `selection_guide` also says that two tapped windings need two calls, on load and off circuit, and how to enter an overload beyond the loading guide.
+- 计算过程 opens and shuts without dropped frames. The formulas are set while the fold is still shut and it opens once they and their fonts are drawn; they are measured in one pass instead of one by one; `aria-hidden` replaces `inert`, which restyled every glyph at each toggle. On a computer four times slower, the frame after a click went from 100–300 ms to 17–50 ms. Same curve and length.
+- Three-phase HWDK types carry Y or D after the current (`HWDKIII-1500Y/40.5-33`), as in the leaflet's own example. A type without the letter is read as incomplete, and the other connection does not fit (#193).
+- CMD 1200 A has no column in the rating table. Its selection, alternative and lookup ask for factory confirmation. For any current without its own figures a step voltage or capacity under the next lower rating is no longer counted as passed (#192).
+- `altCautions` beside `alts`: what an alternative still has to confirm and the first choice has not (#194).
+- An on-load type with fewer positions than the duty is `outside`, and the first line gives both counts. Unknown wiring with enough positions stays `verify_wiring` (#197).
+- One middle position at ±14 or ±18 is refused as 29 or 37 positions, not 31 or 39 (#196).
+- Refusals name what is really missing: WDL for single-phase cages, the listed range apart from the series limit (WSL 4000 A, WDL 6000 A), and the current or Um at which a drum's own drawing stops (#195, #171).
+- CMD 2400 A: the table's 5600 kVA (2333 V) stays the limit. The full-load curve ends at about 2300 V, so a step voltage between the two asks for a factory review (#198).
+- A switch on the form there and back keeps every requirement. Values whose row is hidden (a1 and c1 / c2 off circuit, b on one phase, c1 / c2 without coarse-fine, a grade on a compound or external type) stay in the form and are left out of the sizing (`liveInput`), where they used to be deleted. On-load and off-circuit each keep their own construction, grade or cage size, contact and steps. A safety factor picked by hand stays when the current basis changes. The step voltage of an order holds in current entry too: 4001 V was replaced by the calculated one, and a type was offered. +0 / −0 off circuit gives no type; it was sized on −8.
+- WSG II 5×7 on delta is drawn but in no list, so it asks for a factory check. WLG VIII 4×2 at 800 A and 40.5 kV is on the list: it is offered on delta as on star, with the wiring check.
+- Drums that are asked for (#171). When the usual list has none, the brochure's own dimension rows are used (`lib/drumTypes.ts`, English edition and the 2021 Chinese one): WDG and WLG in II, IV, V, VI, VII and VIII up to 2000 A, WDG with leads B up to 252 kV, WSG with leads C up to 1600 A on star. A type in the brochure but not in the catalogue list carries a factory-review caution. Seven positions in wiring II are for delta only with leads A; star with leads C has them, with its lower phase-to-phase withstand. VI is drawn at 12 kV only, whatever the summary table says. 1600 A and 2000 A drums have their short-circuit figures. Refusals name the row and the limit missed, and the cage or drum that does cover the duty. A search on auto, or for a cage, gives the same types as before.
+- Off-circuit refusals keep decimals just over a limit (2400.01 A), and say that B leads are WDG only. A looked-up current without a rating names the rating it is held to (#183, #184, #189, #190).
+
 ## 3.6.3 (2026-12-30)
 
 - Switching back to MVA converts a typed current using the same tap and winding, without applying the safety factor twice.
 - Existing-type checks keep transformer duty cautions, including a rated current below the lowest-tap requirement.
 - An insufficient manual Um no longer lets a lone earth test lower the automatic class.
 - **Ratings corrected from the brochures** (tests in `lib/brochureRatings.test.ts`). SV used CV's internal insulation since 3.3.1: a is 100 / 50 and 90 / 50 kV at 10 / 12 contacts (was 200 / 180 LI), b in Y 100 / 50 (was 200 / 70). HWDK is 2000 V and 2500 kVA (was 6000 V, no kVA limit). SHZVG is 6000 V and 6000 / 9600 / 14400 kVA (was 4000 V and 3000–5600 kVA), with single-phase 1500, 2400 and 3600 A, and 300 / 363 kV on the single-phase frames up to 3000 A.
-- **Off-circuit drum contacts** (#165, brochure HM0.154.6001 Table 1-2 and Appendix 10–12, and the 2021 Chinese edition). WSG wiring and contact go together: II is 4×5 (5×7 on delta for 6 or 7 positions), IV is 5×5, V is 6×5. IV and V used to come out as 4×5. The second number is the operating positions, so 6×5 has five; WSG, and WDG on wiring V, used to take it for six. A contact of another wiring is refused with the reason. The letter on a WSG is the lead arrangement, always A here. Types of the wrong pairing (`WSGIV-…-4x5A`) no longer read as existing.
+- **Off-circuit drum contacts** (#165, drum brochure Table 1-2 and Appendix 10–12, and the 2021 Chinese edition). WSG wiring and contact go together: II is 4×5 (5×7 on delta for 6 or 7 positions), IV is 5×5, V is 6×5. IV and V used to come out as 4×5. The second number is the operating positions, so 6×5 has five; WSG, and WDG on wiring V, used to take it for six. A contact of another wiring is refused with the reason. The letter on a WSG is the lead arrangement, always A here. Types of the wrong pairing (`WSGIV-…-4x5A`) no longer read as existing.
 - **Linear contacts** (#166). A linear selector has one contact per position. A link asking for 12 positions on 10 contacts was read as such, so CV2 was checked on the 10-contact 2000 V instead of 1500 V. The contact count now follows the positions, and a type with more linear positions than contacts, or with a contact count its family lacks (`CV2III-…-14193W`), does not exist.
 - **Dry types** (#167, #168). The CVT brochure rates 160 A and the CZ brochure 500 A only. CVT 200 A is offered three-phase only and never as three single-phase units; CZ 600 A only at 40.5 kV with up to 9 positions. Both are checked on the smaller current's step voltage and kVA, say so, and never read as ample margin.
 - **Stated against calculated** (#169). The internal adapter holds the type, as the page and the MCP do, when a stated maximum current or step voltage conflicts with the calculated one and a step % is given.
@@ -17,7 +62,7 @@
 - **Dry types are linear** (#175). The CVT and CZ brochures give linear regulation only. Reversing or coarse-fine is no longer passed as checked, in a pick or in the check of a type, and the page says so beside the type. A dry job with a range and no stated regulation starts linear.
 - **Incomplete types** (#176). `CV2III-350/…` without Y or D passed on both connections. The check now names the two complete types and asks. 0×, 6× and 9× a type, and 2× a three-phase one, do not exist.
 - **a above grade DE** (#177). The refusal names the DE limit and that the SHZVG brochure lists a grade E (670 / 180 kV) to confirm with the factory; it is still not offered.
-- **Y-D and series-parallel off-circuit types** (#178). 3×2, 4×2 and 5×2 have two positions (HM0.154.6001 App. 3, 5, 16 and 18; HM0.154.602 Fig. 1) and were offered for up to five. On the page the untouched ±2 becomes +1 / −0 with these wirings. The card shows the contact's own positions.
+- **Y-D and series-parallel off-circuit types** (#178). 3×2, 4×2 and 5×2 have two positions (drum brochure App. 3, 5, 16 and 18; cage brochure Fig. 1) and were offered for up to five. On the page the untouched ±2 becomes +1 / −0 with these wirings. The card shows the contact's own positions.
 - Y-D and series-parallel on the page: the wiring no longer comes back with five positions after a switch to on load and back, a refusal names the current that does not fit, and no linear switch is offered in its place.
 - Dry mounting picked off circuit is linear once back on load; it used to come back as reversing and give no type.
 - Release notes of a selection-engine fix link to their GitHub issue: a small tag with GitHub's mark and the number at the end of the note. Links to test records carry the mark in front.
@@ -43,7 +88,7 @@
 - Single-phase switch with the bank's MVA: the caution says in plain words which setting to change, instead of asking to multiply by 3.
 - Off circuit at Um 12 kV with 7 positions or more above 1000 A: the search now reaches the 72.5 kV cages, with a caution, instead of reporting nothing.
 - With every value filled in, a refused duty says why (voltage above the catalogue, HV not above MV) instead of "Duty incomplete".
-- Off circuit, when each limit passes but no row is sold, the reason names the class, positions or current that has to give (`octcGap` in `lib/engine.ts`). It no longer prints `WSLIII-3000`, which is no type.
+- Off circuit, when each limit passes but no type exists, the reason names the class, positions or current that has to give (`octcGap` in `lib/engine.ts`). It no longer prints `WSLIII-3000`, which is no type.
 - +0 / −0 steps count as missing; the page used to size them as ±8.
 - The tap-range data warning reads the steps in force. It read the last typed +/− (±8 on a new page), so ±6 × 4 % was reported as 32 % and ±17 × 2 % was missed.
 - Single-phase units between two lines (V/v traction): the caution on a star winding says to pick delta. As a star, a 50 MVA unit at 220 kV gave 437 A and Um 72.5 kV; as delta it gives 253 A and 252 kV.
@@ -75,7 +120,7 @@
 
 ## 3.6.2 (2026-12-26)
 
-- AI selection plugin — Tested selection and existing-type review in 150 special cases covering withstands, tap location, construction and off-circuit cage diameter. [Selection test records](https://github.com/erict16/oltc-selector/issues/157).
+- AI selection plugin — Tested selection and existing-type review in 150 special cases covering withstands, tap location, construction and off-circuit cage diameter. #157.
 - Mobile scrolling — Keep the header fade on its own layer, avoid rebuilding formulas during swipes and glide all the way to the top from the bottom bar.
 - Check both a1 withstand limits for SHZVG, CVT 160 A and CZ 500 A during selection and review. Other dry ratings retain an explicit engineering check.
 - Ask for the tap location when tender text only says neutral side. Report inapplicable b, c1 and c2 inputs separately from assumptions.
@@ -138,11 +183,11 @@
 
 ## 3.5.4 (2026-12-21)
 
-- Autotransformer stress bench (`lib/autoStress.test.ts`): 48 duties written as customer inquiries from IEC 60214-2, published maker guides and tenders, and 13 own orders (no names); hand-worked keys, then five blind agents answered through the plugin. Every row also checks the page link opens the same type.
+- Autotransformer stress bench (`lib/autoStress.test.ts`): 48 duties written as customer inquiries from IEC 60214-2, published maker guides and public tenders; hand-worked keys, then five blind agents answered through the plugin. Every row also checks the page link opens the same type.
 - MV-line taps regulating HV, MV held (IEC 60214-2 §5.2 fig. 4b): `--tap mv-line --regulates hv` takes the MV current on every tap and the variable-flux step at the top tap, as the junction-MV path with r = 1 (230 MVA 230/115 ±8×1.25 %: 1154.7 A / 922.2 V, was 1283.0 A / 829.9 V). The page shows 调压侧 for 中压出线 too, its own field (`autoRegLine`, hash `arl`, default MV) so older links keep their meaning.
 - Autotransformer earth withstand (`--earth-li/-ac`) alone sets the switch class (`umForEarthInsulation`): 550/230 at a junction is 126, not the 170 floor; the "not given" caution goes.
-- 330 kV-class neutral grade step now reaches Um 170 (was ≤ 126): reference lists 2007–2026 show 330–500 kV star neutrals at 170 sold D/DE on 58 of 65 units; a stated 170 on a 400/110 kV auto neutral gives SHZVGIII-1300Y/170D-10193W as sold.
-- Autotransformer neutrals pass `tapWindingKv` = HV, so the 330 kV-class grade step and the 400 kV-class SHZV preference apply (every auto neutral sold on 330–500 kV was C or D). r2Engine and autoBench case 29 updated (72.5B → 72.5C).
+- 330 kV-class neutral grade step now reaches Um 170 (was ≤ 126): a stated 170 on a 400/110 kV auto neutral gives SHZVGIII-1300Y/170D-10193W.
+- Autotransformer neutrals pass `tapWindingKv` = HV, so the 330 kV-class grade step and the 400 kV-class SHZV preference apply. r2Engine and autoBench case 29 updated (72.5B → 72.5C).
 - Page link on the current path: the step % is scaled until the page's own Ust equals the stated one; an autotransformer without HV/MV used to read 500 V as 3143 V on the 220 kV default.
 - A stated Um is compared by its catalogue class (`catalogueClassOfUm`: 123 → 126, 24 → 40.5); an assumed autotransformer neutral class sets no rule floor.
 - Tie-in resistor caution on an autotransformer follows its HV voltage (`autoHvKv`), as a two-winding job follows its winding: a stated withstand setting Um 126 on a 230 kV job dropped it; Um only when no HV is given. An a0 in `line` with an explicit `kind two` (HV line-end tap) no longer makes the page link an autotransformer junction.
@@ -157,7 +202,7 @@
 - Tie-in resistor caution is a reminder, not theory (2026-12-21 Eric): "正反调/粗细调是否要加电位电阻需按绕组电容核算，订货时请提供调压绕组布置和电容。" The limits from the technical data (35 kV combined, 15 kV compound) stay in the engine comment; 110 kV only gates where it shows.
 - The missing data reminder matches the margin badge in size and shape, with an amber outline icon and a soft amber background. Both badges have more padding. The reminder fades in gently and details stay in the cautions below the result. Near the current rating, the cautions also ask for the overload current and duration.
 - Dropdowns open already on the current value (the scroll is set before paint; it used to show the top for a frame and jump). The frame unrolls from the control, rows ripple out from the value, and the list folds away on close.
-- Greys are neutral in light and dark (the slate-blue tint is gone; cobalt is the only colour that marks something). The 3.5.4 and 3.5.x test notes no longer cite orders.
+- Greys are neutral in light and dark (the slate-blue tint is gone; cobalt is the only colour that marks something).
 - Pre-release polish: snappier native-feel dropdowns (160 ms open / 110 ms close, viewport clamp, NumberCombo Home/End/PageUp/PageDown); unified wiring-diagram scale (MIN_BOX_W 204) and eliminated initial load size jump; tightened step-5 bar gap; medium weight (500) on alternative types; calmer dark-mode cobalt (#6096d4); trimmed MVA and current menus to 12 options and added 0.625 % / 1.78 % step presets; smooth WebGL fade-in on `/plugin/` background; tie-in resistor note asks for layout and capacitances with the inquiry.
 
 ## 3.5.3 (2026-12-20)
@@ -191,19 +236,19 @@
 
 - Claude Code sidebar: the plugin's `sidebar/sidebar.ts` hooks module (loaded through `hooks` in `.claude-plugin/plugin.json`) opens the selector page in the desktop app's browser pane on each `select_tap_changer` answer, as the DSH panel does. The MCP answer adds a second small text block `{ ok, model, web, lang, naming }` for it; the first block stays the CLI's JSON. Terminal and other agents keep the text answer.
 - Result tag 「需要提供更多参数」 beside the margin badge when missing data could change the type. The planned 「请核对订货表和接线图」 and 「不满足工况」 tags were dropped: most selections have no OS or wiring diagram, and a type that does not fit is not given. The MCP still reports `verify_wiring` / `outside` for `explain_type`.
-- Automatic selector grade: Um 170 kV defaults to C (was D). Against 426 sold rows with a grade, matches go from 155 to 187 and picks above the sold grade from 135 to 94. A tap-winding-voltage rule was tried and dropped: it did not separate the grades.
-- Claude Code sidebar is in testing. Plugin test in Claude Code: 30 unusual autotransformer duties, all right ([report](https://github.com/erict16/oltc-selector/issues/144)). Fixed what it found: the MV-line caution named 230/121 kV on any MV line; the single-phase line note read as 3 × MVA; a Um that is not a class of the type is said in one plain line; a plus-only range (`230+16x0.625%`) is read as +16/−0; the `tap` description names junction and mv-line in both languages.
+- Automatic selector grade: Um 170 kV defaults to C (was D).
+- Claude Code sidebar is in testing. Plugin test in Claude Code: 30 unusual autotransformer duties, all right (#144). Fixed what it found: the MV-line caution named 230/121 kV on any MV line; the single-phase line note read as 3 × MVA; a Um that is not a class of the type is said in one plain line; a plus-only range (`230+16x0.625%`) is read as +16/−0; the `tap` description names junction and mv-line in both languages.
 - `选择器等级` is back (removed in an earlier release), now as its own row in the switch card (on-load combined types): Auto or grade B / C / D / DE, passed to the engine like `--grade`. `绕组绝缘水平` stays Auto / withstand values. Both can be given: the picked grade is the floor and stated withstand values raise it, with a caution.
 - New a1 withstand (between selected and preselected taps): `--a1-li` / `--a1-ac`, MCP `a1_li` / `a1_ac`, page row 「a1 调压级间」. Checked against the brochures: CM, CM2, CMD, SHZV, HWV 150/30 kV; CV2 200/50 kV. Series without a brochure a1 (CV, SV, SDZV…) get a caution that it was not checked.
 - c1 / c2 rows show only for coarse / fine regulation on the page (the engine still checks stated c1 / c2 as before).
 - Tap position `winding_mid` (「绕组中部」, `--tap mid`): line-end current and step voltage, insulation to earth defaults to the line-end class with a caution; a lower stated class is taken without the "below the winding class" note.
-- When a duty cannot be sized for lack of data, the card shows 「需要提供更多参数」 and what to add. A junction-tap autotransformer with no stated insulation to earth now takes the MV class, at least 170 kV and never above the HV class (orders took 170 on 225, 230/115 and 275/165 kV; one 230/115 kV order took 252), instead of the HV class (which gave a 300 kV DE type needing a special review). The card tags it 「需要提供更多参数」; 400/220 kV no longer refuses (252 kV).
+- When a duty cannot be sized for lack of data, the card shows 「需要提供更多参数」 and what to add. A junction-tap autotransformer with no stated insulation to earth now takes the MV class, at least 170 kV and never above the HV class, instead of the HV class (which gave a 300 kV DE type needing a special review). The card tags it 「需要提供更多参数」; 400/220 kV no longer refuses (252 kV).
 - Every value filled in automatically gets its own caution (earth insulation, selector grade). Chinese cautions say 开关设备电压, write grades as 「D 级」, and no longer end in 「请以订货规范为准」.
 - The AI selection plugin checks an existing type against the duty (`explain_type` with `duty`) and lists the data still needed.
 - When the OS current or step voltage is far off the calculation, the page and the plugin hold the type until it is checked.
 - When an autotransformer line gives no tap point, the plugin lists each tap point's current and step voltage instead of a type.
-- Tested 30 autotransformer duties, three of them real orders ([report](https://github.com/erict16/oltc-selector/issues/143), `lib/autoBench.test.ts`). Fixed: a single-phase autotransformer line read as two-winding; a range with a percent on the `--iu` path; a false "below the HV class" note.
-- Autotransformers at Um 40.5 kV and below may take compound types (a 20 kV YNa0 regulator was sold `CVIII-350D/40.5`).
+- Tested 30 autotransformer duties (#143, `lib/autoBench.test.ts`). Fixed: a single-phase autotransformer line read as two-winding; a range with a percent on the `--iu` path; a false "below the HV class" note.
+- Autotransformers at Um 40.5 kV and below may take compound types (a 20 kV YNa0 regulator takes `CVIII-350D/40.5`).
 - Result card at medium width (card 30–40rem, as in the Claude Code sidebar): the type's data in three columns instead of two. From 640 to 767 px the language and theme switches keep to the right edge (they sat next to the title while the page links are in the footer).
 
 ## 3.4.1 (2026-12-16)
@@ -214,7 +259,7 @@
 ## 3.4.0 (2026-12-16)
 
 - Retired the standalone `oltc` CLI; the npm package now ships only `oltc-mcp` for the AI Agent Plugin. The `/plugin/` page updates the DSH download label to **DSH插件下载** / **Download DSH plugin** (without version or file size), improves desktop optical centering, and adds an auto-fading thin pill scrollbar.
-- Verified 390 duties and 451 catalogue keys to fix boundary selection and type lookup gaps ([view test results (#137)](https://github.com/erict16/oltc-selector/issues/137#issuecomment-7757230500)).
+- Verified 390 duties and 451 catalogue keys to fix boundary selection and type lookup gaps (#137).
 - Current slightly above a rating now steps up (e.g. 350.01 A no longer picks 350 A) with cleaner current formatting in selection reasons, and step voltage, capacity, and insulation upper limits are strictly enforced.
 - Cage OCTC selection checks actual operating positions (18 positions no longer picks a 17-position switch), and listed three-phase 3000 A cage types are supported (verify brochure cage diameter for double bridging).
 - The AI Agent Plugin recognises listed WDL types, rejects invalid tap codes (including dry-type `CZ` and reactor `HWDK`) and selector grades, and preserves line-end position and asymmetric tap ranges (such as +4/−12) in the panel.
@@ -222,8 +267,6 @@
 ## 3.3.3 (2026-12-15)
 
 - The website and plugin now adapt to different window widths, with consistent mobile form text and spacing and smoother menu and scrollbar transitions.
-
-![OLTC Selector on two screen widths](https://raw.githubusercontent.com/erict16/oltc-selector/v3.3.3/public/changelog/v3.3.3.svg)
 
 ## 3.3.2 (2026-12-15)
 
@@ -241,8 +284,8 @@
 - Wide-screen independent two-column scroll (**Eric**: 「在宽屏模式下让两列分别下滑」): at ≥ 1024 px `.selector-page` locks to `100dvh` with `.form-col` and `.result-pane` scrolling independently (including outer margins, so no dead scroll zones); `TopBar` shows its bottom shadow when either column scrolls; phones, embed and print stay unchanged.
 - Clicking empty space or label text inside a field `<label>` now closes an open `NumberCombo` or `MenuSelect` menu cleanly instead of forwarding a synthetic click that immediately reopened it (**Eric**).
 - Full-family brochure withstand checks (**Eric**):
-  - Off-circuit (OCTC): added `WSL` (`HM0.154.602` Table 3 & 4 — `IV Y/D`, `II Y`, `V`, `VI`, `VII`, `VIII`) and `WSG/WDG` (`HM0.154.6001` Table 3 & 4) internal `a` & `b` and earth withstand checks (`40.5 kV` 85/200, `72.5 kV` 140/325 kV), `--b-li` / `--b-ac` in CLI and `b` row in `WithstandRows.tsx`. Operating positions map accurately (`8` → `9x8`, `6–11` → cage `D` Ø600, `12–17` → cage `E` Ø750, `A` ≤ 800 A); `VI` auto-picks `3x2` without Y/D; stated `b` exceeding star-neutral withstand automatically upgrades to `D` full phase insulation (`WSLIV-600D/72.5-9x8D`).
-  - Non-grade & combined OLTC: wired official brochure internal (`a / b / c1 / c2`) and per-family earth withstand tables for `CV2` (`HM0.154.5601`), `CV / SV` (`HM0.154.001`), `HWV` (`HM0.460.5001`), `CVT` (`HM0.154.3301`), `CZ` (`HM0.154.1102`), `HWDK` (`HM0.460.5801`), and `SHZVG` (`HM0.154.7201` C `b` = 365 LI), fixing dry-type `CVT / CZ` inheriting `CV2`'s 200/50 kV `a` ceiling.
+  - Off-circuit (OCTC): added `WSL` (cage brochure Table 3 & 4 — `IV Y/D`, `II Y`, `V`, `VI`, `VII`, `VIII`) and `WSG/WDG` (drum brochure Table 3 & 4) internal `a` & `b` and earth withstand checks (`40.5 kV` 85/200, `72.5 kV` 140/325 kV), `--b-li` / `--b-ac` in CLI and `b` row in `WithstandRows.tsx`. Operating positions map accurately (`8` → `9x8`, `6–11` → cage `D` Ø600, `12–17` → cage `E` Ø750, `A` ≤ 800 A); `VI` auto-picks `3x2` without Y/D; stated `b` exceeding star-neutral withstand automatically upgrades to `D` full phase insulation (`WSLIV-600D/72.5-9x8D`).
+  - Non-grade & combined OLTC: wired official brochure internal (`a / b / c1 / c2`) and per-family earth withstand tables for `CV2` (CV2 brochure), `CV / SV` (CV / SV brochure), `HWV` (HWV brochure), `CVT` (CVT brochure), `CZ` (CZ brochure), `HWDK` (HWDK brochure), and `SHZVG` (SHZVG brochure C `b` = 365 LI), fixing dry-type `CVT / CZ` inheriting `CV2`'s 200/50 kV `a` ceiling.
   - Referred to simply as the catalogue list (目录表) in README, MCP and docs.
 - #135: Live-tested 20 edge-case duties with Codex on ChatGPT Astra 6.3 Medium and fixed the gaps found: added `--earth-li` / `--earth-ac` (`earth_li` / `earth_ac` in MCP) so agents can pass earth BIL/AC directly without guessing Um, fixed dry-type `CZ` linear `2N+1` position counting (`±2` → `5`, not `7`), updated error and assumption wording for families without selector grades, sharpened MCP parameter descriptions and skill instructions, and added `"openai/outputTemplate"` metadata.
 - AI panel / URL pre-fill never leaves a dropdown blank (**Eric**): `DutySection` now renders an option for non-preset `± 级数` (e.g. `±2` / `±3` on W or `±7` on G) and out-of-list `+N / −N` (`0` or `> 17`), `SwitchSection` guards `preferStructure` against mode mismatch, `MenuSelect` falls back to the raw value instead of empty text, and `cliToForm` + `formUrl` now forward `--earth-li` / `--earth-ac` (`eli` / `eac`) and non-GB IEC `Um` classes (`36 / 52 / 123 / 245 / 420 kV`).
@@ -276,7 +319,7 @@ More DeepSeek Harness runs and plugins for other agents (**2026-12-13 Eric**).
 
 - The MCP tells the AI not to show the oltc command line unless asked.
 - Plugins for Claude Code, Codex, WorkBuddy and Google Antigravity: one folder, `plugins/oltc-selector` (the MCP server through npx plus a `tap-changer-selection` skill), with `.claude-plugin/`, `.codex-plugin/`, `.antigravity-plugin/` manifests (Antigravity reads `mcp_config.json`) and marketplaces at the repo root (`.claude-plugin/`, `.codebuddy-plugin/`, `.agents/plugins/`). Installed in a clean Claude Code and Codex on 2026-12-13; WorkBuddy reads the Claude Code format. The DSH page shows the four as one row to pick from with one command block, using each app's own icon; Antigravity installs from a clone (`agy plugin install ./oltc-selector/plugins/oltc-selector`) (`components/OtherPlugins.tsx`, marks in `public/brand/`).
-- 15 DSH runs of types from the reference list (5 common, 10 special): 12 gave the CLI type on the first call. From the other three: `--range` now takes `±8x1.25%`; the MCP `series` names the Chinese wirings (VIII 串并联); `phases` says a single-phase transformer goes in `line`; `mid` says to leave it out unless the spec names it.
+- 15 DSH runs of types (5 common, 10 special): 12 gave the CLI type on the first call. From the other three: `--range` now takes `±8x1.25%`; the MCP `series` names the Chinese wirings (VIII 串并联); `phases` says a single-phase transformer goes in `line`; `mid` says to leave it out unless the spec names it.
 - DSH plugin: `engines.dsh` also takes 0.3.x (0.3.0-rc.1 refused to run 3.2.0).
 - Shunt reactors above Um 72.5 kV are sized as transformers at the neutral (the list sells SHZV / CM there); HWDK reactor-type up to 72.5 kV (MCP `mount`, CLI help).
 - DSH panel: a new type cross-fades in (`.plate-fade`) instead of a hard cut; off with reduced motion. Landing hero: one install sentence to copy on /dsh/, equal button padding, /mcp/ 内网部署 scrolls smoothly.
@@ -503,7 +546,7 @@ Full review, 2026-11-13. Selection:
 - Off-circuit: list rows with no size letter can be chosen (900 A, Y, Um 252, 5 positions gives `WSLIV-1000Y/252-6x5`, was the 1200 A row).
 - A tap code that is not a brochure diagram always carries its note. CV2 at ±3 (`10071W`) had none.
 - ± steps must be a whole number of at least 1. ±2.5 gave `10061W`; 0 and a negative fell back to ±8.
-- Dry-type CVT follows its brochure: up to 9 positions (10 now goes to CZ). On a ± range it is still given, as sold, with a note that it is a linear-regulation type.
+- Dry-type CVT follows its brochure: up to 9 positions (10 now goes to CZ). On a ± range it is still given, with a note that it is a linear-regulation type.
 - Reactor and off-circuit duties are treated as oil inside the engine, so the page and the CLI cannot disagree.
 - An autotransformer above the catalogue on both sides (765/400 kV) gets a plain refusal; the message used to end with an empty list.
 - The note "Reference: 125 MVA 225/115/35 kV → 3×SHZVI-600/252D" is removed. It printed on every 252 kV autotransformer and named a family other than the answer.
@@ -527,8 +570,6 @@ Page and repository (from "Unreleased"):
 
 - Result: at the line end (D, or Y line end) 开关对地绝缘 / Insulation to earth has the same bar and % as the load rows; it turns red only when over. Still hidden at a star neutral.
 - Language menu: a small card with each language in its own name and a tick on the current one, in place of the browser's plain list.
-- Repository: `docs/replay` (sold-order sheets with buyer names and serials) is no longer tracked; it stays on the maintainer's disk and is git-ignored. The tests that replay it skip when it is absent.
-- Notes: buyer names, order counts and "sold" wording are gone from the page and the CLI. The technical rule stays.
 - Notes: "OS" is written out once as 订货规范（OS） / order specification (OS), in all six languages.
 - Chinese page: a note names families as the type above it does (VCV-G, VCM, CHVT), not CV2 / CM2 / SHZVG.
 - Result: the badge reads 安全选项 / Safe choice, or 接近额定上限 / Close to the rating (was 综合保险方案 / 满足最低要求方案). Beside a type close to its rating, the roomier type is shown open, not folded.
@@ -593,7 +634,7 @@ Page and repository (from "Unreleased"):
 
 ## 2.0.0
 
-- Nameplate replay (`scripts/nameplateReplay.ts`, reports in `docs/replay/*-nameplate-replay.md`): the 2025/2026 OS rows run from MVA, kV and Y/D through the same path as the form. A 35 kV-class star neutral now reads 待 OS 核对 at Um 40.5, because most 2026 orders of that kind bought 72.5. A winding above Um 363 is refused instead of returning no class.
+- A 35 kV-class star neutral now reads 待 OS 核对 at Um 40.5; many projects want 72.5. A winding above Um 363 is refused instead of returning no class.
 - Security: Vercel sends CSP, frame, referrer and HSTS headers; Next.js and build tools patched within their majors. The site stays a static export with no server code.
 - Transformer kind: two-winding or autotransformer, with where the tap changer sits (neutral, line end, series–common junction, MV line lead). Current, step voltage and switch insulation come from that, not from a typed connection. An autotransformer takes the HV system's insulation (225 kV → class 252) and only combined types; the 27 Oct 2026 case gives 3×CM2I-500/252D-10193W, not CV2.
 - A neutral on a winding above 72.5 kV assumes Um 72.5 and says so; set the insulation to earth from the OS to override it.
@@ -602,7 +643,7 @@ Page and repository (from "Unreleased"):
 - Bahasa Indonesia (ID) replaces Russian in the language chips, the selector, the release notes, and the assistant guide. A saved Russian choice falls back to Chinese.
 - Delta voltage caption shows the actual IEC 60038 Um of the tap-side system (22 kV → 24, 110 kV → 123, 230 kV → 245), not the catalogue class the type string snaps to. Star shows no caption: the neutral's insulation does not follow from Un.
 - On wide screens the duty title sits on the language-chip row and centres on the chips.
-- Chinese shows CV2 as VCV-G, the name on the Chinese catalogue and the sales order (VCV-GIII-600D/40.5-10193W). CV2 stays the export code everywhere else.
+- Chinese shows CV2 as VCV-G, the name on the Chinese catalogue (VCV-GIII-600D/40.5-10193W). CV2 stays the export code everywhere else.
 - On wide screens the language chips sit at the top of the duty pane, level with the left title, instead of floating mid-page with the centred form. Phones are unchanged.
 
 ## 1.3.0
@@ -633,7 +674,7 @@ Stress review 2026-10-21 (40k random duties + replay). Each item has a regressio
 - The selector is type-only: no prices and no login.
 - Changelog popover: 「当前」sits on the version midline; kind chips line up with the version, not the note body.
 - Agent dock satellite: DeepSeek whale in place of 智谱.
-- `/agents` SkillHub page and zip links both go to `https://skillhub.cn/skills/indiv-erict16/huaming-oltc-selector` (the old `@indiv-erict16` URL and GitHub zip were wrong).
+- `/agents` SkillHub page and zip links both go to the SkillHub page (the old `@indiv-erict16` URL and GitHub zip were wrong).
 - Desktop changelog popover sits 16px left of the form card, with the same light border as the cards.
 - Result card clips the stale banner to the 10px radius so the cream strip no longer pokes out at the corners.
 - Drop the false 1.2.9 note that a step-voltage menu gained 4500 / 5000 / 6000 V. First paint uses tap % and derives Ust; the volt picker is the Um-mode fallback only.
@@ -657,33 +698,32 @@ Stress review 2026-10-21 (40k random duties + replay). Each item has a regressio
 
 - `/agents` WorkBuddy search block is Chinese-only. Other locales only get the send-a-line prompt.
 - `/agents` step 1 is two paths (WorkBuddy search vs send-a-line). Install prompt is localized. Copy control is a sliding pill, not a whole-block button.
-- `/agents` Chinese step 1 shows the WorkBuddy SkillHub search screenshot (搜「华明」点 +). Other locales stay prompt-only.
-- `/agents` install prompt points at skillhub.cn `@indiv-erict16/huaming-oltc-selector` (`https://skillhub.cn/install/skillhub.md`).
+- `/agents` Chinese step 1 shows the WorkBuddy SkillHub search screenshot. Other locales stay prompt-only.
+- `/agents` install prompt points at skillhub.cn (`https://skillhub.cn/install/skillhub.md`).
 - `/agents` extra cases drop the why lines under the type chips (CZIII / three-phase vacuum ceiling).
 - `/agents` second `+` disclosure (collapsed): 更多选型案例. Dry-type 33/0.4 kV → `3xCZI-500/40.5-9`; 350 MVA star-point → `3xSHZVI-2400/72.5B-12233W`. Transformer data only, no customer names.
-- `/agents` install prompt temporarily points at 讯飞 Astron SkillHub (`global/huaming-oltc-selector`) because skillhub.cn is still in review.
-- 1.2.6: agent skill leaves this repo. CLI version is `pack-cli.mjs` `VERSION` (1.2.6). Skill lives in `erict16/huaming-oltc-selector` and pins `npx -y oltc-selector@1.2.6` (no `@latest`, no Vercel link, no `npm i -g`) so SkillHub review can reproduce. `/agents` zip points at that GitHub repo.
-- 1.2.5 fixes: octc no longer derives 17 positions from the oltc ±8 parser default when --contact defines the steps (only explicit --pm derives). CLI --k default is now 1.0, matching the web first paint (was 1.2), and the capacity path echoes k/step-pct when silent. Assumptions echo also covers phases. Skill rule 7 reworded: no 假定 block only means watched inputs were explicit, not that everything is confirmed; missing current/voltage still asks before running, other gaps may run but must be relayed. brochure-check adds CZ (3× I only, never CZIII). Reason strings round the duty current (no more 174.954…). pack-cli reads the version from the skill manifest so npm and skill share one number. Synced to grok-skills, ~/.grok, Desktop, and the standalone huaming-oltc-selector repo.
-- CLI echoes silent defaults: every run ends with a 假定 block (conn / reg / steps / medium / mount, octc shows positions + wiring + mount), defaulted values marked （默认）; block disappears when all watched inputs are explicit. `--json` carries the same as `assumptions`. npm `oltc-selector@1.2.0`. Skills bumped to 1.2.4 with a relay-the-assumptions rule, the new HM icon, and display name 华明分接开关选型助手; published to both SkillHubs (xfyun + skillhub.cn via `scripts/stage-cn.mjs`, which strips the png their package whitelist rejects and adds their slug/displayName/summary frontmatter). /agents install prompt and link now default to skillhub.cn.
+- `/agents` install prompt temporarily points at 讯飞 Astron SkillHub because skillhub.cn is still in review.
+- 1.2.6: agent skill leaves this repo. CLI version is `pack-cli.mjs` `VERSION` (1.2.6). The skill has its own repo and pins `npx -y oltc-selector@1.2.6` (no `@latest`, no Vercel link, no `npm i -g`) so SkillHub review can reproduce. `/agents` zip points at that GitHub repo.
+- 1.2.5 fixes: octc no longer derives 17 positions from the oltc ±8 parser default when --contact defines the steps (only explicit --pm derives). CLI --k default is now 1.0, matching the web first paint (was 1.2), and the capacity path echoes k/step-pct when silent. Assumptions echo also covers phases. Skill rule 7 reworded: no 假定 block only means watched inputs were explicit, not that everything is confirmed; missing current/voltage still asks before running, other gaps may run but must be relayed. brochure-check adds CZ (3× I only, never CZIII). Reason strings round the duty current (no more 174.954…). pack-cli reads the version from the skill manifest so npm and skill share one number. Synced to grok-skills, ~/.grok, Desktop, and the skill's own repo.
+- CLI echoes silent defaults: every run ends with a 假定 block (conn / reg / steps / medium / mount, octc shows positions + wiring + mount), defaulted values marked （默认）; block disappears when all watched inputs are explicit. `--json` carries the same as `assumptions`. npm `oltc-selector@1.2.0`. Skills bumped to 1.2.4 with a relay-the-assumptions rule, a new icon and a new display name; published to both SkillHubs (xfyun + skillhub.cn via `scripts/stage-cn.mjs`, which strips the png their package whitelist rejects and adds their slug/displayName/summary frontmatter). /agents install prompt and link now default to skillhub.cn.
 - /agents polish: 50rem container, copy affordance is a bordered pill with icon, step-1 names ChatGPT, dual-duty example reads as a full sentence. CLI disclosure renamed 想自己跑 CLI？ with an engine-sharing note (same engine as the web app, the skill runs the oltc CLI) and a 240ms reveal animation. Mobile 375px verified.
 - /agents rebuilt as a three-step rail (装 → 发 → 拿型号). Step 1 is assistant-agnostic: the SkillHub install prompt works for WorkBuddy, Claude Code, Cursor alike; zip upload stays as the fallback. The embedded example is now the 一拖二 dual-duty case with both type chips. CLI lives behind a disclosure. Dead guide CSS removed.
 - /agents page widened (38rem → 46rem) and gains a WorkBuddy card: copy the one-line install prompt (SkillHub 对话安装 path, no zip needed) plus a link to the SkillHub detail page. Zip download stays as the any-assistant fallback. Six locales. No workbuddy:// deep link exists; the prompt is the supported one-tap path.
-- Skill ships the Huaming logo as `assets/icon.png` in both variants. pack-skill only LF-normalizes text files now; binary entries stay byte-identical (a PNG through utf8 read would corrupt). Published as `global/huaming-oltc-selector@1.2.3`.
-- Skill SKILL.md rewritten for two audiences: human-readable top (pitch, one in/out example, how to use) above a divider, agent instructions below. Frontmatter trimmed to name/description/allowed-tools/version so the SkillHub page stops rendering metadata as prose. Zero em/en dashes, passes the write-skill punctuation gate (zh + en). /agents guide drops 示例 4. Published as `global/huaming-oltc-selector@1.2.2`.
-- Skill docs now cover the full CLI input surface: `--ust` (step voltage in volts, wins over `--step-pct`), `--mount` (in-tank/on-tank/dry, dry changes the family to CVT), `--oil`/`--vacuum`, `--phases`, with a detailed "optional inputs" section; defaults stated as the web first paint. Published as `global/huaming-oltc-selector@1.2.1`.
-- Skill renamed to `huaming-oltc-selector` (slug freezes at first publish; renamed while still in review). Published to SkillHub as `global/huaming-oltc-selector@1.2.0` (public, pending review). Description rewritten around the real trigger vocabulary: nameplate-in → catalogue-true type out, 一拖二, WSG/CMD, 星点/线端, regulation modes; negative triggers for pricing/docs. WorkBuddy body and brochure-check reference are fully Chinese; international variant mirrors in English.
-- Skill splits into two upload variants: `skills/huaming-oltc-selector` (WorkBuddy SkillHub, Chinese-first) and `skills/huaming-oltc-selector-international` (English-first, OpenSkills/ClawHub-compatible). `npm run pack:skill` builds both zips LF-normalized; tests pin frontmatter, manifest `description`, table sync, and zip freshness. CI runs `npm test` before the Pages build.
+- Skill ships an icon as `assets/icon.png` in both variants. pack-skill only LF-normalizes text files now; binary entries stay byte-identical (a PNG through utf8 read would corrupt).
+- Skill SKILL.md rewritten for two audiences: human-readable top (pitch, one in/out example, how to use) above a divider, agent instructions below. Frontmatter trimmed to name/description/allowed-tools/version so the SkillHub page stops rendering metadata as prose. Zero em/en dashes, passes the write-skill punctuation gate (zh + en). /agents guide drops 示例 4.
+- Skill docs now cover the full CLI input surface: `--ust` (step voltage in volts, wins over `--step-pct`), `--mount` (in-tank/on-tank/dry, dry changes the family to CVT), `--oil`/`--vacuum`, `--phases`, with a detailed "optional inputs" section; defaults stated as the web first paint.
+- Skill renamed (slug freezes at first publish; renamed while still in review). Published to SkillHub as 1.2.0 (public, pending review). Description rewritten around the real trigger vocabulary: nameplate-in → catalogue-true type out, 一拖二, WSG/CMD, 星点/线端, regulation modes; negative triggers for pricing/docs. WorkBuddy body and brochure-check reference are fully Chinese; international variant mirrors in English.
+- Skill splits into two upload variants: one (WorkBuddy SkillHub, Chinese-first) and one (English-first, OpenSkills/ClawHub-compatible). `npm run pack:skill` builds both zips LF-normalized; tests pin frontmatter, manifest `description`, table sync, and zip freshness. CI runs `npm test` before the Pages build.
 - Skill install path is npx-first (`npx -y oltc-selector@latest`), global `npm i -g` optional; notes the same-name package.json shadowing pitfall. Frontmatter declares `allowed-tools: Bash, Read`; manifest adds the plain `description` WorkBuddy requires.
 - npm CLI published as `oltc-selector@1.1.0` under MIT (was 1.0.0 UNLICENSED), matching repo and skill versions.
 - /agents guide: drop the how-the-CLI-picks lines. Add 示例 3 (350 MVA 132 kV star-point → `3xSHZVI-2400/72.5B-12233W`) and 示例 4 (38 off 33 kV station → `CV2III-350D/40.5-10091W`).
-- Skill pack prepped for marketplace upload: MIT license, `manifest.yaml` in the zip, Huaming-branded display name (华明分接开关选型) with vendor scope stated up front.
+- Skill pack prepped for marketplace upload: MIT license, `manifest.yaml` in the zip, a display name with vendor scope stated up front.
 - /agents guide examples are chat cards: 示例 1 on-load and 示例 2 一拖二, with the selected type strings as chips (有载/无载 tagged).
 - Skill pack covers 一拖二 (无载带有载) duties: split into an on-load run and an `--octc` run, brochure-check both type strings. Zip is rebuilt with `npm run pack:skill` and a test keeps it in sync with the source.
 - Home dock: hand selection to an AI assistant (scheme A). Closed state is WorkBuddy + 选型助手. Tutorial at `/agents/` with a downloadable WorkBuddy skill zip (CLI + brochure check, no prices).
 - CLI package `oltc-selector` (`npm i -g oltc-selector`), command `oltc`. Same `selectOltc` engine, no prices. `--octc`, `--structure`, `--series`.
 - WSL/WDL existence uses the 2025 type keys only.
-- 2025 and 2026 OS Excel replay: emitted models must exist; legal sold types stay in the ranked list.
-- Engine drops commercial strings the brochure / 2025 list does not have (combined III-D, CV2-500, compound grade letters, WSL rows missing from the list). CV2/HWV/CV/SV III-D still emit.
+- Engine drops commercial strings the brochure / type list does not have (combined III-D, CV2-500, compound grade letters, WSL rows missing from the list). CV2/HWV/CV/SV III-D still emit.
 
 - More options: 选择器绝缘等级 is now 开关结构 (auto / compound / combined). OCTC keeps 接线方式 only.
 - Safety factor on MVA duty defaults to ×1.0.
@@ -696,7 +736,7 @@ Stress review 2026-10-21 (40k random duties + replay). Each item has a regressio
 - Current field is Imax / 最大通过电流, not Iᵤ.
 - Off-circuit: the tap-winding control becomes wiring II / IV / V / VI / VII / VIII. On-load puts reversing / coarse-fine / linear back. Y/D stays its own field.
 - Default voltage is tap-side rated kV (132 / 110 / 66…). Star 110–330 → switch Um 72.5; line-end keeps winding class. Switch Um stays as a toggle beside it.
-- WSL/WDL: 2025-list contacts (8x7/10x9/5x2/3x2…), series roman VIII/VI/V, Um 252/363. HWDK I / 40.5. CVT 9-position linear.
+- WSL/WDL: type list contacts (8x7/10x9/5x2/3x2…), series roman VIII/VI/V, Um 252/363. HWDK I / 40.5. CVT 9-position linear.
 - Drop the 高一档 badge on alternates (it only appeared on some rows).
 - Custom position count picks a brochure mid; ±N still snaps to Fig. 3-3 preferred mid.
 - Um menu is just `72.5 kV` — no transformer-class parentheses.
@@ -713,7 +753,7 @@ Stress review 2026-10-21 (40k random duties + replay). Each item has a regressio
 - Voltage mode is a small 额定 / Um pill on the field label. Login is Tailwind Plus Sign-in Simple; back sits under the form.
 - Hosted on Vercel (`oltc-selector.vercel.app`) as well as GitHub Pages.
 - 中间位 stays on the form when ±N has only one brochure mid. Lower ± no longer hides it; returning to ±8 still offers 3 and 1.
-- CZ dry primary is `3xCZI-…` (2025 list / 2026 OS). Do not invent `CZIII`.
+- CZ dry primary is `3xCZI-…` (type list). Do not invent `CZIII`.
 - Um dropdown: drop 35 / 69; labels show transformer class (`72.5 kV（66 kV）`).
 - More-options lead: 调压绕组, not 级间绝缘.
 - Field label: 设备最高电压 Um (highest voltage for equipment).
@@ -737,7 +777,6 @@ Workbench after 1.0.0: oil vs vacuum, a spec plate, and the layout Eric actually
 
 ### Replay
 
-- 2026 sold OS extract and replay vs min-adequate select. Numbers in `docs/replay/2026-os-replay.md`.
 
 ### UI
 
@@ -764,7 +803,6 @@ Shipped the selector people can actually use for a first type.
 
 ### Replay
 
-- Replayed against past quoted orders.
 - 84 replay rows, 0 fail. 17 closed skips (MDU-only, CV2-500, under-duty, multi-QS).
 
 ### UI
