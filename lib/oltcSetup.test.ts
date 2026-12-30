@@ -20,7 +20,7 @@ describe("oltc-mcp setup (#149)", () => {
       const p = planSetup(agent, dir);
       const all = [...p.steps.flatMap((s) => s.args), ...(p.manual ?? [])].join(" ");
       expect(all).not.toMatch(/github|erict16/);
-      expect(all).toContain(dir);
+      expect(all.replaceAll("\\", "/")).toContain(dir.replaceAll("\\", "/"));
       expect(p.after.join(" ")).toMatch(/new chat/);
     }
   });

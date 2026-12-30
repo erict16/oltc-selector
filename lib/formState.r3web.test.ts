@@ -38,13 +38,13 @@ function web(f: FormState): Pick1 {
 }
 
 const T01 = "10 MVA, 33/11.5 kV, Dyn11, ±8x1.25% coarse/fine, tappings on HV delta; HV LI170/AC70";
-const Q14 = "20 MVA, 23±8x1.25%/10.5 kV, YNd11; oil CM quoted";
+const Q14 = "20 MVA, 23±8x1.25%/10.5 kV, YNd11; oil CM asked for";
 const Q07 = "150 MVA, 132/33 kV, YNd11, ±8x1.25%";
 const A11 = "63 MVA, 115 kV, YNd11yn12, ±9x1.78%, I 316.3 / Imax 376.54 A, Ust 1181.83 V";
 const T06 =
   "220 MVA, 132/11 kV, ±9x1.25%, regulation at the end of the delta winding; across tap AC80/LI320; Imax 626.01 A";
 const A07 = "80 MVA, 220 kV";
-const B07 = "10 MVA, 20 kV, ±25% ±10 positions, I 166.67 A (= delta phase current) / Imax 222.22 A, Ust 500 V; oil CV bought";
+const B07 = "10 MVA, 20 kV, ±25% ±10 positions, I 166.67 A (= delta phase current) / Imax 222.22 A, Ust 500 V; oil CV asked for";
 
 const expectSame = (w: Pick1, c: Pick1) => {
   expect(w.model).toBe(c.model);

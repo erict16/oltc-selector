@@ -1,3 +1,4 @@
+import { isNetworkLevel } from "./shortCircuit";
 import { applicable, distances, statedWithstands, type WithstandArgs } from "./insulationReview";
 import { earthRequirement } from "./insulationRules";
 import { cliErrorLines } from "./cliErrorsZh";
@@ -26,6 +27,7 @@ import {
   parseTenderLine,
   tenderLineSettings,
   type TenderLine,
+  type SpecialDuty,
 } from "./nameplate";
 import { commercialTypeExists } from "./typeExists";
 import { minFamilyEarthUm } from "./catalog";
@@ -90,6 +92,10 @@ export type CliArgs = WithstandArgs & {
   regulates?: RegulatedSide;
   /** OS / maker Imax on the --mva path (--os-imax, or --imax beside --mva). */
   osImax?: number;
+  /** --sc-ka / --sc-s / --sc-peak: short-circuit current through the switch. */
+  scKa?: number;
+  scS?: number;
+  scPeak?: number;
   /** --grade: a selector grade picked by hand. */
   grade?: "B" | "C" | "D" | "DE";
   /** Mid positions of the W/G diagram (--mid, or the +a/−b geometry). */
@@ -160,7 +166,7 @@ const DISTANCE_FLAGS: Record<string, "a1Li" | "a1Ac" | "bLi" | "bAc" | "c1Li" | 
 /** Every flag the parser reads, for "did you mean" (and the MCP parameter check). */
 export const KNOWN_FLAGS = [
   "--help", "--version", "--json", "--lang", "--naming", "--no-update-check", "--tertiary-loaded", "--octc", "--oil",
-  "--vacuum", "--iu", "--imax", "--os-imax", "--market", "--across-li", "--across-ac",
+  "--vacuum", "--iu", "--imax", "--os-imax", "--sc-ka", "--sc-s", "--sc-peak", "--market", "--across-li", "--across-ac",
   "--b-li", "--b-ac", "--a1-li", "--a1-ac", "--c1-li", "--c1-ac", "--c2-li", "--c2-ac", "--grade",
   "--mva", "--kv", "--um", "--ust", "--step-pct", "--k", "--basis", "--conn", "--connection",
   "--kind", "--auto", "--tap", "--winding", "--hv", "--mv", "--earth-um", "--earth-li", "--earth-ac", "--reg",
@@ -344,6 +350,14 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
       out.given.add("osImax");
       const [v, n] = take(i, a);
       out.osImax = num(v, a);
+      i = n;
+      continue;
+    }
+    if (a === "--sc-ka" || a === "--sc-s" || a === "--sc-peak") {
+      const key = a === "--sc-ka" ? "scKa" : a === "--sc-s" ? "scS" : "scPeak";
+      out.given.add(key);
+      const [v, n] = take(i, a);
+      out[key] = num(v, a);
       i = n;
       continue;
     }
@@ -692,7 +706,7 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
 
 /**
  * A stated +a/−b (--range or --line). 2026-11-04: an uneven W/G range takes
- * the Fig. 3-3 row the maker sold (+4/−12 → ±8, 10193W; +7/−10 → 10181W) and
+ * the Fig. 3-3 row in the catalogue (+4/−12 → ±8, 10193W; +7/−10 → 10181W) and
  * keeps the real minus steps for the lowest-tap current, also when --pm or
  * --pos picks the diagram. It used to become linear S + 1 positions (17
  * positions put CV2 out of reach) or, beside --pm, size with −8 instead of −12.
@@ -702,7 +716,7 @@ function applyRange(out: CliArgs, plus: number, minus: number): void {
   out.given.add("range");
   out.range = { plus, minus };
   if (plus !== minus && !out.given.has("minus")) out.minus = minus;
-  // Uneven S ≤ 9 was sold linear (+2/−6 → 10090) unless --reg says otherwise.
+  // Uneven S ≤ 9 is linear (+2/−6 → 10090) unless --reg says otherwise.
   if (!out.given.has("reg") && defaultRegulationForRange(plus, minus)) out.reg = "linear";
   if (out.given.has("pm") || out.given.has("positions")) return;
   if (plus === minus) {
@@ -839,6 +853,10 @@ Flags:
                      Beside --mva, --imax means --os-imax.
   --os-imax A        Capacity path: the OS / maker Imax at the lowest tap.
                      Replaces the full-range current, floored at rated I.
+  --sc-ka kA --sc-s s --sc-peak kA
+                     Short-circuit current through the switch (In / Zk at the
+                     same tap, rms), its duration (3 s unless given) and peak.
+                     Not the network fault level.
   --line "text"      (also --nameplate) Tender line: MVA, kV ratio with ±N×x%, vector group.
                      Reads autotransformer from YNa0 / auto / OSFPSZ, delta
                      line end from D, star neutral from Y (asked in 假定).
@@ -898,16 +916,16 @@ Flags:
   --reg W|G|0        Reversing / coarse-fine / linear. Default W.
   --pm N             ± steps. Default 8.
   --range +a/-b[xs%] Tap range, e.g. +4/-12x1.25% or ±8x1.25%. W/G takes the Fig. 3-3
-                     row the maker sells (+4/-12 → 10193W); the lowest tap uses −b.
+                     row (+4/-12 → 10193W); the lowest tap uses −b.
   --minus N          Minus steps for the lowest-tap current (beside --pm/--pos).
   --mid 1|3          Mid positions of the W/G diagram, when Fig. 3-3 has the pair.
   --pos, --positions Linear / OCTC positions.
   --octc             Off-circuit (无载). Default on-load. (--duty octc|oltc is the same.)
   --structure        auto|combined|compound|cage|drum  (组合式/复合式/笼式/鼓式)
   --series           II|IV|V|VI|VII|VIII  OCTC wiring. Default auto is linear IV (Y and D).
-  --mount            in-tank|on-tank|dry|reactor. Default in-tank. Reactor is oil (HWDK),
+  --mount            in-tank|on-tank|dry|reactor. Default in-tank. Reactor is HWDK (vacuum),
                      up to Um 72.5 kV. A higher shunt reactor: leave --mount out,
-                     Mvar as --mva, --tap neutral (sold with SHZV / CM).
+                     Mvar as --mva, --tap neutral (takes SHZV / CM).
   --oil / --vacuum   Switching medium. Default vacuum (on-load).
   --contact          OCTC contact e.g. 6x5.
   --phases           I|II|III. Default III.
@@ -1119,8 +1137,8 @@ function checkConflicts(args: CliArgs): void {
   if (g("medium") && args.oil && args.mount === "dry_type") {
     throw new CliError("--oil does not apply with --mount dry");
   }
-  if (g("medium") && args.vacuum && args.mount === "reactor") {
-    throw new CliError("--vacuum does not apply with --mount reactor (the reactor switch is oil)");
+  if (g("medium") && args.oil && args.mount === "reactor") {
+    throw new CliError("--oil does not apply with --mount reactor (the reactor switch is vacuum)");
   }
   // Both typed: a tap point that --line read does not make a typed --conn an error.
   if (args.typed?.has("--conn") && args.typed.has("--tap") && args.conn === "D" && args.tap === "neutral") {
@@ -1154,7 +1172,7 @@ function checkConflicts(args: CliArgs): void {
   }
   if (g("pm") && g("positions") && args.pm != null && args.positions != null) {
     // W/G: ±N has a mid-1 and a mid-3 diagram (±9 is 19 or 21 positions), and
-    // ±7 G is sold on 17. Any of them agrees.
+    // ±7 G is built on 17. Any of them agrees.
     const wg = () =>
       plusMinusFromPositions(args.positions!, args.reg) === args.pm ||
       ([1, 3] as const).some(
@@ -1174,7 +1192,7 @@ function checkConflicts(args: CliArgs): void {
 export function cliToSelectInput(args: CliArgs): SelectInput {
   checkConflicts(args);
   const dutyKind: DutyKind = args.octc ? "octc" : "oltc";
-  const oil = args.octc || args.oil || !args.vacuum || args.mount === "reactor";
+  const oil = args.octc || (args.mount !== "reactor" && (args.oil || !args.vacuum));
   const medium: SwitchingMedium = args.mount === "dry_type"
     ? "dry"
     : oil
@@ -1191,6 +1209,9 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
   }
   if (args.osImax != null && args.mva == null) {
     throw new CliError("--os-imax needs --mva/--kv; on the --iu path give the current as --iu");
+  }
+  if (args.scS != null && args.scKa == null) {
+    throw new CliError("--sc-s is the duration of --sc-ka: give the current too");
   }
   if (args.k != null && args.k < 1) {
     throw new CliError("--k must be ≥ 1");
@@ -1243,17 +1264,24 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     ...(args.kind === "auto" ? { transformerKind: "auto" as const } : {}),
     ...(duty?.combinedOnly ? { combinedOnly: true } : {}),
     // An autotransformer's neutral sits in the HV winding: its class counts
-    // for the 330 kV grade step (2026-12-21: every auto neutral sold on
-    // 330–500 kV took C or D). Junction and MV-line taps have no such winding.
+    // for the 330 kV grade step (2026-12-21: auto neutrals on
+    // 330–500 kV take C or D). Junction and MV-line taps have no such winding.
     ...(duty?.ok && (args.kind !== "auto" || cliTapPoint(args) === "neutral") ? { tapWindingKv: duty.umSystemKv } : {}),
+    // Current and Um name no winding, yet a switch insulated for 252 kV sits on
+    // one of 220 kV or above. The page fills that in, so both pick the same type.
+    ...(!duty && args.kind !== "auto" && !args.octc && WINDING_OF_UM[um] ? { tapWindingKv: WINDING_OF_UM[um] } : {}),
     ...(duty?.ok && args.kind === "auto" ? { autoHvKv: duty.umSystemKv } : {}),
-    // 2026-11-04 r3 ORDERS-11: buyer practice on the grade (TR 72.5C neutrals).
+    // 2026-11-04 r3 ORDERS-11: country practice on the grade (TR 72.5C neutrals).
     throughCurrentA: iu,
     umKv: um,
     stepVoltageV: ust,
     regulation: args.octc ? "linear" : args.reg,
     selectorSize: args.grade ?? "auto",
     ...statedWithstands(args),
+    // A network fault level says nothing of the switch: it is asked about, never sized on.
+    ...((args.scKa || args.scPeak) && !isNetworkLevel(iu, args.scKa, args.scPeak)
+      ? { shortKa: args.scKa, shortS: args.scS, shortPeakKa: args.scPeak }
+      : {}),
     preferStructure: args.structure,
     mdu: "none",
   };
@@ -1378,7 +1406,7 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
     items.push(
       args.given.has("stepPct") ? `每级 ${args.stepPct}%` : "每级 1.25%（默认）",
     );
-    // 2026-11-04: +4/−12 sold on 17 positions was sized as ±8; say the
+    // 2026-11-04: +4/−12 built on 17 positions was sized as ±8; say the
     // lowest tap assumes a symmetric range when no minus was stated.
     if (!args.given.has("minus") && !args.given.has("range")) {
       items.push(`最低档按 −${cliMinusSteps(args)}（未指定）`);
@@ -1481,7 +1509,7 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
     items.push("Ust 未指定（级电压、级容量未校验）");
   }
   items.push(
-    `${args.oil || !args.vacuum || args.mount === "reactor" ? "油浸" : "真空"}${mark("medium")}`,
+    `${args.mount !== "reactor" && (args.oil || !args.vacuum) ? "油浸" : "真空"}${mark("medium")}`,
   );
   items.push(`${MOUNT_ZH[args.mount]}${mark("mount")}`);
   items.push(phases);
@@ -1680,6 +1708,29 @@ function earthOutOfRange(args: CliArgs): boolean {
  * Notes the CLI adds beside the engine's: a stated Um below the rule, a Um
  * that is not a catalogue class.
  */
+/**
+ * What special duties need beside the ratings. The type is sized on the figures given; these
+ * say what those figures have to be.
+ */
+const SPECIAL_DUTY_NOTE: Record<SpecialDuty, [string, string]> = {
+  furnace: [
+    "Furnace duty: overload may reach 2.5 times the rating. Select on the real maximum current and use at most 80 % of the permissible step voltage; send the wiring diagram and nameplate to the factory.",
+    "电炉变过载可达额定的 2.5 倍，请按实际最大电流选，级电压不超过允许值的 80%，并把接线图和铭牌发给厂家。",
+  ],
+  rectifier: [
+    "Non-sinusoidal current is harder to interrupt. Send the current waveform, the overload and the number of operations a year to the factory.",
+    "含谐波的电流更难开断，请把电流波形、过载情况和每年操作次数发给厂家核对。",
+  ],
+  ester: [
+    "Ester liquid: approved for CV2, CM2, SHZV and SHZVG only, in sealed transformers. State the liquid in the order.",
+    "酯类绝缘油只认可 CV2、CM2、SHZV、SHZVG，且变压器须为密封式，订货时请注明油品。",
+  ],
+  cold: [
+    "Below −25 °C the standard switch and drive do not apply. State the lowest temperature in the order.",
+    "低于 −25 ℃ 超出标准开关和电动机构的使用范围，订货时请写明最低温度。",
+  ],
+};
+
 function cliNotes(
   args: CliArgs | undefined,
   input: SelectInput,
@@ -1694,6 +1745,11 @@ function cliNotes(
     notes.push(en
       ? `${unused} does not apply to this phase or regulation arrangement and was not checked. Verify the winding diagram.`
       : `当前相数或调压方式不适用 ${unused}，未校验这些耐压值，请核对绕组接线图。`);
+  }
+  for (const k of args.line?.specialDuty ?? []) {
+    // Ester approval covers oil-immersed vacuum types only; a dry unit has no oil.
+    if ((k === "ester" || k === "cold") && input.mounting === "dry_type") continue;
+    notes.push(SPECIAL_DUTY_NOTE[k][en ? 0 : 1]);
   }
   if (args.bankPhases) {
     notes.push(en
@@ -1763,13 +1819,19 @@ export function unitMvaClash(args: CliArgs): { zh: string; en: string } | null {
   };
 }
 
+/** Lowest rated winding voltage a switch of this Um class is used on, kV. */
+const WINDING_OF_UM: Record<number, number> = { 252: 220, 300: 275, 363: 330 };
+
+/** The line names a furnace: its largest current is well above the rated one. */
+export const knownOverload = (args: CliArgs): boolean => !!args.line?.specialDuty?.includes("furnace");
+
 /** A stated current or step voltage far off the calculated one holds the type, as on the page (#169). */
 function selectUnlessHeld(input: SelectInput, args?: CliArgs): SelectOutput & { held?: true } {
   const why = args && (tertiaryNeedsCurrent(args) ? TERTIARY_NOTE : unitMvaClash(args));
   if (why) return { ok: false, held: true, results: [], errorsEn: [why.en], errorsZh: [why.zh] };
   if (args && !args.octc && args.mva && (args.osImax || args.ust)) {
     const base = cliDuty({ ...args, osImax: undefined, ust: undefined });
-    if (base?.ok && conflictingDuty(base, args.osImax, args.ust, args.given.has("stepPct"), args.kind === "auto")) {
+    if (base?.ok && conflictingDuty(base, args.osImax, args.ust, args.given.has("stepPct"), args.kind === "auto", knownOverload(args))) {
       const note = conflictNote(base, args.osImax, args.ust);
       return { ok: false, held: true, results: [], errorsEn: [note.en], errorsZh: [note.zh] };
     }
@@ -1887,7 +1949,7 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
     version: APP_VERSION,
     model: primary ? nm(primary.model) : null,
     naming,
-    // Both names, always: an indirect export job still uses the domestic one,
+    // Both names, always: an export job may still use the domestic one,
     // so the reader picks (2026-12-11 Eric). modelDomestic is null for a
     // family with one name.
     ...(primary ? bothNames(primary.model) : { modelExport: null, modelDomestic: null }),

@@ -19,7 +19,7 @@ const oil = {
 export const QUOTE_PROMOTED: ReplayCase[] = [
   {
     id: "Q064",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     note: "Dry 3×CZI. Engine #1 is 3xCZI (no CZIII list row).",
     input: {
@@ -41,7 +41,7 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q065",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     note: "Dry 3×CZI 9-pos.",
     input: {
@@ -61,7 +61,7 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q066",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "No WSL row at 40.5 for 800D. WSG at the duty Um is #1; WSL @72.5 is not a Um twin on OCTC.",
     input: {
@@ -78,9 +78,9 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q067",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "3× locked; III SHZV-1000 is min-adequate #1.",
+    note: "3× asked for; III SHZV-1000 is min-adequate #1.",
     input: {
       ...vac,
       connection: "Y",
@@ -95,7 +95,7 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q068",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     note: "Same 3× lock as 3130.",
     input: {
@@ -112,7 +112,7 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q069",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     note: "Printed I=500. Oil SV lock; vacuum min-adequate is CV2-600.",
     input: {
@@ -128,9 +128,9 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q070",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "Printed I=600. Buyer locked SHZV; CV2-600 is min-adequate.",
+    note: "Printed I=600. Asked for SHZV; CV2-600 is min-adequate.",
     input: {
       ...vac,
       connection: "Y",
@@ -145,9 +145,9 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q071",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "Printed I=600. Buyer locked SHZV; CV2-600 is min-adequate.",
+    note: "Printed I=600. Asked for SHZV; CV2-600 is min-adequate.",
     input: {
       ...vac,
       connection: "Y",
@@ -162,7 +162,7 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q072",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     note: "Printed I=500 oil SV.",
     input: {
@@ -178,7 +178,7 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q073",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     note: "Printed I=350 oil CV; vacuum would pick CV2.",
     input: {
@@ -194,7 +194,7 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q074",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "Printed I=1000, Ust=4000, 9 pos linear-ish 10091W ±4.",
     input: {
@@ -211,7 +211,7 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q075",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "Printed I=1000. Do not invent kV; table Um=72.5.",
     input: {
@@ -228,7 +228,7 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q076",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "Printed I=350.",
     input: {
@@ -244,9 +244,9 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q077",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
-    note: "Printed I=500 / 126. Buyer locked CM2; CV2-600 is min-adequate.",
+    note: "Printed I=500 / 126. Asked for CM2; CV2-600 is min-adequate.",
     input: {
       ...vac,
       connection: "Y",
@@ -261,7 +261,7 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q078",
-    source: "quote",
+    source: "case",
     tag: "min-adequate",
     note: "Printed I=600.",
     input: {
@@ -277,7 +277,7 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q079",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     match: "family-i-um",
     note: "10181W not a brochure code. Family/I/Um must still be eligible.",
@@ -295,7 +295,7 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q080",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     match: "family-i-um",
     note: "10192G not a brochure code.",
@@ -313,7 +313,7 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q081",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     match: "family-i-um",
     note: "10213G not a brochure code.",
@@ -331,7 +331,7 @@ export const QUOTE_PROMOTED: ReplayCase[] = [
   },
   {
     id: "Q082",
-    source: "quote",
+    source: "case",
     tag: "customer-specified",
     match: "family-i-um",
     note: "10181W not a brochure code.",

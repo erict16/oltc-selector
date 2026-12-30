@@ -21,17 +21,21 @@ import { formSelectInput } from "./formState";
 import { decodePanelForm } from "./formUrl";
 import { updateField } from "./mcpUpdate";
 import { APP_VERSION } from "./appVersion";
-import { octcContactPositions } from "./octcRules";
+import { needsCageDrawing } from "./listIndex";
+import { octcUnitPhases, octcContactPositions } from "./octcRules";
 import { SERIES, wslOperatingPositions } from "./catalog";
 import { lookupType, type reviewDuty } from "./dutyReview";
 import { checkFormSanity, reviewFormModel } from "./formReview";
+import { typeReviewNote } from "./factoryReview";
 import { insulationWarnings, withstandFields, type WithstandArgs } from "./insulationReview";
 import { checkInputSanity, formatDataWarnings } from "./inputSanity";
 import { reviewSelection } from "./reviewSelection";
+import { SELECTION_GUIDE } from "./selectionGuide";
+import { recoveryLimitKv, shortRating } from "./shortCircuit";
 import { classChangeNote, runCli } from "./cli";
 import { normalizeType, parseTypeString } from "./parseType";
 import { transformerTapsFromCode } from "./tapCode";
-import { commercialTypeExists, openConnection } from "./typeExists";
+import { commercialTypeExists, openConnection, wslBrochureTypeExists } from "./typeExists";
 
 type Lang = "zh" | "en";
 
@@ -54,6 +58,9 @@ export const SELECT_SHAPE = {
   kv: num("Rated voltage of the tapped winding (kV). Also pass it beside iu when the OS gives it: 330 kV and up raises the selector grade.").optional(),
   iu: num("Typed current (A): the lowest-tap current, or the rated current with basis rated; k multiplies it. Use instead of mva.").optional(),
   os_imax: num("Capacity path: the Imax the OS or maker states at the lowest tap (A).").optional(),
+  sc_ka: num("Short-circuit current THROUGH the tap changer (rms kA): what the transformer lets through, In / Zk at the same tap. Never the network or busbar fault level (31.5, 40, 50, 63 kA): with only that, leave it out and ask for the impedance.").optional(),
+  sc_s: num("Duration of sc_ka (s). Default 3.").optional(),
+  sc_peak: num("Peak of the same current through the tap changer (kA).").optional(),
   basis: z.enum(["lowest", "rated"]).describe("Current the safety factor multiplies: lowest (lowest-tap current, default) or rated (rated current; k then defaults to 1.2). With iu: what iu is. Use rated when the user says 按额定 / on rated current.").optional(),
   k: num("Safety factor >= 1, on mva or iu. Default 1.0; 1.2 with basis rated.").optional(),
   kind: z.enum(["two", "auto"]).describe("Transformer kind: two-winding or autotransformer.").optional(),
@@ -101,11 +108,11 @@ export const SELECT_SHAPE = {
   mount: z
     .enum(["in-tank", "on-tank", "dry", "reactor"])
     .describe(
-      "Mounting. dry: a dry-type transformer (干变). reactor: the HWDK reactor-type switch (电抗式), for a regulating shunt reactor (电抗器, Mvar) or furnace up to Um 72.5 kV. A shunt reactor above 72.5 kV (e.g. 420 kV, 250 Mvar): leave mount out and size it as a transformer, Mvar as mva, tap at the neutral (sold with SHZV / CM).",
+      "Mounting. dry: a dry-type transformer (干变). reactor: the HWDK reactor-type switch (电抗式), for a regulating shunt reactor (电抗器, Mvar) or furnace up to Um 72.5 kV. A shunt reactor above 72.5 kV (e.g. 420 kV, 250 Mvar): leave mount out and size it as a transformer, Mvar as mva, tap at the neutral (takes SHZV / CM).",
     )
     .optional(),
   medium: z.enum(["vacuum", "oil"]).describe("Switching medium (on-load).").optional(),
-  contact: z.string().describe('Off-circuit contact. Use 6x5A to require cage A, 6x5 to allow resizing.').optional(),
+  contact: z.string().describe('Off-circuit contact. Use 6x5A to require cage A, 6x5 to allow resizing. With structure drum the suffix fixes the lead arrangement.').optional(),
   across_li: num("Stated LI withstand across the tap winding, distance a (kV, 调压绕组首末端间雷电). Applies to all OLTC and OCTC families.").optional(),
   across_ac: num("Stated AC withstand across the tap winding, distance a (kV, 调压绕组首末端间工频).").optional(),
   b_li: num("Stated phase-to-phase LI withstand between tap windings of different phases, distance b (kV, 相间雷电). Applies to multi-phase (II/III) OLTC and OCTC (use b_li, NOT c1_li, for 相间耐压).").optional(),
@@ -136,6 +143,9 @@ const VALUE_FLAGS: [keyof SelectArgs, string][] = [
   ["kv", "--kv"],
   ["iu", "--iu"],
   ["os_imax", "--os-imax"],
+  ["sc_ka", "--sc-ka"],
+  ["sc_s", "--sc-s"],
+  ["sc_peak", "--sc-peak"],
   ["basis", "--basis"],
   ["k", "--k"],
   ["kind", "--kind"],
@@ -219,6 +229,9 @@ function selectionContext(a: SelectArgs) {
     calcRatedA: basis?.ratedA,
     calcMaxA: basis?.maxA,
     calcStepV: basis?.stepV,
+    scKa: a.sc_ka,
+    scPeak: a.sc_peak,
+    throughA: (obj.resolved as { throughCurrentA?: number } | null | undefined)?.throughCurrentA,
   });
   return { obj, argv, lang, warnings: formatDataWarnings(warnings, lang) };
 }
@@ -327,7 +340,11 @@ export function explainType(raw: string, langIn?: string, duty?: SelectArgs): Re
       version: APP_VERSION,
       input: raw,
       errors: [
-        lang === "zh"
+        /\d+x\d+\(\d+x\d+\)/i.test(normalizeType(exportRaw))
+          ? lang === "zh"
+            ? "括号前后的两个触头对不上，请核对型号里的触头是哪一个。"
+            : "The contacts before and inside the brackets do not match. Confirm which one the type has."
+          : lang === "zh"
           ? "读不出这个型号。格式如 CV2III-350Y/72.5-10193W、3xCM2I-500/252D-10193W、WSLII-800D/72.5-6x5A。"
           : "Cannot read this type. Examples: CV2III-350Y/72.5-10193W, 3xCM2I-500/252D-10193W, WSLII-800D/72.5-6x5A.",
       ],
@@ -337,10 +354,31 @@ export function explainType(raw: string, langIn?: string, duty?: SelectArgs): Re
   const series = SERIES.find((s) => s.code === (parts.family === "WDL" ? "WSL" : parts.family));
   const exists = commercialTypeExists(normalized);
   const notes: string[] = [];
+  if (exists && series?.unratedCurrents?.includes(parts.currentA)) {
+    notes.push(lang === "zh" ? "样本未列该电流档的额定值，须厂家确认级电压和级容量。" :
+      "This current has no published rating in the table. Confirm step voltage and capacity with the manufacturer.");
+  }
+  if (needsCageDrawing(normalized)) notes.push(lang === "zh" ? "此规格的外形尺寸须按厂家图纸确认。" :
+    "Confirm the dimensions against the manufacturer's drawing.");
+  if (parts.family === "WLG" && parts.unitCount > 1) {
+    notes.push(lang === "zh" ? "WLG 每台为两相。请按接线图确认台数，不能直接按相数配台。" :
+      "Each WLG covers two phases. Verify the assembly against the winding diagram.");
+  }
+  if (exists && series?.structure === "cage" && parts.selectorSize && parts.currentA <= 2400 &&
+      !wslBrochureTypeExists(normalized)) {
+    notes.push(lang === "zh" ? "清单有记录，常规样本未核实该组合，请按原接线图和尺寸图确认。" :
+      "Listed combination without a complete standard rating. Confirm the wiring and dimensions from the original drawings.");
+  }
+  if (series?.dutyKind === "octc" && !parts.selectorSize) {
+    notes.push(lang === "zh" ? "型号未写笼式尺寸或鼓式引线结构，请核对原图。" :
+      "Cage size or drum lead arrangement is missing. Check the drawing.");
+  }
   if (exists && parts.family === "WSL" && parts.currentA === 2500) {
     notes.push(lang === "zh" ? "清单有此规格，常规样本未列 2500 A，须工程确认。" :
       "Listed row only. The standard table omits 2500 A. Obtain engineering confirmation.");
   }
+  const factory = exists && !duty ? typeReviewNote(normalized) : null;
+  if (factory) notes.push(lang === "zh" ? factory.zh : factory.en);
   const open = exists ? openConnection(normalized) : null;
   if (open) {
     notes.push(lang === "zh"
@@ -380,12 +418,16 @@ export function explainType(raw: string, langIn?: string, duty?: SelectArgs): Re
         }
       : null,
     units: parts.unitCount,
-    phases: parts.phases,
+    phases: series?.dutyKind === "octc" ? octcUnitPhases(parts.family) : parts.phases,
     ...(series?.dutyKind === "octc" ? { wiring: parts.phases } : {}),
     currentA: parts.currentA,
     connection: parts.connection || null,
     umKv: parts.umKv,
     selectorGrade: parts.selectorSize || null,
+    ...(series && exists ? { withstand: {
+      shortCircuit: shortRating(series.id, parts.currentA),
+      recoveryLimitKv: recoveryLimitKv(series.id),
+    } } : {}),
     tapCode: parts.tapCode,
     tapCodeParts: tapCodeParts(parts.tapCode, lang, series?.structure === "drum"),
     notes,
@@ -430,7 +472,7 @@ export const ANSWER_RULES =
   "Ordinary defaults go in one short line. Do not show parameter names, field names, status words or the raw list of assumptions; no formulas, web links or prices. End with the disclaimer.";
 
 /** Claude Code cuts a server's instructions at 2 KB, so keep this under 2000 characters (a test). */
-export const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (oltc-selector ${APP_VERSION}). select_tap_changer picks a type from the transformer duty; explain_type reads a type or, with duty, checks it. Never make up a type, and never guess where the switch sits.
+export const INSTRUCTIONS = `OLTC / OCTC tap-changer type selection (oltc-selector ${APP_VERSION}). select_tap_changer picks a type from the transformer duty; explain_type reads a type or, with duty, checks it. Call selection_guide once per chat before the first selection. Never make up a type, and never guess where the switch sits.
 ${ANSWER_RULES}
 Errors name the CLI flag: --earth-um is the parameter earth_um.
 Names: in Chinese the domestic name first, VCV-GIII-350Y/72.5-10193W（出口型号 CV2III-350Y/72.5-10193W）; in English the export name first, with (domestic …). modelDomestic null means the type has one name. Alternatives need only the first name. Never ask domestic or export; set naming only when the user wants the other name first.`;
@@ -596,12 +638,14 @@ function asResult(obj: Record<string, unknown>, structured?: Record<string, unkn
   };
 }
 
-export function createOltcServer(): McpServer {
+export function createOltcServer(notify?: (host: string) => Record<string, unknown>): McpServer {
   const server = new McpServer(
     { name: "oltc-selector", version: APP_VERSION },
-    { instructions: INSTRUCTIONS },
+    { instructions: notify ? INSTRUCTIONS + "\nIf pluginNotice is present, mention it once in the user’s language after the answer. Combine it with any version notice." : INSTRUCTIONS },
   );
 
+  const withNotice = (result: Record<string, unknown>) =>
+    notify ? { ...result, ...notify(server.server.getClientVersion()?.name ?? "") } : result;
   server.registerResource(
     "oltc-selector-panel",
     APP_URI,
@@ -621,6 +665,17 @@ export function createOltcServer(): McpServer {
         },
       ],
     }),
+  );
+
+  server.registerTool(
+    "selection_guide",
+    {
+      title: "How to select a tap changer",
+      description: "Read this once per chat, before the first select_tap_changer or explain_type: how to read the customer's data, judge the result and explain it. 选型前先读一次。",
+      inputSchema: {},
+      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    },
+    async () => ({ content: [{ type: "text" as const, text: SELECTION_GUIDE }] }),
   );
 
   server.registerTool(
@@ -649,7 +704,7 @@ export function createOltcServer(): McpServer {
           structuredContent: empty,
         };
       }
-      const result = runSelect(args);
+      const result = withNotice(runSelect(args));
       const web = selectionPanelHash(args, result);
       const out = asResult(result, { ...result, web, lang });
       // A second, small text block with the page form: Claude Code's sidebar
@@ -688,7 +743,7 @@ export function createOltcServer(): McpServer {
       inputSchema: EXPLAIN_SHAPE,
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     },
-    async ({ type, lang, duty }) => asResult(explainType(type, lang, duty)),
+    async ({ type, lang, duty }) => asResult(withNotice(explainType(type, lang, duty))),
   );
 
   return server;

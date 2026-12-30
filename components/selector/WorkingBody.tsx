@@ -1,46 +1,41 @@
 "use client";
 
 import { chain, tex } from "@/lib/workingMath";
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
 import type { Lang } from "@/lib/i18n";
 import { WORKING_WORDS, stepName } from "@/lib/i18nWorking";
 import type { FormulaStep } from "@/lib/working";
 import { cx } from "./fields";
 
-/** A chain that breaks onto a second line gets more room around it. */
-function Eq({ html }: { html: string }) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [wrapped, setWrapped] = useState(false);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const check = () => {
-      // A variable-flux substitution can be wider than a whole phone.
-      // Fit the longest indivisible term, leaving shorter chains at full size.
-      const math = el.querySelector<HTMLElement>(".katex");
-      if (!math || !el.clientWidth) return;
-      const parts = [...math.querySelectorAll<HTMLElement>(".katex-html > .base")];
-      const style = getComputedStyle(el);
-      const room = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      math.style.removeProperty("font-size");
-      const widest = Math.max(0, ...parts.map((b) => b.getBoundingClientRect().width));
-      if (widest > room && room > 1) {
-        math.style.fontSize = parseFloat(getComputedStyle(math).fontSize) * (room - 1) / widest + "px";
-      }
-      const r = parts.map((b) => b.getBoundingClientRect());
-      setWrapped(r.length > 1 && r.some((x) => x.top >= r[0]!.bottom - 2));
-    };
-    check();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
-    document.fonts?.addEventListener("loadingdone", check);
-    return () => {
-      ro.disconnect();
-      document.fonts?.removeEventListener("loadingdone", check);
-    };
-  }, [html]);
-  return <div ref={ref} className={cx("wk-eq", wrapped && "is-wrapped")} dangerouslySetInnerHTML={{ __html: html }} />;
+/**
+ * Fits the chains to the column: one wider than a phone gets smaller letters
+ * (by its longest indivisible term), one that breaks onto a second line more
+ * room around it. All are read together, then all written: measured one by one
+ * each forced its own layout, and the first opening dropped frames.
+ */
+function fit(list: HTMLElement) {
+  const eqs = [...list.querySelectorAll<HTMLElement>(".wk-eq")].flatMap((el) => {
+    const math = el.querySelector<HTMLElement>(".katex");
+    return math ? [{ el, math, parts: [...math.querySelectorAll<HTMLElement>(".katex-html > .base")] }] : [];
+  });
+  for (const { math } of eqs) if (math.style.fontSize) math.style.removeProperty("font-size");
+  const boxes = (parts: HTMLElement[]) => parts.map((b) => b.getBoundingClientRect());
+  const read = eqs.map(({ el, math, parts }) => {
+    const style = getComputedStyle(el);
+    const room = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const rects = boxes(parts);
+    const widest = Math.max(0, ...rects.map((r) => r.width));
+    const size = widest > room && room > 1 ? (parseFloat(getComputedStyle(math).fontSize) * (room - 1)) / widest : 0;
+    return { rects, size };
+  });
+  eqs.forEach(({ math }, i) => {
+    if (read[i]!.size) math.style.fontSize = read[i]!.size + "px";
+  });
+  const wrapped = eqs.map(({ parts }, i) => {
+    const r = read[i]!.size ? boxes(parts) : read[i]!.rects;
+    return r.length > 1 && r.some((x) => x.top >= r[0]!.bottom - 2);
+  });
+  eqs.forEach(({ el }, i) => el.classList.toggle("is-wrapped", wrapped[i]));
 }
 
 function tone(share: number | null): string {
@@ -65,8 +60,27 @@ export default function WorkingBody({ lang, steps }: { lang: Lang; steps: Formul
   );
   const le = useMemo(() => tex("\\le"), []);
   const gt = useMemo(() => tex(">"), []);
+  const listRef = useRef<HTMLOListElement | null>(null);
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    fit(list);
+    let width = list.clientWidth;
+    const again = () => fit(list);
+    document.fonts?.addEventListener("loadingdone", again);
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+      if (list.clientWidth === width) return;
+      width = list.clientWidth;
+      again();
+    });
+    ro?.observe(list);
+    return () => {
+      ro?.disconnect();
+      document.fonts?.removeEventListener("loadingdone", again);
+    };
+  }, [html]);
   return (
-    <ol className="wk-steps" translate="no">
+    <ol ref={listRef} className="wk-steps" translate="no">
       {steps.map((s, i) => {
         const h = html[i]!;
         return (
@@ -78,7 +92,7 @@ export default function WorkingBody({ lang, steps }: { lang: Lang; steps: Formul
               <p className="wk-name" translate="yes">
                 {stepName(lang, s)}
               </p>
-              {h.eq ? <Eq html={h.eq} /> : null}
+              {h.eq ? <div className="wk-eq" dangerouslySetInnerHTML={{ __html: h.eq }} /> : null}
               {h.rows ? (
                 <div className="wk-check">
                   {h.rows.map((r, j) => (

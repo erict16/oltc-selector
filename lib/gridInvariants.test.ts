@@ -708,7 +708,7 @@ describe("tender line reader", () => {
 /**
  * 2026-11-04 r3 ENGINE-6: the FALSE_NEGATIVE oracle for OCTC. Auto must not
  * come back empty when the cage or the drum lock finds a type (auto took the
- * duty Um only, and the 2025 list has 5 WSL rows at 40.5).
+ * duty Um only, and the type list has 5 WSL rows at 40.5).
  */
 describe("OCTC auto is never empty where a structure lock finds a type", () => {
   const cases: string[][] = [];

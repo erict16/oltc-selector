@@ -5,7 +5,7 @@
  * transformer kind and where the tap changer sits; the kV on the tapped
  * winding alone is not enough. 2026-10-27: a 225/115/35 kV autotransformer
  * tapped at the series/common junction was sized from 115 kV as
- * CV2III-600D/126. The maker quoted 3×SHZVI-600/252D-10193W: the switch takes
+ * CV2III-600D/126. The right answer is 3×SHZVI-600/252D-10193W: the switch takes
  * the HV system's insulation, and compound types are out.
  */
 import {
@@ -117,10 +117,10 @@ export interface TransformerSpec {
   /** A single test sets a minimum, never evidence for lowering the automatic class. */
   earthFromTests?: "partial" | "derived";
   /**
-   * Max through-current the OS / maker states (A). Russian OS forms stop at
+   * Max through-current the OS / maker states (A). Some OS forms stop at
    * about −5/−6% (maximum-current tapping): 63 MVA 115 kV ±9×1.78% says
-   * 334 A, not the full-range 376.6 A, and the maker sold CVIII-350Y ten
-   * times (2026-11-04 audit D1). Floored at the rated current.
+   * 334 A, not the full-range 376.6 A, and CVIII-350Y is right there
+   * (2026-11-04 audit D1). Floored at the rated current.
    */
   statedMaxA?: number;
   /**
@@ -130,8 +130,8 @@ export interface TransformerSpec {
    */
   statedStepV?: number;
   /**
-   * Buyer's country (ISO code). Neutral insulation follows country
-   * practice, not voltage: Italy buys the line class, Turkey 126 on 220 kV
+   * Country of the installation (ISO code). Neutral insulation follows country
+   * practice, not voltage: Italy takes the line class, Turkey 126 on 220 kV
    * class and above (audit UM-2). Unset = the voltage rule alone.
    */
   market?: string;
@@ -262,8 +262,7 @@ const NEUTRAL_DEFAULT_UM = 72.5;
 
 /**
  * Neutral of a 400 kV-class winding (line class above 363). 2026-11-04
- * audit UM-1: matched-current reference orders took 126 on 11 of 13 rows
- * (mostly European/Turkish practice); 440/500 kV South American practice took 72.5.
+ * audit UM-1: 126 is the usual class; some countries use 72.5 on 440/500 kV.
  */
 const NEUTRAL_400KV_UM = 126;
 
@@ -498,7 +497,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     // job used to size at 300 V while the basis still printed 498.
     stepV = derivedStepV != null ? Math.max(derivedStepV, statedStepV) : statedStepV;
     const ratio = derivedStepV != null && derivedStepV > 0 ? statedStepV / derivedStepV : 0;
-    // 60 OS rows write a star winding's Ust as √3 × the phase step.
+    // Some OS forms write a star winding's Ust as √3 × the phase step.
     if ((auto || spec.winding === "star") && ratio >= 1.7 && ratio <= 1.76) {
       cautionsZh.push(`订货表的级电压 ${Math.round(statedStepV)} V 像是线电压，按相电压算是 ${Math.round(derivedStepV!)} V；已按订货表选，请核对。`);
       cautionsEn.push(`Specified step voltage (${Math.round(statedStepV)} V) appears to be a line-to-line value (calculated phase step: ${Math.round(derivedStepV!)} V); sized on the specified value. Verify against the order specification.`);
@@ -551,8 +550,8 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     umSystemKv = spec.hvKv;
     umKv = catalogueUmFromRatedKv(spec.hvKv);
     umRule = "auto_hv";
-    // 2026-12-18: junction taps sold at 170 on 225 kV, 230/115 kV (training)
-    // and 275/165 kV; one 230/115 kV reference took 252. The HV
+    // 2026-12-18: junction taps on 225–275 kV autotransformers usually take
+    // 170, now and then 252. The HV
     // class picked a 300 kV DE switch needing a special review. So
     // the MV class, at least 170, never above the HV class; the other
     // classes stay offered (umChoices) and the card asks to confirm.
@@ -571,23 +570,23 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     if (Number.isFinite(lineClass) && lineClass <= NEUTRAL_DEFAULT_UM) {
       umKv = lineClass;
       umRule = "neutral_full";
-      // 2026 OS: 36 of 45 star neutrals on 30–40.5 kV windings were sold at
-      // 72.5 (Russian and Turkish makers). Keep 40.5 but do not state it as settled.
+      // Many projects want 72.5 on star neutrals of 30–40.5 kV windings.
+      // Keep 40.5 but do not state it as settled.
       if (lineClass === 40.5) umAssumed = true;
     } else {
       umKv = !Number.isFinite(lineClass) || lineClass > 363 ? NEUTRAL_400KV_UM : NEUTRAL_DEFAULT_UM;
       umRule = "neutral_assumed";
       umAssumed = true;
-      // The country evidence below is two-winding orders only.
+      // The country rules below hold for two-winding units only.
       const market = auto ? "" : (spec.market ?? "").trim().toUpperCase();
-      // 2026-11-04 audit UM-2, sold Um on neutrals above the 72.5 class.
-      // Italy: 150 kV class 170 on 17 of 20, 220–230 kV 252 on 3 of 3;
-      // 400 kV Italian practice bought 72.5, so above 252 the voltage rule stays.
+      // 2026-11-04 audit UM-2, country practice on neutrals above the 72.5 class.
+      // Italy: the line class (170 for 150 kV) up to 252; above it the voltage
+      // rule stays.
       if (market === "IT" && lineClass <= 252) {
         umKv = lineClass === 145 ? 170 : lineClass;
         neutralMarket = "IT";
       } else if (market === "TR" && lineClass >= 252 && lineClass <= 363) {
-        // Turkey 220 kV class and above: 126 ×11, 170 ×4, 72.5 ×0.
+        // Turkey 220 kV class and above: 126.
         umKv = 126;
         neutralMarket = "TR";
       }
@@ -679,8 +678,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
   }
 
   if (umRule === "neutral_full" && umAssumed) {
-    // 2026-11-04 audit UM-5: Turkey's 72.5 orders were CM/CM2/SHZV, whose
-    // lowest class is 72.5. Where a 40.5 type existed, Russia split 19/17.
+    // 2026-11-04 audit UM-5: practice is split between 40.5 and 72.5.
     cautionsZh.push("未填中性点绝缘强度，已自动按开关设备电压 40.5 kV 选；不少项目要 72.5 kV。");
     cautionsEn.push("Neutral insulation to earth not specified; Um 40.5 kV selected automatically (many projects require 72.5 kV).");
   }
@@ -701,8 +699,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
   }
   // 2026-11-18 Eric: no caution for "combined only"; the result shows the
   // structure and a forced compound pick is refused with the reason.
-  // 2025–2026 OS: 67 tapped windings on 220 kV class and above, every one
-  // CM / CM2 / SHZV, none compound. CV2's 200 kV across-tap limit does not
+  // Tapped windings on 220 kV class and above take CM / CM2 / SHZV. CV2's 200 kV across-tap limit does not
   // cover a 220 kV regulating winding, neutral end included.
   const tapClass = catalogueUmFromRatedKv(spec.tapKv);
   const highWinding = !auto && (!Number.isFinite(tapClass) || tapClass >= 252);
@@ -783,7 +780,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       stepRule: statedStepV > 0 && derivedStepV != null && statedStepV > derivedStepV ? "stated" : statedStepV > 0 && derivedStepV == null ? "stated" : "derived",
     },
     // 2026-12-18 auto bench: compound stays open on autotransformers up to
-    // Um 40.5 kV (a 20 kV YNa0 regulator was sold CVIII-350D/40.5).
+    // Um 40.5 kV (a 20 kV YNa0 regulator takes CVIII-350D/40.5).
     combinedOnly: (auto && umKv > 40.5 + 0.01) || highWinding,
     autoStepEstimate,
     cautionsZh,
@@ -794,18 +791,17 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
 /**
  * Um classes the switch could take when the tender has not fixed it, lowest
  * first. Empty when the rule is settled (line end, or a stated Um).
- * 2025–2026 OS star points above 110 kV sold 72.5 / 126 / 170 / 252, and the
- * one Colin autotransformer took 252 where IEC 60214-2 and the selecting
- * manual start from the MV class. Showing the type for each class turns the
+ * Star points above 110 kV come at 72.5 / 126 / 170 / 252, and an
+ * autotransformer can need 252 where IEC 60214-2 starts from the MV class. Showing the type for each class turns the
  * assumption into a choice the OEM makes from its own insulation table.
  */
 export function umChoices(d: DutyBasis, spec: TransformerSpec): number[] {
   if (!d.ok || d.umRule === "explicit") return [];
   const ladder = [40.5, 72.5, 126, 170, 252, 300, 363];
   if (d.umRule === "neutral_assumed" || (d.umRule === "neutral_full" && d.umAssumed)) {
-    // 35 kV-class neutrals: many orders bought 72.5, so offer it too. An
-    // assumed 126/170/252 (400 kV class, market) still offers 72.5: Brazil
-    // and Italian 400 kV practice bought it (2026-11-04 audit UM-1/UM-2).
+    // 35 kV-class neutrals: many projects want 72.5, so offer it too. An
+    // assumed 126/170/252 (400 kV class, market) still offers 72.5,
+    // which some countries use (2026-11-04 audit UM-1/UM-2).
     const neutralKv = spec.kind === "auto" ? spec.hvKv : spec.tapKv;
     const top = Math.max(catalogueUmFromRatedKv(neutralKv), NEUTRAL_DEFAULT_UM);
     const low = Math.min(d.umKv, NEUTRAL_DEFAULT_UM);
@@ -837,9 +833,11 @@ function fmtA(a: number): string {
 
 
 // Use the existing OS warning thresholds for screening, not as a rating margin.
-export function conflictingDuty(base:DutyBasis|null, current?:number, step?:number, explicitStep=false, auto=false) {
+export function conflictingDuty(base:DutyBasis|null, current?:number, step?:number, explicitStep=false, auto=false,
+  /** A furnace runs far above its rated current, so a high maximum is no contradiction. */
+  overload=false) {
   return !!base?.ok && (
-    (!!current && (current<base.ratedA-0.05 || current>1.25*base.maxA)) ||
+    (!!current && (current<base.ratedA-0.05 || (!overload && current>1.25*base.maxA))) ||
     (!!step && !!base.stepV && explicitStep &&
       (step<base.stepV*0.97 || (auto && step>base.stepV*1.03))));
 }

@@ -4,7 +4,7 @@
  * through the page's own edit functions, the way a person would fill it.
  * `lib/cliToForm.test.ts` holds the CLI and the page to the same type.
  */
-import { cliTapPoint, cliToSelectInput, parseCliArgs, type CliArgs } from "./cli";
+import { cliTapPoint, cliToSelectInput, knownOverload, parseCliArgs, type CliArgs } from "./cli";
 import {
   applyMid,
   commitSafetyK,
@@ -175,6 +175,12 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     f = editStepPct(f, 0, true);
   }
   if (args.osImax != null) f = setField(f, "osImaxA", args.osImax);
+  if (args.osImax != null && knownOverload(args)) f = { ...f, osOverload: true };
+  // As sized: a network fault level is left out there too.
+  const short = cliToSelectInput(args);
+  for (const key of ["shortKa", "shortS", "shortPeakKa"] as const) {
+    if (short[key] != null) f = patchInput(f, key, short[key]);
+  }
   if (args.basis === "rated") f = setCurrentBasis(f, "rated");
   if (args.k != null) f = commitSafetyK(f, args.k);
   if (args.earthUm != null) f = setField(f, "earthUm", args.earthUm);

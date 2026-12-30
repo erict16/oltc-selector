@@ -93,10 +93,8 @@ export function distancesText(need: InternalNeed, li: string, ac: string): strin
 /** Grade limits and commercial defaults are evaluated for the actual candidate. */
 export function candidateGrade(input: SelectInput, s: SeriesDef, att: { um: number; phases: PhaseCode }) {
   const octc = isOctcSeries(s);
-  // 2026-11-04 r2 ORDERS-1: a 330 kV-class neutral at Um ≤ 126 was sold one
-  // grade above the Um default on 5 of 6 reference designs (400 kV 126D,
-  // 440 kV and 330 kV 72.5C; 126C on one). Held
-  // out: fit on 2025 it gains 8 / loses 0 on 2026; fit on 2026 it nets +1 on 2025.
+  // 2026-11-04 r2 ORDERS-1: a 330 kV-class neutral at Um ≤ 126 takes one
+  // grade above the Um default.
   const umDefault = defaultSelectorSizeForUm(att.um);
   const moreNeed = statedDistances(input, att.phases, input.regulation);
   const completeA = !!input.acrossTapBilKv && !!input.acrossTapPfKv;
@@ -105,16 +103,14 @@ export function candidateGrade(input: SelectInput, s: SeriesDef, att: { um: numb
     s.usesSelectorSize &&
     // An autotransformer passes tapWindingKv only for a neutral tap.
     (input.tapWindingKv ?? 0) >= 330 &&
-    // 2026-12-21 reference lists 2007–2026: 330–500 kV star neutrals at
-    // Um 170 went D or DE on 58 of 65 units (C on 5), as 126 went D.
+    // 2026-12-21: 330–500 kV star neutrals at Um 170 step up too, as 126 does.
     att.um <= 170 + 0.1 &&
     // One stated value alone does not settle the grade (ENGINE-1).
     !completeA
       ? SIZE_ORDER[SIZE_ORDER.indexOf(umDefault) + 1]
       : undefined;
-  // 2026-11-04 r3 ORDERS-11: Turkish buyers take 72.5C on star neutrals of
-  // 110 kV class and up (sold 25 of 26 row groups; one took B).
-  // Buyer practice, not a limit: the B string stays in the alternatives.
+  // 2026-11-04 r3 ORDERS-11: Turkish practice is 72.5C on star neutrals of
+  // 110 kV class and up. Practice, not a limit: the B string stays in the alternatives.
   const trBump =
     !octc &&
     !classBump &&

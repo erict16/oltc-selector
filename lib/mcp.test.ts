@@ -25,10 +25,10 @@ describe("oltc MCP server", () => {
     expect(Buffer.byteLength(INSTRUCTIONS)).toBeLessThan(2000);
   });
 
-  it("offers three read-only tools and says to relay assumptions", async () => {
+  it("offers its read-only tools and says to relay assumptions", async () => {
     const client = await connect();
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name)).toEqual(["select_tap_changer", "read_selector_panel", "explain_type"]);
+    expect(tools.map((t) => t.name)).toEqual(["selection_guide", "select_tap_changer", "read_selector_panel", "explain_type"]);
     for (const t of tools) expect(t.annotations?.readOnlyHint).toBe(true);
     expect(client.getServerVersion()?.version).toBe(APP_VERSION);
     expect(client.getInstructions()).toMatch(/assumptions/);
@@ -191,12 +191,12 @@ describe("catalogue editions and panel transfer", () => {
     expect(commercialTypeExists("WSLIV-3000Y/72.5-10x9D")).toBe(false);
   });
 
-  it("follows the latest 2024 Chinese brochure for VII double-bridge B cage (6–11 positions)", () => {
+  it("reads a VII B cage above 5 positions with a factory review and never picks it (only the 2013 book has it)", () => {
     const row = explainType("WSLVII-600D/72.5-10x9B");
     expect(row.exists).toBe(true);
-    expect(row.notes).toEqual([]);
+    expect(row.notes).toEqual(["须厂家技术评审：B 笼超过 5 档。"]);
     const result = cliJson(["--octc","--structure","cage","--series","VII","--pos","9","--um","72.5","--conn","D","--iu","598"]);
-    expect(result.modelExport).toBe("WSLVII-600D/72.5-10x9B");
+    expect(result.modelExport).toBe("WSLVII-600D/72.5-10x9E");
   });
 
   it("preserves star winding and line end on the current path", async () => {

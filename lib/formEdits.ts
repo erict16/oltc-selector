@@ -31,8 +31,8 @@ function mediumFor(
   preferVacuum: boolean,
 ): SelectInput["medium"] {
   if (mounting === "dry_type") return "dry";
-  // 2026-11-04: reactor is HWDK, oil only; the arc toggle is hidden there.
-  if (mounting === "reactor") return "oil";
+  // Reactor is HWDK, vacuum only; the arc choice is hidden there.
+  if (mounting === "reactor") return "oil_vacuum";
   return preferVacuum ? "oil_vacuum" : "oil";
 }
 

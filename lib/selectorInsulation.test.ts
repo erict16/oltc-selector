@@ -337,7 +337,7 @@ describe("engine", () => {
     expect(overA.ok).toBe(false);
   });
 
-  it("SHZVG C-grade b covers 365 kV LI per HM0.154.7201 Table 4-3", () => {
+  it("SHZVG C-grade b covers 365 kV LI per SHZVG brochure Table 4-3", () => {
     expect(internalInsulation("shzvg", "C").b_li).toBe(365);
     const r = top({
       throughCurrentA: 1300,

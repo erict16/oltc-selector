@@ -44,6 +44,8 @@ export function InsulationSection({ lang, form, actions, model, earthRef }: {
   const came = !model || (octc && !cage) ? null : model.selectorSize ? letter(model.selectorSize) : t(lang, "gradeNone");
   const um = earth.picked ?? model?.umKv ?? null;
   const ums = [...new Set([...UMS.filter((u) => offered(u, octc, mounting)), ...(um ? [um] : [])])].sort((a, b) => a - b);
+  /** The full name of the distance in hand, without the letter its row and the sketch already show. */
+  const named = hot ? t(lang, distances.find((d) => d.id === hot)!.label).replace(/^[abc][12]?[ ·]+/, "") : t(lang, "unit");
   const rows = DRAWN.flatMap((id) => distances.filter((d) => d.id === id &&
     applicable(id, input.phases !== "I", input.regulation === "coarse_fine", octc)));
   const auto = (came: string | null | undefined) => (came ? `${t(lang, "auto")} · ${came}` : t(lang, "auto"));
@@ -87,7 +89,11 @@ export function InsulationSection({ lang, form, actions, model, earthRef }: {
         ) : null}
       </div>
       <div ref={panel} className="insul-set">
-        <div className="insul-ground" style={{ gridRow: `1 / span ${rows.length}` }}><InsulationSketch ids={rows.map((d) => d.id)} hot={hot} earth={t(lang, "earthLetter")} onHot={setOver} onPick={(id) => firstBox(id)?.focus()} /></div>
+        <div className="insul-figure" style={{ gridRow: `1 / span ${rows.length}` }}>
+          <InsulationSketch ids={rows.map((d) => d.id)} hot={hot} earth={t(lang, "earthLetter")} onHot={setOver} onPick={(id) => firstBox(id)?.focus()} />
+          {/* The boxes carry both names already. */}
+          <p className="insul-name" data-hot={!!hot || undefined} aria-hidden><span>{named}{"\u00a0"}<i>kV</i></span></p>
+        </div>
         <div className="insul-list" onMouseLeave={() => setOver(null)}>
           {rows.map((d) => {
             const name = t(lang, d.label);

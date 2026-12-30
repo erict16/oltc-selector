@@ -422,12 +422,28 @@ export const result = css`
   color: var(--color-danger);
 }
 
-/* The same tag on a 其他可选 row (2026-12-12 Eric). */
+/* The same tag on a 其他可选 row (2026-12-12 Eric). The type and the tag share
+   one line of 24 px: a whole, even number of screen pixels at every Windows
+   scaling, so the frame and the type are centred alike. At 22 px (33 at 150 %)
+   the frame always hung half a pixel low (2026-12-30 Eric: 视觉上没对齐). */
 .plate-badge-sm {
-  height: 1.375rem;
+  height: 1.5rem;
   gap: 0.25rem;
-  padding: 0 0.5rem 0 0.4375rem;
+  padding: 0 0.5625rem 0 0.5rem;
   font-size: 0.75rem;
+  line-height: 1.5rem;
+}
+
+.alt-fit > .plate-type {
+  line-height: 1.5rem;
+}
+
+/* Chinese characters stand half a pixel high in their line. */
+@media (min-width: 440px) {
+  .plate-badge-sm .alt-word:lang(zh) {
+    position: relative;
+    top: 0.5px;
+  }
 }
 
 .plate-badge-sm:not(:has(svg)) {

@@ -38,7 +38,7 @@ describe("SDZV catalogue lock (2024-11-13 dual-break brochure)", () => {
     expect(sdzv.umKv).toEqual([72.5, 126, 170, 252, 300, 363]);
   });
 
-  it("accepts sold 2025 strings; rejects invented currents / III-D / I-YD / missing Um", () => {
+  it("accepts listed types; rejects invented currents / III-D / I-YD / missing Um", () => {
     expect(commercialTypeExists("SDZVIII-1000Y/126D-12233W")).toBe(true);
     expect(commercialTypeExists("SDZVIII-1000Y/72.5B-18353W")).toBe(true);
     expect(commercialTypeExists("SDZVIII-1000Y/170D-10193W")).toBe(true);

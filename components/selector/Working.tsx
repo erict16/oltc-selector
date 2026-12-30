@@ -24,8 +24,11 @@ const EMBED = process.env.NEXT_PUBLIC_EMBED === "1";
 export function Working({ lang, steps }: { lang: Lang; steps: FormulaStep[] }) {
   const [open, setOpen] = useState(false);
   const [Body, setBody] = useState<Body | null>(null);
-  const ready = Body != null;
+  const [painted, setPainted] = useState(false);
   const setReady = () => setBody(() => body);
+  // Setting the formulas costs several frames. They are set while the fold is
+  // still shut, and it starts to open once they have been drawn.
+  const shown = open && painted;
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const revealRef = useRef<HTMLDivElement>(null);
@@ -80,6 +83,27 @@ export function Working({ lang, steps }: { lang: Lang; steps: FormulaStep[] }) {
       if (scrollRaf.current != null) cancelAnimationFrame(scrollRaf.current);
     };
   }, []);
+  useEffect(() => {
+    if (!Body || painted) return;
+    // Their fonts are asked for by the first layout; arriving halfway they
+    // would set every formula again. A slow network does not hold the fold.
+    let off = false;
+    const late = setTimeout(() => setPainted(true), 400);
+    let raf = requestAnimationFrame(() => {
+      void Promise.resolve(document.fonts?.ready).then(() => {
+        if (!off) raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => setPainted(true)); });
+      });
+    });
+    return () => {
+      off = true;
+      clearTimeout(late);
+      cancelAnimationFrame(raf);
+    };
+  }, [Body, painted]);
+  const prepare = (e: { pointerType: string }) => {
+    // A mouse on the button is about to click it; a finger may only be scrolling.
+    void loadBody().then(() => { if (e.pointerType === "mouse") setReady(); }).catch(() => {});
+  };
   const toggle = () => {
     touched.current = true;
     const next = !open;
@@ -113,14 +137,9 @@ export function Working({ lang, steps }: { lang: Lang; steps: FormulaStep[] }) {
         }
       }
     }
-    if (next && !ready) {
-      void loadBody()
-        .then(() => {
-          setReady();
-          setOpen(true);
-        })
-        .catch(() => {});
-      return;
+    // The chevron turns at once; the fold follows when the formulas are there.
+    if (next && !Body) {
+      requestAnimationFrame(() => setTimeout(() => void loadBody().then(setReady).catch(() => {})));
     }
     setOpen(next);
   };
@@ -133,14 +152,16 @@ export function Working({ lang, steps }: { lang: Lang; steps: FormulaStep[] }) {
         aria-expanded={open}
         aria-controls={id}
         onClick={toggle}
-        onPointerEnter={() => void loadBody()}
+        onPointerEnter={prepare}
       >
         {/* Variable, (x): reads as formulas; the calculator's keypad blurred at 18 px (2026-12-21 Eric). */}
         <VariableIcon className="working-icon h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
         <span>{WORKING_WORDS[lang].title}</span>
         <ChevronDownIcon className="working-chev h-4 w-4" strokeWidth={2} aria-hidden />
       </button>
-      <div ref={revealRef} id={id} className={cx("row-reveal working-reveal", open && "is-open")} inert={!open}>
+      {/* aria-hidden, not inert: inert is inherited, so each toggle restyled every
+          glyph of every formula in one frame. Nothing in here takes focus. */}
+      <div ref={revealRef} id={id} className={cx("row-reveal working-reveal", shown && "is-open")} aria-hidden={!open}>
         <div>{Body ? <Body lang={lang} steps={steps} /> : null}</div>
       </div>
     </div>

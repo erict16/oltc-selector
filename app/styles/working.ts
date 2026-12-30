@@ -66,7 +66,7 @@ export const working = css`
     opacity 140ms ease-out;
 }
 
-.page .working.is-open .working-reveal {
+.page .working-reveal.is-open {
   transition:
     grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 1ms;
@@ -244,19 +244,19 @@ export const working = css`
 }
 
 /* Number, line and formula of a step come as one. */
-.working.is-open .wk-step {
+.working-reveal.is-open .wk-step {
   animation: wk-in 320ms cubic-bezier(0.33, 0, 0.3, 1) both;
   animation-delay: calc(60ms + var(--i) * 45ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .page .working-reveal,
-  .page .working.is-open .working-reveal,
+  .page .working-reveal.is-open,
   .page .working-chev,
   .page .working-icon {
     transition: none;
   }
-  .working.is-open .wk-step {
+  .working-reveal.is-open .wk-step {
     animation: none;
   }
 }

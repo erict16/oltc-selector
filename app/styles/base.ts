@@ -733,16 +733,16 @@ html[data-theme="dark"] .page .topbar[data-scrolled] {
   box-shadow: 0 1px 16px rgb(0 0 0 / 0.4);
 }
 
-/* Fade a prepainted edge on the mobile selector. Animating box-shadow
+/* Fade a prepainted edge on narrow screens, on every page. Animating box-shadow
    and border-color repaints the sticky header on every return to y=0. */
 @media screen and (max-width: 1023px) {
-  .selector-page .topbar,
-  .selector-page .topbar[data-scrolled] {
+  .page .topbar,
+  .page .topbar[data-scrolled] {
     transition: none;
     border-bottom-color: var(--color-line);
     box-shadow: none;
   }
-  .selector-page .topbar::after {
+  .page .topbar::after {
     content: "";
     position: absolute;
     inset: 0 0 -1px;
@@ -753,14 +753,14 @@ html[data-theme="dark"] .page .topbar[data-scrolled] {
     opacity: 0;
     transition: opacity 150ms ease;
   }
-  .selector-page .topbar[data-scrolled]::after {
+  .page .topbar[data-scrolled]::after {
     opacity: 1;
   }
-  html[data-theme="dark"] .selector-page .topbar[data-scrolled] {
+  html[data-theme="dark"] .page .topbar[data-scrolled] {
     border-bottom-color: var(--color-line);
     box-shadow: none;
   }
-  html[data-theme="dark"] .selector-page .topbar::after {
+  html[data-theme="dark"] .page .topbar::after {
     border-bottom-color: var(--color-line-2);
     box-shadow: 0 1px 16px rgb(0 0 0 / 0.4);
   }

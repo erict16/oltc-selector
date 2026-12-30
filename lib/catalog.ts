@@ -8,8 +8,7 @@ import type {
 /**
  * Catalogue axes grounded in:
  *  - Technical brochures
- *  - 2025 commercial type list (type keys only)
- *  - **2025** sales reference (year filter = 2025) — not 2024
+ *  - Type list (type keys only)
  *
  * Ranking: minimum adequate (not SHZV-by-default).
  */
@@ -43,10 +42,10 @@ const OCTC_EARTH_INSULATION: Record<number, { pf: number; bil: number }> = {
 
 /**
  * Per-family OLTC earth insulation differences from the SHZV/HWV default table:
- *  - CV2 (HM0.154.5601 Table 2-1 / 4-2): 40.5 kV = 95 / 250
- *  - CV / SV (HM0.154.001 Table 1 / 3): 40.5 kV = 85 / 225
- *  - CZ dry (HM0.154.1102 Table 2): 40.5 kV = 85 / 200
- *  - HWDK reactor (HM0.460.5801 Table 3-1): 40.5 kV = 95 / 250, 72.5 kV = 140 / 400
+ *  - CV2 (brochure Table 2-1 / 4-2): 40.5 kV = 95 / 250
+ *  - CV / SV (brochure Table 1 / 3): 40.5 kV = 85 / 225
+ *  - CZ dry (brochure Table 2): 40.5 kV = 85 / 200
+ *  - HWDK reactor (brochure Table 3-1): 40.5 kV = 95 / 250, 72.5 kV = 140 / 400
  */
 const SERIES_EARTH_INSULATION: Record<
   string,
@@ -74,10 +73,10 @@ export function earthInsulationFor(
   return (octc ? OCTC_EARTH_INSULATION : EARTH_INSULATION)[um];
 }
 
-/** Dry types whose brochures give linear regulation only (HM0.154.3301 Table 1, HM0.154.1102 §5). */
+/** Dry types whose brochures give linear regulation only (CVT brochure Table 1, CZ brochure §5). */
 export const LINEAR_ONLY = new Set(["cvt", "cz"]);
 
-/** Discrete Um choices for UI dropdown (brochure + 2025 sales). No 35 / 69 — those are HWDK Un. */
+/** Discrete Um choices for UI dropdown (brochure and type list). No 35 / 69 — those are HWDK Un. */
 export const UM_OPTIONS_KV = [
   12, 17.5, 40.5, 72.5, 126, 145, 170, 252, 300, 363,
 ] as const;
@@ -115,7 +114,7 @@ export const CURRENT_MENU: CatalogueMenuItem[] = catalogueMenu(
   "A",
 );
 
-/** Um-mode fallback Ust picks (calc sheet / quotes / brochure ceilings).
+/** Um-mode fallback Ust picks (usual values / brochure ceilings).
  *  Default form derives Ust from tap % × Un — this list is not first-paint. */
 export const STEP_VOLTAGE_OPTIONS_V = [
   500, 800, 1000, 1200, 1400, 1500, 1650, 1800, 2000, 2200, 2500, 3000, 3300,
@@ -131,7 +130,7 @@ export const STEP_VOLTAGE_MENU: CatalogueMenuItem[] = catalogueMenu(
 
 /**
  * Selector sizes per Um.
- * Price-list headers + 2025 shipments (e.g. CM2III-500Y/72.5DE exists in 2025 sales).
+ * From the brochures and the type list (CM2III-500Y/72.5DE exists).
  * Auto still picks the *smallest* that meets stress.
  */
 const SELECTOR_SIZES_BY_UM: Record<number, SelectorSize[]> = {
@@ -140,7 +139,7 @@ const SELECTOR_SIZES_BY_UM: Record<number, SelectorSize[]> = {
   126: ["B", "C", "D", "DE"],
   145: ["C", "D", "DE"],
   170: ["B", "C", "D", "DE"],
-  // 252 B and 300 D: sold in 3-phase and single-phase designs. The Um default stays the auto floor.
+  // 252 B and 300 D exist for three-phase and single-phase designs. The Um default stays the auto floor.
   252: ["B", "C", "D", "DE"],
   300: ["D", "DE"],
   363: ["DE"],
@@ -213,7 +212,7 @@ const INTERNAL_INSULATION: Record<SelectorSize, InternalInsulation> = {
   E: NO_INSULATION,
 };
 
-/** CM2 Table 2 (HM0.154.5701) and CM Table 2 (HM0.154.301): the same numbers. */
+/** CM2 brochure Table 2 and CM brochure Table 2: the same numbers. */
 const CM_INSULATION: Partial<Record<SelectorSize, InternalInsulation>> = {
   B: ins([265, 50], [265, 50], [485, 143], [495, 150]),
   C: ins([350, 82], [350, 82], [545, 178], [550, 182]),
@@ -225,8 +224,9 @@ const CM_INSULATION: Partial<Record<SelectorSize, InternalInsulation>> = {
  * Grades where a family's own brochure table differs from SHZV Table 4-2.
  *  - CM2 / CM Table 2: C a = 350 kV LI (SHZV 365); c1 and c2 lower on B, C
  *    and D (B c1 485 / 143, C c1 545 / 178, D c1 590 / 208).
- *  - CMD Table 2 (HM0.154.1901): D a / b = 490 kV LI (SHZV 460).
- *  - SHZVG Table 4-3 (HM0.154.7201): C b = 365 kV LI (SHZV 350).
+ *  - CMD Table 2: the English book prints D a / b = 490 kV LI, the Chinese
+ *    one 460 as every other type; the default 460 stands.
+ *  - SHZVG brochure Table 4-3: C b = 365 kV LI (SHZV 350).
  * SHZV / SDZV keep the default table.
  */
 const INTERNAL_INSULATION_BY_FAMILY: Record<
@@ -235,19 +235,18 @@ const INTERNAL_INSULATION_BY_FAMILY: Record<
 > = {
   cm2: CM_INSULATION,
   cm: CM_INSULATION,
-  cmd: { D: ins([490, 105], [490, 146], [590, 225], [590, 225]) },
   shzvg: { C: ins([365, 82], [365, 82], [550, 180], [550, 195]) },
 };
 
 /**
  * Distance a1, between the selected and preselected taps of the tap selector
  * (kV: LI / AC). The same on every grade. Sources (2026-12-18):
- *  - CM HM0.154.301 Table 3, CM2 HM0.154.5701 Table 2, CMD HM0.154.1901
- *    Table 3, SHZV HM0.154.3901-2025 Table 4-3, HWV HM0.154.5001 Table 3:
+ *  - CM brochure Table 3, CM2 brochure Table 2, CMD brochure
+ *    Table 3, SHZV brochure Table 4-3, HWV brochure Table 3:
  *    150 / 30.
- *  - CV2 (VCV-G) HM0.154.5601-2024 Table 4-1: 200 / 50 on 10 and 12 contacts.
- *  - SHZVG HM0.154.7201 Table 4-3: 150 / 30 on every grade.
- *  - CVT HM0.154.3301 Table 1 and CZ HM0.154.1102 Tables 1–2:
+ *  - CV2 (VCV-G) brochure Table 4-1: 200 / 50 on 10 and 12 contacts.
+ *  - SHZVG brochure Table 4-3: 150 / 30 on every grade.
+ *  - CVT brochure Table 1 and CZ brochure Tables 1–2:
  *    20 / 5 for the documented ratings only. Never extrapolate to larger units.
  */
 export function a1Withstand(seriesId: string, ratedA: number): { li: number; pf: number } | null {
@@ -283,7 +282,7 @@ export function fixedInternalInsulation(
 ): InternalInsulation | null {
   switch (seriesId) {
     case "cv2": {
-      // HM0.154.5601 Table 4-1 (with HM0.154.4101 Table 2 for star-neutral b).
+      // CV2 brochure Table 4-1 (with Table 2 of the older one for star-neutral b).
       // Conservative D floors b1 and c21 are used for phase-to-phase distances.
       const a: [number, number] = pitch >= 12 ? [200, 60] : [200, 50];
       const b: [number, number] =
@@ -315,14 +314,14 @@ export function fixedInternalInsulation(
       return ins(a, b, c1, c2);
     }
     case "sv": {
-      // HM0.154.001 Table 2, SV columns: half of CV's impulse on a and on b in Y.
+      // CV / SV brochure Table 2, SV columns: half of CV's impulse on a and on b in Y.
       // The table has no SV b or c at 72.5 kV: the 40.5 kV values stand in as a
       // floor, and the type carries a caution.
       const a: [number, number] = pitch >= 12 ? [90, 50] : [100, 50];
       return ins(a, conn === "D" ? [225, 85] : [100, 50], a, [350, 140]);
     }
     case "cv": {
-      // HM0.154.001 Table 2 (note under Fig. 9: terminal 0 to upper selector = a).
+      // CV / SV brochure Table 2 (note under Fig. 9: terminal 0 to upper selector = a).
       const a: [number, number] =
         pitch >= 14 ? [170, 50] : pitch >= 12 ? [180, 50] : [200, 50];
       const b: [number, number] =
@@ -334,7 +333,7 @@ export function fixedInternalInsulation(
       return ins(a, b, a, [350, 140]);
     }
     case "hwv": {
-      // HM0.460.5001 Table 3.
+      // HWV brochure Table 3.
       const a: [number, number] =
         um <= 17.5 + 0.1 ? [105, 45] : um <= 40.5 + 0.1 ? [135, 50] : [265, 50];
       const b: [number, number] =
@@ -348,17 +347,17 @@ export function fixedInternalInsulation(
       return ins(a, b, [500, 145], [500, 145]);
     }
     case "cvt": {
-      // HM0.154.3301 Table 1 (12 kV dry-type, linear only).
+      // CVT brochure Table 1 (12 kV dry-type, linear only).
       return ins([50, 15], [75, 35], [50, 15], [75, 35]);
     }
     case "cz": {
-      // HM0.154.1102 Table 1 & Table 2 (dry-type 40.5 / 72.5 kV).
+      // CZ brochure Table 1 & Table 2 (dry-type 40.5 / 72.5 kV).
       const a: [number, number] = um <= 40.5 + 0.1 ? [80, 20] : [120, 27];
       const b: [number, number] = um <= 40.5 + 0.1 ? [200, 85] : [350, 140];
       return ins(a, b, a, b);
     }
     case "hwdk": {
-      // HM0.460.5801 Table 3-1 (reactor-type 40.5 / 72.5 kV).
+      // HWDK brochure Table 3-1 (reactor-type 40.5 / 72.5 kV).
       const b: [number, number] = um <= 40.5 + 0.1 ? [250, 95] : [400, 140];
       return ins([250, 70], b, [250, 70], b);
     }
@@ -461,7 +460,7 @@ export function stepCapacityKva(
     ? atPitch(s.stepCapacityReduced, pitch)
     : undefined;
   // Strict like a catalogue rating (engine ratingCoversDuty, 2026-11-04
-  // audit D2). 351 A at 1182 V (reference order, sold SVIII-500) is 0.3% over
+  // audit D2). 351 A at 1182 V is 0.3% over
   // the ≤350 A row, so it now goes to the next family, not a silent overrun.
   if (
     rated != null &&
@@ -479,20 +478,30 @@ export function maxStepVoltageForSeries(
   s: SeriesDef,
   pitch: number,
   current?: number,
+  /** Steps of the tap winding on the selector (windingSteps): CV and SV also limit their sum. */
+  steps?: number,
 ): number {
   const byCurrent = current != null ? s.maxStepVoltageByCurrent?.[current] : undefined;
   if (byCurrent != null) return byCurrent;
   if (s.id === "cv2" || s.id === "cv" || s.id === "sv") {
     if (pitch <= 10) return s.id === "cv2" ? 2000 : 1500;
-    if (pitch <= 12) return s.id === "cv2" ? 1500 : 1400;
-    return s.id === "cv2" ? 1500 : 1000;
+    if (s.id === "cv2") return 1500;
+    const [step, sum] = pitch <= 12 ? [1400, 13200] : [1000, 13000];
+    // CV / SV brochure clause 4.1, UT = ΣUi: 13500 / 13200 / 13000 V on 10 / 12 / 14
+    // contacts. Only 12 contacts ever feel it: 1200 V over 11 steps, 1320 V over 10.
+    return steps ? Math.min(step, Math.floor(sum / steps)) : step;
   }
   return s.maxStepVoltageV;
 }
 
+/** Steps across the tap winding on the selector itself: 9 for 10191W, 8 for 10193W, 11 for linear 12. */
+export function windingSteps(positions: number, mid: number, linear: boolean): number {
+  return linear ? positions - 1 : (positions - mid) / 2;
+}
+
 /**
  * Family preference when vacuum preferred / in-tank (lower = more preferred as minimum path).
- * Training: CV2 before CM2 before SHZV when each is eligible.
+ * CV2 before CM2 before SHZV when each is eligible.
  */
 /**
  * Does a brochure III type exist for this connection?
@@ -524,8 +533,8 @@ export const FAMILY_MIN_RANK: Record<string, number> = {
   hwv: 15, // only wins on on-tank path
   cvt: 12,
   cz: 14,
-  // 2026-11-04: WDG/WLG are the drum OCTC sold (45 OS rows, none WSG), so
-  // they rank before WSG; WSG stays for a quoted D case.
+  // 2026-11-04: WDG/WLG are the usual drum OCTC, so they rank
+  // before WSG; WSG stays for a delta case.
   wsg: 7,
   wdg: 5.9,
   wlg: 5.9,
@@ -549,7 +558,10 @@ export const SERIES: SeriesDef[] = [
       II: [400, 600, 1000],
       III: [400, 600, 1000],
     },
-    // List 72.5/126/170/252. 300 from 2026 OS. 363 brochure-only (no 2025 list row).
+    // Commercial currents absent from SHZV brochure Table 2-1. The
+    // preliminary 3000 kVA ceiling is from the lower 1000 A frame.
+    unratedCurrents: [1200, 1500],
+    // List 72.5/126/170/252. 363 is in the brochure only.
     umKv: [72.5, 126, 170, 252, 300, 363],
     usesSelectorSize: true,
     maxStepVoltageV: 4000,
@@ -619,8 +631,8 @@ export const SERIES: SeriesDef[] = [
     medium: "oil_vacuum",
     structure: "combined",
     vacuum: true,
-    // HM0.154.7201 Table 2-1 (2026-12-29; SHZV's 4000 V and lower kVA stood here
-    // before). II 1300 is from the 2025 list.
+    // SHZVG brochure Table 2-1 (2026-12-29; SHZV's 4000 V and lower kVA stood here
+    // before). II 1300 is from the type list.
     currents: {
       I: [1300, 1500, 2000, 2400, 3000, 3600],
       II: [1300],
@@ -645,9 +657,9 @@ export const SERIES: SeriesDef[] = [
     maxPositionsWithChangeOver: 35,
     defaultMdu: "CMA7",
     notesEn:
-      "High-current vacuum combined (2025 shipments). Brochure III type is star-point only (no SHZVGIII-…D). Prefer when SHZV III max 1000 A is short.",
+      "High-current vacuum combined. Brochure III type is star-point only (no SHZVGIII-…D). Prefer when SHZV III max 1000 A is short.",
     notesZh:
-      "大电流真空组合式（2025 出货有量）。样本三相型号只给星点（没有 SHZVGIII-…D）。仅当 SHZV 三相 1000 A 不够时选用。",
+      "大电流真空组合式。样本三相型号只给星点（没有 SHZVGIII-…D）。仅当 SHZV 三相 1000 A 不够时选用。",
     rank: 45,
   },
   {
@@ -761,7 +773,7 @@ export const SERIES: SeriesDef[] = [
     structure: "combined",
     vacuum: false,
     currents: {
-      // 2025 sales: CMDI-1200 common (indirect export); price list also 400/600/1000/1600/2400
+      // From the type list.
       I: [400, 600, 1000, 1200, 1600, 2400],
       II: [400, 600, 1000],
       III: [400, 600, 1000],
@@ -817,9 +829,9 @@ export const SERIES: SeriesDef[] = [
     maxPositionsWithChangeOver: 23,
     defaultMdu: "CMA7",
     notesEn:
-      "Compound vacuum. 2025 sales: III 350/600 only (no 500). Prefer when I≤600 A, Um≤145 kV, positions≤23.",
+      "Compound vacuum. III 350/600 only (no 500). Prefer when I≤600 A, Um≤145 kV, positions≤23.",
     notesZh:
-      "真空复合式。2025 出货三相仅 350/600 A（无 500）。I≤600、Um≤145、档位≤23 时优先。",
+      "真空复合式。三相仅 350/600 A（无 500）。I≤600、Um≤145、档位≤23 时优先。",
     rank: 10,
   },
   {
@@ -843,7 +855,7 @@ export const SERIES: SeriesDef[] = [
       350: 525,
       700: 660,
     },
-    // TD-CV&SV (HM0.154.001) Table 1 row 7, by contacts 10 / 12 / 14.
+    // CV / SV brochure Table 1 row 7, by contacts 10 / 12 / 14.
     stepCapacityByPitch: {
       350: { 10: 525, 12: 420, 14: 350 },
       700: { 10: 660, 12: 520, 14: 450 },
@@ -903,7 +915,7 @@ export const SERIES: SeriesDef[] = [
     medium: "dry",
     structure: "compound",
     vacuum: true,
-    // HM0.154.3301 Table 1 rates 160 A only, three-phase and (Chinese edition)
+    // CVT brochure Table 1 rates 160 A only, three-phase and (Chinese edition)
     // single-phase. 200 A is known as CVTIII alone (#167).
     currents: {
       I: [160],
@@ -934,7 +946,7 @@ export const SERIES: SeriesDef[] = [
     medium: "dry",
     structure: "compound",
     vacuum: true,
-    // HM0.154.1102 Table 1 rates 500 A only. 600 A is known at 40.5 kV with 9
+    // CZ brochure Table 1 rates 500 A only. 600 A exists at 40.5 kV with 9
     // positions (#168).
     currents: {
       I: [500, 600],
@@ -952,25 +964,29 @@ export const SERIES: SeriesDef[] = [
     maxPositionsLinear: 17,
     maxPositionsWithChangeOver: 17,
     defaultMdu: "CMA7",
-    notesEn: "Dry-type; 2025 list and 2026 OS are 3×CZI only (no CZIII row).",
-    notesZh: "干式；价表和 2026 实单只有 3×CZI，没有 CZIII。",
+    notesEn: "Dry-type; 3×CZI only (no CZIII).",
+    notesZh: "干式；只有 3×CZI，没有 CZIII。",
     rank: 14,
   },
   {
     id: "hwdk",
     code: "HWDK",
-    nameEn: "HWDK reactor-type OLTC",
-    nameZh: "HWDK 电抗式有载开关",
-    mounting: ["reactor", "on_tank"],
-    medium: "oil",
+    nameEn: "HWDK reactor-type vacuum OLTC",
+    nameZh: "HWDK 电抗式真空有载开关",
+    // It hangs on the tank, but needs a preventive autotransformer: only the
+    // reactor mounting offers it, never a plain on-tank job.
+    mounting: ["reactor"],
+    // Leaflet: 外挂电抗式真空有载分接开关, vacuum interrupters as arc contacts.
+    // It was held as an oil switch until 2026-12-30.
+    medium: "oil_vacuum",
     structure: "combined",
-    vacuum: false,
+    vacuum: true,
     currents: {
       I: [1500, 2000, 2500],
       III: [1500, 2000, 2500],
     },
     // 2026-11-04: Um classes of HWDK Un 35 / 69 kV. The type carries Um
-    // (sold HWDKI-1500/40.5-17), not Un.
+    // (HWDKI-1500/40.5-17), not Un.
     umKv: [40.5, 72.5],
     usesSelectorSize: false,
     // HWDK leaflet and 2026 catalogue: 2000 V, 2500 kVA for every current.
@@ -997,7 +1013,6 @@ export const SERIES: SeriesDef[] = [
     // Regular WSL(WDL) 2025 blocks only — no one-off 350/400/3500 rows.
     currents: {
       I: [600, 800, 1000, 1200, 1600, 2000, 2400],
-      II: [600, 800, 1000, 1200, 1600, 2000, 2400],
       III: [600, 800, 1000, 1200, 1600, 2000, 2400, 3000],
     },
     umKv: [12, 40.5, 72.5, 126, 145, 170, 252, 363],
@@ -1008,9 +1023,9 @@ export const SERIES: SeriesDef[] = [
     maxPositionsWithChangeOver: 17,
     defaultMdu: "CMA7",
     notesEn:
-      "Cage OCTC. Eligible only when dutyKind=octc. Wiring roman II/IV/V/VI/VII/VIII is a form field, independent of Y/D. Unset auto is linear IV for Y and D; 5x2→VIII, 3x2→VI, 5x4→V, 12x12→VII. Reversing II only when asked. Contact from P or OS. WDL aliases the same list.",
+      "Cage OCTC. Eligible only when dutyKind=octc. Wiring roman II/IV/V/VI/VII/VIII is a form field, independent of Y/D. Unset auto is linear IV for Y and D; 5x2→VIII, 3x2→VI, 5x4→V, 12x12→VII. Reversing II only when asked. Contact from P or OS. WDL is the single-phase cage.",
     notesZh:
-      "笼式无载开关。仅 dutyKind=octc 时入选。接线方式 II/IV/V/VI/VII/VIII 与 Y/D 分开选。未指定时星接和角接都是线性 IV；5x2→VIII，3x2→VI，5x4→V，12x12→VII。正反调 II 要单独指定。档位映射触头 6x5/7x6/12x11/18x17。WDL 走同一价目表。",
+      "笼式无载开关。仅 dutyKind=octc 时入选。接线方式 II/IV/V/VI/VII/VIII 与 Y/D 分开选。未指定时星接和角接都是线性 IV；5x2→VIII，3x2→VI，5x4→V，12x12→VII。正反调 II 要单独指定。档位映射触头 6x5/7x6/12x11/18x17。单相笼式使用 WDL。",
     rank: 5,
   },
   {
@@ -1024,28 +1039,27 @@ export const SERIES: SeriesDef[] = [
     vacuum: false,
     dutyKind: "octc",
     currents: {
-      I: [250, 300, 400, 600, 800, 1000, 1250],
-      II: [250, 300, 400, 600, 800, 1000, 1250],
-      III: [300, 600, 800],
+      // drum brochure, Table 1-2 and drawings 10–12. Type C is separate.
+      III: [250, 300, 400, 500, 600, 800, 1000],
     },
-    umKv: [40.5],
+    umKv: [12, 40.5, 72.5, 126],
     usesSelectorSize: false,
     maxStepVoltageV: 10000,
     connections: ["Y", "D"],
     // Reversing on delta reaches 7 (5×7), every other WSG contact 5
-    // (wsgContacts in lib/octcRules.ts). No WSG string was ever sold.
+    // (wsgContacts in lib/octcRules.ts).
     maxPositionsLinear: 7,
     maxPositionsWithChangeOver: 7,
     defaultMdu: "CMA7",
     notesEn:
-      "Drum OCTC (WG sheet). dutyKind=octc only. Wiring roman follows octcSeries (form default IV). Auto D → WSGII (quoted WSG II-800D/40.5-4x5A).",
+      "Drum OCTC (WG series). dutyKind=octc only. Wiring roman follows octcSeries (form default IV). Auto D → WSGII (e.g. WSG II-800D/40.5-4x5A).",
     notesZh:
-      "鼓式无载（WG 价目表）。仅 dutyKind=octc。接线方式跟 octcSeries（页面默认 IV）。未指定时 D → WSGII。",
+      "鼓式无载（WG 系列）。仅 dutyKind=octc。接线方式跟 octcSeries（页面默认 IV）。未指定时 D → WSGII。",
     rank: 7,
   },
-  // 2026-11-04: the drum OCTC the maker actually sells. Single-phase, one per
-  // phase (3xWDGIV-800/40.5-5x5A). Existence is the sold-row list in
-  // lib/listIndex.ts; every sold row is Y or blank, so no D.
+  // 2026-11-04: the usual drum OCTC. Single-phase, one per
+  // phase (3xWDGIV-800/40.5-5x5A). Existence is the drum list in
+  // lib/listIndex.ts; every row is Y or blank, so no D.
   {
     id: "wdg",
     code: "WDG",
@@ -1061,12 +1075,12 @@ export const SERIES: SeriesDef[] = [
     usesSelectorSize: false,
     maxStepVoltageV: 10000,
     connections: ["Y"],
-    maxPositionsLinear: 6,
-    maxPositionsWithChangeOver: 6,
+    maxPositionsLinear: 5,
+    maxPositionsWithChangeOver: 5,
     defaultMdu: "CMA7",
     notesEn:
-      "Single-phase drum OCTC, one unit per phase. IV 5x5 up to 5 positions; V 6x5 up to 6 when V is asked.",
-    notesZh: "单相鼓式无载，每相一台。IV 5x5 至 5 档；指定 V 时 6x5 至 6 档。",
+      "Single-phase drum OCTC, one unit per phase. IV 5x5 up to 5 positions; V 6x5 up to 5 when V is asked.",
+    notesZh: "单相鼓式无载，每相一台。IV 5x5 至 5 档；指定 V 时 6x5 至 5 档。",
     rank: 5.9,
   },
   {
@@ -1079,16 +1093,16 @@ export const SERIES: SeriesDef[] = [
     structure: "drum",
     vacuum: false,
     dutyKind: "octc",
-    currents: { I: [800] },
+    currents: { II: [800] },
     umKv: [40.5],
     usesSelectorSize: false,
     maxStepVoltageV: 10000,
     connections: ["Y"],
-    maxPositionsLinear: 5,
-    maxPositionsWithChangeOver: 5,
+    maxPositionsLinear: 2,
+    maxPositionsWithChangeOver: 2,
     defaultMdu: "CMA7",
-    notesEn: "Single-phase drum OCTC, series-parallel VIII 4x2 only (one sale).",
-    notesZh: "单相鼓式无载，只有串并联 VIII 4x2（一单）。",
+    notesEn: "Two-phase drum, VIII 4x2. Confirm the winding diagram.",
+    notesZh: "两相鼓式，串并联 VIII 4x2，须核实接线图。",
     rank: 5.9,
   },
 ];
@@ -1101,7 +1115,7 @@ export function nearestUm(wanted: number, allowed: number[]): number | null {
 }
 
 /**
- * Covering Um plus the next catalogue step (2025 list / 2026 OS).
+ * Covering Um plus the next catalogue step (type list).
  * 72.5 duty → 72.5 and 126, not 170/252. 145 (CV2) has no next combined twin.
  */
 export function coveringUms(wanted: number, allowed: number[]): number[] {
@@ -1132,7 +1146,7 @@ export function phaseToken(p: PhaseCode): string {
 }
 
 /**
- * Commercial default selector grade from Um (training calc sheet + HOW TO SELECT).
+ * Commercial default selector grade from Um (selecting rules).
  *   ≤72.5 (≤115 kV class) → B
  *   126 / 145 (~110–150 kV) → C
  *   170 / 252 (~170–220 kV) → D
@@ -1142,12 +1156,8 @@ export function phaseToken(p: PhaseCode): string {
  */
 /**
  * Grade when none is picked or stated. 2026-12-18: 170 kV moved from D to C.
- * Of 426 sold OS rows (2025–2026) with a grade, the old rule matched 155;
- * at 170 kV most orders bought B or C (D on about 1 in 10). With 170 → C it
- * matches 187 and lands above the sold grade on 94 rows instead of 135.
- * The tap winding voltage did not separate the grades: CM2 at 26–30 kV and
- * CMD at 32 kV bought C; D above 18 kV was SHZV on 330–400 kV windings,
- * which the 330 kV-class step already covers.
+ * D stays available for 170 kV; the 330 kV-class step below raises it where
+ * the tapped winding needs it.
  */
 export function defaultSelectorSizeForUm(um: number): SelectorSize {
   if (um <= 72.5 + 0.1) return "B";
@@ -1197,8 +1207,8 @@ type SelectorSizePick = {
  * `seriesId` picks that family's own withstand table (CM2 C is 350, not 365).
  * `statedFloor`: a star point or single-phase unit with a stated across-tap
  * stress starts from the weakest grade on the Um row, not the Um default.
- * 2026-11-04 audit GRADE-2: A01 (OS "across tap winding AC82/LI350",
- * Um 170) was sold 3xCM2I-600/170C; the Um map alone gave D. Only distance
+ * 2026-11-04 audit GRADE-2: LI 350 / AC 82 across the tap winding at Um 170
+ * is met by grade C; the Um map alone gave D. Only distance
  * a is checked, so three-phase line-end / delta units keep the Um default.
  * 2026-11-04 r2 ENGINE-1: both LI and AC must be stated to go below the Um
  * default. A missing value read as 0 kV, so LI 260 alone gave 170B.
@@ -1236,7 +1246,7 @@ export function resolveSelectorSize(
   for (let i = SIZE_ORDER.indexOf(floor); i < SIZE_ORDER.length; i++) {
     const cand = SIZE_ORDER[i];
     if (!allowed.includes(cand)) continue;
-    // Across-tap winding (a distance) — training case 2: BIL 285 → C.
+    // Across-tap winding (a distance) — e.g. BIL 285 → C.
     // b / c1 / c2, when the design states them, are held the same way.
     if (!coversAcrossTap(cand, needALi, needAPf, seriesId, more)) continue;
     if (typed && cand !== typed) return { size: cand, raisedFrom: typed };
@@ -1335,8 +1345,24 @@ export function wslAcrossTapWithstand(
   um: number,
   currentA = 600,
   roman?: string,
+  connection?: string,
 ): { pf: number; li: number } | null {
   if (!WSL_BROCHURE_UMS.has(um)) return null;
+  if (roman === "VII" && um > 126) return null;
+  if (roman === "VIII" && size === "A" && um !== 12) return null;
+  // VII B, 2–5 positions: the generic 90 kV is too high (Table 3, p.8).
+  if (roman === "VII" && size === "B" && positions <= 5 && um !== 12)
+    return { pf: um === 72.5 ? 65 : 85, li: 258 };
+  // Ø500 with 6–11 positions: only the Chinese edition of 2013 (Table 3, pp. 7–8;
+  // on the site since 2024-12, which is not its date) and the list have it. The
+  // 2021 book and the 2026 leaflet stop size B at 5, so it is never the default.
+  // IV at 72.5 differs between Y and D. II is not in this block.
+  if (size === "B" && positions >= 6 && positions <= 11 && um <= 126 &&
+      (roman === "IV" || roman === "V" || roman === "VII")) {
+    if (um === 72.5 && roman === "IV" && !connection) return null;
+    return (roman === "VII" && um !== 12) || (roman === "IV" && um === 72.5 && connection === "D")
+      ? { pf: 45, li: 200 } : { pf: 65, li: 158 };
+  }
   if (roman === "VI") {
     if (um > 126 + 0.1) return null;
     if (size === "A") {
@@ -1358,9 +1384,8 @@ export function wslAcrossTapWithstand(
   }
   if (positions <= 11) {
     if (um < 72.5 - 0.1 || um > 126 + 0.1) return null;
-    // Latest 2024 Chinese brochure (HM0.154.602): VII double-bridging 6–11 positions supports B cage.
-    if (roman === "VII" && size === "B") return { pf: 50, li: 125 };
-    if (size === "D") return { pf: 50, li: 125 };
+    // VII: Table 3 prints size D for 10–11 positions only.
+    if (size === "D") return roman === "VII" && positions < 10 ? null : { pf: 50, li: 125 };
     if (size === "E") return { pf: 115, li: 280 };
     return null;
   }
@@ -1384,6 +1409,9 @@ export function wslPhaseBWithstand(
   roman: string,
   size: SelectorSize,
 ): { pf: number; li: number } | null {
+  if (!WSL_BROCHURE_UMS.has(um) || (roman === "VII" && um > 126)) return null;
+  if (roman === "VIII" && size === "A" && um !== 12) return null;
+  if (roman === "VIII" && size === "B" && um === 12) return { pf: 90, li: 125 };
   if (roman === "VI" || roman === "VIII") {
     if (um <= 12 + 0.1) return { pf: 50, li: 125 };
     if (um <= 72.5 + 0.1) return { pf: 140, li: 325 };
@@ -1396,7 +1424,7 @@ export function wslPhaseBWithstand(
     if (um <= 72.5 + 0.1) return { pf: 70, li: 170 };
     if (um <= 145 + 0.1) return { pf: 90, li: 258 };
     if (um <= 170 + 0.1) {
-      if (roman === "II") return { pf: 325, li: 750 };
+      // II, size B: 325 / 750 in the English book, 105 / 240 in the Chinese one.
       return size === "D" || size === "E"
         ? { pf: 325, li: 750 }
         : { pf: 105, li: 240 };
@@ -1422,6 +1450,7 @@ export function wslPhaseBWithstand(
 export function wsgInternalWithstand(
   um: number,
   conn: "Y" | "D",
+  construction: "A" | "B" | "C" = "A",
 ): { a: { pf: number; li: number }; b: { pf: number; li: number } } | null {
   const a =
     um <= 12 + 0.1
@@ -1437,7 +1466,7 @@ export function wsgInternalWithstand(
               : null;
   if (!a) return null;
   const b =
-    conn === "Y"
+    construction === "C" && conn === "Y"
       ? um <= 12 + 0.1
         ? { pf: 30, li: 65 }
         : um <= 40.5 + 0.1
@@ -1469,15 +1498,15 @@ export function octcInternalWithstand(p: {
   currentA: number;
   roman: string;
 }): { a: { pf: number; li: number } | null; b: { pf: number; li: number } | null } | null {
-  if (!p.cage) return wsgInternalWithstand(p.um, p.conn);
+  if (!p.cage) return wsgInternalWithstand(p.um, p.conn, p.size === "C" ? "C" : "A");
   if (!p.size) return { a: null, b: null };
   return {
-    a: wslAcrossTapWithstand(p.size, wslOperatingPositions(p.contact), p.um, p.currentA, p.roman),
+    a: wslAcrossTapWithstand(p.size, wslOperatingPositions(p.contact), p.um, p.currentA, p.roman, p.conn),
     b: wslPhaseBWithstand(p.um, p.conn, p.roman, p.size),
   };
 }
 
-/** A contact ring of more than six needs Ø600 whatever its positions: 12x2 has two and is sold as D. */
+/** A contact ring of more than six needs Ø600 whatever its positions: 12x2 has two and takes D. */
 export function cageHoldsRing(size: SelectorSize, contact: string): boolean {
   return wslOperatingPositions(contact) > 5 || parseInt(contact, 10) <= 6 || size === "D" || size === "E";
 }
@@ -1497,6 +1526,7 @@ export function resolveWslCageSize(
   needALi = 0,
   needAPf = 0,
   roman?: string,
+  connection?: string,
 ): { size: SelectorSize | null; raisedFrom?: SelectorSize } {
   const pos = wslOperatingPositions(contact);
   const typed: SelectorSize | null =
@@ -1508,10 +1538,26 @@ export function resolveWslCageSize(
           : requested
       : null;
   const startIdx = typed ? Math.max(0, WSL_CAGE_ORDER.indexOf(typed)) : 0;
+  // A neighbouring class can help find the mechanical size, never prove withstand.
+  if ((needALi || needAPf) && !WSL_BROCHURE_UMS.has(um)) return { size: null };
   const tableUm = um === 145 ? 126 : um === 363 ? 252 : um === 40.5 ? 12 : um;
   for (let i = startIdx; i < WSL_CAGE_ORDER.length; i++) {
     const cand = WSL_CAGE_ORDER[i]!;
-    const w = wslAcrossTapWithstand(cand, pos, tableUm, currentA, roman);
+    // From 72.5 kV up IV, V and VII take D or E past five positions; a
+    // specified B opening is checked on its own table, never on the D rating. At
+    // 12 kV Table 3 has no D or E, so B is the size: skipping it raised the duty
+    // to a 72.5 kV D cage. The engine admits it only at the currents listed.
+    if (cand === "B" && pos > 5 && typed !== "B" && um !== 12) continue;
+    // II has listed 12 kV B rows and no figure in Table 3: only while nothing is
+    // stated, and the engine admits it only as a catalogue row, with a caution.
+    if (cand === "B" && um === 12 && pos > 5 && pos <= 11 && roman === "II" && !needALi && !needAPf) {
+      return { size: "B" };
+    }
+    const w = wslAcrossTapWithstand(cand, pos, tableUm, currentA, roman, connection);
+    // A small-Um historical large cage is reference-only without a published a rating.
+    if (!w && !needALi && !needAPf && um <= 40.5 && pos > 5 && (cand === "D" && pos <= 11 || cand === "E")) {
+      return { size: cand };
+    }
     if (!w || !cageHoldsRing(cand, contact)) continue;
     if (needALi > 0 && w.li < needALi) continue;
     if (needAPf > 0 && w.pf < needAPf) continue;

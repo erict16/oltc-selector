@@ -28,10 +28,9 @@ function cagePick(f: FormState, model: ModelResult | null) {
   const cage = model?.seriesId === "wsl" || model?.seriesId === "wdl" ? model : null;
   const contact = cage?.tapCode ?? octcContactCode(input, "wsl");
   const um = model?.umKv ?? f.earthUm;
-  const tableUm = um === 145 ? 126 : um === 363 ? 252 : um === 40.5 ? 12 : um;
   const roman = octcRoman(model?.connection ?? input.connection, contact, input.octcSeries, cage?.seriesCode);
   const amps = cage?.currentA ?? model?.currentA;
-  const at = (g: SelectorSize) => cageHoldsRing(g, contact) ? wslAcrossTapWithstand(g, wslOperatingPositions(contact), tableUm, amps, roman) : null;
+  const at = (g: SelectorSize) => cageHoldsRing(g, contact) ? wslAcrossTapWithstand(g, wslOperatingPositions(contact), um, amps, roman, model?.connection ?? input.connection) : null;
   const stands = (g: SelectorSize) => {
     const e = at(g);
     return e ? { li: e.li, ac: e.pf } : null;

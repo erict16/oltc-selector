@@ -71,15 +71,15 @@ describe("CV / SV step capacity by contact pitch (TD-CV&SV Table 1)", () => {
 });
 
 describe("internal insulation per family", () => {
-  it("CM2 / CM grade C a = 350 kV LI; SHZV stays 365; CMD D = 490", () => {
+  it("CM2 / CM grade C a = 350 kV LI; SHZV stays 365; CMD D = 460, the lower of its two books", () => {
     expect(internalInsulation("cm2", "C").a_li).toBe(350);
     expect(internalInsulation("cm", "C").a_li).toBe(350);
     expect(internalInsulation("shzv", "C").a_li).toBe(365);
     expect(internalInsulation("sdzv", "C").a_li).toBe(365);
     expect(internalInsulation("cmd", "D")).toEqual({
-      a_li: 490,
+      a_li: 460,
       a_pf: 105,
-      b_li: 490,
+      b_li: 460,
       b_pf: 146,
       c1_li: 590,
       c1_pf: 225,

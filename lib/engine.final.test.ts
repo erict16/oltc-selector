@@ -10,7 +10,7 @@ import { deriveDuty, type TransformerSpec } from "./transformer";
 
 const args = (s: string) => parseCliArgs([...s.split(/\s+/).filter(Boolean), "--no-update-check"]);
 
-// The CLI has no --market since 2.4.0; the buyer practice is engine input.
+// The CLI has no --market since 2.4.0; the country practice is engine input.
 function run(s: string) {
   const tr = s.includes(" --market TR");
   const a = () => args(s.replace(" --market TR", ""));

@@ -106,6 +106,8 @@ export interface FormState {
   autoRegLine: RegulatedSide;
   earthUm: number;
   osImaxA: number;
+  /** The stated current is a known overload (furnace), not a contradiction. */
+  osOverload?: boolean;
   osUstV: number;
   market: string;
   lineRead: TenderLine | null;
@@ -260,9 +262,9 @@ export function formSpec(f: FormState): TransformerSpec {
 
 function withOctcSeries(duty: SelectInput): SelectInput {
   if ((duty.dutyKind ?? "oltc") !== "octc") {
-    // 2026-11-04: reactor (HWDK) is oil. A kept preferVacuum filtered it out.
+    // The reactor switch (HWDK) is vacuum, whatever the hidden choice says.
     return duty.mounting === "reactor"
-      ? { ...duty, preferVacuum: false, medium: "oil" }
+      ? { ...duty, preferVacuum: true, medium: "oil_vacuum" }
       : duty;
   }
   // 2026-11-04: auto goes to the engine, like the CLI (WSG on D is II).
@@ -294,7 +296,7 @@ export function formSelectInput(f: FormState): FormSizing {
   // different winding arrangement: hold the type until it is checked.
   if (d.ok && !isOctc(f) && (spec.statedMaxA || spec.statedStepV)) {
     const base = deriveDuty({ ...spec, statedMaxA: undefined, statedStepV: undefined });
-    if (conflictingDuty(base, spec.statedMaxA, spec.statedStepV, spec.stepFractionStated, f.kind === "auto") && base.ok) {
+    if (conflictingDuty(base, spec.statedMaxA, spec.statedStepV, spec.stepFractionStated, f.kind === "auto", f.osOverload) && base.ok) {
       const note = conflictNote(base, spec.statedMaxA, spec.statedStepV);
       return {
         ok: false,
@@ -309,7 +311,9 @@ export function formSelectInput(f: FormState): FormSizing {
     }
   }
   if (!d.ok) return { ok: false, duty: d };
-  const ust = d.stepV != null && d.stepV > 0 ? d.stepV : null;
+  // To the millivolt: a step percent worked back from 1500 V gives 1500.0000007 V,
+  // which must not count as over a 1500 V limit.
+  const ust = d.stepV != null && d.stepV > 0 ? Math.round(d.stepV * 1000) / 1000 : null;
   const octc = isOctc(f);
   const cage = supportsCageSize(f) ? CAGE_SIZES.find((g) => g === f.input.selectorSize) : undefined;
   const sized: SelectInput = {
@@ -329,7 +333,7 @@ export function formSelectInput(f: FormState): FormSizing {
     combinedOnly: d.combinedOnly,
     ...(f.kind !== "auto" || f.tapPoint === "neutral" ? { tapWindingKv: d.umSystemKv } : {}),
     ...(f.kind === "auto" ? { autoHvKv: d.umSystemKv } : {}),
-    // 2026-11-04 r3 ORDERS-11: buyer practice on the grade, as the CLI.
+    // 2026-11-04 r3 ORDERS-11: country practice on the grade, as the CLI.
     ...(f.market ? { market: f.market } : {}),
     umKv: d.umKv,
     stepVoltageV: ust ?? (f.stepPercentPct > 0 ? 0 : f.input.stepVoltageV),
@@ -415,7 +419,7 @@ function lineRangeFields(s: LineSettings, octc: boolean, baseReg: Regulation, st
   }
   const keepReg: Regulation = baseReg === "linear" ? "reversing" : baseReg;
   if ((s.plus != null && s.minus != null && s.plus !== s.minus) || s.regulation === "linear") {
-    // An uneven +a/−b keeps W/G on the Fig. 3-3 row the maker sold (+4/−12 →
+    // An uneven +a/−b keeps W/G on the Fig. 3-3 row (+4/−12 →
     // 10193W) with the real minus steps.
     const plus = s.plus ?? 8;
     const minus = s.minus ?? 8;
@@ -546,6 +550,7 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean)
     autoRegLine: s.tapPoint === "auto_mv_line" ? (s.regulates ?? INITIAL_FORM.autoRegLine) : INITIAL_FORM.autoRegLine,
     earthUm: s.earthUm ?? 0,
     osImaxA: 0,
+    osOverload: undefined,
     osUstV: 0,
     market: INITIAL_FORM.market,
     safetyK: INITIAL_FORM.safetyK,
@@ -670,7 +675,7 @@ export function commitRange(f: FormState, plus: number, minus: number, pct: numb
   if (!(plus >= 0) || !(minus >= 0) || plus + minus <= 0) return { ...f, tapRange: null };
   const octc = isOctc(f);
   const reg = f.input.regulation;
-  // A W/G custom +a/−b takes the Fig. 3-3 row the maker sells (+4/−12 → 10193W).
+  // A W/G custom +a/−b takes the Fig. 3-3 row (+4/−12 → 10193W).
   const g = !octc && reg !== "linear" ? geometryForRange(plus, minus, reg) : null;
   const range: ParsedTapRange = {
     plus,
@@ -699,7 +704,7 @@ export function commitRange(f: FormState, plus: number, minus: number, pct: numb
 /**
  * ± 级数 select. 自定义 ("") opens the +/− selects on the current ±N.
  * 2026-11-04 (r3 UI-6): it keeps the step % on screen. Resetting to 1.25
- * took B07's 2.5 % line from 384.9 A to 329.9 A and a 350 A switch.
+ * took a 2.5 % line from 384.9 A to 329.9 A and a 350 A switch.
  */
 export function pickPm(f: FormState, raw: string): FormState {
   if (!raw) {

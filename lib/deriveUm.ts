@@ -18,7 +18,7 @@ export const DEFAULT_WINDING_RATED_KV = 110;
  * System nominals a nameplate kV steps down to (nominalSystemKv).
  * 2026-11-04 audit UM-7: the second Um rule that used the old
  * RATED_TO_WINDING_UM map (220 kV star → 252) is gone; deriveDuty is the
- * one rule, and deriveUm.os.test.ts now checks it.
+ * one rule.
  */
 const SNAP_UN = [33, 35, 66, 69, 110, 115, 132, 138, 150, 220, 230, 330] as const;
 

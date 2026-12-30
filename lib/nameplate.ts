@@ -74,12 +74,34 @@ export interface TenderLine {
   offCircuitOnly?: boolean;
   /** The line says dry-type / cast resin (干式, seco, kuru tip, khô, kering). */
   dryType?: boolean;
+  /** Words that change how the switch is chosen, though not the arithmetic. */
+  specialDuty?: SpecialDuty[];
   /** Fields the line did not state; the reader chose them. */
   assumed: AssumedField[];
   /** What the reader did with the line, for the page (keys) … */
   notes: LineNote[];
   /** … and the same in English for the CLI. */
   warnings: string[];
+}
+
+export type SpecialDuty = "furnace" | "rectifier" | "cold" | "ester";
+
+const SPECIAL_DUTY: [SpecialDuty, RegExp][] = [
+  ["furnace", /\b(?:arc|ladle|electric|smelting|submerged)[\s-]?(?:arc[\s-]?)?furnace\b|\b(?:EAF|LRF)\b|\bfurnace\s+transformer|电炉|电弧炉|精炼炉|矿热炉|钢包炉|\bark\s+oca|\bhorno\b|\blò\s+(?:hồ\s+quang|điện)|\btungku\b/i],
+  ["rectifier", /\brectif|\belectroly[sz]|\bconverter\s+transformer|\bphase[\s-]?shifting|整流|电解|移相|变流|\bredresör|\bdoğrultucu|\bchỉnh\s+lưu|\bpenyearah/i],
+  ["ester", /\bFR\s?-?3\b|\bMidel\b|\b(?:natural|synthetic|vegetable)[\s-]+(?:ester|oil)|\bester\b|天然酯|合成酯|植物油|酯油|\béster\b/i],
+];
+
+/** Lowest temperature written with a °C, when it is below what the books allow for the oil and the air. */
+function coldest(text: string): number | null {
+  const all = [...text.matchAll(/(?:^|[^\d.])[-−–]\s?(\d{2})(?:\.\d+)?\s*(?:°\s*C|℃|摄氏度|deg\.?\s*C)/gi)].map((m) => -Number(m[1]));
+  const range = [...text.matchAll(/(?<![\d.])[-−–]\s?(\d{2})\s*(?:°\s*C|℃)?\s*(?:to|~|～|至|到|\.{2,3}|\/)\s*\+?\d{2}\s*(?:°\s*C|℃)/gi)].map((m) => -Number(m[1]));
+  const low = Math.min(0, ...all, ...range);
+  return low < -25 ? low : null;
+}
+
+function specialDuties(text: string): SpecialDuty[] {
+  return [...SPECIAL_DUTY.filter(([, re]) => re.test(text)).map(([k]) => k), ...(coldest(text) != null ? (["cold"] as const) : [])];
 }
 
 export type AssumedField =
@@ -472,7 +494,7 @@ export function splitPercentRange(plusPct: number, minusPct: number, total?: num
  * 2026-11-04: +0/-30 %, ±10 %, +15 %/-10 % (20 x 1.25 %) are percent ranges.
  * They used to be read as 30 or 10 steps. The step size comes from the line
  * ("x 1.25 %", "2.5 % steps", "±8 positions", "17 positions"); else the
- * smallest whole split with ≥ 16 steps, as the maker sold (B05 +0/-30 % →
+ * smallest whole split with ≥ 16 steps, as usually built (+0/-30 % →
  * 16 × 1.875 %), marked assumed. The lowest-tap current depends only on the
  * minus percent, so it is exact either way.
  */
@@ -1381,8 +1403,8 @@ export function parseTenderLine(raw: string): TenderLine | null {
   const topKv = voltagesKv.length ? Math.max(...voltagesKv) : 0;
   if (mva != null && (mva < 0.2 || (mva < 1 && topKv >= 33))) notes.push({ key: "tiny_mva", vars: { mva } });
   const neutralBilKv = parseNeutralBil(text);
-  // 2026-11-04 R3: "OLTC insulation to earth LI 550 kV" does not name the neutral, and B01
-  // ("OS insulation to ground AC275/LI650") was sold at 72.5. Say so; never size on it.
+  // 2026-11-04 R3: "OLTC insulation to earth LI 550 kV" does not name the neutral,
+  // so it may not apply to it. Say so; never size on it.
   const earthLi = text.match(/\bto\s+(?:earth|ground)\b[^;]{0,25}?\b(?:LI|BIL|LIWL)\s*[:=]?\s*(\d{2,4})/i);
   if (earthLi && neutralBilKv == null) notes.push({ key: "earth_li", vars: { li: Number(earthLi[1]) } });
   // 2026-11-04 T01/T03: "coarse/fine" and "linear" words were ignored ("non-linear load" is not linear).
@@ -1403,6 +1425,7 @@ export function parseTenderLine(raw: string): TenderLine | null {
   // 2026-11-07 field and tender tests: "cast resin dry-type transformer" stayed in tank
   // (an oil CV2 for a dry unit).
   const dryType = DRY_TYPE.test(text);
+  const specialDuty = specialDuties(text);
 
   const base = {
     mva,
@@ -1419,6 +1442,7 @@ export function parseTenderLine(raw: string): TenderLine | null {
     otherRanges,
     ...(offCircuitOnly ? { offCircuitOnly: true } : {}),
     ...(dryType ? { dryType: true } : {}),
+    ...(specialDuty.length ? { specialDuty } : {}),
     assumed,
     notes,
   };
@@ -1551,7 +1575,7 @@ function neutralFromList(text: string): number | null {
 // ------------------------------------------------------------ line → form
 
 /**
- * W/G geometry for an uneven +a/−b range (2026-11-04). The maker sells the
+ * W/G geometry for an uneven +a/−b range (2026-11-04). The catalogue has the
  * Fig. 3-3 row for ±⌈S/2⌉ (S = a + b steps) and skips the unused positions on
  * the motor drive: +4/−12 → 10193W, +12/−8 → 12233W, +5/−7 → 14131W. An odd S
  * on a pitch-10 row drops one position: +7/−10 → 10181W, +8/−7 → 10183W.
@@ -1588,7 +1612,7 @@ export function geometryForRange(plus: number, minus: number, reg: Regulation): 
   };
 }
 
-/** Regulation for a range the user did not set: an uneven S ≤ 9 stays linear, as sold (+2/−6 → 10090). */
+/** Regulation for a range the user did not set: an uneven S ≤ 9 stays linear (+2/−6 → 10090). */
 export function defaultRegulationForRange(plus: number, minus: number): Regulation | null {
   return plus !== minus && plus + minus <= 9 ? "linear" : null;
 }

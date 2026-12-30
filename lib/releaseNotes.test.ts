@@ -99,7 +99,8 @@ describe("release notes", () => {
     const issues = (id: (typeof LANG_OPTIONS)[number]["id"]) =>
       RELEASES[id].map((r) => r.groups.map((g) => g.items.map((line) => /^#(\d+) /.exec(line)?.[1] ?? "")));
     for (const { id } of LANG_OPTIONS) expect(issues(id), id).toEqual(issues("zh"));
-    expect(issues("zh")[0]!.flat().filter(Boolean)).toEqual(expect.arrayContaining(["165", "167", "168"]));
+    const at363 = RELEASES.zh.findIndex((r) => r.version === "3.6.3");
+    expect(issues("zh")[at363]!.flat().filter(Boolean)).toEqual(expect.arrayContaining(["165", "167", "168"]));
     for (const { id } of LANG_OPTIONS) {
       for (const line of RELEASES[id].flatMap((r) => r.groups.flatMap((g) => g.items))) {
         expect(line).not.toMatch(/^#(?!\d+ \S)/);

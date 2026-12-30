@@ -110,7 +110,7 @@ describe("single-control form edits", () => {
   it("the medium follows mounting and interrupter", () => {
     expect(setArc(F, false).input.medium).toBe("oil");
     expect(setMounting(F, "dry_type").input.medium).toBe("dry");
-    expect(setMounting(F, "reactor").input.medium).toBe("oil");
+    expect(setMounting(F, "reactor").input.medium).toBe("oil_vacuum");
     expect(setMounting(setArc(F, false), "on_tank").input.medium).toBe("oil");
     expect(setMounting(F, "on_tank").input.medium).toBe("oil_vacuum");
   });

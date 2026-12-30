@@ -302,7 +302,7 @@ describe("tap / catalogue sanity", () => {
     expect(defaultSelectorSizeForUm(72.5)).toBe("B");
     expect(defaultSelectorSizeForUm(126)).toBe("C");
     expect(defaultSelectorSizeForUm(145)).toBe("C");
-    // 2026-12-18: 170 kV → C (most 170 kV orders bought B or C).
+    // 2026-12-18: 170 kV → C.
     expect(defaultSelectorSizeForUm(170)).toBe("C");
     expect(defaultSelectorSizeForUm(252)).toBe("D");
     expect(defaultSelectorSizeForUm(300)).toBe("DE");
@@ -463,7 +463,7 @@ describe("tap codes W/G (brochure Fig. 3-3)", () => {
       resolveTapFields({ regulation: "coarse_fine", plusMinusSteps: 10 })
         .tapCode,
     ).toBe("12233G");
-    // Training case: 500 kV ±13 → 14271W
+    // Worked case: 500 kV ±13 → 14271W
     expect(
       resolveTapFields({ regulation: "reversing", plusMinusSteps: 13 })
         .tapCode,
@@ -514,7 +514,7 @@ describe("tap codes W/G (brochure Fig. 3-3)", () => {
     expect(out.results[0].model).toMatch(/^CV2/);
     expect(out.results[0].tapCode).toBe("10171W");
     expect(out.results[0].positions).toBe(17);
-    // CM2 has pitch 18: sold CM2III-500Y/170B-18171W.
+    // CM2 has pitch 18: CM2III-500Y/170B-18171W.
     const cm2 = selectOltc({
       mounting: "in_tank",
       medium: "oil_vacuum",
@@ -532,7 +532,7 @@ describe("tap codes W/G (brochure Fig. 3-3)", () => {
     expect(cm2.results[0].model).toMatch(/^CM2.*-18171W$/);
   });
 
-  it("training cases: ±9 → 10191W, ±10 → 12233W, ±13 → 14271W", () => {
+  it("worked cases: ±9 → 10191W, ±10 → 12233W, ±13 → 14271W", () => {
     // 220 MVA / 132 kV ±9 → 10191W
     expect(
       resolveTapFields({ regulation: "reversing", plusMinusSteps: 9 }).tapCode,
@@ -549,10 +549,10 @@ describe("tap codes W/G (brochure Fig. 3-3)", () => {
 });
 
 describe("selectOltc fixtures", () => {
-  it("UE HWV quote model", () => {
-    const out = selectOltc(FIXTURES.ueHwv.input);
+  it("HWV on-tank model", () => {
+    const out = selectOltc(FIXTURES.onTankHwv.input);
     expect(out.ok).toBe(true);
-    expect(out.results[0].model).toBe(FIXTURES.ueHwv.expectModel);
+    expect(out.results[0].model).toBe(FIXTURES.onTankHwv.expectModel);
     expect(out.results[0].selectorSize).toBe("");
   });
 
@@ -696,7 +696,7 @@ describe("UI voltage-class presets", () => {
   });
 });
 
-describe("training cases (选型案例-答案)", () => {
+describe("worked cases", () => {
   it("case 1 → CV2III-350D/40.5-10193G as #1 (not SHZV)", () => {
     const out = selectOltc(FIXTURES.case1Cv2.input);
     expect(out.ok).toBe(true);
@@ -705,7 +705,7 @@ describe("training cases (选型案例-答案)", () => {
     expect(out.results[0].currentA).toBe(350);
     expect(out.results[0].maxStepVoltageV).toBe(2000);
     expect(out.results[0].stepCapacityKva).toBe(700);
-    // CV2 Table 2-1 / 4-2 (HM0.154.5601): 40.5 kV earth withstand is 95 AC / 250 LI.
+    // CV2 Table 2-1 / 4-2 (CV2 brochure): 40.5 kV earth withstand is 95 AC / 250 LI.
     expect(out.results[0].earthPfKv).toBe(95);
     expect(out.results[0].earthBilKv).toBe(250);
   });
@@ -979,23 +979,23 @@ describe("III type exists only when the brochure has it", () => {
   });
 });
 
-describe("2025 sales calibration (year=2025)", () => {
-  it("CV2 III currents stay 350/600 (no 500 in 2025 shipments)", () => {
+describe("type list calibration", () => {
+  it("CV2 III currents stay 350/600 (no 500)", () => {
     const cv2 = SERIES.find((s) => s.id === "cv2")!;
     expect(cv2.currents.III).toEqual([350, 600]);
   });
 
-  it("allows 72.5DE selector grade (2025 CM2 shipments)", () => {
+  it("allows 72.5DE selector grade", () => {
     expect(pickSelectorSize(72.5, "DE")).toBe("DE");
   });
 
-  it("sales 2025 CV2-350D/145 is selectable", () => {
-    const out = selectOltc(FIXTURES.sales2025Cv2_145.input);
+  it("CV2-350D/145 is selectable", () => {
+    const out = selectOltc(FIXTURES.cv2_145.input);
     expect(out.ok).toBe(true);
-    expect(out.results[0].model).toBe(FIXTURES.sales2025Cv2_145.expectModel);
+    expect(out.results[0].model).toBe(FIXTURES.cv2_145.expectModel);
   });
 
-  it("sales 2025: ~480 A / 72.5 high-Ust → CM2-500 not SHZV", () => {
+  it("~480 A / 72.5 high-Ust → CM2-500 not SHZV", () => {
     const out = selectOltc(FIXTURES.sales2025Cm2_500.input);
     expect(out.ok).toBe(true);
     expect(out.results[0].model).toContain(
@@ -1004,7 +1004,7 @@ describe("2025 sales calibration (year=2025)", () => {
     expect(out.results[0].seriesCode).toBe("CM2");
   });
 
-  it("sales 2025: I>1000 A III → SHZVG-1300", () => {
+  it("I>1000 A III → SHZVG-1300", () => {
     const out = selectOltc(FIXTURES.sales2025Shzvg.input);
     expect(out.ok).toBe(true);
     expect(out.results[0].model).toContain(
@@ -1408,6 +1408,7 @@ describe("OCTC / WSL (dutyKind=octc)", () => {
     });
     expect(out.ok).toBe(true);
     expect(out.results[0].model).toBe("WSLII-600D/12-12x11B");
+    expect(out.results[0].cautionsZh.join()).toContain("样本没有 12 kV 正反调 B 笼 6 档以上的内部耐压");
   });
 
   it("5x2 contact is WSLVIII (list omits Y/D)", () => {
@@ -1427,7 +1428,7 @@ describe("OCTC / WSL (dutyKind=octc)", () => {
       mdu: "none",
     });
     expect(out.ok).toBe(true);
-    expect(out.results[0].model).toBe("WSLVIII-800/72.5-5x2A");
+    expect(out.results[0].model).toBe("WSLVIII-800/72.5-5x2B");
   });
 
   it("octcRoman: explicit series is independent of Y/D and contact", () => {
@@ -1665,7 +1666,7 @@ describe("HWV catalogue lock", () => {
   });
 });
 
-describe("2026 OS — other options + list axes", () => {
+describe("other options and list axes", () => {
   const vacY = {
     mounting: "in_tank" as const,
     medium: "oil_vacuum" as const,
@@ -1756,9 +1757,8 @@ describe("2026 OS — other options + list axes", () => {
     );
   });
 
-  // 2026-11-04 audit D2: 603.75 A reference shipped on CV2-600 under a
-  // 1% tolerance IEC does not give. It is one of only 2 such sales; the
-  // engine now takes the next rating that covers.
+  // 2026-11-04 audit D2: 603.75 A on CV2-600 needs a 1% tolerance
+  // IEC does not give; the engine now takes the next rating that covers.
   it("603.75 A / 72.5 Δ does not sit on CV2-600 (no 1% tolerance)", () => {
     const out = selectOltc({
       ...vacY,
@@ -1781,7 +1781,7 @@ describe("2026 OS — other options + list axes", () => {
     expect(out.results[0].model).toBe("3xCM2I-800/72.5C-10191W");
   });
 
-  it("126 kV 180 A 27-pos G → CM2-500/126C not SHZV (2026 OS SHZV-600/126D volume)", () => {
+  it("126 kV 180 A 27-pos G → CM2-500/126C not SHZV", () => {
     const out = selectOltc({
       ...vacY,
       throughCurrentA: 180.4,
@@ -1806,7 +1806,7 @@ describe("2026 OS — other options + list axes", () => {
     expect(alts.some((r) => r.unitCount > 1)).toBe(false);
   });
 
-  it("CM2 / SHZV commercial Ums stay on the 2025 list", () => {
+  it("CM2 / SHZV commercial Ums stay on the type list", () => {
     expect(SERIES.find((s) => s.id === "cm2")!.umKv).toEqual([
       72.5, 126, 170, 252,
     ]);

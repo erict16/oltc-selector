@@ -6,8 +6,8 @@ import {
   wslOperatingPositions,
   wslPhaseBWithstand,
 } from "./catalog";
-import { compactTypeKey, listRowExists, resolveOctcListKey } from "./listIndex";
-import { wsgContacts } from "./octcRules";
+import { compactTypeKey, exactListRow, listRowExists, resolveOctcListKey } from "./listIndex";
+import { standardCageContacts, wsgContacts } from "./octcRules";
 import { parseTypeString } from "./parseType";
 import { toExport } from "./domesticModel";
 import type { PhaseCode, SelectorSize, SeriesDef } from "./types";
@@ -21,7 +21,7 @@ export const III_D_FAMILIES = ["cv", "cv2", "sv", "cvt", "hwv"] as const;
 
 /**
  * Brochure / catalogue-list existence for a commercial type string.
- * Price-list Y/D twins are NOT proof a III-D type exists.
+ * Type-list Y/D twins are NOT proof a III-D type exists.
  * WSL/WDL OCTC checks both the catalogue list and the WSL brochure axes.
  */
 export function commercialTypeExists(
@@ -42,11 +42,10 @@ export function commercialTypeExists(
   if (s.dutyKind !== "octc" && parsed.phases !== "I" && parsed.unitCount !== 1) return false;
 
   if (s.dutyKind === "octc") {
-    // WSG has no 2025-list sheet — catalogue axes only.
+    if (["WSG", "WSL", "WLG"].includes(parsed.family) && parsed.unitCount !== 1) return false;
+    // WSG has no type list sheet — catalogue axes only.
     if (s.id === "wsg") {
-      const i = s.currents.III?.includes(parsed.currentA) ||
-        s.currents.II?.includes(parsed.currentA) ||
-        s.currents.I?.includes(parsed.currentA);
+      const i = s.currents.III?.includes(parsed.currentA) && parsed.selectorSize === "A";
       // Wiring and contact go together (#165): no WSGIV-…-4x5, no WSGVIII.
       const contact = wsgContacts(parsed.phases, parsed.connection || "D").includes(parsed.tapCode);
       return Boolean(
@@ -67,10 +66,10 @@ export function commercialTypeExists(
     if (!diagram) return false;
     if (s.pitches && !s.pitches.includes(Number(diagram[1]))) return false;
     const positions = Number(diagram[2]);
-    // Keep the documented SDZV sale outside the regular 27-position range (sdzv.test).
-    const soldException = toExport(model) === "SDZVIII-1000Y/72.5B-18353W";
+    // Keep the documented SDZV type outside the regular 27-position range (sdzv.test).
+    const knownException = toExport(model) === "SDZVIII-1000Y/72.5B-18353W";
     if (positions <= Number(diagram[3]) || positions > 2 * Number(diagram[1]) - 1) return false;
-    if (positions > s.maxPositionsWithChangeOver && !soldException) return false;
+    if (positions > s.maxPositionsWithChangeOver && !knownException) return false;
   } else if (s.id !== "cvt" && s.id !== "cz" && s.id !== "hwdk") {
     const linear = /^(10|12|14|16|18)(\d{2})0$/.exec(parsed.tapCode);
     if (!linear || Number(linear[2]) < 2 || Number(linear[2]) > s.maxPositionsLinear) return false;
@@ -124,7 +123,12 @@ export function openConnection(model: string): [string, string] | null {
   const type = toExport(model.trim());
   const p = parseTypeString(type);
   const s = p && SERIES.find((row) => row.code === p.family);
-  if (!p || !s || s.dutyKind === "octc" || p.phases !== "III" || p.connection) return null;
+  if (!p || !s || p.connection) return null;
+  if (p.family === "WSL" && !["VI", "VIII"].includes(p.phases)) {
+    const at = (conn: string) => type.replace(/(WSL[IV]+-\d+)(?=[/-])/i, "$1" + conn);
+    return [at("Y"), at("D")];
+  }
+  if (s.dutyKind === "octc" || p.phases !== "III") return null;
   if (!iiiTypeAllowsConnection(s, "III", "Y") || !iiiTypeAllowsConnection(s, "III", "D")) return null;
   const at = (c: string) => type.replace(/(III-\d+)(?=[/-])/i, `$1${c}`);
   return [at("Y"), at("D")];
@@ -148,19 +152,8 @@ export function phaseConnectionLegal(
 }
 
 const WSL_ROMANS = new Set(["II", "IV", "V", "VI", "VII", "VIII"]);
-const WSL_LINEAR_CONTACTS = new Set([
-  "6x5", "7x6", "8x7", "9x8", "10x9", "11x10", "12x11",
-  "14x13", "16x15", "18x17",
-  "5x4", "4x3", "12x7", "12x12",
-]);
-const WSL_CONTACTS_BY_ROMAN: Record<string, Set<string>> = {
-  VIII: new Set(["5x2", "12x2"]),
-  VI: new Set(["3x2", "6x2"]),
-  IV: WSL_LINEAR_CONTACTS,
-  V: WSL_LINEAR_CONTACTS,
-  VII: WSL_LINEAR_CONTACTS,
-  II: WSL_LINEAR_CONTACTS,
-};
+/** Special contacts the catalogue lists: offered on the row's own current only, never as a standard type. */
+const LISTED_SPECIAL = new Set(["IV 12x7", "VIII 12x2", "VI 6x2"]);
 
 /**
  * Brochure existence for WSL / WDL cage OCTC (Table 1 & Table 3):
@@ -168,23 +161,23 @@ const WSL_CONTACTS_BY_ROMAN: Record<string, Set<string>> = {
  * contacts covering 2–17 operating positions with matching cage diameter A/B/D/E,
  * and legal Y/D.
  */
-function wslBrochureTypeExists(model: string): boolean {
+export function wslBrochureTypeExists(model: string): boolean {
   const parsed = parseTypeString(compactTypeKey(model));
   if (!parsed) return false;
   if (parsed.family !== "WSL" && parsed.family !== "WDL") return false;
   if (!WSL_ROMANS.has(parsed.phases)) return false;
-  const s = SERIES.find((r) => r.code === parsed.family);
+  const s = SERIES.find((r) => r.code === (parsed.family === "WDL" ? "WSL" : parsed.family));
   if (!s) return false;
-  const currents = s.currents.III ?? s.currents.I ?? [];
+  const currents = s.currents[parsed.family === "WDL" ? "I" : "III"] ?? [];
   if (!currents.includes(parsed.currentA) || parsed.currentA > 2400) return false;
   if (!s.umKv.some((u) => u === parsed.umKv)) return false;
   const tap = parsed.tapCode.toLowerCase();
-  if (!WSL_CONTACTS_BY_ROMAN[parsed.phases]?.has(tap)) return false;
+  if (!standardCageContacts(parsed.phases).includes(tap)) return false;
   const sz = parsed.selectorSize as SelectorSize;
   if (!["A", "B", "D", "E"].includes(sz)) return false;
   const pos = wslOperatingPositions(tap);
   if (!cageHoldsRing(sz, tap)) return false;
-  if (!wslAcrossTapWithstand(sz, pos, parsed.umKv, parsed.currentA, parsed.phases)) return false;
+  if (!wslAcrossTapWithstand(sz, pos, parsed.umKv, parsed.currentA, parsed.phases, parsed.connection)) return false;
   if (parsed.family === "WSL") {
     const conn = parsed.connection === "D" ? "D" : "Y";
     if (!wslPhaseBWithstand(parsed.umKv, conn, parsed.phases, sz)) return false;
@@ -200,22 +193,19 @@ function wslBrochureTypeExists(model: string): boolean {
 export function resolveOctcListModel(model: string): string | null {
   const parsed = parseTypeString(model);
   if (parsed && (parsed.family === "WSL" || parsed.family === "WDL")) {
-    // Keep exact catalogue spelling when it matches (e.g. WSLVIII omits Y/D,
-    // or a 252 kV catalogue row carries no size letter).
-    const exact = resolveOctcListKey(model);
-    if (exact) {
-      const ep = parseTypeString(exact);
-      if (
-        ep &&
-        (!parsed.selectorSize ||
-          ep.selectorSize === parsed.selectorSize ||
-          (!ep.selectorSize && (parsed.selectorSize === "A" || parsed.selectorSize === "B")))
-      ) {
-        return exact;
-      }
+    // A historical two-position exception cannot establish a different wiring.
+    if (!standardCageContacts(parsed.phases).includes(parsed.tapCode)) {
+      return LISTED_SPECIAL.has(`${parsed.phases} ${parsed.tapCode}`) && exactListRow(model) ? compactTypeKey(model) : null;
     }
+    // A partial or different-size historical row must not replace a complete type.
     if (wslBrochureTypeExists(model)) return compactTypeKey(model);
-    return exact;
+    // A missing b value for VII and VIII is not an invitation to use a
+    // listed historical assembly at a higher voltage as a standard type.
+    if (["VII","VIII"].includes(parsed.phases) && parsed.umKv > 126) return null;
+    const exact = resolveOctcListKey(model);
+    const row = exact && parseTypeString(exact);
+    return row && row.family === parsed.family && row.selectorSize &&
+      row.selectorSize === parsed.selectorSize ? exact : null;
   }
   return resolveOctcListKey(model);
 }

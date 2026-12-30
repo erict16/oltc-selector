@@ -1,8 +1,11 @@
+import { coversShort, shortRating } from "./shortCircuit";
+import { factoryReviewNote } from "./factoryReview";
 import { candidateGrade, distancesText, earthExcess, familyEarthCoveringUms, gradeCautions,
   hasInternalStress, statedDistances, type InsulationInput } from "./insulationRules";
 import {
   earthInsulationFor,
   maxStepVoltageForSeries,
+  windingSteps,
   FAMILY_MIN_RANK,
   SERIES,
   coveringUms,
@@ -31,15 +34,18 @@ import {
   resolveOctcListModel,
 } from "./typeExists";
 import { catalogueUmFromRatedKv, formatUmKv } from "./deriveUm";
-import { DRUM_SOLD_ROWS, exactListRow } from "./listIndex";
+import { DRUM_LIST_ROWS, exactListRow, needsCageDrawing } from "./listIndex";
 import {
   cageCoverage,
   isOctcSeries,
   normOctcContact,
   fixedCageFor,
+  drumContact,
+  requiredCage,
   octcContactCode,
   octcContactPositions,
   isTwoPosition,
+  standardCageContacts,
   wsgContacts,
   wsgMaxPositions,
   octcPositionsAsked,
@@ -73,10 +79,10 @@ function formatDutyA(a: number): string {
   return String(one);
 }
 
-/** 2026-11-04: single-phase drum OCTC. A 3x set is the normal product, ranked as one unit. */
-const DRUM_SINGLE = new Set(["wdg", "wlg"]);
+/** WDG sets and the two-phase WLG share lead notation, not phase count. */
+const WDG_WLG = new Set(["wdg", "wlg"]);
 function rankUnits(seriesId: string, unitCount: number): number {
-  return DRUM_SINGLE.has(seriesId) ? 1 : unitCount;
+  return WDG_WLG.has(seriesId) ? 1 : unitCount;
 }
 
 type ResolvedTap = ReturnType<typeof resolveTapFields>;
@@ -84,7 +90,7 @@ type ResolvedTap = ReturnType<typeof resolveTapFields>;
 /**
  * The tap code on a family's own contacts. A Fig. 3-3 pitch the family does
  * not have moves to the smallest listed pitch that holds the positions
- * (±6 mid 1: 14131W → 10131W on CV2, as sold 10151W / 10091W); null when
+ * (±6 mid 1: 14131W → 10131W on CV2, e.g. 10151W / 10091W); null when
  * none does. Linear and families with no pitch list keep the code.
  */
 function seriesTap(s: SeriesDef, tap: ResolvedTap, reg: Regulation): ResolvedTap | null {
@@ -143,10 +149,11 @@ function buildModelString(
       octcSeries,
       series.code,
     );
-    // 2026-11-04: single-phase drum strings carry no Y/D (WDGIV-800/40.5-5x5A).
+    // WDG and WLG omit Y/D (WDGIV-800/40.5-5x5A).
     // VI (Y-D change-over) and VIII (series-parallel) omit Y/D in the brochure and list.
-    const ydToken = DRUM_SINGLE.has(series.id) || roman === "VI" || roman === "VIII" ? "" : yd;
-    core = `${series.code}${roman}-${current}${ydToken}/${umToken}-${tapCode}`;
+    const family = series.id === "wsl" && phases === "I" ? "WDL" : series.code;
+    const ydToken = family === "WDL" || WDG_WLG.has(series.id) || roman === "VI" || roman === "VIII" ? "" : yd;
+    core = `${family}${roman}-${current}${ydToken}/${umToken}-${tapCode}`;
   } else if (series.code === "HWDK") {
     core = `${series.code}${phases}-${current}/${umToken}`;
     if (tapCode && /^\d+$/.test(tapCode)) core += `-${tapCode}`;
@@ -157,7 +164,7 @@ function buildModelString(
   }
 
   if (unitCount > 1) {
-    // Price list / quotes: 3xCM2I-800/72.5B-… or 3×SHZVI-…
+    // 3xCM2I-800/72.5B-… or 3×SHZVI-…
     return `${unitCount}x${core}`;
   }
   return core;
@@ -179,7 +186,7 @@ function seriesMatchesMounting(s: SeriesDef, input: SelectInput): boolean {
 }
 
 function seriesMatchesMedium(s: SeriesDef, input: SelectInput): boolean {
-  // OCTC is oil-immersed cage/drum. The 2025 list has no vacuum row.
+  // OCTC is oil-immersed cage/drum. No vacuum type exists.
   if (input.dutyKind === "octc") return s.medium === "oil" && !s.vacuum;
   if (input.mounting === "dry_type") return s.medium === "dry";
   if (input.preferVacuum) return true; // soft — oil filtered later if vacuum exists
@@ -194,7 +201,7 @@ function seriesMatchesMedium(s: SeriesDef, input: SelectInput): boolean {
 /**
  * Higher score = better primary pick.
  *
- * Commercial min-adequate (2025 catalogue + sales practice):
+ * Commercial min-adequate (catalogue and usual practice):
  *   1. Family: CV2 → CM2 → SHZV → SDZV → SHZVG
  *      (never SHZV-400 over CV2/CM2 on exact I; SDZV only when SHZV Ust/capacity is short).
  *   2. **Only emit a type that exists in the brochure.**
@@ -234,11 +241,9 @@ function adequacyScore(
   }
   if (input.mounting === "in_tank" && s.id === "hwv") score -= 4000;
 
-  // Sales-practice exceptions to the family order (2026-11-04 audit, OS
-  // 2025–2026). Each moves the primary only; the other family stays listed.
-  // FAM-1: oil CV/SV past the 90% Ust line. Promotes the insurance card
-  // (CM) to primary: CM sold on 8 of 9 such rows. Counter-case: a 2025
-  // reference order bought CVIII-350Y at 1368 V (91%).
+  // Exceptions to the family order (2026-11-04 audit). Each moves the primary
+  // only; the other family stays listed.
+  // FAM-1: oil CV/SV past the 90% Ust line: CM becomes the primary.
   if (
     (s.id === "cv" || s.id === "sv") &&
     input.stepVoltageV > STEP_VOLTAGE_LINE * maxStepVoltageForSeries(s, pitch)
@@ -248,10 +253,9 @@ function adequacyScore(
   // FAM-4: single-phase duty takes combined CM2I, not compound CV2I
   // Oil single-phase CVI stays.
   if (input.phases === "I" && s.id === "cv2") score -= 3500;
-  // FAM-2: tapped winding of 400 kV class: SHZV on 15 of 17 reference orders; CM2 on 2.
-  // FAM-3 (fitted on 3 reference rows: 453 A, 571 A, 446 A): 220–275 kV class, one III
-  // unit above 430 A went SHZV, while 423 A stayed CM2. One III
-  // unit only: 3× moved R02 to 3xSHZVI-1500, not in the SHZV data.
+  // FAM-2: tapped winding of 400 kV class: SHZV first.
+  // FAM-3: 220–275 kV class, one III unit above 430 A: SHZV first; below it
+  // CM2 stays. One III unit only, never a 3× set.
   const windUm = input.tapWindingKv ? catalogueUmFromRatedKv(input.tapWindingKv) : 0;
   if (
     s.id === "shzv" &&
@@ -323,10 +327,10 @@ function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false, octcE
   const um0 = covering[0];
   const fixedWalk = !isOctcSeries(s) && !s.usesSelectorSize && hasInternalStress(input);
   // 126 twin only on the min-adequate families (CV2/CM2/…). SHZV extra Ums
-  // crowd the ranked list and hide customer-locked oil CM rows.
+  // crowd the ranked list and hide asked-for oil CM rows.
   // OCTC never takes the twin: WSL @72.5 used to beat WSG @40.5 by 4 points.
   // 2026-11-04: except a cage lock. The list has 5 WSL rows at 40.5; the 35 kV
-  // class cage sales are all WSL @72.5. The Um overshoot keeps 40.5 first.
+  // class cage types are otherwise WSL @72.5. The Um overshoot keeps 40.5 first.
   const ums = fixedWalk || octcEveryUm
     ? eligible
     : !isOctcSeries(s) && (FAMILY_MIN_RANK[s.id] ?? s.rank) < 40
@@ -336,9 +340,9 @@ function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false, octcE
         : [um0];
 
   // 2026-11-04: single-phase drum, one unit per phase. A drum lock takes the
-  // next Um too, as the cage lock does: the sold rows are the list, and 19 of
-  // 36 drum sales on 35 kV windings are @72.5 (no WDGIV-1250/40.5 row).
-  if (DRUM_SINGLE.has(s.id)) {
+  // next Um too, as the cage lock does: the list has no WDGIV-1250/40.5 row, and 72.5 is
+  // usual on 35 kV windings.
+  if (s.id === "wdg") {
     const curI = nearestCurrent(input.throughCurrentA, s.currents.I ?? []);
     if (curI != null && ratingCoversDuty(input.throughCurrentA, curI)) {
       for (const um of input.preferStructure === "drum" || octcWide ? covering : [um0]) {
@@ -354,7 +358,7 @@ function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false, octcE
     return out;
   }
 
-  // CZ dry: 2025 list + 2026 OS are 3×CZI only (no CZIII / CZI row).
+  // CZ dry: 3×CZI only (no CZIII).
   // Do not emit a single-unit CZIII — ranking would put it first.
   if (s.id === "cz") {
     const curI = nearestCurrent(input.throughCurrentA, s.currents.I ?? []);
@@ -365,7 +369,7 @@ function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false, octcE
           phases: "I",
           current: curI,
           um,
-          // 2026-11-07: one CZI per phase; a single-phase job was quoted 3×CZI.
+          // 2026-11-07: one CZI per phase; a single-phase job came out as 3×CZI.
           unitCount: input.phases === "I" ? 1 : input.phases === "II" ? 2 : 3,
         });
       }
@@ -402,7 +406,7 @@ function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false, octcE
   }
 
   // OCTC: never 3× singles.
-  // 3× I-units: always emit a covering set so a customer-locked 3× stays
+  // 3× I-units: always emit a covering set so a asked-for 3× stays
   // eligible. Ranking still puts any legal single III first.
   // Extra Um is only for single-unit alts (the 126 twin), not 3×.
   if (isOctcSeries(s)) return out;
@@ -410,7 +414,7 @@ function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false, octcE
     s.currents.I?.length &&
     // Three-phase dry jobs take the one CVTIII; no three CVTI set is known (#167).
     s.id !== "cvt" &&
-    // 2026-11-07: one I-unit per phase; a two-phase (II) delta job was quoted 3×.
+    // 2026-11-07: one I-unit per phase; a two-phase (II) delta job came out as 3×.
     (input.phases === "III" || (connIllegal && input.phases === "II"))
   ) {
     const curI = nearestCurrent(input.throughCurrentA, s.currents.I);
@@ -434,7 +438,7 @@ function buildAttempts(s: SeriesDef, input: SelectInput, octcWide = false, octcE
 /**
  * Other-options order: same family next I → next list Um (126 after 72.5) →
  * next family at the duty Um → then SHZV / 3×. Stops SHZV filling the first
- * three alts when a 126 twin is on the 2025 list (2026 OS).
+ * three alts when a 126 twin is on the type list.
  */
 function diversifyResults(ranked: ModelResult[]): ModelResult[] {
   if (ranked.length <= 1) return ranked;
@@ -479,6 +483,7 @@ function diversifyResults(ranked: ModelResult[]): ModelResult[] {
 }
 
 type TapFields = ReturnType<typeof resolveTapFields>;
+const stepsOf = (tap: TapFields, linear: boolean) => windingSteps(tap.positions, tap.mid, linear);
 type LimitAxis = "um" | "current" | "positions" | "ust" | "kva";
 /** One catalogue limit a family misses: what the duty needs, what it has. */
 type LimitBlock = {
@@ -513,16 +518,17 @@ function limitScope(input: SelectInput): { en: string; zh: string } {
 function familyMiss(s: SeriesDef, input: SelectInput, tap: TapFields): FamilyMiss | null {
   const octc = isOctcSeries(s);
   let ratings: { current: number; label: string }[] = [];
-  // CZ is sold as 3 × phase I only.
+  // CZ is 3 × phase I only.
   if (s.id === "cz") {
     const n = input.phases === "I" ? 1 : input.phases === "II" ? 2 : 3;
     for (const c of s.currents.I ?? []) ratings.push({ current: c, label: `${n > 1 ? `${n}×` : ""}${s.code}I-${c}` });
   } else if (s.id === "wdg" || s.id === "wlg") {
-    // 2026-11-04 r2 ENGINE-4: name a sold drum row (WDGIV-1250/72.5; no WDGI
+    // 2026-11-04 r2 ENGINE-4: name a listed drum row (WDGIV-1250/72.5; no WDGI
     // string exists) and the unit count buildAttempts uses for the phases.
-    const n = input.phases === "I" ? 1 : input.phases === "II" ? 2 : 3;
-    for (const c of s.currents.I ?? []) {
-      const row = DRUM_SOLD_ROWS.filter((r) => r.startsWith(s.code) && r.includes(`-${c}/`)).pop();
+    if (s.id === "wlg" && input.phases !== "II") return null;
+    const n = s.id === "wlg" ? 1 : input.phases.length;
+    for (const c of s.currents[s.id === "wlg" ? "II" : "I"] ?? []) {
+      const row = DRUM_LIST_ROWS.filter((r) => r.startsWith(s.code) && r.includes(`-${c}/`)).pop();
       const name = row ? row.replace(/-[^-]+$/, "") : `${s.code}-${c}`;
       ratings.push({ current: c, label: `${n > 1 ? `${n}×` : ""}${name}` });
     }
@@ -584,7 +590,7 @@ function familyMiss(s: SeriesDef, input: SelectInput, tap: TapFields): FamilyMis
     }
     if (input.stepVoltageV > 0) {
       const ust = Math.max(
-        ...pool.map((r) => maxStepVoltageForSeries(s, tap.pitch, r.current)),
+        ...pool.map((r) => maxStepVoltageForSeries(s, tap.pitch, r.current, stepsOf(tap, linear))),
       );
       if (!ratingCoversDuty(input.stepVoltageV, ust)) {
         blocks.push({ axis: "ust", need: input.stepVoltageV, limit: ust, label: s.code });
@@ -764,9 +770,15 @@ function noFitReasons(
 }
 
 /**
- * Off circuit every limit can pass on its own and still no row be sold: which
+ * Off circuit every limit can pass on its own and still no type exist: which
  * one to give way (2026-12-29: 220 kV at the line end only said "out of range").
  */
+// Probe only real catalogue breakpoints. A separate list omitted 2400 A (#190).
+const octcFamilies = SERIES.filter(isOctcSeries);
+const octcRatings = [...new Set(octcFamilies.flatMap(s => Object.values(s.currents).flat()))]
+  .sort((a, b) => b - a);
+const octcVoltages = [...new Set(octcFamilies.flatMap(s => s.umKv))].sort((a, b) => b - a);
+
 function octcGap(input: SelectInput): { en: string; zh: string; limits?: SelectOutput["limits"] } | null {
   const fits = (x: Partial<SelectInput>) => selectOltc({ ...input, ...x }).ok;
   const um = formatUmKv(input.umKv);
@@ -775,7 +787,7 @@ function octcGap(input: SelectInput): { en: string; zh: string; limits?: SelectO
   const asked = octcPositionsAsked(input) ?? least;
   const few = { positions: least, plusMinusSteps: undefined };
   if (fits({ ...few, throughCurrentA: 1 })) {
-    for (let n = asked - 1; n >= least; n--) {
+    for (let n = Math.min(asked - 1, Math.max(...octcFamilies.map(s => s.maxPositionsLinear))); n >= least; n--) {
       if (fits({ ...few, positions: n })) {
         return {
           en: `Off-circuit types for this current at Um ${um} kV go up to ${n} positions; ${asked} requested.`,
@@ -783,7 +795,7 @@ function octcGap(input: SelectInput): { en: string; zh: string; limits?: SelectO
         };
       }
     }
-    const most = [2500, 2000, 1600, 1200, 1000, 800, 600, 400, 300].find((a) => a < input.throughCurrentA && fits({ throughCurrentA: a }));
+    const most = octcRatings.find((a) => a < input.throughCurrentA && fits({ throughCurrentA: a }));
     if (most) {
       return {
         en: `Off-circuit types with ${asked} positions at Um ${um} kV go up to ${most} A; ${Math.ceil(input.throughCurrentA)} A needed.`,
@@ -792,8 +804,14 @@ function octcGap(input: SelectInput): { en: string; zh: string; limits?: SelectO
       };
     }
   }
+  // The stated earth withstand alone is what no type here holds.
+  if (input.bilKv || input.pfKv) {
+    const open = selectOltc({ ...input, bilKv: undefined, pfKv: undefined }).results.map((r) => r.seriesId);
+    const over = open.length ? earthExcess(octcFamilies.filter((s) => open.includes(s.id)), input)[0] : undefined;
+    if (over) return over;
+  }
   // The stated earth withstands belong to the class asked for, not to a lower one.
-  const lower = [252, 170, 126, 72.5, 40.5].find((u) => u < input.umKv && fits({ umKv: u, bilKv: undefined, pfKv: undefined }));
+  const lower = octcVoltages.find((u) => u < input.umKv && fits({ umKv: u, bilKv: undefined, pfKv: undefined }));
   return lower
     ? {
         en: `No off-circuit type at Um ${um} kV fits this duty; the highest is ${formatUmKv(lower)} kV.`,
@@ -803,7 +821,7 @@ function octcGap(input: SelectInput): { en: string; zh: string; limits?: SelectO
 }
 
 /**
- * a above grade DE on a duty SHZVG otherwise takes (#177). HM0.154.7201 Table
+ * a above grade DE on a duty SHZVG otherwise takes (#177). SHZVG brochure Table
  * 4-3 lists a grade E, 670 / 180 kV, while its 4.8 calls DE the highest: which
  * frames take E is not given, so none is offered, only named.
  */
@@ -825,6 +843,9 @@ function aboveDe(input: SelectInput): { en: string; zh: string } | null {
         zh: `a 要求 ${need}，超过样本所列的全部等级，包括 SHZVG 的 E 级（670 / 180 kV）。请联系工程。`,
       };
 }
+
+const withoutShort = (input: SelectInput) =>
+  selectOltc({ ...input, shortKa: undefined, shortS: undefined, shortPeakKa: undefined });
 
 /** `explain`: for whoever shows the refusal; it tries more duties to find what is in the way, so a yes or no goes without. */
 export function selectOltc(input: SelectInput, explain = false): SelectOutput {
@@ -887,16 +908,12 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
     return { ok: false, results: [], errorsEn, errorsZh };
   }
 
-  // 2026-11-13: one place for the medium rule. Off-circuit switches and the
-  // reactor switch (HWDK) are oil; the page and the CLI each patched this, and
-  // a caller that did not got "no family" for a reactor on the vacuum default.
-  if (input.dutyKind === "octc" || input.mounting === "reactor") {
-    input = {
-      ...input,
-      medium: "oil",
-      preferVacuum: false,
-      ...(input.dutyKind === "octc" ? { octcSeries: input.octcSeries ?? "auto" } : {}),
-    };
+  // 2026-11-13: one place for the medium rule, whatever the caller sends:
+  // off-circuit switches are oil, the reactor switch (HWDK) is vacuum.
+  if (input.dutyKind === "octc") {
+    input = { ...input, medium: "oil", preferVacuum: false, octcSeries: input.octcSeries ?? "auto" };
+  } else if (input.mounting === "reactor") {
+    input = { ...input, medium: "oil_vacuum", preferVacuum: true };
   }
 
   const baseTap = resolveTapFields({
@@ -944,17 +961,18 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
       s.connections.includes("any")
     );
   });
-  // 2026-11-04: WSG is quoted as II only and never sold; VI–VIII gave invented strings.
+  // Standard WSG A drawings cover II, IV and V only.
   candidates = candidates.filter(
     (s) =>
       s.id !== "wsg" ||
       ["auto", "II", "IV", "V"].includes(input.octcSeries ?? "auto"),
   );
 
+  const drumLead = wantOctc && drumContact(input) ? requiredCage(input.octcContact) : undefined;
   const fixedCage = fixedCageFor(input);
-  const wantStruct = fixedCage ? "cage" : input.preferStructure;
+  const wantStruct = fixedCage ? "cage" : drumLead ? "drum" : input.preferStructure;
   // 2026-12-18 auto bench: a 20 kV autotransformer regulator (YNa0, 7.5 MVA)
-  // was sold CVIII-350D/40.5, so compound types stay open up to Um 40.5 kV.
+  // takes CVIII-350D/40.5, so compound types stay open up to Um 40.5 kV.
   // Above that the 200 kV limit across the tap winding still rules them out.
   const autoKind = input.transformerKind === "auto" && input.umKv > 40.5 + 0.01;
   if ((autoKind || input.combinedOnly) && !wantOctc) {
@@ -1004,16 +1022,21 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
   }
 
   if (!candidates.length) {
+    const oilOutside = !wantOctc && input.medium === "oil" && (input.mounting === "on_tank" || input.mounting === "external_compartment");
     return {
       ok: false,
       results: [],
       errorsEn: [
-        wantOctc
+        oilOutside
+          ? "There is no on-tank type with arcing in oil: every on-tank type is vacuum. Choose vacuum."
+          : wantOctc
           ? "No OCTC family matches this mounting / medium combination. Adjust filters or contact engineering."
           : "No OLTC family matches this mounting / medium combination. Adjust filters or contact engineering.",
       ],
       errorsZh: [
-        wantOctc
+        oilOutside
+          ? "箱外没有油灭弧的型号，箱外开关都是真空的。请改选真空。"
+          : wantOctc
           ? "没有无载系列匹配当前安装位置/介质。请调整条件，或联系工程确认。"
           : "没有系列匹配当前安装位置/介质。请调整条件，或联系工程确认。",
       ],
@@ -1070,7 +1093,7 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
       // Hard reject — do not keep the family by bumping current.
       // OCTC is de-energized: skip OLTC tap-position / pitch envelope.
       if (!isOctcSeries(s)) {
-        const pitchMaxUst = maxStepVoltageForSeries(s, tap.pitch);
+        const pitchMaxUst = maxStepVoltageForSeries(s, tap.pitch, undefined, stepsOf(tap, input.regulation === "linear"));
         if (!ratingCoversDuty(input.stepVoltageV, pitchMaxUst)) continue;
 
         const maxPos =
@@ -1090,7 +1113,7 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
         const phaseCurrents = s.currents[att.phases] ?? s.currents.I ?? [];
 
         // Covering catalogue I: smallest first, then the next step so a
-        // customer-locked larger rating (CM-600, SHZV-1000, SHZVG-1500)
+        // asked-for larger rating (CM-600, SHZV-1000, SHZVG-1500)
         // still appears in the ranked list.
         const need =
           input.stepVoltageV > 0
@@ -1099,14 +1122,15 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
         const capacityOk = (c: number) => {
           const psin = stepCapacityKva(s, c, tap.pitch, input.throughCurrentA);
           if (psin != null && !ratingCoversDuty(need, psin)) return false;
-          if (!ratingCoversDuty(input.stepVoltageV, maxStepVoltageForSeries(s, tap.pitch, c))) return false;
+          if (!ratingCoversDuty(input.stepVoltageV, maxStepVoltageForSeries(s, tap.pitch, c, stepsOf(tap, input.regulation === "linear")))) return false;
           return true;
         };
+        const shortOk = (c: number) => coversShort(s.id, c, input);
         // Nameplate current already includes short-time overload.
         // 342 A stays on 350. 600 is 综合保险 only when current is the tight
         // axis. The same step-voltage ceiling does not insure a low current.
         const covering = phaseCurrents.filter(
-          (c) => ratingCoversDuty(input.throughCurrentA, c) && capacityOk(c),
+          (c) => ratingCoversDuty(input.throughCurrentA, c) && capacityOk(c) && shortOk(c),
         );
         if (!covering.length) continue;
         // Two covering ratings, plus the next catalogue step in this family.
@@ -1125,7 +1149,8 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
             (c) =>
               c > topEmitted + 0.5 &&
               ratingCoversDuty(input.throughCurrentA, c) &&
-              capacityOk(c),
+              capacityOk(c) &&
+              shortOk(c),
           );
         if (stepUpCurrent != null && !currentsToEmit.includes(stepUpCurrent)) {
           currentsToEmit.push(stepUpCurrent);
@@ -1136,6 +1161,13 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
         const octc = isOctcSeries(s);
         const contact = octc ? octcContactCode(input, s.id) : "";
         if (octc && !contact) continue;
+        // #187: a special contact counts only where the catalogue lists it at the
+        // current the duty calls for. The current is never raised to reach a row.
+        const special = octc && s.structure === "cage" &&
+          !standardCageContacts(octcRoman(input.connection, contact, input.octcSeries, s.code)).includes(contact);
+        if (special && current !== covering[0]) continue;
+        // WSG above 800 A: it is offered only when a drum is asked for.
+        if (s.id === "wsg" && current > 800 && wantStruct !== "drum" && !drumContact(input)) continue;
         // a1 (between selected and preselected taps) is the same on every
         // grade, so a stated a1 above the brochure value rules the family out.
         const a1Lim = octc ? null : a1Withstand(s.id, current);
@@ -1200,12 +1232,11 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
               needALi,
               needAPf,
               roman,
+              conn,
             );
             if (!wslPick.size) {
-              if (needALi > 0 || needAPf > 0) {
-                acrossTapShort = true;
-                continue;
-              }
+              if (needALi > 0 || needAPf > 0) acrossTapShort = true;
+              continue;
             } else {
               selectorSize = wslPick.size;
             }
@@ -1227,6 +1258,7 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
                     needALi,
                     needAPf,
                     roman,
+                    conn,
                   );
                   if (candPick.size !== candSize) continue;
                   const candB = wslPhaseBWithstand(att.um, conn === "D" ? "D" : "Y", roman, candSize);
@@ -1239,7 +1271,8 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
                 if (!upgraded) {
                   if (conn === "Y") {
                     const dB = wslPhaseBWithstand(att.um, "D", roman, selectorSize);
-                    if (covers(dB)) {
+                    const delta = resolveWslCageSize(att.um, current, contact, selectorSize, needALi, needAPf, roman, "D");
+                    if (covers(dB) && delta.size === selectorSize) {
                       conn = "D";
                       if (curB && dB) octcPhaseBNote = { yPf: curB.pf, yLi: curB.li, dPf: dB.pf, dLi: dB.li };
                     } else {
@@ -1263,29 +1296,15 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
               acrossTapShort = true;
               continue;
             }
-            if (s.id === "wsg" && (needBLi > 0 || needBPf > 0)) {
-              const covers = (b: { pf: number; li: number } | undefined) =>
-                Boolean(b && b.li >= needBLi && b.pf >= needBPf);
-              if (!covers(w?.b)) {
-                if (conn === "Y") {
-                  const dw = wsgInternalWithstand(att.um, "D");
-                  if (covers(dw?.b)) {
-                    conn = "D";
-                    if (w && dw) octcPhaseBNote = { yPf: w.b.pf, yLi: w.b.li, dPf: dw.b.pf, dLi: dw.b.li };
-                  } else {
-                    acrossTapShort = true;
-                    continue;
-                  }
-                } else {
-                  acrossTapShort = true;
-                  continue;
-                }
-              }
+            // Table 3: WSG A and WLG A both have b. Only WSG C has a lower Y limit.
+            if ((needBLi || needBPf) && (!w || w.b.li < needBLi || w.b.pf < needBPf)) {
+              acrossTapShort = true;
+              continue;
             }
           }
         }
         const tapCode = octc ? contact : tap.tapCode;
-        // 2026-11-04: HWDK writes 2N+1 (sold HWDKI-1500/40.5-17 for ±8, not
+        // 2026-11-04: HWDK writes 2N+1 (HWDKI-1500/40.5-17 for ±8, not
         // Fig. 3-3's 19). CVT and dry CZ are linear only: ±N is 2N+1 positions
         // (±2 is CVT 0905 / CZ -5, not the reversing table's 7).
         const linearPositions =
@@ -1341,10 +1360,35 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
         }
 
         if (octc) {
+          // 12 kV, 6–11 positions: cage B is listed up to 1000 A and the larger
+          // currents take D, so B needs a row, and a listed D row (12x11) wins.
+          if (s.structure === "cage" && att.um === 12 && selectorSize === "B" && cageCoverage(contact) > 5 && !fixedCage &&
+              (input.selectorSize ?? "auto") === "auto" && octcRoman(conn, contact, input.octcSeries, s.code) !== "VII") {
+            const row = (size: string) =>
+              finalModel.replace(/B$/, size).replace(/^WDL([IV]+-\d+)[YD]?/, "WSL$1Y");
+            if (!input.acrossTapBilKv && !input.acrossTapPfKv && exactListRow(row("D"))) {
+              selectorSize = "D";
+              finalModel = finalModel.replace(/B$/, "D");
+            } else if (!exactListRow(row("B"))) continue;
+          }
+          // Um 40.5, 145 and 363 are not in Table 3: the size is borrowed, so a
+          // larger listed cage serves (WSLV-600/145-6x5B, not one class up).
+          if (s.structure === "cage" && [40.5, 145, 363].includes(att.um) && !fixedCage && (input.selectorSize ?? "auto") === "auto" &&
+              !resolveOctcListModel(finalModel)) {
+            const at = (size: string) => finalModel.replace(/[ABDE]$/, size);
+            const larger = (["B", "D", "E"] as const).find((g) => g > selectorSize && resolveOctcListModel(at(g)));
+            if (larger) {
+              finalModel = at(larger);
+              selectorSize = larger;
+            }
+          }
           // 3000 A is in Table 1. Admit only complete, indexed III combinations.
           if (s.id === "wsl" && current > 2400 && !exactListRow(finalModel)) continue;
           const listed = resolveOctcListModel(finalModel);
           if (!listed) continue;
+          if (drumLead && !listed.endsWith(drumLead)) continue;
+          if (s.structure === "cage" && !/[ABDE]$/.test(listed)) continue;
+          if (s.id === "wsg" && !commercialTypeExists(listed, s)) continue;
           finalModel = listed;
           // 2026-11-04: the list row's letter wins when the resolver fell back.
           const listedSize = parseTypeString(listed)?.selectorSize;
@@ -1390,44 +1434,43 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           );
         }
         // 2026-11-13: the CVT brochure is linear only (…-0909), and so is CZ's.
-        // A ± range on a dry transformer still gets it, as sold, but says so.
+        // A ± range on a dry transformer still gets it, but says so.
         if (LINEAR_ONLY.has(s.id) && input.regulation !== "linear") {
           cautionsEn.push(`${s.code} is catalogued for linear regulation only; engineering confirmation is required for this regulation mode.`);
           cautionsZh.push(`${s.code} 样本只有线性调，正反调或粗细调须请工程师确认。`);
         }
         if (s.unratedCurrents?.includes(current)) {
-          const from = Math.max(...phaseCurrents.filter((c) => !s.unratedCurrents!.includes(c)));
+          const from = Math.max(...phaseCurrents.filter((c) => c < current && !s.unratedCurrents!.includes(c)));
           cautionsEn.push(`No brochure rating for ${s.code} ${current} A: step voltage and step capacity were checked on the ${from} A figures and require factory confirmation.`);
           cautionsZh.push(`${s.code} ${current} A 样本没有额定值，级电压和级容量按 ${from} A 核，须厂家确认。`);
+        }
+        if (octc && needsCageDrawing(finalModel)) {
+          cautionsZh.push("此规格的外形尺寸须按厂家图纸确认。");
+          cautionsEn.push("Confirm the dimensions against the manufacturer's drawing.");
+        }
+        if (special) {
+          cautionsZh.push(`触头 ${contact} 是特殊接线，请按接线图或图号核对。`);
+          cautionsEn.push(`Contact ${contact} is a special wiring; check it against the wiring diagram or drawing number.`);
+        }
+        if (s.id === "wsl" && att.um === 12 && selectorSize === "B" && cageCoverage(contact) > 5 &&
+            octcRoman(conn, contact, input.octcSeries, s.code) === "II") {
+          cautionsZh.push("样本没有 12 kV 正反调 B 笼 6 档以上的内部耐压，须厂家确认。");
+          cautionsEn.push("The brochure gives no internal insulation for a 12 kV reversing cage B above 5 positions; confirm with the factory.");
         }
         if (s.id === "wlg") {
           cautionsEn.push("WLG is a two-phase unit; confirm the number of units with the factory.");
           cautionsZh.push("WLG 每台为两相，台数须厂家确认。");
         }
+        const review = factoryReviewNote(
+          s,
+          { currentA: current, phases: att.phases, um: att.um, size: selectorSize, tapCode: octc ? contact : tap.tapCode, positions: tap.positions },
+          input,
+        );
+        if (review) {
+          cautionsEn.push(review.en);
+          cautionsZh.push(review.zh);
+        }
         if (!octc) {
-          // 厂家选型培训 (JL 2024-05): these go to technical special review.
-          const review: string[] = [];
-          const reviewZh: string[] = [];
-          if (s.id === "cm2" && input.stepVoltageV > 2500 + 0.5) {
-            review.push("CM2 Ust > 2500 V");
-            reviewZh.push("CM2 级电压超过 2500 V");
-          }
-          if (s.id === "shzv" && input.stepVoltageV > 3300 + 0.5) {
-            review.push("SHZV Ust > 3300 V");
-            reviewZh.push("SHZV 级电压超过 3300 V");
-          }
-          if (selectorSize === "DE" || selectorSize === "E") {
-            review.push(`selector grade ${selectorSize}`);
-            reviewZh.push(`分接选择器 ${selectorSize} 级`);
-          }
-          if (att.um >= 300) {
-            review.push(`Um ${att.um} kV`);
-            reviewZh.push(`开关设备电压 ${att.um} kV`);
-          }
-          if (review.length) {
-            cautionsEn.push(`Factory technical review required: ${review.join(", ")}.`);
-            cautionsZh.push(`须厂家技术评审：${reviewZh.join("，")}。`);
-          }
           // Change-over selector recovery (bias) voltage, from the technical
           // data: 35 kV for the combined types (CM/CM2/CMD/SHZV), 15 kV for
           // the compound ones (CV/CV2/SV). A tie-in resistor is needed only
@@ -1486,6 +1529,16 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           );
         }
 
+        if (input.shortKa || input.shortPeakKa) {
+          if (!shortRating(s.id, current)) {
+            cautionsEn.push(`No published short-circuit withstand for ${s.code} ${current} A: not checked, confirm with the factory.`);
+            cautionsZh.push(`样本未列 ${s.code} ${current} A 的短路耐受，没有核对，须向厂家确认。`);
+          }
+          if (input.shortKa && !input.shortS) {
+            cautionsEn.push("No short-circuit duration stated; checked for 3 s.");
+            cautionsZh.push("未给短路持续时间，已按 3 秒核对。");
+          }
+        }
         if (!octc && !a1Lim && (a1LiNeed > 0 || a1PfNeed > 0)) {
           cautionsEn.push(`Adjacent-tap (a1) withstand is unverified for ${s.code}-${current}; the entered a1 value was not checked and requires engineering confirmation.`);
           cautionsZh.push(`${s.code} ${current} A 的调压级间（a1）耐压待核，给定的 a1 没有校验，请工程师确认。`);
@@ -1498,12 +1551,13 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           cautionsZh.push(`${s.code} 没有分接选择器等级，给定的 ${names} 绝缘没有校验，请工程师确认。`);
         }
 
+        const singleCage = finalModel.startsWith("WDL");
         const dutyA = formatDutyA(input.throughCurrentA);
         reasonsEn.push(
-          `Minimum-adequate path: ${s.nameEn}, Ium ${current} A ≥ ${dutyA} A, Um ${att.um} kV.`,
+          `Minimum-adequate path: ${singleCage ? s.nameEn.replace("WSL", "WDL") : s.nameEn}, Ium ${current} A ≥ ${dutyA} A, Um ${att.um} kV.`,
         );
         reasonsZh.push(
-          `最低满足路径：${s.nameZh}，Ium ${current} A ≥ 需求 ${dutyA} A，Um ${att.um} kV。`,
+          `最低满足路径：${singleCage ? s.nameZh.replace("WSL", "WDL") : s.nameZh}，Ium ${current} A ≥ 需求 ${dutyA} A，Um ${att.um} kV。`,
         );
 
         if (s.structure === "compound" && !octc) {
@@ -1602,7 +1656,7 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
             `Next catalogue Um ${att.um} kV (list twin of ${coveringUm} kV).`,
           );
           reasonsZh.push(
-            `目录下一档 Um ${att.um} kV（${coveringUm} kV 的价目表配对）。`,
+            `目录下一档 Um ${att.um} kV（${coveringUm} kV 的目录配对）。`,
           );
         } else if (att.um > input.umKv + 0.1) {
           warningsEn.push(`Um rounded up to ${att.um} kV.`);
@@ -1618,7 +1672,7 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
 
         const maxStepVoltageV = octc
           ? null
-          : maxStepVoltageForSeries(s, tap.pitch, current);
+          : maxStepVoltageForSeries(s, tap.pitch, current, stepsOf(tap, input.regulation === "linear"));
         const stepCapacity = stepCapacityKva(s, current, tap.pitch, input.throughCurrentA);
 
         let confidence = 0.88;
@@ -1629,7 +1683,7 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
 
         results.push({
           seriesId: s.id,
-          seriesCode: s.code,
+          seriesCode: singleCage ? "WDL" : s.code,
           model: finalModel,
           modelWithMdu,
           phases: att.phases,
@@ -1717,9 +1771,8 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
       const s = SERIES.find((x) => x.id === r.seriesId);
       return s != null && s.medium === "oil" && !s.vacuum;
     });
-    // 2026-11-04 r3 ENGINE-9: WSG is never sold; on a drum lock a sold WDG/WLG
-    // row goes first (WSGIV-800Y/40.5-6x5A outranked WDGV-800/40.5-6x5B).
-    if (wantStruct === "drum" && final.some((r) => DRUM_SINGLE.has(r.seriesId))) {
+    // Keep the established WDG and WLG arrangements first on an explicit drum request.
+    if (wantStruct === "drum" && final.some((r) => WDG_WLG.has(r.seriesId))) {
       final = final.filter((r) => r.seriesId !== "wsg");
     }
   } else if (input.preferVacuum) {
@@ -1760,10 +1813,45 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
             ? !s.vacuum
             : true,
     );
+    // Everything else fits: the short-circuit current is what rules the types out.
+    if (explain && (input.shortKa || input.shortPeakKa)) {
+      const without = withoutShort(input);
+      const near = without.results
+        .map((r) => ({ r, k: shortRating(r.seriesId, r.currentA) }))
+        .sort((a, b) => (b.k?.thermal3sKa ?? 0) - (a.k?.thermal3sKa ?? 0))[0];
+      if (near?.k) {
+        const { r, k } = near;
+        const need = [input.shortKa && `${input.shortKa} kA`, input.shortPeakKa && `${input.shortPeakKa} kA peak`].filter(Boolean).join(", ");
+        const needZh = [input.shortKa && `${input.shortKa} kA`, input.shortPeakKa && `峰值 ${input.shortPeakKa} kA`].filter(Boolean).join("、");
+        return { ok: false, results: [],
+          errorsEn: [`No type for this duty withstands ${need} through the switch${input.shortS ? ` for ${input.shortS} s` : ""}. ${r.seriesCode} ${r.currentA} A, for example, takes ${k.thermal3sKa} kA for 3 s and ${k.peakKa} kA peak. Check that the figure is the current through the switch, not the network fault level.`],
+          errorsZh: [`没有型号能承受流过开关的短路电流 ${needZh}${input.shortS ? `（${input.shortS} 秒）` : ""}。例如 ${r.seriesCode} ${r.currentA} A 为 3 秒 ${k.thermal3sKa} kA、峰值 ${k.peakKa} kA。请核对该值是流过开关的电流，不是系统短路水平。`] };
+      }
+    }
     const why = noFitReasons(locked, input, baseTap);
     // 2026-11-04 r2 ENGINE-2: a typed contact short of the positions is the block.
     const hinted = normOctcContact(input.octcContact);
     const asked = octcPositionsAsked(input);
+    if (wantOctc && wantStruct === "drum" && (input.octcSeries === "VIII" || hinted === "4x2") &&
+        input.phases !== "II" && (asked ?? 2) <= 2) {
+      return { ok: false, results: [],
+        errorsZh: ["WLG 每台为两相。请提供串并联接线图，确认开关组合和台数。"],
+        errorsEn: ["Each WLG covers two phases. Confirm the arrangement and quantity from the series-parallel winding diagram."] };
+    }
+    if (drumLead && !["A", "B", "C"].includes(drumLead)) {
+      return { ok: false, results: [],
+        errorsZh: [`鼓式开关的引线结构只有 A、B、C，没有 ${drumLead}，请核对。`],
+        errorsEn: [`Drum types have lead arrangements A, B and C only, not ${drumLead}.`] };
+    }
+    if (drumLead && !acrossTapShort) {
+      return { ok: false, results: [],
+        errorsZh: [`没有符合工况的 ${drumLead} 型鼓式开关，请核对引线结构。`],
+        errorsEn: [`No matching type ${drumLead} drum. Check the lead arrangement.`] };
+    }
+    if (wantOctc && wantStruct === "cage" && input.phases === "II") {
+      return { ok: false, results: [], errorsZh: ["两相笼式开关需确认接线图，不能直接套用三相 WSL。"],
+        errorsEn: ["Confirm the two-phase cage wiring. WSL is a three-phase unit."] };
+    }
     const cov = input.preferStructure === "drum" ? octcContactPositions(hinted) : cageCoverage(hinted);
     if (wantOctc && hinted && asked != null && cov < asked) {
       return {
@@ -1782,6 +1870,20 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
         errorsEn: [`Wiring ${input.octcSeries} (${yd ? "Y-D" : "series-parallel"}) has 2 positions; ${asked} requested.`],
         errorsZh: [`${input.octcSeries} ${yd ? "Y-D 转换" : "串并联"}开关只有 2 个工作位置，要求 ${asked} 个。`],
       };
+    }
+    // #187: name the wiring's own contacts, and ask for the basis of the typed one.
+    if (wantOctc && hinted && wantStruct !== "drum" && !drumContact(input)) {
+      const roman = octcRoman(input.connection, hinted, input.octcSeries, "WSL");
+      const made = standardCageContacts(roman);
+      if (!made.includes(hinted)) {
+        const std = made.length > 2 ? `${made[0]} … ${made.at(-1)}` : made.join(" / ");
+        return {
+          ok: false,
+          results: [],
+          errorsEn: [`Contact ${hinted} is not standard for wiring ${roman} (brochure: ${std}), and the catalogue lists none for this duty. Check the wiring diagram or drawing number.`],
+          errorsZh: [`${hinted} 不是 ${roman} 接线的标准触头（样本为 ${std}），清单里也没有适合此工况的型号，请核对接线图或图号。`],
+        };
+      }
     }
     // #165: on delta the only drum is WSG, and each wiring has its own contacts.
     if (wantOctc && hinted && input.preferStructure === "drum" && input.connection === "D") {
@@ -1813,7 +1915,7 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           (!wantStruct || wantStruct === "auto" || s.structure === wantStruct),
       );
       // 2026-11-04 r3 ENGINE-7: run Y for real. familyMiss skipped the roman, the
-      // contact and the sold row's Um, so the line showed when the drum did not
+      // contact and the listed row's Um, so the line showed when the drum did not
       // fit on Y either, and it sent users to a cage type that did not fit. The Y
       // run skips this branch and the cage run drops the drums: no loop.
       const onY = dropped.length ? selectOltc({ ...input, connection: "Y" }) : null;
@@ -1882,6 +1984,15 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
     };
   }
 
+  // The short-circuit current alone moved the pick: say from which type.
+  if (explain && (input.shortKa || input.shortPeakKa)) {
+    const was = withoutShort(input).results[0];
+    const k = was && shortRating(was.seriesId, was.currentA);
+    if (k && was.model !== final[0]!.model) {
+      final[0]!.cautionsEn.push(`The short-circuit current changed the type from ${was.model}, which withstands ${k.thermal3sKa} kA for 3 s and ${k.peakKa} kA peak.`);
+      final[0]!.cautionsZh.push(`因短路电流，型号由 ${was.model} 换成现在这个：原型号只能承受 3 秒 ${k.thermal3sKa} kA、峰值 ${k.peakKa} kA。`);
+    }
+  }
   return {
     ok: true,
     results: diversifyResults(final).slice(0, 20),
@@ -2021,7 +2132,7 @@ function nextSingleIii(
 /**
  * Label lines only. They do not change which model is the primary.
  * Past the line (`>`, so sitting on it still counts as 综合保险):
- * current 95%, step voltage 90% (orders leave a lower Ust ceiling by 0.91),
+ * current 95%, step voltage 90% (a lower Ust ceiling is left early),
  * step capacity 95%, across-tap lightning / power frequency 95% when a
  * number was typed. Blank 自动 does not count.
  */

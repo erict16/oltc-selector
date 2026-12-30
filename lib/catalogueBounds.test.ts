@@ -112,10 +112,10 @@ describe("#170 the reason names the rating at this Um", () => {
 });
 
 describe("#171 WLG is a two-phase unit", () => {
-  it("says the number of units needs confirming", () => {
+  it("does not multiply a two-phase unit by three", () => {
     const r = pick({ octc: true, structure: "drum", series: "VIII", iu: 800, um: 40.5, pos: 2, conn: "Y", phases: "III" });
-    expect(r.model).toBe("3xWLGVIII-800/40.5-4x2A");
-    expect(r.cautions).toContain("WLG 每台为两相，台数须厂家确认。");
+    expect(r.model).toBeFalsy();
+    expect(r.errors![0]).toContain("接线图");
   });
 });
 
@@ -260,9 +260,9 @@ describe("#177 a above DE names grade E without offering it", () => {
 });
 
 describe("#178 Y-D and series-parallel switches have two positions", () => {
-  const duty = { octc: true, iu: 800, conn: "Y", phases: "III" } as const;
-  it.each([["drum", "VIII", 40.5, "3xWLGVIII-800/40.5-4x2A"], ["cage", "VIII", 72.5, "WSLVIII-800/72.5-5x2A"], ["cage", "VI", 72.5, "WSLVI-800/72.5-3x2B"]] as const)(
+  it.each([["drum", "VIII", 40.5, "WLGVIII-800/40.5-4x2A"], ["cage", "VIII", 72.5, "WSLVIII-800/72.5-5x2B"], ["cage", "VI", 72.5, "WSLVI-800/72.5-3x2B"]] as const)(
     "%s %s", (structure, series, um, model) => {
+      const duty = { octc: true, iu: 800, conn: "Y", phases: structure === "drum" ? "II" : "III" } as const;
       expect(pick({ ...duty, structure, series, um, pos: 2 }).model).toBe(model);
       for (const pos of [3, 5, 6]) {
         const r = pick({ ...duty, structure, series, um, pos });
@@ -288,10 +288,10 @@ describe("#178 Y-D and series-parallel switches have two positions", () => {
     expect([again.input.octcSeries, again.input.positions]).toEqual(["auto", 5]);
     expect(typeOf(again)).toBe("WSLIV-600Y/72.5-6x5A");
   });
-  it("the refusal names the current, and no linear switch is offered in place of the wiring", () => {
+  it("the refusal names the verified voltage range and keeps the wiring", () => {
     const refused = pick({ octc: true, iu: 2100, um: 252, series: "VIII" });
     expect(refused.model).toBeNull();
-    expect(refused.errors![0]).toContain("无载开关最大 600 A");
+    expect(refused.errors![0]).toContain("最高到 126 kV");
     const f = pickOctcSeries(pickOctc(INITIAL_FORM), "VIII");
     const big = setField(patchInput(pickRatingEntry(f, "lowest_tap"), "throughCurrentA", 2100), "earthUm", 252);
     expect(typeOf(big)).toBeUndefined();

@@ -12,10 +12,11 @@ import {
   stepCapacityKva,
   ratingCoversDuty,
 } from "./catalog";
-import { fixedCageFor, normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
+import { requiredCage, octcUnitPhases, fixedCageFor, normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
 import { normalizeType, parseTypeString } from "./parseType";
 import { commercialTypeExists, openConnection } from "./typeExists";
 import { toExport } from "./domesticModel";
+import { recoveryLimitKv, shortRating, thermalLimitKa } from "./shortCircuit";
 import { transformerTapsFromCode } from "./tapCode";
 import type { SelectInput, SelectorSize, Lang } from "./types";
 
@@ -195,7 +196,9 @@ export function reviewDuty(
   const octc = i.dutyKind === "octc";
   if (octc !== (s.dutyKind === "octc")) return null;
   const pitch = Number(p.tapCode.slice(0, 2));
-  const v = octc ? null : maxStepVoltageForSeries(s, pitch, p.currentA);
+  const voltages = octc ? null : transformerTapsFromCode(p.tapCode);
+  const steps = voltages ? (voltages - 1) / (/[WG]$/.test(p.tapCode) ? 2 : 1) : undefined;
+  const v = octc ? null : maxStepVoltageForSeries(s, pitch, p.currentA, steps);
   const kva = octc ? null : stepCapacityKva(s, p.currentA, pitch, i.throughCurrentA);
   const earth = earthInsulationFor(p.umKv, octc, s.id);
   const cage = s.structure === "cage";
@@ -210,8 +213,8 @@ export function reviewDuty(
           ? i.positions - i.midPositions + 1
           : undefined;
   // On a de-energized type the Roman numeral denotes wiring, not phases.
-  const singleDrum = p.family === "WDG" || p.family === "WLG";
-  const multi = octc ? !singleDrum && i.phases !== "I" : p.phases !== "I";
+  const unitPhases = octcUnitPhases(p.family);
+  const multi = octc ? unitPhases !== "I" : p.phases !== "I";
   const table = octc ? null : p.selectorSize
     ? internalInsulation(s.id, p.selectorSize as SelectorSize)
     : fixedInternalInsulation(
@@ -245,6 +248,14 @@ export function reviewDuty(
   check("kVA", (i.stepVoltageV * i.throughCurrentA) / 1000, kva);
   if (!assumedUm) check("Um", i.umKv, p.umKv);
   check("systemUm", opts.systemFloorKv, p.umKv);
+  const short = shortRating(s.id, p.currentA);
+  if (short) {
+    // Exact limits: a withstand has no rounding allowance.
+    for (const [key, required, limit] of [
+      ["shortKa", i.shortKa, thermalLimitKa(short, i.shortS)],
+      ["shortPeakKa", i.shortPeakKa, short.peakKa],
+    ] as const) if (required) checks.push({ key, required, limit, pass: required <= limit });
+  }
   const limits: Limits = { earth: earth ? { li: earth.bil, pf: earth.pf } : null };
   limits.a1 = octc ? null : a1Withstand(s.id, p.currentA);
   if (table) {
@@ -275,12 +286,13 @@ export function reviewDuty(
   check("taps", expected, taps, !octc);
   // A dry type's string carries no W / G, which proves nothing about them (#175).
   const regulationUnverified = LINEAR_ONLY.has(s.id) && i.regulation !== "linear";
-  const special = regulationUnverified || !!openConnection(raw) || !!expected && (octc ? !taps || taps < expected : taps !== expected);
+  const special = (octc && (!p.selectorSize || p.family === "WLG" || (cage && (!limits.a || (multi && !limits.b))))) || regulationUnverified || !!openConnection(raw) || !!expected && (octc ? !taps || taps < expected : taps !== expected);
   const nearLimit =
     i.throughCurrentA > p.currentA * 0.95 && i.throughCurrentA <= p.currentA;
   const missing = new Set<number>();
   if (i.transformerKind === "auto") missing.add(0);
 
+  if (s.unratedCurrents?.includes(p.currentA)) missing.add(1);
   if (!octc && (!i.stepVoltageV || (i.transformerKind === "auto" && !opts.statedTapTable) || !kva)) missing.add(1);
   if (assumedUm || !i.pfKv || !i.bilKv || !earth || (opts.systemFloorKv ?? 0) > p.umKv) missing.add(2);
   if (inner.some(r => r.state === "missing" || r.state === "unverified") ||
@@ -303,8 +315,10 @@ export function reviewDuty(
       (!!i.octcSeries && i.octcSeries !== "auto" && i.octcSeries !== p.phases) ||
       (!!i.octcContact && normOctcContact(i.octcContact) !== p.tapCode) ||
       (i.connection === "D" && p.connection === "Y") ||
-      (singleDrum && (p.unitCount !== units || i.connection === "D"))
-    : i.medium !== s.medium ||
+      (unitPhases === "I" ? p.unitCount !== units : unitPhases !== i.phases || p.unitCount !== 1) ||
+      ((p.family === "WDG" || p.family === "WLG") && i.connection === "D") ||
+      (!cage && !!requiredCage(i.octcContact) && requiredCage(i.octcContact) !== p.selectorSize)
+    : (i.mounting === "reactor" ? "oil_vacuum" : i.medium) !== s.medium ||
     (!!i.preferStructure && i.preferStructure !== "auto" && s.structure !== i.preferStructure) ||
     (!noSuffixReg && reg !== i.regulation) ||
     !s.mounting.includes(i.mounting) ||
@@ -324,13 +338,15 @@ export function reviewDuty(
         : missing.size || unchecked.length
           ? "conditional"
           : "screened";
-  const ids = octc ? [...missing, 6] : [...missing, 6, 7];
+  const ids = [...missing, ...(short && i.shortKa ? [] : [6]), ...(octc ? [] : [7])];
   return {
     status,
     checks,
     insulation,
     internal,
     nearLimit,
+    /** The type's own figures: 3 s and peak withstand, and the recovery voltage above which a tie-in resistor is needed. */
+    withstand: { shortCircuit: short, recoveryLimitKv: octc ? null : recoveryLimitKv(s.id) },
     reference,
     /** No brochure gives this current's step voltage and kVA. */
     ratingUnverified: !!s.unratedCurrents?.includes(p.currentA),

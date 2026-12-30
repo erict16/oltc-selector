@@ -120,7 +120,6 @@ describe("autotransformer tapped at the series/common junction", () => {
 });
 
 describe("autotransformer tapped in the MV line lead", () => {
-  // Reference MV-lead taps (121 kV and 158 kV) all sold Um 170.
   it("carries MV current and takes Um 170, assumed", () => {
     const d = deriveDuty(
       spec({ kind: "auto", tapPoint: "auto_mv_line", mva: 250, hvKv: 230, mvKv: 121 }),
@@ -194,7 +193,7 @@ describe("two-winding", () => {
     expect(d.umAssumed).toBe(false);
   });
 
-  it("35 kV neutral sizes at 40.5 but flags it: most 2026 orders bought 72.5", () => {
+  it("35 kV neutral sizes at 40.5 but flags it: many projects want 72.5", () => {
     const d = deriveDuty(spec({ mva: 10, tapKv: 35 }));
     expect(d.umKv).toBe(40.5);
     expect(d.umAssumed).toBe(true);

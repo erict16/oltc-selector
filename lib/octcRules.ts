@@ -1,6 +1,6 @@
 /**
  * Off-circuit tap changer (OCTC / DETC) contact, cage-size and wiring-scheme rules
- * (WSL brochure Table 1 & Table 3, plus sold WDG / WLG / WSG drum rows).
+ * (WSL brochure Table 1 & Table 3, plus the WDG / WLG / WSG drum types).
  */
 import { wslOperatingPositions } from "./catalog";
 import type {
@@ -19,9 +19,20 @@ export function requiredCage(raw?: string): "A" | "B" | "C" | "D" | "E" | undefi
   return size === "A" || size === "B" || size === "C" || size === "D" || size === "E" ? size : undefined;
 }
 
-/** A suffix locks the opening unless the user explicitly selected a drum. */
+/** The Roman numeral after the family describes wiring, never phase count. */
+export function octcUnitPhases(family: string) {
+  if (family === "WDG" || family === "WDL") return "I";
+  return family === "WLG" ? "II" : "III";
+}
+
+/** Drum-only contacts have a lead suffix even when construction is automatic. */
+export function drumContact(input: SelectInput) {
+  return input.preferStructure === "drum" || (input.preferStructure !== "cage" &&
+    ["4x2", "4x5", "5x5", "5x7"].includes(normOctcContact(input.octcContact)));
+}
+
 export function fixedCageFor(input: SelectInput) {
-  return input.dutyKind === "octc" && input.preferStructure !== "drum" ? requiredCage(input.octcContact) : undefined;
+  return input.dutyKind === "octc" && !drumContact(input) ? requiredCage(input.octcContact) : undefined;
 }
 
 export function normOctcContact(raw: string | undefined): string {
@@ -35,7 +46,7 @@ export function normOctcContact(raw: string | undefined): string {
 }
 
 /**
- * WSG A type, drum brochure HM0.154.6001 Appendix 10–12 and the 2021 Chinese
+ * WSG A type, drum brochure Appendix 10–12 and the 2021 Chinese
  * edition: each wiring has its own contacts, least positions first. The first
  * number is the contact pitch, the second the operating positions (Fig. 1).
  * 5×7 is listed on delta only. #165: IV and V used to come out as 4×5.
@@ -62,8 +73,8 @@ export function wsgMaxPositions(input: SelectInput): { roman: OctcSeriesRoman; p
 /**
  * Positions a drum contact covers: pitch × positions, so 6×5 is 5 and 8×7 is 7
  * (#165: 6×5 used to count as 6). The Y-D and series-parallel contacts, 3×2 /
- * 4×2 / 5×2, have two: n = 2 in HM0.154.6001 App. 3, 5, 16 and 18, and the
- * second figure in HM0.154.602 Fig. 1 (#178; they used to pass for 5).
+ * 4×2 / 5×2, have two: n = 2 in drum brochure App. 3, 5, 16 and 18, and the
+ * second figure in cage brochure Fig. 1 (#178; they used to pass for 5).
  */
 export function octcContactPositions(contact: string): number {
   return Number(normOctcContact(contact).split("x")[1]) || 0;
@@ -74,9 +85,20 @@ export const isTwoPosition = (series?: string): boolean => series === "VI" || se
 
 /** Ordinary cage contacts encode pitch × operating positions. Drum and special contacts differ. */
 export function cageCoverage(contact: string): number {
+  if (contact === "12x12") return wslOperatingPositions(contact);
   return /^(?:6x5|7x6|8x7|9x8|10x9|11x10|12x11|14x13|16x15|18x17)$/.test(contact)
     ? wslOperatingPositions(contact)
     : octcContactPositions(contact);
+}
+
+/** One contact more than the positions: the ring cage brochure draws for II, IV, V and VII. */
+const CAGE_RING: readonly string[] = [
+  "6x5", "7x6", "8x7", "9x8", "10x9", "11x10", "12x11", "14x13", "16x15", "18x17",
+];
+
+/** The contacts the brochure draws for a cage wiring. Any other needs its own catalogue row (#187). */
+export function standardCageContacts(roman: string): readonly string[] {
+  return roman === "VIII" ? ["5x2"] : roman === "VI" ? ["3x2"] : CAGE_RING;
 }
 
 /** Position count the OCTC duty asks for: ±N → 2N+1, else positions. */
@@ -87,7 +109,7 @@ export function octcPositionsAsked(input: SelectInput): number | undefined {
 
 /**
  * DETC contact from service positions (or ±N → 2N+1).
- * 2025 list also has 8x7 / 9x8 / 10x9 / 16x15 — map those when P needs them.
+ * type list also has 8x7 / 9x8 / 10x9 / 16x15 — map those when P needs them.
  * A known OS contact (`input.octcContact`) wins.
  */
 export function octcContactCode(
@@ -109,7 +131,7 @@ export function octcContactCode(
   }
   if (seriesId === "wdg" || seriesId === "wlg") {
     const roman = input.octcSeries ?? "auto";
-    // 2026-11-04 r3 ENGINE-9: each sold drum contact has one roman (WDG 6x5 = V,
+    // 2026-11-04 r3 ENGINE-9: each drum contact has one roman (WDG 6x5 = V,
     // WLG 4x2 = VIII), so a typed contact on auto settles it. It gave no type.
     const hintRoman = roman === "auto" && hinted === "6x5" && seriesId === "wdg";
     let drum = "";
@@ -128,7 +150,7 @@ export function octcContactCode(
   // (6x5 for 17 positions gave WSLIV-800D/72.5-6x5A).
   if (hinted && pos != null && cageCoverage(hinted) < pos) return "";
   if (hinted) return hinted;
-  // 2026-11-04: every sold WSLVIII is 5x2 and every sold WSLVI is 3x2 (web has no contact field).
+  // 2026-11-04: WSLVIII is 5x2 and WSLVI is 3x2 (web has no contact field).
   if (isTwoPosition(input.octcSeries)) return (pos ?? 2) > 2 ? "" : input.octcSeries === "VIII" ? "5x2" : "3x2";
   // Brochure Fig. 1: pitch × operating positions (6x5 → 5, 9x8 → 8, 12x11 → 11, 18x17 → 17).
   if (pos == null || pos <= 5) return "6x5";
@@ -171,7 +193,7 @@ export function octcSizeLetter(
  * Product series roman, not phase.
  * Explicit octcSeries wins. Else 5x2 → VIII, 3x2 → VI, 5x4 → V, 12x12 → VII.
  * Otherwise linear IV for both Y and D. Delta is not reversing.
- * WSG auto on D stays II: that drum row is the quoted type, and WSG is not list-gated.
+ * WSG auto on D stays II: that is the usual drum type, and WSG is not list-gated.
  */
 export function octcRoman(
   connection: Connection,
@@ -186,11 +208,11 @@ export function octcRoman(
   if (c === "3x2" || c === "6x2") return "VI";
   if (c === "5x4" || c === "4x3") return "V";
   if (c === "12x12") return "VII";
-  // r3 ENGINE-9: the sold drum rows tie the contact to the roman.
+  // r3 ENGINE-9: the drum list ties the contact to the roman.
   if (familyCode === "WDG" && c === "6x5") return "V";
   if (familyCode === "WLG" && c === "4x2") return "VIII";
   if (familyCode === "WSG") {
-    // The contact settles it, else delta is the quoted reversing row (#165).
+    // The contact settles it, else delta is the reversing one (#165).
     const own = (["II", "IV", "V"] as const).find((r) => WSG_CONTACTS[r]!.includes(c));
     return own ?? (connection === "D" ? "II" : "IV");
   }

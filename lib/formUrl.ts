@@ -115,6 +115,7 @@ const TOP: TopSpec = {
   autoRegLine: ["arl", oneOf("hv", "mv")],
   earthUm: ["um", num(2000)],
   osImaxA: ["oi", num(100000)],
+  osOverload: ["ov", optional(bool)],
   osUstV: ["ou", num(100000)],
   market: ["mk", text(/^[A-Z]{0,3}$/)],
   stepStated: ["ss", optional(bool)],
@@ -153,10 +154,18 @@ type InputKey =
   | "insulC1BilKv"
   | "insulC1PfKv"
   | "insulC2BilKv"
-  | "insulC2PfKv";
+  | "insulC2PfKv"
+  | "shortKa"
+  | "shortS"
+  | "shortPeakKa";
 type InputSpec = { [K in InputKey]: [short: string, codec: Codec<SelectInput[K]>] };
 
 const INPUT: InputSpec = {
+  // No field on the page: they come with a link from the AI plugins, so the
+  // panel sizes for the same short circuit as the answer in the chat.
+  shortKa: ["ska", optional(num(1000))],
+  shortS: ["sks", optional(num(100))],
+  shortPeakKa: ["skp", optional(num(1000))],
   mounting: ["mt", oneOf("in_tank", "on_tank", "external_compartment", "dry_type", "reactor")],
   medium: ["md", oneOf("oil", "oil_vacuum", "dry")],
   preferVacuum: ["pv", bool],

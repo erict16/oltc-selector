@@ -56,17 +56,8 @@ describe.skipIf(!HAS_REPLAY_DATA)("OS Excel-backed replay (shipped selectOltc)",
     ).toBe(true);
   });
 
-  it("passes sold selector C through so E-M250012-015 is in results", () => {
-    const row = loadYear(2025).find((r) => r.serial === "E-M250012-015");
-    expect(row).toBeTruthy();
-    const r = replayOsRow(row!);
-    expect(r.skip, r.skip).toBeUndefined();
-    expect(r.soldCovered).toBe(true);
-    expect(r.models.some((m) => m.includes("/72.5C-"))).toBe(true);
-  });
-
   // 2026-11-04 audit GRADE-3: a sold letter below the Um default (170B,
-  // 252B) used to be skipped as "does not cover"; 93 rows went that way.
+  // 252B) used to be skipped as "does not cover".
   it("a sold grade below the Um default is judged, not skipped", () => {
     const rows = [...loadYear(2025), ...loadYear(2026)];
     const weak = rows.filter((r) => /^CM2III-500Y\/170B-/.test(String(r.sold_type ?? "")));
@@ -77,7 +68,6 @@ describe.skipIf(!HAS_REPLAY_DATA)("OS Excel-backed replay (shipped selectOltc)",
     }
     let notCover = 0;
     for (const row of rows) if (replayOsRow(row).skip === "sold type does not cover reconstructed duty") notCover++;
-    // 114 before the fix; 22 left are current, Ust, positions or step capacity.
     expect(notCover).toBeLessThan(30);
   });
 

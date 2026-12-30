@@ -5,7 +5,8 @@
 import { SERIES, stepCapacityKva } from "./catalog";
 import { selectOltc } from "./engine";
 import { commercialMatch } from "./orderReplay";
-import { parseTypeString } from "./parseType";
+import { octcUnitPhases, cageCoverage, octcContactPositions, normOctcContact } from "./octcRules";
+import { normalizeType, parseTypeString } from "./parseType";
 import { deriveDuty } from "./transformer";
 import { commercialTypeExists } from "./typeExists";
 import type {
@@ -105,8 +106,8 @@ export function familyDuty(family: string): {
   if (f === "HWDK") {
     return {
       mounting: "reactor",
-      medium: "oil",
-      preferVacuum: false,
+      medium: "oil_vacuum",
+      preferVacuum: true,
       dutyKind: "oltc",
     };
   }
@@ -174,7 +175,8 @@ export function buildOsSelectInput(
   const tapNorm = tap.replace(/\s+/g, "");
   const tm = tapMeta(tap);
   const ust = numCell(row.ust_max_v) ?? numCell(row.ust_v) ?? 0;
-  const nxm = tapNorm.match(/^(\d+)x(\d+)/i);
+  const nxm = duty.dutyKind === "octc" ? normOctcContact(tapNorm) || parsed.tapCode : "";
+  const drum = OCTC_DRUM.has(parsed.family);
 
   const shortLinear =
     /^\d{1,2}$/.test(tapNorm) ||
@@ -187,7 +189,7 @@ export function buildOsSelectInput(
   let plusMinus: number | null = null;
   let linearPositions: number | null = null;
   if (duty.dutyKind === "octc" && nxm) {
-    linearPositions = Number(nxm[1]);
+    linearPositions = drum ? octcContactPositions(nxm) : cageCoverage(nxm);
   } else if (shortLinear) {
     const stripped = tapNorm.replace(/^0+/, "") || "0";
     linearPositions =
@@ -205,7 +207,10 @@ export function buildOsSelectInput(
     }
   }
 
-  const phases = asPhase(row.phases, parsed.phases);
+  const count = octcUnitPhases(parsed.family).length * parsed.unitCount;
+  if (duty.dutyKind === "octc" && (count < 1 || count > 3)) return { skip: "verify OCTC unit arrangement" };
+  const phases = duty.dutyKind === "octc"
+    ? asPhase(undefined, "I".repeat(count)) : asPhase(row.phases, parsed.phases);
   const connection = asConn(row.connection, parsed.connection);
 
   const input: SelectInput = {
@@ -237,8 +242,9 @@ export function buildOsSelectInput(
     }
     if (nxm) {
       input.regulation = "linear";
-      input.positions = Number(nxm[1]);
-      input.octcContact = `${Number(nxm[1])}x${Number(nxm[2])}`;
+      input.positions = linearPositions ?? undefined;
+      input.preferStructure = drum ? "drum" : "cage";
+      input.octcContact = nxm + parsed.selectorSize;
     } else if (linearPositions) {
       input.positions = linearPositions;
     }
@@ -357,11 +363,11 @@ function soldCoversDuty(
 ): boolean {
   const parsed = parseTypeString(sold);
   if (!parsed) return false;
-  const s = SERIES.find((row) => row.code === parsed.family);
+  const s = SERIES.find((row) => row.code === (parsed.family === "WDL" ? "WSL" : parsed.family));
   if (!s) return false;
-  if (parsed.currentA + 0.5 < input.throughCurrentA) return false;
-  // No selector-letter test: a letter below the Um default is a sale, not a
-  // duty violation (2026-11-04 audit GRADE-3: it dropped 93 rows).
+  if (parsed.currentA + (s.dutyKind === "octc" ? 0 : 0.5) < input.throughCurrentA) return false;
+  // No selector-letter test: a letter below the Um default is a choice, not a
+  // duty violation (2026-11-04 audit GRADE-3).
   const tap = parsed.tapCode || "";
   if (s.dutyKind !== "octc" && !oltcTapCatalogue(tap) && !/^\d+x\d+/i.test(tap)) {
     return false;
@@ -376,8 +382,8 @@ function soldCoversDuty(
     if (positions > maxP) return false;
     const ustCap = maxUstForFamily(parsed.family, pitch);
     if (ustCap != null && input.stepVoltageV > ustCap + 0.5) return false;
-    // Step capacity, as the engine checks it. Reference order (351 A × 1182 V
-    // on SVIII-500, 400 kVA) shipped 0.3% over the ≤350 A row (audit D2).
+    // Step capacity, as the engine checks it. 351 A × 1182 V is 0.3% over
+    // the ≤350 A row of SVIII-500, 400 kVA (audit D2).
     const psin = stepCapacityKva(s, parsed.currentA, pitch, input.throughCurrentA);
     const need = (input.throughCurrentA * input.stepVoltageV) / 1000;
     if (psin != null && need > psin + 0.5) return false;
@@ -386,12 +392,16 @@ function soldCoversDuty(
 }
 
 function withoutUnitPrefix(model: string): string {
-  // Archived VI/VIII sheets sometimes retained the connection suffix.
-  // Compare only these catalogue schemes without that suffix.
-  return model.replace(/^\d+x/i, "").replace(/^(WSL(?:VI|VIII)-\d+)[YD]\//, "$1/");
+  return model.replace(/^\d+x/i, "");
 }
 
 export function soldTypeInResults(sold: string, models: string[]): boolean {
+  const p = parseTypeString(sold);
+  if (p && OCTC.has(p.family)) {
+    // Preserve the assembly, wiring, contact and size. VI/VIII omit Y/D.
+    const key = (m: string) => normalizeType(m).replace(/^(WSL(?:VI|VIII)-\d+)[YD]\//, "$1/");
+    return models.some(m => key(m) === key(sold));
+  }
   const want = withoutUnitPrefix(sold);
   return models.some((m) => {
     const got = withoutUnitPrefix(m);
@@ -422,6 +432,9 @@ export function replayOsRow(row: OsSalesRow): OsReplayRow {
   const input = buildOsSelectInput(row, parsed);
   if ("skip" in input) {
     return { serial, sold, skip: input.skip, models: [], soldCovered: false };
+  }
+  if (OCTC.has(parsed.family) && !parsed.selectorSize) {
+    return { serial, sold, skip: "missing OCTC size or lead arrangement", models: [], soldCovered: false };
   }
   const legal = commercialTypeExists(sold);
   const out = selectOltc(input);

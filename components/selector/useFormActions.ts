@@ -65,7 +65,7 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       setStepPct: (n: number, fromList: boolean) =>
         run((f) => (fromList ? editStepPct(f, n, false) : editStepPct(f, n))),
       setStepPctCustom: (on: boolean) => run((f) => setField(f, "stepPctCustom", on)),
-      // 2026-11-04: a W/G custom +a/−b takes the Fig. 3-3 row the maker sells
+      // 2026-11-04: a W/G custom +a/−b takes the Fig. 3-3 row
       // (+4/−12 → 10193W), not plus + minus + 1 positions on mid 1 (18171W).
       setTapSide: (side: "plus" | "minus", n: number) => run((f) => setTapSide(f, side, n)),
       applyMid: (raw: string) => run((f) => applyMid(f, raw)),

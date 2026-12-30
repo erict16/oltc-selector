@@ -1,7 +1,7 @@
 // Autotransformer stress bench, 2026-12-21. 48 duties written as customer
 // inquiries (tender tables, nameplates, US ±16 notation, single-phase banks,
 // stated maker figures, contradictions), from IEC 60214-2, published maker
-// guides and tenders, and 13 of our own orders (no names). Answers worked by
+// guides and public tenders. Answers worked by
 // hand first; then five blind agents answered the inquiries through the
 // plugin. Each row is the call a careful agent makes and what it must give.
 // "ask first": the right answer asks the customer; the row is the likely call.
@@ -33,7 +33,7 @@ const CASES: [string, string, Record<string, unknown>, Want][] = [
   ["S09", "200 MVA 220/132/33 kV auto, −5/+10% x1.25% HV, 12 steps, junction (132 kV end), IV BIL 650/275", {"line":"200MVA 220+8/-4x1.25%/132/33kV YNa0d11","kind":"auto","tap":"junction","earth_li":650,"earth_ac":275}, {"model":"3xCM2I-600/170C-14131W","A":552.5,"V":1587.7}],
   ["S10", "280 MVA 400/157.5/30 kV auto, neutral, 19 positions +10/−8 (unequal steps, tap table), max-current tapping; sp", {"iu":800,"ust":2690,"um":126,"range":"+10/-8","phases":"III","conn":"Y","reg":"W","kv":400}, {"model":"SHZVIII-1000Y/126D-10191W","A":800,"V":2690}],
   ["S11", "single-phase 133.3 MVA 132.79±8x1.25%/66.4/13.8 kV (phase voltages of 230/115 system), junction", {"line":"133.3MVA 230/√3±8x1.25%/115/√3/13.8kV single-phase","kind":"auto","tap":"junction"}, {"model":"CM2I-1200/170C-10193W","A":1115.4,"V":1659.9}],
-  ["S12", "auto OLTC quoted only by current: Imax 1250 A, Ust 1500 V, Um 126, ±8 reversing; tap location / connection mis · ask first", {"iu":1250,"ust":1500,"um":126,"pm":8,"phases":"III","conn":"Y"}, {"model":"SHZVGIII-1300Y/126C-10193W","A":1250,"V":1500}],
+  ["S12", "auto OLTC given only by current: Imax 1250 A, Ust 1500 V, Um 126, ±8 reversing; tap location / connection mis · ask first", {"iu":1250,"ust":1500,"um":126,"pm":8,"phases":"III","conn":"Y"}, {"model":"SHZVGIII-1300Y/126C-10193W","A":1250,"V":1500}],
   ["S13", "US 108/144/180 MVA 230/69 kV auto, LTC in 69 kV line, ±16x5/8%, rated LV current below neutral, LV BIL 350", {"line":"180MVA 230/69±16x0.625%/13.8kV YNa0","kind":"auto","tap":"mv-line","os_imax":1506.1}, {"model":"3xSHZVI-1600/170C-18353W","A":1506.1,"V":249}],
   ["S14", "30 MVA 132±8x1.25%/33 kV auto, neutral; customer asks for compound (VCV-G)", {"line":"30MVA 132±8x1.25%/33kV YNa0d11","kind":"auto","tap":"neutral","regulates":"hv"}, {"model":"CM2III-500Y/72.5B-10193W","A":405.6,"V":366.4}],
   ["S15", "maker guide General Section Ex.2: 400 MVA 220(1±18%)/110 kV, ±11, junction, common winding 230/550, across 480", {"line":"400MVA 220±11x1.6364%/110kV YNa0","kind":"auto","tap":"junction","earth_um":126,"across_li":480,"across_ac":49}, {"model":"3xCM2I-1500/126DE-12231W","A":1280.2,"V":2078.5}],
@@ -124,14 +124,13 @@ it("a stated 95/38 kV neutral on 400 kV draws no below-rule note and no country 
   expect(JSON.stringify(r.cautions)).not.toMatch(/below|Brazil/);
 });
 
-it("a 330 kV-class neutral at a stated Um 170 takes grade D, as sold (400/110 kV, 300 MVA)", async () => {
+it("a 330 kV-class neutral at a stated Um 170 takes grade D (400/110 kV, 300 MVA)", async () => {
   const r = (await client.callTool({ name: "select_tap_changer", arguments: { line: "300MVA 400/110±8x1.25%/35kV YNa0d11", kind: "auto", tap: "neutral", regulates: "hv", earth_um: 170, lang: "en" } })).structuredContent as Result;
   expect(r.modelExport).toBe("SHZVGIII-1300Y/170D-10193W");
 });
 
-// 2026-12-21 policy check against the reference lists and maker material:
-// 220–245 kV autos tapped at the MV end were sold at 170 on ~3 of 4 units
-// (126 kept as a choice); 500/230 kV single-phase autos at 252 on ~95 %.
+// 2026-12-21: 220–245 kV autos tapped at the MV end default to 170 (126 kept
+// as a choice); 500/230 kV single-phase autos to 252.
 it("230/115 kV junction defaults to 170 C and offers 126; a stated 126 draws no caution", async () => {
   const a = { line: "75MVA 230/√3±10x1%/115/√3kV single-phase", kind: "auto", tap: "junction", lang: "en" };
   const r = (await client.callTool({ name: "select_tap_changer", arguments: a })).structuredContent as Result & { umChoices?: Array<{ um: number }> };

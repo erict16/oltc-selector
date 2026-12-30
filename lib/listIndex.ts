@@ -24,6 +24,11 @@ const file = data as IndexFile;
 
 const KEYS = new Set(file.keys);
 
+// The dimensions of these listed assemblies require a drawing check. The four A
+// rows above 800 A are listed as special designs: read and checked, not offered.
+export const needsCageDrawing = (model: string) =>
+  /^WSLII-(?:2000Y\/(?:12|40\.5)-6x5B|1[02]00Y\/(?:12|72\.5)-6x5A)$/.test(compactTypeKey(model));
+
 export const exactListRow = (model: string) => KEYS.has(compactTypeKey(model));
 
 function stripMdu(raw: string): string {
@@ -66,11 +71,10 @@ type OctcIndex = {
 let octcIndex: OctcIndex | null = null;
 
 /**
- * 2026-11-04: WDG/WLG drum rows have no 2025-list sheet. The distinct sold
- * strings of the 45 drum OS rows (docs/replay/2025+2026-os-sales.json) are
- * the row oracle, one unit each (the OS writes 3x for the set).
+ * 2026-11-04: WDG/WLG drum types, one spelling each. They do not establish the
+ * assembly.
  */
-export const DRUM_SOLD_ROWS = [
+export const DRUM_LIST_ROWS = [
   "WDGIV-300/40.5-5x5A",
   "WDGIV-400/40.5-5x5A",
   "WDGIV-800/40.5-5x5A",
@@ -88,7 +92,7 @@ const DRUM_FAMILIES = new Set(["WDG", "WLG"]);
 function getOctcIndex(): OctcIndex {
   if (octcIndex) return octcIndex;
   const bySig = new Map<string, OctcRow[]>();
-  const drumRows: OctcRow[] = DRUM_SOLD_ROWS.flatMap((listKey) => {
+  const drumRows: OctcRow[] = DRUM_LIST_ROWS.flatMap((listKey) => {
     const p = parseTypeString(listKey);
     return p ? [{ ...p, listKey }] : [];
   });
@@ -127,13 +131,10 @@ function lookupOctcRows(
     }
     return undefined;
   };
-  return (
-    tryFam(parsed.family) ??
-    (parsed.family === "WDL" ? tryFam("WSL") : undefined)
-  );
+  return tryFam(parsed.family);
 }
 
-/** True when this commercial string is a 2025-list WSL/WDL row or a sold WDG/WLG row (no RMB). */
+/** True when this commercial string is a listed WSL/WDL or WDG/WLG type. */
 export function listRowExists(model: string): boolean {
   const compact = compactTypeKey(model);
   if (!compact) return false;
@@ -151,7 +152,7 @@ export function listRowExists(model: string): boolean {
 }
 
 /**
- * First 2025-list spelling of an OCTC model, or null.
+ * First type list spelling of an OCTC model, or null.
  * Tries locked size → auto sizes, then the Y/D-stripped twin.
  */
 export function resolveOctcListKey(model: string): string | null {
@@ -190,7 +191,7 @@ export function resolveOctcListKey(model: string): string | null {
       add(stripped.replace(new RegExp(`${sizeNow}$`), sz));
     }
   }
-  // 2026-11-13: 21 of 451 list rows carry no size letter (WSLIV-1000Y/252-6x5).
+  // Historical rows may omit the size. Keep these for lookup only.
   if (sizeNow) {
     add(model.replace(new RegExp(`${sizeNow}$`), ""));
     add(stripped.replace(new RegExp(`${sizeNow}$`), ""));

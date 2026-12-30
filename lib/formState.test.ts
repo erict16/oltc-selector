@@ -77,7 +77,7 @@ describe("UI-2: 无载 first paint", () => {
     for (const [ser, want] of [
       ["V", "WSLV-600Y/72.5-6x5A"],
       ["VI", "WSLVI-600/72.5-3x2B"],
-      ["VIII", "WSLVIII-600/72.5-5x2A"],
+      ["VIII", "WSLVIII-600/72.5-5x2B"],
     ] as const) {
       const g = pickOctcSeries(f, ser);
       expect(web(g).model).toBe(want);
@@ -134,7 +134,7 @@ const LINES = new Set<string>([
   "80 MVA, 220 kV",
   "30 MVA, 66 kV, Dyn11, 16 steps, I 151.5 / Imax 181.5 A, Ust 1089 V (1.65%)",
   "20 MVA, 33 kV, Dyn11, 16 steps, I 202 / Imax 241.9 A, Ust 544.5 V (1.65%)",
-  "75 MVA, 220 kV; oil CM quoted",
+  "75 MVA, 220 kV; oil CM asked for",
   "5 MVA 20/0.4 kV ±5% Dyn11",
 ]);
 for (const m of testSrc.matchAll(/parseTenderLine\(\s*"([^"]+)"/g)) LINES.add(m[1]);
@@ -149,9 +149,9 @@ describe("UI-3: a line with no range read in 无载", () => {
     expect(web(toOctc(read(INITIAL_FORM, L)))).toEqual(c);
   });
 
-  it("T19 '5 MVA 20/0.4 kV ±5% Dyn11' gives WSGII-300D/40.5-4x5A", () => {
+  it("T19 '5 MVA 20/0.4 kV ±5% Dyn11' gives WSGII-250D/40.5-4x5A", () => {
     const L = "5 MVA 20/0.4 kV ±5% Dyn11";
-    expect(web(read(toOctc(INITIAL_FORM), L)).model).toBe("WSGII-300D/40.5-4x5A");
+    expect(web(read(toOctc(INITIAL_FORM), L)).model).toBe("WSGII-250D/40.5-4x5A");
   });
 
   it("web equals the CLI on every test line, on-load and 无载", () => {

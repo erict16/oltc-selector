@@ -91,7 +91,7 @@ const W_DIAGRAMS: TapGeometry[] = [
   { plusMinus: 13, pitch: 14, positions: 27, mid: 1 }, // 14271W
   { plusMinus: 15, pitch: 16, positions: 31, mid: 1 }, // 16311W
   { plusMinus: 17, pitch: 18, positions: 35, mid: 1 }, // 18351W
-  // mid=3 (even ±N) — most common overseas quotes
+  // mid=3 (even ±N) — the most common ones
   { plusMinus: 8, pitch: 10, positions: 19, mid: 3 }, // 10193W ★
   { plusMinus: 10, pitch: 12, positions: 23, mid: 3 }, // 12233W
   { plusMinus: 12, pitch: 14, positions: 27, mid: 3 }, // 14273W
@@ -420,8 +420,8 @@ export function resolveTapFields(input: {
   if (input.plusMinusSteps != null && input.plusMinusSteps > 0) {
     const n = input.plusMinusSteps;
     const allowed = midOptionsFor(n, reg);
-    // 2026-11-04: ±7 G has no Fig. 3-3 row. pitchFor gave 16151G; the maker sold
-    // 10173G on reference orders. ±4…±6 G: no evidence.
+    // 2026-11-04: ±7 G has no Fig. 3-3 row. pitchFor gave 16151G; the
+    // type built is 10173G. ±4…±6 G: not known.
     if (reg === "coarse_fine" && n === 7 && !allowed.length) {
       return {
         positions: 17,

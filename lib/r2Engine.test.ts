@@ -113,7 +113,7 @@ describe("ENGINE-3 drum OCTC on D names the connection", () => {
   });
 });
 
-describe("ENGINE-4 drum no-result label is a sold row", () => {
+describe("ENGINE-4 drum no-result label is a listed row", () => {
   it("1300 A drum names WDGIV-1250/72.5, 3× only for a three-phase set", () => {
     const three = selectOltc(octc({ throughCurrentA: 1300, umKv: 40.5, positions: 5, preferStructure: "drum" }));
     expect(three.errorsEn.join(" ")).toContain("3×WDGIV-1250/72.5");
@@ -137,8 +137,8 @@ describe("ORDERS-1 330 kV-class neutral one grade above the Um default", () => {
     const high = selectOltc({ ...duty, tapWindingKv: 400 }).results[0]!;
     expect(high.selectorSize).toBe("C");
     expect(high.cautionsEn).toContain("Selector grade automatically raised to C for a tapped winding of 330 kV class or above.");
-    // An autotransformer neutral steps up too (2026-12-21: auto neutrals sold
-    // on 330–500 kV were all C or D); a typed grade or a stated stress is left alone.
+    // An autotransformer neutral steps up too (2026-12-21: auto neutrals on
+    // 330–500 kV take C or D); a typed grade or a stated stress is left alone.
     expect(selectOltc({ ...duty, tapWindingKv: 400, transformerKind: "auto" }).results[0]!.selectorSize).toBe("C");
     expect(selectOltc({ ...duty, tapWindingKv: 400, selectorSize: "B" }).results[0]!.selectorSize).toBe("B");
   });
