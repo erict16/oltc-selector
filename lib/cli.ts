@@ -1724,8 +1724,8 @@ function earthOutOfRange(args: CliArgs): boolean {
  */
 const SPECIAL_DUTY_NOTE: Record<SpecialDuty, [string, string]> = {
   furnace: [
-    "Furnace duty: overload may reach 2.5 times the rating. Select on the real maximum current and use at most 80 % of the permissible step voltage; send the wiring diagram and nameplate to the factory.",
-    "电炉变过载可达额定的 2.5 倍，请按实际最大电流选，级电压不超过允许值的 80%，并把接线图和铭牌发给厂家。",
+    "Furnace duty: overload may reach 2.5 times the rating. Select on the real maximum current and use at most 80 % of the permissible step voltage; send the wiring diagram and nameplate to the factory. Above 500 operations a day an engineer has to verify the type; generally only CM or CM2 is used.",
+    "电炉变过载可达额定的 2.5 倍，请按实际最大电流选，级电压不超过允许值的 80%，并把接线图和铭牌发给厂家。每天操作超过 500 次须由工程师核对，一般只用 CM、CM2。",
   ],
   rectifier: [
     "Non-sinusoidal current is harder to interrupt. Send the current waveform, the overload and the number of operations a year to the factory.",
