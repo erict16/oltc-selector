@@ -77,7 +77,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.5",
       date: "2026-12",
-      title: "SHZV 新增分接选择器 E 级，AI 选型插件可用短路阻抗核对开关",
+      title: "SHZV 新增 E 级，AI 选型插件可按短路阻抗核对，注意事项增强",
       groups: [
         { kind: "new", items: [
           "SHZV 可选 E 级：调压绕组间耐压到雷电 670 kV、工频 180 kV。要求超过 DE 级时自动改用 SHZV 的 E 级，也可以自己在分接选择器等级里选。",
@@ -749,7 +749,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.5",
       date: "2026-12",
-      title: "SHZV gains selector grade E; the AI plugin checks the switch from the impedance",
+      title: "SHZV gains grade E; the AI plugin checks by impedance, with fuller cautions",
       groups: [
         { kind: "new", items: [
           "Grade E on SHZV — LI 670 kV and AC 180 kV across the tap winding. It is taken when the figures you give exceed grade DE, or pick it as selector grade.",
@@ -1425,7 +1425,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.5",
       date: "2026-12",
-      title: "SHZV có thêm bộ chọn cấp E; plugin AI kiểm tra bộ chuyển nấc theo điện áp ngắn mạch",
+      title: "SHZV có thêm cấp E; plugin AI kiểm tra theo điện áp ngắn mạch, lưu ý đầy đủ hơn",
       groups: [
         { kind: "new", items: [
           "Cấp E cho SHZV — chịu LI 670 kV và AC 180 kV giữa hai đầu cuộn điều chỉnh. Tự động dùng khi yêu cầu vượt cấp DE, hoặc tự chọn ở mục cấp bộ chọn.",
@@ -2099,7 +2099,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.5",
       date: "2026-12",
-      title: "SHZV incorpora el selector de clase E; el complemento de IA verifica con la impedancia",
+      title: "SHZV incorpora la clase E; el complemento de IA verifica con la impedancia y avisa mejor",
       groups: [
         { kind: "new", items: [
           "Clase E en SHZV — LI 670 kV y AC 180 kV entre extremos del devanado de regulación. Se usa si lo pedido supera la clase DE, o elíjala usted mismo.",
@@ -2775,7 +2775,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.5",
       date: "2026-12",
-      title: "SHZV’ye E sınıfı seçici eklendi; AI eklentisi anahtarı kısa devre empedansıyla denetler",
+      title: "SHZV’ye E sınıfı eklendi; AI eklentisi empedansla denetler, uyarıları daha kapsamlı",
       groups: [
         { kind: "new", items: [
           "SHZV’de E sınıfı — ayar sargısının uçları arasında LI 670 kV, AC 180 kV. İstenen değer DE sınıfını aşarsa kendiliğinden seçilir; elle de seçebilirsiniz.",
@@ -3449,7 +3449,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.5",
       date: "2026-12",
-      title: "SHZV kini memiliki selektor kelas E; plugin AI memeriksa sakelar dari impedansi",
+      title: "SHZV kini punya kelas E; plugin AI memeriksa dari impedansi, peringatan lebih lengkap",
       groups: [
         { kind: "new", items: [
           "Kelas E pada SHZV — LI 670 kV dan AC 180 kV antar ujung belitan pengatur. Dipakai otomatis bila permintaan melebihi kelas DE, atau pilih sendiri.",
