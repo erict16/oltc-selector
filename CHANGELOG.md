@@ -10,6 +10,13 @@
   - Changing the construction or wiring keeps a stated contact that still fits. 6x5D became the Ø350 mm 6x5A when a cage was asked for.
   - Arcing in oil outside the tank with a stated earth withstand is refused for the oil, not for "above every catalogue Um".
   - A reactor switch says that an earlier choice of arcing in oil does not apply.
+- From a code review of these changes:
+  - Changing the wiring on the page goes through the same rule for a stated contact. A drum 5x5A moved from IV to V kept it and left no type. A type offered under 改一项就能选 keeps the stated cage size where it can.
+  - Checking an existing type follows the rules of picking one. A selector grade that is lower than the stated one, or missing, does not fit (it passed). Arcing in oil on an ester-filled transformer does not fit, also when oil was asked for. The furnace and ester cautions are worked out on that type.
+  - 酯类油, éster, dầu este and Envirotemp are read as ester. 非电炉变, not a furnace, 非酯油 and the like are not taken for one, and no longer let a contradicting order current through.
+  - A refusal, the load names (×0.8) and the read-back from the panel say that a furnace is held to 80 %. The read-back also has the autotransformer's step-voltage caution and the furnace's operations a day.
+  - An unreadable `fu` or `est` in a link is named on the page.
+  - `explain_type` gives the off-circuit letter as `cageSize` or `leadArrangement`; `selectorGrade` is for on-load types only.
 - 计算过程 explains every symbol under the formula that uses it. The step capacity had no line at all, and nothing said which current its I is.
 - 计算过程 names the ratings as the data books do: U_im 最大额定级电压 and P_StN 额定级容量. It wrote P_st,max, which in those books is the breaking capacity, twice as high. Figures are unchanged.
 - The row for a custom range slides open and closed, and is called 自定义调压级数 beside ±N. On a linear or off-circuit switch it is the only entry and stays 调压级数.
