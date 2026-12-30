@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Short circuit: an optional 短路阻抗 on the form, for two separate windings. Lowest-tap current over the impedance gives the current through the switch (IEC 60076-5, network impedance left out, so never too low), 2 s, peak 2.5 times. It is checked against the brochure figure, shown beside the other loads and in 计算过程, and moves the type up where the smaller one is too weak: 100 MVA, 110 kV at 6 % needs 9.72 kA and goes from CV2 600 A to SHZV 1000 A. The AI plugins take `zk`. An autotransformer still needs the maker's current. Under 2 % or over 50 % is asked about.
+- The result says which wiring and how many phases: IV reads 线性调, III 三相, 3×I 3 台单相; the automatic wiring in the form says it too.
+- No step voltage or step capacity off circuit: such a switch moves with the transformer dead and no brochure rates one. Its second load is the short circuit.
+- From a run of 35 duties by a second tester:
+  - A link with a value that cannot be read (−63 MVA, `abc`) no longer falls back to the default in silence: the card names it, and a value a type needs is asked for. Two values that contradict each other (delta with a neutral-point switch): nothing of the link is used, and the card names both. A reload keeps the note.
+  - Every figure a box takes survives a reload (5001 kV was dropped).
+  - A network fault level in a link is named on the page, with 短路电流 待核, instead of being left out without a word.
+  - The order-data check names only the value that was stated (300 V, not "– A / 300 V").
+  - Direct current and step voltage without a winding voltage: the volts are passed on, not a percent worked back from Um that then read as the customer's mistake.
+  - 换用 keeps the stated contacts where it can and otherwise names the new ones (触头排列：7x6D).
+  - A refused limit names the construction when one was picked. A character a box does not take marks its edge for a moment; a lone 0 is cleared on leaving the box. One low-insulation caution, not two.
+  - 去填写 opens the row again (it looked for class names gone since the form was rebuilt).
 - 53 duties at and beyond the limits run through the page's own form and checked against the brochures. Six answers corrected:
   - LI and AC typed the wrong way round, a1 above a, or a current under 5 A (MVA and kVA mixed up): the card says 订货数据要核对 and names the figure. With a type it no longer shows 裕度充足; without one it blamed the catalogue. The AI plugins warn about the current too.
   - The warnings about the customer's own figures are translated into Vietnamese, Spanish, Turkish and Indonesian; they were in English there. With no type they are shown as well.
