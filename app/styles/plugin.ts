@@ -1185,6 +1185,9 @@ html[data-theme="dark"] #plugin-gradient.isLoaded {
   box-shadow: 0 1px 4px rgb(var(--shadow-rgb) / .04), 0 20px 50px -18px rgb(var(--shadow-rgb) / .24);
 }
 
+/* Read aloud only: a selection copies the visible words, not both. */
+.streamed-name { -webkit-user-select: none; user-select: none; }
+
 .pa-prompt {
   min-height: 3.4em;
   padding-inline: .375rem;

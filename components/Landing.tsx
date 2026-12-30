@@ -17,7 +17,7 @@ export function Streamed({ text, step, start = 0, cls }: { text: string; step: n
   let n = 0;
   return (
     <>
-      <span className="sr-only">{text}</span>
+      <span className="sr-only streamed-name">{text}</span>
       <span aria-hidden>
         {streamTokens(text).map((tok, i) =>
           /^\s+$/.test(tok) ? (
