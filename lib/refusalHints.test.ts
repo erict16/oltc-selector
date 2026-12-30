@@ -10,7 +10,7 @@ const duty = (line: string) => {
   return { out: selectOltc(cliToSelectInput(args), true), duty: cliDuty(args)! };
 };
 
-describe("what the card says at the edges (54 duties run through the page, 2026-12-30)", () => {
+describe("what the card says at the edges (53 duties run through the page, 2026-12-30)", () => {
   it("shows the current limit its own sentence names", () => {
     const over = duty("--octc --mva 360 --kv 35 --winding star --tap neutral --pm 2 --step-pct 2.5").out;
     expect(over.errorsEn[0]).toContain("WSL series maximum (4000 A)");

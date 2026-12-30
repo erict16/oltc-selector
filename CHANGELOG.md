@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- 54 duties at and beyond the limits run through the page's own form and checked against the brochures. Six answers corrected:
+- 53 duties at and beyond the limits run through the page's own form and checked against the brochures. Six answers corrected:
   - LI and AC typed the wrong way round, a1 above a, or a current under 5 A (MVA and kVA mixed up): the card says 订货数据要核对 and names the figure. With a type it no longer shows 裕度充足; without one it blamed the catalogue. The AI plugins warn about the current too.
   - The warnings about the customer's own figures are translated into Vietnamese, Spanish, Turkish and Indonesian; they were in English there. With no type they are shown as well.
   - A single stated distance (a, b, c1 or c2) above every type names that distance and the highest available, e.g. c1 660 / 230 kV.
