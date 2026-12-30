@@ -47,6 +47,11 @@ export function factoryReview(s: SeriesDef, u: Unit, d: Duty = {}): [string, str
   // Fig. 5 falls from 3300 V at 200 A to 2850 V at 400 A; Table 1 does not show it.
   if (s.id === "cmd" && u.currentA === 400 && I > 200)
     overV(Math.round((3300 - (I - 200) * 2.25) / 10) * 10, "CMD 400 A");
+  // The same figure ends at about 2300 V for 2400 A, where the table's 5600 kVA
+  // allows 2333 V. The other curves end on their table value within 10 V, so the
+  // gap is the book's. The table stays the limit; above the curve it is asked (#198).
+  if (s.id === "cmd" && u.currentA === 2400 && I > 2200)
+    overV(Math.round((2550 - (I - 2200) * 1.25) / 10) * 10, "CMD 2400 A");
   // Chinese CZ book: 900 V, 250 kVA, 13 positions.
   if (s.id === "cz") {
     overV(900);

@@ -155,7 +155,8 @@ function buildModelString(
     const ydToken = family === "WDL" || WDG_WLG.has(series.id) || roman === "VI" || roman === "VIII" ? "" : yd;
     core = `${family}${roman}-${current}${ydToken}/${umToken}-${tapCode}`;
   } else if (series.code === "HWDK") {
-    core = `${series.code}${phases}-${current}/${umToken}`;
+    // Leaflet: HWDK III - 2000 D / 72.5 - 33. Three-phase carries Y or D (#193).
+    core = `${series.code}${phases}-${current}${phases === "III" ? conn : ""}/${umToken}`;
     if (tapCode && /^\d+$/.test(tapCode)) core += `-${tapCode}`;
   } else if (!conn) {
     core = `${series.code}${phases}-${current}/${umToken}-${tapCode}`;
@@ -498,7 +499,7 @@ const LIMIT_AXES: LimitAxis[] = ["um", "current", "positions", "ust", "kva"];
 /** Mounting + arc medium words for a no-result line (noteI18n translates them). */
 function limitScope(input: SelectInput): { en: string; zh: string } {
   if (input.dutyKind === "octc") {
-    if (input.preferStructure === "drum") return { en: "drum OCTC", zh: "无载鼓式" };
+    if (input.preferStructure === "drum") return { en: "listed drum OCTC", zh: "已收录的无载鼓式" };
     if (input.preferStructure === "cage") return { en: "cage OCTC", zh: "无载笼式" };
     return { en: "OCTC", zh: "无载" };
   }
@@ -537,7 +538,7 @@ function familyMiss(s: SeriesDef, input: SelectInput, tap: TapFields): FamilyMis
     if (legal) {
       for (const c of s.currents[input.phases] ?? []) {
         // Off circuit the roman is the wiring, never the phases: WSLIII-3000 is no type.
-        ratings.push({ current: c, label: octc ? s.code : `${s.code}${input.phases}-${c}` });
+        ratings.push({ current: c, label: octc ? (s.id === "wsl" && input.phases === "I" ? "WDL" : s.code) : `${s.code}${input.phases}-${c}` });
       }
     }
     if (!octc && s.id !== "cvt" && (input.phases === "III" || !legal)) {
@@ -586,7 +587,10 @@ function familyMiss(s: SeriesDef, input: SelectInput, tap: TapFields): FamilyMis
     const maxPos =
       input.regulation === "linear" ? s.maxPositionsLinear : s.maxPositionsWithChangeOver;
     if (tap.positions > maxPos) {
-      blocks.push({ axis: "positions", need: tap.positions, limit: maxPos, label: s.code });
+      // No diagram has one middle position at ±14 or ±18, so the code is built on
+      // three; the user is told the positions asked for, as the lookup does (#196).
+      const oneMid = input.midPositions === 1 && !linear && input.plusMinusSteps ? 2 * input.plusMinusSteps + 1 : 0;
+      blocks.push({ axis: "positions", need: oneMid > maxPos ? oneMid : tap.positions, limit: maxPos, label: s.code });
     }
     if (input.stepVoltageV > 0) {
       const ust = Math.max(
@@ -623,6 +627,9 @@ function formatBlockedDuty(b: LimitBlock, max: string): string {
   return rounded === max && b.need > b.limit ? String(Number(b.need.toPrecision(12))) : rounded;
 }
 
+/** Cage leaflet 2026: the largest current of each series, above what the type list holds (#195). */
+const CAGE_SERIES_A: Record<string, number> = { WSL: 4000, WDL: 6000 };
+
 /** A limit that blocks every family: the duty against the catalogue ceiling. */
 function everyFamilyLine(
   b: LimitBlock,
@@ -638,6 +645,17 @@ function everyFamilyLine(
         zh: `Um ${n} kV 超出${scope.zh}最高等级（${max} kV，${b.label}）。`,
       };
     case "current":
+      if (CAGE_SERIES_A[b.label]) {
+        const top = CAGE_SERIES_A[b.label];
+        if (b.need > top) return {
+          en: `Through-current ${n} A is above the ${b.label} series maximum (${top} A).`,
+          zh: `通过电流 ${n} A 超出 ${b.label} 系列最大电流 ${top} A。`,
+        };
+        return {
+          en: `Through-current ${n} A is above the listed ${b.label} types (max ${max} A${b.at ? ` at Um ${formatUmKv(b.at.um)} kV` : ""}). The series goes up to ${top} A; confirm a larger rating with the factory.`,
+          zh: `通过电流 ${n} A 超出已收录的 ${b.label} 规格（${b.at ? `${formatUmKv(b.at.um)} kV ` : ""}最大 ${max} A）。该系列最大 ${top} A，更大的规格须厂家确认。`,
+        };
+      }
       if (b.at) {
         const { um, positions } = b.at;
         return {
@@ -665,6 +683,46 @@ function everyFamilyLine(
         zh: `级容量 ${n} kVA 超出节距 ${pitch} 下${scope.zh}所有系列（最大 ${max} kVA，${b.label}）。`,
       };
   }
+}
+
+/**
+ * A one- or two-phase drum asked for by wiring and contact that the list does
+ * not hold: what it does hold (#171). It says nothing on whether the factory
+ * makes the other one, so it asks. Null when the listed types cover the duty.
+ */
+function drumNotListed(input: SelectInput): { en: string; zh: string } | null {
+  if (input.dutyKind !== "octc" || input.preferStructure !== "drum") return null;
+  if (input.phases === "III") {
+    // The brochure has WSG type C (terminals on the drum), but no type of it is held here.
+    if (requiredCage(input.octcContact) !== "C") return null;
+    return {
+      en: "WSG drums with lead arrangement C are not among the listed types. Confirm the type with the factory from the wiring diagram.",
+      zh: "C 型引线的 WSG 还没有收录，请按接线图向厂家确认型号。",
+    };
+  }
+  const code = input.phases === "I" ? "WDG" : "WLG";
+  const roman = input.octcSeries && input.octcSeries !== "auto" ? input.octcSeries : null;
+  const contact = normOctcContact(input.octcContact);
+  if (!roman || !contact) return null;
+  const lead = requiredCage(input.octcContact) ?? "";
+  const rows = DRUM_LIST_ROWS.flatMap((r) => parseTypeString(r) ?? []).filter((p) => p.family === code);
+  const same = rows.filter((p) => p.phases === roman && p.tapCode === contact && (!lead || p.selectorSize === lead));
+  const asked = `${roman} ${contact}${lead}`;
+  const span = (list: typeof rows) => [Math.max(...list.map((p) => p.currentA)), Math.max(...list.map((p) => p.umKv))];
+  if (!same.length) {
+    const kinds = [...new Set(rows.map((p) => `${p.phases} ${p.tapCode}${p.selectorSize}`))];
+    return {
+      en: `Listed ${code} types: ${kinds.join(", ")}. ${asked} is not among them; confirm it with the factory from the wiring diagram.`,
+      zh: `已收录的 ${code} 只有 ${kinds.join("、")}，没有 ${asked}，请按接线图向厂家确认。`,
+    };
+  }
+  const [a, um] = span(same);
+  if (ratingCoversDuty(input.throughCurrentA, a) && input.umKv <= um + 0.1) return null;
+  const need = `${fmtNeed("current", input.throughCurrentA)} A`;
+  return {
+    en: `Listed ${code} ${asked} types go up to ${a} A and ${formatUmKv(um)} kV; ${need} at Um ${formatUmKv(input.umKv)} kV is not among them. Confirm it with the factory.`,
+    zh: `已收录的 ${code} ${asked} 最大 ${a} A、最高 ${formatUmKv(um)} kV，没有 ${formatUmKv(input.umKv)} kV、${need} 的规格，请向厂家确认。`,
+  };
 }
 
 /** One family's own limit, when no single limit blocks every family. */
@@ -1022,6 +1080,8 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
   }
 
   if (!candidates.length) {
+    const listed = drumNotListed(input);
+    if (listed) return { ok: false, results: [], errorsEn: [listed.en], errorsZh: [listed.zh] };
     const oilOutside = !wantOctc && input.medium === "oil" && (input.mounting === "on_tank" || input.mounting === "external_compartment");
     return {
       ok: false,
@@ -1444,6 +1504,10 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           cautionsEn.push(`No brochure rating for ${s.code} ${current} A: step voltage and step capacity were checked on the ${from} A figures and require factory confirmation.`);
           cautionsZh.push(`${s.code} ${current} A 样本没有额定值，级电压和级容量按 ${from} A 核，须厂家确认。`);
         }
+        if (s.id === "hwdk" && phases === "III" && conn === "any") {
+          cautionsEn.push("A three-phase HWDK type carries Y or D; confirm the connection.");
+          cautionsZh.push("三相 HWDK 型号须写明 Y 或 D，请确认接法。");
+        }
         if (octc && needsCageDrawing(finalModel)) {
           cautionsZh.push("此规格的外形尺寸须按厂家图纸确认。");
           cautionsEn.push("Confirm the dimensions against the manufacturer's drawing.");
@@ -1843,6 +1907,27 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
         errorsZh: [`鼓式开关的引线结构只有 A、B、C，没有 ${drumLead}，请核对。`],
         errorsEn: [`Drum types have lead arrangements A, B and C only, not ${drumLead}.`] };
     }
+    const listed = drumNotListed(input);
+    if (listed) return { ok: false, results: [], errorsEn: [listed.en], errorsZh: [listed.zh] };
+    // #165: on delta the only drum is WSG, and each wiring has its own contacts. On star
+    // only reversing is WSG's alone, so 5x7 there is a contact it has on delta (#171).
+    const conn = input.connection === "D" ? "D" : input.connection === "Y" && input.octcSeries === "II" ? "Y" : null;
+    if (wantOctc && hinted && input.preferStructure === "drum" && conn && input.phases === "III") {
+      const roman = octcRoman(conn, hinted, input.octcSeries, "WSG");
+      const made = wsgContacts(roman, conn);
+      const at = conn === "Y" ? `${roman}-Y` : roman;
+      if (made.length && !made.includes(hinted)) {
+        return {
+          ok: false,
+          results: [],
+          errorsEn: [`WSG wiring ${at} has no ${hinted} contact; the brochure gives ${made.join(" / ")}.`, ...(why?.en ?? [])],
+          errorsZh: [`WSG 的 ${at} 接线没有 ${hinted} 触头，样本为 ${made.join(" / ")}。`, ...(why?.zh ?? [])],
+        };
+      }
+    }
+    if (drumLead && !acrossTapShort && why) {
+      return { ok: false, results: [], errorsEn: why.en, errorsZh: why.zh, limits: why.limits };
+    }
     if (drumLead && !acrossTapShort) {
       return { ok: false, results: [],
         errorsZh: [`没有符合工况的 ${drumLead} 型鼓式开关，请核对引线结构。`],
@@ -1882,19 +1967,6 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           results: [],
           errorsEn: [`Contact ${hinted} is not standard for wiring ${roman} (brochure: ${std}), and the catalogue lists none for this duty. Check the wiring diagram or drawing number.`],
           errorsZh: [`${hinted} 不是 ${roman} 接线的标准触头（样本为 ${std}），清单里也没有适合此工况的型号，请核对接线图或图号。`],
-        };
-      }
-    }
-    // #165: on delta the only drum is WSG, and each wiring has its own contacts.
-    if (wantOctc && hinted && input.preferStructure === "drum" && input.connection === "D") {
-      const roman = octcRoman("D", hinted, input.octcSeries, "WSG");
-      const made = wsgContacts(roman, "D");
-      if (made.length && !made.includes(hinted)) {
-        return {
-          ok: false,
-          results: [],
-          errorsEn: [`WSG wiring ${roman} has no ${hinted} contact; the brochure gives ${made.join(" / ")}.`, ...(why?.en ?? [])],
-          errorsZh: [`WSG 的 ${roman} 接线没有 ${hinted} 触头，样本为 ${made.join(" / ")}。`, ...(why?.zh ?? [])],
         };
       }
     }

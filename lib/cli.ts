@@ -40,7 +40,7 @@ import type {
   OctcSeriesChoice,
   PhaseCode,
   Regulation,
-  SelectInput,
+  ModelResult, SelectInput,
   SelectOutput,
   StructureKind,
   SwitchingMedium,
@@ -1923,6 +1923,17 @@ function otherNameLine(model: string, naming: Naming, en: boolean): string[] {
     : [en ? `Export name: ${modelExport}` : `出口型号：${modelExport}`];
 }
 
+/** What an alternative has to confirm and the type itself has not (CVT 200 A beside 160 A, #194). */
+export function altCautions(
+  alts: ModelResult[], primary: ModelResult | null, en: boolean, name: (m: string) => string, note: (t: string) => string,
+): { altCautions?: { model: string; cautions: string[] }[] } {
+  const of = (r: ModelResult | null) => (en ? r?.cautionsEn : r?.cautionsZh) ?? [];
+  const list = alts
+    .map((r) => ({ model: name(r.model), cautions: of(r).filter((c) => !of(primary).includes(c)).map(note) }))
+    .filter((x) => x.cautions.length);
+  return list.length ? { altCautions: list } : {};
+}
+
 export function formatCliJson(input: SelectInput, args?: CliArgs): string {
   const out = selectUnlessHeld(input, args);
   const primary = out.results[0] ?? null;
@@ -1936,7 +1947,7 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
     input.stepVoltageV,
     3,
     input,
-  ).map((r) => r.model);
+  );
   const en = args?.lang === "en";
   const naming: Naming = args?.naming ?? "domestic";
   const nm = (m: string) => displayModel(m, naming);
@@ -1957,7 +1968,8 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
       const w = en ? (primary?.reasonsEn[0] ?? null) : (primary?.reasonsZh[0] ?? primary?.reasonsEn[0] ?? null);
       return w == null ? null : nn(w);
     })(),
-    alts: alts.map(nm),
+    alts: alts.map((r) => nm(r.model)),
+    ...altCautions(alts, primary, en, nm, nn),
     cautions: (en
       ? [...(primary?.cautionsEn ?? []), ...(dutyJ?.cautionsEn ?? []), ...(stepNote ? [stepNote.en] : []), ...cliNotes(args, input, primary?.umKv ?? null, true, primary?.cautionsEn)]
       : [...(primary?.cautionsZh ?? []), ...(dutyJ?.cautionsZh ?? []), ...(stepNote ? [stepNote.zh] : []), ...cliNotes(args, input, primary?.umKv ?? null, false, primary?.cautionsZh)]

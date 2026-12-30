@@ -33,6 +33,13 @@
 - The image smoke test expects `selection_guide`.
 - `selection_guide` also says that two tapped windings need two calls, on load and off circuit, and how to enter an overload beyond the loading guide.
 - 计算过程 opens and shuts without dropped frames. The formulas are set while the fold is still shut and it opens once they and their fonts are drawn; they are measured in one pass instead of one by one; `aria-hidden` replaces `inert`, which restyled every glyph at each toggle. On a computer four times slower, the frame after a click went from 100–300 ms to 17–50 ms. Same curve and length.
+- Three-phase HWDK types carry Y or D after the current (`HWDKIII-1500Y/40.5-33`), as in the leaflet's own example. A type without the letter is read as incomplete, and the other connection does not fit (#193).
+- CMD 1200 A has no column in the rating table. Its selection, alternative and lookup ask for factory confirmation. For any current without its own figures a step voltage or capacity under the next lower rating is no longer counted as passed (#192).
+- `altCautions` beside `alts`: what an alternative still has to confirm and the first choice has not (#194).
+- An on-load type with fewer positions than the duty is `outside`, and the first line gives both counts. Unknown wiring with enough positions stays `verify_wiring` (#197).
+- One middle position at ±14 or ±18 is refused as 29 or 37 positions, not 31 or 39 (#196).
+- Refusals name what is really missing: WDL for single-phase cages, the listed range apart from the series limit (WSL 4000 A, WDL 6000 A), and the drum wirings, contacts and currents the list holds (#195, #171).
+- CMD 2400 A: the table's 5600 kVA (2333 V) stays the limit. The full-load curve ends at about 2300 V, so a step voltage between the two asks for a factory review (#198).
 
 ## 3.6.3 (2026-12-30)
 

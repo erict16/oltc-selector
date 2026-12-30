@@ -244,8 +244,12 @@ export function reviewDuty(
       });
   }
   check("A", i.throughCurrentA, p.currentA);
-  check("V", i.stepVoltageV, v);
-  check("kVA", (i.stepVoltageV * i.throughCurrentA) / 1000, kva);
+  // A current without its own rating is held to the one below it: over that it
+  // fails, under it nothing is proven, so no pass and no margin (#189, #192).
+  const unrated = !!s.unratedCurrents?.includes(p.currentA);
+  const kvaNeed = (i.stepVoltageV * i.throughCurrentA) / 1000;
+  if (!unrated || (v && !ratingCoversDuty(i.stepVoltageV, v))) check("V", i.stepVoltageV, v);
+  if (!unrated || (kva && !ratingCoversDuty(kvaNeed, kva))) check("kVA", kvaNeed, kva);
   if (!assumedUm) check("Um", i.umKv, p.umKv);
   check("systemUm", opts.systemFloorKv, p.umKv);
   const short = shortRating(s.id, p.currentA);
@@ -284,6 +288,8 @@ export function reviewDuty(
   const internal = stated.some(r => r.state === "fail") ? false
     : stated.length && stated.every(r => r.state === "pass") ? true : null;
   check("taps", expected, taps, !octc);
+  // Too few positions is a limit missed; another count or diagram is wiring to confirm (#197).
+  const tapsShort = !octc && !!expected && !!taps && taps < expected;
   // A dry type's string carries no W / G, which proves nothing about them (#175).
   const regulationUnverified = LINEAR_ONLY.has(s.id) && i.regulation !== "linear";
   const special = (octc && (!p.selectorSize || p.family === "WLG" || (cage && (!limits.a || (multi && !limits.b))))) || regulationUnverified || !!openConnection(raw) || !!expected && (octc ? !taps || taps < expected : taps !== expected);
@@ -292,7 +298,7 @@ export function reviewDuty(
   const missing = new Set<number>();
   if (i.transformerKind === "auto") missing.add(0);
 
-  if (s.unratedCurrents?.includes(p.currentA)) missing.add(1);
+  if (unrated) missing.add(1);
   if (!octc && (!i.stepVoltageV || (i.transformerKind === "auto" && !opts.statedTapTable) || !kva)) missing.add(1);
   if (assumedUm || !i.pfKv || !i.bilKv || !earth || (opts.systemFloorKv ?? 0) > p.umKv) missing.add(2);
   if (inner.some(r => r.state === "missing" || r.state === "unverified") ||
@@ -331,7 +337,7 @@ export function reviewDuty(
   const status: "outside" | "verify_wiring" | "conditional" | "screened" =
     incompatible ||
     internal === false ||
-    checks.some((c) => !c.pass && (octc || c.key !== "taps"))
+    checks.some((c) => !c.pass && (octc || tapsShort || c.key !== "taps"))
       ? "outside"
       : special || reference
         ? "verify_wiring"
@@ -349,7 +355,7 @@ export function reviewDuty(
     withstand: { shortCircuit: short, recoveryLimitKv: octc ? null : recoveryLimitKv(s.id) },
     reference,
     /** No brochure gives this current's step voltage and kVA. */
-    ratingUnverified: !!s.unratedCurrents?.includes(p.currentA),
+    ratingUnverified: unrated,
     /** The brochure gives this family linear regulation only. */
     regulationUnverified,
     configurationFits: !incompatible,

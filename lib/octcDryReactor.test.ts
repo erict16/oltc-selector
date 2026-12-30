@@ -148,7 +148,7 @@ describe("#165 WSG: each wiring has its own contact, and 6x5 is five positions",
   it.each(["IV", "V"] as const)("%s has no six-position drum", (octcSeries) => {
     const out = run({ ...drum, octcSeries, positions: 6 });
     expect(out.ok).toBe(false);
-    expect(out.errorsZh.join("")).toBe(`6 个工作位置超出无载鼓式所有系列（最多 5，WSG${octcSeries}）。`);
+    expect(out.errorsZh.join("")).toBe(`6 个工作位置超出已收录的无载鼓式所有系列（最多 5，WSG${octcSeries}）。`);
     // WDG V on Y: 6x5 is five positions there too.
     expect(run({ ...drum, connection: "Y", octcSeries, positions: 6 }).ok).toBe(false);
   });

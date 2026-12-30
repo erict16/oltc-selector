@@ -52,6 +52,7 @@ Read \`dataWarnings\` first: the customer's own figures may be wrong, and then t
 - **Insulation marked \`missing\` was not checked,** nor was short circuit while it is still in the pending list. Say "not checked", never "meets".
 - **\`withstand\`** holds the type's own short-circuit figures and the recovery voltage above which it needs a tie-in resistor. Use it when the user asks; null means the brochure does not give it.
 - **A factory technical review** in the cautions means the job lies where the maker looks at each order, or where the Chinese and the English data book give different limits. The type is a candidate until the factory confirms. Say which figure is affected.
+- **\`altCautions\`** is what an alternative still has to confirm and the type itself has not, such as a current without published ratings. Say it whenever you name that alternative.
 - A type that exists in the catalogue is not yet a type that fits. Nor does an old order prove that it fits this job.
 - A special diagram the maker has approved overrides the standard position count: leave it to engineering.
 

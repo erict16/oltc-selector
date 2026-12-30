@@ -14,7 +14,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
-import { bothNames, displayModel, isNaming, toExport, type Naming } from "./domesticModel";
+import { bothNames, displayModel, displayNote, isNaming, toExport, type Naming } from "./domesticModel";
 import { webHashFromArgv } from "./cliToForm";
 import { selectOltc } from "./engine";
 import { formSelectInput } from "./formState";
@@ -32,7 +32,7 @@ import { checkInputSanity, formatDataWarnings } from "./inputSanity";
 import { reviewSelection } from "./reviewSelection";
 import { SELECTION_GUIDE } from "./selectionGuide";
 import { recoveryLimitKv, shortRating } from "./shortCircuit";
-import { classChangeNote, runCli } from "./cli";
+import { altCautions, classChangeNote, runCli } from "./cli";
 import { normalizeType, parseTypeString } from "./parseType";
 import { transformerTapsFromCode } from "./tapCode";
 import { commercialTypeExists, openConnection, wslBrochureTypeExists } from "./typeExists";
@@ -242,6 +242,10 @@ function reviewNotices(review: ReturnType<typeof reviewDuty> | undefined, lang: 
   if (cage) dataWarnings.push(lang === "zh"
     ? `指定 ${cage.requested} 笼，所列型号为 ${cage.actual} 笼。请核对开孔尺寸，未经确认不能替换。`
     : `Cage ${cage.requested} is required. The reference uses cage ${cage.actual}. Check the mounting opening before substitution.`);
+  const taps = review?.checks.find((c) => c.key === "taps" && c.required > c.limit);
+  if (taps) dataWarnings.push(lang === "zh"
+    ? `需要 ${taps.required} 档，该型号只有 ${taps.limit} 档，档数不够。`
+    : `${taps.required} positions are needed; this type has ${taps.limit}.`);
   return {
     ...(dataWarnings.length ? { dataWarnings } : {}),
     cautions: [...new Set([...dataWarnings, ...notes, ...insulationWarnings(review?.insulation ?? [], lang === "zh")])],
@@ -454,6 +458,7 @@ function outsideDuty(lang: Lang) {
     ok: false,
     why: null,
     alts: [],
+    altCautions: [],
     umChoices: [],
     errors: [lang === "zh"
       ? "型号仅供核对，未通过工况复核。请核对未通过的项目后重新选型。"
@@ -582,6 +587,7 @@ export function readSelectorPanel(
   const { pick } = decoded;
   const best = (pick && pick.first === first?.model && out.results.find((r) => r.model === pick.model)) || first;
   const name = (m: string) => displayModel(m, naming);
+  const others = out.results.filter((r) => r !== best).slice(0, 3);
   const dutyCautions = lang === "en" ? sized.duty.cautionsEn : sized.duty.cautionsZh;
   const stepNote =
     form.kind === "auto" &&
@@ -604,7 +610,8 @@ export function readSelectorPanel(
     lang,
     model: best ? name(best.model) : null,
     ...(best ? bothNames(best.model) : { modelExport: null, modelDomestic: null }),
-    alts: out.results.filter((r) => r !== best).slice(0, 3).map((r) => name(r.model)),
+    alts: others.map((r) => name(r.model)),
+    ...altCautions(others, best ?? null, lang === "en", name, (c) => displayNote(c, naming)),
     ...(best && first && best !== first ? { switchedFrom: name(first.model) } : {}),
     throughCurrentA: sized.input.throughCurrentA,
     umKv: sized.input.umKv,

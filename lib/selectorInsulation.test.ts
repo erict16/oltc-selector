@@ -306,7 +306,7 @@ describe("engine", () => {
     // CLI --earth-li checks each family's own brochure earth table (OCTC 72.5 is 325 kV; HWDK 72.5 is 400 kV).
     expect(first("--octc --iu 600 --um 72.5 --pos 5 --conn Y --earth-li 350")).toBe("WSLIV-600Y/126-6x5A");
     expect(first("--mount reactor --iu 1500 --um 72.5 --earth-li 400 --b-li 350 --across-li 250")).toBe(
-      "HWDKIII-1500/72.5-17",
+      "HWDKIII-1500Y/72.5-17",
     );
   });
 
@@ -323,7 +323,7 @@ describe("engine", () => {
       acrossTapBilKv: 250,
     });
     expect(r.ok).toBe(true);
-    expect(r.results[0]!.model).toMatch(/^HWDKIII-1500\/72\.5-/);
+    expect(r.results[0]!.model).toMatch(/^HWDKIII-1500Y\/72\.5-/);
     expect(r.results[0]!.earthBilKv).toBe(400);
     const overA = top({
       mounting: "reactor",

@@ -791,6 +791,8 @@ export const SERIES: SeriesDef[] = [
       1600: 4400,
       2400: 5600,
     },
+    // Table 1 goes from 1000 to 1600 A; the type list has 1200 A without figures (#192).
+    unratedCurrents: [1200],
     connections: ["Y", "D"],
     iiiConnections: ["Y"],
     maxPositionsLinear: 14,

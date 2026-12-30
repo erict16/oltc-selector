@@ -18,7 +18,7 @@ const SCOPE: Record<string, Tr> = {
   "on-tank": { vi: "ngoài thùng", es: "fuera de cuba", tr: "kazan dışı", id: "luar tangki" },
   "dry-type": { vi: "kiểu khô", es: "de tipo seco", tr: "kuru tip", id: "tipe kering" },
   reactor: { vi: "kiểu điện kháng", es: "de reactancia", tr: "reaktör tipi", id: "tipe reaktor" },
-  "drum OCTC": { vi: "không tải (OCTC) kiểu trống", es: "sin tensión (OCTC) de tambor", tr: "yüksüz (OCTC) tambur tipi", id: "tanpa beban (OCTC) tipe drum" },
+  "listed drum OCTC": { vi: "không tải (OCTC) kiểu trống trong danh mục", es: "sin tensión (OCTC) de tambor de la lista", tr: "listedeki yüksüz (OCTC) tambur tipi", id: "tanpa beban (OCTC) tipe drum dalam daftar" },
   "cage OCTC": { vi: "không tải (OCTC) kiểu lồng", es: "sin tensión (OCTC) de jaula", tr: "yüksüz (OCTC) kafes tipi", id: "tanpa beban (OCTC) tipe sangkar" },
   OCTC: { vi: "không tải (OCTC)", es: "sin tensión (OCTC)", tr: "yüksüz (OCTC)", id: "tanpa beban (OCTC)" },
 };
@@ -732,6 +732,60 @@ const RULES: Rule[] = [
       es: `Con Um ${m[1]} kV${m[2] ? ` y ${m[2]} posiciones` : ""}, la corriente de ${m[3]} A supera la mayor capacidad ${sc(m[4]).es} (${m[5]} A, ${m[6]}).`,
       tr: `Um ${m[1]} kV${m[2] ? ` ve ${m[2]} kademede` : " için"} ${m[3]} A akım, en büyük ${sc(m[4]).tr} anma değerinin üzerinde (${m[5]} A, ${m[6]}).`,
       id: `Pada Um ${m[1]} kV${m[2] ? ` dengan ${m[2]} posisi` : ""}, arus ${m[3]} A di atas rating ${sc(m[4]).id} terbesar (${m[5]} A, ${m[6]}).`,
+    }),
+  ],
+  [
+    /^Through-current ([\d.]+) A is above the (\S+) series maximum \((\d+) A\)\.$/,
+    (m) => ({
+      vi: `Dòng điện ${m[1]} A vượt dòng lớn nhất của dòng ${m[2]} (${m[3]} A).`,
+      es: `La corriente de ${m[1]} A supera el máximo de la serie ${m[2]} (${m[3]} A).`,
+      tr: `${m[1]} A akım, ${m[2]} serisinin en büyük değerinin üzerinde (${m[3]} A).`,
+      id: `Arus ${m[1]} A di atas maksimum seri ${m[2]} (${m[3]} A).`,
+    }),
+  ],
+  [
+    /^Through-current ([\d.]+) A is above the listed (\S+) types \(max (\d+) A(?: at Um ([\d.]+) kV)?\)\. The series goes up to (\d+) A; confirm a larger rating with the factory\.$/,
+    (m) => ({
+      vi: `Dòng điện ${m[1]} A vượt các kiểu ${m[2]} đã có trong danh mục (tối đa ${m[3]} A${m[4] ? ` ở ${m[4]} kV` : ""}). Dòng này có đến ${m[5]} A; định mức lớn hơn cần nhà máy xác nhận.`,
+      es: `La corriente de ${m[1]} A supera los tipos ${m[2]} de la lista (máx. ${m[3]} A${m[4] ? ` a ${m[4]} kV` : ""}). La serie llega a ${m[5]} A; confirme una nominal mayor con la fábrica.`,
+      tr: `${m[1]} A akım, listedeki ${m[2]} tiplerinin üzerinde (${m[4] ? `${m[4]} kV'ta ` : ""}en fazla ${m[3]} A). Seri ${m[5]} A'e kadar çıkar; daha büyük değeri fabrikaya doğrulatın.`,
+      id: `Arus ${m[1]} A di atas tipe ${m[2]} dalam daftar (maks. ${m[3]} A${m[4] ? ` pada ${m[4]} kV` : ""}). Seri ini sampai ${m[5]} A; pastikan rating yang lebih besar dengan pabrik.`,
+    }),
+  ],
+  [
+    /^Listed (\S+) types: (.+)\. (.+) is not among them; confirm it with the factory from the wiring diagram\.$/,
+    (m) => ({
+      vi: `Danh mục ${m[1]} chỉ có ${m[2]}, không có ${m[3]}; hãy xác nhận với nhà máy theo sơ đồ đấu dây.`,
+      es: `Tipos ${m[1]} de la lista: ${m[2]}. ${m[3]} no figura; confírmelo con la fábrica según el esquema de conexión.`,
+      tr: `Listedeki ${m[1]} tipleri: ${m[2]}. ${m[3]} listede yok; bağlantı şemasına göre fabrikaya doğrulatın.`,
+      id: `Tipe ${m[1]} dalam daftar: ${m[2]}. ${m[3]} tidak ada; pastikan dengan pabrik berdasarkan diagram sambungan.`,
+    }),
+  ],
+  [
+    /^Listed (\S+) (.+) types go up to (\d+) A and ([\d.]+) kV; ([\d.]+ A) at Um ([\d.]+) kV is not among them\. Confirm it with the factory\.$/,
+    (m) => ({
+      vi: `Danh mục ${m[1]} ${m[2]} tối đa ${m[3]} A và ${m[4]} kV, không có ${m[5]} ở ${m[6]} kV; hãy xác nhận với nhà máy.`,
+      es: `Los tipos ${m[1]} ${m[2]} de la lista llegan a ${m[3]} A y ${m[4]} kV; no hay ${m[5]} a ${m[6]} kV. Confírmelo con la fábrica.`,
+      tr: `Listedeki ${m[1]} ${m[2]} tipleri en fazla ${m[3]} A ve ${m[4]} kV; ${m[6]} kV'ta ${m[5]} yok. Fabrikaya doğrulatın.`,
+      id: `Tipe ${m[1]} ${m[2]} dalam daftar sampai ${m[3]} A dan ${m[4]} kV; ${m[5]} pada ${m[6]} kV tidak ada. Pastikan dengan pabrik.`,
+    }),
+  ],
+  [
+    /^WSG drums with lead arrangement C are not among the listed types\. Confirm the type with the factory from the wiring diagram\.$/,
+    () => ({
+      vi: "WSG có đầu dây kiểu C chưa có trong danh mục; hãy xác nhận kiểu với nhà máy theo sơ đồ đấu dây.",
+      es: "Los WSG con salidas C no figuran en la lista. Confirme el tipo con la fábrica según el esquema de conexión.",
+      tr: "C uç düzenli WSG tipleri listede yok. Tipi bağlantı şemasına göre fabrikaya doğrulatın.",
+      id: "WSG dengan susunan kabel C tidak ada dalam daftar. Pastikan tipenya dengan pabrik berdasarkan diagram sambungan.",
+    }),
+  ],
+  [
+    /^A three-phase HWDK type carries Y or D; confirm the connection\.$/,
+    () => ({
+      vi: "Kiểu HWDK ba pha phải ghi Y hoặc D; hãy xác nhận cách đấu.",
+      es: "El tipo HWDK trifásico lleva Y o D; confirme la conexión.",
+      tr: "Üç fazlı HWDK tipinde Y veya D yazılır; bağlantıyı doğrulayın.",
+      id: "Tipe HWDK tiga fasa memuat Y atau D; pastikan sambungannya.",
     }),
   ],
   [
