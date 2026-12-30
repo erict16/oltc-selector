@@ -3,6 +3,7 @@
  *
  *  - select_tap_changer and explain_type: the MCP server's two tools, same
  *    texts and results, plus the web form (`web`) the panel opens.
+ *  - selection_guide: the MCP server's rules for reading the data and judging a result.
  *  - read_selector_panel: the type for a form the user changed in the panel.
  *  - /oltc-selector/: the web page itself, from the plugin's web/ folder.
  */
@@ -24,6 +25,7 @@ import {
   selectionPanelHash,
   type SelectArgs,
 } from "../../lib/mcp";
+import { SELECTION_GUIDE } from "../../lib/selectionGuide";
 
 /* Only what this plugin uses of the Harness. */
 type Json = Record<string, unknown>;
@@ -91,9 +93,20 @@ function forModel(value: Json): Json {
   return rest;
 }
 
+/** 2026-12-31: missing here until 3.6.6, so a model in the Harness never saw the rules on banks, furnaces or switch positions. */
+export const guideTool = defineTool({
+  name: "selection_guide",
+  description: "Read this once per chat, before the first select_tap_changer or explain_type: how to read the customer's data, judge the result and explain it. 选型前先读一次。",
+  parameters: jsonSchema({}),
+  output: { schema: { type: "object" }, render: (_args, value) => [{ type: "text", text: String(value.guide) }] },
+  timeoutMs: 10_000,
+  isConcurrencySafe: () => true,
+  execute: async () => ({ guide: SELECTION_GUIDE }),
+});
+
 export const selectTool = defineTool({
   name: "select_tap_changer",
-  description: `${SELECT_DESCRIPTION} ${ANSWER_RULES} ${NAMING_LINE}`,
+  description: `${SELECT_DESCRIPTION} Call selection_guide once per chat before the first selection, and never guess where the switch sits. ${ANSWER_RULES} ${NAMING_LINE}`,
   parameters: jsonSchema(SELECT_SHAPE),
   output: {
     schema: { type: "object" },

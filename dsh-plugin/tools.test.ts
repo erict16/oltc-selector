@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { explainTool, holdPages, panelTool, selectTool, webFile, WEB_PATH } from "./src/tools";
+import { explainTool, guideTool, holdPages, panelTool, selectTool, webFile, WEB_PATH } from "./src/tools";
 import { COPY } from "./src/client";
 import { DUTIES, lossy } from "./calls";
 import { decodeForm } from "../lib/formUrl";
@@ -103,8 +103,13 @@ describe("DeepSeek Harness plugin tools (#113)", () => {
     expect(r.ok).not.toBe(false);
   });
 
+  it("selection_guide gives the rules as plain text", async () => {
+    const r = await guideTool.execute({});
+    expect(guideTool.output.render({}, r)[0]!.text).toMatch(/^# Tap-changer selection/);
+  });
+
   it("parameters are plain JSON Schema objects", () => {
-    for (const t of [selectTool, explainTool, panelTool]) {
+    for (const t of [guideTool, selectTool, explainTool, panelTool]) {
       expect(t.parameters.type).toBe("object");
       expect(t.parameters.$schema).toBeUndefined();
     }
