@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.6.5 (2026-12-31)
 
 - A tab that still held a job from before 短路阻抗 left the page showed the row on every reload. Such saved jobs are no longer read.
 - `/plugin/`: the DeepSeek Harness sentence is shorter, and the sentence selected by hand is copied once, not twice (the hidden copy for screen readers came along).
