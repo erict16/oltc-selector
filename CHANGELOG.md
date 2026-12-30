@@ -2,7 +2,17 @@
 
 ## Unreleased
 
-- Short circuit: an optional 短路阻抗 on the form, for two separate windings. Lowest-tap current over the impedance gives the current through the switch (IEC 60076-5, network impedance left out, so never too low), 2 s, peak 2.5 times. It is checked against the brochure figure, shown beside the other loads and in 计算过程, and moves the type up where the smaller one is too weak: 100 MVA, 110 kV at 6 % needs 9.72 kA and goes from CV2 600 A to SHZV 1000 A. The AI plugins take `zk`. An autotransformer still needs the maker's current. Under 2 % or over 50 % is asked about.
+- Short circuit from the impedance: the AI plugins take `zk`, the nameplate percentage, for two separate windings. Lowest-tap current over the impedance gives the current through the switch (IEC 60076-5, network impedance left out, so never too low), 2 s, peak 2.5 times. It is checked against the brochure figure and moves the type up where the smaller one is too weak: 100 MVA, 110 kV at 6 % needs 9.72 kA and goes from CV2 600 A to SHZV 1000 A. An autotransformer still needs the maker's current. Under 2 % or over 50 % is asked about. The page shows the row, the load and the working only when a link brings such data: ordinary impedances do not change a type.
+- Frequent operation is in the AI plugins' rules: above 50 operations a day no CVT, CZ or CV, above 200 only CM2, SHZV or SHZVG, and a furnace above 500 a day goes to the engineers, generally CM or CM2 only.
+- From 30 short-circuit cases by a second tester, none of it released:
+  - Limits are compared unrounded. 5.0017 kA passed a 5 kA type, and 3.54 kA for 6 s a limit of 3.5355.
+  - A typed rated current is raised to the lowest tap before the impedance is applied, so MVA and A give one type (100 MVA, 110 kV, 7 %: 8.33 kA, not 7.50).
+  - A network level or a lone peak beside the impedance no longer pushes it out. The maker's own current still comes first, and the answer says that the impedance was not used.
+  - The 30-times test for a network level leaves the safety factor out.
+  - The adapter's JSON carries the same `dataWarnings` as the page and the plugins, on a refusal too, and the short circuit it was sized on.
+  - An impedance on an autotransformer's link, a value written twice and a link too long to read are named on the page.
+  - Current, time and peak are reviewed one by one: what the maker stated, what was estimated, what was not checked. The load shown is the one nearer its limit.
+  - No step voltage or step capacity in 计算过程 off circuit. 改一项就能选 reads 调整后可选 when the contacts change too.
 - The result says which wiring and how many phases: IV reads 线性调, III 三相, 3×I 3 台单相; the automatic wiring in the form says it too.
 - No step voltage or step capacity off circuit: such a switch moves with the transformer dead and no brochure rates one. Its second load is the short circuit.
 - From a run of 35 duties by a second tester:
