@@ -44,7 +44,7 @@ type Verdict = {
 
 // 2026-11-04 audit GRADE-3: the type verdicts feed the sold letter in, so
 // they never test the grade. A second run with selectorSize auto does.
-const GRADES = ["B", "C", "D", "DE"];
+const GRADES = ["B", "C", "D", "DE", "E"];
 const gradeCmp = (e: string, s: string): "match" | "weaker" | "stronger" | null => {
   const ei = GRADES.indexOf(e);
   const si = GRADES.indexOf(s);

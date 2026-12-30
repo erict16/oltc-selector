@@ -33,7 +33,8 @@ export function replacedNotes(lang: Lang, form: FormState, model: ModelResult, a
       !model.cautionsEn.some(c => c.includes("stepped up to Um"))) {
     out.push(tx.um.replace("{from}", String(earthUm)).replace("{um}", String(model.umKv)));
   }
-  if (model.selectorSize && auto && !auto.selectorSize) {
+  // For grade E the engine names the one type that has it.
+  if (model.selectorSize && auto && !auto.selectorSize && input.selectorSize !== "E") {
     out.push(tx.family.replace("{g}", String(input.selectorSize)));
   }
   return out;

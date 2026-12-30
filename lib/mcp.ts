@@ -125,7 +125,7 @@ export const SELECT_SHAPE = {
   c1_ac: num("Stated AC withstand, distance c1 (kV). On-load coarse/fine (G) only (never OCTC).").optional(),
   c2_li: num("Stated LI withstand between change-over selectors of different phases, distance c2 (kV). On-load multi-phase (II/III) coarse/fine (G) only (never OCTC).").optional(),
   c2_ac: num("Stated AC withstand, distance c2 (kV). On-load multi-phase (II/III) coarse/fine (G) only (never OCTC).").optional(),
-  grade: z.enum(["B", "C", "D", "DE"]).describe("Manually selected selector grade. On-load only.").optional(),
+  grade: z.enum(["B", "C", "D", "DE", "E"]).describe("Manually selected selector grade. On-load only. E is made on SHZV only.").optional(),
   lang: z.enum(["zh", "en"]).describe("Language of the reasons and notes: the language the user writes in. Default zh.").optional(),
   naming: z
     .enum(["export", "domestic"])

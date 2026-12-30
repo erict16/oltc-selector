@@ -51,11 +51,11 @@ describe("menus and kV boxes agree with the type", () => {
     const f = values(auto, { bilKv: 550, pfKv: 230, acrossTapBilKv: 351 });
     expect([72.5, 126, 252].map(earthPick(f, null).holds)).toEqual([false, true, true]);
     const g = gradePick(f, first(f))!;
-    expect(g.sizes.filter(g.holds)).toEqual(["D", "DE"]);
+    expect(g.sizes.filter(g.holds)).toEqual(["D", "DE", "E"]);
   });
   it.each([72.5, 126, 170, 252])("every pair at %i kV: the menus never disagree with the type", (kv) => {
-    for (const g of ["B", "C", "D", "DE"] as const) {
-      for (const a of [undefined, 260, 265, 266, 350, 351, 460, 461, 550]) {
+    for (const g of ["B", "C", "D", "DE", "E"] as const) {
+      for (const a of [undefined, 260, 265, 266, 350, 351, 460, 461, 550, 551, 670]) {
         for (const li of [undefined, 350, 550, 1050]) {
           const f = values(size(um(auto, kv), g), { acrossTapBilKv: a, bilKv: li });
           const m = first(f);

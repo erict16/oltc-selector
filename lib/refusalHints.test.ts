@@ -34,9 +34,9 @@ describe("what the card says at the edges (53 duties run through the page, 2026-
 
   it("names the distance that is too high, with a limit that does give a type", () => {
     const at = (c1: number) => duty(`--mva 25 --kv 110 --winding star --tap neutral --pm 8 --step-pct 1.25 --reg coarse_fine --c1-li ${c1}`).out;
-    const no = at(700);
+    const no = at(900);
     expect(no.ok).toBe(false);
-    const top = Number(no.errorsZh[0]!.match(/^c1 要求雷电 700 kV，超过此工况可选的最高值（雷电 (\d+) \//)![1]);
+    const top = Number(no.errorsZh[0]!.match(/^c1 要求雷电 900 kV，超过此工况可选的最高值（雷电 (\d+) \//)![1]);
     expect(at(top).ok).toBe(true);
     expect(at(top + 1).ok).toBe(false);
   });

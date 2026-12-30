@@ -1,4 +1,5 @@
 import {
+  GRADE_E_SERIES,
   iiiTypeAllowsConnection,
   SERIES,
   wslAcrossTapWithstand,
@@ -62,7 +63,8 @@ export function commercialTypeExists(
     return listRowExists(model) || drumDrawn(model);
   }
 
-  if (parsed.selectorSize && !["B", "C", "D", "DE"].includes(parsed.selectorSize)) return false;
+  if (parsed.selectorSize && !["B", "C", "D", "DE"].includes(parsed.selectorSize) &&
+      !(parsed.selectorSize === "E" && s.id === GRADE_E_SERIES)) return false;
   if (/[WG]$/.test(parsed.tapCode)) {
     const diagram = /^(10|12|14|16|18)(\d{2})([13])[WG]$/.exec(parsed.tapCode);
     if (!diagram) return false;

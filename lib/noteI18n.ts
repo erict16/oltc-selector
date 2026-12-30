@@ -55,6 +55,34 @@ const DIST: Record<string, Tr> = {
 };
 
 const RULES: Rule[] = [
+  // Grade E, furnace and ester (lib/engine.ts, 3.6.5).
+  [
+    /^Selector grade E is made on SHZV only, so SHZV was selected\.$/,
+    () => ({
+      vi: `Chỉ SHZV có bộ chọn cấp E, nên đã chọn SHZV.`,
+      es: `Solo SHZV tiene selector de clase E, por eso se eligió SHZV.`,
+      tr: `E sınıfı seçici yalnız SHZV’de var; bu yüzden SHZV seçildi.`,
+      id: `Hanya SHZV yang memiliki selektor kelas E, jadi SHZV dipilih.`,
+    }),
+  ],
+  [
+    /^Selector grade E is made on SHZV only, an in-tank vacuum type\. Choose vacuum, or another grade\.$/,
+    () => ({
+      vi: `Chỉ SHZV, loại chân không trong thùng, có bộ chọn cấp E. Hãy chọn chân không hoặc cấp khác.`,
+      es: `Solo SHZV, un tipo de vacío en cuba, tiene selector de clase E. Elija vacío u otra clase.`,
+      tr: `E sınıfı seçici yalnız kazan içi vakumlu SHZV’de var. Vakum ya da başka bir sınıf seçin.`,
+      id: `Hanya SHZV, tipe vakum dalam tangki, yang memiliki selektor kelas E. Pilih vakum atau kelas lain.`,
+    }),
+  ],
+  [
+    /^An ester-filled transformer takes a vacuum type\. Types with arcing in oil are only for a switch that keeps its own mineral oil, as agreed with the factory\. Choose vacuum\.$/,
+    () => ({
+      vi: `Máy biến áp dùng dầu este phải dùng loại chân không. Loại dập hồ quang trong dầu chỉ dùng khi khoang công tắc giữ dầu khoáng riêng và được nhà máy đồng ý. Hãy chọn chân không.`,
+      es: `Un transformador con éster lleva un tipo de vacío. Los tipos con arco en aceite solo valen si el cambiador conserva su propio aceite mineral, con el acuerdo de la fábrica. Elija vacío.`,
+      tr: `Esterli trafoda vakumlu tip kullanılır. Yağda ark söndüren tipler yalnız şalter kendi mineral yağını koruyorsa ve fabrika onaylarsa kullanılabilir. Vakum seçin.`,
+      id: `Trafo berisi ester memakai tipe vakum. Tipe pemadaman dalam minyak hanya untuk sakelar yang tetap memakai minyak mineral sendiri, dengan persetujuan pabrik. Pilih vakum.`,
+    }),
+  ],
   // The customer's own figures (lib/inputSanity.ts).
   // Short circuit (lib/engine.ts).
   [

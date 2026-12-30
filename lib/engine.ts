@@ -24,6 +24,7 @@ import {
   phaseToken,
   resolveWslCageSize,
   stepCapacityKva,
+  GRADE_E_SERIES,
   wsgInternalWithstand,
   ratingCoversDuty,
   wslPhaseBWithstand,
@@ -886,7 +887,7 @@ function distanceShort(input: SelectInput, pitch: number): { en: string; zh: str
   const id = d.id as "a" | "b" | "c1" | "c2";
   const best = open
     .flatMap((r) => {
-      const sizes = selectorSizesForUm(r.umKv);
+      const sizes = selectorSizesForUm(r.umKv, r.seriesId);
       const fixed = fixedInternalInsulation(r.seriesId, r.umKv, input.connection === "D" ? "D" : "Y", pitch);
       return fixed ? [fixed] : r.selectorSize ? sizes.map((s) => internalInsulation(r.seriesId, s)) : [];
     })
@@ -900,6 +901,12 @@ function distanceShort(input: SelectInput, pitch: number): { en: string; zh: str
     zh: `${id} 要求${said("雷电", "工频")} kV，超过此工况可选的最高值（雷电 ${best.li} / 工频 ${best.pf} kV）。请联系工程。`,
   };
 }
+
+/** The distances inside the switch beside a, left open. */
+const withoutDistances: Partial<SelectInput> = {
+  insulBBilKv: undefined, insulBPfKv: undefined,
+  insulC1BilKv: undefined, insulC1PfKv: undefined, insulC2BilKv: undefined, insulC2PfKv: undefined,
+};
 
 const withoutShort = (input: SelectInput) =>
   selectOltc({ ...input, shortKa: undefined, shortS: undefined, shortPeakKa: undefined });
@@ -1100,7 +1107,13 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
         ],
       };
     }
-    candidates = graded;
+    candidates = input.selectorSize === "E" ? graded.filter((s) => s.id === GRADE_E_SERIES) : graded;
+    if (!candidates.length) return {
+      ok: false,
+      results: [],
+      errorsEn: ["Selector grade E is made on SHZV only, an in-tank vacuum type. Choose vacuum, or another grade."],
+      errorsZh: ["分接选择器 E 级只有 SHZV 有，是箱内真空开关。请改选真空，或换一个等级。"],
+    };
   }
 
   if (!candidates.length) {
@@ -1263,7 +1276,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
         const grade = candidateGrade(input, s, att);
         const { umDefault, moreNeed, gradePick } = grade;
         if (gradePick && gradePick.size == null) {
-          // Above DE on this Um: do not hand back a grade that does not cover.
+          // Above this family's highest grade: do not hand back a grade that does not cover.
           acrossTapShort = true;
           continue;
         }
@@ -1610,7 +1623,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           cautionsEn.push("The brochure gives no internal insulation for SV at Um 72.5 kV; confirm with the factory.");
           cautionsZh.push("样本没有给出 SV 在 72.5 kV 的内部耐压，请向厂家确认。");
         }
-        const gradeNotes = gradeCautions(input, att.um, grade, selectorSize);
+        const gradeNotes = gradeCautions(input, att.um, grade, selectorSize, s.id);
         cautionsEn.push(...gradeNotes.en);
         cautionsZh.push(...gradeNotes.zh);
         if (
@@ -2043,6 +2056,21 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
       if (over) {
         final[0]!.cautionsEn.push(`The short-circuit ${rms ? "current" : "peak"} of ${over[0]} kA is above the ${over[1]} kA of ${was.model}, so this type was taken instead.`);
         final[0]!.cautionsZh.push(`短路电流${rms ? "" : "峰值"} ${over[0]} kA 超过 ${was.model} 的 ${over[1]} kA，已改选此型号。`);
+      }
+    }
+  }
+  if (explain && final[0]!.selectorSize === "E" && !wantOctc) {
+    const plain = { ...input, selectorSize: "auto" as const };
+    if (input.selectorSize === "E" && selectOltc(plain).results[0]?.seriesId !== GRADE_E_SERIES) {
+      final[0]!.cautionsEn.push("Selector grade E is made on SHZV only, so SHZV was selected.");
+      final[0]!.cautionsZh.push("分接选择器 E 级只有 SHZV 有，已自动改选 SHZV。");
+    }
+    // Three units where one SHZVG would take everything but the insulation (#177).
+    if (final[0]!.unitCount > 1) {
+      const one = selectOltc({ ...plain, acrossTapBilKv: undefined, acrossTapPfKv: undefined, ...withoutDistances }).results[0];
+      if (one?.seriesId === "shzvg" && one.unitCount === 1) {
+        final[0]!.cautionsEn.push("The SHZVG brochure lists a grade E too; ask the factory whether one three-phase SHZVG can be made for this duty.");
+        final[0]!.cautionsZh.push("SHZVG 样本也列有 E 级，能否改用一台三相 SHZVG，请向厂家核实。");
       }
     }
   }

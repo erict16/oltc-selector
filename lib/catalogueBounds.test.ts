@@ -245,15 +245,19 @@ describe("#176 an incomplete type is not passed on either connection", () => {
   });
 });
 
-describe("#177 a above DE names grade E without offering it", () => {
+describe("#177 a above DE: SHZV grade E, and SHZVG's is only named", () => {
   const duty = { iu: 1300, um: 170, conn: "Y", reg: "W", pm: 8, ust: 1800 } as const;
   it("550, 551, 670 and 671 kV", () => {
     expect(pick({ ...duty, across_li: 550 }).model).toBe("SHZVGIII-1300Y/170DE-10193W");
     for (const li of [551, 670]) {
       const r = pick({ ...duty, across_li: li });
-      expect([r.model, r.alts]).toEqual([null, []]);
-      expect(r.errors![0]).toContain("须向厂家核实");
+      expect(r.model).toBe("3xSHZVI-1500/170E-10193W");
+      expect(r.cautions!.join()).toContain("能否改用一台三相 SHZVG");
     }
+    // Above the largest SHZV there is only the grade the SHZVG book names.
+    const big = pick({ ...duty, iu: 2500, ust: 1500, across_li: 600 });
+    expect([big.model, big.alts]).toEqual([null, []]);
+    expect(big.errors![0]).toContain("须向厂家核实");
     expect(pick({ ...duty, across_li: 671 }).errors![0]).toContain("超过样本所列的全部等级");
     expect(pick({ ...duty, across_ac: 181 }).errors![0]).toContain("超过样本所列的全部等级");
   });

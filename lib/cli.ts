@@ -101,7 +101,7 @@ export type CliArgs = WithstandArgs & {
   /** Short-circuit impedance of the transformer, %. */
   zk?: number;
   /** --grade: a selector grade picked by hand. */
-  grade?: "B" | "C" | "D" | "DE";
+  grade?: "B" | "C" | "D" | "DE" | "E";
   /** Mid positions of the W/G diagram (--mid, or the +a/−b geometry). */
   mid?: 1 | 3;
   /** +a/−b as stated by --range or --line, for the 假定 echo. */
@@ -557,8 +557,8 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
       const [v, n] = take(i, a);
       const g = v.toUpperCase();
       if (g !== "AUTO") {
-        if (g !== "B" && g !== "C" && g !== "D" && g !== "DE") {
-          throw new CliError("--grade must be auto|B|C|D|DE");
+        if (g !== "B" && g !== "C" && g !== "D" && g !== "DE" && g !== "E") {
+          throw new CliError("--grade must be auto|B|C|D|DE|E");
         }
         out.grade = g;
       }
@@ -898,7 +898,7 @@ Flags:
                      given, it is the OS figure and a floor (never lowers Ust).
   --across-li kV --across-ac kV
                      Stated across-tap-winding LI / AC withstand (distance a):
-                     sets the selector grade (B/C/D/DE).
+                     sets the selector grade (B/C/D/DE/E).
   --b-li kV --b-ac kV
   --a1-li kV --a1-ac kV
   --c1-li kV --c1-ac kV
@@ -908,7 +908,7 @@ Flags:
                      c1: change-over (−) contact to take-off terminal. c2: (−)
                      contacts of different phases (OLTC only). The grade is the smallest that covers all of them.
                      b and c2 count on three-phase units, c1 and c2 with W or G.
-  --grade B|C|D|DE   Selector grade picked by hand. Raised, with a note, when it
+  --grade B|C|D|DE|E Selector grade picked by hand. Raised, with a note, when it
                      does not cover the stated values. On-load only.
   --step-pct %       Step as percent (1.25 means 1.25%). Capacity path only.
   --basis lowest|rated

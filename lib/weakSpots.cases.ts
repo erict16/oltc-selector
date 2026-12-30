@@ -58,7 +58,12 @@ export const WEAK_SPOTS: { group: string; cases: WeakSpot[] }[] = [
       { id: "A7", why: "CMD 的 D 级按中文样本 460 kV", args: "--oil --iu 950 --ust 800 --um 126 --conn Y --pm 8 --across-li 460", want: "CMDIII-1000Y/126D-10193W" },
       { id: "A8", why: "461 kV 过去按英文样本 490 放行，现在升 DE 级并提醒", args: "--oil --iu 950 --ust 800 --um 126 --conn Y --pm 8 --across-li 461", want: "CMDIII-1000Y/126DE-10193W", note: /DE 级/ },
       { id: "A9", why: "只给工频也要管用：B 级工频 50 kV，51 kV 升 C 级", args: `--iu 480 --ust 800 ${Y} --structure combined --across-ac 51`, want: "CM2III-500Y/72.5C-10193W" },
-      { id: "A10", why: "最高到 DE 级 550 kV；CHVT 的 E 级没有供货依据，只能让用户去问厂家", args: "--iu 480 --ust 800 --um 252 --conn Y --pm 8 --across-li 551", want: null },
+      { id: "A10", why: "DE 级到 550 kV 为止，551 kV 起只有 SHZV 的 E 级", args: "--iu 480 --ust 800 --um 252 --conn Y --pm 8 --across-li 551", want: "SHZVIII-600Y/252E-10193W" },
+      { id: "A11", why: "E 级雷电 670 kV、工频 180 kV 正好压线", args: "--iu 480 --ust 800 --um 72.5 --conn Y --pm 8 --across-li 670 --across-ac 180", want: "SHZVIII-600Y/72.5E-10193W" },
+      { id: "A12", why: "比 E 级多 1 kV 就没有型号", args: "--iu 480 --ust 800 --um 72.5 --conn Y --pm 8 --across-li 671", want: null },
+      { id: "A13", why: "直接指定 E 级：只有 SHZV 有，要说明为什么换型号", args: `--iu 300 --ust 800 ${Y} --grade E`, want: "SHZVIII-400Y/72.5E-10193W", note: /E 级只有 SHZV 有/ },
+      { id: "A14", why: "油灭弧没有 E 级，不能悄悄给 DE 级", args: `--iu 300 --ust 800 ${Y} --oil --grade E`, want: null },
+      { id: "A15", why: "C 级相间雷电 SHZV 新版为 365 kV，过去按 350 升到 D 级", args: `--iu 580 --ust 3500 ${Y} --b-li 365 --b-ac 82`, want: "SHZVIII-1000Y/72.5C-10193W" },
     ],
   },
   {
