@@ -87,7 +87,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "无载接线方式写明含义：型号里的 IV，在结果上直接注明是线性调。",
-          "Codex 参与测试：这一版请 Codex 试了 115 组工况，重点是短路、绝缘和无载开关，并按测试结果修正了选型和提示。",
+          "测试了 115 组工况：重点是短路、绝缘和无载开关，并按测试结果修正了选型和提示。",
         ] },
         { kind: "fix", items: [
           "数据有误会指明：雷电和工频填反、a1 大于 a、电流小得不合理，或链接里的数据读不出时，会写明要核对哪一项。",
@@ -759,7 +759,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Off-circuit wiring explained — the result says that IV means linear.",
-          "Tested with Codex — 115 duties, mostly short circuit, insulation and off-circuit switches; selection and cautions were corrected from the results.",
+          "Tested on 115 duties — mostly short circuit, insulation and off-circuit switches; selection and cautions were corrected from the results.",
         ] },
         { kind: "fix", items: [
           "Doubtful data named — LI and AC swapped, a1 above a, a current far too small or an unreadable value in a link: you are told which one to check.",
@@ -1435,7 +1435,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Sơ đồ không điện dễ hiểu — kết quả ghi rõ IV là tuyến tính.",
-          "Thử nghiệm cùng Codex — 115 trường hợp, chủ yếu về ngắn mạch, cách điện và bộ chuyển nấc không điện; kết quả đã dùng để sửa việc chọn và các lưu ý.",
+          "Đã thử 115 trường hợp — chủ yếu về ngắn mạch, cách điện và bộ chuyển nấc không điện; kết quả đã dùng để sửa việc chọn và các lưu ý.",
         ] },
         { kind: "fix", items: [
           "Nêu rõ dữ liệu đáng ngờ — LI và AC bị đảo, a1 lớn hơn a, dòng quá nhỏ hoặc trị số trong liên kết không đọc được: trang chỉ rõ mục cần kiểm tra.",
@@ -2109,7 +2109,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Conexión sin tensión explicada — el resultado indica que IV es lineal.",
-          "Probado con Codex — 115 casos, sobre todo cortocircuito, aislamiento y cambiadores sin tensión; con ellos se corrigieron la selección y los avisos.",
+          "Probado en 115 casos — sobre todo cortocircuito, aislamiento y cambiadores sin tensión; con ellos se corrigieron la selección y los avisos.",
         ] },
         { kind: "fix", items: [
           "Datos dudosos señalados — LI y AC invertidos, a1 mayor que a, corriente demasiado baja o un valor ilegible en un enlace: se indica cuál revisar.",
@@ -2785,7 +2785,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Yüksüz bağlantının anlamı — sonuçta IV için doğrusal yazar.",
-          "Codex ile denendi — çoğu kısa devre, yalıtım ve yüksüz değiştirici olan 115 durum; seçim ve uyarılar sonuçlara göre düzeltildi.",
+          "115 durumda denendi — çoğu kısa devre, yalıtım ve yüksüz değiştirici; seçim ve uyarılar sonuçlara göre düzeltildi.",
         ] },
         { kind: "fix", items: [
           "Şüpheli veri belirtilir — LI ile AC yer değişmişse, a1 a’dan büyükse, akım çok küçükse veya bağlantıdaki değer okunamazsa hangisine bakılacağı yazılır.",
@@ -3459,7 +3459,7 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Arti sambungan tanpa beban — hasil menyebut IV sebagai linear.",
-          "Diuji dengan Codex — 115 kasus, terutama hubung singkat, isolasi dan sakelar tanpa beban; pemilihan dan peringatan diperbaiki dari hasilnya.",
+          "Diuji pada 115 kasus — terutama hubung singkat, isolasi dan sakelar tanpa beban; pemilihan dan peringatan diperbaiki dari hasilnya.",
         ] },
         { kind: "fix", items: [
           "Data meragukan ditunjukkan — LI dan AC tertukar, a1 lebih besar dari a, arus terlalu kecil, atau nilai tautan tak terbaca: disebutkan mana yang perlu dicek.",
