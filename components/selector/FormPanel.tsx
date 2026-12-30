@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode, type Ref } from "react";
 import { STEP_VOLTAGE_MENU } from "@/lib/catalog";
 import { WINDING_RATED_KV } from "@/lib/deriveUm";
-import { INITIAL_FORM, OCTC_PRESET, isOctc as formIsOctc, type FormState } from "@/lib/formState";
+import { INITIAL_FORM, OCTC_PRESET, isOctc as formIsOctc, stepsLabel, type FormState } from "@/lib/formState";
 import type { LinkFault } from "@/lib/formUrl";
 import { currentLabel, octcWiring, t, type Lang } from "@/lib/i18n";
 import { parseTypeString } from "@/lib/parseType";
@@ -65,7 +65,7 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
   );
   const side = (sign: "+" | "−", which: "plus" | "minus", n: number) => {
     const all = SIDES.includes(n) ? SIDES : [...SIDES, n];
-    return <ChoiceMenu columns={4} label={`${t(lang, "tapSteps")} ${sign}`} value={String(n)} set={stepsSet}
+    return <ChoiceMenu columns={4} label={`${t(lang, stepsLabel(form))} ${sign}`} value={String(n)} set={stepsSet}
       options={all.map((v) => ({ value: String(v), label: `${sign}${v}` }))} onPick={(v) => did("pm", () => actions.setTapSide(which, Number(v)))} />;
   };
   const pmList = pmStepOptionsFor(input.regulation);
@@ -151,11 +151,14 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
               {stepMenu}
             </Row>
           )}
-          {linear || !pm ? (
-            <Row label={t(lang, "tapSteps")} pair>
-              {side("+", "plus", Math.max(0, form.tapPlus))}{side("−", "minus", Math.max(0, form.tapMinus))}
-            </Row>
-          ) : null}
+          {/* Slides open under 自定义位置. Where it takes the other row's place (linear) it stands there at once: the key. */}
+          <div key={linear ? "linear" : "steps"} className={`row-reveal steps-reveal${linear || !pm ? " is-open" : ""}`}>
+            <div>
+              <Row label={t(lang, stepsLabel(form))} pair>
+                {side("+", "plus", Math.max(0, form.tapPlus))}{side("−", "minus", Math.max(0, form.tapMinus))}
+              </Row>
+            </div>
+          </div>
           {linear ? <Row label={stepLabel}>{stepMenu}</Row> : null}
           {/* Only when kV and step % cannot give the step voltage. */}
           {sel.ustV == null && (sel.sized || sel.emptyKey === "needInput") ? choice("ust", t(lang, "ust"), String(input.stepVoltageV), String(init.input.stepVoltageV),

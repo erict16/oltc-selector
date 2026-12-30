@@ -2,6 +2,8 @@
 
 ## 3.6.5 (2026-12-31)
 
+- The row for a custom range slides open and closed, and is called 自定义调压级数 beside ±N. On a linear or off-circuit switch it is the only entry and stays 调压级数.
+- 深海 and 浅海 on narrow screens: half the open water at the end of the page.
 - A tab that still held a job from before 短路阻抗 left the page showed the row on every reload. Such saved jobs are no longer read.
 - `/plugin/`: the DeepSeek Harness sentence is shorter, and the sentence selected by hand is copied once, not twice (the hidden copy for screen readers came along).
 - Short circuit from the impedance: the AI plugins take `zk`, the nameplate percentage, for two separate windings. Lowest-tap current over the impedance gives the current through the switch (IEC 60076-5, network impedance left out, so never too low), 2 s, peak 2.5 times. It is checked against the brochure figure and moves the type up where the smaller one is too weak: 100 MVA, 110 kV at 6 % needs 9.72 kA and goes from CV2 600 A to SHZV 1000 A. An autotransformer still needs the maker's current. Under 2 % or over 50 % is asked about. The page shows the row, the load and the working only when a link brings such data: ordinary impedances do not change a type.
