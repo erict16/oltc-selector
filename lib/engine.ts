@@ -1920,8 +1920,8 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
         const need = [input.shortKa && `${input.shortKa} kA`, input.shortPeakKa && `${input.shortPeakKa} kA peak`].filter(Boolean).join(", ");
         const needZh = [input.shortKa && `${input.shortKa} kA`, input.shortPeakKa && `峰值 ${input.shortPeakKa} kA`].filter(Boolean).join("、");
         return { ok: false, results: [],
-          errorsEn: [`No type for this duty withstands ${need} through the switch${input.shortS ? ` for ${input.shortS} s` : ""}. ${r.seriesCode} ${r.currentA} A, for example, takes ${k.thermal3sKa} kA for 3 s and ${k.peakKa} kA peak. Check that the figure is the current through the switch, not the network fault level.`],
-          errorsZh: [`没有型号能承受流过开关的短路电流 ${needZh}${input.shortS ? `（${input.shortS} 秒）` : ""}。例如 ${r.seriesCode} ${r.currentA} A 为 3 秒 ${k.thermal3sKa} kA、峰值 ${k.peakKa} kA。请核对该值是流过开关的电流，不是系统短路水平。`] };
+          errorsEn: [`No type for this duty withstands ${need} through the switch${input.shortS ? ` for ${input.shortS} s` : ""}. ${r.seriesCode} ${r.currentA} A, for example, takes ${k.thermal3sKa} kA for 3 s and ${k.peakKa} kA peak. ${input.shortFrom ? `It comes from the impedance of ${input.shortFrom.zkPct} %: check that.` : "Check that the figure is the current through the switch, not the network fault level."}`],
+          errorsZh: [`没有型号能承受流过开关的短路电流 ${needZh}${input.shortS ? `（${input.shortS} 秒）` : ""}。例如 ${r.seriesCode} ${r.currentA} A 为 3 秒 ${k.thermal3sKa} kA、峰值 ${k.peakKa} kA。${input.shortFrom ? `这是按短路阻抗 ${input.shortFrom.zkPct}% 算的，请核对阻抗。` : "请核对该值是流过开关的电流，不是系统短路水平。"}`] };
       }
     }
     if (drumRows && acrossTapShort && drumLimit) {
@@ -2032,7 +2032,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
     const k = was && shortRating(was.seriesId, was.currentA);
     if (k && was.model !== final[0]!.model) {
       final[0]!.cautionsEn.push(`The short-circuit current changed the type from ${was.model}, which withstands ${k.thermal3sKa} kA for 3 s and ${k.peakKa} kA peak.`);
-      final[0]!.cautionsZh.push(`因短路电流，型号由 ${was.model} 换成现在这个：原型号只能承受 3 秒 ${k.thermal3sKa} kA、峰值 ${k.peakKa} kA。`);
+      final[0]!.cautionsZh.push(`因短路电流，已由 ${was.model} 改选此型号（原来 3 秒 ${k.thermal3sKa} kA、峰值 ${k.peakKa} kA）。`);
     }
   }
   return {

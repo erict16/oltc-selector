@@ -176,16 +176,16 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   }
   if (args.osImax != null) f = setField(f, "osImaxA", args.osImax);
   if (args.osImax != null && knownOverload(args)) f = { ...f, osOverload: true };
-  // As sized: a network fault level is left out there too.
-  const short = cliToSelectInput(args);
-  for (const key of ["shortKa", "shortS", "shortPeakKa"] as const) {
-    if (short[key] != null) f = patchInput(f, key, short[key]);
+  // As stated: the page leaves a network fault level out itself, and says so.
+  for (const [key, v] of [["shortKa", args.scKa], ["shortS", args.scS], ["shortPeakKa", args.scPeak]] as const) {
+    if (v != null) f = patchInput(f, key, v);
   }
   if (args.basis === "rated") f = setCurrentBasis(f, "rated");
   if (args.k != null) f = commitSafetyK(f, args.k);
   if (args.earthUm != null) f = setField(f, "earthUm", args.earthUm);
   if (given("phases")) f = pickPhases(f, args.phases);
   if (given("mount")) f = setMounting(f, args.mount);
+  if (args.zk != null) f = setField(f, "zkPct", args.zk);
   if (!args.octc && (given("reg") || args.mount === "dry_type") && f.input.regulation !== args.reg) f = pickRegulation(f, args.reg);
   if (args.oil) f = setArc(f, false);
   else if (args.vacuum) f = setArc(f, true);

@@ -30,6 +30,7 @@ const zh: WorkingWords = {
     step: "级电压",
     step_worst: "最不利档级电压",
     psin: "级容量",
+    short: "短路电流",
     check: "和型号额定值比较",
     um: "开关对地绝缘",
   },
@@ -56,6 +57,9 @@ const zh: WorkingWords = {
     "I_{um}": "最大额定通过电流",
     "U_{st,max}": "最大级电压",
     "P_{st,max}": "最大级容量",
+    "I_{max}": "最负分接电流",
+    u_k: "短路阻抗",
+    "I_{th}": "短时耐受电流",
   },
 };
 
@@ -77,6 +81,7 @@ const en: WorkingWords = {
     step: "Step voltage",
     step_worst: "Step voltage at the worst tap",
     psin: "Step capacity",
+    short: "Short-circuit current",
     check: "Against the type's ratings",
     um: "Insulation to earth",
   },
@@ -102,6 +107,9 @@ const en: WorkingWords = {
     "I_{um}": "max rated through-current",
     "U_{st,max}": "max step voltage",
     "P_{st,max}": "max step capacity",
+    "I_{max}": "lowest-tap current",
+    u_k: "short-circuit impedance",
+    "I_{th}": "short-time withstand current",
   },
 };
 
@@ -123,6 +131,7 @@ const vi: WorkingWords = {
     step: "Điện áp nấc",
     step_worst: "Điện áp nấc ở nấc bất lợi nhất",
     psin: "Công suất nấc",
+    short: "Dòng ngắn mạch",
     check: "So với định mức của loại",
     um: "Cách điện với đất",
   },
@@ -148,6 +157,9 @@ const vi: WorkingWords = {
     "I_{um}": "dòng thông qua định mức lớn nhất",
     "U_{st,max}": "điện áp nấc lớn nhất",
     "P_{st,max}": "công suất nấc lớn nhất",
+    "I_{max}": "dòng nấc thấp nhất",
+    u_k: "điện áp ngắn mạch (%)",
+    "I_{th}": "dòng chịu đựng ngắn hạn",
   },
 };
 
@@ -169,6 +181,7 @@ const es: WorkingWords = {
     step: "Tensión de escalón",
     step_worst: "Tensión de escalón en la toma más desfavorable",
     psin: "Potencia de escalón",
+    short: "Corriente de cortocircuito",
     check: "Frente a los valores del tipo",
     um: "Aislamiento a tierra",
   },
@@ -194,6 +207,9 @@ const es: WorkingWords = {
     "I_{um}": "corriente máxima de paso",
     "U_{st,max}": "tensión de escalón máxima",
     "P_{st,max}": "potencia de escalón máxima",
+    "I_{max}": "corriente en la toma más baja",
+    u_k: "impedancia de cortocircuito",
+    "I_{th}": "corriente soportada de corta duración",
   },
 };
 
@@ -215,6 +231,7 @@ const tr: WorkingWords = {
     step: "Kademe gerilimi",
     step_worst: "En olumsuz kademede kademe gerilimi",
     psin: "Kademe gücü",
+    short: "Kısa devre akımı",
     check: "Tipin anma değerleriyle karşılaştırma",
     um: "Toprağa yalıtım",
   },
@@ -240,6 +257,9 @@ const tr: WorkingWords = {
     "I_{um}": "azami anma geçiş akımı",
     "U_{st,max}": "azami kademe gerilimi",
     "P_{st,max}": "azami kademe gücü",
+    "I_{max}": "en düşük kademe akımı",
+    u_k: "kısa devre empedansı",
+    "I_{th}": "kısa süreli dayanım akımı",
   },
 };
 
@@ -261,6 +281,7 @@ const id: WorkingWords = {
     step: "Tegangan per tap",
     step_worst: "Tegangan per tap di tap terburuk",
     psin: "Kapasitas per tap",
+    short: "Arus hubung singkat",
     check: "Dibanding nilai pengenal tipe",
     um: "Isolasi ke tanah",
   },
@@ -286,6 +307,9 @@ const id: WorkingWords = {
     "I_{um}": "arus lintas pengenal maksimum",
     "U_{st,max}": "tegangan per tap maksimum",
     "P_{st,max}": "kapasitas per tap maksimum",
+    "I_{max}": "arus tap terendah",
+    u_k: "impedansi hubung singkat",
+    "I_{th}": "arus ketahanan waktu singkat",
   },
 };
 

@@ -62,6 +62,7 @@ export const SELECT_SHAPE = {
   sc_ka: num("Short-circuit current THROUGH the tap changer (rms kA): what the transformer lets through, In / Zk at the same tap. Never the network or busbar fault level (31.5, 40, 50, 63 kA): with only that, leave it out and ask for the impedance.").optional(),
   sc_s: num("Duration of sc_ka (s). Default 3.").optional(),
   sc_peak: num("Peak of the same current through the tap changer (kA).").optional(),
+  zk: num("Short-circuit impedance on the nameplate, percent (10.5 for 10.5 %). The engine works out the short-circuit current through the switch and checks it. Two separate windings only, not an autotransformer. Never assume a value.").optional(),
   basis: z.enum(["lowest", "rated"]).describe("Current the safety factor multiplies: lowest (lowest-tap current, default) or rated (rated current; k then defaults to 1.2). With iu: what iu is. Use rated when the user says 按额定 / on rated current.").optional(),
   k: num("Safety factor >= 1, on mva or iu. Default 1.0; 1.2 with basis rated.").optional(),
   kind: z.enum(["two", "auto"]).describe("Transformer kind: two-winding or autotransformer.").optional(),
@@ -147,6 +148,7 @@ const VALUE_FLAGS: [keyof SelectArgs, string][] = [
   ["sc_ka", "--sc-ka"],
   ["sc_s", "--sc-s"],
   ["sc_peak", "--sc-peak"],
+  ["zk", "--zk"],
   ["basis", "--basis"],
   ["k", "--k"],
   ["kind", "--kind"],
@@ -232,6 +234,7 @@ function selectionContext(a: SelectArgs) {
     calcStepV: basis?.stepV,
     scKa: a.sc_ka,
     scPeak: a.sc_peak,
+    zk: a.zk,
     throughA: (obj.resolved as { throughCurrentA?: number } | null | undefined)?.throughCurrentA,
   });
   return { obj, argv, lang, warnings: formatDataWarnings(warnings, lang) };

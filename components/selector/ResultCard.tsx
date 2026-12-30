@@ -232,6 +232,8 @@ export function ResultCard({
               dutyA={pickedDutyA ?? (currentMode === "capacity" ? derivedA : input.throughCurrentA)}
               stepV={pickedStepV || (emptyKey === "needMore" ? (sel.ustV ?? 0) : 0)}
               model={primary}
+              short={sized}
+              octc={isOctc}
               limits={sel.result.limits}
             />
             {/* The type's own data. It was a band under the sketch until

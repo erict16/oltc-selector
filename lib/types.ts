@@ -120,6 +120,8 @@ export interface SelectInput {
   shortKa?: number;
   shortS?: number;
   shortPeakKa?: number;
+  /** Set when those come from the transformer impedance (%), with the current they were worked out on. */
+  shortFrom?: { zkPct: number; amps: number };
   switchesPerDay?: number;
   mdu?: "CMA7" | "SHM-D" | "SHM-DA" | "none" | "auto";
 }

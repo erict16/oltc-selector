@@ -54,6 +54,8 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       setEarthUm: (um: number) => run((f) => setField(f, "earthUm", um)),
       patch: <K extends keyof SelectInput>(k: K, v: SelectInput[K]) =>
         run((f) => patchInput(f, k, v)),
+      /** It replaces a short-circuit current that came with a link. */
+      setImpedance: (n: number) => run((f) => setField({ ...f, input: { ...f.input, shortKa: undefined, shortS: undefined, shortPeakKa: undefined } }, "zkPct", n)),
       setTransformerMva: (n: number) => run((f) => setField(f, "transformerMva", n)),
       setMvaCustom: (on: boolean) => run((f) => setField(f, "mvaCustom", on)),
       pickRatingEntry: (e: RatingEntry) => run((f) => pickRatingEntry(f, e)),

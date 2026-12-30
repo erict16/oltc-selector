@@ -27,6 +27,8 @@ export type SanityCheckInput = WithstandArgs & {
   scKa?: number;
   scPeak?: number;
   throughA?: number;
+  /** Short-circuit impedance, %. */
+  zk?: number;
 };
 
 export type DataWarning = {
@@ -41,13 +43,14 @@ export type DataWarning = {
     | "range_over_25pct"
     | "earth_um_withstand_conflict"
     | "auto_ratio_unusual"
-    | "short_network_level";
+    | "short_network_level"
+    | "impedance_magnitude";
   zh: string;
   en: string;
 };
 
 /** What cannot be true of any transformer: no type is right on it, and none is shown as having margin. */
-export const IMPOSSIBLE: ReadonlySet<DataWarning["code"]> = new Set(["current_magnitude", "li_below_ac", "a1_above_a"]);
+export const IMPOSSIBLE: ReadonlySet<DataWarning["code"]> = new Set(["current_magnitude", "impedance_magnitude", "li_below_ac", "a1_above_a"]);
 
 /** Below this no power transformer carries a tap changer: 1 MVA at 110 kV is 5.2 A. */
 const LEAST_A = 5;
@@ -66,8 +69,17 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
     const kaZh = inp.scKa ? `${inp.scKa} kA` : `峰值 ${inp.scPeak} kA`;
     out.push({
       code: "short_network_level",
-      zh: `短路电流 ${kaZh} 超过通过电流 ${Math.round(inp.throughA)} A 的 30 倍，像是系统短路水平，没有用来核对。流过开关的短路电流受变压器阻抗限制，请提供短路阻抗，或该分接下流过开关的短路电流。`,
-      en: `${ka} is over 30 times the through-current of ${Math.round(inp.throughA)} A and looks like the network fault level, so it was not used. The transformer impedance limits the current through the switch: ask for the impedance, or for that current at the same tap.`,
+      zh: `短路电流 ${kaZh} 像是系统短路水平，没有用来核对，请填变压器的短路阻抗。`,
+      en: `${ka} is over 30 times the through-current of ${Math.round(inp.throughA)} A and looks like the network fault level, so it was not used. The transformer impedance limits the current through the switch: ask for the impedance.`,
+    });
+  }
+
+  // IEC 60076-5 starts at 4 %. Under 2 or over 50 the figure is a ratio (0.105) or ohms.
+  if (inp.zk && (inp.zk < 2 || inp.zk > 50)) {
+    out.push({
+      code: "impedance_magnitude",
+      zh: `客户数据疑误：短路阻抗 ${inp.zk}% 不合常理，请按铭牌上的百分数填写，例如 10.5。`,
+      en: `Possible customer data error: an impedance of ${inp.zk} % is not plausible. Give the percentage on the nameplate, 10.5 for example.`,
     });
   }
 

@@ -1,4 +1,5 @@
 import { type DutyBasis } from "./transformer";
+import { shortRating, thermalLimitKa } from "./shortCircuit";
 import type { ModelResult, SelectInput } from "./types";
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -21,6 +22,7 @@ export type FormulaStepId =
   | "step"
   | "step_worst"
   | "psin"
+  | "short"
   | "check"
   | "um";
 
@@ -50,14 +52,17 @@ export interface FormulaStep {
   };
 }
 
+type Sized = Pick<SelectInput, "throughCurrentA" | "stepVoltageV"> & Partial<Pick<SelectInput, "shortKa" | "shortS" | "shortFrom">>;
+type Rated = Pick<ModelResult, "currentA" | "maxStepVoltageV" | "stepCapacityKva" | "umKv"> & Partial<Pick<ModelResult, "seriesId">>;
+
 /**
  * The working behind a type, step by step: what the MCP gives as Markdown
  * with LaTeX and the page shows folded under the result.
  */
 export function formulaSteps(
   d: DutyBasis | null,
-  input: Pick<SelectInput, "throughCurrentA" | "stepVoltageV">,
-  r: Pick<ModelResult, "currentA" | "maxStepVoltageV" | "stepCapacityKva" | "umKv"> | null,
+  input: Sized,
+  r: Rated | null,
 ): FormulaStep[] {
   const out: FormulaStep[] = [];
   const eq = (
@@ -165,6 +170,13 @@ export function formulaSteps(
   const U = input.stepVoltageV;
   const P = (U * I) / 1000;
   if (I > 0 && U > 0) eq("psin", "级容量", "Step capacity", "P_{st}", ["U_{st}\\,I", `${u(U, "V")} \\times ${u(I, "A")}`, u(P, "kVA")]);
+  const kA = input.shortKa;
+  if (kA && input.shortFrom) {
+    const { zkPct, amps } = input.shortFrom;
+    // A typed current has no step above that names it.
+    const typed = !(d?.ok && d.ratedA > 0);
+    eq("short", "短路电流", "Short-circuit current", "I_k", ["\\frac{I_{max}}{u_k}", `\\frac{${u(amps, "A")}}{${zkPct}\\,\\%}`, u(kA, "kA")], [...(typed ? ["I_{max}"] : []), "u_k"]);
+  }
   if (r) {
     const rows: NonNullable<FormulaStep["rows"]> = [];
     const share = (a: number, b: number) => (b > 0 ? a / b : null);
@@ -173,6 +185,11 @@ export function formulaSteps(
       rows.push({ left: `U_{st} = ${u(U, "V")}`, right: `U_{st,max} = ${u(r.maxStepVoltageV, "V")}`, share: share(U, r.maxStepVoltageV) });
     if (I > 0 && U > 0 && r.stepCapacityKva)
       rows.push({ left: `P_{st} = ${u(P, "kVA")}`, right: `P_{st,max} = ${u(r.stepCapacityKva, "kVA")}`, share: share(P, r.stepCapacityKva) });
+    const own = kA && r.seriesId ? shortRating(r.seriesId, r.currentA) : null;
+    if (kA && own) {
+      const top = thermalLimitKa(own, input.shortS);
+      rows.push({ left: `I_k = ${u(kA, "kA")}`, right: `I_{th} = ${u(top, "kA")}`, share: share(kA, top) });
+    }
     if (rows.length)
       out.push({ id: "check", zh: "校核", en: "Check against the type", rows, syms: rows.map((x) => x.right.split(" ")[0]!) });
   }
@@ -213,8 +230,8 @@ export function formulaSteps(
  * D / line-end / mid-winding, and autotransformer taps show the insulation check. */
 export function webFormulaSteps(
   d: DutyBasis,
-  input: Pick<SelectInput, "throughCurrentA" | "stepVoltageV">,
-  model: Pick<ModelResult, "currentA" | "maxStepVoltageV" | "stepCapacityKva" | "umKv">,
+  input: Sized,
+  model: Rated,
 ): FormulaStep[] {
   const steps = formulaSteps(d, input, model).filter((s) => !s.um);
   if (!d.ok || (d.connection === "Y" && d.umRule !== "explicit")) return steps;
@@ -247,8 +264,8 @@ export function webFormulaSteps(
 
 export function formulaLines(
   d: DutyBasis | null,
-  input: Pick<SelectInput, "throughCurrentA" | "stepVoltageV">,
-  r: Pick<ModelResult, "currentA" | "maxStepVoltageV" | "stepCapacityKva" | "umKv"> | null,
+  input: Sized,
+  r: Rated | null,
   en: boolean,
 ): string[] {
   // Markdown with LaTeX (2026-12-19 Eric: 要 md 里专业的 LaTeX 公式): a bold

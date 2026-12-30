@@ -1,4 +1,4 @@
-import { isNetworkLevel } from "./shortCircuit";
+import { shortNeed } from "./shortCircuit";
 import { applicable, distances, statedWithstands, type WithstandArgs } from "./insulationReview";
 import { earthRequirement } from "./insulationRules";
 import { cliErrorLines } from "./cliErrorsZh";
@@ -97,6 +97,8 @@ export type CliArgs = WithstandArgs & {
   scKa?: number;
   scS?: number;
   scPeak?: number;
+  /** Short-circuit impedance of the transformer, %. */
+  zk?: number;
   /** --grade: a selector grade picked by hand. */
   grade?: "B" | "C" | "D" | "DE";
   /** Mid positions of the W/G diagram (--mid, or the +a/−b geometry). */
@@ -167,7 +169,7 @@ const DISTANCE_FLAGS: Record<string, "a1Li" | "a1Ac" | "bLi" | "bAc" | "c1Li" | 
 /** Every flag the parser reads, for "did you mean" (and the MCP parameter check). */
 export const KNOWN_FLAGS = [
   "--help", "--version", "--json", "--lang", "--naming", "--no-update-check", "--tertiary-loaded", "--octc", "--oil",
-  "--vacuum", "--iu", "--imax", "--os-imax", "--sc-ka", "--sc-s", "--sc-peak", "--market", "--across-li", "--across-ac",
+  "--vacuum", "--iu", "--imax", "--os-imax", "--sc-ka", "--sc-s", "--sc-peak", "--zk", "--market", "--across-li", "--across-ac",
   "--b-li", "--b-ac", "--a1-li", "--a1-ac", "--c1-li", "--c1-ac", "--c2-li", "--c2-ac", "--grade",
   "--mva", "--kv", "--um", "--ust", "--step-pct", "--k", "--basis", "--conn", "--connection",
   "--kind", "--auto", "--tap", "--winding", "--hv", "--mv", "--earth-um", "--earth-li", "--earth-ac", "--reg",
@@ -354,8 +356,8 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
       i = n;
       continue;
     }
-    if (a === "--sc-ka" || a === "--sc-s" || a === "--sc-peak") {
-      const key = a === "--sc-ka" ? "scKa" : a === "--sc-s" ? "scS" : "scPeak";
+    if (a === "--sc-ka" || a === "--sc-s" || a === "--sc-peak" || a === "--zk") {
+      const key = a === "--zk" ? "zk" : a === "--sc-ka" ? "scKa" : a === "--sc-s" ? "scS" : "scPeak";
       out.given.add(key);
       const [v, n] = take(i, a);
       out[key] = num(v, a);
@@ -854,6 +856,7 @@ Flags:
                      Beside --mva, --imax means --os-imax.
   --os-imax A        Capacity path: the OS / maker Imax at the lowest tap.
                      Replaces the full-range current, floored at rated I.
+  --zk %                  Transformer impedance: the short-circuit current is worked out and checked
   --sc-ka kA --sc-s s --sc-peak kA
                      Short-circuit current through the switch (In / Zk at the
                      same tap, rms), its duration (3 s unless given) and peak.
@@ -1214,6 +1217,9 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
   if (args.scS != null && args.scKa == null) {
     throw new CliError("--sc-s is the duration of --sc-ka: give the current too");
   }
+  if (args.zk != null && args.kind === "auto") {
+    throw new CliError("--zk is for transformers with two separate windings. On an autotransformer the current also depends on the networks: ask the maker for the current through the switch and give it as --sc-ka");
+  }
   if (args.k != null && args.k < 1) {
     throw new CliError("--k must be ≥ 1");
   }
@@ -1279,10 +1285,7 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     regulation: args.octc ? "linear" : args.reg,
     selectorSize: args.grade ?? "auto",
     ...statedWithstands(args),
-    // A network fault level says nothing of the switch: it is asked about, never sized on.
-    ...((args.scKa || args.scPeak) && !isNetworkLevel(iu, args.scKa, args.scPeak)
-      ? { shortKa: args.scKa, shortS: args.scS, shortPeakKa: args.scPeak }
-      : {}),
+    ...shortNeed({ shortKa: args.scKa, shortS: args.scS, shortPeakKa: args.scPeak, zkPct: args.zk }, iu, args.mva != null && duty?.ok ? duty.maxA : args.iu ?? 0),
     preferStructure: args.structure,
     mdu: "none",
   };

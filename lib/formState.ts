@@ -12,6 +12,7 @@ import { earthRequirement } from "./insulationRules";
  */
 import { DEFAULT_WINDING_RATED_KV } from "./deriveUm";
 import { conflictingDuty, conflictNote } from "./transformer";
+import { shortNeed } from "./shortCircuit";
 import {
   geometryForRange,
   lineMinusSteps,
@@ -111,6 +112,8 @@ export interface FormState {
   /** The stated current is a known overload (furnace), not a contradiction. */
   osOverload?: boolean;
   osUstV: number;
+  /** Short-circuit impedance on the nameplate, %; 0 when not given. */
+  zkPct: number;
   market: string;
   lineRead: TenderLine | null;
   /** The step % was typed, picked or read, not the 1.25 % default (ENGINE-12). */
@@ -196,6 +199,7 @@ export const INITIAL_FORM: FormState = {
   earthUm: 0,
   osImaxA: 0,
   osUstV: 0,
+  zkPct: 0,
   market: "",
   lineRead: null,
   oltcRegulation: "reversing",
@@ -382,13 +386,19 @@ export function formSelectInput(f: FormState): FormSizing {
     umKv: d.umKv,
     stepVoltageV: ust ?? (f.stepPercentPct > 0 ? 0 : f.input.stepVoltageV),
   };
+  // The impedance row is hidden for an autotransformer, and does not count there.
+  const { shortKa, shortS, shortPeakKa } = input;
+  const short = (amps: number, maxA: number) => ({
+    shortKa: undefined, shortS: undefined, shortPeakKa: undefined,
+    ...shortNeed({ shortKa, shortS, shortPeakKa, zkPct: f.kind === "two_winding" ? f.zkPct : 0 }, amps, maxA),
+  });
   if (f.currentMode === "capacity") {
     if (!(d.dutyA > 0)) return { ok: false, msgKey: "needMva" };
-    return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: d.dutyA }), duty: d };
+    return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: d.dutyA, ...short(d.dutyA, d.maxA) }), duty: d };
   }
   // A typed current is rated or lowest-tap, times the factor (#124).
   const a = typedDutyA(f.input.throughCurrentA, f.currentBasis, f.safetyK);
-  return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: a }), duty: d };
+  return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: a, ...short(a, f.input.throughCurrentA) }), duty: d };
 }
 
 /**
@@ -596,6 +606,7 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean)
     osImaxA: 0,
     osOverload: undefined,
     osUstV: 0,
+    zkPct: 0,
     market: INITIAL_FORM.market,
     safetyK: INITIAL_FORM.safetyK,
     safetyKOwn: undefined,

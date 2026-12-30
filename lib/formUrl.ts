@@ -117,6 +117,7 @@ const TOP: TopSpec = {
   voltageMode: ["vm", oneOf("winding", "equipment")],
   windingRatedKv: ["kv", num(2000)],
   transformerMva: ["mva", num(100000)],
+  zkPct: ["zk", num(1000)],
   mvaCustom: ["mc", bool],
   singleUnit: ["su", bool],
   safetyK: ["k", num(100)],

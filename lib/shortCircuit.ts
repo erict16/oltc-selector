@@ -64,6 +64,39 @@ export function coversShort(seriesId: string, currentA: number, need: Need): boo
 }
 
 /**
+ * What a transformer lets through its tap winding when the other side is
+ * shorted: I / z, with the network taken as infinitely strong, so never too low.
+ * Two separate windings only (IEC 60076-5, 3.2.2 and 4.1.2); an autotransformer
+ * needs the networks on both sides. 2 s is that standard's time, 2.5 the peak
+ * the tap changer is tested at.
+ */
+export function shortFromImpedance(amps: number, zkPct: number): Need {
+  const ka = Math.round(amps / zkPct * 10) / 100;
+  return { shortKa: ka, shortS: 2, shortPeakKa: Math.round(ka * 250) / 100 };
+}
+
+type Stated = Need & { zkPct?: number };
+/**
+ * The short circuit to size on: the stated current through the switch, else the
+ * one the impedance gives. A network fault level says nothing of the switch: it
+ * is asked about, never sized on.
+ */
+export function shortNeed(s: Stated, throughA: number, maxA: number): Need & Pick<SelectInput, "shortFrom"> {
+  if (s.shortKa || s.shortPeakKa) {
+    return isNetworkLevel(throughA, s.shortKa, s.shortPeakKa) ? {} : { shortKa: s.shortKa, shortS: s.shortS, shortPeakKa: s.shortPeakKa };
+  }
+  if (!s.zkPct || !(maxA > 0)) return {};
+  return { ...shortFromImpedance(maxA, s.zkPct), shortFrom: { zkPct: s.zkPct, amps: maxA } };
+}
+
+/** Share of the switch's own withstand the short circuit takes; null when either is unknown. */
+export function shortUse(seriesId: string, currentA: number, need: Need): number | null {
+  const r = shortRating(seriesId, currentA);
+  if (!r || (!need.shortKa && !need.shortPeakKa)) return null;
+  return Math.max((need.shortKa ?? 0) / thermalLimitKa(r, need.shortS), (need.shortPeakKa ?? 0) / r.peakKa);
+}
+
+/**
  * The network's fault level (31.5, 40, 63 kA) in place of the current the
  * transformer lets through, In / Zk. More than 30 times the through-current
  * would need an impedance under 3.3 %.

@@ -8,6 +8,7 @@ import {
   octcInternalWithstand,
 } from "@/lib/catalog";
 import { CAGE_MM } from "@/lib/insulationPick";
+import { shortRating, thermalLimitKa } from "@/lib/shortCircuit";
 import { parseTypeString } from "@/lib/parseType";
 import { octcWiring, t, unitWords, type Lang } from "@/lib/i18n";
 import { transformerTapsFromCode } from "@/lib/tapCode";
@@ -73,6 +74,8 @@ export function BasisTable({
   dutyA,
   stepV,
   model,
+  short,
+  octc,
   limits,
 }: {
   lang: Lang;
@@ -80,6 +83,9 @@ export function BasisTable({
   dutyA: number | null;
   stepV: number;
   model: ModelResult | null;
+  /** The short circuit it was sized for; no row without one. */
+  short?: Pick<SelectInput, "shortKa" | "shortS" | "shortPeakKa"> | null;
+  octc?: boolean;
   /** With no type: the highest rating there is, on the loads that rule every type out. */
   limits?: SelectOutput["limits"];
 }) {
@@ -135,11 +141,22 @@ export function BasisTable({
       use: useOf(kva, model?.stepCapacityKva ?? limits?.kva),
     },
   ];
+  // Off circuit too: the current and this are the two ratings such a switch has.
+  const peak = !short?.shortKa;
+  const need = (peak ? short?.shortPeakKa : short?.shortKa) ?? null;
+  const own = model && need ? shortRating(model.seriesId, model.currentA) : null;
+  const rating = own ? (peak ? own.peakKa : thermalLimitKa(own, short?.shortS)) : null;
+  const shortShare = useOf(need, rating);
+  if (need) {
+    rows.push({ key: "s", label: t(lang, peak ? "kpiShortPeak" : "kpiShort"), need: round1(need), unit: "kA",
+      rating: rating != null ? round1(rating) : null, use: shortShare });
+  }
   return (
     <dl className="basis">
       {rows
-        // Off-circuit types carry no step rating; a row of dashes says nothing.
-        .filter((r) => !(model && r.rating == null))
+        // An off-circuit switch moves with the transformer dead: it breaks no step
+        // voltage and no brochure rates one, so there is nothing to measure it against.
+        .filter((r) => !(octc && (r.key === "u" || r.key === "p")) && !(model && r.rating == null))
         .map((r) => {
           const pct = r.use != null ? Math.round(r.use * 100) : null;
           const tone =

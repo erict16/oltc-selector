@@ -22,6 +22,16 @@ const SCOPE: Record<string, Tr> = {
   "cage OCTC": { vi: "không tải (OCTC) kiểu lồng", es: "sin tensión (OCTC) de jaula", tr: "yüksüz (OCTC) kafes tipi", id: "tanpa beban (OCTC) tipe sangkar" },
   OCTC: { vi: "không tải (OCTC)", es: "sin tensión (OCTC)", tr: "yüksüz (OCTC)", id: "tanpa beban (OCTC)" },
 };
+// A construction somebody picked goes with the scope.
+const BUILT: Record<string, Tr> = {
+  compound: { vi: "kiểu hỗn hợp", es: "compuestos", tr: "bileşik", id: "kompaun" },
+  combined: { vi: "kiểu kết hợp", es: "combinados", tr: "birleşik", id: "gabungan" },
+};
+for (const [en, words] of Object.entries(SCOPE).filter(([k]) => /^(in|on)-tank/.test(k))) {
+  for (const [kind, add] of Object.entries(BUILT)) {
+    SCOPE[`${en} ${kind}`] = { vi: `${words.vi} ${add.vi}`, es: `${add.es} ${words.es}`, tr: `${words.tr} ${add.tr}`, id: `${add.id} ${words.id}` };
+  }
+}
 const SCOPE_RE = Object.keys(SCOPE)
   .sort((a, b) => b.length - a.length)
   .join("|");
@@ -46,6 +56,65 @@ const DIST: Record<string, Tr> = {
 
 const RULES: Rule[] = [
   // The customer's own figures (lib/inputSanity.ts).
+  // Short circuit (lib/engine.ts).
+  [
+    /^No published short-circuit withstand for (.+) (\d+) A: not checked, confirm with the factory\.$/,
+    (m) => ({
+      vi: `Catalogue không có mức chịu ngắn mạch của ${m[1]} ${m[2]} A: chưa kiểm tra, cần hỏi nhà máy.`,
+      es: `El catálogo no indica la resistencia al cortocircuito de ${m[1]} ${m[2]} A: sin verificar, consulte a fábrica.`,
+      tr: `Katalogda ${m[1]} ${m[2]} A için kısa devre dayanımı yok: kontrol edilmedi, fabrikaya sorun.`,
+      id: `Katalog tidak memuat ketahanan hubung singkat ${m[1]} ${m[2]} A: belum diperiksa, tanyakan ke pabrik.`,
+    }),
+  ],
+  [
+    /^No short-circuit duration stated; checked for 3 s\.$/,
+    () => ({
+      vi: "Chưa nhập thời gian ngắn mạch; đã kiểm tra với 3 s.",
+      es: "Duración del cortocircuito no indicada; verificado para 3 s.",
+      tr: "Kısa devre süresi belirtilmedi; 3 s için kontrol edildi.",
+      id: "Durasi hubung singkat tidak diisi; diperiksa untuk 3 s.",
+    }),
+  ],
+  [
+    /^The short-circuit current changed the type from (\S+), which withstands ([\d.]+) kA for 3 s and ([\d.]+) kA peak\.$/,
+    (m) => ({
+      vi: `Do dòng ngắn mạch, loại đã đổi từ ${m[1]} (chỉ chịu ${m[2]} kA trong 3 s, đỉnh ${m[3]} kA).`,
+      es: `Por la corriente de cortocircuito se cambió el tipo ${m[1]}, que soporta ${m[2]} kA durante 3 s y ${m[3]} kA de cresta.`,
+      tr: `Kısa devre akımı nedeniyle tip değişti; ${m[1]} yalnızca 3 s için ${m[2]} kA ve ${m[3]} kA tepe akıma dayanır.`,
+      id: `Karena arus hubung singkat, tipe diganti dari ${m[1]}, yang hanya tahan ${m[2]} kA selama 3 s dan puncak ${m[3]} kA.`,
+    }),
+  ],
+  [
+    /^No type for this duty withstands (.+?) through the switch(?: for ([\d.]+) s)?\. (.+) (\d+) A, for example, takes ([\d.]+) kA for 3 s and ([\d.]+) kA peak\. (?:It comes from the impedance of ([\d.]+) %)?/,
+    (m) => {
+      const need = (peak: string) => m[1]!.replace(/([\d.]+ kA) peak/, peak);
+      const time = m[2] ? ` (${m[2]} s)` : "", own = `${m[3]} ${m[4]} A: 3 s ${m[5]} kA`;
+      return {
+        vi: `Không có loại nào chịu được dòng ngắn mạch ${need("đỉnh $1")}${time} qua bộ chuyển nấc. Ví dụ ${own}, đỉnh ${m[6]} kA. ${m[7] ? `Tính theo điện áp ngắn mạch ${m[7]} %, vui lòng kiểm tra.` : "Kiểm tra đây là dòng qua bộ chuyển nấc, không phải mức ngắn mạch của lưới."}`,
+        es: `Ningún tipo soporta ${need("$1 de cresta")}${time} de cortocircuito a través del cambiador. Por ejemplo, ${own}, cresta ${m[6]} kA. ${m[7] ? `Calculado con una impedancia del ${m[7]} %: compruébela.` : "Compruebe que sea la corriente por el cambiador y no el nivel de la red."}`,
+        tr: `Hiçbir tip anahtardan geçen ${need("$1 tepe")}${time} kısa devre akımına dayanmaz. Örneğin ${own}, tepe ${m[6]} kA. ${m[7] ? `%${m[7]} empedansa göre hesaplandı, empedansı kontrol edin.` : "Değerin şebeke seviyesi değil, anahtardan geçen akım olduğunu kontrol edin."}`,
+        id: `Tidak ada tipe yang tahan arus hubung singkat ${need("puncak $1")}${time} melalui sakelar. Contoh ${own}, puncak ${m[6]} kA. ${m[7] ? `Dihitung dari impedansi ${m[7]} %, periksa kembali.` : "Pastikan ini arus melalui sakelar, bukan level gangguan jaringan."}`,
+      };
+    },
+  ],
+  [
+    /^Possible customer data error: an impedance of ([\d.]+) % is not plausible\./,
+    (m) => ({
+      vi: `Điện áp ngắn mạch ${m[1]} % không hợp lý. Nhập theo phần trăm trên nhãn máy, ví dụ 10.5.`,
+      es: `Una impedancia de ${m[1]} % no es verosímil. Indique el porcentaje de la placa, por ejemplo 10.5.`,
+      tr: `%${m[1]} kısa devre empedansı makul değil. Etiketteki yüzdeyi girin, örneğin 10.5.`,
+      id: `Impedansi ${m[1]} % tidak masuk akal. Isi persentase di pelat nama, misalnya 10.5.`,
+    }),
+  ],
+  [
+    /^([\d.]+ kA)( peak)? is over 30 times the through-current of (\d+) A and looks like the network fault level/,
+    (m) => ({
+      vi: `${m[2] ? "Đỉnh " : ""}${m[1]} lớn hơn 30 lần dòng qua ${m[3]} A, giống mức ngắn mạch của lưới nên không dùng để kiểm tra. Hãy nhập điện áp ngắn mạch của máy biến áp.`,
+      es: `${m[1]}${m[2] ? " de cresta" : ""} supera 30 veces la corriente de paso de ${m[3]} A y parece el nivel de cortocircuito de la red, así que no se usó. Indique la impedancia del transformador.`,
+      tr: `${m[1]}${m[2] ? " tepe" : ""}, ${m[3]} A geçiş akımının 30 katını aşıyor ve şebeke kısa devre seviyesi gibi görünüyor; kontrolde kullanılmadı. Trafonun kısa devre empedansını girin.`,
+      id: `${m[1]}${m[2] ? " puncak" : ""} melebihi 30 kali arus lewat ${m[3]} A dan tampak seperti level gangguan jaringan, jadi tidak dipakai. Isi impedansi hubung singkat trafo.`,
+    }),
+  ],
   [
     /^Possible customer data error: the current is only ([\d.]+) A\. Check the capacity unit/,
     (m) => ({

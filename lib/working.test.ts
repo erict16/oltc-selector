@@ -15,6 +15,8 @@ const DUTIES: string[][] = [
   ["--kind", "auto", "--mva", "180", "--hv", "220", "--mv", "115", "--tap", "neutral", "--regulates", "hv", "--pm", "8"],
   ["--kind", "auto", "--mva", "120", "--hv", "230", "--mv", "69", "--tap", "mv-line", "--pm", "8"],
   ["--mva", "25", "--kv", "110", "--tap", "neutral", "--pm", "8", "--k", "1.2", "--basis", "rated"],
+  ["--mva", "25", "--kv", "110", "--tap", "neutral", "--pm", "8", "--zk", "10.5"],
+  ["--iu", "300", "--kv", "110", "--tap", "neutral", "--ust", "1000", "--pm", "8", "--zk", "8"],
 ];
 
 function stepsFor(argv: string[]) {
@@ -47,6 +49,14 @@ describe("计算过程 on the page (formulaSteps)", () => {
         }
       }
     }
+  });
+
+  it("works the short circuit out from the impedance and checks it against the type", () => {
+    const { steps } = stepsFor(DUTIES[8]!);
+    expect(steps.find((s) => s.id === "short")!.rhs).toEqual(["\\frac{I_{max}}{u_k}", "\\frac{145.8\\ \\mathrm{A}}{10.5\\,\\%}", "1.4\\ \\mathrm{kA}"]);
+    expect(steps.find((s) => s.id === "check")!.rows!.at(-1)!.share).toBeCloseTo(1.39 / 5);
+    // A typed current has no step above it that names I_max.
+    expect(stepsFor(DUTIES[9]!).steps.find((s) => s.id === "short")!.syms).toEqual(["I_{max}", "u_k"]);
   });
 
   it("ends each chain in the figure the card shows", () => {

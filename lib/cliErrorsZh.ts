@@ -86,6 +86,7 @@ const ROWS: Array<[RegExp, string | ((m: RegExpMatchArray) => string)]> = [
   [/^--basis applies only on the --mva path /, "--basis 只用于 --mva 容量路径（--iu 本身就是电流）"],
   [/^--basis must be lowest or rated$/, "--basis 只能是 lowest（最负分接）或 rated（额定）"],
   [/^--k applies only on the --mva path /, "--k 只用于 --mva 路径（--iu 不乘安全系数）"],
+  [/^--zk is for transformers with two separate windings/, "--zk 只用于双绕组变压器。自耦变的短路电流还和两侧系统有关，请向变压器厂要流过开关的短路电流，用 --sc-ka 给出"],
   [/^--k must be ≥ 1$/, "--k 必须不小于 1"],
   [/^--step-pct needs --mva\/--kv; give --ust on the --iu path$/, "--step-pct 需要 --mva/--kv；--iu 路径请给 --ust"],
   [/^Give --um or --earth-um, not both, when no winding voltage \(--kv\) is given$/, "没给绕组电压（--kv）时，--um 和 --earth-um 只能给一个"],

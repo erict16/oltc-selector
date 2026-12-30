@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import { formatUmKv } from "@/lib/deriveUm";
 import { displayModel, displayNote, type Naming } from "@/lib/domesticModel";
 import type { Choice } from "@/lib/formUrl";
+import { shortUse } from "@/lib/shortCircuit";
 import { useTypeNaming } from "@/lib/typeNaming";
 import {
   insuranceModel,
@@ -141,8 +142,11 @@ function selectionFor(
 
   // The stated insulation and the regulation it applies to (c1 / c2).
   const marginNeed = liveInput(form);
+  const short = sized && (sized.shortKa || sized.shortPeakKa) ? sized : null;
+  const shortShare = (r: ModelResult) => (short ? shortUse(r.seriesId, r.currentA, short) : 0);
   const hasMargin = (r: ModelResult) =>
     pickedDutyA != null &&
+    (shortShare(r) ?? 0) < 0.95 &&
     safe(() => primaryIsInsurance(r, pickedDutyA, pickedStepV, marginNeed), false);
   const firstAlts =
     result.ok && pickedDutyA != null
@@ -176,17 +180,19 @@ function selectionFor(
   const dataNotes = (all: typeof sanityWarnings) => notesFor(lang, formatDataWarnings(all, "zh"), formatDataWarnings(all, "en"));
   // Figures that cannot be true: the type rests on them, so it is not shown as having margin.
   const impossible = sanityWarnings.filter((w) => IMPOSSIBLE.has(w.code));
+  // Stated, and not checked: a network level, or a current the brochure gives no figure for.
+  const shortOpen = (r: ModelResult) => shortShare(r) === null || sanityWarnings.some((w) => w.code === "short_network_level");
   const checkPrompt = impossible.length ? t(lang, "checkData")
     : review?.status === "outside" ? tx.fail
     : noStep ? t(lang, "needMore")
-    : unresolved.length || review?.ratingUnverified || review?.regulationUnverified
-      ? [...new Set([...(review?.regulationUnverified ? [t(lang, "regulation")] : []), ...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...unresolved.map(r => r.id)])].join("/") + " " + tx.unverified
+    : unresolved.length || review?.ratingUnverified || review?.regulationUnverified || (primary && shortOpen(primary))
+      ? [...new Set([...(review?.regulationUnverified ? [t(lang, "regulation")] : []), ...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...(primary && shortOpen(primary) ? [t(lang, "kpiShort")] : []), ...unresolved.map(r => r.id)])].join("/") + " " + tx.unverified
       : undefined;
   const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => r.id))];
   const loose = !!primary && !checkPrompt && !prompt && hasMargin(primary);
   // An earth class still to confirm holds for every type alike and the card says so: the row keeps its margin.
   const roomy = new Set(alts.filter(r => {
-    if (noStep || impossible.length || !hasMargin(r)) return false;
+    if (noStep || impossible.length || !hasMargin(r) || shortOpen(r)) return false;
     const alt = reviewModel(r);
     return alt && alt.status !== "outside" && !alt.ratingUnverified && !alt.regulationUnverified && !alt.insulation.some(x => x.state === "unverified");
   }).map(r => r.model));

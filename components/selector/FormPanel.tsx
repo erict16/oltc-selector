@@ -20,6 +20,7 @@ const MVA = [10, 16, 20, 25, 31.5, 40, 50, 63, 80, 100, 120, 150, 180, 200, 240,
 const AMPS = [100, 200, 300, 350, 400, 500, 600, 800, 1000, 1200, 1500, 1600, 2000, 2400, 3000];
 const SAFETY = [1, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6, 1.7, 1.8];
 const STEPS = [0.625, 1, 1.25, 1.5, 1.78, 2, 2.5, 5];
+const IMPEDANCE = [6.5, 7.5, 8, 9.5, 10.5, 12, 12.5, 14, 16, 18];
 const SIDES = Array.from({ length: 18 }, (_, n) => n);
 
 /** The form: what a nameplate gives on top, the insulation with its sketch, then the rest of the duty. */
@@ -165,6 +166,12 @@ export function FormPanel({ lang, form, actions, sel, earthRef }: {
           {kind === "auto" && (tapPoint === "neutral" || tapPoint === "auto_junction" || onLine)
             ? choice<RegulatedSide>("autoReg", t(lang, "autoReg"), onLine ? form.autoRegLine : form.autoReg, onLine ? init.autoRegLine : init.autoReg,
               [{ value: "hv", label: t(lang, "autoRegHv") }, { value: "mv", label: t(lang, "autoRegMv") }], onLine ? actions.setAutoRegLine : actions.setAutoReg) : null}
+          {/* Optional: with it the short-circuit current is worked out and checked. An autotransformer's depends on the networks too. */}
+          {kind === "two_winding" ? (
+            <Row label={t(lang, "impedance")}>
+              <NumberMenu label={t(lang, "impedance")} value={form.zkPct} options={IMPEDANCE} unit="%" set={form.zkPct > 0} onValue={actions.setImpedance} />
+            </Row>
+          ) : null}
         </div>
       </section>
 
