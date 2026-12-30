@@ -4,7 +4,7 @@
  * short keys. Reading never throws: a value it cannot read is skipped, and a
  * form the page could not have made gives the default form back.
  */
-import { INITIAL_FORM, type FormState } from "./formState";
+import { INITIAL_FORM, type DutyPicks, type FormState } from "./formState";
 import { parseTenderLine } from "./nameplate";
 import type { ParsedTapRange } from "./tapCode";
 import { TAP_POINTS_FOR } from "./transformer";
@@ -85,6 +85,22 @@ const tapRange: Codec<ParsedTapRange | null> = {
   },
 };
 
+const CONTACT_RE = /^\d{1,5}x\d{1,5}[A-E]?$/i;
+const STRUCTURE = oneOf("auto", "combined", "compound", "cage", "drum");
+const SIZE = oneOf("auto", "A", "B", "C", "D", "DE", "E", "");
+
+const dutyPicks: Codec<DutyPicks | null> = {
+  enc: (v) => (v ? [v.preferStructure ?? "auto", v.selectorSize ?? "auto", v.octcContact ?? ""].join("_") : ""),
+  dec: (s) => {
+    if (s === "") return null;
+    const p = s.split("_");
+    if (p.length !== 3) return BAD;
+    const preferStructure = STRUCTURE.dec(p[0]!), selectorSize = SIZE.dec(p[1]!);
+    if (preferStructure === BAD || selectorSize === BAD || (p[2] && !CONTACT_RE.test(p[2]))) return BAD;
+    return { preferStructure, selectorSize, octcContact: p[2] || undefined };
+  },
+};
+
 type TopKey = Exclude<keyof FormState, "input" | "lineRead">;
 type TopSpec = { [K in TopKey]: [short: string, codec: Codec<FormState[K]>] };
 
@@ -104,6 +120,7 @@ const TOP: TopSpec = {
   mvaCustom: ["mc", bool],
   singleUnit: ["su", bool],
   safetyK: ["k", num(100)],
+  safetyKOwn: ["ko", optional(bool)],
   currentBasis: ["cb", oneOf("lowest_tap", "rated")],
   kind: ["kd", oneOf("two_winding", "auto")],
   tapPoint: ["tap", oneOf("neutral", "line_end", "winding_mid", "auto_junction", "auto_mv_line")],
@@ -121,6 +138,8 @@ const TOP: TopSpec = {
   stepStated: ["ss", optional(bool)],
   oltcRegulation: ["or", REGULATION],
   oltcRange: ["olr", tapRange],
+  octcRange: ["ocr", tapRange],
+  otherDuty: ["od", dutyPicks],
 };
 
 /** Input fields the page can change. The engine-side ones are derived on every render. */
@@ -179,12 +198,12 @@ const INPUT: InputSpec = {
   positions: ["ps", optional(num(199))],
   plusMinusSteps: ["pms", optional(num(99))],
   midPositions: ["mid", optional(oneOfNum(0, 1, 3))],
-  octcContact: ["oc", optional(text(/^\d{1,5}x\d{1,5}[A-E]?$/i))],
+  octcContact: ["oc", optional(text(CONTACT_RE))],
   octcSeries: ["os", optional(oneOf("auto", "II", "IV", "V", "VI", "VII", "VIII"))],
   // A read line with ±1…±3 holds pitch 4, 6 or 8, outside the brochure's type.
   pitch: ["pt", optional(oneOfNum(4, 6, 8, 10, 12, 14, 16, 18)) as Codec<SelectInput["pitch"]>],
-  selectorSize: ["sz", optional(oneOf("auto", "A", "B", "C", "D", "DE", "E", ""))],
-  preferStructure: ["st", optional(oneOf("auto", "combined", "compound", "cage", "drum"))],
+  selectorSize: ["sz", optional(SIZE)],
+  preferStructure: ["st", optional(STRUCTURE)],
   bilKv: ["eli", optional(num(5000))],
   pfKv: ["eac", optional(num(5000))],
   acrossTapBilKv: ["bil", optional(num(5000))],

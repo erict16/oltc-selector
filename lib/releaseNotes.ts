@@ -86,6 +86,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "特殊工况会提醒：招标行写了电炉、整流、低温或酯类油时，AI 选型插件会说明要补什么；电炉变可按实际最大电流选。",
         ] },
         { kind: "fix", items: [
+          "来回切换会丢参数：切换再切回，填过的耐压、等级、安全系数和级电压都还在。",
           "CV、SV 级电压上限偏高：±10 级最高 1320 V，±11 级最高 1200 V，以前都按 1400 V 选；线性 11、12 个位置也一样。",
           "双桥跨接笼径给小了：6 到 11 档以前推荐 B 笼，只有 2013 版样本这样写，现在改用 D 或 E 笼。",
           "CMD 的 D 级耐压偏高：调压绕组雷电冲击以前按 490 kV 选，现在按中文样本较低的 460 kV。",
@@ -771,6 +772,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Special duties — if a tender line names a furnace, rectifier, cold site or ester oil, the AI plugin says what to add; a furnace can be sized on its real maximum current.",
         ] },
         { kind: "fix", items: [
+          "Lost entries — insulation, grade, factor and step voltage survive a switch.",
           "CV and SV step voltage too high — The limit is 1320 V at ±10 steps and 1200 V at ±11, not 1400 V; the same for 11 and 12 linear positions.",
           "Double-bridging cage too small — 6 to 11 positions used to get cage B, which only the 2013 book allows. They now get D or E.",
           "CMD grade D withstand too high — impulse across the tap winding was allowed up to 490 kV; it is now 460 kV, the lower of the two books.",
@@ -1460,6 +1462,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Chế độ đặc biệt — nếu dòng mời thầu ghi lò điện, chỉnh lưu, nơi lạnh hoặc dầu ester, plugin AI nói cần bổ sung gì; máy lò điện có thể chọn theo dòng lớn nhất thực tế.",
         ] },
         { kind: "fix", items: [
+          "Mất dữ liệu đã nhập — cách điện, cấp, hệ số, điện áp cấp nay được giữ.",
           "Điện áp nấc của CV và SV quá cao — Giới hạn là 1320 V với ±10 nấc, 1200 V với ±11, không phải 1400 V; tuyến tính 11, 12 vị trí cũng vậy.",
           "Lồng nối cầu kép quá nhỏ — 6 đến 11 nấc trước đây nhận lồng B, chỉ bản 2013 cho phép. Nay dùng lồng D hoặc E.",
           "Cấp D của CMD quá cao — xung sét qua cuộn điều chỉnh trước đây cho phép tới 490 kV, nay là 460 kV theo bản thấp hơn.",
@@ -2147,6 +2150,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Servicios especiales — si la línea cita horno, rectificador, frío o aceite éster, el complemento de IA dice qué añadir; un horno puede elegirse por su corriente máxima real.",
         ] },
         { kind: "fix", items: [
+          "Datos perdidos al cambiar — aislamiento, clase, factor y tensión se guardan.",
           "Escalón de CV y SV demasiado alto — El límite es 1320 V con ±10 y 1200 V con ±11, no 1400 V; igual con 11 y 12 posiciones lineales.",
           "Jaula de doble puente pequeña — de 6 a 11 posiciones se daba la jaula B, que solo admite el catálogo de 2013. Ahora se da D o E.",
           "CMD clase D sobrevalorada — el impulso en el devanado de regulación se admitía hasta 490 kV; ahora 460 kV, el menor de ambos catálogos.",
@@ -2836,6 +2840,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Özel çalışma koşulları — ihale satırında ocak, redresör, soğuk yer veya ester yağı geçerse YZ eklentisi neyin ekleneceğini söyler; ocak trafosu gerçek azami akımla seçilebilir.",
         ] },
         { kind: "fix", items: [
+          "Kaybolan girişler — yalıtım, sınıf, katsayı ve kademe gerilimi korunur.",
           "CV ve SV kademe gerilimi yüksekti — Sınır ±10’da 1320 V, ±11’de 1200 V’tur, 1400 V değil; 11 ve 12 lineer konumda da aynı.",
           "Çift köprülü kafes küçüktü — 6–11 konum için B kafes veriliyordu, buna yalnız 2013 kataloğu izin verir. Artık D veya E verilir.",
           "CMD D sınıfı fazla yüksekti — ayar sargısı boyunca darbe 490 kV'a kadar kabul ediliyordu; artık iki katalogdan düşüğü olan 460 kV.",
@@ -3523,6 +3528,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Kondisi khusus — bila baris tender menyebut tungku, penyearah, lokasi dingin, atau minyak ester, plugin AI menyebut data yang perlu ditambah; tungku dapat dipilih dari arus maksimumnya.",
         ] },
         { kind: "fix", items: [
+          "Isian hilang saat beralih — isolasi, kelas, faktor dan tegangan tetap ada.",
           "Tegangan tingkat CV, SV terlalu tinggi — Batasnya 1320 V pada ±10 dan 1200 V pada ±11, bukan 1400 V; juga untuk 11 dan 12 posisi linear.",
           "Sangkar jembatan ganda kekecilan — 6–11 posisi dulu mendapat sangkar B, yang hanya diizinkan katalog 2013. Kini D atau E.",
           "CMD kelas D terlalu tinggi — impuls melintasi belitan regulasi dulu diizinkan hingga 490 kV, kini 460 kV, nilai terendah dari dua katalog.",

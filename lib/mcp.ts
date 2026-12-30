@@ -567,6 +567,8 @@ export function readSelectorPanel(
           ? lang === "en"
             ? "Current safety factor must be at least 1."
             : "电流安全系数须不小于 1。"
+          : sized.msgKey === "needInput"
+            ? lang === "en" ? "Enter the tapping steps (+ / −)." : "请填写调压级数（+ / −）。"
           : lang === "en"
             ? "Enter transformer power (MVA)."
             : "请填写变压器容量（MVA）。"

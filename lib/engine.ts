@@ -1523,7 +1523,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           cautionsEn.push("Only lead arrangement C, without leads, covers this duty; confirm how it is connected in the transformer.");
           cautionsZh.push("此工况只有 C 型（无引出线）的规格，请确认变压器内的接线方式。");
         }
-        if (drumRows && octcRoman(conn, contact, input.octcSeries, s.code) === "VIII") {
+        if ((s.id === "wdg" || s.id === "wlg") && octcRoman(conn, contact, input.octcSeries, s.code) === "VIII") {
           cautionsEn.push("Series-parallel drums are written 3x2 or 4x2; check the contact against the wiring diagram.");
           cautionsZh.push("串并联鼓式的触头有 3x2 和 4x2 两种写法，请按接线图核对。");
         }

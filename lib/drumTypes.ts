@@ -53,6 +53,8 @@ const PAIR: Array<Omit<DrumRow, "family" | "lead">> = [
 
 const DRUM_ROWS: DrumRow[] = [
   ...(["WDG", "WLG"] as const).flatMap((family) => PAIR.map((r) => ({ ...r, family, lead: "A" as const }))),
+  // Not drawn, but on the catalogue list: the one 4×2 above 300 A.
+  { family: "WLG", roman: "VIII", contact: "4x2", lead: "A", amps: [800, 800], ums: [40.5] },
   { family: "WDG", roman: "IV", contact: "5x5", lead: "B", amps: [250, 2000], ums: WITH_252 },
   { family: "WDG", roman: "V", contact: "6x5", lead: "B", amps: [250, 2000], ums: WITH_252 },
   { family: "WSG", roman: "IV", contact: "5x5", lead: "A", amps: [250, 1000], ums: ALL },
@@ -104,10 +106,10 @@ export function drumDrawn(model: string): boolean {
   return !!p && !!rowOf(p);
 }
 
-/** Drawn in the brochure, but in no list of types: the factory confirms it. WSG with leads A is the usual one. */
+/** Drawn in the brochure, but in no list of types: the factory confirms it. WSG with leads A is the usual one, except 5×7. */
 export function drumUnlisted(model: string): boolean {
   const p = parseTypeString(model);
-  if (!p || !rowOf(p) || (p.family === "WSG" && p.selectorSize === "A")) return false;
+  if (!p || !rowOf(p) || (p.family === "WSG" && p.selectorSize === "A" && p.tapCode !== "5x7")) return false;
   const one = `${p.family}${p.phases}-${p.currentA}/${p.umKv}-${p.tapCode}${p.selectorSize}`;
   return !(DRUM_LIST_ROWS as readonly string[]).includes(one) &&
     !LISTED[`${p.family} ${p.phases} ${p.umKv} ${p.tapCode}${p.selectorSize}`]?.includes(p.currentA);

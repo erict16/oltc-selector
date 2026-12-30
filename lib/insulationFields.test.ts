@@ -3,7 +3,7 @@ import { replacedNotes } from "../components/selector/autoFilled";
 import { selectorSizesForUm } from "./catalog";
 import { selectOltc } from "./engine";
 import { patchInput, setField } from "./formEdits";
-import { INITIAL_FORM, formSelectInput, pickKind, type FormState } from "./formState";
+import { liveInput, INITIAL_FORM, formSelectInput, pickKind, type FormState } from "./formState";
 import { earthPick, gradePick } from "./insulationPick";
 import type { ModelResult, SelectorSize } from "./types";
 
@@ -99,7 +99,9 @@ describe("a hand pick that changes the type says why", () => {
     expect(m.cautionsZh).toContain("开关设备电压 363 kV 没有 C 级选择器，已自动按 DE 级选。");
     expect(m.cautionsZh.join()).not.toContain("绝缘要求");
   });
-  it("patchInput still drops the grade for a compound construction", () => {
-    expect(patchInput(size(auto, "D"), "preferStructure", "compound").input.selectorSize).toBe("auto");
+  it("the grade does not count on a compound construction, and is there again after it", () => {
+    const compound = patchInput(size(auto, "D"), "preferStructure", "compound");
+    expect(liveInput(compound).selectorSize).toBe("auto");
+    expect(liveInput(patchInput(compound, "preferStructure", "auto")).selectorSize).toBe("D");
   });
 });

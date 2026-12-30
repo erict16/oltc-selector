@@ -236,6 +236,31 @@ describe("#171: drums the brochure draws", () => {
       expect((await select({ ...drum, phases: "III", conn, series, iu: 600, um: 12 })).errors[0]).toContain(`${series} 要用单相和两相鼓式`);
   });
 
+  it("5x7 on delta is drawn but in no list: the factory confirms it, asked for or on auto", async () => {
+    for (const structure of ["drum", undefined]) {
+      const r = await select({ octc: true, ...(structure ? { structure } : {}), phases: "III", conn: "D", series: "II", contact: "5x7A", iu: 1000, um: 126 });
+      if (!r.model) continue;
+      expect(r.model).toBe("WSGII-1000D/126-5x7A");
+      expect(r.cautions.join()).toMatch(/少见的鼓式规格/);
+    }
+    const usual = await select({ ...drum, phases: "III", conn: "D", series: "II", contact: "4x5A", iu: 800, um: 126 });
+    expect(usual.cautions.join()).not.toMatch(/少见的鼓式规格/);
+  });
+
+  it("the listed WLG VIII 4x2A at 800 A is offered on either connection, no further", async () => {
+    const viii = { ...drum, phases: "II", series: "VIII", contact: "4x2A", um: 40.5 };
+    for (const conn of ["Y", "D"]) for (const iu of [301, 800]) {
+      const r = await select({ ...viii, conn, iu });
+      expect([conn, iu, r.model]).toEqual([conn, iu, "WLGVIII-800/40.5-4x2A"]);
+      expect(r.cautions.join()).toMatch(/请按接线图核对/);
+      expect(r.cautions.join()).not.toMatch(/少见的鼓式规格/);
+    }
+    const over = await select({ ...viii, conn: "D", iu: 801 });
+    expect(over.model).toBeNull();
+    expect(over.errors[0]).toMatch(/最大 800 A，需要 801 A。此工况样本为 3x2A/);
+    expect((await select({ ...viii, conn: "D", iu: 800, um: 12 })).model).not.toBe("WLGVIII-800/12-4x2A");
+  });
+
   it("two-position wirings say so on either connection", async () => {
     for (const conn of ["Y", "D"]) for (const phases of ["I", "II"])
       expect((await select({ ...drum, phases, conn, series: "VI", iu: 600, um: 12, pos: 5 })).errors[0]).toBe("VI Y-D 转换开关只有 2 个工作位置，要求 5 个。");

@@ -285,8 +285,8 @@ describe("#178 Y-D and series-parallel switches have two positions", () => {
   };
   it.each(["VI", "VIII"] as const)("%s, then on load, then off circuit again still gives a type", (series) => {
     const again = pickOctc(toOltc(pickOctcSeries(pickOctc(INITIAL_FORM), series)));
-    expect([again.input.octcSeries, again.input.positions]).toEqual(["auto", 5]);
-    expect(typeOf(again)).toBe("WSLIV-600Y/72.5-6x5A");
+    expect([again.input.octcSeries, again.input.positions]).toEqual([series, 2]);
+    expect(typeOf(again)).toMatch(new RegExp(`^W[SD]L${series}-`));
   });
   it("the refusal names the verified voltage range and keeps the wiring", () => {
     const refused = pick({ octc: true, iu: 2100, um: 252, series: "VIII" });

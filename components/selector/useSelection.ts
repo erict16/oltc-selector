@@ -15,7 +15,7 @@ import {
   primaryIsInsurance,
   selectOltc,
 } from "@/lib/engine";
-import { formSelectInput, formSpec, isOctc, refusalKey, supportsSelectorGrade, type FormState } from "@/lib/formState";
+import { formSelectInput, formSpec, isOctc, liveInput, refusalKey, supportsSelectorGrade, type FormState } from "@/lib/formState";
 import { formatDataWarnings } from "@/lib/inputSanity";
 import { t, type Lang } from "@/lib/i18n";
 import { localizeNote, notesFor } from "@/lib/noteI18n";
@@ -140,7 +140,7 @@ function selectionFor(
   const first = result.ok ? (result.results[0] ?? null) : null;
 
   // The stated insulation and the regulation it applies to (c1 / c2).
-  const marginNeed = form.input;
+  const marginNeed = liveInput(form);
   const hasMargin = (r: ModelResult) =>
     pickedDutyA != null &&
     safe(() => primaryIsInsurance(r, pickedDutyA, pickedStepV, marginNeed), false);

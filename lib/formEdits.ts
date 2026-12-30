@@ -55,8 +55,6 @@ export function patchInput<K extends keyof SelectInput>(
   if (k === "connection" && f.voltageMode === "winding") input.umKv = 0;
   // A different construction or wiring scheme starts a new contact arrangement.
   if ((k === "preferStructure" || k === "octcSeries") && f.input[k] !== v) input.octcContact = undefined;
-  // Compound switches carry no selector grade, drums no cage size: clear it when the control hides.
-  if (k === "preferStructure" && (v === "compound" || v === "drum")) input.selectorSize = "auto";
   // The size picked here replaces the letter a stated contact came with (12x11D).
   if (k === "selectorSize" && input.octcContact) input.octcContact = input.octcContact.replace(/[a-e]$/i, "");
   return { ...f, input };
@@ -169,22 +167,25 @@ export function setTapSide(f: FormState, side: "plus" | "minus", n: number): For
 
 /**
  * The factor works on both entries. It used to send 按电流 back to 按容量
- * when an MVA was still in the form (2026-12-12 Eric, #124).
+ * when an MVA was still in the form (2026-12-12 Eric, #124). Picking the
+ * basis's own default hands it back to the program.
  */
 export function commitSafetyK(f: FormState, n: number): FormState {
-  return { ...f, safetyK: n };
+  if (n === f.safetyK) return f;
+  return { ...f, safetyK: n, safetyKOwn: n !== BASIS_DEFAULT_K[f.currentBasis] || undefined };
 }
 
 export { BASIS_DEFAULT_K };
 
 /**
  * Size on the lowest-tap or the rated current. The factor moves to the new
- * basis's default unless the user set one of their own.
+ * basis's default unless the user set one of their own (2026-12-30: ×1.2 by
+ * hand went to ×1 after a look at the rated current, where 1.2 is the default).
  */
 export function setCurrentBasis(f: FormState, basis: CurrentBasis): FormState {
   if (basis === f.currentBasis) return f;
-  const ownK = f.safetyK > 0 && f.safetyK !== BASIS_DEFAULT_K[f.currentBasis];
-  return commitSafetyK({ ...f, currentBasis: basis }, ownK ? f.safetyK : BASIS_DEFAULT_K[basis]);
+  const own = f.safetyK > 0 && (f.safetyKOwn || f.safetyK !== BASIS_DEFAULT_K[f.currentBasis]);
+  return { ...f, currentBasis: basis, safetyKOwn: own || undefined, safetyK: own ? f.safetyK : BASIS_DEFAULT_K[basis] };
 }
 
 /** 选型方式 as one choice: the capacity, or which current the user has. */
@@ -241,8 +242,6 @@ export function setMounting(from: FormState, mounting: SelectInput["mounting"]):
       ...f.input,
       mounting,
       medium: mediumFor(mounting, f.input.preferVacuum),
-      // Only in-tank combined OLTC families carry a selector grade.
-      ...(mounting !== "in_tank" ? { selectorSize: "auto" } : {}),
     },
   };
 }
