@@ -511,8 +511,8 @@ export const docs = css`
   height: auto;
 }
 
-/* A window on its own, lifted off the page: a hairline and a wide, pale shadow
-   on every side, no ground. */
+/* A window on its own, lifted off the page: a hairline and a small, pale
+   shadow, no ground. */
 .log-shot.is-bare {
   margin: 1.125rem 0 1.625rem;
   overflow: visible;
@@ -525,8 +525,8 @@ export const docs = css`
   border-radius: 10px;
   box-shadow:
     0 0 0 1px rgb(var(--shadow-rgb) / 0.08),
-    0 4px 12px rgb(var(--shadow-rgb) / 0.08),
-    0 20px 56px rgb(var(--shadow-rgb) / 0.16);
+    0 1px 3px rgb(var(--shadow-rgb) / 0.04),
+    0 8px 20px -6px rgb(var(--shadow-rgb) / 0.08);
 }
 
 .log-notes {
