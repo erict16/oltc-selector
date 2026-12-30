@@ -246,6 +246,42 @@ const RULES: Rule[] = [
     }),
   ],
   [
+    /^Possible customer data error: the current is as high as ([\d.]+) A\. Check the capacity unit/,
+    (m) => ({
+      vi: `Dòng điện lên tới ${m[1]} A. Kiểm tra đơn vị công suất (MVA hay kVA), điện áp và dòng điện.`,
+      es: `La corriente llega a ${m[1]} A. Compruebe la unidad de potencia (MVA o kVA), la tensión y la corriente.`,
+      tr: `Akım ${m[1]} A gibi yüksek bir değerde. Güç birimini (MVA mı kVA mı), gerilimi ve akımı kontrol edin.`,
+      id: `Arusnya mencapai ${m[1]} A. Periksa satuan daya (MVA atau kVA), tegangan, dan arus.`,
+    }),
+  ],
+  [
+    /^Possible customer data error: a rated voltage of ([\d.]+) kV is not plausible\./,
+    (m) => ({
+      vi: `Điện áp định mức ${m[1]} kV không hợp lý. Nhập theo kV, ví dụ 110.`,
+      es: `Una tensión nominal de ${m[1]} kV no es verosímil. Indíquela en kV, por ejemplo 110.`,
+      tr: `${m[1]} kV anma gerilimi makul değil. Değeri kV olarak girin, örneğin 110.`,
+      id: `Tegangan pengenal ${m[1]} kV tidak wajar. Isi dalam kV, misalnya 110.`,
+    }),
+  ],
+  [
+    /^Possible customer data error: a step of ([\d.]+) % is not plausible\./,
+    (m) => ({
+      vi: `Mỗi nấc ${m[1]} % không hợp lý. Nhập theo phần trăm, ví dụ 1.25.`,
+      es: `Un escalón del ${m[1]} % no es verosímil. Indíquelo en porcentaje, por ejemplo 1.25.`,
+      tr: `Kademe başına % ${m[1]} makul değil. Değeri yüzde olarak girin, örneğin 1.25.`,
+      id: `Langkah ${m[1]} % tidak wajar. Isi dalam persen, misalnya 1.25.`,
+    }),
+  ],
+  [
+    /^Possible customer data error: a current safety factor of ([\d.]+) is not plausible\./,
+    (m) => ({
+      vi: `Hệ số an toàn dòng điện ${m[1]} không hợp lý. Kiểm tra dấu thập phân, ví dụ 1.2.`,
+      es: `Un factor de seguridad de corriente de ${m[1]} no es verosímil. Compruebe el punto decimal, por ejemplo 1.2.`,
+      tr: `${m[1]} akım emniyet katsayısı makul değil. Ondalık noktayı kontrol edin, örneğin 1.2.`,
+      id: `Faktor keamanan arus ${m[1]} tidak wajar. Periksa tanda desimal, misalnya 1.2.`,
+    }),
+  ],
+  [
     /^Possible customer data error: the current is only ([\d.]+) A\. Check the capacity unit/,
     (m) => ({
       vi: `Dòng điện chỉ có ${m[1]} A. Kiểm tra đơn vị công suất (MVA hay kVA), điện áp và dòng điện.`,

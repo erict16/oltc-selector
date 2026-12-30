@@ -7,6 +7,7 @@
   - A pasted unit is converted to that of the box (`63000 kVA` is 63 MVA, `110000 V` is 110 kV). The unit of another quantity is refused. Both used to keep the bare number.
   - A withstand typed as `1,050` is refused, with the reason under the boxes. It was read as 1.05 kV and the requirement was lost.
   - A cleared or refused current asks for the current. It read as "no type fits".
+  - Figures of the wrong size give 订货数据要核对 and no margin badge: a rated voltage above 1200 kV, a step below 0.2 %, a safety factor above 5, a current above 10,000 A.
 
 ## 3.6.5 (2026-12-31)
 

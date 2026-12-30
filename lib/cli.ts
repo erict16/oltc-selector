@@ -1998,6 +1998,7 @@ function cliDataWarnings(args: CliArgs): string[] {
     plus: own(args.range?.plus, "--range"),
     minus: own(args.minus, "--minus") ?? own(args.range?.minus, "--range"),
     stepPct: own(args.stepPct, "--step-pct"),
+    k: own(args.k, "--k"),
     earthUm: own(args.earthUm, "--earth-um") ?? own(args.um, "--um"),
     ...tests,
     octc: args.octc,

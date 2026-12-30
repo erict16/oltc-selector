@@ -33,6 +33,7 @@ export function checkFormSanity(form: FormState, duty: DutyBasis) {
     plus: formPlusSteps(form),
     minus: formMinusSteps(form),
     stepPct: form.stepPercentPct > 0 ? form.stepPercentPct : undefined,
+    k: form.safetyK,
     earthUm: form.earthUm > 0 ? form.earthUm : undefined,
     ...tests,
     octc: form.input.dutyKind === "octc",
