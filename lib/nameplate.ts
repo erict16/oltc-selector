@@ -89,7 +89,7 @@ export type SpecialDuty = "furnace" | "rectifier" | "cold" | "ester";
 const SPECIAL_DUTY: [SpecialDuty, RegExp][] = [
   ["furnace", /\b(?:arc|ladle|electric|smelting|submerged)[\s-]?(?:arc[\s-]?)?furnace\b|\b(?:EAF|LRF)\b|\bfurnace\s+transformer|电炉|电弧炉|精炼炉|矿热炉|钢包炉|\bark\s+oca|\bhorno\b|\blò\s+(?:hồ\s+quang|điện)|\btungku\b/i],
   ["rectifier", /\brectif|\belectroly[sz]|\bconverter\s+transformer|\bphase[\s-]?shifting|整流|电解|移相|变流|\bredresör|\bdoğrultucu|\bchỉnh\s+lưu|\bpenyearah/i],
-  ["ester", /\bFR\s?-?3\b|\bMidel\b|\b(?:natural|synthetic|vegetable)[\s-]+(?:ester|oil)|\bester\b|天然酯|合成酯|植物油|酯油|\béster\b/i],
+  ["ester", /\bFR\s?-?3\b|\bMidel\b|\bEnvirotemp\b|\bBiotemp\b|\b(?:natural|synthetic|vegetable)[\s-]+(?:ester|oil)|\besters?\b|天然酯|合成酯|植物(?:绝缘)?油|(?<!聚)酯类|(?<!聚)酯油|(?<!\p{L})ésteres\b|(?<!\p{L})éster(?!\p{L})|(?<!\p{L})dầu\s+(?:este|thực\s+vật)(?!\p{L})|\baceite\s+vegetal\b|\bbitkisel\s+yağ|\bminyak\s+nabati\b/iu],
 ];
 
 /** Lowest temperature written with a °C, when it is below what the books allow for the oil and the air. */
@@ -100,8 +100,19 @@ function coldest(text: string): number | null {
   return low < -25 ? low : null;
 }
 
+/** What says "no" right before a word (非电炉变, not a furnace, sin éster) … */
+const DENIED_BEFORE = /(?:(?:非|不是|不属于|不含|不得?用|不采用|不使用|不要用?|没有|未使?用|未采用|(?<!有)无)\s*(?:于|作为|为)?\s*|(?<!\p{L})(?:not|non|no|nor|without|neither|sin|không(?:\s+phải)?(?:\s+dùng)?|bukan|tanpa)[\s-]+(?:(?:an?|the|any|for|in|with|of|to|be|used|filled|using|arc|electric|natural|synthetic|es|un|una|para|là|máy|biến|áp|untuk)[\s-]+)*)$/iu;
+/** … and right after it (酯类油：无, furnace: no, ester değil). 无载 and no-load are no denial. */
+const DENIED_AFTER = /^[^\s:：=,，;；。()（）]{0,6}(?:\s*(?:transformer|duty|liquid|oil|filled))?\s*(?:[:：=(（]\s*(?:否|不是|无(?![载励磁功])|(?:no|none|n\/a)(?![\p{L}\s-]*load)(?!\p{L}))|(?:is\s+|are\s+)?not\s+(?:used|required|applicable|allowed|permitted|accepted)|değil)/iu;
+
+/** Named at least once without being denied there. */
+function named(text: string, re: RegExp): boolean {
+  return [...text.matchAll(new RegExp(re.source, `${re.flags}g`))].some((m) =>
+    !DENIED_BEFORE.test(text.slice(Math.max(0, m.index - 60), m.index)) && !DENIED_AFTER.test(text.slice(m.index + m[0].length, m.index + m[0].length + 60)));
+}
+
 function specialDuties(text: string): SpecialDuty[] {
-  return [...SPECIAL_DUTY.filter(([, re]) => re.test(text)).map(([k]) => k), ...(coldest(text) != null ? (["cold"] as const) : [])];
+  return [...SPECIAL_DUTY.filter(([, re]) => named(text, re)).map(([k]) => k), ...(coldest(text) != null ? (["cold"] as const) : [])];
 }
 
 export type AssumedField =
