@@ -44,8 +44,9 @@ export const PLUGIN_HOSTS = [
     id: "dsh",
     name: "DeepSeek Harness",
     // The DSH agent installs with its own plugin_manager tool, straight from npm.
-    sayZh: `用 plugin_manager 安装 DeepSeek Harness 插件 ${DSH_PACKAGE}，装好后启用它。`,
-    sayEn: `Use plugin_manager to install the DeepSeek Harness plugin ${DSH_PACKAGE}, then enable it.`,
+    // It refuses a name that is already installed, so an older version goes first.
+    sayZh: `用 plugin_manager 安装并启用 DeepSeek Harness 插件 ${DSH_PACKAGE}；如果装过旧版，先卸载再装。`,
+    sayEn: `Use plugin_manager to install and enable the DeepSeek Harness plugin ${DSH_PACKAGE}. If an older version is installed, remove it first.`,
     manual: SETUP("dsh"),
     howZh: "或先完全退出 DeepSeek Harness，再在命令行（终端）里运行：",
     howEn: "Or quit DeepSeek Harness fully, then run this in a terminal:",

@@ -95,6 +95,9 @@ describe("oltc-mcp setup (#149)", () => {
     expect(src).toContain("装好后提醒我新开一个对话");
     expect(src).toContain("then remind me to start a new chat");
     expect(hosts).toContain("plugin_manager");
+    // plugin_manager answers already-installed when an older version is there.
+    expect(hosts).toContain("如果装过旧版，先卸载再装");
+    expect(hosts).toContain("If an older version is installed, remove it first");
   });
 
   it("installAntigravityDirect copies plugin cleanly and refuses unrelated folders", () => {
