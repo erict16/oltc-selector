@@ -1,5 +1,5 @@
 /** Last verified complete release, also used for offline builds. */
-export const fallbackAssets = { version: "3.6.3", js: 4590649, zip: 2097051 };
+export const fallbackAssets = { version: "3.6.4", js: 4698187, zip: 2122949 };
 
 export function assetNames(version: string) {
   return {
