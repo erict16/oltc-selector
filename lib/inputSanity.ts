@@ -1,4 +1,4 @@
-import { isNetworkLevel } from "./shortCircuit";
+import { isNetworkLevel, type FaultAmps } from "./shortCircuit";
 import { earthInsulationFor } from "./catalog";
 import type { WithstandArgs } from "./insulationReview";
 import type { Lang } from "./types";
@@ -23,10 +23,10 @@ export type SanityCheckInput = WithstandArgs & {
   calcRatedA?: number;
   calcMaxA?: number;
   calcStepV?: number | null;
-  /** Short-circuit rms / peak as stated (kA), and the current the switch is sized on (A). */
+  /** Short-circuit rms / peak as stated (kA), and the current it is judged on: no safety factor in it. */
   scKa?: number;
   scPeak?: number;
-  throughA?: number;
+  fault?: FaultAmps;
   /** Short-circuit impedance, %. */
   zk?: number;
 };
@@ -44,7 +44,8 @@ export type DataWarning = {
     | "earth_um_withstand_conflict"
     | "auto_ratio_unusual"
     | "short_network_level"
-    | "impedance_magnitude";
+    | "impedance_magnitude"
+    | "impedance_unused";
   zh: string;
   en: string;
 };
@@ -64,13 +65,17 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
   const out: DataWarning[] = [];
 
   // 0. The network's fault level given as the current through the switch.
-  if (inp.throughA && isNetworkLevel(inp.throughA, inp.scKa, inp.scPeak)) {
+  const auto = inp.kind === "auto";
+  const faultA = inp.fault ? (inp.fault.lowest ?? inp.fault.amps) : 0;
+  const network = faultA > 0 && isNetworkLevel(faultA, inp.scKa, inp.scPeak);
+  const byZk = !!inp.zk && !auto && !!inp.fault?.lowest;
+  if (network) {
     const ka = inp.scKa ? `${inp.scKa} kA` : `${inp.scPeak} kA peak`;
     const kaZh = inp.scKa ? `${inp.scKa} kA` : `峰值 ${inp.scPeak} kA`;
     out.push({
       code: "short_network_level",
-      zh: `短路电流 ${kaZh} 像是系统短路水平，没有用来核对，请填变压器的短路阻抗。`,
-      en: `${ka} is over 30 times the through-current of ${Math.round(inp.throughA)} A and looks like the network fault level, so it was not used. The transformer impedance limits the current through the switch: ask for the impedance.`,
+      zh: `短路电流 ${kaZh} 像是系统短路水平，${byZk ? "没有采用，已改按短路阻抗核对。" : auto ? "没有用来核对，请向变压器厂要流过开关的短路电流。" : "没有用来核对，请填变压器的短路阻抗。"}`,
+      en: `${ka} is over 30 times the through-current of ${Math.round(faultA)} A and looks like the network fault level, so it was not used. ${byZk ? "The short circuit was checked from the impedance instead." : auto ? "Ask the transformer maker for the current through the switch." : "The transformer impedance limits the current through the switch: ask for the impedance."}`,
     });
   }
 
@@ -81,6 +86,20 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
       zh: `客户数据疑误：短路阻抗 ${inp.zk}% 不合常理，请按铭牌上的百分数填写，例如 10.5。`,
       en: `Possible customer data error: an impedance of ${inp.zk} % is not plausible. Give the percentage on the nameplate, 10.5 for example.`,
     });
+  }
+
+  // An impedance that was given and did not count is named, never dropped in silence.
+  if (inp.zk) {
+    const unused = auto
+      ? { zh: "自耦变不能用短路阻抗核对短路电流，请向变压器厂要流过开关的短路电流。",
+          en: "The impedance was not used: on an autotransformer the short-circuit current also depends on the networks. Ask the transformer maker for the current through the switch." }
+      : inp.scKa && !network
+        ? { zh: "已按给出的短路电流核对，短路阻抗没有用到。", en: "The stated short-circuit current was checked; the impedance was not used." }
+        : inp.fault && !inp.fault.lowest
+          ? { zh: "只知道额定电流，短路阻抗没有用来核对，请补调压范围，或填最负分接电流。",
+              en: "The impedance was not used: only the rated current is known. Give the tapping range or the lowest-tap current." }
+          : null;
+    if (unused) out.push({ code: "impedance_unused", ...unused });
   }
 
   const amps = inp.iu ?? inp.calcRatedA;

@@ -153,7 +153,7 @@ export function ResultCard({
               {emptyNotes.map((e) => <p key={e} className="none-why">{e.replace(/(\d) (?=(?:A|k?V|[kM]VA)(?![A-Za-z]))/g, "$1\u00a0")}</p>)}
               {sel.nearby.length ? (
                 <>
-                  <h3 className="none-head">{t(lang, "changeOne")}</h3>
+                  <h3 className="none-head">{t(lang, sel.nearby.some((n) => n.contact) ? "changeMore" : "changeOne")}</h3>
                   <ul>
                     {sel.nearby.map((n) => {
                       const shown = displayModel(n.model.model, naming);

@@ -241,6 +241,8 @@ export interface Choice {
 export interface LinkFault {
   keys: string[];
   clash: boolean;
+  /** Longer than any form of ours: nothing of it was read. */
+  long?: boolean;
   form: FormState;
 }
 
@@ -253,7 +255,7 @@ const SHORTS = new Map<string, (f: FormState) => unknown>([
 /** What of a fault still stands: a value is settled once it is filled in again, a clash by any change. */
 export function openFault(fault: LinkFault | null, form: FormState): LinkFault | null {
   if (!fault) return null;
-  if (fault.clash) return JSON.stringify(form) === JSON.stringify(fault.form) ? fault : null;
+  if (fault.clash || fault.long) return JSON.stringify(form) === JSON.stringify(fault.form) ? fault : null;
   const keys = fault.keys.filter((k) => {
     const get = SHORTS.get(k);
     return get && JSON.stringify(get(form)) === JSON.stringify(get(fault.form));
@@ -284,7 +286,7 @@ export function encodeForm(f: FormState, line = "", pick: Choice | null = null, 
   const text = line.trim();
   if (f.lineRead && text && text.length <= MAX_LINE) p.set(LINE_KEY, text);
   if (pick) p.set(PICK_KEY, `${pick.first}|${pick.model}`);
-  if (fault) p.set(FAULT_KEY, [fault.clash ? "clash" : "", ...fault.keys].join("_"));
+  if (fault) p.set(FAULT_KEY, [fault.clash ? "clash" : fault.long ? "long" : "", ...fault.keys].join("_"));
   return p.toString();
 }
 
@@ -331,7 +333,9 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
   try {
     if (typeof hash !== "string") return null;
     const raw = hash.startsWith("#") ? hash.slice(1) : hash;
-    if (!raw || raw.length > MAX_HASH) return null;
+    if (!raw) return null;
+    const tooLong: DecodedForm = { ...DEFAULTS, fault: { keys: [], clash: false, long: true, form: INITIAL_FORM } };
+    if (raw.length > MAX_HASH) return strict ? null : tooLong;
     const p = new URLSearchParams(raw);
     const top: Record<string, unknown> = {};
     const input: Record<string, unknown> = {};
@@ -344,7 +348,8 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
       for (const [k, [short, codec]] of Object.entries(schema)) {
         const s = p.get(short);
         if (s == null) continue;
-        const v = codec.dec(s);
+        // Written twice with two values: neither is the one to believe.
+        const v = p.getAll(short).some((x) => x !== s) ? BAD : codec.dec(s);
         if (strict && (v === BAD || p.getAll(short).length !== 1)) return null;
         if (v === BAD) {
           unread.push(short);
@@ -360,6 +365,7 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
     const m = picked == null ? null : PICK_RE.exec(picked);
     if (strict && picked != null && (!m || p.getAll(PICK_KEY).length !== 1)) return null;
     const pick = m ? { first: m[1]!, model: m[2]! } : null;
+    if (listed[0] === "long") return tooLong;
     if (!touched && !pick && !unread.length) return null;
     let form: FormState = {
       ...INITIAL_FORM,

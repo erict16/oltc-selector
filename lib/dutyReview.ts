@@ -16,7 +16,7 @@ import { requiredCage, octcUnitPhases, fixedCageFor, normOctcContact, octcContac
 import { normalizeType, parseTypeString } from "./parseType";
 import { commercialTypeExists, openConnection } from "./typeExists";
 import { toExport } from "./domesticModel";
-import { recoveryLimitKv, shortRating, thermalLimitKa } from "./shortCircuit";
+import { recoveryLimitKv, shortRating, thermalLimitKa, withinKa } from "./shortCircuit";
 import { transformerTapsFromCode } from "./tapCode";
 import type { SelectInput, SelectorSize, Lang } from "./types";
 
@@ -48,6 +48,8 @@ const phrases = {
     "恢复电压和绕组电容",
     "原订货表上的完整型号",
     "按变磁通计算，级电压按每级平均匝数和最大磁通估算。",
+    "短路持续时间",
+    "短路电流峰值",
   ],
   en: [
     "Winding diagram and flux regulation",
@@ -60,6 +62,8 @@ const phrases = {
     "Recovery voltage and winding capacitance",
     "Verify the original type designation",
     "Step voltage assumes average turns per step at extreme flux. Verify each tap.",
+    "Short-circuit duration",
+    "Short-circuit peak current",
   ],
   vi: [
     "Sơ đồ dây và điều chỉnh từ thông",
@@ -72,6 +76,8 @@ const phrases = {
     "Điện áp phục hồi, điện dung và điện trở nối",
     "Kiểm tra mã gốc",
     "Điện áp bước ước tính theo số vòng trung bình và từ thông cực trị. Kiểm tra từng nấc.",
+    "Thời gian ngắn mạch",
+    "Dòng ngắn mạch đỉnh",
   ],
   es: [
     "Esquema y regulación de flujo",
@@ -84,6 +90,8 @@ const phrases = {
     "Tensión de recuperación, capacidad y resistencia de polarización",
     "Verificar la referencia original",
     "Estimación con espiras medias y flujo extremo. Verifique cada toma.",
+    "Duración del cortocircuito",
+    "Cresta de la corriente de cortocircuito",
   ],
   tr: [
     "Sargı şeması ve akı ayarı",
@@ -96,6 +104,8 @@ const phrases = {
     "Toparlanma gerilimi, kapasitans ve direnç",
     "Özgün kodu doğrulayın",
     "Ortalama sarım ve uç akı ile hesaplandı. Her kademeyi doğrulayın.",
+    "Kısa devre süresi",
+    "Kısa devre tepe akımı",
   ],
   id: [
     "Diagram belitan dan pengaturan fluks",
@@ -108,6 +118,8 @@ const phrases = {
     "Tegangan pemulihan, kapasitansi dan resistor pengikat",
     "Periksa kode asli",
     "Estimasi memakai lilitan rata-rata dan fluks ekstrem. Periksa tiap posisi.",
+    "Durasi hubung singkat",
+    "Arus puncak hubung singkat",
   ],
 };
 
@@ -179,6 +191,9 @@ const purposes: Record<Lang, string[]> = {
     "Memastikan tipe yang dipesan",
   ],
 };
+
+/** For reading; the pass beside it is taken on the exact figures. */
+const ka4 = (n: number) => Math.round(n * 1e4) / 1e4;
 
 export function reviewDuty(
   i: SelectInput,
@@ -258,7 +273,7 @@ export function reviewDuty(
     for (const [key, required, limit] of [
       ["shortKa", i.shortKa, thermalLimitKa(short, i.shortS)],
       ["shortPeakKa", i.shortPeakKa, short.peakKa],
-    ] as const) if (required) checks.push({ key, required, limit, pass: required <= limit });
+    ] as const) if (required) checks.push({ key, required: ka4(required), limit: ka4(limit), pass: withinKa(required, limit) });
   }
   const limits: Limits = { earth: earth ? { li: earth.bil, pf: earth.pf } : null };
   limits.a1 = octc ? null : a1Withstand(s.id, p.currentA);
@@ -347,7 +362,17 @@ export function reviewDuty(
         : missing.size || unchecked.length
           ? "conditional"
           : "screened";
-  const ids = [...missing, ...(short && i.shortKa ? [] : [6]), ...(octc ? [] : [7])];
+  // Each part of the short circuit on its own: a stated rms leaves its time and its peak open.
+  const from = i.shortFrom;
+  const shortCircuit = !short || (!i.shortKa && !i.shortPeakKa) ? null : {
+    current: !i.shortKa ? "not_checked" : from ? "from_impedance" : "stated",
+    duration: !i.shortKa ? "not_checked" : (from ? from.timeStated : i.shortS) ? "stated" : "assumed",
+    peak: !i.shortPeakKa ? "not_checked" : from && !from.peakStated ? "estimated" : "stated",
+  };
+  const openShort = shortCircuit?.current === "stated"
+    ? [...(shortCircuit.duration === "assumed" ? [10] : []), ...(shortCircuit.peak === "not_checked" ? [11] : [])]
+    : shortCircuit?.current === "from_impedance" ? [] : [6];
+  const ids = [...missing, ...openShort, ...(octc ? [] : [7])];
   return {
     status,
     checks,
@@ -355,6 +380,7 @@ export function reviewDuty(
     internal,
     nearLimit,
     /** The type's own figures: 3 s and peak withstand, and the recovery voltage above which a tie-in resistor is needed. */
+    ...(shortCircuit ? { shortCircuit } : {}),
     withstand: { shortCircuit: short, recoveryLimitKv: octc ? null : recoveryLimitKv(s.id) },
     reference,
     /** No brochure gives this current's step voltage and kVA. */
@@ -374,7 +400,7 @@ export function reviewDuty(
         es: "Verificar el aislamiento interno",
         tr: "İç yalıtım dayanımını kontrol eder",
         id: "Periksa ketahanan isolasi internal",
-      })[lang] : purposes[lang][n],
+      })[lang] : purposes[lang][n > 9 ? 6 : n],
     })),
     pending: [...ids.map((n) => phrases[lang][n]),
       ...unchecked.map(r => `${r.id} ${r.test} ${r.required} kV`),

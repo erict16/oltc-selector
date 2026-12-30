@@ -1,4 +1,4 @@
-import { coversShort, shortRating } from "./shortCircuit";
+import { coversShort, kaPair, shortRating, thermalLimitKa, withinKa } from "./shortCircuit";
 import { factoryReviewNote } from "./factoryReview";
 import { drumContactFor, drumDrawn, drumRefusal, drumSeriesFor } from "./drumTypes";
 import { candidateGrade, distancesText, earthExcess, familyEarthCoveringUms, gradeCautions,
@@ -1919,8 +1919,10 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
         .sort((a, b) => (b.k?.thermal3sKa ?? 0) - (a.k?.thermal3sKa ?? 0))[0];
       if (near?.k) {
         const { r, k } = near;
-        const need = [input.shortKa && `${input.shortKa} kA`, input.shortPeakKa && `${input.shortPeakKa} kA peak`].filter(Boolean).join(", ");
-        const needZh = [input.shortKa && `${input.shortKa} kA`, input.shortPeakKa && `峰值 ${input.shortPeakKa} kA`].filter(Boolean).join("、");
+        const rms = input.shortKa && kaPair(input.shortKa, thermalLimitKa(k, input.shortS))[0];
+        const peak = input.shortPeakKa && kaPair(input.shortPeakKa, k.peakKa)[0];
+        const need = [rms && `${rms} kA`, peak && `${peak} kA peak`].filter(Boolean).join(", ");
+        const needZh = [rms && `${rms} kA`, peak && `峰值 ${peak} kA`].filter(Boolean).join("、");
         return { ok: false, results: [],
           errorsEn: [`No type for this duty withstands ${need} through the switch${input.shortS ? ` for ${input.shortS} s` : ""}. ${r.seriesCode} ${r.currentA} A, for example, takes ${k.thermal3sKa} kA for 3 s and ${k.peakKa} kA peak. ${input.shortFrom ? `It comes from the impedance of ${input.shortFrom.zkPct} %: check that.` : "Check that the figure is the current through the switch, not the network fault level."}`],
           errorsZh: [`没有型号能承受流过开关的短路电流 ${needZh}${input.shortS ? `（${input.shortS} 秒）` : ""}。例如 ${r.seriesCode} ${r.currentA} A 为 3 秒 ${k.thermal3sKa} kA、峰值 ${k.peakKa} kA。${input.shortFrom ? `这是按短路阻抗 ${input.shortFrom.zkPct}% 算的，请核对阻抗。` : "请核对该值是流过开关的电流，不是系统短路水平。"}`] };
@@ -2033,8 +2035,15 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
     const was = withoutShort(input).results[0];
     const k = was && shortRating(was.seriesId, was.currentA);
     if (k && was.model !== final[0]!.model) {
-      final[0]!.cautionsEn.push(`The short-circuit current changed the type from ${was.model}, which withstands ${k.thermal3sKa} kA for 3 s and ${k.peakKa} kA peak.`);
-      final[0]!.cautionsZh.push(`因短路电流，已由 ${was.model} 改选此型号（原来 3 秒 ${k.thermal3sKa} kA、峰值 ${k.peakKa} kA）。`);
+      // The figure that is too much, against the one it passes: read together they say why.
+      const thermal = thermalLimitKa(k, input.shortS);
+      const rms = input.shortKa && !withinKa(input.shortKa, thermal);
+      const over = rms ? kaPair(input.shortKa!, thermal)
+        : input.shortPeakKa && !withinKa(input.shortPeakKa, k.peakKa) ? kaPair(input.shortPeakKa, k.peakKa) : null;
+      if (over) {
+        final[0]!.cautionsEn.push(`The short-circuit ${rms ? "current" : "peak"} of ${over[0]} kA is above the ${over[1]} kA of ${was.model}, so this type was taken instead.`);
+        final[0]!.cautionsZh.push(`短路电流${rms ? "" : "峰值"} ${over[0]} kA 超过 ${was.model} 的 ${over[1]} kA，已改选此型号。`);
+      }
     }
   }
   return {

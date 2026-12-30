@@ -3,6 +3,7 @@
  * books print them. A current a book does not list has no entry: it is never
  * filled from the next one.
  */
+import type { DutyBasis } from "./transformer";
 import type { SelectInput } from "./types";
 
 /** Thermal current for 3 s and dynamic peak, kA. */
@@ -44,7 +45,21 @@ export const recoveryLimitKv = (seriesId: string): number | null => RECOVERY[ser
 
 /** Above 3 s the same heat allows less: Ix²·tx = Ik²·tk. Below 3 s the tested current stays the limit. */
 export function thermalLimitKa(r: ShortRating, seconds?: number): number {
-  return Math.round(r.thermal3sKa * Math.sqrt(3 / Math.max(seconds ?? 3, 3)) * 100) / 100;
+  return r.thermal3sKa * Math.sqrt(3 / Math.max(seconds ?? 3, 3));
+}
+
+/** Exact: a withstand has no rounding allowance, only what a division leaves in the last binary digits. */
+export const withinKa = (need: number, limit: number): boolean => need <= limit * (1 + 1e-9);
+
+/**
+ * A current and its limit to read side by side. Rounded only here, and with more
+ * digits where rounding would hide that the limit is passed (5.002 against 5).
+ */
+export function kaPair(need: number, limit: number | null, digits = 2): [string, string | null] {
+  const text = (x: number, d: number) => String(Number(x.toFixed(d)));
+  let d = digits;
+  if (limit != null && !withinKa(need, limit)) while (d < 6 && Number(text(need, d)) <= Number(text(limit, d))) d++;
+  return [text(need, d), limit == null ? null : text(limit, d)];
 }
 
 type Need = Pick<SelectInput, "shortKa" | "shortS" | "shortPeakKa">;
@@ -60,33 +75,57 @@ export function coversShort(seriesId: string, currentA: number, need: Need): boo
     const under = Math.max(0, ...Object.keys(RATINGS[seriesId] ?? {}).map(Number).filter((a) => a < currentA));
     return !under || coversShort(seriesId, under, need);
   }
-  return (need.shortKa ?? 0) <= thermalLimitKa(r, need.shortS) && (need.shortPeakKa ?? 0) <= r.peakKa;
+  return withinKa(need.shortKa ?? 0, thermalLimitKa(r, need.shortS)) && withinKa(need.shortPeakKa ?? 0, r.peakKa);
+}
+
+/** The current a fault is judged on, without the safety factor. `lowest` is null when only the rated one is known. */
+export interface FaultAmps {
+  amps: number;
+  lowest: number | null;
+  raised?: { ratedA: number; steps: number; fraction: number };
 }
 
 /**
- * What a transformer lets through its tap winding when the other side is
- * shorted: I / z, with the network taken as infinitely strong, so never too low.
- * Two separate windings only (IEC 60076-5, 3.2.2 and 4.1.2); an autotransformer
- * needs the networks on both sides. 2 s is that standard's time, 2.5 the peak
- * the tap changer is tested at.
+ * From the capacity the lowest-tap current is worked out. A typed rated current
+ * is raised to it over the range, I / (1 − n·δ): the fault is largest there, and
+ * the same transformer must give the same type from its MVA and its current.
  */
-export function shortFromImpedance(amps: number, zkPct: number): Need {
-  const ka = Math.round(amps / zkPct * 10) / 100;
-  return { shortKa: ka, shortS: 2, shortPeakKa: Math.round(ka * 250) / 100 };
+export function faultAmps(d: DutyBasis | null, typed?: { amps: number; rated: boolean }): FaultAmps {
+  if (!typed) return { amps: d?.maxA ?? 0, lowest: d && d.maxA > 0 ? d.maxA : null };
+  const { amps, rated } = typed;
+  if (!rated) return { amps, lowest: amps };
+  const steps = d?.calc?.minusSteps ?? 0;
+  const fraction = d?.stepV && d.calc && d.calc.stepBaseV > 0 ? d.stepV / d.calc.stepBaseV : 0;
+  if (!steps || !(fraction > 0) || steps * fraction >= 1) return { amps, lowest: null };
+  return { amps, lowest: amps / (1 - steps * fraction), raised: { ratedA: amps, steps, fraction } };
 }
 
 type Stated = Need & { zkPct?: number };
 /**
- * The short circuit to size on: the stated current through the switch, else the
- * one the impedance gives. A network fault level says nothing of the switch: it
- * is asked about, never sized on.
+ * The short circuit to size on. The maker's current through the switch comes
+ * first; without it, the one the impedance gives, I / z, with the network taken
+ * as infinitely strong, so never too low. Two separate windings only (IEC
+ * 60076-5, 3.2.2 and 4.1.2); an autotransformer needs the networks on both
+ * sides. 2 s is that standard's time, 2.5 the peak the tap changer is tested
+ * at. A stated peak alone leaves the heating open: the impedance fills it, and
+ * the larger peak counts. A network fault level says nothing of the switch: it
+ * is asked about, never sized on, and never stands in the way of the impedance.
  */
-export function shortNeed(s: Stated, throughA: number, maxA: number): Need & Pick<SelectInput, "shortFrom"> {
-  if (s.shortKa || s.shortPeakKa) {
-    return isNetworkLevel(throughA, s.shortKa, s.shortPeakKa) ? {} : { shortKa: s.shortKa, shortS: s.shortS, shortPeakKa: s.shortPeakKa };
+export function shortNeed(s: Stated, at: FaultAmps): Need & Pick<SelectInput, "shortFrom"> {
+  const network = isNetworkLevel(at.lowest ?? at.amps, s.shortKa, s.shortPeakKa);
+  if (s.shortKa && !network) return { shortKa: s.shortKa, shortS: s.shortS, shortPeakKa: s.shortPeakKa };
+  const peak = network ? 0 : s.shortPeakKa ?? 0;
+  if (s.zkPct && at.lowest) {
+    const ka = at.lowest / s.zkPct / 10;
+    return {
+      shortKa: ka, shortS: s.shortS || 2, shortPeakKa: Math.max(ka * 2.5, peak),
+      shortFrom: {
+        zkPct: s.zkPct, amps: at.lowest,
+        ...(at.raised ? { raised: at.raised } : {}), ...(s.shortS ? { timeStated: true } : {}), ...(peak > ka * 2.5 ? { peakStated: true } : {}),
+      },
+    };
   }
-  if (!s.zkPct || !(maxA > 0)) return {};
-  return { ...shortFromImpedance(maxA, s.zkPct), shortFrom: { zkPct: s.zkPct, amps: maxA } };
+  return peak ? { shortPeakKa: peak } : {};
 }
 
 /** Share of the switch's own withstand the short circuit takes; null when either is unknown. */
@@ -98,8 +137,8 @@ export function shortUse(seriesId: string, currentA: number, need: Need): number
 
 /**
  * The network's fault level (31.5, 40, 63 kA) in place of the current the
- * transformer lets through, In / Zk. More than 30 times the through-current
- * would need an impedance under 3.3 %.
+ * transformer lets through, In / Zk. More than 30 times the current itself,
+ * safety factor left out, would need an impedance under 3.3 %.
  */
 export function isNetworkLevel(currentA: number, ka?: number, peakKa?: number): boolean {
   return Math.max(ka ?? 0, (peakKa ?? 0) / 2.5) * 1000 > 30 * currentA;

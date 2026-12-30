@@ -12,7 +12,7 @@ import { earthRequirement } from "./insulationRules";
  */
 import { DEFAULT_WINDING_RATED_KV } from "./deriveUm";
 import { conflictingDuty, conflictNote } from "./transformer";
-import { shortNeed } from "./shortCircuit";
+import { faultAmps, shortNeed } from "./shortCircuit";
 import {
   geometryForRange,
   lineMinusSteps,
@@ -388,18 +388,22 @@ export function formSelectInput(f: FormState): FormSizing {
   };
   // The impedance row is hidden for an autotransformer, and does not count there.
   const { shortKa, shortS, shortPeakKa } = input;
-  const short = (amps: number, maxA: number) => ({
+  const short = {
     shortKa: undefined, shortS: undefined, shortPeakKa: undefined,
-    ...shortNeed({ shortKa, shortS, shortPeakKa, zkPct: f.kind === "two_winding" ? f.zkPct : 0 }, amps, maxA),
-  });
+    ...shortNeed({ shortKa, shortS, shortPeakKa, zkPct: f.kind === "two_winding" ? f.zkPct : 0 }, formFaultAmps(f, d)),
+  };
   if (f.currentMode === "capacity") {
     if (!(d.dutyA > 0)) return { ok: false, msgKey: "needMva" };
-    return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: d.dutyA, ...short(d.dutyA, d.maxA) }), duty: d };
+    return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: d.dutyA, ...short }), duty: d };
   }
   // A typed current is rated or lowest-tap, times the factor (#124).
   const a = typedDutyA(f.input.throughCurrentA, f.currentBasis, f.safetyK);
-  return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: a, ...short(a, f.input.throughCurrentA) }), duty: d };
+  return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: a, ...short }), duty: d };
 }
+
+/** What the form's short circuit is judged on: the same current for the type and for the data check. */
+export const formFaultAmps = (f: FormState, d: DutyBasis) =>
+  faultAmps(d, f.currentMode === "capacity" ? undefined : { amps: f.input.throughCurrentA, rated: f.currentBasis === "rated" });
 
 /**
  * What the card says when the page sends nothing. 工况未填全 only while a value

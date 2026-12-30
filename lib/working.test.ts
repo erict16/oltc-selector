@@ -2,6 +2,7 @@ import { chain, tex } from "./workingMath";
 import { describe, expect, it } from "vitest";
 import { cliDuty, cliToSelectInput, parseCliArgs } from "./cli";
 import { selectOltc } from "./engine";
+import { INITIAL_FORM, formSelectInput, pickOctc } from "./formState";
 import { LANG_OPTIONS } from "./i18n";
 import { WORKING_WORDS, stepName } from "./i18nWorking";
 import { formulaLines, formulaSteps, webFormulaSteps } from "./working";
@@ -53,10 +54,24 @@ describe("计算过程 on the page (formulaSteps)", () => {
 
   it("works the short circuit out from the impedance and checks it against the type", () => {
     const { steps } = stepsFor(DUTIES[8]!);
-    expect(steps.find((s) => s.id === "short")!.rhs).toEqual(["\\frac{I_{max}}{u_k}", "\\frac{145.8\\ \\mathrm{A}}{10.5\\,\\%}", "1.4\\ \\mathrm{kA}"]);
-    expect(steps.find((s) => s.id === "check")!.rows!.at(-1)!.share).toBeCloseTo(1.39 / 5);
+    expect(steps.find((s) => s.id === "short")!.rhs).toEqual(["\\frac{I_{max}}{u_k}", "\\frac{145.8\\ \\mathrm{A}}{10.5\\,\\%}", "1.39\\ \\mathrm{kA}"]);
+    expect(steps.find((s) => s.id === "short_peak")!.rhs!.at(-1)).toBe("3.47\\ \\mathrm{kA}");
+    expect(steps.find((s) => s.id === "check")!.rows!.slice(-2).map((r) => r.share)).toEqual([expect.closeTo(1.3885 / 5, 3), expect.closeTo(1.3885 / 5, 3)]);
     // A typed current has no step above it that names I_max.
     expect(stepsFor(DUTIES[9]!).steps.find((s) => s.id === "short")!.syms).toEqual(["I_{max}", "u_k"]);
+  });
+
+  it("raises a typed rated current to the lowest tap, and leaves the steps out off circuit", () => {
+    const rated = formSelectInput({ ...INITIAL_FORM, currentMode: "current", currentBasis: "rated", safetyK: 1, zkPct: 7, input: { ...INITIAL_FORM.input, throughCurrentA: 524.9 } });
+    if (!rated.ok) throw new Error("not sized");
+    const steps = formulaSteps(rated.duty, rated.input, selectOltc(rated.input).results[0]!);
+    expect(steps.find((s) => s.id === "lowest")!.rhs).toEqual(["\\frac{I_N}{1 - n\\,\\delta}", "\\frac{524.9\\ \\mathrm{A}}{1 - 8 \\times 1.25\\,\\%}", "583.2\\ \\mathrm{A}"]);
+    expect(steps.find((s) => s.id === "short")!.rhs!.at(-1)).toBe("8.33\\ \\mathrm{kA}");
+    const octc = formSelectInput(pickOctc({ ...INITIAL_FORM, zkPct: 10.5 }));
+    if (!octc.ok) throw new Error("not sized");
+    const off = formulaSteps(octc.duty, octc.input, selectOltc(octc.input).results[0]!);
+    expect(off.map((s) => s.id).filter((id) => id.startsWith("step") || id === "psin")).toEqual([]);
+    expect(off.find((s) => s.id === "check")!.rows!.map((r) => r.left.split(" ")[0])).toEqual(["I", "I_k", "i_p"]);
   });
 
   it("ends each chain in the figure the card shows", () => {

@@ -1,5 +1,6 @@
-import { shortNeed } from "./shortCircuit";
-import { applicable, distances, statedWithstands, type WithstandArgs } from "./insulationReview";
+import { faultAmps, shortNeed } from "./shortCircuit";
+import { checkInputSanity, formatDataWarnings } from "./inputSanity";
+import { applicable, distances, statedWithstands, withstandFields, type WithstandArgs } from "./insulationReview";
 import { earthRequirement } from "./insulationRules";
 import { cliErrorLines } from "./cliErrorsZh";
 import { APP_VERSION } from "./appVersion";
@@ -1214,7 +1215,7 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
   if (args.osImax != null && args.mva == null) {
     throw new CliError("--os-imax needs --mva/--kv; on the --iu path give the current as --iu");
   }
-  if (args.scS != null && args.scKa == null) {
+  if (args.scS != null && args.scKa == null && args.zk == null) {
     throw new CliError("--sc-s is the duration of --sc-ka: give the current too");
   }
   if (args.zk != null && args.kind === "auto") {
@@ -1261,6 +1262,11 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     throw new CliError("Need --um, or --mva/--kv so Um can be derived");
   }
 
+  const fault = cliFaultAmps(args, duty);
+  if (args.zk != null && args.scKa == null && fault.lowest == null) {
+    throw new CliError("--zk needs the lowest-tap current: give that as --iu, or --kv and --ust beside the rated current");
+  }
+
   const input: SelectInput = {
     mounting: args.mount,
     medium,
@@ -1285,7 +1291,7 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     regulation: args.octc ? "linear" : args.reg,
     selectorSize: args.grade ?? "auto",
     ...statedWithstands(args),
-    ...shortNeed({ shortKa: args.scKa, shortS: args.scS, shortPeakKa: args.scPeak, zkPct: args.zk }, iu, args.mva != null && duty?.ok ? duty.maxA : args.iu ?? 0),
+    ...shortNeed({ shortKa: args.scKa, shortS: args.scS, shortPeakKa: args.scPeak, zkPct: args.zk }, fault),
     preferStructure: args.structure,
     mdu: "none",
   };
@@ -1878,6 +1884,7 @@ export function formatCliText(input: SelectInput, args?: CliArgs): string {
   ];
   const duty = args ? cliDuty(args) : null;
   const note = en ? "Note: " : "注意：";
+  for (const w of args ? cliDataWarnings(args) : []) lines.push(`${note}${w}`);
   if (duty?.ok) lines.push(en ? `Basis: ${basisLineEn(duty)}` : `依据：${basisLineZh(duty)}`);
   for (const c of en ? primary.cautionsEn : primary.cautionsZh) lines.push(`${note}${nn(c)}`);
   for (const c of duty ? dutyCautions(duty, primary.umKv)[en ? "en" : "zh"] : []) lines.push(`${note}${nn(c)}`);
@@ -1938,6 +1945,52 @@ export function altCautions(
   return list.length ? { altCautions: list } : {};
 }
 
+const ka4 = (n?: number) => (n ? Number(n.toFixed(4)) : null);
+
+/** As the page's: a typed rated current rises over the range only where the step voltage was given with it. */
+const cliFaultAmps = (args: CliArgs, duty: DutyBasis | null) =>
+  faultAmps(duty?.ok && (args.mva != null || (args.ust ?? 0) > 0) ? duty : null,
+    args.mva != null ? undefined : { amps: args.iu ?? 0, rated: args.basis === "rated" });
+
+/** What looks wrong in the customer's own figures: the same check the page runs, on the flags as typed. */
+function cliDataWarnings(args: CliArgs): string[] {
+  let duty: DutyBasis | null = null;
+  try {
+    duty = earthOutOfRange(args) ? null : cliDuty(args);
+  } catch {
+    /* the error itself says what is missing */
+  }
+  const own = <T,>(v: T, ...flags: string[]): T | undefined => (flags.some((f) => args.typed?.has(f)) ? v : undefined);
+  const d = duty?.ok ? duty : null;
+  const tests: WithstandArgs = {};
+  for (const { arg } of withstandFields) tests[arg] = args[arg];
+  return formatDataWarnings(checkInputSanity({
+    kind: args.kind === "auto" ? "auto" : "two_winding",
+    mva: own(args.mva, "--mva"),
+    hv: own(args.hv, "--hv"),
+    mv: own(args.mv, "--mv"),
+    kv: own(args.kv, "--kv"),
+    iu: args.iu,
+    osImax: args.osImax,
+    ust: own(args.ust, "--ust"),
+    pm: own(args.pm, "--pm"),
+    plus: own(args.range?.plus, "--range"),
+    minus: own(args.minus, "--minus") ?? own(args.range?.minus, "--range"),
+    stepPct: own(args.stepPct, "--step-pct"),
+    earthUm: own(args.earthUm, "--earth-um") ?? own(args.um, "--um"),
+    ...tests,
+    octc: args.octc,
+    calcRatedA: d?.ratedA || undefined,
+    calcMaxA: d?.maxA || undefined,
+    calcStepV: d?.stepV,
+    scKa: args.scKa,
+    scPeak: args.scPeak,
+    // On an autotransformer the flag itself is refused.
+    zk: args.kind === "auto" ? undefined : args.zk,
+    fault: cliFaultAmps(args, duty),
+  }), args.lang === "en" ? "en" : "zh");
+}
+
 export function formatCliJson(input: SelectInput, args?: CliArgs): string {
   const out = selectUnlessHeld(input, args);
   const primary = out.results[0] ?? null;
@@ -1974,6 +2027,7 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
     })(),
     alts: alts.map((r) => nm(r.model)),
     ...altCautions(alts, primary, en, nm, nn),
+    ...(args && cliDataWarnings(args).length ? { dataWarnings: cliDataWarnings(args) } : {}),
     cautions: (en
       ? [...(primary?.cautionsEn ?? []), ...(dutyJ ? dutyCautions(dutyJ, primary?.umKv).en : []), ...(stepNote ? [stepNote.en] : []), ...cliNotes(args, input, primary?.umKv ?? null, true, primary?.cautionsEn)]
       : [...(primary?.cautionsZh ?? []), ...(dutyJ ? dutyCautions(dutyJ, primary?.umKv).zh : []), ...(stepNote ? [stepNote.zh] : []), ...cliNotes(args, input, primary?.umKv ?? null, false, primary?.cautionsZh)]
@@ -1991,6 +2045,10 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
       positions: input.positions ?? null,
       mounting: input.mounting,
       medium: input.medium,
+      // The short circuit it was sized on, and where that came from.
+      ...(input.shortKa || input.shortPeakKa
+        ? { shortCircuit: { kA: ka4(input.shortKa), seconds: input.shortS ?? null, peakKa: ka4(input.shortPeakKa), impedancePct: input.shortFrom?.zkPct ?? null } }
+        : {}),
     },
     line: args?.line
       ? {
@@ -2093,8 +2151,9 @@ export function runCli(
   const langArg = langAt < 0 ? undefined : argv[langAt]!.includes("=") ? argv[langAt]!.split("=")[1] : argv[langAt + 1];
   const envLang = typeof process !== "undefined" ? process.env?.OLTC_LANG : undefined;
   const lang: "en" | "zh" = (langArg ?? envLang ?? "zh").toLowerCase() === "en" ? "en" : "zh";
+  let args: CliArgs | undefined;
   try {
-    const args = parseCliArgs(argv);
+    args = parseCliArgs(argv);
     if (args.version) {
       io.stdout(
         wantsJson
@@ -2118,7 +2177,8 @@ export function runCli(
     // 2026-11-13: under --json an error is JSON too, so a caller never parses
     // prose. 2026-11-14: and nothing goes to stderr then, as when no type fits.
     if (wantsJson) {
-      io.stdout(JSON.stringify({ ok: false, version: APP_VERSION, model: null, errors: lines }, null, 2) + "\n");
+      const dataWarnings = args ? cliDataWarnings(args) : [];
+      io.stdout(JSON.stringify({ ok: false, version: APP_VERSION, model: null, ...(dataWarnings.length ? { dataWarnings } : {}), errors: lines }, null, 2) + "\n");
       return 1;
     }
     io.stderr(lines.join("\n") + "\n");

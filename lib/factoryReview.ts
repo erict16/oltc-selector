@@ -1,7 +1,7 @@
 import { cageCoverage, isOctcSeries } from "./octcRules";
 import { parseTypeString } from "./parseType";
 import { SERIES } from "./catalog";
-import { shortRating } from "./shortCircuit";
+import { kaPair, shortRating } from "./shortCircuit";
 import { drumUnlisted } from "./drumTypes";
 import type { SelectInput, SeriesDef } from "./types";
 
@@ -74,7 +74,7 @@ export function factoryReview(s: SeriesDef, u: Unit, d: Duty = {}): [string, str
     const t = d.shortS ?? 3;
     const r = shortRating(s.id, u.currentA);
     if (r && d.shortKa > r.thermal3sKa * Math.sqrt(2 / Math.max(t, 2)))
-      out.push([`${s.code} ${d.shortKa} kA / ${t} s`, `${s.code} 短路 ${d.shortKa} kA / ${t} s`]);
+      out.push([`${s.code} ${kaPair(d.shortKa, null)[0]} kA / ${t} s`, `${s.code} 短路 ${kaPair(d.shortKa, null)[0]} kA / ${t} s`]);
   }
   if (!isOctcSeries(s)) {
     if (u.size === "DE" || u.size === "E") out.push([`selector grade ${u.size}`, `分接选择器 ${u.size} 级`]);

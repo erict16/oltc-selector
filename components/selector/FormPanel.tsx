@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode, type Ref } from "react";
 import { STEP_VOLTAGE_MENU } from "@/lib/catalog";
 import { WINDING_RATED_KV } from "@/lib/deriveUm";
 import { INITIAL_FORM, OCTC_PRESET, isOctc as formIsOctc, type FormState } from "@/lib/formState";
+import type { LinkFault } from "@/lib/formUrl";
 import { currentLabel, octcWiring, t, type Lang } from "@/lib/i18n";
 import { parseTypeString } from "@/lib/parseType";
 import { BASIS_DEFAULT_K } from "@/lib/safetyK";
@@ -20,12 +21,13 @@ const MVA = [10, 16, 20, 25, 31.5, 40, 50, 63, 80, 100, 120, 150, 180, 200, 240,
 const AMPS = [100, 200, 300, 350, 400, 500, 600, 800, 1000, 1200, 1500, 1600, 2000, 2400, 3000];
 const SAFETY = [1, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6, 1.7, 1.8];
 const STEPS = [0.625, 1, 1.25, 1.5, 1.78, 2, 2.5, 5];
+const SHORT_KEYS = ["zk", "ska", "sks", "skp"];
 const IMPEDANCE = [6.5, 7.5, 8, 9.5, 10.5, 12, 12.5, 14, 16, 18];
 const SIDES = Array.from({ length: 18 }, (_, n) => n);
 
 /** The form: what a nameplate gives on top, the insulation with its sketch, then the rest of the duty. */
-export function FormPanel({ lang, form, actions, sel, earthRef }: {
-  lang: Lang; form: FormState; actions: FormActions; sel: Selection; earthRef: Ref<() => void>;
+export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
+  lang: Lang; form: FormState; actions: FormActions; sel: Selection; earthRef: Ref<() => void>; fault: LinkFault | null;
 }) {
   const { input, pm, kind, tapPoint, winding } = form;
   const init = INITIAL_FORM;
@@ -40,6 +42,7 @@ export function FormPanel({ lang, form, actions, sel, earthRef }: {
   const stepsSet = set("pm", octc ? form.tapPlus !== OCTC_PRESET.steps || form.tapMinus !== OCTC_PRESET.steps : form.pm !== init.pm);
   const did = (key: string, act: () => void) => { setTouched((s) => new Set(s).add(key)); act(); };
 
+  const short = form.zkPct > 0 || !!input.shortKa || !!input.shortPeakKa || !!fault?.keys.some((k) => SHORT_KEYS.includes(k));
   const byCapacity = form.currentMode === "capacity";
   const kv = (key: "hvKv" | "mvKv" | "windingRatedKv", label: string, onKv: (n: number) => void) => (
     <Row label={label}>
@@ -166,10 +169,10 @@ export function FormPanel({ lang, form, actions, sel, earthRef }: {
           {kind === "auto" && (tapPoint === "neutral" || tapPoint === "auto_junction" || onLine)
             ? choice<RegulatedSide>("autoReg", t(lang, "autoReg"), onLine ? form.autoRegLine : form.autoReg, onLine ? init.autoRegLine : init.autoReg,
               [{ value: "hv", label: t(lang, "autoRegHv") }, { value: "mv", label: t(lang, "autoRegMv") }], onLine ? actions.setAutoRegLine : actions.setAutoReg) : null}
-          {/* Optional: with it the short-circuit current is worked out and checked. An autotransformer's depends on the networks too. */}
-          {kind === "two_winding" ? (
+          {/* Rarely what decides, so only where a link brought a short circuit: to read, correct or fill in. */}
+          {kind === "two_winding" && (short || touched.has("zk")) ? (
             <Row label={t(lang, "impedance")}>
-              <NumberMenu label={t(lang, "impedance")} value={form.zkPct} options={IMPEDANCE} unit="%" set={form.zkPct > 0} onValue={actions.setImpedance} />
+              <NumberMenu label={t(lang, "impedance")} value={form.zkPct} options={IMPEDANCE} unit="%" set={form.zkPct > 0} onValue={(n) => did("zk", () => actions.setImpedance(n))} />
             </Row>
           ) : null}
         </div>

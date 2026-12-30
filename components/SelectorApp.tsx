@@ -288,7 +288,7 @@ export function SelectorApp() {
           <div className="w-full">
 
           <div className="sheet">
-            <FormPanel earthRef={earthRef} lang={lang} form={form} actions={actions} sel={sel} />
+            <FormPanel fault={fault} earthRef={earthRef} lang={lang} form={form} actions={actions} sel={sel} />
           </div>
           </div>
         </form>

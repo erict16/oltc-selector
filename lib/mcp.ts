@@ -27,8 +27,8 @@ import { SERIES, wslOperatingPositions } from "./catalog";
 import { lookupType, type reviewDuty } from "./dutyReview";
 import { checkFormSanity, reviewFormModel } from "./formReview";
 import { typeReviewNote } from "./factoryReview";
-import { insulationWarnings, withstandFields, type WithstandArgs } from "./insulationReview";
-import { checkInputSanity, formatDataWarnings } from "./inputSanity";
+import { insulationWarnings, withstandFields } from "./insulationReview";
+import { formatDataWarnings } from "./inputSanity";
 import { dutyCautions } from "./transformer";
 import { reviewSelection } from "./reviewSelection";
 import { SELECTION_GUIDE } from "./selectionGuide";
@@ -208,36 +208,7 @@ function selectionContext(a: SelectArgs) {
   // Eric): drop formulas and omit the parameterised web URL from the reply.
   const { formulas: _formulas, ...obj } = JSON.parse(out) as Record<string, unknown>;
 
-  const basis = obj.basis as { ratedA?: number; maxA?: number; stepV?: number | null } | null | undefined;
-  const parsedRange = a.range ? /^(\d+)\s*[/,-]\s*(\d+)$/.exec(a.range.trim()) : null;
-  const tests: WithstandArgs = {};
-  for (const { param, arg } of withstandFields) tests[arg] = a[param];
-  const warnings = checkInputSanity({
-    kind: a.kind === "auto" ? "auto" : "two_winding",
-    phases: a.phases,
-    mva: a.mva,
-    hv: a.hv,
-    mv: a.mv,
-    kv: a.kv,
-    iu: a.iu,
-    osImax: a.os_imax,
-    ust: a.ust,
-    pm: a.pm,
-    plus: parsedRange ? Number(parsedRange[1]) : undefined,
-    minus: a.minus ?? (parsedRange ? Number(parsedRange[2]) : undefined),
-    stepPct: a.step_pct,
-    earthUm: a.earth_um ?? a.um,
-    ...tests,
-    octc: a.octc,
-    calcRatedA: basis?.ratedA,
-    calcMaxA: basis?.maxA,
-    calcStepV: basis?.stepV,
-    scKa: a.sc_ka,
-    scPeak: a.sc_peak,
-    zk: a.zk,
-    throughA: (obj.resolved as { throughCurrentA?: number } | null | undefined)?.throughCurrentA,
-  });
-  return { obj, argv, lang, warnings: formatDataWarnings(warnings, lang) };
+  return { obj, argv, lang, warnings: (obj.dataWarnings as string[] | undefined) ?? [] };
 }
 
 function reviewNotices(review: ReturnType<typeof reviewDuty> | undefined, lang: Lang, warnings: string[], notes: string[] = []) {

@@ -193,7 +193,7 @@ function selectionFor(
   const impossible = sanityWarnings.filter((w) => IMPOSSIBLE.has(w.code));
   const linkNote = linkFaultNote(lang, fault);
   // Stated, and not checked: a network level, or a current the brochure gives no figure for.
-  const shortOpen = (r: ModelResult) => shortShare(r) === null || sanityWarnings.some((w) => w.code === "short_network_level");
+  const shortOpen = (r: ModelResult) => shortShare(r) === null || (!sized?.shortKa && sanityWarnings.some((w) => w.code === "short_network_level" || w.code === "impedance_unused"));
   const checkPrompt = impossible.length || linkNote ? t(lang, "checkData")
     : review?.status === "outside" ? tx.fail
     : noStep ? t(lang, "needMore")

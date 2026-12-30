@@ -76,13 +76,16 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^The short-circuit current changed the type from (\S+), which withstands ([\d.]+) kA for 3 s and ([\d.]+) kA peak\.$/,
-    (m) => ({
-      vi: `Do dòng ngắn mạch, loại đã đổi từ ${m[1]} (chỉ chịu ${m[2]} kA trong 3 s, đỉnh ${m[3]} kA).`,
-      es: `Por la corriente de cortocircuito se cambió el tipo ${m[1]}, que soporta ${m[2]} kA durante 3 s y ${m[3]} kA de cresta.`,
-      tr: `Kısa devre akımı nedeniyle tip değişti; ${m[1]} yalnızca 3 s için ${m[2]} kA ve ${m[3]} kA tepe akıma dayanır.`,
-      id: `Karena arus hubung singkat, tipe diganti dari ${m[1]}, yang hanya tahan ${m[2]} kA selama 3 s dan puncak ${m[3]} kA.`,
-    }),
+    /^The short-circuit (current|peak) of ([\d.]+) kA is above the ([\d.]+) kA of (\S+), so this type was taken instead\.$/,
+    (m) => {
+      const peak = m[1] === "peak";
+      return {
+        vi: `${peak ? "Đỉnh dòng" : "Dòng"} ngắn mạch ${m[2]} kA vượt ${m[3]} kA của ${m[4]}, nên đã chọn loại này.`,
+        es: `La ${peak ? "cresta" : "corriente"} de cortocircuito de ${m[2]} kA supera los ${m[3]} kA de ${m[4]}; por eso se eligió este tipo.`,
+        tr: `${m[2]} kA kısa devre ${peak ? "tepe akımı" : "akımı"}, ${m[4]} tipinin ${m[3]} kA sınırını aşıyor; bu nedenle bu tip seçildi.`,
+        id: `${peak ? "Puncak arus" : "Arus"} hubung singkat ${m[2]} kA melebihi ${m[3]} kA pada ${m[4]}, jadi tipe ini yang dipilih.`,
+      };
+    },
   ],
   [
     /^No type for this duty withstands (.+?) through the switch(?: for ([\d.]+) s)?\. (.+) (\d+) A, for example, takes ([\d.]+) kA for 3 s and ([\d.]+) kA peak\. (?:It comes from the impedance of ([\d.]+) %)?/,
@@ -107,12 +110,39 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^([\d.]+ kA)( peak)? is over 30 times the through-current of (\d+) A and looks like the network fault level/,
+    /^([\d.]+ kA)( peak)? is over 30 times the through-current of (\d+) A and looks like the network fault level, so it was not used\. (The short circuit was checked from the impedance|Ask the transformer maker)?/,
     (m) => ({
-      vi: `${m[2] ? "Đỉnh " : ""}${m[1]} lớn hơn 30 lần dòng qua ${m[3]} A, giống mức ngắn mạch của lưới nên không dùng để kiểm tra. Hãy nhập điện áp ngắn mạch của máy biến áp.`,
-      es: `${m[1]}${m[2] ? " de cresta" : ""} supera 30 veces la corriente de paso de ${m[3]} A y parece el nivel de cortocircuito de la red, así que no se usó. Indique la impedancia del transformador.`,
-      tr: `${m[1]}${m[2] ? " tepe" : ""}, ${m[3]} A geçiş akımının 30 katını aşıyor ve şebeke kısa devre seviyesi gibi görünüyor; kontrolde kullanılmadı. Trafonun kısa devre empedansını girin.`,
-      id: `${m[1]}${m[2] ? " puncak" : ""} melebihi 30 kali arus lewat ${m[3]} A dan tampak seperti level gangguan jaringan, jadi tidak dipakai. Isi impedansi hubung singkat trafo.`,
+      vi: `${m[2] ? "Đỉnh " : ""}${m[1]} lớn hơn 30 lần dòng qua ${m[3]} A, giống mức ngắn mạch của lưới nên không dùng để kiểm tra. ${!m[4] ? "Hãy nhập điện áp ngắn mạch của máy biến áp." : m[4].startsWith("The") ? "Đã kiểm tra theo điện áp ngắn mạch." : "Hãy hỏi nhà chế tạo máy biến áp dòng ngắn mạch qua bộ chuyển nấc."}`,
+      es: `${m[1]}${m[2] ? " de cresta" : ""} supera 30 veces la corriente de paso de ${m[3]} A y parece el nivel de cortocircuito de la red, así que no se usó. ${!m[4] ? "Indique la impedancia del transformador." : m[4].startsWith("The") ? "Se comprobó con la impedancia." : "Pida al fabricante del transformador la corriente a través del cambiador."}`,
+      tr: `${m[1]}${m[2] ? " tepe" : ""}, ${m[3]} A geçiş akımının 30 katını aşıyor ve şebeke kısa devre seviyesi gibi görünüyor; kontrolde kullanılmadı. ${!m[4] ? "Trafonun kısa devre empedansını girin." : m[4].startsWith("The") ? "Kontrol empedansa göre yapıldı." : "Anahtardan geçen akımı trafo üreticisinden isteyin."}`,
+      id: `${m[1]}${m[2] ? " puncak" : ""} melebihi 30 kali arus lewat ${m[3]} A dan tampak seperti level gangguan jaringan, jadi tidak dipakai. ${!m[4] ? "Isi impedansi hubung singkat trafo." : m[4].startsWith("The") ? "Pemeriksaan memakai impedansi." : "Minta arus melalui sakelar dari pabrikan trafo."}`,
+    }),
+  ],
+  [
+    /^The impedance was not used: on an autotransformer/,
+    () => ({
+      vi: "Không dùng điện áp ngắn mạch: với máy tự ngẫu, dòng ngắn mạch còn phụ thuộc lưới hai phía. Hãy hỏi nhà chế tạo dòng qua bộ chuyển nấc.",
+      es: "No se usó la impedancia: en un autotransformador la corriente de cortocircuito depende también de las redes. Pida al fabricante la corriente a través del cambiador.",
+      tr: "Empedans kullanılmadı: ototrafoda kısa devre akımı şebekelere de bağlıdır. Anahtardan geçen akımı trafo üreticisinden isteyin.",
+      id: "Impedansi tidak dipakai: pada autotransformator arus hubung singkat juga bergantung pada jaringan. Minta arus melalui sakelar dari pabrikan trafo.",
+    }),
+  ],
+  [
+    /^The impedance was not used: only the rated current is known/,
+    () => ({
+      vi: "Không dùng điện áp ngắn mạch vì chỉ biết dòng định mức. Hãy nhập dải điều chỉnh hoặc dòng nấc thấp nhất.",
+      es: "No se usó la impedancia: solo se conoce la corriente nominal. Indique el rango de tomas o la corriente en la toma más baja.",
+      tr: "Empedans kullanılmadı: yalnızca anma akımı biliniyor. Kademe aralığını veya en düşük kademe akımını girin.",
+      id: "Impedansi tidak dipakai: hanya arus pengenal yang diketahui. Isi rentang tap atau arus pada tap terendah.",
+    }),
+  ],
+  [
+    /^The stated short-circuit current was checked; the impedance was not used\.$/,
+    () => ({
+      vi: "Đã kiểm tra theo dòng ngắn mạch đã cho, không dùng điện áp ngắn mạch.",
+      es: "Se comprobó la corriente de cortocircuito indicada; la impedancia no se usó.",
+      tr: "Verilen kısa devre akımı kontrol edildi, empedans kullanılmadı.",
+      id: "Arus hubung singkat yang diberikan sudah diperiksa; impedansi tidak dipakai.",
     }),
   ],
   [

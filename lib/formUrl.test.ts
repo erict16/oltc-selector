@@ -205,6 +205,24 @@ describe("form in the URL hash", () => {
   });
 });
 
+describe("links nobody can believe", () => {
+  it("does not pick one of two values, and says which", () => {
+    const d = decodeForm("mva=100&zk=10.5&zk=6");
+    expect([d.form.zkPct, d.fault!.keys]).toEqual([0, ["zk"]]);
+    expect(linkFaultNote("zh", d.fault)).toContain("短路阻抗");
+    // The same value twice contradicts nothing.
+    expect(decodeForm("mva=100&zk=6&zk=6")).toMatchObject({ form: { zkPct: 6 }, fault: null });
+  });
+  it("says so when a link is too long, also after a reload", () => {
+    const d = decodeForm("mva=100&x=" + "1".repeat(7000));
+    expect(d.form).toEqual(INITIAL_FORM);
+    for (const { id } of LANG_OPTIONS) expect(linkFaultNote(id, d.fault), id).toBeTruthy();
+    expect(decodeForm(encodeForm(d.form, "", null, d.fault)).fault).toMatchObject({ long: true });
+    expect(openFault(d.fault, d.form)).not.toBeNull();
+    expect(decodePanelForm("mva=100&x=" + "1".repeat(7000))).toBeNull();
+  });
+});
+
 describe("2026-11-13 second review", () => {
   it("a tender line with ±2 steps comes back from its link", () => {
     const f = readLine(INITIAL_FORM, "25 MVA 110±2x2.5%/10.5 kV YNd11");

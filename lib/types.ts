@@ -121,7 +121,16 @@ export interface SelectInput {
   shortS?: number;
   shortPeakKa?: number;
   /** Set when those come from the transformer impedance (%), with the current they were worked out on. */
-  shortFrom?: { zkPct: number; amps: number };
+  shortFrom?: {
+    zkPct: number;
+    /** Lowest-tap current, never times the safety factor (A). */
+    amps: number;
+    /** A typed rated current: how it was raised to the lowest tap. */
+    raised?: { ratedA: number; steps: number; fraction: number };
+    /** The time and the peak are the maker's, not the 2 s and 2.5 times of the standard. */
+    timeStated?: boolean;
+    peakStated?: boolean;
+  };
   switchesPerDay?: number;
   mdu?: "CMA7" | "SHM-D" | "SHM-DA" | "none" | "auto";
 }

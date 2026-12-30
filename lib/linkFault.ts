@@ -25,20 +25,21 @@ function rowName(lang: Lang, key: string): string | null {
   return ROW[key] ? t(lang, ROW[key]) : null;
 }
 
-const TEXT: Record<Lang, { unread: string; clash: string; join: string }> = {
-  zh: { unread: "链接里的{rows}读不出来，没有采用，请重新填写。", clash: "链接里的{rows}互相矛盾，整张表都没有采用，请重新填写。", join: "、" },
-  en: { unread: "The link has no readable value for: {rows}. Fill it in again.", clash: "The link contradicts itself ({rows}), so none of it was used. Fill in the form again.", join: ", " },
-  vi: { unread: "Không đọc được giá trị trong liên kết: {rows}. Vui lòng nhập lại.", clash: "Liên kết có dữ liệu mâu thuẫn ({rows}) nên không được dùng. Vui lòng nhập lại.", join: ", " },
-  es: { unread: "No se puede leer en el enlace: {rows}. Vuelva a introducirlo.", clash: "El enlace se contradice ({rows}) y no se ha usado. Rellene de nuevo el formulario.", join: ", " },
-  tr: { unread: "Bağlantıda okunamayan değer: {rows}. Lütfen yeniden girin.", clash: "Bağlantıdaki veriler çelişkili ({rows}), hiçbiri kullanılmadı. Formu yeniden doldurun.", join: ", " },
-  id: { unread: "Nilai di tautan tidak terbaca: {rows}. Isi kembali.", clash: "Isi tautan saling bertentangan ({rows}) sehingga tidak dipakai. Isi kembali formulir.", join: ", " },
+const TEXT: Record<Lang, { unread: string; clash: string; long: string; join: string }> = {
+  zh: { unread: "链接里的{rows}无法确定，没有采用，请重新填写。", clash: "链接里的{rows}互相矛盾，整张表都没有采用，请重新填写。", long: "链接太长，读不出来，没有采用，请重新填写。", join: "、" },
+  en: { unread: "The link gives no clear value for: {rows}. Fill it in again.", clash: "The link contradicts itself ({rows}), so none of it was used. Fill in the form again.", long: "The link is too long to read, so none of it was used. Fill in the form again.", join: ", " },
+  vi: { unread: "Không đọc được giá trị trong liên kết: {rows}. Vui lòng nhập lại.", clash: "Liên kết có dữ liệu mâu thuẫn ({rows}) nên không được dùng. Vui lòng nhập lại.", long: "Liên kết quá dài nên không được dùng. Vui lòng nhập lại.", join: ", " },
+  es: { unread: "No se puede leer en el enlace: {rows}. Vuelva a introducirlo.", clash: "El enlace se contradice ({rows}) y no se ha usado. Rellene de nuevo el formulario.", long: "El enlace es demasiado largo y no se ha usado. Rellene de nuevo el formulario.", join: ", " },
+  tr: { unread: "Bağlantıda okunamayan değer: {rows}. Lütfen yeniden girin.", clash: "Bağlantıdaki veriler çelişkili ({rows}), hiçbiri kullanılmadı. Formu yeniden doldurun.", long: "Bağlantı çok uzun, kullanılmadı. Formu yeniden doldurun.", join: ", " },
+  id: { unread: "Nilai di tautan tidak terbaca: {rows}. Isi kembali.", clash: "Isi tautan saling bertentangan ({rows}) sehingga tidak dipakai. Isi kembali formulir.", long: "Tautan terlalu panjang sehingga tidak dipakai. Isi kembali formulir.", join: ", " },
 };
 
 /** One line on what a link got wrong; null when nothing of it matters to the form. */
 export function linkFaultNote(lang: Lang, fault: LinkFault | null): string | null {
   if (!fault) return null;
   const rows = [...new Set(fault.keys.map((k) => rowName(lang, k)).filter(Boolean))];
-  if (!rows.length && !fault.clash) return null;
   const tx = TEXT[lang];
+  if (fault.long) return tx.long;
+  if (!rows.length && !fault.clash) return null;
   return tx[fault.clash ? "clash" : "unread"].replace("{rows}", rows.join(tx.join));
 }

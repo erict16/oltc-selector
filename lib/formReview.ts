@@ -1,8 +1,7 @@
 import { reviewDuty } from "./dutyReview";
-import { formMinusSteps, formPlusSteps, liveInput, type FormState } from "./formState";
+import { formFaultAmps, formMinusSteps, formPlusSteps, liveInput, type FormState } from "./formState";
 import { withstandFields, type WithstandArgs } from "./insulationReview";
 import { checkInputSanity } from "./inputSanity";
-import { typedDutyA } from "./safetyK";
 import type { DutyBasis } from "./transformer";
 import type { Lang, SelectInput } from "./types";
 
@@ -14,11 +13,6 @@ export function reviewFormModel(form: FormState, sized: SelectInput, duty: DutyB
     statedInput: form.input,
   });
 }
-
-const sizedA = (form: FormState, duty: DutyBasis) => {
-  const a = form.currentMode === "capacity" ? duty.dutyA : typedDutyA(form.input.throughCurrentA, form.currentBasis, form.safetyK);
-  return a > 0 ? a : undefined;
-};
 
 export function checkFormSanity(form: FormState, duty: DutyBasis) {
   const tests: WithstandArgs = {};
@@ -47,7 +41,7 @@ export function checkFormSanity(form: FormState, duty: DutyBasis) {
     calcStepV: duty.ok ? duty.stepV : undefined,
     scKa: live.shortKa,
     scPeak: live.shortPeakKa,
-    throughA: sizedA(form, duty),
-    zk: form.kind === "two_winding" && form.zkPct > 0 ? form.zkPct : undefined,
+    fault: formFaultAmps(form, duty),
+    zk: form.zkPct > 0 ? form.zkPct : undefined,
   });
 }

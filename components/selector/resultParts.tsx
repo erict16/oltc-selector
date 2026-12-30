@@ -8,7 +8,7 @@ import {
   octcInternalWithstand,
 } from "@/lib/catalog";
 import { CAGE_MM } from "@/lib/insulationPick";
-import { shortRating, thermalLimitKa } from "@/lib/shortCircuit";
+import { kaPair, shortRating, thermalLimitKa } from "@/lib/shortCircuit";
 import { parseTypeString } from "@/lib/parseType";
 import { octcWiring, t, unitWords, type Lang } from "@/lib/i18n";
 import { transformerTapsFromCode } from "@/lib/tapCode";
@@ -142,14 +142,16 @@ export function BasisTable({
     },
   ];
   // Off circuit too: the current and this are the two ratings such a switch has.
-  const peak = !short?.shortKa;
-  const need = (peak ? short?.shortPeakKa : short?.shortKa) ?? null;
-  const own = model && need ? shortRating(model.seriesId, model.currentA) : null;
-  const rating = own ? (peak ? own.peakKa : thermalLimitKa(own, short?.shortS)) : null;
-  const shortShare = useOf(need, rating);
-  if (need) {
-    rows.push({ key: "s", label: t(lang, peak ? "kpiShortPeak" : "kpiShort"), need: round1(need), unit: "kA",
-      rating: rating != null ? round1(rating) : null, use: shortShare });
+  // Of the current and its peak, the one nearer its limit: that is what decides.
+  if (short?.shortKa || short?.shortPeakKa) {
+    const own = model ? shortRating(model.seriesId, model.currentA) : null;
+    const sides = [
+      { label: "kpiShort" as const, need: short.shortKa ?? 0, rating: own && thermalLimitKa(own, short.shortS) },
+      { label: "kpiShortPeak" as const, need: short.shortPeakKa ?? 0, rating: own && own.peakKa },
+    ].filter((x) => x.need > 0).map((x) => ({ ...x, use: x.rating ? x.need / x.rating : null }));
+    const s = sides.reduce((a, b) => ((b.use ?? 0) > (a.use ?? 0) + 1e-9 ? b : a));
+    const [need, rating] = kaPair(s.need, s.rating, 1);
+    rows.push({ key: "s", label: t(lang, s.label), need, unit: "kA", rating, use: s.use });
   }
   return (
     <dl className="basis">
