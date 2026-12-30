@@ -120,7 +120,7 @@
 
 ## 3.6.2 (2026-12-26)
 
-- AI selection plugin — Tested selection and existing-type review in 150 special cases covering withstands, tap location, construction and off-circuit cage diameter. [Selection test records](https://github.com/erict16/oltc-selector/issues/157).
+- AI selection plugin — Tested selection and existing-type review in 150 special cases covering withstands, tap location, construction and off-circuit cage diameter. #157.
 - Mobile scrolling — Keep the header fade on its own layer, avoid rebuilding formulas during swipes and glide all the way to the top from the bottom bar.
 - Check both a1 withstand limits for SHZVG, CVT 160 A and CZ 500 A during selection and review. Other dry ratings retain an explicit engineering check.
 - Ask for the tap location when tender text only says neutral side. Report inapplicable b, c1 and c2 inputs separately from assumptions.
@@ -237,7 +237,7 @@
 - Claude Code sidebar: the plugin's `sidebar/sidebar.ts` hooks module (loaded through `hooks` in `.claude-plugin/plugin.json`) opens the selector page in the desktop app's browser pane on each `select_tap_changer` answer, as the DSH panel does. The MCP answer adds a second small text block `{ ok, model, web, lang, naming }` for it; the first block stays the CLI's JSON. Terminal and other agents keep the text answer.
 - Result tag 「需要提供更多参数」 beside the margin badge when missing data could change the type. The planned 「请核对订货表和接线图」 and 「不满足工况」 tags were dropped: most selections have no OS or wiring diagram, and a type that does not fit is not given. The MCP still reports `verify_wiring` / `outside` for `explain_type`.
 - Automatic selector grade: Um 170 kV defaults to C (was D).
-- Claude Code sidebar is in testing. Plugin test in Claude Code: 30 unusual autotransformer duties, all right ([report](https://github.com/erict16/oltc-selector/issues/144)). Fixed what it found: the MV-line caution named 230/121 kV on any MV line; the single-phase line note read as 3 × MVA; a Um that is not a class of the type is said in one plain line; a plus-only range (`230+16x0.625%`) is read as +16/−0; the `tap` description names junction and mv-line in both languages.
+- Claude Code sidebar is in testing. Plugin test in Claude Code: 30 unusual autotransformer duties, all right (#144). Fixed what it found: the MV-line caution named 230/121 kV on any MV line; the single-phase line note read as 3 × MVA; a Um that is not a class of the type is said in one plain line; a plus-only range (`230+16x0.625%`) is read as +16/−0; the `tap` description names junction and mv-line in both languages.
 - `选择器等级` is back (removed in an earlier release), now as its own row in the switch card (on-load combined types): Auto or grade B / C / D / DE, passed to the engine like `--grade`. `绕组绝缘水平` stays Auto / withstand values. Both can be given: the picked grade is the floor and stated withstand values raise it, with a caution.
 - New a1 withstand (between selected and preselected taps): `--a1-li` / `--a1-ac`, MCP `a1_li` / `a1_ac`, page row 「a1 调压级间」. Checked against the brochures: CM, CM2, CMD, SHZV, HWV 150/30 kV; CV2 200/50 kV. Series without a brochure a1 (CV, SV, SDZV…) get a caution that it was not checked.
 - c1 / c2 rows show only for coarse / fine regulation on the page (the engine still checks stated c1 / c2 as before).
@@ -247,7 +247,7 @@
 - The AI selection plugin checks an existing type against the duty (`explain_type` with `duty`) and lists the data still needed.
 - When the OS current or step voltage is far off the calculation, the page and the plugin hold the type until it is checked.
 - When an autotransformer line gives no tap point, the plugin lists each tap point's current and step voltage instead of a type.
-- Tested 30 autotransformer duties ([report](https://github.com/erict16/oltc-selector/issues/143), `lib/autoBench.test.ts`). Fixed: a single-phase autotransformer line read as two-winding; a range with a percent on the `--iu` path; a false "below the HV class" note.
+- Tested 30 autotransformer duties (#143, `lib/autoBench.test.ts`). Fixed: a single-phase autotransformer line read as two-winding; a range with a percent on the `--iu` path; a false "below the HV class" note.
 - Autotransformers at Um 40.5 kV and below may take compound types (a 20 kV YNa0 regulator takes `CVIII-350D/40.5`).
 - Result card at medium width (card 30–40rem, as in the Claude Code sidebar): the type's data in three columns instead of two. From 640 to 767 px the language and theme switches keep to the right edge (they sat next to the title while the page links are in the footer).
 
@@ -259,7 +259,7 @@
 ## 3.4.0 (2026-12-16)
 
 - Retired the standalone `oltc` CLI; the npm package now ships only `oltc-mcp` for the AI Agent Plugin. The `/plugin/` page updates the DSH download label to **DSH插件下载** / **Download DSH plugin** (without version or file size), improves desktop optical centering, and adds an auto-fading thin pill scrollbar.
-- Verified 390 duties and 451 catalogue keys to fix boundary selection and type lookup gaps ([view test results (#137)](https://github.com/erict16/oltc-selector/issues/137#issuecomment-7757230500)).
+- Verified 390 duties and 451 catalogue keys to fix boundary selection and type lookup gaps (#137).
 - Current slightly above a rating now steps up (e.g. 350.01 A no longer picks 350 A) with cleaner current formatting in selection reasons, and step voltage, capacity, and insulation upper limits are strictly enforced.
 - Cage OCTC selection checks actual operating positions (18 positions no longer picks a 17-position switch), and listed three-phase 3000 A cage types are supported (verify brochure cage diameter for double bridging).
 - The AI Agent Plugin recognises listed WDL types, rejects invalid tap codes (including dry-type `CZ` and reactor `HWDK`) and selector grades, and preserves line-end position and asymmetric tap ranges (such as +4/−12) in the panel.
@@ -267,8 +267,6 @@
 ## 3.3.3 (2026-12-15)
 
 - The website and plugin now adapt to different window widths, with consistent mobile form text and spacing and smoother menu and scrollbar transitions.
-
-![OLTC Selector on two screen widths](https://raw.githubusercontent.com/erict16/oltc-selector/v3.3.3/public/changelog/v3.3.3.svg)
 
 ## 3.3.2 (2026-12-15)
 

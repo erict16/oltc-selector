@@ -151,7 +151,7 @@ writeFileSync(
       description: "OLTC / OCTC tap-changer type selection for DeepSeek Harness, offline.",
       type: "module",
       license: "MIT",
-      homepage: "https://erict16.github.io/oltc-selector/plugin/",
+      homepage: "https://oltc-selector.vercel.app/plugin/",
       repository: { type: "git", url: "git+https://github.com/erict16/oltc-selector.git" },
       keywords: ["deepseek-harness", "dsh-plugin", "OLTC", "OCTC", "tap-changer"],
       exports: {
