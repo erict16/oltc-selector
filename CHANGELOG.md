@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- 54 duties at and beyond the limits run through the page's own form and checked against the brochures. Six answers corrected:
+  - LI and AC typed the wrong way round, a1 above a, or a current under 5 A (MVA and kVA mixed up): the card says 订货数据要核对 and names the figure. With a type it no longer shows 裕度充足; without one it blamed the catalogue. The AI plugins warn about the current too.
+  - The warnings about the customer's own figures are translated into Vietnamese, Spanish, Turkish and Indonesian; they were in English there. With no type they are shown as well.
+  - A single stated distance (a, b, c1 or c2) above every type names that distance and the highest available, e.g. c1 660 / 230 kV.
+  - An off-circuit current above the series maximum has that maximum on the load bar too (4000 A, not the listed 3000 A).
+  - A neutral class raised from 40.5 to 72.5 kV because no type exists at 40.5 is named once; two cautions gave the two classes (`dutyCautions`).
+- 深海 and 浅海 below 1024 px: thinner glass, jellyfish placed for a narrow screen in smaller characters, the outline of the result card no longer cut off, the links on a small pane of glass, and open water at the end of the page. Wide screens are unchanged.
+
 ## 3.6.4 (2026-12-30)
 
 - Comments, tests, docs and old notes carry no maker's name, document number, order serial, buyer or sales figure. `scripts/leakPatterns.ts` holds the patterns; `lib/noLeaks.test.ts` runs them over every tracked file and both pack scripts over what they ship.
