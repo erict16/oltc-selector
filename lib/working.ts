@@ -37,7 +37,7 @@ export interface FormulaStep {
   rhs?: string[];
   /** The check: left ≤ right, with the share of the rating used. */
   rows?: { left: string; right: string; share: number | null }[];
-  /** Symbols the equation uses, for a legend in the page's language. */
+  /** Every symbol right of the first equals sign, also one the step above gave: each step reads on its own (2026-12-31). */
   syms?: string[];
   /** Figures the label needs (worst tap, flux). */
   vars?: Record<string, string>;
@@ -97,9 +97,9 @@ export function formulaSteps(
       eq("rated", "额定电流", "Rated current", "I_N", [`\\frac{S}{${div}\\,U}`, `\\frac{${c.singleUnit ? `3 \\times ${u((c.mva * 1000) / 3, "kVA")}` : u(c.mva * 1000, "kVA")}}{${div} \\times ${u(d.currentKv, "kV")}}`, u(d.ratedA, "A")], ["S", "U"]);
       if (d.maxRule === "stated") eq("lowest_stated", "最负分接电流", "Lowest-tap current", "I_{max}", ["I_{OS}", u(d.maxA, "A")], ["I_{OS}"]);
       else if (d.junctionMv?.held === "mv")
-        eq("lowest_held_mv", "最负分接电流（中压不变，各档相同）", "Lowest-tap current (MV held: same on every tap)", "I_{max}", ["I_N", u(d.maxA, "A")]);
+        eq("lowest_held_mv", "最负分接电流（中压不变，各档相同）", "Lowest-tap current (MV held: same on every tap)", "I_{max}", ["I_N", u(d.maxA, "A")], ["I_N"]);
       else if (d.junctionMv)
-        eq("lowest_held", "最负分接电流（高压不变，各档相同）", "Lowest-tap current (HV held: same on every tap)", "I_{max}", ["I_N", u(d.maxA, "A")]);
+        eq("lowest_held", "最负分接电流（高压不变，各档相同）", "Lowest-tap current (HV held: same on every tap)", "I_{max}", ["I_N", u(d.maxA, "A")], ["I_N"]);
       else if (c.maxStepFraction != null && c.minusSteps > 0)
         eq(
           "lowest",
@@ -111,11 +111,11 @@ export function formulaSteps(
             `\\frac{${u(d.ratedA, "A")}}{1 - ${c.minusSteps} \\times ${pct(c.maxStepFraction)}}`,
             u(d.maxA, "A"),
           ],
-          ["n", "\\delta"],
+          ["I_N", "n", "\\delta"],
         );
     }
-    if (d.currentBasis === "rated") eq("duty_rated", "选型电流", "Selection current", "I", ["k\\,I_N", `${d.safetyK} \\times ${u(d.ratedA, "A")}`, u(d.dutyA, "A")], ["k"]);
-    else if (d.safetyK !== 1) eq("duty_lowest", "选型电流", "Selection current", "I", ["k\\,I_{max}", `${d.safetyK} \\times ${u(d.maxA, "A")}`, u(d.dutyA, "A")], ["k"]);
+    if (d.currentBasis === "rated") eq("duty_rated", "选型电流", "Selection current", "I", ["k\\,I_N", `${d.safetyK} \\times ${u(d.ratedA, "A")}`, u(d.dutyA, "A")], ["k", "I_N"]);
+    else if (d.safetyK !== 1) eq("duty_lowest", "选型电流", "Selection current", "I", ["k\\,I_{max}", `${d.safetyK} \\times ${u(d.maxA, "A")}`, u(d.dutyA, "A")], ["k", "I_{max}"]);
   }
   // Off circuit nothing rates the step voltage or the step capacity.
   const octc = input.dutyKind === "octc";
@@ -174,7 +174,7 @@ export function formulaSteps(
   const I = input.throughCurrentA;
   const U = octc ? 0 : input.stepVoltageV;
   const P = (U * I) / 1000;
-  if (I > 0 && U > 0) eq("psin", "级容量", "Step capacity", "P_{st}", ["U_{st}\\,I", `${u(U, "V")} \\times ${u(I, "A")}`, u(P, "kVA")]);
+  if (I > 0 && U > 0) eq("psin", "级容量", "Step capacity", "P_{st}", ["U_{st}\\,I", `${u(U, "V")} \\times ${u(I, "A")}`, u(P, "kVA")], ["U_{st}", "I"]);
   const kA = input.shortKa;
   const peak = input.shortPeakKa;
   const own = r?.seriesId && (kA || peak) ? shortRating(r.seriesId, r.currentA) : null;
@@ -188,11 +188,9 @@ export function formulaSteps(
       eq("lowest", "最负分接电流", "Lowest-tap current", "I_{max}",
         ["\\frac{I_N}{1 - n\\,\\delta}", `\\frac{${u(raised.ratedA, "A")}}{1 - ${raised.steps} \\times ${pct(raised.fraction)}}`, u(amps, "A")],
         ["I_N", "n", "\\delta"]);
-    // A typed current has no step above that names it.
-    const typed = !(d?.ok && d.ratedA > 0) && !raised;
     const s = String(input.shortS ?? 3);
-    eq("short", `短路电流（持续 ${s} 秒）`, `Short-circuit current (for ${s} s)`, "I_k", ["\\frac{I_{max}}{u_k}", `\\frac{${u(amps, "A")}}{${zkPct}\\,\\%}`, inKa(thermal)], [...(typed ? ["I_{max}"] : []), "u_k"], { s });
-    if (peak && !peakStated) eq("short_peak", "短路电流峰值", "Short-circuit peak", "i_p", ["2.5\\,I_k", `2.5 \\times ${inKa(thermal)}`, inKa(dynamic)]);
+    eq("short", `短路电流（持续 ${s} 秒）`, `Short-circuit current (for ${s} s)`, "I_k", ["\\frac{I_{max}}{u_k}", `\\frac{${u(amps, "A")}}{${zkPct}\\,\\%}`, inKa(thermal)], ["I_{max}", "u_k"], { s });
+    if (peak && !peakStated) eq("short_peak", "短路电流峰值", "Short-circuit peak", "i_p", ["2.5\\,I_k", `2.5 \\times ${inKa(thermal)}`, inKa(dynamic)], ["I_k"]);
   }
   if (r) {
     const rows: NonNullable<FormulaStep["rows"]> = [];

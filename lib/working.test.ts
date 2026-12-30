@@ -52,12 +52,19 @@ describe("计算过程 on the page (formulaSteps)", () => {
     }
   });
 
+  it("explains every symbol of a formula right under it, also one worked out above", () => {
+    for (const argv of DUTIES) for (const s of stepsFor(argv).steps) {
+      if (!s.rhs || s.rhs.length < 2) continue;
+      const used = s.rhs[0]!.replace(/\\(?!delta)[a-z]+|\\,/g, " ").match(/\\delta|[A-Za-z](?:_(?:\{[^}]+\}|[A-Za-z+-]))?/g) ?? [];
+      expect(new Set(s.syms), s.id).toEqual(new Set(used));
+    }
+  });
+
   it("works the short circuit out from the impedance and checks it against the type", () => {
     const { steps } = stepsFor(DUTIES[8]!);
     expect(steps.find((s) => s.id === "short")!.rhs).toEqual(["\\frac{I_{max}}{u_k}", "\\frac{145.8\\ \\mathrm{A}}{10.5\\,\\%}", "1.39\\ \\mathrm{kA}"]);
     expect(steps.find((s) => s.id === "short_peak")!.rhs!.at(-1)).toBe("3.47\\ \\mathrm{kA}");
     expect(steps.find((s) => s.id === "check")!.rows!.slice(-2).map((r) => r.share)).toEqual([expect.closeTo(1.3885 / 5, 3), expect.closeTo(1.3885 / 5, 3)]);
-    // A typed current has no step above it that names I_max.
     expect(stepsFor(DUTIES[9]!).steps.find((s) => s.id === "short")!.syms).toEqual(["I_{max}", "u_k"]);
   });
 
