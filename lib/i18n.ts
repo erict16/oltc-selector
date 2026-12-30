@@ -221,7 +221,12 @@ const en: Dict = {
   medOil: "Oil",
   medDry: "Dry",
   phases: "Switch phases",
-  unitPhases: "Phases",
+  unitTwo: "Two-phase",
+  unitBank: "{n} single-phase",
+  impedance: "Impedance",
+  kpiShort: "Short-circuit current",
+  kpiShortPeak: "Short-circuit peak",
+  octcContact: "Contacts",
   unitThree: "Three-phase",
   unitSingle: "Single-phase",
   transformerMvaUnit: "Capacity per unit",
@@ -432,7 +437,12 @@ const zh: Dict = {
   medOil: "油",
   medDry: "干式",
   phases: "开关相数",
-  unitPhases: "相数",
+  unitTwo: "两相",
+  unitBank: "{n} 台单相",
+  impedance: "短路阻抗",
+  kpiShort: "短路电流",
+  kpiShortPeak: "短路电流峰值",
+  octcContact: "触头排列",
   unitThree: "三相",
   unitSingle: "单相",
   transformerMvaUnit: "单台容量",
@@ -642,7 +652,12 @@ const vi: Dict = {
   medOil: "Dầu",
   medDry: "Khô",
   phases: "Số pha bộ điều áp",
-  unitPhases: "Số pha",
+  unitTwo: "Hai pha",
+  unitBank: "{n} bộ một pha",
+  impedance: "Điện áp ngắn mạch",
+  kpiShort: "Dòng ngắn mạch",
+  kpiShortPeak: "Đỉnh dòng ngắn mạch",
+  octcContact: "Tiếp điểm",
   unitThree: "Ba pha",
   unitSingle: "Một pha",
   transformerMvaUnit: "Công suất một máy",
@@ -854,7 +869,12 @@ const es: Dict = {
   medOil: "Aceite",
   medDry: "Seco",
   phases: "Fases del cambiador",
-  unitPhases: "Fases",
+  unitTwo: "Bifásico",
+  unitBank: "{n} monofásicos",
+  impedance: "Impedancia de cortocircuito",
+  kpiShort: "Corriente de cortocircuito",
+  kpiShortPeak: "Cresta de cortocircuito",
+  octcContact: "Contactos",
   unitThree: "Trifásico",
   unitSingle: "Monofásico",
   transformerMvaUnit: "Potencia por unidad",
@@ -1065,7 +1085,12 @@ const tr: Dict = {
   medOil: "Yağ",
   medDry: "Kuru",
   phases: "Anahtar faz sayısı",
-  unitPhases: "Faz sayısı",
+  unitTwo: "İki fazlı",
+  unitBank: "{n} adet tek fazlı",
+  impedance: "Kısa devre empedansı",
+  kpiShort: "Kısa devre akımı",
+  kpiShortPeak: "Kısa devre tepe akımı",
+  octcContact: "Kontaklar",
   unitThree: "Üç fazlı",
   unitSingle: "Tek fazlı",
   transformerMvaUnit: "Ünite gücü",
@@ -1276,7 +1301,12 @@ const idn: Dict = {
   medOil: "Minyak",
   medDry: "Kering",
   phases: "Fasa sakelar",
-  unitPhases: "Fasa",
+  unitTwo: "Dua fasa",
+  unitBank: "{n} unit satu fasa",
+  impedance: "Impedansi hubung singkat",
+  kpiShort: "Arus hubung singkat",
+  kpiShortPeak: "Puncak hubung singkat",
+  octcContact: "Kontak",
   unitThree: "Tiga fasa",
   unitSingle: "Satu fasa",
   transformerMvaUnit: "Kapasitas per unit",
@@ -1403,4 +1433,16 @@ export function t(
 export function currentLabel(lang: Lang, labelZh: string, labelEn: string): string {
   // Catalogue numbers + unit are the same in every language
   return lang === "zh" ? labelZh : labelEn;
+}
+
+/** An off-circuit wiring roman in words, without the roman: IV is 线性调. */
+export function octcWiring(lang: Lang, roman: string): string {
+  const said = t(lang, `octc${roman}`).split(" · ")[1];
+  return said ? said[0]!.toLocaleUpperCase(lang) + said.slice(1) : t(lang, "octcSeries");
+}
+
+/** What the phases of a type mean, with its number of units: 三相, 单相, 3 台单相. */
+export function unitWords(lang: Lang, phases: string, units: number): string {
+  if (units > 1) return t(lang, "unitBank", { n: units });
+  return t(lang, phases === "III" ? "unitThree" : phases === "II" ? "unitTwo" : "unitSingle");
 }

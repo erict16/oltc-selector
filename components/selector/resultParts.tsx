@@ -9,7 +9,7 @@ import {
 } from "@/lib/catalog";
 import { CAGE_MM } from "@/lib/insulationPick";
 import { parseTypeString } from "@/lib/parseType";
-import { t, type Lang } from "@/lib/i18n";
+import { octcWiring, t, unitWords, type Lang } from "@/lib/i18n";
 import { transformerTapsFromCode } from "@/lib/tapCode";
 import type { DutyBasis } from "@/lib/transformer";
 import type { ModelResult, SelectInput, SelectOutput, SelectorSize, StructureKind } from "@/lib/types";
@@ -300,12 +300,13 @@ export function TypeSegments({
           ].join(lang === "zh" ? "" : " "),
     },
   ];
-  if (wiring) cells.push({ id: "wiring", code: wiring[2], says: t(lang, "octcSeries") });
+  // The code's own meaning, never the name of the row: IV is 线性调 (2026-12-31 Eric).
+  if (wiring) cells.push({ id: "wiring", code: wiring[2], says: octcWiring(lang, wiring[2]) });
   else if (family !== head)
     cells.push({
       id: "phases",
       code: `${triple ? "3×" : ""}${r.phases}`,
-      says: t(lang, "unitPhases"),
+      says: unitWords(lang, r.phases, triple ? 3 : 1),
     });
   cells.push({ id: "amps", code: String(r.currentA), unit: "A", says: t(lang, "segAmps") });
   // The rest is cut from the string as shown: a single-phase type has no

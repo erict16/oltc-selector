@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode, type Ref } from "react";
 import { STEP_VOLTAGE_MENU } from "@/lib/catalog";
 import { WINDING_RATED_KV } from "@/lib/deriveUm";
 import { INITIAL_FORM, OCTC_PRESET, isOctc as formIsOctc, type FormState } from "@/lib/formState";
-import { currentLabel, t, type Lang } from "@/lib/i18n";
+import { currentLabel, octcWiring, t, type Lang } from "@/lib/i18n";
 import { parseTypeString } from "@/lib/parseType";
 import { BASIS_DEFAULT_K } from "@/lib/safetyK";
 import { midControl, pmStepOptionsFor } from "@/lib/tapCode";
@@ -83,7 +83,7 @@ export function FormPanel({ lang, form, actions, sel, earthRef }: {
     add("series", t(lang, "octcSeries"), input.octcSeries ?? "auto", "auto",
       [["auto", t(lang, "auto")], ...OCTC_SERIES_ROMANS.map((r) => [r, t(lang, `octc${r}`)] as [typeof r, string])],
       (v) => actions.setOctcSeries(v as SelectInput["octcSeries"]),
-      (input.octcSeries ?? "auto") === "auto" && roman ? `${t(lang, "auto")} · ${roman}` : undefined);
+      (input.octcSeries ?? "auto") === "auto" && roman ? `${t(lang, "auto")} · ${roman} ${octcWiring(lang, roman)}` : undefined);
   } else {
     add<SelectInput["regulation"]>("regulation", t(lang, "regulation"), input.regulation, init.input.regulation,
       [["reversing", t(lang, "regW")], ["coarse_fine", t(lang, "regG")], ["linear", t(lang, "regLinear")]], actions.setRegulation);
