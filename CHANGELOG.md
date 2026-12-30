@@ -13,6 +13,7 @@
   - 单相变压器组 120MVA, 三相组总容量 120MVA and 三台单相组成 120MVA are the bank's total, as "120 MVA bank" was already. They were sized as one unit, on three times the current. Unless the line says 单台 or 3 × 40 MVA, a caution names both figures to check.
   - An autotransformer whose line does not say where the switch sits gets a caution that the position was taken as the MV end of the series winding.
   - The DeepSeek Harness plugin has `selection_guide`, as the MCP has.
+  - The model is told to call once more for the type it recommends after trying other cases. The panel shows the last call, and stood on VCMI-1200 beside an answer of VCMI-500.
 - Escape closes a menu from the MVA / A key as well.
 - Off circuit, a step voltage above 10,000 V found no type (750 kV at ±2 × 2.5 %), although nothing rates it there. That limit is gone.
 - Off circuit with no AC withstand of a stated, the type has to hold twice the voltage of the tapping range in service, the level of the induced test (IEC 60076-3), in picking and in checking a type. 500 kV at ±4 × 1.25 % took a cage D of 50 kV with 28.9 kV across it; it takes E now, and the card says why. Where nothing holds it the page asks for a. A stated a wins. Usual duties up to 132 kV keep their type; at 110 kV delta and 220 kV star, 17 positions (±8 × 1.25 %) are no longer picked without a.

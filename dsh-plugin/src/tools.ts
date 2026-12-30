@@ -62,7 +62,9 @@ const WEB_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "web");
 const NAMING_LINE =
   "Give the type with both names, domestic first and the export name in brackets (modelDomestic, modelExport); never ask whether the job is domestic or export. " +
   "Set lang to the language the user writes in (zh or en): the panel opens in it. " +
-  "The user sees the result in the OLTC selector panel, with every parameter and the wiring sketch, and can change it there.";
+  "The user sees the result in the OLTC selector panel, with every parameter and the wiring sketch, and can change it there. " +
+  // 2026-12-31: a second call for "if it is per unit instead" left the panel on VCMI-1200 beside an answer of VCMI-500.
+  "The panel shows your last select_tap_changer call: after trying other cases, call it once more for the type you recommend.";
 
 function jsonSchema(shape: z.ZodRawShape): Json {
   const s = z.toJSONSchema(z.object(shape)) as Json;

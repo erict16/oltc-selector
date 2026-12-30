@@ -108,6 +108,10 @@ describe("DeepSeek Harness plugin tools (#113)", () => {
     expect(guideTool.output.render({}, r)[0]!.text).toMatch(/^# Tap-changer selection/);
   });
 
+  it("the model is told to end on the type it recommends, which the panel shows", () => {
+    expect(selectTool.description).toMatch(/panel shows your last select_tap_changer call/);
+  });
+
   it("parameters are plain JSON Schema objects", () => {
     for (const t of [guideTool, selectTool, explainTool, panelTool]) {
       expect(t.parameters.type).toBe("object");
