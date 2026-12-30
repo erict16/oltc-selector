@@ -86,11 +86,11 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "无载接线方式写明含义：型号里的 IV，在结果上直接注明是线性调。",
+          "Codex 参与测试：这一版请 Codex 试了 115 组工况，重点是短路、绝缘和无载开关，并按测试结果修正了选型和提示。",
         ] },
         { kind: "fix", items: [
           "数据有误会指明：雷电和工频填反、a1 大于 a、电流小得不合理，或链接里的数据读不出时，会写明要核对哪一项。",
-          "指定的笼径会保留：无载开关改了结构或接线方式，仍然适用的触头和笼径不变。",
-          "核对型号会看等级：指定了分接选择器等级，等级更低或没有等级的型号会判为不符合。",
+          "按指定的等级和笼径核对：选择器等级低于要求的型号会判为不符合；无载开关改了结构或接线方式，仍然适用的笼径不变。",
         ] },
       ],
     },
@@ -758,11 +758,11 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Off-circuit wiring explained — the result says that IV means linear.",
+          "Tested with Codex — 115 duties, mostly short circuit, insulation and off-circuit switches; selection and cautions were corrected from the results.",
         ] },
         { kind: "fix", items: [
           "Doubtful data named — LI and AC swapped, a1 above a, a current far too small or an unreadable value in a link: you are told which one to check.",
-          "Stated cage size kept — it stays when the new construction or wiring takes it.",
-          "Selector grade checked — a type with a lower grade, or none, no longer fits.",
+          "Stated grade and cage kept — a type below the selector grade you state no longer fits, and a cage size stays when the new construction or wiring takes it.",
         ] },
       ],
     },
@@ -1434,11 +1434,11 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Sơ đồ không điện dễ hiểu — kết quả ghi rõ IV là tuyến tính.",
+          "Thử nghiệm cùng Codex — 115 trường hợp, chủ yếu về ngắn mạch, cách điện và bộ chuyển nấc không điện; kết quả đã dùng để sửa việc chọn và các lưu ý.",
         ] },
         { kind: "fix", items: [
           "Nêu rõ dữ liệu đáng ngờ — LI và AC bị đảo, a1 lớn hơn a, dòng quá nhỏ hoặc trị số trong liên kết không đọc được: trang chỉ rõ mục cần kiểm tra.",
-          "Giữ cỡ lồng đã nêu — khi kết cấu hoặc sơ đồ mới vẫn dùng được cỡ đó.",
-          "Kiểm tra cấp bộ chọn — loại có cấp thấp hơn hoặc không có cấp là không đạt.",
+          "Giữ đúng cấp và cỡ lồng đã nêu — loại có cấp bộ chọn thấp hơn yêu cầu là không đạt; cỡ lồng được giữ khi kết cấu hoặc sơ đồ mới vẫn dùng được.",
         ] },
       ],
     },
@@ -2108,11 +2108,11 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Conexión sin tensión explicada — el resultado indica que IV es lineal.",
+          "Probado con Codex — 115 casos, sobre todo cortocircuito, aislamiento y cambiadores sin tensión; con ellos se corrigieron la selección y los avisos.",
         ] },
         { kind: "fix", items: [
           "Datos dudosos señalados — LI y AC invertidos, a1 mayor que a, corriente demasiado baja o un valor ilegible en un enlace: se indica cuál revisar.",
-          "Jaula indicada conservada — si la nueva construcción o conexión la admite.",
-          "Grado del selector revisado — un tipo de grado inferior, o sin él, no vale.",
+          "Clase y jaula indicadas — un tipo con clase de selector inferior a la pedida no vale, y la jaula se conserva si la nueva construcción o conexión la admite.",
         ] },
       ],
     },
@@ -2784,11 +2784,11 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Yüksüz bağlantının anlamı — sonuçta IV için doğrusal yazar.",
+          "Codex ile denendi — çoğu kısa devre, yalıtım ve yüksüz değiştirici olan 115 durum; seçim ve uyarılar sonuçlara göre düzeltildi.",
         ] },
         { kind: "fix", items: [
           "Şüpheli veri belirtilir — LI ile AC yer değişmişse, a1 a’dan büyükse, akım çok küçükse veya bağlantıdaki değer okunamazsa hangisine bakılacağı yazılır.",
-          "Verilen kafes boyu korunur — yeni yapı ya da bağlantı ona uygunsa.",
-          "Seçici sınıfı denetlenir — daha düşük sınıflı ya da sınıfsız tip uygun değil.",
+          "Verilen sınıf ve kafes boyu — seçici sınıfı istenenden düşük tip uygun sayılmaz; kafes boyu, yeni yapı ya da bağlantı ona uygunsa korunur.",
         ] },
       ],
     },
@@ -3458,11 +3458,11 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Arti sambungan tanpa beban — hasil menyebut IV sebagai linear.",
+          "Diuji dengan Codex — 115 kasus, terutama hubung singkat, isolasi dan sakelar tanpa beban; pemilihan dan peringatan diperbaiki dari hasilnya.",
         ] },
         { kind: "fix", items: [
           "Data meragukan ditunjukkan — LI dan AC tertukar, a1 lebih besar dari a, arus terlalu kecil, atau nilai tautan tak terbaca: disebutkan mana yang perlu dicek.",
-          "Ukuran sangkar tetap — selama konstruksi atau sambungan baru memakainya.",
-          "Kelas selektor diperiksa — tipe berkelas lebih rendah atau tanpa kelas gagal.",
+          "Kelas dan sangkar yang diminta — tipe dengan kelas selektor lebih rendah tidak cocok; ukuran sangkar tetap selama konstruksi atau sambungan baru memakainya.",
         ] },
       ],
     },

@@ -17,6 +17,10 @@
   - A refusal, the load names (×0.8) and the read-back from the panel say that a furnace is held to 80 %. The read-back also has the autotransformer's step-voltage caution and the furnace's operations a day.
   - An unreadable `fu` or `est` in a link is named on the page.
   - `explain_type` gives the off-circuit letter as `cageSize` or `leadArrangement`; `selectorGrade` is for on-load types only.
+- From a second review, with 4,500 random duties run through picking, checking, links and the panel, and 5,000 against 3.6.4:
+  - The points where a duty goes to the factory (`须厂家技术评审`: CM2 above 2500 V, SHZV above 3300 V and the like) are held to 80 % on a furnace as well. They were compared at the full figure.
+  - The read-back from the panel and `explain_type` use one set of type names, those of the language. Chinese cautions named CM2 beside VCM.
+  - Against 3.6.4 only duties with 670 / 180 kV (now SHZV grade E) or 365 kV on b (SHZV grade C) change type.
 - 计算过程 explains every symbol under the formula that uses it. The step capacity had no line at all, and nothing said which current its I is.
 - 计算过程 names the ratings as the data books do: U_im 最大额定级电压 and P_StN 额定级容量. It wrote P_st,max, which in those books is the breaking capacity, twice as high. Figures are unchanged.
 - The row for a custom range slides open and closed, and is called 自定义调压级数 beside ±N. On a linear or off-circuit switch it is the only entry and stays 调压级数.
