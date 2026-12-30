@@ -844,8 +844,9 @@ export function conflictingDuty(base:DutyBasis|null, current?:number, step?:numb
 
 /** The words for such a conflict, one for every entry (#169). */
 export function conflictNote(base: DutyBasis, current?: number, step?: number): { zh: string; en: string } {
+  // Only what the order gives: 「80 A / – V」 read as a value gone missing.
   const pair = (a?: number | null, v?: number | null) =>
-    `${a ? +a.toFixed(1) : "–"} A / ${v ? +v.toFixed(1) : "–"} V`;
+    [current && a ? `${+a.toFixed(1)} A` : "", step && v ? `${+v.toFixed(1)} V` : ""].filter(Boolean).join(" / ");
   const os = pair(current, step);
   const calc = pair(base.maxA, base.stepV);
   return {

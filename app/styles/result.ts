@@ -1056,6 +1056,7 @@ html[data-theme="dark"] .page .plate {
   text-wrap: pretty;
 }
 .none-why + .none-why { margin-top: 0.25rem; }
+.plate-wait .none-why { margin: 0.375rem 0 1rem; }
 .none-head {
   margin-top: 1.5rem;
   font-size: 0.75rem;

@@ -40,6 +40,13 @@ export function DecimalInput({
     // Runs only when the outside value changes; the draft is read, not watched.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
+  // A minus sign, a letter: the box keeps what it had and says it took nothing.
+  const [refused, setRefused] = useState(false);
+  useEffect(() => {
+    if (!refused) return;
+    const id = setTimeout(() => setRefused(false), 700);
+    return () => clearTimeout(id);
+  }, [refused]);
   const take = (next: string, n: number | null) => {
     setDraft(next);
     // 2026-11-07: "1.200" A in tr/id/es/vi meant 1200, not 1.2.
@@ -53,20 +60,23 @@ export function DecimalInput({
         className={className}
         onKeyDown={onKeyDown}
         aria-label={label}
-        aria-invalid={grouped || undefined}
+        aria-invalid={grouped || refused || undefined}
+        data-refused={refused || undefined}
         aria-describedby={grouped ? errorId : undefined}
         placeholder={placeholder}
         value={draft}
         onChange={(e) => {
           const d = decimalDraft(e.target.value);
-          if (d.draft == null) return;
+          if (d.draft == null) return setRefused(true);
           take(d.draft, d.value);
         }}
+        // Nothing is ever 0 here: a box left at 0 is an empty one, and looks it.
+        onBlur={() => { if (!(value > 0) && !grouped) setDraft(""); }}
         // A pasted "25 MVA" keeps its number; typing a letter is still refused.
         onPaste={(e) => {
           const d = pastedDecimal(e.clipboardData.getData("text"));
-          if (!d) return;
           e.preventDefault();
+          if (!d) return setRefused(true);
           take(d.draft, d.value);
         }}
       />

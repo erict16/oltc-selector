@@ -513,9 +513,11 @@ function limitScope(input: SelectInput): { en: string; zh: string } {
     input.mounting === "on_tank" || input.mounting === "external_compartment";
   const vac = input.preferVacuum || input.medium === "oil_vacuum";
   const oil = !vac && input.medium === "oil";
+  // A construction somebody picked: the limit holds for that one only.
+  const built = input.preferStructure === "compound" ? [" compound", "复合式"] : input.preferStructure === "combined" ? [" combined", "组合式"] : ["", ""];
   return {
-    en: `${on ? "on-tank" : "in-tank"}${vac ? " vacuum" : oil ? " oil" : ""}`,
-    zh: `${on ? "箱外" : "箱内"}${vac ? "真空" : oil ? "油浸" : ""}`,
+    en: `${on ? "on-tank" : "in-tank"}${vac ? " vacuum" : oil ? " oil" : ""}${built[0]}`,
+    zh: `${on ? "箱外" : "箱内"}${vac ? "真空" : oil ? "油浸" : ""}${built[1]}`,
   };
 }
 

@@ -7,7 +7,8 @@ import { earthPrompt, insulationText } from "./insulationText";
 import { useMemo } from "react";
 import { formatUmKv } from "@/lib/deriveUm";
 import { displayModel, displayNote, type Naming } from "@/lib/domesticModel";
-import type { Choice } from "@/lib/formUrl";
+import type { Choice, LinkFault } from "@/lib/formUrl";
+import { linkFaultNote } from "@/lib/linkFault";
 import { shortUse } from "@/lib/shortCircuit";
 import { useTypeNaming } from "@/lib/typeNaming";
 import {
@@ -89,6 +90,10 @@ export interface Selection {
   /** Why there is no type: could not calculate, nothing fits, or the duty is incomplete. */
   emptyKey: "calcFailed" | "noMatch" | "needInput" | "checkData" | "needMore";
   emptyNotes: string[];
+  /** What the link the form came from got wrong. */
+  linkNote: string | null;
+  /** Nothing of the form is somebody's own: no loads, no sketch. */
+  bare: boolean;
   /** With no type: what one change of a switch choice gives. */
   nearby: Nearby[];
   /** What a screen reader hears once typing settles. */
@@ -109,6 +114,8 @@ function selectionFor(
   chosen: Choice | null = null,
   /** Type names; the language's unless the page address says otherwise. */
   naming: Naming | string = lang,
+  /** What the link the form came from got wrong. */
+  fault: LinkFault | null = null,
 ): Selection {
   let calcFailed = false;
   let computedDuty: DutyBasis | undefined;
@@ -117,7 +124,11 @@ function selectionFor(
   let result: SelectOutput;
   try {
     const r = formSelectInput(form);
-    if (r.ok) {
+    if (fault?.clash) {
+      // None of the link was used: a type for the default form is not its answer.
+      refusal = "checkData";
+      result = { ok: false, results: [], errorsEn: [], errorsZh: [] };
+    } else if (r.ok) {
       computedDuty = r.duty;
       sized = r.input;
       result = selectOltc(r.input, true);
@@ -180,9 +191,10 @@ function selectionFor(
   const dataNotes = (all: typeof sanityWarnings) => notesFor(lang, formatDataWarnings(all, "zh"), formatDataWarnings(all, "en"));
   // Figures that cannot be true: the type rests on them, so it is not shown as having margin.
   const impossible = sanityWarnings.filter((w) => IMPOSSIBLE.has(w.code));
+  const linkNote = linkFaultNote(lang, fault);
   // Stated, and not checked: a network level, or a current the brochure gives no figure for.
   const shortOpen = (r: ModelResult) => shortShare(r) === null || sanityWarnings.some((w) => w.code === "short_network_level");
-  const checkPrompt = impossible.length ? t(lang, "checkData")
+  const checkPrompt = impossible.length || linkNote ? t(lang, "checkData")
     : review?.status === "outside" ? tx.fail
     : noStep ? t(lang, "needMore")
     : unresolved.length || review?.ratingUnverified || review?.regulationUnverified || (primary && shortOpen(primary))
@@ -192,7 +204,7 @@ function selectionFor(
   const loose = !!primary && !checkPrompt && !prompt && hasMargin(primary);
   // An earth class still to confirm holds for every type alike and the card says so: the row keeps its margin.
   const roomy = new Set(alts.filter(r => {
-    if (noStep || impossible.length || !hasMargin(r) || shortOpen(r)) return false;
+    if (noStep || impossible.length || linkNote || !hasMargin(r) || shortOpen(r)) return false;
     const alt = reviewModel(r);
     return alt && alt.status !== "outside" && !alt.ratingUnverified && !alt.regulationUnverified && !alt.insulation.some(x => x.state === "unverified");
   }).map(r => r.model));
@@ -215,6 +227,7 @@ function selectionFor(
   const cautions = (
     primary
       ? [
+          ...(linkNote ? [linkNote] : []),
           ...dataNotes(sanityWarnings),
           ...(ignored.length ? [ignored.join(" / ") + " · " + tx.excluded] : []),
           ...replacedNotes(lang, form, primary, ungraded),
@@ -225,7 +238,9 @@ function selectionFor(
           ...(form.earthUm > 0 && ruleDuty.ok && form.earthUm < ruleDuty.umKv &&
           !(form.kind === "auto" && form.tapPoint !== "neutral") &&
           // Mid-winding sits below line potential: a lower class is normal.
-          form.tapPoint !== "winding_mid"
+          form.tapPoint !== "winding_mid" &&
+          // deriveDuty says it itself where the switch sits on the line.
+          !(duty.ok && duty.systemFloorKv && form.earthUm < duty.systemFloorKv)
             ? [
                 t(lang, "earthBelowRule", {
                   um: formatUmKv(form.earthUm),
@@ -251,7 +266,7 @@ function selectionFor(
     ? []
     : badData
     ? dataNotes(impossible)
-    : [...(emptyKey === "noMatch" ? dataNotes(sanityWarnings) : []), ...notesFor(lang, result.errorsZh, result.errorsEn)]
+    : [...(linkNote ? [linkNote] : []), ...(emptyKey === "noMatch" ? dataNotes(sanityWarnings) : []), ...notesFor(lang, result.errorsZh, result.errorsEn)]
         .filter(Boolean)
         .map((e) => displayNote(e, naming));
   const nearby = emptyKey === "noMatch" && !primary ? nearbyTypes(form, lang) : [];
@@ -263,7 +278,7 @@ function selectionFor(
         ...[prompt, checkPrompt].filter(Boolean),
         ...(cautions.length > 0 ? [t(lang, "cautionCount", { n: cautions.length })] : []),
       ].join(stop)
-    : [t(lang, emptyKey), ...emptyNotes].join(stop);
+    : [t(lang, emptyKey), ...emptyNotes].map((s) => s.replace(/[。.]$/, "")).join(stop);
 
   return {
     sized,
@@ -287,6 +302,8 @@ function selectionFor(
     cautions,
     emptyKey,
     emptyNotes,
+    linkNote,
+    bare: !!fault?.clash,
     nearby,
     liveText,
   };
@@ -296,7 +313,8 @@ export function useSelection(
   form: FormState,
   lang: Lang,
   chosen: Choice | null = null,
+  fault: LinkFault | null = null,
 ): Selection {
   const naming = useTypeNaming(lang);
-  return useMemo(() => selectionFor(form, lang, chosen, naming), [form, lang, chosen, naming]);
+  return useMemo(() => selectionFor(form, lang, chosen, naming, fault), [form, lang, chosen, naming, fault]);
 }

@@ -22,6 +22,8 @@ import {
 import {
   commitRange,
   editStepPct,
+  formMinusSteps,
+  formPlusSteps,
   formSelectInput,
   geometryForPm,
   INITIAL_FORM,
@@ -160,7 +162,10 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
         pct *= args.ust / got;
       }
       const candidate = editStepPct(f, pct, true);
-      if (formSelectInput(candidate).ok) {
+      // Um alone names no winding voltage. A step far too large for the one put in
+      // its place says so: give the volts, not a percent nobody stated.
+      const range = Math.max(formPlusSteps(candidate), formMinusSteps(candidate)) * pct;
+      if (formSelectInput(candidate).ok && (args.kv != null || range <= 25)) {
         f = candidate;
       } else {
         // High Ust on a low-kV --iu job (e.g. 3000 V at 40.5 kV) would push
@@ -180,12 +185,12 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   for (const [key, v] of [["shortKa", args.scKa], ["shortS", args.scS], ["shortPeakKa", args.scPeak]] as const) {
     if (v != null) f = patchInput(f, key, v);
   }
+  if (args.zk != null) f = setField(f, "zkPct", args.zk);
   if (args.basis === "rated") f = setCurrentBasis(f, "rated");
   if (args.k != null) f = commitSafetyK(f, args.k);
   if (args.earthUm != null) f = setField(f, "earthUm", args.earthUm);
   if (given("phases")) f = pickPhases(f, args.phases);
   if (given("mount")) f = setMounting(f, args.mount);
-  if (args.zk != null) f = setField(f, "zkPct", args.zk);
   if (!args.octc && (given("reg") || args.mount === "dry_type") && f.input.regulation !== args.reg) f = pickRegulation(f, args.reg);
   if (args.oil) f = setArc(f, false);
   else if (args.vacuum) f = setArc(f, true);

@@ -84,7 +84,7 @@ describe("#169 a stated value far off the calculated one holds the type everywhe
   it("300 V against 793.9 V", () => {
     const text = cli(`${JOB} --ust 300`);
     expect(text.code).toBe(1);
-    expect(text.out.split("\n")[0]).toBe("订货表的 – A / 300 V 与计算值 145.8 A / 793.9 V 对不上，请核对接线图和分接表。");
+    expect(text.out.split("\n")[0]).toBe("订货表的 300 V 与计算值 793.9 V 对不上，请核对接线图和分接表。");
     expect(JSON.parse(cli(`${JOB} --ust 300 --json`).out)).toMatchObject({ ok: false, model: null, alts: [], basis: { stepV: 793.9 } });
     expect(pick({ ...duty, ust: 300 })).toMatchObject({ status: "unresolved", model: null, stated: { stepV: 300 } });
     expect(formSelectInput(decodeForm("ss=1&ou=300&sp=1.25&mva=25&kv=110").form)).toMatchObject({ ok: false, held: true });

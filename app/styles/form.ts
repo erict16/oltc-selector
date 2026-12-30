@@ -103,6 +103,9 @@ html[data-theme="dark"] .unit-switch { --unit-key: rgb(var(--ink-rgb) / 0.16); }
 .form-box:hover, .insul-row[data-hot] .form-box { box-shadow: 0 0 0 1px var(--edge-hover), var(--drop); }
 .insul-row .form-kv .form-box:focus { box-shadow: 0 0 0 1.5px var(--color-accent), var(--drop); }
 .form-box::placeholder { color: var(--color-muted); }
+/* A character the box does not take: its edge says so for a moment. */
+.insul-row .form-kv .form-box[data-refused] { box-shadow: 0 0 0 1.5px var(--color-danger); }
+.form-type:has([data-refused]) { box-shadow: inset 0 0 0 1.5px var(--color-danger); }
 .form-kv:has(.form-unit) .form-box { padding-right: 38px; }
 .form-unit { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; color: var(--color-muted); pointer-events: none; }
 

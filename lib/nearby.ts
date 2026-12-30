@@ -12,6 +12,8 @@ export interface Nearby {
   /** The row of the form that changes, and what it changes to. */
   label: Key;
   value: Key | "III";
+  /** The contact arrangement of the type, where the stated one had to go too. */
+  contact?: string;
   form: FormState;
   model: ModelResult;
 }
@@ -23,10 +25,15 @@ export interface Nearby {
  */
 function changes(f: FormState): Array<Omit<Nearby, "model">> {
   const { input } = f, octc = isOctc(f), out: Array<Omit<Nearby, "model">> = [];
-  if ((input.preferStructure ?? "auto") !== "auto") out.push({ label: "specStructure", value: "auto", form: patchInput(f, "preferStructure", "auto") });
+  // The form drops a stated contact with its construction or wiring. Try with it first: one change is one change.
+  const add = (label: Key, value: Key, form: FormState) => {
+    if (octc && input.octcContact) out.push({ label, value, form: { ...form, input: { ...form.input, octcContact: input.octcContact } } });
+    out.push({ label, value, form });
+  };
+  if ((input.preferStructure ?? "auto") !== "auto") add("specStructure", "auto", patchInput(f, "preferStructure", "auto"));
   if ((input.selectorSize ?? "auto") !== "auto") out.push({ label: octc ? "cageSize" : "selectorGradeShort", value: "auto", form: patchInput(f, "selectorSize", "auto") });
   // Y-D and series-parallel are what the winding needs, not a choice of switch.
-  if (octc && (input.octcSeries ?? "auto") !== "auto" && !isTwoPosition(input.octcSeries)) out.push({ label: "octcSeries", value: "auto", form: patchInput(f, "octcSeries", "auto") });
+  if (octc && (input.octcSeries ?? "auto") !== "auto" && !isTwoPosition(input.octcSeries)) add("octcSeries", "auto", patchInput(f, "octcSeries", "auto"));
   if (!f.singleUnit && input.phases !== "III") out.push({ label: "phases", value: "III", form: pickPhases(f, "III") });
   if (input.mounting === "on_tank" || input.mounting === "external_compartment") out.push({ label: "mounting", value: "mountIn", form: setMounting(f, "in_tank") });
   if (!octc && input.mounting !== "dry_type" && input.mounting !== "reactor") out.push({ label: "arcMode", value: input.preferVacuum ? "arcOil" : "arcVac", form: setArc(f, !input.preferVacuum) });
@@ -36,14 +43,19 @@ function changes(f: FormState): Array<Omit<Nearby, "model">> {
 /** With no type for this form: the types one change of a switch choice gives, three at most. */
 export function nearbyTypes(f: FormState, lang: Lang): Nearby[] {
   const out: Nearby[] = [];
+  const stated = f.input.octcContact;
   for (const c of changes(f)) {
     if (out.length === 3) break;
+    // The same change gave a type with the stated contact kept.
+    if (out.some((n) => n.label === c.label)) continue;
     try {
       const sized = formSelectInput(c.form);
       const model = sized.ok ? selectOltc(sized.input).results[0] : undefined;
       if (!sized.ok || !model || out.some((n) => n.model.model === model.model)) continue;
       if (reviewFormModel(c.form, sized.input, sized.duty, model.model, lang)?.status === "outside") continue;
-      out.push({ ...c, model });
+      const contact = model.model.slice(model.model.lastIndexOf("-") + 1);
+      const gone = stated && !c.form.input.octcContact ;
+      out.push({ ...c, ...(gone ? { contact } : {}), model });
     } catch {
       /* this change cannot be sized: not a way out */
     }

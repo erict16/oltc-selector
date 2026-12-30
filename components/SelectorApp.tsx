@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent, type UIEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type UIEvent } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { CircleCheckIcon } from "@/components/icons";
@@ -13,7 +13,7 @@ import { FormPanel } from "@/components/selector/FormPanel";
 import { useFormActions } from "@/components/selector/useFormActions";
 import { getLatestFormHash, useFormUrl } from "@/components/selector/useFormUrl";
 import { useSelection } from "@/components/selector/useSelection";
-import type { Choice } from "@/lib/formUrl";
+import { openFault, type Choice, type LinkFault } from "@/lib/formUrl";
 import { copyText } from "@/lib/clipboard";
 import { INITIAL_FORM, type FormState } from "@/lib/formState";
 import { t } from "@/lib/i18n";
@@ -32,7 +32,10 @@ export function SelectorApp() {
   /** A type picked from 其他可选; it lapses when the inputs give another first type. */
   const [choice, setChoice] = useState<Choice | null>(null);
   const earthRef = useRef<() => void>(null);
-  const sel = useSelection(form, lang, choice);
+  /** What the link this form came from got wrong, until it is filled in again. */
+  const [linkFault, setLinkFault] = useState<LinkFault | null>(null);
+  const fault = useMemo(() => openFault(linkFault, form), [linkFault, form]);
+  const sel = useSelection(form, lang, choice, fault);
   const pickModel = (model: string) => {
     if (!sel.firstModel) return;
     setChoice(model === sel.firstModel ? null : { first: sel.firstModel, model });
@@ -43,10 +46,11 @@ export function SelectorApp() {
 
   // Only while the picked type is the one on the card.
   const switched = choice && choice.first === sel.firstModel && choice.model === sel.primary?.model ? choice : null;
-  useFormUrl(form, readText, switched, (d) => {
+  useFormUrl(form, readText, switched, fault, (d) => {
     actions.replace(d.form);
     setReadText(d.line);
     setChoice(d.pick);
+    setLinkFault(d.fault);
   });
   const address = usePanelAddress(getLatestFormHash());
 
@@ -96,7 +100,7 @@ export function SelectorApp() {
     };
   }, [confirmPhase]);
   const isAtDefault = () => {
-    if (choice !== null || readText !== "") return false;
+    if (choice !== null || readText !== "" || fault) return false;
     for (const k of Object.keys(INITIAL_FORM) as (keyof FormState)[]) {
       if (form[k] !== INITIAL_FORM[k]) return false;
     }
@@ -135,6 +139,7 @@ export function SelectorApp() {
     setConfirmPhase("closed");
     actions.replace(INITIAL_FORM);
     setChoice(null);
+    setLinkFault(null);
     setReadText("");
     scrollToTop();
     showToast("resetDone");

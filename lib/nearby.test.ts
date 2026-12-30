@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { webHashFromArgv } from "./cliToForm";
 import { selectOltc } from "./engine";
+import { decodeForm } from "./formUrl";
 import { patchInput, setMounting, setVoltageKv } from "./formEdits";
 import { INITIAL_FORM, formSelectInput, pickPhases, type FormState } from "./formState";
 import { nearbyTypes } from "./nearby";
@@ -33,5 +35,13 @@ describe("one change that gives a type", () => {
     for (const w of nearbyTypes(k, "zh")) expect(w.form.safetyK).toBe(1.5);
     const bil = patchInput(job(63, 110), "bilKv", 1300);
     expect(nearbyTypes(bil, "zh")).toEqual([]);
+  });
+  it("keeps a stated contact where it can, and names the new one where it cannot", () => {
+    const drum = (series: string, pos: string) => decodeForm(webHashFromArgv(
+      `--octc --iu 200 --um 40.5 --conn Y --phases III --earth-li 200 --earth-ac 85 --structure drum --series ${series} --contact 6x5A --pos ${pos}`.split(" "))).form;
+    const kept = nearbyTypes(drum("IV", "5"), "zh").find((n) => n.label === "specStructure")!;
+    expect([kept.model.model, kept.contact]).toEqual(["WSLIV-600Y/72.5-6x5A", undefined]);
+    const gone = nearbyTypes(drum("V", "6"), "zh").find((n) => n.label === "specStructure")!;
+    expect([gone.model.model, gone.contact]).toEqual(["WSLV-600Y/72.5-7x6D", "7x6D"]);
   });
 });

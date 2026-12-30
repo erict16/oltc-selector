@@ -141,9 +141,9 @@ export function ResultCard({
         style={{ "--alts-extra": `${altsExtra}px` } as CSSProperties}
       >
         <ResultAnnouncement liveText={liveText} />
-        <div className={cx("plate-top px-5 pt-5 sm:px-8 sm:pt-8", primary ? "plate-hero" : waiting ? "pb-8 sm:pb-10" : "pb-5")}>
+        <div className={cx("plate-top px-5 pt-5 sm:px-8 sm:pt-8", primary ? "plate-hero" : waiting || sel.bare ? "pb-8 sm:pb-10" : "pb-5")}>
           {waiting ? (
-            <WaitList lang={lang} form={form} />
+            <WaitList lang={lang} form={form} note={sel.linkNote} />
           ) : !primary ? (
             <div>
               <span className="plate-badge is-none">
@@ -157,7 +157,9 @@ export function ResultCard({
                   <ul>
                     {sel.nearby.map((n) => {
                       const shown = displayModel(n.model.model, naming);
-                      const change = `${t(lang, n.label)}${lang === "zh" ? "：" : ": "}${n.value === "III" ? "III" : t(lang, n.value)}`;
+                      const colon = lang === "zh" ? "：" : ": ";
+                      const change = [`${t(lang, n.label)}${colon}${n.value === "III" ? "III" : t(lang, n.value)}`,
+                        ...(n.contact ? [`${t(lang, "octcContact")}${colon}${n.contact}`] : [])].join(lang === "zh" ? "，" : ", ");
                       return (
                         <li key={n.model.model} className="none-row">
                           <span className="none-change">{change}</span>
@@ -222,7 +224,7 @@ export function ResultCard({
 
         {/* Nothing to show until the duty is filled in: no empty loads, no
             sketch (2026-12-12 Eric: "没填的时候为什么有接线方式图纸"). */}
-        {waiting ? null : (
+        {waiting || sel.bare ? null : (
         <div className="plate-body">
         <div className="plate-mid px-5 py-6 sm:px-8">
           <div className="plate-facts">
@@ -386,8 +388,8 @@ function waitRows(lang: Lang, form: FormState): { label: string; value: string |
 
 /** Takes the person to a row of the form by its label and opens it. */
 function goToRow(label: string) {
-  const row = [...document.querySelectorAll<HTMLElement>(".row")].find(
-    (r) => r.querySelector(".row-label")?.textContent === label,
+  const row = [...document.querySelectorAll<HTMLElement>(".form-row")].find(
+    (r) => r.querySelector(".form-label")?.textContent === label,
   );
   const control = row?.querySelector<HTMLElement>("input, button, select");
   if (!row || !control) return;
@@ -401,7 +403,7 @@ function goToRow(label: string) {
  * 没填全"): the rows a type needs, each filled one ticked with its value, each
  * empty one a way to it. No loads or sketch until there is something to show.
  */
-function WaitList({ lang, form }: { lang: Lang; form: FormState }) {
+function WaitList({ lang, form, note }: { lang: Lang; form: FormState; note: string | null }) {
   const rows = waitRows(lang, form);
   return (
     <div className="plate-wait">
@@ -409,6 +411,7 @@ function WaitList({ lang, form }: { lang: Lang; form: FormState }) {
         <SquarePenIcon className="h-5 w-5" />
       </span>
       <p className="plate-wait-title">{t(lang, "needInput")}</p>
+      {note ? <p className="none-why">{note}</p> : null}
       <ul className="plate-wait-list">
         {rows.map((r) => (
           <li key={r.label}>

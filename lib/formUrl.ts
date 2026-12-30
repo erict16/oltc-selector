@@ -1,8 +1,10 @@
 /**
  * The form as a URL hash, so a result can be shared as a link and survives a
  * reload. Only values that differ from the first-paint form are written, under
- * short keys. Reading never throws: a value it cannot read is skipped, and a
- * form the page could not have made gives the default form back.
+ * short keys. Reading never throws, and never swaps a value for the program's
+ * own in silence (2026-12-31: −63 MVA in a link came out as a type for 25):
+ * a value it cannot read and a pair that cannot go together are named in
+ * `fault`, and the page says so.
  */
 import { INITIAL_FORM, type DutyPicks, type FormState } from "./formState";
 import { parseTenderLine } from "./nameplate";
@@ -22,7 +24,8 @@ interface Codec<T> {
 const MAX_HASH = 6000;
 const MAX_LINE = 400;
 
-const NUM_RE = /^\d{1,7}(?:\.\d{1,10})?$/;
+/** As long as a box on the page takes, so what was typed is there after a reload. */
+const NUM_RE = /^\d{1,9}(?:\.\d{1,10})?$/;
 
 /** 1.1 / 100 is 0.011000000000000001: write what was meant. */
 const tidy = (v: number): string => String(Math.round(v * 1e8) / 1e8);
@@ -33,7 +36,7 @@ function readNum(s: string, max: number): number | Bad {
   return Number.isFinite(n) && n <= max ? n : BAD;
 }
 
-const num = (max = 1e6): Codec<number> => ({
+const num = (max = 1e9): Codec<number> => ({
   enc: (v) => tidy(v),
   dec: (s) => readNum(s, max),
 });
@@ -111,30 +114,30 @@ const TOP: TopSpec = {
   tapPlus: ["tp", num(99)],
   tapMinus: ["tm", num(99)],
   tapRange: ["tr", tapRange],
-  stepPercentPct: ["sp", num(100)],
+  stepPercentPct: ["sp", num()],
   stepPctCustom: ["spc", bool],
   currentMode: ["cm", oneOf("current", "capacity")],
   voltageMode: ["vm", oneOf("winding", "equipment")],
-  windingRatedKv: ["kv", num(2000)],
-  transformerMva: ["mva", num(100000)],
-  zkPct: ["zk", num(1000)],
+  windingRatedKv: ["kv", num()],
+  transformerMva: ["mva", num()],
+  zkPct: ["zk", num()],
   mvaCustom: ["mc", bool],
   singleUnit: ["su", bool],
-  safetyK: ["k", num(100)],
+  safetyK: ["k", num()],
   safetyKOwn: ["ko", optional(bool)],
   currentBasis: ["cb", oneOf("lowest_tap", "rated")],
   kind: ["kd", oneOf("two_winding", "auto")],
   tapPoint: ["tap", oneOf("neutral", "line_end", "winding_mid", "auto_junction", "auto_mv_line")],
   winding: ["w", oneOf("star", "delta")],
   tapForced: ["tf", bool],
-  hvKv: ["hv", num(2000)],
-  mvKv: ["mv", num(2000)],
+  hvKv: ["hv", num()],
+  mvKv: ["mv", num()],
   autoReg: ["ar", oneOf("hv", "mv")],
   autoRegLine: ["arl", oneOf("hv", "mv")],
-  earthUm: ["um", num(2000)],
-  osImaxA: ["oi", num(100000)],
+  earthUm: ["um", num()],
+  osImaxA: ["oi", num()],
   osOverload: ["ov", optional(bool)],
-  osUstV: ["ou", num(100000)],
+  osUstV: ["ou", num()],
   market: ["mk", text(/^[A-Z]{0,3}$/)],
   stepStated: ["ss", optional(bool)],
   oltcRegulation: ["or", REGULATION],
@@ -181,20 +184,20 @@ type InputKey =
 type InputSpec = { [K in InputKey]: [short: string, codec: Codec<SelectInput[K]>] };
 
 const INPUT: InputSpec = {
-  // No field on the page: they come with a link from the AI plugins, so the
-  // panel sizes for the same short circuit as the answer in the chat.
-  shortKa: ["ska", optional(num(1000))],
-  shortS: ["sks", optional(num(100))],
-  shortPeakKa: ["skp", optional(num(1000))],
+  // The page asks for the impedance. These come with a link from the AI plugins,
+  // so the panel sizes for the same short circuit as the answer in the chat.
+  shortKa: ["ska", optional(num())],
+  shortS: ["sks", optional(num())],
+  shortPeakKa: ["skp", optional(num())],
   mounting: ["mt", oneOf("in_tank", "on_tank", "external_compartment", "dry_type", "reactor")],
   medium: ["md", oneOf("oil", "oil_vacuum", "dry")],
   preferVacuum: ["pv", bool],
   dutyKind: ["dk", optional(oneOf("oltc", "octc"))],
   phases: ["ph", oneOf("I", "II", "III")],
   connection: ["cn", oneOf("Y", "D", "any")],
-  throughCurrentA: ["a", num(100000)],
-  umKv: ["eu", num(2000)],
-  stepVoltageV: ["sv", num(100000)],
+  throughCurrentA: ["a", num()],
+  umKv: ["eu", num()],
+  stepVoltageV: ["sv", num()],
   regulation: ["rg", REGULATION],
   positions: ["ps", optional(num(199))],
   plusMinusSteps: ["pms", optional(num(99))],
@@ -205,18 +208,18 @@ const INPUT: InputSpec = {
   pitch: ["pt", optional(oneOfNum(4, 6, 8, 10, 12, 14, 16, 18)) as Codec<SelectInput["pitch"]>],
   selectorSize: ["sz", optional(SIZE)],
   preferStructure: ["st", optional(STRUCTURE)],
-  bilKv: ["eli", optional(num(5000))],
-  pfKv: ["eac", optional(num(5000))],
-  acrossTapBilKv: ["bil", optional(num(5000))],
-  acrossTapPfKv: ["pf", optional(num(5000))],
-  insulBBilKv: ["bli", optional(num(5000))],
-  insulBPfKv: ["bac", optional(num(5000))],
-  insulA1BilKv: ["a1li", optional(num(5000))],
-  insulA1PfKv: ["a1ac", optional(num(5000))],
-  insulC1BilKv: ["c1li", optional(num(5000))],
-  insulC1PfKv: ["c1ac", optional(num(5000))],
-  insulC2BilKv: ["c2li", optional(num(5000))],
-  insulC2PfKv: ["c2ac", optional(num(5000))],
+  bilKv: ["eli", optional(num())],
+  pfKv: ["eac", optional(num())],
+  acrossTapBilKv: ["bil", optional(num())],
+  acrossTapPfKv: ["pf", optional(num())],
+  insulBBilKv: ["bli", optional(num())],
+  insulBPfKv: ["bac", optional(num())],
+  insulA1BilKv: ["a1li", optional(num())],
+  insulA1PfKv: ["a1ac", optional(num())],
+  insulC1BilKv: ["c1li", optional(num())],
+  insulC1PfKv: ["c1ac", optional(num())],
+  insulC2BilKv: ["c2li", optional(num())],
+  insulC2PfKv: ["c2ac", optional(num())],
 };
 
 const LINE_KEY = "ln";
@@ -231,13 +234,42 @@ export interface Choice {
 }
 
 /**
+ * What a link got wrong. `keys` are the short keys of the values that could not
+ * be read, or, with `clash`, of the two that cannot go together; then nothing
+ * of the link is used. `form` is the form as it was read.
+ */
+export interface LinkFault {
+  keys: string[];
+  clash: boolean;
+  form: FormState;
+}
+
+const FAULT_KEY = "bad";
+const SHORTS = new Map<string, (f: FormState) => unknown>([
+  ...(Object.keys(TOP) as TopKey[]).map((k) => [TOP[k][0], (f: FormState) => f[k]] as const),
+  ...(Object.keys(INPUT) as InputKey[]).map((k) => [INPUT[k][0], (f: FormState) => f.input[k]] as const),
+]);
+
+/** What of a fault still stands: a value is settled once it is filled in again, a clash by any change. */
+export function openFault(fault: LinkFault | null, form: FormState): LinkFault | null {
+  if (!fault) return null;
+  if (fault.clash) return JSON.stringify(form) === JSON.stringify(fault.form) ? fault : null;
+  const keys = fault.keys.filter((k) => {
+    const get = SHORTS.get(k);
+    return get && JSON.stringify(get(form)) === JSON.stringify(get(fault.form));
+  });
+  return keys.length ? { ...fault, keys } : null;
+}
+
+/**
  * The hash for a form, without the leading "#". Empty for the default form.
  * `line` is the tender line the form was last read from, kept so the reader's
  * figures (its real minus steps) come back with the link. `pick` is the type
  * the user switched to, so the chat reads the type on the card (2026-12-30:
- * a switched type was sent back as the first one).
+ * a switched type was sent back as the first one). `fault` stays in it until
+ * it is settled, so a reload does not hide it.
  */
-export function encodeForm(f: FormState, line = "", pick: Choice | null = null): string {
+export function encodeForm(f: FormState, line = "", pick: Choice | null = null, fault: LinkFault | null = null): string {
   const p = new URLSearchParams();
   for (const k of Object.keys(TOP) as TopKey[]) {
     const [short, codec] = TOP[k] as [string, Codec<unknown>];
@@ -252,6 +284,7 @@ export function encodeForm(f: FormState, line = "", pick: Choice | null = null):
   const text = line.trim();
   if (f.lineRead && text && text.length <= MAX_LINE) p.set(LINE_KEY, text);
   if (pick) p.set(PICK_KEY, `${pick.first}|${pick.model}`);
+  if (fault) p.set(FAULT_KEY, [fault.clash ? "clash" : "", ...fault.keys].join("_"));
   return p.toString();
 }
 
@@ -261,27 +294,30 @@ export interface DecodedForm {
   line: string;
   /** Type picked from 其他可选; null when the first one stands. */
   pick: Choice | null;
+  fault: LinkFault | null;
 }
 
-const DEFAULTS: DecodedForm = { form: INITIAL_FORM, line: "", pick: null };
+const DEFAULTS: DecodedForm = { form: INITIAL_FORM, line: "", pick: null, fault: null };
 
-/** A form the page's own controls could have produced. */
-function plausible(f: FormState): boolean {
-  if (!TAP_POINTS_FOR[f.kind].includes(f.tapPoint)) return false;
-  if (f.kind === "two_winding" && f.winding === "delta" && f.tapPoint === "neutral") return false;
+/** The two values the page's own controls could not have put together; null for a sound form. */
+function clashIn(f: FormState): [string, string] | null {
+  const { input } = f;
+  if (!TAP_POINTS_FOR[f.kind].includes(f.tapPoint)) return ["kd", "tap"];
+  if (f.kind === "two_winding" && f.winding === "delta" && f.tapPoint === "neutral") return ["w", "tap"];
   // A hand-edited link must not show one thing in a dropdown and size another.
-  if (f.singleUnit && f.input.phases !== "I") return false;
-  const octc = f.input.dutyKind === "octc";
-  const st = f.input.preferStructure ?? "auto";
-  if (octc && f.input.regulation !== "linear") return false;
-  if (octc ? st === "combined" || st === "compound" : st === "cage" || st === "drum") return false;
-  if (f.pm !== "" && f.input.plusMinusSteps != null && Number(f.pm) !== f.input.plusMinusSteps && !octc) {
-    return false;
-  }
-  return true;
+  if (f.singleUnit && input.phases !== "I") return ["su", "ph"];
+  const octc = input.dutyKind === "octc";
+  const st = input.preferStructure ?? "auto";
+  if (octc && input.regulation !== "linear") return ["dk", "rg"];
+  if (octc ? st === "combined" || st === "compound" : st === "cage" || st === "drum") return ["dk", "st"];
+  if (f.pm !== "" && input.plusMinusSteps != null && Number(f.pm) !== input.plusMinusSteps && !octc) return ["pm", "pms"];
+  return null;
 }
 
-/** The page tolerates unreadable fields in old links. */
+/** Without these there is no type. Left empty when unreadable, so that the page asks for them. */
+const NEEDED: Partial<FormState> = { transformerMva: 0, windingRatedKv: 0, hvKv: 0, mvKv: 0, stepPercentPct: 0 };
+
+/** What can be read of a link, and what could not. */
 export function decodeForm(hash: string): DecodedForm {
   return parseHash(hash, false) ?? DEFAULTS;
 }
@@ -300,13 +336,22 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
     const top: Record<string, unknown> = {};
     const input: Record<string, unknown> = {};
     let touched = false;
+    const listed = (p.get(FAULT_KEY) ?? "").split("_");
+    // An agent must not read a type off a form with a hole in it.
+    if (strict && p.has(FAULT_KEY)) return null;
+    const unread = listed.slice(1).filter((k) => SHORTS.has(k));
     for (const [schema, values] of [[TOP, top], [INPUT, input]] as const) {
       for (const [k, [short, codec]] of Object.entries(schema)) {
         const s = p.get(short);
         if (s == null) continue;
         const v = codec.dec(s);
         if (strict && (v === BAD || p.getAll(short).length !== 1)) return null;
-        if (v === BAD) continue;
+        if (v === BAD) {
+          unread.push(short);
+          if (k in NEEDED) values[k] = 0;
+          if (k === "throughCurrentA") values[k] = 0;
+          continue;
+        }
         values[k] = v;
         touched = true;
       }
@@ -315,13 +360,15 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
     const m = picked == null ? null : PICK_RE.exec(picked);
     if (strict && picked != null && (!m || p.getAll(PICK_KEY).length !== 1)) return null;
     const pick = m ? { first: m[1]!, model: m[2]! } : null;
-    if (!touched && !pick) return null;
+    if (!touched && !pick && !unread.length) return null;
     let form: FormState = {
       ...INITIAL_FORM,
       ...(top as Partial<FormState>),
       input: { ...INITIAL_FORM.input, ...(input as Partial<SelectInput>) },
     };
-    if (!plausible(form)) return null;
+    const clash = clashIn(form);
+    if (clash) return strict ? null : { ...DEFAULTS, fault: { keys: clash, clash: true, form: INITIAL_FORM } };
+    if (listed[0] === "clash") return { ...DEFAULTS, fault: { keys: unread, clash: true, form: INITIAL_FORM } };
     if (strict && form.input.octcContact && form.input.dutyKind !== "octc") return null;
     let line = (p.get(LINE_KEY) ?? "").trim();
     if (line.length > MAX_LINE) line = "";
@@ -330,7 +377,8 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
       if (read) form = { ...form, lineRead: read };
       else line = "";
     }
-    return { form, line, pick };
+    const keys = [...new Set(unread)];
+    return { form, line, pick, fault: keys.length ? { keys, clash: false, form } : null };
   } catch {
     return null;
   }
