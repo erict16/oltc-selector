@@ -2,6 +2,14 @@
 
 ## 3.6.5 (2026-12-31)
 
+- **SHZV selector grade E**, from the SHZV data book of 2025-06 (Table 4-3): a and b 670 / 180 kV, c1 820 / 250, c2 820 / 280 (LI / AC), Um 72.5 to 363 kV. It is taken when a stated distance is above DE, and can be picked on the page, with `--grade E` and in the plugins. A type with E exists on SHZV only; picking E moves another type to SHZV and says why. In oil, outside the tank or on a compound type it is refused with the reason, never turned into DE. SHZVG grade E stays named and not offered (#177): where three SHZV units would do the work of one SHZVG, a caution says to ask the factory.
+- SHZV grade C, b: 365 kV LI, as in the same table (350 until the 2024 edition). SDZV keeps 350.
+- **Furnace** (`--furnace`, `furnace`, or named in the line): step voltage and step capacity are held to 80 % of the rating when a type is picked, checked, refused and shown. It was only a sentence. The page has no row for it: a link carries it and the card says so.
+- **Ester** (`--ester`, `ester`, or named in the line): vacuum types only on load. With oil it gave a CV type and a note that contradicted it. Cautions follow the type: natural ester sealed and blocked when cold, the 220 kV class, above it or another family to the factory, the next current when nearly full. An off-circuit switch no longer gets the on-load note.
+- From 50 cases by a second tester:
+  - Changing the construction or wiring keeps a stated contact that still fits. 6x5D became the Ø350 mm 6x5A when a cage was asked for.
+  - Arcing in oil outside the tank with a stated earth withstand is refused for the oil, not for "above every catalogue Um".
+  - A reactor switch says that an earlier choice of arcing in oil does not apply.
 - 计算过程 explains every symbol under the formula that uses it. The step capacity had no line at all, and nothing said which current its I is.
 - 计算过程 names the ratings as the data books do: U_im 最大额定级电压 and P_StN 额定级容量. It wrote P_st,max, which in those books is the breaking capacity, twice as high. Figures are unchanged.
 - The row for a custom range slides open and closed, and is called 自定义调压级数 beside ±N. On a linear or off-circuit switch it is the only entry and stays 调压级数.
