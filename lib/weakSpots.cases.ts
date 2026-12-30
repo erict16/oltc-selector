@@ -112,6 +112,21 @@ export const WEAK_SPOTS: { group: string; cases: WeakSpot[] }[] = [
       { id: "L10", why: "写明 1.5 倍过载，291.6 A 按 437 A 选", args: "--mva|50|--kv|110|--tap|neutral|--pm|8|--step-pct|1.25|--k|1.5", want: "CV2III-600Y/72.5-10193W" },
     ],
   },
+  {
+    group: "电炉变和酯类油",
+    cases: [
+      { id: "F1", why: "级电压 1600 V 正好是 VCV-G 2000 V 的 80%", args: `--furnace --iu 300 --ust 1600 ${Y}`, want: "CV2III-350Y/72.5-10193W", note: /80%/ },
+      { id: "F2", why: "多 1 V 就换 VCM（3300 V 的 80% 为 2640 V）", args: `--furnace --iu 300 --ust 1601 ${Y}`, want: "CM2III-500Y/72.5B-10193W", note: /80%/ },
+      { id: "F3", why: "650 kVA 超过 VCV-G 600 A 的 800 kVA × 80%，级电压和电流都够", args: `--furnace --iu 500 --ust 1300 ${Y}`, want: "CM2III-500Y/72.5B-10193W", note: /80%/ },
+      { id: "F4", why: "同一工况不是电炉变时 VCV-G 就够", args: `--iu 500 --ust 1300 ${Y}`, want: "CV2III-600Y/72.5-10193W" },
+      { id: "F5", why: "招标行写明电炉变，不用另外说", args: "--line|电炉变压器 63 MVA 110±8x2.5%/10.5 kV YNd11", want: "CM2III-500Y/72.5B-10193W", note: /80%/ },
+      { id: "F6", why: "酯类油不用油灭弧的开关，要说明原因", args: `--ester --iu 300 --ust 800 ${Y} --oil`, want: null },
+      { id: "F7", why: "220 kV 级用酯类油，绝缘是否放大要问厂家", args: "--ester --iu 450 --ust 2000 --um 252 --conn Y --pm 8", want: "SHZVIII-600Y/252D-10193W", note: /放大一级/ },
+      { id: "F8", why: "220 kV 级以上酯类油没有依据", args: "--ester --iu 450 --ust 2000 --um 300 --conn Y --pm 8", want: "SHZVIII-600Y/300DE-10193W", note: /最高 220 kV 级/ },
+      { id: "F9", why: "酯类油、电流用到 97%，宜选大一级", args: `--ester --iu 340 --ust 800 ${Y}`, want: "CV2III-350Y/72.5-10193W", note: /大一级电流/ },
+      { id: "F10", why: "无载开关可用于酯类油，不该出现有载的话", args: `--ester ${CAGE} --series IV --iu 580 --um 72.5 --conn Y --pos 5`, want: "WSLIV-600Y/72.5-6x5A", note: /注明油品/ },
+    ],
+  },
 ];
 
 export const argvOf = (c: WeakSpot): string[] => c.args.split(c.args.includes("|") ? "|" : /\s+/);

@@ -180,7 +180,9 @@ type InputKey =
   | "insulC2PfKv"
   | "shortKa"
   | "shortS"
-  | "shortPeakKa";
+  | "shortPeakKa"
+  | "furnace"
+  | "ester";
 type InputSpec = { [K in InputKey]: [short: string, codec: Codec<SelectInput[K]>] };
 
 const INPUT: InputSpec = {
@@ -189,6 +191,9 @@ const INPUT: InputSpec = {
   shortKa: ["ska", optional(num())],
   shortS: ["sks", optional(num())],
   shortPeakKa: ["skp", optional(num())],
+  // The page has no row for these two: the card says what they change.
+  furnace: ["fu", optional(bool)],
+  ester: ["est", optional(bool)],
   mounting: ["mt", oneOf("in_tank", "on_tank", "external_compartment", "dry_type", "reactor")],
   medium: ["md", oneOf("oil", "oil_vacuum", "dry")],
   preferVacuum: ["pv", bool],

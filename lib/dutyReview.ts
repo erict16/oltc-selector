@@ -10,6 +10,7 @@ import {
   internalInsulation,
   maxStepVoltageForSeries,
   stepCapacityKva,
+  stepShare,
   ratingCoversDuty,
 } from "./catalog";
 import { requiredCage, octcUnitPhases, fixedCageFor, normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
@@ -213,8 +214,10 @@ export function reviewDuty(
   const pitch = Number(p.tapCode.slice(0, 2));
   const voltages = octc ? null : transformerTapsFromCode(p.tapCode);
   const steps = voltages ? (voltages - 1) / (/[WG]$/.test(p.tapCode) ? 2 : 1) : undefined;
-  const v = octc ? null : maxStepVoltageForSeries(s, pitch, p.currentA, steps);
-  const kva = octc ? null : stepCapacityKva(s, p.currentA, pitch, i.throughCurrentA);
+  // A furnace may use 80 % of either, as when a type is picked.
+  const v = octc ? null : stepShare(i) * maxStepVoltageForSeries(s, pitch, p.currentA, steps);
+  const ratedKva = octc ? null : stepCapacityKva(s, p.currentA, pitch, i.throughCurrentA);
+  const kva = ratedKva && ratedKva * stepShare(i);
   const earth = earthInsulationFor(p.umKv, octc, s.id);
   const cage = s.structure === "cage";
   const taps = !octc ? transformerTapsFromCode(p.tapCode)

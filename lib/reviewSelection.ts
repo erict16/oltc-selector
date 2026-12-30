@@ -1,6 +1,6 @@
 import { conflictingDuty } from "./transformer";
 import { similarOrders } from "./localCases";
-import { TERTIARY_NOTE, cliDuty, cliTapPoint, cliToSelectInput, knownOverload, parseCliArgs, tertiaryNeedsCurrent, unitMvaClash } from "./cli";
+import { TERTIARY_NOTE, cliDuty, cliTapPoint, cliToSelectInput, isFurnace, parseCliArgs, tertiaryNeedsCurrent, unitMvaClash } from "./cli";
 import { reviewDuty } from "./dutyReview";
 import { typeReviewNote } from "./factoryReview";
 
@@ -30,7 +30,7 @@ export function reviewSelection(
   const base = cliDuty({ ...a, osImax: undefined, ust: undefined });
   const conflict =
     !a.octc && !!a.mva &&
-    conflictingDuty(base, a.osImax, a.ust, a.given.has("stepPct"), auto, knownOverload(a));
+    conflictingDuty(base, a.osImax, a.ust, a.given.has("stepPct"), auto, isFurnace(a));
   if (uncertain || conflict || missingCurrent || clash) {
     const taps = auto
       ? a.line?.tapIndex === 1 || a.regulates === "mv"

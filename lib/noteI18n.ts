@@ -75,6 +75,69 @@ const RULES: Rule[] = [
     }),
   ],
   [
+    /^The SHZVG brochure lists a grade E too; ask the factory whether one three-phase SHZVG can be made for this duty\.$/,
+    () => ({
+      vi: `Tài liệu SHZVG cũng có cấp E; hãy hỏi nhà máy có thể dùng một bộ SHZVG ba pha cho điều kiện này không.`,
+      es: `El catálogo de SHZVG también incluye la clase E; consulte a la fábrica si puede fabricarse un solo SHZVG trifásico para este servicio.`,
+      tr: `SHZVG kataloğunda da E sınıfı var; bu koşul için tek bir üç fazlı SHZVG üretilip üretilemeyeceğini fabrikaya sorun.`,
+      id: `Brosur SHZVG juga memuat kelas E; tanyakan ke pabrik apakah satu SHZVG tiga fasa dapat dibuat untuk kondisi ini.`,
+    }),
+  ],
+  [
+    /^Furnace duty: step voltage and step capacity are held to 80 % of the rated values\. The selection current must be the real overload current\.$/,
+    () => ({
+      vi: `Máy biến áp lò: điện áp cấp và công suất cấp được kiểm tra theo 80 % giá trị định mức. Dòng điện chọn phải là dòng quá tải thực tế.`,
+      es: `Transformador de horno: la tensión y la potencia de escalón se comprueban al 80 % de los valores nominales. La corriente de selección debe ser la de sobrecarga real.`,
+      tr: `Ocak trafosu: kademe gerilimi ve kademe gücü anma değerlerinin % 80’ine göre denetlenir. Seçim akımı gerçek aşırı yük akımı olmalıdır.`,
+      id: `Trafo tungku: tegangan step dan kapasitas step diperiksa pada 80 % nilai pengenal. Arus pemilihan harus arus beban lebih yang sebenarnya.`,
+    }),
+  ],
+  [
+    /^Ester liquids are confirmed for CV2, CM2, SHZV, SHZVG and HWV up to the 220 kV class only; confirm this type with the factory\.$/,
+    () => ({
+      vi: `Dầu este chỉ được xác nhận cho CV2, CM2, SHZV, SHZVG và HWV đến cấp 220 kV; cần xác nhận loại này với nhà máy.`,
+      es: `Los ésteres solo están confirmados para CV2, CM2, SHZV, SHZVG y HWV hasta la clase de 220 kV; confirme este tipo con la fábrica.`,
+      tr: `Ester sıvılar yalnız CV2, CM2, SHZV, SHZVG ve HWV için, 220 kV sınıfına kadar onaylıdır; bu tipi fabrikayla doğrulayın.`,
+      id: `Cairan ester hanya dikonfirmasi untuk CV2, CM2, SHZV, SHZVG, dan HWV hingga kelas 220 kV; konfirmasikan tipe ini ke pabrik.`,
+    }),
+  ],
+  [
+    /^Ester-filled transformer: with natural ester the tank must be sealed, and tap changing blocked below the lowest oil temperature allowed\. State the liquid in the order\.$/,
+    () => ({
+      vi: `Máy biến áp dùng dầu este: với este tự nhiên, thùng phải kín và phải khóa chuyển nấc khi dầu dưới nhiệt độ thấp nhất cho phép. Ghi rõ loại dầu khi đặt hàng.`,
+      es: `Transformador con éster: con éster natural la cuba debe ser hermética y el cambio de tomas debe bloquearse por debajo de la temperatura mínima del líquido. Indique el líquido en el pedido.`,
+      tr: `Esterli trafo: doğal esterde kazan sızdırmaz olmalı ve izin verilen en düşük yağ sıcaklığının altında kademe değişimi kilitlenmelidir. Siparişte sıvıyı belirtin.`,
+      id: `Trafo berisi ester: untuk ester alami tangki harus tertutup rapat, dan perpindahan tap dikunci di bawah suhu minyak terendah yang diizinkan. Sebutkan cairannya saat memesan.`,
+    }),
+  ],
+  [
+    /^Ester-filled transformer: state the liquid in the order\.$/,
+    () => ({
+      vi: `Máy biến áp dùng dầu este: ghi rõ loại dầu khi đặt hàng.`,
+      es: `Transformador con éster: indique el líquido en el pedido.`,
+      tr: `Esterli trafo: siparişte sıvıyı belirtin.`,
+      id: `Trafo berisi ester: sebutkan cairannya saat memesan.`,
+    }),
+  ],
+  [
+    /^With ester at the 220 kV class, ask the factory whether to go up one step in insulation to earth or in selector grade\.$/,
+    () => ({
+      vi: `Với dầu este ở cấp 220 kV, hãy hỏi nhà máy có cần tăng một cấp cách điện với đất hoặc cấp bộ chọn không.`,
+      es: `Con éster en la clase de 220 kV, consulte a la fábrica si conviene subir un nivel el aislamiento a tierra o la clase del selector.`,
+      tr: `220 kV sınıfında ester kullanılıyorsa toprağa yalıtımın ya da seçici sınıfının bir kademe büyütülüp büyütülmeyeceğini fabrikaya sorun.`,
+      id: `Dengan ester pada kelas 220 kV, tanyakan ke pabrik apakah isolasi ke tanah atau kelas selektor perlu dinaikkan satu tingkat.`,
+    }),
+  ],
+  [
+    /^The current is close to the rating; with ester, consider the next larger current\.$/,
+    () => ({
+      vi: `Dòng điện gần giá trị định mức; với dầu este nên chọn dòng lớn hơn một cấp.`,
+      es: `La corriente está cerca del valor nominal; con éster conviene elegir la corriente superior.`,
+      tr: `Akım anma değerine yakın; esterde bir üst akım değerini düşünün.`,
+      id: `Arus mendekati nilai pengenal; dengan ester, pertimbangkan arus satu tingkat lebih besar.`,
+    }),
+  ],
+  [
     /^An ester-filled transformer takes a vacuum type\. Types with arcing in oil are only for a switch that keeps its own mineral oil, as agreed with the factory\. Choose vacuum\.$/,
     () => ({
       vi: `Máy biến áp dùng dầu este phải dùng loại chân không. Loại dập hồ quang trong dầu chỉ dùng khi khoang công tắc giữ dầu khoáng riêng và được nhà máy đồng ý. Hãy chọn chân không.`,

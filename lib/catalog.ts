@@ -510,6 +510,14 @@ export function maxStepVoltageForSeries(
   return s.maxStepVoltageV;
 }
 
+/**
+ * Share of the rated step voltage and step capacity a duty may use. The
+ * selecting manual (clause 1.12) takes the permissible step voltage of a furnace
+ * transformer down to 80 %, and that is the lower of the rated step voltage and
+ * the capacity over the current: so both count. Every check asks here.
+ */
+export const stepShare = (input: { furnace?: boolean }): number => (input.furnace ? 0.8 : 1);
+
 /** Steps across the tap winding on the selector itself: 9 for 10191W, 8 for 10193W, 11 for linear 12. */
 export function windingSteps(positions: number, mid: number, linear: boolean): number {
   return linear ? positions - 1 : (positions - mid) / 2;

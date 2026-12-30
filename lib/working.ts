@@ -1,4 +1,5 @@
 import { type DutyBasis } from "./transformer";
+import { stepShare } from "./catalog";
 import { kaPair, shortRating, thermalLimitKa } from "./shortCircuit";
 import type { ModelResult, SelectInput } from "./types";
 
@@ -53,7 +54,7 @@ export interface FormulaStep {
   };
 }
 
-type Sized = Pick<SelectInput, "throughCurrentA" | "stepVoltageV"> & Partial<Pick<SelectInput, "dutyKind" | "shortKa" | "shortS" | "shortPeakKa" | "shortFrom">>;
+type Sized = Pick<SelectInput, "throughCurrentA" | "stepVoltageV"> & Partial<Pick<SelectInput, "dutyKind" | "shortKa" | "shortS" | "shortPeakKa" | "shortFrom" | "furnace">>;
 type Rated = Pick<ModelResult, "currentA" | "maxStepVoltageV" | "stepCapacityKva" | "umKv"> & Partial<Pick<ModelResult, "seriesId">>;
 
 /**
@@ -193,17 +194,19 @@ export function formulaSteps(
     if (peak && !peakStated) eq("short_peak", "短路电流峰值", "Short-circuit peak", "i_p", ["2.5\\,I_k", `2.5 \\times ${inKa(thermal)}`, inKa(dynamic)], ["I_k"]);
   }
   if (r) {
+    // The two limits already hold the furnace share: say so beside the symbol.
+    const cut = stepShare(input) < 1 ? `${stepShare(input)}\\,` : "";
     const rows: NonNullable<FormulaStep["rows"]> = [];
     const share = (a: number, b: number) => (b > 0 ? a / b : null);
     if (I > 0) rows.push({ left: `I = ${u(I, "A")}`, right: `I_{um} = ${u(r.currentA, "A")}`, share: share(I, r.currentA) });
     if (U > 0 && r.maxStepVoltageV)
-      rows.push({ left: `U_{st} = ${u(U, "V")}`, right: `U_{im} = ${u(r.maxStepVoltageV, "V")}`, share: share(U, r.maxStepVoltageV) });
+      rows.push({ left: `U_{st} = ${u(U, "V")}`, right: `${cut}U_{im} = ${u(r.maxStepVoltageV, "V")}`, share: share(U, r.maxStepVoltageV) });
     if (I > 0 && U > 0 && r.stepCapacityKva)
-      rows.push({ left: `P_{st} = ${u(P, "kVA")}`, right: `P_{StN} = ${u(r.stepCapacityKva, "kVA")}`, share: share(P, r.stepCapacityKva) });
+      rows.push({ left: `P_{st} = ${u(P, "kVA")}`, right: `${cut}P_{StN} = ${u(r.stepCapacityKva, "kVA")}`, share: share(P, r.stepCapacityKva) });
     if (kA && own) rows.push({ left: `I_k = ${inKa(thermal)}`, right: `I_{th} = ${inKa(thermalTop!)}`, share: share(kA, thermalLimitKa(own, input.shortS)) });
     if (peak && own) rows.push({ left: `i_p = ${inKa(dynamic)}`, right: `i_{p,max} = ${inKa(dynamicTop!)}`, share: share(peak, own.peakKa) });
     if (rows.length)
-      out.push({ id: "check", zh: "校核", en: "Check against the type", rows, syms: rows.map((x) => x.right.split(" ")[0]!) });
+      out.push({ id: "check", zh: "校核", en: "Check against the type", rows, syms: rows.map((x) => x.right.replace(cut, "").split(" ")[0]!) });
   }
   if (d?.ok) {
     const base = { umKv: d.umKv };

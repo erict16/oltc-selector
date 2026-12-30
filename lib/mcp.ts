@@ -96,6 +96,8 @@ export const SELECT_SHAPE = {
       "Phases to cover (II: two-phase, e.g. V/v traction). One three-phase transformer is III, also when three single-phase switches cover it (3x…). Single-phase transformers, also three in a bank, take one single-phase switch each: leave this out and write \"single-phase\" in line with the line-to-line kV, e.g. \"75MVA 230/√3±8x1.25%/13.8kV single-phase\".",
     ).optional(),
   tertiary_loaded: z.boolean().describe("Set true for a loaded tertiary on a neutral-end autotransformer. Supply maker worst-tap current as os_imax.").optional(),
+  furnace: z.boolean().describe("Set true for an arc or ladle furnace transformer (电炉变) that the line does not already name: step voltage and step capacity are then held to 80 % of the rating. The current given must be the real overload current.").optional(),
+  ester: z.boolean().describe("Set true for a transformer filled with natural or synthetic ester (酯类油, FR3, Midel) that the line does not already name: only vacuum types then come up on load.").optional(),
   octc: z.boolean().describe("Off-circuit (de-energized) tap changer instead of on-load.").optional(),
   structure: z
     .enum(["auto", "combined", "compound", "cage", "drum"])
@@ -186,6 +188,8 @@ export function selectArgv(a: SelectArgs): string[] {
     argv.push(flag, String(v));
   }
   if (a.tertiary_loaded) argv.push("--tertiary-loaded");
+  if (a.furnace) argv.push("--furnace");
+  if (a.ester) argv.push("--ester");
   if (a.octc) argv.push("--octc");
   if (a.medium === "vacuum") argv.push("--vacuum");
   if (a.medium === "oil") argv.push("--oil");

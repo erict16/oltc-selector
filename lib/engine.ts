@@ -24,6 +24,7 @@ import {
   phaseToken,
   resolveWslCageSize,
   stepCapacityKva,
+  stepShare,
   GRADE_E_SERIES,
   wsgInternalWithstand,
   ratingCoversDuty,
@@ -252,7 +253,7 @@ function adequacyScore(
   // FAM-1: oil CV/SV past the 90% Ust line: CM becomes the primary.
   if (
     (s.id === "cv" || s.id === "sv") &&
-    input.stepVoltageV > STEP_VOLTAGE_LINE * maxStepVoltageForSeries(s, pitch)
+    input.stepVoltageV > STEP_VOLTAGE_LINE * stepShare(input) * maxStepVoltageForSeries(s, pitch)
   ) {
     score -= 3500;
   }
@@ -600,16 +601,17 @@ function familyMiss(s: SeriesDef, input: SelectInput, tap: TapFields): FamilyMis
       blocks.push({ axis: "positions", need: oneMid > maxPos ? oneMid : tap.positions, limit: maxPos, label: s.code });
     }
     if (input.stepVoltageV > 0) {
-      const ust = Math.max(
+      const share = stepShare(input);
+      const ust = share * Math.max(
         ...pool.map((r) => maxStepVoltageForSeries(s, tap.pitch, r.current, stepsOf(tap, linear))),
       );
       if (!ratingCoversDuty(input.stepVoltageV, ust)) {
         blocks.push({ axis: "ust", need: input.stepVoltageV, limit: ust, label: s.code });
       }
-      const caps = pool.map((r) => ({
-        r,
-        kva: stepCapacityKva(s, r.current, tap.pitch, input.throughCurrentA),
-      }));
+      const caps = pool.map((r) => {
+        const rated = stepCapacityKva(s, r.current, tap.pitch, input.throughCurrentA);
+        return { r, kva: rated == null ? null : rated * share };
+      });
       const needKva = (input.throughCurrentA * input.stepVoltageV) / 1000;
       if (caps.every((c) => c.kva != null)) {
         const best = caps.reduce((a, b) => ((b.kva ?? 0) > (a.kva ?? 0) ? b : a));
@@ -876,6 +878,36 @@ function aboveDe(input: SelectInput): { en: string; zh: string } | null {
       };
 }
 
+/** On-load types the ester statement and the liquid guideline name; both stop at the 220 kV class. */
+const ESTER_SERIES = ["cv2", "cm2", "shzv", "shzvg", "hwv"];
+
+/** What a furnace or an ester filling asks of an on-load type beside its ratings. */
+function dutyNotes(input: SelectInput, s: SeriesDef, um: number, current: number): { en: string; zh: string }[] {
+  const out: { en: string; zh: string }[] = [];
+  if (input.furnace) out.push({
+    en: "Furnace duty: step voltage and step capacity are held to 80 % of the rated values. The selection current must be the real overload current.",
+    zh: "电炉变：级电压和级容量按额定值的 80% 核对，选型电流须是实际最大过载电流。",
+  });
+  if (!input.ester || input.mounting === "dry_type") return out;
+  if (!ESTER_SERIES.includes(s.id) || um > 252 + 0.1) out.push({
+    en: `Ester liquids are confirmed for CV2, CM2, SHZV, SHZVG and HWV up to the 220 kV class only; confirm this type with the factory.`,
+    zh: "酯类油只明确适用于 CV2、CM2、SHZV、SHZVG、HWV，最高 220 kV 级，此型号须厂家确认。",
+  });
+  else out.push({
+    en: "Ester-filled transformer: with natural ester the tank must be sealed, and tap changing blocked below the lowest oil temperature allowed. State the liquid in the order.",
+    zh: "酯类油变压器：天然酯须全密封，油温低于下限时须闭锁调压，订货时注明油品。",
+  });
+  if (Math.abs(um - 252) < 0.1) out.push({
+    en: "With ester at the 220 kV class, ask the factory whether to go up one step in insulation to earth or in selector grade.",
+    zh: "220 kV 级用酯类油，对地绝缘或分接选择器等级是否放大一级，请与厂家确认。",
+  });
+  if (input.throughCurrentA > CURRENT_LINE * current) out.push({
+    en: "The current is close to the rating; with ester, consider the next larger current.",
+    zh: "电流已接近额定上限，用酯类油时宜选大一级电流。",
+  });
+  return out;
+}
+
 /** One stated distance alone rules every type out: name it, and the most a type for this duty holds there. */
 function distanceShort(input: SelectInput, pitch: number): { en: string; zh: string } | null {
   const short = distances.filter((d) => d.id !== "earth" && d.id !== "a1" && (input[d.li] || input[d.pf])).flatMap((d) => {
@@ -1018,6 +1050,17 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
     if (isOctcSeries(s) !== wantOctc) return false;
     return seriesMatchesMounting(s, input) && seriesMatchesMedium(s, input);
   });
+
+  // The liquid guideline: arcing in oil is not for a switch filled with ester.
+  if (input.ester && !wantOctc && input.mounting !== "dry_type") {
+    candidates = candidates.filter((s) => s.vacuum);
+    if (!candidates.length) return {
+      ok: false,
+      results: [],
+      errorsEn: ["An ester-filled transformer takes a vacuum type. Types with arcing in oil are only for a switch that keeps its own mineral oil, as agreed with the factory. Choose vacuum."],
+      errorsZh: ["酯类油变压器要用真空开关。油灭弧的型号只在开关油室仍用矿物油时可用，且须厂家同意。请改选真空。"],
+    };
+  }
 
   // Earth BIL / PF above the Um class is a higher Um, not a stronger grade.
   // Checked against each candidate family's own brochure earth table.
@@ -1190,7 +1233,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
       // Hard reject — do not keep the family by bumping current.
       // OCTC is de-energized: skip OLTC tap-position / pitch envelope.
       if (!isOctcSeries(s)) {
-        const pitchMaxUst = maxStepVoltageForSeries(s, tap.pitch, undefined, stepsOf(tap, input.regulation === "linear"));
+        const pitchMaxUst = stepShare(input) * maxStepVoltageForSeries(s, tap.pitch, undefined, stepsOf(tap, input.regulation === "linear"));
         if (!ratingCoversDuty(input.stepVoltageV, pitchMaxUst)) continue;
 
         const maxPos =
@@ -1218,8 +1261,9 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
             : 0;
         const capacityOk = (c: number) => {
           const psin = stepCapacityKva(s, c, tap.pitch, input.throughCurrentA);
-          if (psin != null && !ratingCoversDuty(need, psin)) return false;
-          if (!ratingCoversDuty(input.stepVoltageV, maxStepVoltageForSeries(s, tap.pitch, c, stepsOf(tap, input.regulation === "linear")))) return false;
+          const share = stepShare(input);
+          if (psin != null && !ratingCoversDuty(need, psin * share)) return false;
+          if (!ratingCoversDuty(input.stepVoltageV, share * maxStepVoltageForSeries(s, tap.pitch, c, stepsOf(tap, input.regulation === "linear")))) return false;
           return true;
         };
         const shortOk = (c: number) => coversShort(s.id, c, input);
@@ -1781,10 +1825,22 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           "依据公开技术样本的选型建议。下单前须经工程确认。",
         );
 
+        // What this duty may use of them: every share, bar and margin rests on these two.
+        const share = stepShare(input);
         const maxStepVoltageV = octc
           ? null
-          : maxStepVoltageForSeries(s, tap.pitch, current, stepsOf(tap, input.regulation === "linear"));
-        const stepCapacity = stepCapacityKva(s, current, tap.pitch, input.throughCurrentA);
+          : Math.round(share * maxStepVoltageForSeries(s, tap.pitch, current, stepsOf(tap, input.regulation === "linear")) * 10) / 10;
+        const ratedKva = stepCapacityKva(s, current, tap.pitch, input.throughCurrentA);
+        const stepCapacity = ratedKva == null ? null : Math.round(share * ratedKva * 10) / 10;
+        if (!octc) {
+          for (const note of dutyNotes(input, s, att.um, current)) {
+            cautionsEn.push(note.en);
+            cautionsZh.push(note.zh);
+          }
+        } else if (input.ester && input.mounting !== "dry_type") {
+          cautionsEn.push("Ester-filled transformer: state the liquid in the order.");
+          cautionsZh.push("变压器用酯类油，订货时请注明油品。");
+        }
 
         let confidence = 0.88;
         if (rankUnits(s.id, att.unitCount) > 1) confidence -= 0.08;

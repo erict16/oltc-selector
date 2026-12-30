@@ -625,6 +625,8 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean)
     input: {
       ...f.input,
       octcContact: undefined,
+      furnace: tl.specialDuty?.includes("furnace") || undefined,
+      ester: tl.specialDuty?.includes("ester") || undefined,
       connection: connFor(s.tapPoint),
       umKv: 0,
       phases,

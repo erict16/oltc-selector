@@ -131,6 +131,10 @@ export interface SelectInput {
     timeStated?: boolean;
     peakStated?: boolean;
   };
+  /** Arc-furnace transformer: the step voltage and the step capacity count at 80 % (stepShare). */
+  furnace?: boolean;
+  /** Filled with natural or synthetic ester: vacuum types only on load. */
+  ester?: boolean;
   switchesPerDay?: number;
   mdu?: "CMA7" | "SHM-D" | "SHM-DA" | "none" | "auto";
 }
