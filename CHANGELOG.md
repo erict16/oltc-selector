@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.6.6 (not released)
+## 3.6.6 (2026-12-31)
 
 - Wrong input, typed on the page on purpose:
   - A Chinese full stop is a decimal point and full-width digits are digits. `31。5` came out as 315.
