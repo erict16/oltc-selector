@@ -8,7 +8,8 @@
   - A withstand typed as `1,050` is refused, with the reason under the boxes. It was read as 1.05 kV and the requirement was lost.
   - A cleared or refused current asks for the current. It read as "no type fits".
   - Figures of the wrong size give 订货数据要核对 and no margin badge: a rated voltage above 1200 kV, a step below 0.2 %, a safety factor above 5, a current above 10,000 A.
-- Off circuit, a step voltage above 10,000 V found no type (750 kV at ±2 × 2.5 %), although nothing rates it there. The stated a decides now, and without it the page asks for it.
+- Off circuit, a step voltage above 10,000 V found no type (750 kV at ±2 × 2.5 %), although nothing rates it there. That limit is gone.
+- Off circuit with no AC withstand of a stated, the type has to hold twice the voltage of the tapping range in service, the level of the induced test (IEC 60076-3), in picking and in checking a type. 500 kV at ±4 × 1.25 % took a cage D of 50 kV with 28.9 kV across it; it takes E now, and the card says why. Where nothing holds it the page asks for a. A stated a wins. Usual duties up to 132 kV keep their type; at 110 kV delta and 220 kV star, 17 positions (±8 × 1.25 %) are no longer picked without a.
 - Refusals give the true reason: off circuit outside the tank, a dry or on-tank or reactor switch of the wrong construction, two phases where only three and one are made, a dry switch for an autotransformer above Um 40.5 kV. An earth withstand is no longer blamed when the Um itself is above every type.
 
 ## 3.6.5 (2026-12-31)

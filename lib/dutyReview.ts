@@ -14,7 +14,7 @@ import {
   stepShare,
   ratingCoversDuty,
 } from "./catalog";
-import { requiredCage, octcUnitPhases, fixedCageFor, normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
+import { requiredCage, octcUnitPhases, fixedCageFor, normOctcContact, octcAcrossAc, octcContactPositions, octcPositionsAsked } from "./octcRules";
 import { esterRulesOut } from "./engine";
 import { normalizeType, parseTypeString } from "./parseType";
 import { commercialTypeExists, openConnection } from "./typeExists";
@@ -300,6 +300,11 @@ export function reviewDuty(
     if (row.state !== "pass" && row.state !== "fail") continue;
     const key = row.id === "earth" ? row.test : row.id + "_" + row.test;
     checks.push({ key, required: row.required!, limit: row.limit!, pass: row.state === "pass" });
+  }
+  // a not stated off circuit: the same twice-the-range rule as picking a type.
+  const rangeAc = octc && !i.acrossTapPfKv && limits.a ? octcAcrossAc(i, p.phases) : 0;
+  if (rangeAc > (limits.a?.pf ?? 0)) {
+    checks.push({ key: "a_AC", required: Math.round(rangeAc * 10) / 10, limit: limits.a!.pf, pass: false });
   }
   // Keep the legacy aggregate scoped to the stated internal distances. a1
   // screens the family independently and does not determine the grade.

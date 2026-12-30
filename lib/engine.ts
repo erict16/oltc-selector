@@ -53,6 +53,8 @@ import {
   standardCageContacts,
   wsgMaxPositions,
   octcPositionsAsked,
+  octcAcrossAc,
+  octcRangeKv,
   octcRoman,
   octcSizeLetter,
 } from "./octcRules";
@@ -523,9 +525,6 @@ function limitScope(input: SelectInput): { en: string; zh: string } {
   };
 }
 
-/** Step voltage above which an off-circuit type is not picked without the stated a. */
-const OCTC_ASK_A_V = 10_000;
-
 /**
  * No family at all for this mounting and construction: say which of the two is
  * not made. It read "no family matches this mounting / medium" (2026-12-31).
@@ -842,7 +841,8 @@ const octcRatings = [...new Set(octcFamilies.flatMap(s => Object.values(s.curren
 const octcVoltages = [...new Set(octcFamilies.flatMap(s => s.umKv))].sort((a, b) => b - a);
 
 function octcGap(input: SelectInput): { en: string; zh: string; limits?: SelectOutput["limits"] } | null {
-  const fits = (x: Partial<SelectInput>) => selectOltc({ ...input, ...x }).ok;
+  // The range is its own reason, given first: here it would hide the class or the positions.
+  const fits = (x: Partial<SelectInput>) => selectOltc({ ...input, stepVoltageV: 0, ...x }).ok;
   const um = formatUmKv(input.umKv);
   // Y-D and series-parallel switches have two positions (#178), the others start at five.
   const least = isTwoPosition(input.octcSeries) ? 2 : 5;
@@ -1075,16 +1075,6 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
     return { ok: false, results: [], errorsEn, errorsZh };
   }
 
-  // Off circuit the range itself is what the contacts hold apart. Above this it
-  // is no small part of their withstand, so a type rests on the stated a.
-  const range = input.dutyKind === "octc" && input.stepVoltageV > OCTC_ASK_A_V && !input.acrossTapPfKv
-    ? Math.round((input.stepVoltageV * ((octcPositionsAsked(input) ?? 5) - 1)) / 100) / 10 : 0;
-  if (range > 0) return {
-    ok: false, results: [],
-    errorsEn: [`The tapping range spans ${range} kV in service. Give the AC withstand across the tap winding (a) to select an off-circuit type.`],
-    errorsZh: [`调压范围两端的运行电压达 ${range} kV，请填写调压绕组首末端间（a）的工频耐压后再选型。`],
-  };
-
   const oilReactor = input.dutyKind !== "octc" && input.mounting === "reactor" && !input.preferVacuum;
   // 2026-11-13: one place for the medium rule, whatever the caller sends:
   // off-circuit switches are oil, the reactor switch (HWDK) is vacuum.
@@ -1260,6 +1250,8 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
   const seen = new Set<string>();
   /** A family fit on current/Um/Ust but no grade covered the across-tap stress. */
   let acrossTapShort = false;
+  /** Off circuit, a not stated: twice the voltage of the range is above what was found, kV in service. */
+  let rangeShort = 0;
   /** What a drum withstands where the stated a / b is higher. */
   let drumLimit: { code: string; um: number; a: { pf: number; li: number }; b: { pf: number; li: number } } | null = null;
   /** A family fit on current/Um/Ust but its brochure a1 is below the stated a1. */
@@ -1435,9 +1427,13 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           }
         }
         let octcPhaseBNote: { yPf: number; yLi: number; dPf: number; dLi: number } | null = null;
+        let rangeNote: { kv: number; size: SelectorSize } | null = null;
         if (octc) {
           const needALi = input.acrossTapBilKv ?? 0;
           const needAPf = input.acrossTapPfKv ?? 0;
+          const aRoman = octcRoman(conn, contact, input.octcSeries, s.code);
+          const rangeKv = needAPf ? 0 : octcRangeKv(input, aRoman);
+          const rangeAc = needAPf ? 0 : octcAcrossAc(input, aRoman);
           const multiPhase = att.phases === "III" || att.phases === "II";
           const needBLi = multiPhase ? (input.insulBBilKv ?? 0) : 0;
           const needBPf = multiPhase ? (input.insulBPfKv ?? 0) : 0;
@@ -1452,13 +1448,19 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
               needAPf,
               roman,
               conn,
+              rangeAc,
             );
+            // Where the range alone moved the size, or left none.
+            const plain = rangeAc
+              ? resolveWslCageSize(att.um, current, contact, fixedCage ?? input.selectorSize ?? "auto", needALi, needAPf, roman, conn).size
+              : wslPick.size;
             if (!wslPick.size) {
-              if (needALi > 0 || needAPf > 0) acrossTapShort = true;
+              if (plain) rangeShort = rangeKv;
+              else if (needALi > 0 || needAPf > 0) acrossTapShort = true;
               continue;
-            } else {
-              selectorSize = wslPick.size;
             }
+            selectorSize = wslPick.size;
+            if (plain !== wslPick.size) rangeNote = { kv: rangeKv, size: wslPick.size };
             if (s.id === "wsl" && (needBLi > 0 || needBPf > 0)) {
               const curB = wslPhaseBWithstand(att.um, conn === "D" ? "D" : "Y", roman, selectorSize);
               const covers = (w: { pf: number; li: number } | null) =>
@@ -1478,6 +1480,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
                     needAPf,
                     roman,
                     conn,
+                    rangeAc,
                   );
                   if (candPick.size !== candSize) continue;
                   const candB = wslPhaseBWithstand(att.um, conn === "D" ? "D" : "Y", roman, candSize);
@@ -1490,7 +1493,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
                 if (!upgraded) {
                   if (conn === "Y") {
                     const dB = wslPhaseBWithstand(att.um, "D", roman, selectorSize);
-                    const delta = resolveWslCageSize(att.um, current, contact, selectorSize, needALi, needAPf, roman, "D");
+                    const delta = resolveWslCageSize(att.um, current, contact, selectorSize, needALi, needAPf, roman, "D", rangeAc);
                     if (covers(dB) && delta.size === selectorSize) {
                       conn = "D";
                       if (curB && dB) octcPhaseBNote = { yPf: curB.pf, yLi: curB.li, dPf: dB.pf, dLi: dB.li };
@@ -1514,6 +1517,10 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
             }
             if (needAPf > 0 && (!w || w.a.pf < needAPf)) {
               acrossTapShort = true;
+              continue;
+            }
+            if (w && w.a.pf < rangeAc) {
+              rangeShort = rangeKv;
               continue;
             }
             // Table 3: WSG A and WLG A both have b. Only WSG C has a lower Y limit.
@@ -1667,6 +1674,11 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
         if (s.id === "hwdk" && phases === "III" && conn === "any") {
           cautionsEn.push("A three-phase HWDK type carries Y or D; confirm the connection.");
           cautionsZh.push("三相 HWDK 型号须写明 Y 或 D，请确认接法。");
+        }
+        if (rangeNote) {
+          const kv = Math.round(rangeNote.kv * 10) / 10;
+          cautionsZh.push(`未填 a 的工频耐压，已按调压范围运行电压 ${kv} kV 的 2 倍自动选 ${rangeNote.size} 型。`);
+          cautionsEn.push(`AC withstand across the tap winding (a) not stated; size ${rangeNote.size} selected automatically for twice the ${kv} kV of the tapping range.`);
         }
         if (octc && needsCageDrawing(finalModel)) {
           cautionsZh.push("此规格的外形尺寸须按厂家图纸确认。");
@@ -2143,6 +2155,12 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
       return { ok: false, results: [],
         errorsEn: [`There is no two-phase ${scope.en} switch: these are made three-phase and single-phase.`],
         errorsZh: [`${scope.zh}没有两相开关，只有三相和单相。`] };
+    }
+    if (explain && rangeShort && !acrossTapShort && selectOltc({ ...input, stepVoltageV: 0 }).ok) {
+      const kv = Math.round(rangeShort * 10) / 10;
+      return { ok: false, results: [],
+        errorsEn: [`The tapping range spans ${kv} kV in service, and no off-circuit type for this duty holds twice that. Give the AC withstand across the tap winding (a).`],
+        errorsZh: [`调压范围两端的运行电压达 ${kv} kV，此工况没有工频耐压够 2 倍的无载开关。请填写调压绕组首末端间（a）的工频耐压。`] };
     }
     const gap = explain && wantOctc && !acrossTapShort && !a1Short ? octcGap(input) : null;
     if (gap) return { ok: false, results: [], errorsEn: [gap.en], errorsZh: [gap.zh], limits: gap.limits };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decimalDraft, parseDecimal, pastedDecimal } from "./decimal";
+import { reviewDuty } from "./dutyReview";
 import { selectOltc } from "./engine";
 import { editStepPct, formSelectInput, INITIAL_FORM, pickOctc } from "./formState";
 import { pickRatingEntry, setVoltageKv } from "./formEdits";
@@ -101,15 +102,28 @@ describe("off circuit nothing rates the step voltage", () => {
     return sized.input;
   };
 
-  it("750 kV at ±2 × 2.5 % asks for a, and takes a type once it is stated", () => {
+  it("750 kV at ±2 × 2.5 % takes a type for twice the range, and the stated a wins", () => {
     const duty = octc(750, 2.5);
-    expect(refuse({}, duty).errorsZh).toEqual(["调压范围两端的运行电压达 43.3 kV，请填写调压绕组首末端间（a）的工频耐压后再选型。"]);
-    const given = selectOltc({ ...duty, acrossTapPfKv: 90 }, true);
-    expect(given.ok, given.errorsZh.join()).toBe(true);
-    expect(given.results[0]!.model).toMatch(/B$|D$|E$/);
+    const auto = selectOltc(duty, true).results[0]!;
+    expect(auto.model).toBe("WSLIV-600Y/126-6x5B");
+    const note = auto.cautionsEn.find((c) => c.includes("(a) not stated"))!;
+    expect(note).toContain("twice the 43.3 kV");
+    translated(note);
+    expect(selectOltc({ ...duty, acrossTapPfKv: 60 }, true).results[0]!.model).toBe("WSLIV-600Y/126-6x5A");
   });
 
-  it("500 kV stays as it was, and no refusal speaks of the step voltage", () => {
+  it("asks for a where no type holds twice the range", () => {
+    const { errorsZh } = refuse({ plusMinusSteps: 8, positions: 17, stepVoltageV: 1588 }, octc(220, 1.25));
+    expect(errorsZh).toEqual(["调压范围两端的运行电压达 25.4 kV，此工况没有工频耐压够 2 倍的无载开关。请填写调压绕组首末端间（a）的工频耐压。"]);
+  });
+
+  it("checking an existing type follows the same rule", () => {
+    const check = (type: string) => reviewDuty({ ...octc(750, 2.5) }, type, "zh", false, false, {})!.checks.find((c) => c.key === "a_AC");
+    expect(check("WSLIV-600Y/126-6x5A")).toMatchObject({ limit: 65, pass: false });
+    expect(check("WSLIV-600Y/126-6x5B")).toBeUndefined();
+  });
+
+  it("500 kV at ±2 × 2.5 % keeps its type, and no refusal speaks of the step voltage", () => {
     expect(selectOltc(octc(500, 2.5)).ok).toBe(true);
     const two = refuse({ phases: "II", connection: "D", umKv: 126 }, octc(110, 2.5));
     expect([...two.errorsZh, ...two.errorsEn].join()).not.toMatch(/级电压|step voltage/);

@@ -1059,12 +1059,12 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^The tapping range spans ([\d.]+) kV in service\. Give the AC withstand across the tap winding \(a\) to select an off-circuit type\.$/,
+    /^The tapping range spans ([\d.]+) kV in service, and no off-circuit type for this duty holds twice that\. Give the AC withstand across the tap winding \(a\)\.$/,
     (m) => ({
-      vi: `Điện áp vận hành trên toàn dải điều chỉnh là ${m[1]} kV. Hãy nhập điện áp chịu đựng tần số công nghiệp trên cuộn điều chỉnh (a) để chọn kiểu không tải.`,
-      es: `La gama de tomas soporta ${m[1]} kV en servicio. Indique la tensión soportada a frecuencia industrial en el devanado de regulación (a) para elegir un tipo sin tensión.`,
-      tr: `Kademe aralığının uçları arasında işletmede ${m[1]} kV vardır. Yüksüz (OCTC) tip seçmek için kademe sargısı boyunca (a) AC dayanımını girin.`,
-      id: `Rentang tap menanggung ${m[1]} kV saat beroperasi. Isi ketahanan AC sepanjang belitan tap (a) untuk memilih tipe tanpa beban.`,
+      vi: `Điện áp vận hành trên toàn dải điều chỉnh là ${m[1]} kV; không có kiểu không tải nào cho chế độ này chịu được gấp đôi. Hãy nhập điện áp chịu đựng tần số công nghiệp trên cuộn điều chỉnh (a).`,
+      es: `La gama de tomas soporta ${m[1]} kV en servicio y ningún tipo sin tensión para este caso resiste el doble. Indique la tensión soportada a frecuencia industrial en el devanado de regulación (a).`,
+      tr: `Kademe aralığının uçları arasında işletmede ${m[1]} kV vardır ve bu göreve uygun hiçbir yüksüz (OCTC) tip bunun iki katına dayanmaz. Kademe sargısı boyunca (a) AC dayanımını girin.`,
+      id: `Rentang tap menanggung ${m[1]} kV saat beroperasi dan tidak ada tipe tanpa beban untuk tugas ini yang tahan dua kalinya. Isi ketahanan AC sepanjang belitan tap (a).`,
     }),
   ],
   [
@@ -1074,6 +1074,15 @@ const RULES: Rule[] = [
       es: "Parámetros fuera del catálogo (corriente, Um o posiciones).",
       tr: "Parametreler katalog aralığı dışında (akım, Um veya kademe sayısı).",
       id: "Parameter di luar rentang katalog (arus, Um, atau jumlah posisi).",
+    }),
+  ],
+  [
+    /^AC withstand across the tap winding \(a\) not stated; size (\w+) selected automatically for twice the ([\d.]+) kV of the tapping range\.$/,
+    (m) => ({
+      vi: `Chưa nêu điện áp chịu đựng AC trên cuộn điều chỉnh (a); đã tự động chọn cỡ ${m[1]} theo hai lần điện áp ${m[2]} kV của dải điều chỉnh.`,
+      es: `No se indicó la tensión soportada AC en el devanado de regulación (a); se eligió automáticamente el tamaño ${m[1]} para el doble de los ${m[2]} kV de la gama de tomas.`,
+      tr: `Kademe sargısı boyunca (a) AC dayanımı verilmedi; kademe aralığındaki ${m[2]} kV değerinin iki katı için ${m[1]} boyutu otomatik seçildi.`,
+      id: `Ketahanan AC sepanjang belitan tap (a) tidak diisi; ukuran ${m[1]} dipilih otomatis untuk dua kali ${m[2]} kV pada rentang tap.`,
     }),
   ],
   // Off circuit, no type (engine octcGap)
