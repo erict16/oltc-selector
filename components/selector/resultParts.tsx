@@ -470,9 +470,10 @@ export function ModelSpec({
       { key: "specAcrossPf", value: `${across.pf}${nb}kV` },
     );
   }
-  // Interrupter and construction are under the type already; a cage adds its diameter.
+  // Interrupter and construction are under the type already; a cage adds its diameter, with the
+  // letter that stands for it in the type (6x5A), written as in the form's 外形尺寸.
   const mm = cage && size ? CAGE_MM[size] : undefined;
-  if (mm) items.push({ key: "cageDiameter", value: `Ø${mm}${nb}mm` });
+  if (mm) items.push({ key: "cageDiameter", value: `${lang === "zh" ? `${size}${nb}型` : size} · Ø${mm}${nb}mm` });
   items.push({
     key: "mounting",
     value: t(lang, mountLabelKey(mount)),

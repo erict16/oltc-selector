@@ -2,6 +2,7 @@
 
 ## 3.6.5 (2026-12-31)
 
+- 开关笼径 on the result names the letter of the type it stands for: A 型 · Ø350 mm.
 - 计算过程 explains every symbol under the formula that uses it. The step capacity had no line at all, and nothing said which current its I is.
 - 计算过程 names the ratings as the data books do: U_im 最大额定级电压 and P_StN 额定级容量. It wrote P_st,max, which in those books is the breaking capacity, twice as high. Figures are unchanged.
 - The row for a custom range slides open and closed, and is called 自定义调压级数 beside ±N. On a linear or off-circuit switch it is the only entry and stays 调压级数.
