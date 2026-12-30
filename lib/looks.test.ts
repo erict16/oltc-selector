@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SHEETS } from "../app/styles";
+import { appCss, SHEETS } from "../app/styles";
+import { FROST } from "../app/styles/looks";
 import { isThemePref, LOOK_SCHEME, LOOKS, lookOf, THEME_BAR, THEME_INIT } from "./theme";
 
 const roles = (css: string) => Object.fromEntries([...css.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]));
@@ -41,16 +42,33 @@ describe("looks", () => {
     expect(low).toEqual([]);
   });
 
-  it.each(LOOKS)("%s still reads on a phone, where the thinner glass lets the strongest shark through", (look) => {
+  it.each(LOOKS)("%s on a phone: the look's own tint, frosted, and it reads over the strongest shark", (look) => {
     const c = block(look);
-    const thin = SHEETS.looks.slice(SHEETS.looks.indexOf("@media (max-width: 1023px)"));
-    const [, r, g, b, a, dim] = thin.match(new RegExp(`data-look="${look}"\\] \\{ --glass: rgb\\((\\d+) (\\d+) (\\d+) / ([\\d.]+)\\); --glass-blur: blur\\([\\d.]+px\\) brightness\\(([\\d.]+)\\)`))!.map(Number);
+    // The tint is set once, for every width; a narrow screen only frosts harder.
+    expect(SHEETS.looks.slice(SHEETS.looks.indexOf("@media (max-width: 1023px)"))).not.toContain("--glass:");
+    const [, r, g, b, a] = c["--glass"]!.match(/rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/)!.map(Number);
+    const [, blur, sat, dim] = FROST[look].narrow.match(/^blur\(([\d.]+)px\) saturate\(([\d.]+)\) brightness\(([\d.]+)\)$/)!.map(Number);
+    // Two rows of the animals' cells (9 px): under that the characters come through one by one.
+    expect(blur).toBeGreaterThanOrEqual(18);
     // The tiles of components/DeepSea.tsx: the lightest on black, the darkest on paper.
     const tile = look === "pixel" ? [177, 187, 206] : [86, 95, 120];
-    const ground = "#" + [r!, g!, b!].map((v, i) => Math.round(v * a! + Math.min(255, tile[i]! * dim!) * (1 - a!)).toString(16).padStart(2, "0")).join("");
+    const grey = 0.213 * tile[0]! + 0.715 * tile[1]! + 0.072 * tile[2]!;
+    const seen = tile.map((v) => Math.min(255, Math.max(0, grey + (v - grey) * sat!) * dim!));
+    const ground = "#" + [r!, g!, b!].map((v, i) => Math.round(v * a! + seen[i]! * (1 - a!)).toString(16).padStart(2, "0")).join("");
     for (const text of ["--color-ink", "--color-ink-2", "--color-muted", "--color-ok", "--color-warn", "--color-danger"]) {
       expect(contrast(c[text]!, ground), `${text} on ${ground}`).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it("the frost reaches Safari: both properties, written out, no var()", () => {
+    expect(appCss).not.toMatch(/backdrop-filter:\s*var\(/);
+    for (const f of Object.values(FROST).flatMap((x) => Object.values(x))) {
+      const px = f.match(/blur\(\d+px\)/)![0];
+      for (const prop of ["-webkit-backdrop-filter:", ";backdrop-filter:"]) expect(appCss).toContain(prop + px);
+    }
+    // On a narrow screen the cards as well as the links, as built.
+    const narrow = appCss.slice(appCss.lastIndexOf(".page-foot nav{-webkit-backdrop-filter") - 120).slice(0, 120);
+    expect(narrow).toMatch(/\.page :is\(\.sheet-section,\.plate\):before,html\[data-look=[\w-]+\] \.selector-page $/);
   });
 
   it("each has a colour for the browser bar and needs no file", () => {

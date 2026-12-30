@@ -86,10 +86,12 @@ export const RELEASES: Record<Lang, Release[]> = {
           "电炉变和酯类油：告诉 AI 选型插件后，电炉变的级电压和级容量按 80% 核对，酯类油变压器的有载开关只选真空型，并说明要向厂家确认什么。",
         ] },
         { kind: "imp", items: [
+          "浅海、深海主题更安静：在手机和平板上，鲨鱼和水母游到文字背后时，只透出一层柔和的颜色，不会再看到一格一格的字符；背景的深浅不变。",
           "无载接线方式写明含义：型号里的 IV，在结果上直接注明是线性调。",
           "测试了 115 组工况：重点是短路、绝缘和无载开关，并按测试结果修正了选型和提示。",
         ] },
         { kind: "fix", items: [
+          "绝缘示意图不再变形：手机横过来再转回竖屏，图形仍保持原来的比例；屏幕再窄也不会缩小，a、a1 等各段耐压都和右边填写的位置对得上。",
           "数据有误会指明：雷电和工频填反、a1 大于 a、电流小得不合理，或链接里的数据读不出时，会写明要核对哪一项。",
           "按指定的等级和笼径核对：选择器等级低于要求的型号会判为不符合；无载开关改了结构或接线方式，仍然适用的笼径不变。",
         ] },
@@ -758,10 +760,12 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Furnace and ester duty — tell the AI plugin: a furnace is checked at 80 % of step voltage and capacity, and ester-filled units get vacuum on-load types only.",
         ] },
         { kind: "imp", items: [
+          "Calmer light and deep sea — on phones and tablets, sharks and jellyfish behind the text show only as a soft colour, no longer as separate characters.",
           "Off-circuit wiring explained — the result says that IV means linear.",
           "Tested on 115 duties — mostly short circuit, insulation and off-circuit switches; selection and cautions were corrected from the results.",
         ] },
         { kind: "fix", items: [
+          "Insulation sketch keeps its shape — turn the phone sideways and back and the proportions stay; on narrow screens it no longer shrinks away from its rows.",
           "Doubtful data named — LI and AC swapped, a1 above a, a current far too small or an unreadable value in a link: you are told which one to check.",
           "Stated grade and cage kept — a type below the selector grade you state no longer fits, and a cage size stays when the new construction or wiring takes it.",
         ] },
@@ -1434,10 +1438,12 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Lò điện và dầu este — báo cho plugin AI: lò điện được kiểm tra ở 80 % điện áp cấp và công suất cấp, máy dùng dầu este chỉ chọn bộ điều áp dưới tải chân không.",
         ] },
         { kind: "imp", items: [
+          "Biển nông và biển sâu dịu hơn — trên điện thoại và máy tính bảng, cá mập và sứa sau chữ chỉ còn là lớp màu mềm, không còn hiện thành từng ký tự.",
           "Sơ đồ không điện dễ hiểu — kết quả ghi rõ IV là tuyến tính.",
           "Đã thử 115 trường hợp — chủ yếu về ngắn mạch, cách điện và bộ chuyển nấc không điện; kết quả đã dùng để sửa việc chọn và các lưu ý.",
         ] },
         { kind: "fix", items: [
+          "Hình cách điện giữ đúng tỉ lệ — xoay ngang rồi xoay dọc điện thoại, hình không bị méo; trên màn hình hẹp, hình không thu nhỏ và vẫn khớp với các mục.",
           "Nêu rõ dữ liệu đáng ngờ — LI và AC bị đảo, a1 lớn hơn a, dòng quá nhỏ hoặc trị số trong liên kết không đọc được: trang chỉ rõ mục cần kiểm tra.",
           "Giữ đúng cấp và cỡ lồng đã nêu — loại có cấp bộ chọn thấp hơn yêu cầu là không đạt; cỡ lồng được giữ khi kết cấu hoặc sơ đồ mới vẫn dùng được.",
         ] },
@@ -2108,10 +2114,12 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Hornos y éster — indíquelo al complemento de IA: el horno se verifica al 80 % de tensión y potencia de escalón, y con éster solo se eligen tipos en carga de vacío.",
         ] },
         { kind: "imp", items: [
+          "Temas marinos más tranquilos — en móviles y tabletas, los tiburones y medusas tras el texto se ven solo como un color suave, ya no carácter a carácter.",
           "Conexión sin tensión explicada — el resultado indica que IV es lineal.",
           "Probado en 115 casos — sobre todo cortocircuito, aislamiento y cambiadores sin tensión; con ellos se corrigieron la selección y los avisos.",
         ] },
         { kind: "fix", items: [
+          "El esquema conserva su forma — al girar el móvil y volver, mantiene sus proporciones; en pantallas estrechas ya no se encoge ni se separa de sus datos.",
           "Datos dudosos señalados — LI y AC invertidos, a1 mayor que a, corriente demasiado baja o un valor ilegible en un enlace: se indica cuál revisar.",
           "Clase y jaula indicadas — un tipo con clase de selector inferior a la pedida no vale, y la jaula se conserva si la nueva construcción o conexión la admite.",
         ] },
@@ -2784,10 +2792,12 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Ocak ve ester — AI eklentisine söyleyin: ocakta kademe gerilimi ve gücü % 80 üzerinden denetlenir, esterli trafoda yük altında yalnız vakumlu tipler seçilir.",
         ] },
         { kind: "imp", items: [
+          "Deniz temaları daha sakin — telefon ve tablette yazının arkasındaki köpekbalığı ve denizanası yalnız yumuşak bir renk olarak görünür, karakter karakter değil.",
           "Yüksüz bağlantının anlamı — sonuçta IV için doğrusal yazar.",
           "115 durumda denendi — çoğu kısa devre, yalıtım ve yüksüz değiştirici; seçim ve uyarılar sonuçlara göre düzeltildi.",
         ] },
         { kind: "fix", items: [
+          "Yalıtım çizimi biçimini korur — telefonu yan çevirip geri döndürünce oranlar değişmez; dar ekranda artık küçülmez ve yanındaki değerlerle hizalı kalır.",
           "Şüpheli veri belirtilir — LI ile AC yer değişmişse, a1 a’dan büyükse, akım çok küçükse veya bağlantıdaki değer okunamazsa hangisine bakılacağı yazılır.",
           "Verilen sınıf ve kafes boyu — seçici sınıfı istenenden düşük tip uygun sayılmaz; kafes boyu, yeni yapı ya da bağlantı ona uygunsa korunur.",
         ] },
@@ -3458,10 +3468,12 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Tungku dan ester — beri tahu plugin AI: tungku diperiksa pada 80 % tegangan dan kapasitas step, dan trafo berisi ester hanya mendapat tipe berbeban vakum.",
         ] },
         { kind: "imp", items: [
+          "Tema laut lebih tenang — di ponsel dan tablet, hiu dan ubur-ubur di balik teks hanya tampak sebagai warna lembut, tidak lagi sebagai karakter satu per satu.",
           "Arti sambungan tanpa beban — hasil menyebut IV sebagai linear.",
           "Diuji pada 115 kasus — terutama hubung singkat, isolasi dan sakelar tanpa beban; pemilihan dan peringatan diperbaiki dari hasilnya.",
         ] },
         { kind: "fix", items: [
+          "Sketsa isolasi tetap proporsional — ponsel diputar lalu ditegakkan lagi, bentuknya tidak berubah; di layar sempit sketsa tidak mengecil dan tetap sejajar.",
           "Data meragukan ditunjukkan — LI dan AC tertukar, a1 lebih besar dari a, arus terlalu kecil, atau nilai tautan tak terbaca: disebutkan mana yang perlu dicek.",
           "Kelas dan sangkar yang diminta — tipe dengan kelas selektor lebih rendah tidak cocok; ukuran sangkar tetap selama konstruksi atau sambungan baru memakainya.",
         ] },

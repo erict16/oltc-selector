@@ -1,6 +1,21 @@
 import { css } from "./css";
 
 /**
+ * How hard the glass frosts, written out in each rule and never as a custom property: Safari up to 18 drops
+ * -webkit-backdrop-filter when its value is a var(), and the animals then stand behind the text character by character.
+ * On a narrow screen they swim right behind the text, so it frosts harder there, dimmed on black and lifted on paper
+ * for the contrast (lib/looks.test.ts).
+ */
+export const FROST = {
+  pixel: { wide: "blur(9px) brightness(1.12)", narrow: "blur(20px) saturate(1.3) brightness(0.8)" },
+  "pixel-light": { wide: "blur(10px)", narrow: "blur(20px) saturate(1.3) brightness(1.06)" },
+} as const;
+/** One selector each: a ::before inside :is() would drop out. */
+const frost = (width: "wide" | "narrow", ...on: string[]) => Object.entries(FROST)
+  .map(([look, f]) => `${on.map((s) => `html[data-look="${look}"] ${s}`).join(", ")} { -webkit-backdrop-filter: ${f[width]}; backdrop-filter: ${f[width]}; }`).join("\n");
+const CARDS = ".page :is(.sheet-section, .plate)::before";
+
+/**
  * The two seas under the theme menu's rule (2026-12-29 Eric): sharks,
  * jellyfish and a diver drawn live in characters behind frosted cards, black
  * (html[data-look="pixel"]) or on paper (html[data-look="pixel-light"]).
@@ -52,7 +67,6 @@ html[data-look="pixel"] {
   --bar-tint-2: var(--surface-hover);
   --bar-top-line: #131c24;
   --glass: rgb(5 9 16 / 0.6);
-  --glass-blur: blur(9px) brightness(1.12);
   --glass-edge: inset 0 0 0 1px rgb(150 190 210 / 0.2), 0 0 60px -20px rgb(60 120 150 / 0.25);
   --well: rgb(10 22 33 / 0.6);
   --well-open: rgb(14 32 46 / 0.8);
@@ -109,7 +123,6 @@ html[data-look="pixel-light"] {
   --bar-tint-2: var(--surface-hover);
   --bar-top-line: #e0e5e8;
   --glass: rgb(247 249 249 / 0.7);
-  --glass-blur: blur(10px);
   --glass-edge: inset 0 0 0 1px rgb(120 145 165 / 0.32), 0 14px 40px -24px rgb(40 62 82 / 0.4);
   --well: rgb(255 255 255 / 0.66);
   --well-open: #ffffff;
@@ -140,7 +153,8 @@ html[data-look] .page .topbar { background: var(--bar-ground); border-bottom-col
 html[data-look] :is(.brand-name, .card-head h2) { font-weight: 500; }
 /* Glass on a layer of its own: on the card itself the blur would trap the menus. */
 html[data-look] .page :is(.sheet-section, .plate) { position: relative; border-color: transparent; border-radius: 18px; background: none; box-shadow: none; }
-html[data-look] .page :is(.sheet-section, .plate)::before { content: ""; position: absolute; z-index: -1; inset: -1px; border-radius: inherit; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge); pointer-events: none; }
+html[data-look] .page :is(.sheet-section, .plate)::before { content: ""; position: absolute; z-index: -1; inset: -1px; border-radius: inherit; background: var(--glass); box-shadow: var(--glass-edge); pointer-events: none; }
+${frost("wide", CARDS)}
 html[data-look] :is(.form-field, .form-box) { border-radius: 10px; background: var(--well); box-shadow: inset 0 0 0 1px var(--well-line); }
 html[data-look] :is(.form-field, .form-box):hover { box-shadow: inset 0 0 0 1px var(--well-hover); }
 html[data-look] :is(.form-field[data-open], .insul-row .form-kv .form-box:focus) { background: var(--well-open); box-shadow: inset 0 0 0 1px var(--color-accent), var(--well-glow); }
@@ -173,18 +187,17 @@ html[data-look="pixel-light"] .stage-sketch::before { content: ""; position: abs
   html[data-look="pixel-light"] .stage-sketch::before { width: round(down, 100% - 8px, 16px); height: round(down, 100% - 8px, 16px); }
 }
 html[data-look] .ui-dmc { --aui-radius-lg: 14px; --aui-radius-sm: 9px; --ui-dmc-radius: 14px; --ui-dmc-row-radius: 9px; --ui-dmc-shadow: var(--menu-edge); }
-/* Below two columns the cards cover the window, so their glass is thinner: an animal behind keeps its shape instead
-   of a smudge, dimmed on black and lifted on paper so that the text still reads over it. */
+/* Below two columns the cards cover the window. The glass keeps the look's own tint and frosts harder (FROST), so that
+   an animal passing behind is a soft colour, never characters (2026-12-31 Eric: 原来的透明度, 没那么 distract). */
 @media (max-width: 1023px) {
-  html[data-look="pixel"] { --glass: rgb(5 9 16 / 0.54); --glass-blur: blur(2.5px) brightness(0.72); }
-  html[data-look="pixel-light"] { --glass: rgb(249 250 250 / 0.7); --glass-blur: blur(2.5px) brightness(1.06); }
+  ${frost("narrow", CARDS, ".selector-page .page-foot nav")}
   /* Here the result card clips what runs over it, so its edge has to lie inside. */
   html[data-look] .page .plate::before { inset: 0; }
   html[data-look] .selector-page :is(.page-grid, .sheet) { gap: 1.25rem; }
   /* There is hardly any water beside the cards: a stretch stays open at the end of the page, to look at and to
      touch. The links above it stand on glass, or an animal passing behind takes them away. */
   html[data-look] .selector-page .page-foot { padding-inline: 1.25rem; padding-bottom: calc(4.3125rem + 19svh); }
-  html[data-look] .selector-page .page-foot nav { width: fit-content; margin-left: auto; padding-inline: 1rem; border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  html[data-look] .selector-page .page-foot nav { width: fit-content; margin-left: auto; padding-inline: 1rem; border-radius: 999px; background: var(--glass); }
 }
 /* On a phone the bare icon keeps its round ground, or a fish passing behind takes it away. The 44 px stay for the finger. */
 @media (max-width: 439px) {

@@ -2,6 +2,11 @@
 
 ## 3.6.5 (2026-12-31)
 
+- 深海 and 浅海 below 1024 px: frosted glass. The blur goes from 2.5 to 20 px with a little saturation, so an animal behind a card is a soft colour, not characters; the tint is the look's own at every width (0.6 on black, 0.7 on paper), as on wide screens. Layout unchanged.
+- The blur is written out in each rule instead of a custom property: Safari up to 18 can drop `-webkit-backdrop-filter` with a `var()`, which leaves the glass with no blur at all, on wide screens too.
+- Insulation sketch: turned from landscape to portrait, Safari could keep the wide drawing in a phone's rows, too broad and too short for them. A script chose the drawing; now all are in the page and the sheet shows the one that goes with the rows, right from the first paint.
+- The sketch is drawn at its own size at every width from 320 px. It was scaled down to 78 % at 320, 91 % at 360 and 90 % from 1024 to 1150 px with c1 and c2 showing, and no longer stood beside its rows. Under 390 px the name of c1 stands inside its line.
+
 - **SHZV selector grade E**, from the SHZV data book of 2025-06 (Table 4-3): a and b 670 / 180 kV, c1 820 / 250, c2 820 / 280 (LI / AC), Um 72.5 to 363 kV. It is taken when a stated distance is above DE, and can be picked on the page, with `--grade E` and in the plugins. A type with E exists on SHZV only; picking E moves another type to SHZV and says why. In oil, outside the tank or on a compound type it is refused with the reason, never turned into DE. SHZVG grade E stays named and not offered (#177): where three SHZV units would do the work of one SHZVG, a caution says to ask the factory.
 - SHZV grade C, b: 365 kV LI, as in the same table (350 until the 2024 edition). SDZV keeps 350.
 - **Furnace** (`--furnace`, `furnace`, or named in the line): step voltage and step capacity are held to 80 % of the rating when a type is picked, checked, refused and shown. It was only a sentence. The page has no row for it: a link carries it and the card says so.

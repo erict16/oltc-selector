@@ -117,7 +117,13 @@ html[data-theme="dark"] .unit-switch { --unit-key: rgb(var(--ink-rgb) / 0.16); }
 .insul-name[data-hot] { color: var(--color-ink); }
 .insul-name i { font-style: normal; color: var(--color-muted); }
 /* The winding leads, its dimensions stand back, the letters read first. */
-.insul-sketch { --wire: color-mix(in srgb, var(--color-muted) 88%, var(--surface)); position: relative; display: block; width: auto; max-width: 100%; height: auto; overflow: visible; }
+.insul-sketch { --wire: color-mix(in srgb, var(--color-muted) 88%, var(--surface)); position: relative; display: none; flex: none; max-width: 100%; height: auto; overflow: visible; }
+/* Each at its own size, chosen by the widths that set the rows. Only a card under 320 px still makes it smaller, both ways alike. */
+.insul-sketch[data-size="wide"] { display: block; }
+@media (min-width: 1024px) and (max-width: 1167px) {
+  .insul-sketch[data-size="wide"] { display: none; }
+  .insul-sketch[data-size="mid"] { display: block; }
+}
 .insul-sketch path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .insul-sketch :is(.coil, .tap path, .ink, .node) { stroke: var(--wire); stroke-width: 1.05; }
 .insul-sketch .node { fill: none; }
@@ -166,6 +172,8 @@ html[data-theme="dark"] .unit-switch { --unit-key: rgb(var(--ink-rgb) / 0.16); }
   .form-value[data-pair] { gap: 6px; }
   .insul-set { --row: 3.75rem; --field: 44px; --letter: 3.25rem; margin-inline: 1rem; padding-bottom: 0.75rem; }
   .insul-letter { padding-right: 8px; font-size: 0.8125rem; }
+  .insul-sketch[data-size="wide"] { display: none; }
+  .insul-sketch[data-size="phone"] { display: block; }
   .form-kv .form-box, .form-kv:has(.form-unit) .form-box { padding: 0 8px 0 12px; font-size: 16px; }
   .form-box::placeholder { font-size: 13px; }
   .form-unit { display: none; }
@@ -185,6 +193,8 @@ html[data-theme="dark"] .unit-switch { --unit-key: rgb(var(--ink-rgb) / 0.16); }
   .form-row { grid-template-columns: minmax(0, 1fr) minmax(0, 58%); }
   .insul-set { --letter: 2.25rem; grid-template-columns: minmax(0, 1fr) var(--letter) minmax(0, 58%); }
   .insul-figure { gap: 14px; }
+  .insul-sketch[data-size="phone"] { display: none; }
+  .insul-sketch[data-size="slim"] { display: block; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .insul-sketch :is(.coil, .tap, .tap path, .tap circle, .ink, .node, .arm, .halo, .hatch, .dim, .ext, .letter) { transition: opacity 180ms ease, stroke 180ms ease, fill 180ms ease, color 180ms ease; }
