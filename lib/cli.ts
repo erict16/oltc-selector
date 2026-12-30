@@ -1754,6 +1754,16 @@ const SPECIAL_DUTY_NOTE: Record<Exclude<SpecialDuty, "ester">, [string, string]>
   ],
 };
 
+/** The same lines for a type picked, an existing one checked and the panel read back. */
+export function specialDutyNotes(named: SpecialDuty[] | undefined, input: SelectInput, en: boolean): string[] {
+  const duties = new Set(named ?? []);
+  if (input.furnace) duties.add("furnace");
+  return [...duties].flatMap((k) =>
+    // Ester is the engine's to say: it depends on the type. Interrupting, overload and operations a day are on-load matters.
+    k === "ester" || (k === "cold" && input.mounting === "dry_type") || (input.dutyKind === "octc" && k !== "cold")
+      ? [] : [SPECIAL_DUTY_NOTE[k][en ? 0 : 1]]);
+}
+
 function cliNotes(
   args: CliArgs | undefined,
   input: SelectInput,
@@ -1769,15 +1779,7 @@ function cliNotes(
       ? `${unused} does not apply to this phase or regulation arrangement and was not checked. Verify the winding diagram.`
       : `当前相数或调压方式不适用 ${unused}，未校验这些耐压值，请核对绕组接线图。`);
   }
-  const duties = new Set(args.line?.specialDuty ?? []);
-  if (isFurnace(args)) duties.add("furnace");
-  for (const k of duties) {
-    // Ester is the engine's to say: it depends on the type.
-    if (k === "ester" || (k === "cold" && input.mounting === "dry_type")) continue;
-    // Interrupting, overload and operations a day are on-load matters.
-    if (input.dutyKind === "octc" && k !== "cold") continue;
-    notes.push(SPECIAL_DUTY_NOTE[k][en ? 0 : 1]);
-  }
+  notes.push(...specialDutyNotes(args.line?.specialDuty, input, en));
   if (args.bankPhases) {
     notes.push(en
       ? "Each single-phase transformer takes its own switch; a bank of three needs three."
@@ -2064,6 +2066,9 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
       positions: input.positions ?? null,
       mounting: input.mounting,
       medium: input.medium,
+      // Held to 80 % of the step ratings; vacuum types only.
+      ...(input.furnace ? { furnace: true } : {}),
+      ...(input.ester ? { ester: true } : {}),
       // The short circuit it was sized on, and where that came from.
       ...(input.shortKa || input.shortPeakKa
         ? { shortCircuit: { kA: ka4(input.shortKa), seconds: input.shortS ?? null, peakKa: ka4(input.shortPeakKa), impedancePct: input.shortFrom?.zkPct ?? null } }

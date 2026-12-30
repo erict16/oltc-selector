@@ -236,6 +236,7 @@ export function ResultCard({
               model={primary}
               short={sized}
               octc={isOctc}
+              furnace={!isOctc && !!input.furnace}
               limits={sel.result.limits}
             />
             {/* The type's own data. It was a band under the sketch until

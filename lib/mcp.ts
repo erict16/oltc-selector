@@ -29,11 +29,11 @@ import { checkFormSanity, reviewFormModel } from "./formReview";
 import { typeReviewNote } from "./factoryReview";
 import { insulationWarnings, withstandFields } from "./insulationReview";
 import { formatDataWarnings } from "./inputSanity";
-import { dutyCautions } from "./transformer";
+import { autoStepNote, dutyCautions } from "./transformer";
 import { reviewSelection } from "./reviewSelection";
 import { SELECTION_GUIDE } from "./selectionGuide";
 import { recoveryLimitKv, shortRating } from "./shortCircuit";
-import { altCautions, classChangeNote, runCli } from "./cli";
+import { altCautions, classChangeNote, runCli, specialDutyNotes } from "./cli";
 import { normalizeType, parseTypeString } from "./parseType";
 import { transformerTapsFromCode } from "./tapCode";
 import { commercialTypeExists, openConnection, wslBrochureTypeExists } from "./typeExists";
@@ -96,8 +96,8 @@ export const SELECT_SHAPE = {
       "Phases to cover (II: two-phase, e.g. V/v traction). One three-phase transformer is III, also when three single-phase switches cover it (3x…). Single-phase transformers, also three in a bank, take one single-phase switch each: leave this out and write \"single-phase\" in line with the line-to-line kV, e.g. \"75MVA 230/√3±8x1.25%/13.8kV single-phase\".",
     ).optional(),
   tertiary_loaded: z.boolean().describe("Set true for a loaded tertiary on a neutral-end autotransformer. Supply maker worst-tap current as os_imax.").optional(),
-  furnace: z.boolean().describe("Set true for an arc or ladle furnace transformer (电炉变) that the line does not already name: step voltage and step capacity are then held to 80 % of the rating. The current given must be the real overload current.").optional(),
-  ester: z.boolean().describe("Set true for a transformer filled with natural or synthetic ester (酯类油, FR3, Midel) that the line does not already name: only vacuum types then come up on load.").optional(),
+  furnace: z.boolean().describe("Set true for an arc or ladle furnace transformer (电炉变), also when the line names it: step voltage and step capacity are then held to 80 % of the rating. The current given must be the real overload current.").optional(),
+  ester: z.boolean().describe("Set true for a transformer filled with natural or synthetic ester (酯类油, FR3, Midel), also when the line names it: only vacuum types then come up on load.").optional(),
   octc: z.boolean().describe("Off-circuit (de-energized) tap changer instead of on-load.").optional(),
   structure: z
     .enum(["auto", "combined", "compound", "cage", "drum"])
@@ -221,6 +221,10 @@ function reviewNotices(review: ReturnType<typeof reviewDuty> | undefined, lang: 
   if (cage) dataWarnings.push(lang === "zh"
     ? `指定 ${cage.requested} 笼，所列型号为 ${cage.actual} 笼。请核对开孔尺寸，未经确认不能替换。`
     : `Cage ${cage.requested} is required. The reference uses cage ${cage.actual}. Check the mounting opening before substitution.`);
+  const grade = review?.gradeMismatch;
+  if (grade) dataWarnings.push(lang === "zh"
+    ? `指定分接选择器 ${grade.requested} 级，该型号${grade.actual ? `是 ${grade.actual} 级` : "没有分接选择器等级"}，不符合。`
+    : `Selector grade ${grade.requested} is specified; this type has ${grade.actual ? `grade ${grade.actual}` : "no selector grade"}.`);
   const taps = review?.checks.find((c) => c.key === "taps" && c.required > c.limit);
   if (taps) dataWarnings.push(lang === "zh"
     ? `需要 ${taps.required} 档，该型号只有 ${taps.limit} 档，档数不够。`
@@ -410,7 +414,9 @@ export function explainType(raw: string, langIn?: string, duty?: SelectArgs): Re
     currentA: parts.currentA,
     connection: parts.connection || null,
     umKv: parts.umKv,
-    selectorGrade: parts.selectorSize || null,
+    // One letter, three meanings: grade on load, cage diameter or drum lead arrangement off circuit.
+    selectorGrade: series?.dutyKind === "octc" ? null : parts.selectorSize || null,
+    ...(series?.dutyKind === "octc" ? { [series.structure === "cage" ? "cageSize" : "leadArrangement"]: parts.selectorSize || null } : {}),
     ...(series && exists ? { withstand: {
       shortCircuit: shortRating(series.id, parts.currentA),
       recoveryLimitKv: recoveryLimitKv(series.id),
@@ -472,7 +478,7 @@ export const SELECT_DESCRIPTION =
   "按变压器工况选有载/无载分接开关型号。从订货规范等勾选表取数时，只用打了勾的那一项，看不清就问用户。";
 
 export const EXPLAIN_DESCRIPTION =
-  "Read a tap-changer type string part by part (family, phases, current, connection, Um, selector grade, tap code) " +
+  "Read a tap-changer type string part by part (family, phases, current, connection, Um, selector grade or cage size, tap code) " +
   "and check that the type exists in the brochure or catalogue list (exists). " +
   "Supply duty to check a proposed OLTC or OCTC against the transformer. Review wiring exceptions and pending data. "+
   "解读分接开关型号的每一段，并检查目录里是否有这个型号。";
@@ -584,7 +590,10 @@ export function readSelectorPanel(
       : null;
   const bestCautions = best ? (lang === "en" ? best.cautionsEn : best.cautionsZh) : [];
   const change = best && classChangeNote(form.earthUm || sized.input.umKv, best.umKv, lang === "en", bestCautions);
-  const cautions = [...ofDuty, ...(stepNote ? [stepNote] : []), ...bestCautions, ...(change ? [change] : [])];
+  const autoStep = best ? autoStepNote(sized.duty, best, sized.input.throughCurrentA) : null;
+  const cautions = [...ofDuty, ...(stepNote ? [stepNote] : []), ...bestCautions, ...(change ? [change] : []),
+    ...(autoStep ? [lang === "en" ? autoStep.en : autoStep.zh] : []),
+    ...specialDutyNotes(form.lineRead?.specialDuty, sized.input, lang === "en").map((c) => displayNote(c, naming))];
   const review = best ? reviewFormModel(form, sized.input, sized.duty, best.model, lang) : null;
   const warnings = formatDataWarnings(checkFormSanity(form, sized.duty), lang);
   return {

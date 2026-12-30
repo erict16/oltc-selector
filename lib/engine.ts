@@ -881,14 +881,25 @@ function aboveDe(input: SelectInput): { en: string; zh: string } | null {
 /** On-load types the ester statement and the liquid guideline name; both stop at the 220 kV class. */
 const ESTER_SERIES = ["cv2", "cm2", "shzv", "shzvg", "hwv"];
 
+/** Why arcing in oil is not for an ester-filled transformer: one wording for picking and for checking a type. */
+export const ESTER_NEEDS_VACUUM = {
+  en: "An ester-filled transformer takes a vacuum type. Types with arcing in oil are only for a switch that keeps its own mineral oil, as agreed with the factory. Choose vacuum.",
+  zh: "酯类油变压器要用真空开关。油灭弧的型号只在开关油室仍用矿物油时可用，且须厂家同意。请改选真空。",
+};
+
+/** The liquid guideline rules this type out: arcing in oil, on load, in an ester-filled transformer. */
+export const esterRulesOut = (input: SelectInput, s: SeriesDef): boolean =>
+  !!input.ester && input.dutyKind !== "octc" && input.mounting !== "dry_type" && !s.vacuum;
+
 /** What a furnace or an ester filling asks of an on-load type beside its ratings. */
-function dutyNotes(input: SelectInput, s: SeriesDef, um: number, current: number): { en: string; zh: string }[] {
+export function dutyNotes(input: SelectInput, s: SeriesDef, um: number, current: number): { en: string; zh: string }[] {
   const out: { en: string; zh: string }[] = [];
   if (input.furnace) out.push({
     en: "Furnace duty: step voltage and step capacity are held to 80 % of the rated values. The selection current must be the real overload current.",
     zh: "电炉变：级电压和级容量按额定值的 80% 核对，选型电流须是实际最大过载电流。",
   });
   if (!input.ester || input.mounting === "dry_type") return out;
+  if (esterRulesOut(input, s)) return [...out, ESTER_NEEDS_VACUUM];
   if (!ESTER_SERIES.includes(s.id) || um > 252 + 0.1) out.push({
     en: `Ester liquids are confirmed for CV2, CM2, SHZV, SHZVG and HWV up to the 220 kV class only; confirm this type with the factory.`,
     zh: "酯类油只明确适用于 CV2、CM2、SHZV、SHZVG、HWV，最高 220 kV 级，此型号须厂家确认。",
@@ -946,7 +957,14 @@ const withoutShort = (input: SelectInput) =>
 /** `explain`: for whoever shows the refusal; it tries more duties to find what is in the way, so a yes or no goes without. */
 export function selectOltc(input: SelectInput, explain = false): SelectOutput {
   const out = selectFrom(input, explain, false);
-  if (out.ok || input.dutyKind !== "octc") return out;
+  if (out.ok) return out;
+  if (input.dutyKind !== "octc") {
+    // The limits a refusal names are the reduced ones: say so, or they are cut a second time.
+    if (!input.furnace || !out.errorsEn.some((e) => /step (?:voltage|capacity)/i.test(e))) return out;
+    return { ...out,
+      errorsEn: [...out.errorsEn, "Furnace duty: step voltage and step capacity are checked at 80 % of the rating."],
+      errorsZh: [...out.errorsZh, "电炉变的级电压和级容量已按额定值的 80% 核对。"] };
+  }
   if (!drumContact(input)) {
     // Auto never takes a drum off the brochure alone: it says that there is one.
     if (!explain || (input.preferStructure ?? "auto") !== "auto" || input.octcContact ||
@@ -1079,13 +1097,13 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
   if (!candidates.length && !drumRows) return nothingMade();
 
   // The liquid guideline: arcing in oil is not for a switch filled with ester.
-  if (input.ester && !wantOctc && input.mounting !== "dry_type") {
-    candidates = candidates.filter((s) => s.vacuum);
+  if (candidates.some((s) => esterRulesOut(input, s))) {
+    candidates = candidates.filter((s) => !esterRulesOut(input, s));
     if (!candidates.length) return {
       ok: false,
       results: [],
-      errorsEn: ["An ester-filled transformer takes a vacuum type. Types with arcing in oil are only for a switch that keeps its own mineral oil, as agreed with the factory. Choose vacuum."],
-      errorsZh: ["酯类油变压器要用真空开关。油灭弧的型号只在开关油室仍用矿物油时可用，且须厂家同意。请改选真空。"],
+      errorsEn: [ESTER_NEEDS_VACUUM.en],
+      errorsZh: [ESTER_NEEDS_VACUUM.zh],
     };
   }
 

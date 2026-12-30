@@ -1457,6 +1457,24 @@ const RULES: Rule[] = [
       id: `Kelas TT autotransformator (Um ${m[1]} kV) melebihi batas katalog 363 kV; tentukan isolasi ke tanah pengubah tap sesuai spesifikasi pesanan (${m[2]} kV).`,
     }),
   ],
+  [
+    /^There is no on-tank type with arcing in oil: every on-tank type is vacuum\. Choose vacuum\.$/,
+    () => ({
+      vi: "Không có kiểu lắp ngoài thùng dập hồ quang trong dầu: mọi kiểu ngoài thùng đều là chân không. Hãy chọn chân không.",
+      es: "No hay tipos fuera de la cuba con corte en aceite: todos son de vacío. Elija vacío.",
+      tr: "Tank dışı, yağda ark söndürmeli tip yoktur: tank dışı tiplerin tümü vakumludur. Vakumu seçin.",
+      id: "Tidak ada tipe luar tangki dengan pemadaman busur dalam minyak: semuanya vakum. Pilih vakum.",
+    }),
+  ],
+  [
+    /^Furnace duty: step voltage and step capacity are checked at 80 % of the rating\.$/,
+    () => ({
+      vi: "Máy biến áp lò: điện áp nấc và công suất nấc được kiểm tra ở 80 % giá trị định mức.",
+      es: "Transformador de horno: la tensión y la potencia de escalón se comprueban al 80 % del valor asignado.",
+      tr: "Ocak trafosu: kademe gerilimi ve kademe gücü anma değerinin %80’i ile kontrol edilir.",
+      id: "Transformator tungku: tegangan dan kapasitas per tap diperiksa pada 80 % dari nilai pengenal.",
+    }),
+  ],
 ];
 
 export function localizeNote(en: string, lang: Lang): string {

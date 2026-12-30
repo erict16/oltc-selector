@@ -1,7 +1,10 @@
 import { conflictingDuty } from "./transformer";
 import { similarOrders } from "./localCases";
-import { TERTIARY_NOTE, cliDuty, cliTapPoint, cliToSelectInput, isFurnace, parseCliArgs, tertiaryNeedsCurrent, unitMvaClash } from "./cli";
-import { reviewDuty } from "./dutyReview";
+import { TERTIARY_NOTE, cliDuty, cliTapPoint, cliToSelectInput, isFurnace, parseCliArgs, tertiaryNeedsCurrent, specialDutyNotes, unitMvaClash } from "./cli";
+import { SERIES } from "./catalog";
+import { dutyNotes } from "./engine";
+import { lookupType, reviewDuty } from "./dutyReview";
+import { parseTypeString } from "./parseType";
 import { typeReviewNote } from "./factoryReview";
 
 // Keep the OS pair and the unmodified calculation separate. In particular
@@ -127,16 +130,24 @@ export function reviewSelection(
     : [];
   // What the typed type itself has to clear with the factory on this duty.
   const factory = source === "existing" ? typeReviewNote(model, input) : null;
+  // The special duty's lines are worked out on that type too, never copied from the replacement.
+  const read = source === "existing" ? parseTypeString(lookupType(model).original) : null;
+  const series = read && SERIES.find((s) => s.code === (read.family === "WDL" ? "WSL" : read.family));
+  const special = !read || !series ? [] : [
+    ...(input.dutyKind === "octc" ? [] : dutyNotes(input, series, read.umKv, read.currentA).map((n) => (en ? n.en : n.zh))),
+    ...specialDutyNotes(a.line?.specialDuty, input, en),
+  ];
   const own = [
     ...((en ? d?.cautionsEn : d?.cautionsZh) ?? []),
     ...(factory ? [en ? factory.en : factory.zh] : []),
+    ...special,
   ];
   return review
     ? {
         review: history.length ? { ...review, history } : review,
         status: review.status,
         // An existing type shares the transformer duty, not the replacement's own cautions.
-        ...(source === "existing" && (d || factory) ? { cautions: own } : {}),
+        ...(source === "existing" && (d || own.length) ? { cautions: own } : {}),
       }
     : {};
 }

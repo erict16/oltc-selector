@@ -1,6 +1,7 @@
 import { compareInsulation, type Limits } from "./insulationReview";
 import {
   SERIES,
+  SIZE_ORDER,
   octcInternalWithstand,
   wslOperatingPositions,
   LINEAR_ONLY,
@@ -14,6 +15,7 @@ import {
   ratingCoversDuty,
 } from "./catalog";
 import { requiredCage, octcUnitPhases, fixedCageFor, normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
+import { esterRulesOut } from "./engine";
 import { normalizeType, parseTypeString } from "./parseType";
 import { commercialTypeExists, openConnection } from "./typeExists";
 import { toExport } from "./domesticModel";
@@ -129,7 +131,7 @@ const purposes: Record<Lang, string[]> = {
     "确定开关装在哪、流过多大电流",
     "核对每一档是否超限",
     "定开关对地 Um 等级",
-    "定分接选择器等级 B/C/D",
+    "定分接选择器等级",
     "核对过载能力",
     "确认档数能否接出",
     "核对短路耐受",
@@ -140,7 +142,7 @@ const purposes: Record<Lang, string[]> = {
     "Shows where the switch sits and its current",
     "Checks every tap against the limits",
     "Sets the Um class",
-    "Sets the selector grade B/C/D",
+    "Sets the selector grade",
     "Checks the overload rating",
     "Confirms the positions can be wired",
     "Checks short-circuit withstand",
@@ -151,7 +153,7 @@ const purposes: Record<Lang, string[]> = {
     "Xác định vị trí và dòng qua bộ chuyển",
     "Kiểm tra từng nấc với giới hạn",
     "Xác định cấp Um",
-    "Xác định cấp bộ chọn B/C/D",
+    "Xác định cấp bộ chọn",
     "Kiểm tra khả năng quá tải",
     "Xác nhận số vị trí đấu được",
     "Kiểm tra khả năng chịu ngắn mạch",
@@ -162,7 +164,7 @@ const purposes: Record<Lang, string[]> = {
     "Indica dónde va el cambiador y su corriente",
     "Compara cada toma con los límites",
     "Fija la clase Um",
-    "Fija el grado del selector B/C/D",
+    "Fija el grado del selector",
     "Verifica la sobrecarga admisible",
     "Confirma que las posiciones se pueden conectar",
     "Verifica el cortocircuito",
@@ -173,7 +175,7 @@ const purposes: Record<Lang, string[]> = {
     "Anahtarın yerini ve akımını gösterir",
     "Her kademeyi sınırlarla karşılaştırır",
     "Um sınıfını belirler",
-    "Seçici sınıfını belirler (B/C/D)",
+    "Seçici sınıfını belirler",
     "Aşırı yük dayanımını kontrol eder",
     "Konumların bağlanabildiğini doğrular",
     "Kısa devre dayanımını kontrol eder",
@@ -184,7 +186,7 @@ const purposes: Record<Lang, string[]> = {
     "Menentukan letak sakelar dan arusnya",
     "Memeriksa tiap posisi terhadap batas",
     "Menentukan kelas Um",
-    "Menentukan kelas selektor B/C/D",
+    "Menentukan kelas selektor",
     "Memeriksa kemampuan beban lebih",
     "Memastikan posisi bisa disambung",
     "Memeriksa ketahanan hubung singkat",
@@ -332,6 +334,10 @@ export function reviewDuty(
       : "linear";
   const units = i.phases.length; // I / II / III
   const requestedCage = fixedCageFor(i);
+  // A stated grade is the least one wanted: a lower letter, or a type without grades, is not it.
+  const requestedGrade = !octc && (i.selectorSize ?? "auto") !== "auto" ? (i.selectorSize as SelectorSize) : null;
+  const gradeMismatch = !!requestedGrade &&
+    SIZE_ORDER.indexOf(p.selectorSize as SelectorSize) < SIZE_ORDER.indexOf(requestedGrade);
   const cageMismatch = cage && !!requestedCage && p.selectorSize !== requestedCage;
   const incompatible = octc
     ? cageMismatch || (!!requestedCage && !cage) || !s.mounting.includes(i.mounting) ||
@@ -346,6 +352,7 @@ export function reviewDuty(
       (["WDG", "WLG"].includes(p.family) && p.tapCode === "5x7" && i.connection === "Y") ||
       (!cage && !!requiredCage(i.octcContact) && requiredCage(i.octcContact) !== p.selectorSize)
     : (i.mounting === "reactor" ? "oil_vacuum" : i.medium) !== s.medium ||
+    esterRulesOut(i, s) || gradeMismatch ||
     (!!i.preferStructure && i.preferStructure !== "auto" && s.structure !== i.preferStructure) ||
     (!noSuffixReg && reg !== i.regulation) ||
     !s.mounting.includes(i.mounting) ||
@@ -392,6 +399,7 @@ export function reviewDuty(
     regulationUnverified,
     configurationFits: !incompatible,
     ...(cageMismatch ? { cageMismatch: { requested: requestedCage, actual: p.selectorSize } } : {}),
+    ...(gradeMismatch ? { gradeMismatch: { requested: requestedGrade, actual: p.selectorSize || null } } : {}),
     ...(!octc && variableFlux ? { estimate: phrases[lang][9] } : {}),
     requirements: ids.map((n) => ({
       parameter: phrases[lang][n],
