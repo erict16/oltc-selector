@@ -1029,6 +1029,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
     return { ok: false, results: [], errorsEn, errorsZh };
   }
 
+  const oilReactor = input.dutyKind !== "octc" && input.mounting === "reactor" && !input.preferVacuum;
   // 2026-11-13: one place for the medium rule, whatever the caller sends:
   // off-circuit switches are oil, the reactor switch (HWDK) is vacuum.
   if (input.dutyKind === "octc") {
@@ -1050,6 +1051,32 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
     if (isOctcSeries(s) !== wantOctc) return false;
     return seriesMatchesMounting(s, input) && seriesMatchesMedium(s, input);
   });
+
+  // Nothing is made for this mounting and medium: that is the reason, whatever
+  // insulation was stated (20 kV outside the tank in oil was told its earth
+  // withstand was above every catalogue Um).
+  const nothingMade = (): SelectOutput => {
+    const oilOutside = !wantOctc && input.medium === "oil" && (input.mounting === "on_tank" || input.mounting === "external_compartment");
+    return {
+      ok: false,
+      results: [],
+      errorsEn: [
+        oilOutside
+          ? "There is no on-tank type with arcing in oil: every on-tank type is vacuum. Choose vacuum."
+          : wantOctc
+          ? "No OCTC family matches this mounting / medium combination. Adjust filters or contact engineering."
+          : "No OLTC family matches this mounting / medium combination. Adjust filters or contact engineering.",
+      ],
+      errorsZh: [
+        oilOutside
+          ? "箱外没有油灭弧的型号，箱外开关都是真空的。请改选真空。"
+          : wantOctc
+          ? "没有无载系列匹配当前安装位置/介质。请调整条件，或联系工程确认。"
+          : "没有系列匹配当前安装位置/介质。请调整条件，或联系工程确认。",
+      ],
+    };
+  };
+  if (!candidates.length && !drumRows) return nothingMade();
 
   // The liquid guideline: arcing in oil is not for a switch filled with ester.
   if (input.ester && !wantOctc && input.mounting !== "dry_type") {
@@ -1159,27 +1186,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
     };
   }
 
-  if (!candidates.length) {
-    const oilOutside = !wantOctc && input.medium === "oil" && (input.mounting === "on_tank" || input.mounting === "external_compartment");
-    return {
-      ok: false,
-      results: [],
-      errorsEn: [
-        oilOutside
-          ? "There is no on-tank type with arcing in oil: every on-tank type is vacuum. Choose vacuum."
-          : wantOctc
-          ? "No OCTC family matches this mounting / medium combination. Adjust filters or contact engineering."
-          : "No OLTC family matches this mounting / medium combination. Adjust filters or contact engineering.",
-      ],
-      errorsZh: [
-        oilOutside
-          ? "箱外没有油灭弧的型号，箱外开关都是真空的。请改选真空。"
-          : wantOctc
-          ? "没有无载系列匹配当前安装位置/介质。请调整条件，或联系工程确认。"
-          : "没有系列匹配当前安装位置/介质。请调整条件，或联系工程确认。",
-      ],
-    };
-  }
+  if (!candidates.length) return nothingMade();
 
   const results: ModelResult[] = [];
   const seen = new Set<string>();
@@ -2114,6 +2121,10 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
         final[0]!.cautionsZh.push(`短路电流${rms ? "" : "峰值"} ${over[0]} kA 超过 ${was.model} 的 ${over[1]} kA，已改选此型号。`);
       }
     }
+  }
+  if (explain && oilReactor) {
+    final[0]!.cautionsEn.push("Reactor-type switches are vacuum only; the choice of arcing in oil does not apply.");
+    final[0]!.cautionsZh.push("电抗式开关只有真空的，之前选的油灭弧不适用。");
   }
   if (explain && final[0]!.selectorSize === "E" && !wantOctc) {
     const plain = { ...input, selectorSize: "auto" as const };

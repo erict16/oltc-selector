@@ -25,10 +25,10 @@ export interface Nearby {
  */
 function changes(f: FormState): Array<Omit<Nearby, "model">> {
   const { input } = f, octc = isOctc(f), out: Array<Omit<Nearby, "model">> = [];
-  // The form drops a stated contact with its construction or wiring. Try with it first: one change is one change.
+  // Try with a stated contact first: one change is one change. Without it second.
   const add = (label: Key, value: Key, form: FormState) => {
     if (octc && input.octcContact) out.push({ label, value, form: { ...form, input: { ...form.input, octcContact: input.octcContact } } });
-    out.push({ label, value, form });
+    out.push({ label, value, form: { ...form, input: { ...form.input, octcContact: undefined } } });
   };
   if ((input.preferStructure ?? "auto") !== "auto") add("specStructure", "auto", patchInput(f, "preferStructure", "auto"));
   if ((input.selectorSize ?? "auto") !== "auto") out.push({ label: octc ? "cageSize" : "selectorGradeShort", value: "auto", form: patchInput(f, "selectorSize", "auto") });

@@ -84,6 +84,15 @@ const RULES: Rule[] = [
     }),
   ],
   [
+    /^Reactor-type switches are vacuum only; the choice of arcing in oil does not apply\.$/,
+    () => ({
+      vi: `Bộ chuyển nấc kiểu điện kháng chỉ có loại chân không; lựa chọn dập hồ quang trong dầu không áp dụng.`,
+      es: `Los cambiadores de reactancia son solo de vacío; la elección de arco en aceite no se aplica.`,
+      tr: `Reaktör tipi şalterler yalnız vakumludur; yağda ark seçimi geçerli değildir.`,
+      id: `Tipe reaktor hanya tersedia vakum; pilihan pemadaman busur dalam minyak tidak berlaku.`,
+    }),
+  ],
+  [
     /^Furnace duty: step voltage and step capacity are held to 80 % of the rated values\. The selection current must be the real overload current\.$/,
     () => ({
       vi: `Máy biến áp lò: điện áp cấp và công suất cấp được kiểm tra theo 80 % giá trị định mức. Dòng điện chọn phải là dòng quá tải thực tế.`,

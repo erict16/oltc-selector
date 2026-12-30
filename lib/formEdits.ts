@@ -23,6 +23,7 @@ import {
   type TapPoint,
   type WindingConnection,
 } from "./transformer";
+import { drumContact, normOctcContact, requiredCage, standardCageContacts } from "./octcRules";
 import type { CurrentBasis } from "./transformer";
 import type { SelectInput } from "./types";
 
@@ -45,6 +46,26 @@ export function setField<K extends Exclude<keyof FormState, "input">>(
   return f[k] === v ? f : { ...f, [k]: v };
 }
 
+/**
+ * What is left of a stated contact once the construction or the wiring changes.
+ * It stays wherever the new choice is made with it: asking for a cage beside a
+ * stated 6x5D used to drop it and hand back the smaller 6x5A. A wiring with
+ * other contacts takes its own, and a stated cage size stays as the size.
+ */
+function contactAfter(was: SelectInput, now: SelectInput): Partial<SelectInput> {
+  const stated = was.octcContact;
+  if (!stated || was.dutyKind !== "octc") return { octcContact: undefined };
+  const drum = drumContact(was);
+  // The letter is a lead arrangement on a drum and a diameter on a cage.
+  if (drum !== drumContact(now)) return { octcContact: undefined };
+  const wired = now.octcSeries ?? "auto";
+  if (wired === (was.octcSeries ?? "auto") || wired === "auto") return { octcContact: stated };
+  if (drum) return { octcContact: undefined };
+  if (standardCageContacts(wired).includes(normOctcContact(stated))) return { octcContact: stated };
+  const size = requiredCage(stated);
+  return { octcContact: undefined, ...(size && size !== "C" ? { selectorSize: size } : {}) };
+}
+
 /** One engine-input field. A new connection drops a typed Um in rated-voltage mode. */
 export function patchInput<K extends keyof SelectInput>(
   f: FormState,
@@ -53,8 +74,9 @@ export function patchInput<K extends keyof SelectInput>(
 ): FormState {
   const input = { ...f.input, [k]: v };
   if (k === "connection" && f.voltageMode === "winding") input.umKv = 0;
-  // A different construction or wiring scheme starts a new contact arrangement.
-  if ((k === "preferStructure" || k === "octcSeries") && f.input[k] !== v) input.octcContact = undefined;
+  if ((k === "preferStructure" || k === "octcSeries") && f.input[k] !== v) {
+    Object.assign(input, contactAfter(f.input, input));
+  }
   // The size picked here replaces the letter a stated contact came with (12x11D).
   if (k === "selectorSize" && input.octcContact) input.octcContact = input.octcContact.replace(/[a-e]$/i, "");
   return { ...f, input };
