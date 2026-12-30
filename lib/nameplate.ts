@@ -66,6 +66,8 @@ export interface TenderLine {
   neutralBilKv: number | null;
   /** "single-phase" written: the MVA is one unit's. */
   phases: "I" | null;
+  /** Said beyond doubt to be one unit's: 3 × 40 MVA, 单台 40 MVA, 40 MVA per phase. */
+  unitMvaStated?: boolean;
   /** Regulation the words state (coarse/fine, linear, reversing). */
   regulation: Regulation | null;
   /** Ranges on other windings; the OLTC range is the one with most steps. */
@@ -186,6 +188,9 @@ export function normalizeTenderText(raw: string): string {
         "，：；".includes(c) ? c : String.fromCharCode(c.charCodeAt(0) - 0xfee0),
       )
       .replace(/\u3000/g, " ")
+      // 2026-12-31 plugin test: with a Chinese keyboard on, "63。5MVA" read 5 MVA
+      // and gave a switch far too small. Between two digits 。 is the decimal point.
+      .replace(/(?<=\d)[。｡](?=\d)/g, ".")
       // "110+8x1.25%-8x1.25%" is ±8×1.25 %; uneven counts become +a/−b.
       .replace(
         /\+\s*(\d{1,2})\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*%\s*[-−–]\s*(\d{1,2})\s*[x×*]\s*\2\s*%/g,
@@ -391,6 +396,17 @@ type MvaRead = {
 /** Russian model: ТДН-16000/110, ТРДН-40000/110, ТМН-6300/35 (kVA / HV kV). */
 const RU_MODEL = /(?<![А-Яа-яЁёA-Za-z])(А?[ОТ][А-ЯЁ]*)-(\d{3,6})\/(\d{2,3})(?!\d)/u;
 
+/**
+ * The figure is the bank's total: "250 MVA bank", 「单相变压器组 120MVA」, 「总容量 120MVA」,
+ * 「三台单相组成 120MVA」 (2026-12-31 plugin test: the Chinese ones were sized as one unit, three
+ * times the current). 「单台 40MVA」 or 「每台」 anywhere says the figure is one unit's.
+ */
+function saysBank(text: string): boolean {
+  if (new RegExp(String.raw`${NUM}\s*[Mk]VA\s*\(?\s*bank\b`, "i").test(text)) return true;
+  if (/单台|每台|每相|单相容量/.test(text)) return false;
+  return /变压器组|三相组|总容量|合计|(?:三|3)\s*台[^,，;；。]{0,8}组成|(?:由|共)\s*(?:三|3)\s*台/.test(text);
+}
+
 /** "3 x N MVA" with nothing else saying single-phase: three three-phase units, or one of a bank. */
 const THREE_X = new RegExp(String.raw`\b3\s*x\s*(${NUM})\s*MVA`, "i");
 
@@ -453,7 +469,7 @@ function parseMva(text: string, threeUnit = true): MvaRead {
       mva: Math.max(...figs),
       differ: new Set(figs).size > 1,
       unit: false,
-      bank: new RegExp(String.raw`${NUM}\s*[Mk]VA\s*\(?\s*bank\b`, "i").test(text),
+      bank: saysBank(text),
       ...(misread ? { misread } : {}),
     };
   }
@@ -1454,6 +1470,7 @@ export function parseTenderLine(raw: string): TenderLine | null {
     ...(offCircuitOnly ? { offCircuitOnly: true } : {}),
     ...(dryType ? { dryType: true } : {}),
     ...(specialDuty.length ? { specialDuty } : {}),
+    ...(phases && (mvaRead.unit || /单台|每台|每相|单相容量|\b(?:per|each)\s+(?:unit|phase)\b|\bMVA\s+each\b/i.test(text)) ? { unitMvaStated: true } : {}),
     assumed,
     notes,
   };
