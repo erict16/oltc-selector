@@ -1,15 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { decimalDraft, parseDecimal, pastedDecimal } from "./decimal";
-import { formSelectInput, INITIAL_FORM } from "./formState";
-import { pickRatingEntry } from "./formEdits";
+import { selectOltc } from "./engine";
+import { editStepPct, formSelectInput, INITIAL_FORM, pickOctc } from "./formState";
+import { pickRatingEntry, setVoltageKv } from "./formEdits";
 import { checkInputSanity, IMPOSSIBLE } from "./inputSanity";
 import { localizeNote } from "./noteI18n";
+import type { SelectInput } from "./types";
 
 // Typed on the page on purpose, 2026-12-31: each of these gave a wrong number,
 // a type with margin, or a reason that was not the reason.
 const LANGS = ["vi", "es", "tr", "id"] as const;
 const translated = (en: string) => {
   for (const lang of LANGS) expect(localizeNote(en, lang), `${lang}: ${en}`).not.toBe(en);
+};
+
+const base = (() => {
+  const sized = formSelectInput(INITIAL_FORM);
+  if (!sized.ok) throw new Error("the page's first form selects a type");
+  return sized.input;
+})();
+const refuse = (x: Partial<SelectInput>, from: SelectInput = base) => {
+  const out = selectOltc({ ...from, ...x }, true);
+  expect(out.ok, out.results[0]?.model).toBe(false);
+  out.errorsEn.forEach(translated);
+  return out;
 };
 
 describe("a number is read as it was meant, or refused", () => {
@@ -61,5 +75,43 @@ describe("a figure of the wrong size is named and gives no margin", () => {
   it("stays quiet on real figures", () => {
     expect(codes({ kv: 1100, calcRatedA: 6000, stepPct: 0.5, k: 2.5 })).toEqual([]);
     expect(codes({ kv: 35, iu: 5, stepPct: 10, k: 1 })).toEqual([]);
+  });
+});
+
+describe("a refusal gives the true reason", () => {
+  it("names what is not made for this mounting", () => {
+    expect(refuse({ mounting: "dry_type", medium: "dry", preferStructure: "combined" }).errorsZh[0]).toContain("干式开关只有复合式");
+    expect(refuse({ mounting: "on_tank", preferStructure: "compound" }).errorsZh[0]).toContain("箱外开关只有组合式");
+    expect(refuse({ mounting: "reactor", preferStructure: "compound" }).errorsZh[0]).toContain("电抗式开关只有组合式");
+    expect(refuse({ mounting: "on_tank", phases: "II" }).errorsZh).toEqual(["箱外真空没有两相开关，只有三相和单相。"]);
+    expect(refuse({ mounting: "dry_type", transformerKind: "auto", umKv: 72.5 }).errorsZh[0]).toContain("40.5 kV 以上的自耦变");
+  });
+
+  it("a Um above every type is the reason, not the earth withstand beside it", () => {
+    const { errorsZh } = refuse({ mounting: "reactor", umKv: 363, bilKv: 50 });
+    expect(errorsZh.join()).toContain("Um 363 kV");
+    expect(errorsZh.join()).not.toContain("超出所有目录 Um");
+  });
+});
+
+describe("off circuit nothing rates the step voltage", () => {
+  const octc = (kv: number, pct: number) => {
+    const sized = formSelectInput(editStepPct(setVoltageKv(pickOctc(INITIAL_FORM), kv), pct));
+    if (!sized.ok) throw new Error(`${kv} kV gives no duty`);
+    return sized.input;
+  };
+
+  it("750 kV at ±2 × 2.5 % asks for a, and takes a type once it is stated", () => {
+    const duty = octc(750, 2.5);
+    expect(refuse({}, duty).errorsZh).toEqual(["调压范围两端的运行电压达 43.3 kV，请填写调压绕组首末端间（a）的工频耐压后再选型。"]);
+    const given = selectOltc({ ...duty, acrossTapPfKv: 90 }, true);
+    expect(given.ok, given.errorsZh.join()).toBe(true);
+    expect(given.results[0]!.model).toMatch(/B$|D$|E$/);
+  });
+
+  it("500 kV stays as it was, and no refusal speaks of the step voltage", () => {
+    expect(selectOltc(octc(500, 2.5)).ok).toBe(true);
+    const two = refuse({ phases: "II", connection: "D", umKv: 126 }, octc(110, 2.5));
+    expect([...two.errorsZh, ...two.errorsEn].join()).not.toMatch(/级电压|step voltage/);
   });
 });

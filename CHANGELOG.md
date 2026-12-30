@@ -8,6 +8,8 @@
   - A withstand typed as `1,050` is refused, with the reason under the boxes. It was read as 1.05 kV and the requirement was lost.
   - A cleared or refused current asks for the current. It read as "no type fits".
   - Figures of the wrong size give 订货数据要核对 and no margin badge: a rated voltage above 1200 kV, a step below 0.2 %, a safety factor above 5, a current above 10,000 A.
+- Off circuit, a step voltage above 10,000 V found no type (750 kV at ±2 × 2.5 %), although nothing rates it there. The stated a decides now, and without it the page asks for it.
+- Refusals give the true reason: off circuit outside the tank, a dry or on-tank or reactor switch of the wrong construction, two phases where only three and one are made, a dry switch for an autotransformer above Um 40.5 kV. An earth withstand is no longer blamed when the Um itself is above every type.
 
 ## 3.6.5 (2026-12-31)
 

@@ -113,6 +113,15 @@ export const WEAK_SPOTS: { group: string; cases: WeakSpot[] }[] = [
     ],
   },
   {
+    group: "无载开关没有级电压上限，但调压范围很宽时要看 a",
+    cases: [
+      { id: "R1", why: "每级 10000 V，两端 40 kV，照常选", args: `${CAGE} --series IV --iu 20 --um 126 --conn Y --pos 5 --ust 10000`, want: "WSLIV-600Y/126-6x5A" },
+      { id: "R2", why: "750 kV、±2×2.5%：没给 a 就先问，不能说级电压超限", args: `${CAGE} --series IV --iu 20 --um 126 --conn Y --pos 5 --ust 10825`, want: null },
+      { id: "R3", why: "给了 a，按 a 选：工频 65 kV 正好是 A 型", args: `${CAGE} --series IV --iu 20 --um 126 --conn Y --pos 5 --ust 10825 --across-ac 65`, want: "WSLIV-600Y/126-6x5A" },
+      { id: "R4", why: "66 kV 换 B 型", args: `${CAGE} --series IV --iu 20 --um 126 --conn Y --pos 5 --ust 10825 --across-ac 66`, want: "WSLIV-600Y/126-6x5B" },
+    ],
+  },
+  {
     group: "电炉变和酯类油",
     cases: [
       { id: "F1", why: "级电压 1600 V 正好是 VCV-G 2000 V 的 80%", args: `--furnace --iu 300 --ust 1600 ${Y}`, want: "CV2III-350Y/72.5-10193W", note: /80%/ },

@@ -1004,6 +1004,78 @@ const RULES: Rule[] = [
       id: "Parameter di luar rentang katalog (arus, Um, tegangan tap, atau jumlah posisi).",
     }),
   ],
+  [
+    /^Off-circuit switches are made for mounting in the tank only\.$/,
+    () => ({
+      vi: "Bộ chuyển nấc không tải chỉ có kiểu lắp trong thùng.",
+      es: "Los cambiadores sin tensión solo se fabrican para montaje dentro de la cuba.",
+      tr: "Yüksüz (OCTC) kademe değiştiriciler yalnızca kazan içi montaj için üretilir.",
+      id: "Pengubah tap tanpa beban hanya dibuat untuk pemasangan di dalam tangki.",
+    }),
+  ],
+  [
+    /^Dry-type switches are of compound construction only\. Set the construction to Auto\.$/,
+    () => ({
+      vi: "Bộ chuyển nấc kiểu khô chỉ có kết cấu hỗn hợp. Hãy đặt kết cấu về Tự động.",
+      es: "Los cambiadores secos solo son de construcción compuesta. Ponga la construcción en Automático.",
+      tr: "Kuru tip kademe değiştiriciler yalnızca bileşik yapıdadır. Yapıyı Otomatik olarak ayarlayın.",
+      id: "Pengubah tap tipe kering hanya berkonstruksi kompaun. Atur konstruksi ke Otomatis.",
+    }),
+  ],
+  [
+    /^(On-tank|Reactor) switches are of combined construction only\. Set the construction to Auto\.$/,
+    (m) => ({
+      vi: `Bộ chuyển nấc ${m[1] === "Reactor" ? "dùng cho cuộn kháng" : "lắp ngoài thùng"} chỉ có kết cấu kết hợp. Hãy đặt kết cấu về Tự động.`,
+      es: `Los cambiadores ${m[1] === "Reactor" ? "para reactancias" : "fuera de la cuba"} solo son de construcción combinada. Ponga la construcción en Automático.`,
+      tr: `${m[1] === "Reactor" ? "Reaktör tipi" : "Kazan dışı"} kademe değiştiriciler yalnızca birleşik yapıdadır. Yapıyı Otomatik olarak ayarlayın.`,
+      id: `Pengubah tap ${m[1] === "Reactor" ? "untuk reaktor" : "luar tangki"} hanya berkonstruksi gabungan. Atur konstruksi ke Otomatis.`,
+    }),
+  ],
+  [
+    /^Dry-type switches are of compound construction only, not for (an autotransformer above Um 40\.5 kV|a tapped winding of 220 kV class and above)\.$/,
+    (m) => ({
+      vi: `Bộ chuyển nấc kiểu khô chỉ có kết cấu hỗn hợp, không dùng cho ${m[1].startsWith("an auto") ? "máy biến áp tự ngẫu có Um trên 40.5 kV" : "cuộn điều chỉnh cấp 220 kV trở lên"}.`,
+      es: `Los cambiadores secos solo son de construcción compuesta y no sirven para ${m[1].startsWith("an auto") ? "un autotransformador con Um superior a 40.5 kV" : "un devanado de regulación de clase 220 kV o superior"}.`,
+      tr: `Kuru tip kademe değiştiriciler yalnızca bileşik yapıdadır; ${m[1].startsWith("an auto") ? "Um 40.5 kV üzerindeki ototransformatörlerde" : "220 kV sınıfı ve üzerindeki kademe sargılarında"} kullanılamaz.`,
+      id: `Pengubah tap tipe kering hanya berkonstruksi kompaun, tidak untuk ${m[1].startsWith("an auto") ? "autotransformator dengan Um di atas 40.5 kV" : "belitan tap kelas 220 kV ke atas"}.`,
+    }),
+  ],
+  [
+    new RegExp(`^There is no two-phase (${SCOPE_RE}) switch: these are made three-phase and single-phase\\.$`),
+    (m) => ({
+      vi: `Không có bộ chuyển nấc hai pha loại ${sc(m[1]).vi}: chỉ có ba pha và một pha.`,
+      es: `No hay cambiador bifásico ${sc(m[1]).es}: solo se fabrican trifásicos y monofásicos.`,
+      tr: `İki fazlı ${sc(m[1]).tr} kademe değiştirici yoktur: yalnızca üç fazlı ve tek fazlı üretilir.`,
+      id: `Tidak ada pengubah tap dua fase ${sc(m[1]).id}: hanya dibuat tiga fase dan satu fase.`,
+    }),
+  ],
+  [
+    /^No two-phase off-circuit type suits this connection and wiring\. Confirm with the factory\.$/,
+    () => ({
+      vi: "Không có kiểu không tải hai pha phù hợp với cách đấu này. Cần nhà máy xác nhận.",
+      es: "Ningún tipo bifásico sin tensión sirve para esta conexión y este esquema. Confírmelo con la fábrica.",
+      tr: "Bu bağlantı ve şemaya uyan iki fazlı yüksüz (OCTC) tip yok. Fabrikaya doğrulatın.",
+      id: "Tidak ada tipe dua fase tanpa beban yang cocok dengan hubungan ini. Konfirmasikan ke pabrik.",
+    }),
+  ],
+  [
+    /^The tapping range spans ([\d.]+) kV in service\. Give the AC withstand across the tap winding \(a\) to select an off-circuit type\.$/,
+    (m) => ({
+      vi: `Điện áp vận hành trên toàn dải điều chỉnh là ${m[1]} kV. Hãy nhập điện áp chịu đựng tần số công nghiệp trên cuộn điều chỉnh (a) để chọn kiểu không tải.`,
+      es: `La gama de tomas soporta ${m[1]} kV en servicio. Indique la tensión soportada a frecuencia industrial en el devanado de regulación (a) para elegir un tipo sin tensión.`,
+      tr: `Kademe aralığının uçları arasında işletmede ${m[1]} kV vardır. Yüksüz (OCTC) tip seçmek için kademe sargısı boyunca (a) AC dayanımını girin.`,
+      id: `Rentang tap menanggung ${m[1]} kV saat beroperasi. Isi ketahanan AC sepanjang belitan tap (a) untuk memilih tipe tanpa beban.`,
+    }),
+  ],
+  [
+    /^Parameters out of catalogue range \(current, Um or positions\)\.$/,
+    () => ({
+      vi: "Thông số vượt phạm vi catalogue (dòng điện, Um hoặc số nấc).",
+      es: "Parámetros fuera del catálogo (corriente, Um o posiciones).",
+      tr: "Parametreler katalog aralığı dışında (akım, Um veya kademe sayısı).",
+      id: "Parameter di luar rentang katalog (arus, Um, atau jumlah posisi).",
+    }),
+  ],
   // Off circuit, no type (engine octcGap)
   [
     /^No off-circuit type at Um ([\d.]+) kV fits this duty; the highest is ([\d.]+) kV\.$/,
