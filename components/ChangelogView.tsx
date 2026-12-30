@@ -415,7 +415,7 @@ function ReleaseEntry({ rel, lang }: { rel: Release; lang: Lang }) {
       </p>
       <h2 className="log-rel-title">{rel.title}</h2>
       {image ? (
-        <figure className="log-shot">
+        <figure className={meta?.bare ? "log-shot is-bare" : "log-shot"}>
           <a href={image} target="_blank" rel="noreferrer">
             <img src={image} alt={`v${rel.version} · ${rel.title}`} width={meta?.size?.[0] ?? 1600} height={meta?.size?.[1] ?? 1000} loading="lazy" decoding="async" />
           </a>

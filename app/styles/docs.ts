@@ -511,6 +511,16 @@ export const docs = css`
   height: auto;
 }
 
+/* The window's own shadow takes 1.5 % on each side: its edges stand on the text's. */
+.log-shot.is-bare {
+  margin: 0.75rem -1.5% 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
 .log-notes {
   display: grid;
   gap: 1rem;
