@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.6.6 (not released)
+
+- Wrong input, typed on the page on purpose:
+  - A Chinese full stop is a decimal point and full-width digits are digits. `31。5` came out as 315.
+  - A pasted unit is converted to that of the box (`63000 kVA` is 63 MVA, `110000 V` is 110 kV). The unit of another quantity is refused. Both used to keep the bare number.
+  - A withstand typed as `1,050` is refused, with the reason under the boxes. It was read as 1.05 kV and the requirement was lost.
+  - A cleared or refused current asks for the current. It read as "no type fits".
+
 ## 3.6.5 (2026-12-31)
 
 - **SHZV selector grade E**, from the SHZV data book of 2025-06 (Table 4-3): a and b 670 / 180 kV, c1 820 / 250, c2 820 / 280 (LI / AC), Um 72.5 to 363 kV. It is taken when a stated distance is above DE, and can be picked on the page, with `--grade E` and in the plugins. A type with E exists on SHZV only; picking E moves another type to SHZV and says why. In oil, outside the tank or on a compound type it is refused with the reason, never turned into DE. SHZVG grade E stays named and not offered (#177): where three SHZV units would do the work of one SHZVG, a caution says to ask the factory.

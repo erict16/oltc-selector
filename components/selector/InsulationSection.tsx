@@ -35,6 +35,7 @@ export function InsulationSection({ lang, form, actions, model, earthRef }: {
   const [over, setOver] = useState<DistanceId | null>(null);
   const [typing, setTyping] = useState<DistanceId | null>(null);
   const hot = over ?? typing;
+  const [grouped, setGrouped] = useState(0);
   const earth = earthPick(form, model);
   const grade = gradePick(form, model);
   // The letter of an off-circuit cage is its outline size, as the brochure has it; on load it is an insulation grade.
@@ -105,7 +106,7 @@ export function InsulationSection({ lang, form, actions, model, earthRef }: {
                 <div className="form-value" data-pair>
                   {([[d.li, "insulLi"], [d.pf, "insulAc"]] as const).map(([key, word]) => (
                     <span key={key} className="form-kv">
-                      <DecimalInput className="form-box" placeholder={t(lang, word)} value={input[key] ?? 0}
+                      <DecimalInput className="form-box" placeholder={t(lang, word)} unit="kV" value={input[key] ?? 0} groupedError={t(lang, "groupedNumber")} onGrouped={(on) => setGrouped((n) => n + (on ? 1 : -1))}
                         label={`${name} ${t(lang, word)} kV`} onValue={(n) => actions.patch(key, n > 0 ? n : undefined)} />
                       {input[key] ? <span className="form-unit" aria-hidden>{t(lang, word)}</span> : null}
                     </span>
@@ -115,6 +116,7 @@ export function InsulationSection({ lang, form, actions, model, earthRef }: {
             );
           })}
         </div>
+        {grouped ? <p className="insul-error" role="alert">{t(lang, "groupedNumber")}</p> : null}
       </div>
     </section>
   );
