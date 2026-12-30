@@ -154,4 +154,20 @@ describe("a code review of 3.6.5", () => {
     expect(lines).toHaveLength(4);
     for (const x of lines) for (const lang of ["vi", "es", "tr", "id"] as const) expect(localizeNote(x, lang), `${lang}: ${x}`).not.toBe(x);
   });
+  it("the points the factory checks are held to 80 % on a furnace too", () => {
+    const said = (d: object) => (runSelect({ iu: 300, um: 72.5, ust: 2200, pm: 8, structure: "combined", ...d }).cautions as string[]).join();
+    expect(said({})).not.toContain("级电压超过");
+    expect(said({ furnace: true })).toContain("VCM 级电压超过 2000 V");
+  });
+  it("an answer in Chinese uses one set of type names, picked, read back or checked", () => {
+    const duty = { iu: 300, um: 252, ust: 2600, pm: 8, furnace: true, structure: "combined" } as const;
+    const picked = runSelect(duty);
+    const back = readSelectorPanel({ web: selectionPanelHash(duty, picked) }, { includeUpdateCheck: false });
+    for (const r of [picked, back, explainType("CM2III-500Y/252D-10193W", "zh", duty)]) {
+      expect((r.cautions as string[]).join()).toContain("VCM 用于 252 kV");
+      expect((r.cautions as string[]).join()).not.toMatch(/CM2|CV2|SHZVG/);
+    }
+    const en = readSelectorPanel({ web: selectionPanelHash(duty, picked), lang: "en" }, { includeUpdateCheck: false });
+    expect((en.cautions as string[]).join()).not.toMatch(/VCM|VCV/);
+  });
 });

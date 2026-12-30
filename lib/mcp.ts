@@ -369,7 +369,7 @@ export function explainType(raw: string, langIn?: string, duty?: SelectArgs): Re
       "Listed row only. The standard table omits 2500 A. Obtain engineering confirmation.");
   }
   const factory = exists && !duty ? typeReviewNote(normalized) : null;
-  if (factory) notes.push(lang === "zh" ? factory.zh : factory.en);
+  if (factory) notes.push(lang === "zh" ? displayNote(factory.zh, "domestic") : factory.en);
   const open = exists ? openConnection(normalized) : null;
   if (open) {
     notes.push(lang === "zh"
@@ -435,10 +435,11 @@ function checkExistingType(raw: string, duty: SelectArgs, lang: Lang) {
   const details = reviewSelection(argv, raw, lang === "en", "existing");
   if (details.status === "unresolved") return { review: details, ...reviewNotices(null, lang, warnings, details.cautions) };
   const review = "review" in details ? details.review : undefined;
+  const naming = duty.naming ?? (lang === "en" ? "export" : "domestic");
   return {
     review: review ?? { status: "unverified" },
     assumptions: obj.assumptions,
-    ...reviewNotices(review, lang, warnings, details.cautions),
+    ...reviewNotices(review, lang, warnings, details.cautions?.map((c) => displayNote(c, naming))),
   };
 }
 
@@ -578,6 +579,8 @@ export function readSelectorPanel(
   const { pick } = decoded;
   const best = (pick && pick.first === first?.model && out.results.find((r) => r.model === pick.model)) || first;
   const name = (m: string) => displayModel(m, naming);
+  // One set of names in the whole answer, as the page and a selection give (2026-12-31).
+  const note = (c: string) => displayNote(c, naming);
   const others = out.results.filter((r) => r !== best).slice(0, 3);
   const ofDuty = dutyCautions(sized.duty, best?.umKv)[lang === "en" ? "en" : "zh"];
   const stepNote =
@@ -593,7 +596,7 @@ export function readSelectorPanel(
   const autoStep = best ? autoStepNote(sized.duty, best, sized.input.throughCurrentA) : null;
   const cautions = [...ofDuty, ...(stepNote ? [stepNote] : []), ...bestCautions, ...(change ? [change] : []),
     ...(autoStep ? [lang === "en" ? autoStep.en : autoStep.zh] : []),
-    ...specialDutyNotes(form.lineRead?.specialDuty, sized.input, lang === "en").map((c) => displayNote(c, naming))];
+    ...specialDutyNotes(form.lineRead?.specialDuty, sized.input, lang === "en")].map(note);
   const review = best ? reviewFormModel(form, sized.input, sized.duty, best.model, lang) : null;
   const warnings = formatDataWarnings(checkFormSanity(form, sized.duty), lang);
   return {
@@ -605,14 +608,14 @@ export function readSelectorPanel(
     model: best ? name(best.model) : null,
     ...(best ? bothNames(best.model) : { modelExport: null, modelDomestic: null }),
     alts: others.map((r) => name(r.model)),
-    ...altCautions(others, best ?? null, lang === "en", name, (c) => displayNote(c, naming)),
+    ...altCautions(others, best ?? null, lang === "en", name, note),
     ...(best && first && best !== first ? { switchedFrom: name(first.model) } : {}),
     throughCurrentA: sized.input.throughCurrentA,
     umKv: sized.input.umKv,
     stepVoltageV: sized.input.stepVoltageV ?? null,
-    why: best ? (lang === "en" ? best.reasonsEn : best.reasonsZh) : [],
+    why: best ? (lang === "en" ? best.reasonsEn : best.reasonsZh).map(note) : [],
     ...reviewNotices(review, lang, warnings, cautions),
-    errors: lang === "en" ? out.errorsEn : out.errorsZh,
+    errors: (lang === "en" ? out.errorsEn : out.errorsZh).map(note),
     ...(review?.status === "outside" ? outsideDuty(lang) : {}),
     web: args.web,
     disclaimer: DISCLAIMER[lang],
