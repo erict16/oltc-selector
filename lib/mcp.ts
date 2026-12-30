@@ -359,8 +359,12 @@ export function explainType(raw: string, langIn?: string, duty?: SelectArgs): Re
   const exists = commercialTypeExists(normalized);
   const notes: string[] = [];
   if (exists && series?.unratedCurrents?.includes(parts.currentA)) {
-    notes.push(lang === "zh" ? "样本未列该电流档的额定值，须厂家确认级电压和级容量。" :
-      "This current has no published rating in the table. Confirm step voltage and capacity with the manufacturer.");
+    const rated = (series.currents[parts.phases as "I" | "II" | "III"] ?? []).filter((a) => a < parts.currentA && !series.unratedCurrents!.includes(a));
+    const from = Math.max(...rated);
+    // Name the rating it is held to, as the selection does (#189).
+    notes.push(lang === "zh"
+      ? `样本没有 ${parts.currentA} A 的额定值，须厂家确认级电压和级容量。核对时以 ${from} A 的上限为准，超过就判不符。`
+      : `The brochure has no rating for ${parts.currentA} A; confirm step voltage and capacity with the manufacturer. A check holds it to the ${from} A limits: above them it does not fit.`);
   }
   if (needsCageDrawing(normalized)) notes.push(lang === "zh" ? "此规格的外形尺寸须按厂家图纸确认。" :
     "Confirm the dimensions against the manufacturer's drawing.");

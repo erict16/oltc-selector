@@ -195,3 +195,36 @@ describe("#171: a drum the list does not hold", () => {
     expect((await select({ ...drum, phases: "I", conn: "Y", series: "IV", contact: "5x5A", iu: 800, um: 40.5 })).model).toMatch(/^WDGIV-800/);
   });
 });
+
+describe("the four older reports, said precisely", () => {
+  it("#190: a hair over the limit is not rounded up to the next ampere", async () => {
+    const cage = { octc: true, structure: "cage", conn: "Y", um: 72.5, series: "II", pos: 5, phases: "III" };
+    expect((await select({ ...cage, iu: 2400 })).model).toBe("WSLII-2400Y/72.5-6x5B");
+    expect((await select({ ...cage, iu: 2400.01 })).errors[0]).toContain("最大 2400 A，需要 2400.01 A");
+    expect((await select({ ...cage, iu: 2401 })).errors[0]).toContain("需要 2401 A");
+  });
+
+  it("#183: one- and two-phase drums name what is listed", async () => {
+    const drum = { octc: true, structure: "drum", um: 40.5, conn: "Y", series: "II", pos: 5, iu: 1001 };
+    expect((await select({ ...drum, phases: "I" })).errors[0]).toMatch(/已收录的 WDG 只有 .*没有 II，/);
+    expect((await select({ ...drum, phases: "II" })).errors[0]).toMatch(/已收录的 WLG 只有 VIII 4x2A，没有 II，/);
+  });
+
+  it("#184: B leads on delta", async () => {
+    const r = await select({ octc: true, structure: "drum", iu: 800, um: 40.5, conn: "D", series: "IV", contact: "5x5B", phases: "III" });
+    expect(r.model).toBeNull();
+    expect(r.errors[0]).toBe("B 型引线只有单相 WDG，已收录的只用于星点（Y）。角接（D）请向厂家确认。");
+  });
+
+  it.each([1200, 1500])("#189: SHZV %i A names the rating it is held to", async (a) => {
+    const zh = await explainTool.execute({ type: `SHZVI-${a}/126D-12231W`, lang: "zh" } as Any) as Any;
+    expect(zh.exists).toBe(true);
+    expect(zh.notes[0]).toMatch(new RegExp(`没有 ${a} A 的额定值.*以 1000 A 的上限为准`));
+  });
+
+  it("#187: a contradicting contact is not read as the one in brackets", async () => {
+    const r = await explainTool.execute({ type: "WSLIV-600D/72.5-99x99(6x5)A", lang: "zh" } as Any) as Any;
+    expect(r.exists).not.toBe(true);
+    expect(JSON.stringify(r)).not.toContain("WSLIV-600D/72.5-6x5A");
+  });
+});

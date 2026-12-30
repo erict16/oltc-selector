@@ -465,7 +465,7 @@ describe("off circuit, why nothing fits", () => {
     const cases: [FormState, string][] = [
       [pickTap(octc(220, 180), "line_end"), "开关设备电压 252 kV 没有适用于此工况的无载开关，最高到 170 kV。"],
       [commitRange(octc(10, 40), 3, 3, 2.5), "开关设备电压 12 kV、此电流下，无载开关最多 5 档，要求 7 档。"],
-      [commitRange(pickTap(octc(110, 370), "line_end"), 8, 8, 2.5), "开关设备电压 126 kV、17 档时，无载开关最大 2400 A，需要 2428 A。"],
+      [commitRange(pickTap(octc(110, 370), "line_end"), 8, 8, 2.5), "开关设备电压 126 kV、17 档时，无载开关最大 2400 A，需要 2427 A。"],
     ];
     for (const [f, zh] of cases) {
       const got = says(f);

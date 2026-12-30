@@ -40,6 +40,7 @@
 - One middle position at ±14 or ±18 is refused as 29 or 37 positions, not 31 or 39 (#196).
 - Refusals name what is really missing: WDL for single-phase cages, the listed range apart from the series limit (WSL 4000 A, WDL 6000 A), and the drum wirings, contacts and currents the list holds (#195, #171).
 - CMD 2400 A: the table's 5600 kVA (2333 V) stays the limit. The full-load curve ends at about 2300 V, so a step voltage between the two asks for a factory review (#198).
+- Off-circuit refusals keep decimals just over a limit (2400.01 A), name the listed drums when only the wiring is given, and say that B leads are WDG only. A looked-up current without a rating names the rating it is held to (#183, #184, #189, #190).
 
 ## 3.6.3 (2026-12-30)
 

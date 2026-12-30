@@ -622,6 +622,11 @@ function fmtNeed(axis: LimitAxis, v: number): string {
   return String(Math.round(v));
 }
 
+/** A current just over a limit keeps its decimals: 2400.01 A needed, not 2401 (#190). */
+function ampsOver(v: number, limit: number): string {
+  return Math.round(v) > limit ? fmtNeed("current", v) : String(Number(v.toPrecision(12)));
+}
+
 function formatBlockedDuty(b: LimitBlock, max: string): string {
   const rounded = fmtNeed(b.axis, b.need);
   return rounded === max && b.need > b.limit ? String(Number(b.need.toPrecision(12))) : rounded;
@@ -694,7 +699,13 @@ function drumNotListed(input: SelectInput): { en: string; zh: string } | null {
   if (input.dutyKind !== "octc" || input.preferStructure !== "drum") return null;
   if (input.phases === "III") {
     // The brochure has WSG type C (terminals on the drum), but no type of it is held here.
-    if (requiredCage(input.octcContact) !== "C") return null;
+    const lead = requiredCage(input.octcContact);
+    // Type B is a single-phase WDG, and every listed one is for the star point (#184).
+    if (lead === "B" && input.connection === "D") return {
+      en: "Lead arrangement B is made as single-phase WDG only, and the listed ones are for a star point (Y). Confirm a delta unit with the factory.",
+      zh: "B 型引线只有单相 WDG，已收录的只用于星点（Y）。角接（D）请向厂家确认。",
+    };
+    if (lead !== "C") return null;
     return {
       en: "WSG drums with lead arrangement C are not among the listed types. Confirm the type with the factory from the wiring diagram.",
       zh: "C 型引线的 WSG 还没有收录，请按接线图向厂家确认型号。",
@@ -703,11 +714,11 @@ function drumNotListed(input: SelectInput): { en: string; zh: string } | null {
   const code = input.phases === "I" ? "WDG" : "WLG";
   const roman = input.octcSeries && input.octcSeries !== "auto" ? input.octcSeries : null;
   const contact = normOctcContact(input.octcContact);
-  if (!roman || !contact) return null;
+  if (!roman) return null;
   const lead = requiredCage(input.octcContact) ?? "";
   const rows = DRUM_LIST_ROWS.flatMap((r) => parseTypeString(r) ?? []).filter((p) => p.family === code);
-  const same = rows.filter((p) => p.phases === roman && p.tapCode === contact && (!lead || p.selectorSize === lead));
-  const asked = `${roman} ${contact}${lead}`;
+  const same = rows.filter((p) => p.phases === roman && (!contact || p.tapCode === contact) && (!lead || p.selectorSize === lead));
+  const asked = `${roman} ${contact}${lead}`.trim();
   const span = (list: typeof rows) => [Math.max(...list.map((p) => p.currentA)), Math.max(...list.map((p) => p.umKv))];
   if (!same.length) {
     const kinds = [...new Set(rows.map((p) => `${p.phases} ${p.tapCode}${p.selectorSize}`))];
@@ -718,7 +729,7 @@ function drumNotListed(input: SelectInput): { en: string; zh: string } | null {
   }
   const [a, um] = span(same);
   if (ratingCoversDuty(input.throughCurrentA, a) && input.umKv <= um + 0.1) return null;
-  const need = `${fmtNeed("current", input.throughCurrentA)} A`;
+  const need = `${ampsOver(input.throughCurrentA, a)} A`;
   return {
     en: `Listed ${code} ${asked} types go up to ${a} A and ${formatUmKv(um)} kV; ${need} at Um ${formatUmKv(input.umKv)} kV is not among them. Confirm it with the factory.`,
     zh: `已收录的 ${code} ${asked} 最大 ${a} A、最高 ${formatUmKv(um)} kV，没有 ${formatUmKv(input.umKv)} kV、${need} 的规格，请向厂家确认。`,
@@ -856,8 +867,8 @@ function octcGap(input: SelectInput): { en: string; zh: string; limits?: SelectO
     const most = octcRatings.find((a) => a < input.throughCurrentA && fits({ throughCurrentA: a }));
     if (most) {
       return {
-        en: `Off-circuit types with ${asked} positions at Um ${um} kV go up to ${most} A; ${Math.ceil(input.throughCurrentA)} A needed.`,
-        zh: `开关设备电压 ${um} kV、${asked} 档时，无载开关最大 ${most} A，需要 ${Math.ceil(input.throughCurrentA)} A。`,
+        en: `Off-circuit types with ${asked} positions at Um ${um} kV go up to ${most} A; ${ampsOver(input.throughCurrentA, most)} A needed.`,
+        zh: `开关设备电压 ${um} kV、${asked} 档时，无载开关最大 ${most} A，需要 ${ampsOver(input.throughCurrentA, most)} A。`,
         limits: { current: most },
       };
     }

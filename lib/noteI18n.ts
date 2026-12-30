@@ -698,7 +698,7 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Off-circuit types with (\d+) positions at Um ([\d.]+) kV go up to (\d+) A; (\d+) A needed\.$/,
+    /^Off-circuit types with (\d+) positions at Um ([\d.]+) kV go up to (\d+) A; ([\d.]+) A needed\.$/,
     (m) => ({
       vi: `OCTC ${m[1]} vị trí ở Um ${m[2]} kV có tối đa ${m[3]} A; cần ${m[4]} A.`,
       es: `Los OCTC de ${m[1]} posiciones con Um ${m[2]} kV llegan a ${m[3]} A; se necesitan ${m[4]} A.`,
@@ -768,6 +768,15 @@ const RULES: Rule[] = [
       es: `Los tipos ${m[1]} ${m[2]} de la lista llegan a ${m[3]} A y ${m[4]} kV; no hay ${m[5]} a ${m[6]} kV. Confírmelo con la fábrica.`,
       tr: `Listedeki ${m[1]} ${m[2]} tipleri en fazla ${m[3]} A ve ${m[4]} kV; ${m[6]} kV'ta ${m[5]} yok. Fabrikaya doğrulatın.`,
       id: `Tipe ${m[1]} ${m[2]} dalam daftar sampai ${m[3]} A dan ${m[4]} kV; ${m[5]} pada ${m[6]} kV tidak ada. Pastikan dengan pabrik.`,
+    }),
+  ],
+  [
+    /^Lead arrangement B is made as single-phase WDG only, and the listed ones are for a star point \(Y\)\. Confirm a delta unit with the factory\.$/,
+    () => ({
+      vi: "Đầu dây kiểu B chỉ có ở WDG một pha, và các kiểu trong danh mục chỉ dùng cho điểm sao (Y). Nối tam giác hãy hỏi nhà máy.",
+      es: "Las salidas B solo existen en WDG monofásico, y los de la lista son para estrella (Y). Para triángulo, consulte a la fábrica.",
+      tr: "B uç düzeni yalnızca tek fazlı WDG'de vardır ve listedekiler yıldız noktası (Y) içindir. Üçgen için fabrikaya danışın.",
+      id: "Susunan kabel B hanya ada pada WDG satu fasa, dan yang terdaftar untuk titik bintang (Y). Untuk delta, hubungi pabrik.",
     }),
   ],
   [
