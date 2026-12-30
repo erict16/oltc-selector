@@ -15,7 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
-  "3.6.3": { day: "2026-12-30", image: "/changelog/v3.6.3.webp", size: [1280, 730] },
+  "3.6.3": { day: "2026-12-30", image: "/changelog/v3.6.3.webp", size: [1280, 728] },
   "3.6.2": { day: "2026-12-26" },
   "3.6.1": { day: "2026-12-26" },
   "3.6.0": { day: "2026-12-25", image: "/changelog/v3.6.0.gif", size: [1280, 811] },
@@ -89,7 +89,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "DSH 里换语言和主题：选型时可以直接换，也能查看使用条款。",
           "读订货规范先看勾：用 AI 助手选型时，只采用打了勾的数值，看不清会先问。",
           "AI 回答更好懂：先说型号和理由，再说明哪些是假定、换个条件会选什么，以及还缺哪些资料。",
-          "非常规工况测试：专挑刚好压线、少用接线和单相组，网页选型 87 次，另核对 9,405 组工况，查出的问题都已修正，[查看测试记录](https://github.com/erict16/oltc-selector/issues/179)。",
+          "非常规工况测试：专挑刚好压线、少用接线和单相组，在网页上选型 87 次，查出的问题都已修正，[查看测试记录](https://github.com/erict16/oltc-selector/issues/179)。",
         ] },
         { kind: "fix", items: [
           "SV、HWDK 额定值偏高：已按样本改低，偏低的 SHZVG 已上调；以前可能选到不够用的开关，用过的结果请复核。",
@@ -738,7 +738,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Language and theme in DeepSeek Harness — change both while selecting.",
           "Order forms: ticked values only — AI assistants ask if a tick is unclear.",
           "Clearer answers from AI assistants — the type and why it fits, then what was assumed, what would change it and which data are still missing.",
-          "Tested on unusual duties — values right at the limit, rare wirings and single-phase banks: 87 page runs and 9,405 more duties. [See the test record](https://github.com/erict16/oltc-selector/issues/179).",
+          "Tested on unusual duties — values right at the limit, rare wirings and single-phase banks: 87 runs on the page. [See the test record](https://github.com/erict16/oltc-selector/issues/179).",
         ] },
         { kind: "fix", items: [
           "SV and HWDK ratings too high — lowered to the brochure, and SHZVG, which was too low, is raised. Please recheck earlier results.",
@@ -1391,7 +1391,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Đổi ngôn ngữ, giao diện trong DSH — thực hiện ngay khi chọn mã.",
           "Phiếu đặt hàng: chỉ lấy ô đã đánh dấu — trợ lý AI sẽ hỏi nếu không rõ.",
           "Trợ lý AI trả lời dễ hiểu hơn — nêu mã và lý do, rồi các giả định, điều gì làm đổi mã và những dữ liệu còn thiếu.",
-          "Thử với điều kiện ít gặp — trị số sát giới hạn, sơ đồ hiếm và tổ máy một pha: 87 lần trên trang và 9.405 điều kiện khác. [Xem kết quả thử](https://github.com/erict16/oltc-selector/issues/179).",
+          "Thử với điều kiện ít gặp — trị số sát giới hạn, sơ đồ hiếm và tổ máy một pha: 87 lần trên trang. [Xem kết quả thử](https://github.com/erict16/oltc-selector/issues/179).",
         ] },
         { kind: "fix", items: [
           "Định mức SV và HWDK quá cao — đã hạ theo tài liệu, còn SHZVG quá thấp đã được nâng. Hãy kiểm tra lại kết quả cũ.",
@@ -2042,7 +2042,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Idioma y tema en DeepSeek Harness — se cambian durante la selección.",
           "Pedidos: solo casillas marcadas — el asistente de IA pregunta si hay duda.",
           "Respuestas de IA más claras — primero el tipo y por qué sirve; luego qué se supuso, qué lo cambiaría y qué datos faltan.",
-          "Pruebas con servicios poco comunes — valores al límite, conexiones raras y bancos monofásicos: 87 en la página y 9.405 más. [Ver las pruebas](https://github.com/erict16/oltc-selector/issues/179).",
+          "Pruebas con servicios poco comunes — valores al límite, conexiones raras y bancos monofásicos: 87 en la página. [Ver las pruebas](https://github.com/erict16/oltc-selector/issues/179).",
         ] },
         { kind: "fix", items: [
           "SV y HWDK con valores muy altos — se han bajado según el catálogo; SHZVG, demasiado bajo, sube. Revise los resultados anteriores.",
@@ -2695,7 +2695,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "DeepSeek Harness’te dil ve tema — seçim yaparken değiştirilebilir.",
           "Sipariş formunda işaretli değerler — yapay zekâ emin değilse sorar.",
           "Yapay zekâ yanıtları daha anlaşılır — önce tip ve gerekçesi; sonra varsayımlar, tipi neyin değiştireceği ve eksik veriler.",
-          "Sıra dışı koşullarla test — tam sınırdaki değerler, az kullanılan bağlantılar ve tek fazlı gruplar: sayfada 87, ayrıca 9.405 koşul. [Test kaydı](https://github.com/erict16/oltc-selector/issues/179).",
+          "Sıra dışı koşullarla test — tam sınırdaki değerler, az kullanılan bağlantılar ve tek fazlı gruplar: sayfada 87 deneme. [Test kaydı](https://github.com/erict16/oltc-selector/issues/179).",
         ] },
         { kind: "fix", items: [
           "SV ve HWDK değerleri fazla yüksekti — kataloğa göre düşürüldü, düşük kalan SHZVG yükseltildi. Eski sonuçları yeniden kontrol edin.",
@@ -3346,7 +3346,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Bahasa dan tema di DeepSeek Harness — bisa diganti saat memilih tipe.",
           "Formulir pesanan: hanya yang dicentang — asisten AI bertanya bila ragu.",
           "Jawaban AI lebih mudah dipahami — tipe dan alasannya, lalu apa yang diasumsikan, apa yang mengubahnya, dan data yang masih kurang.",
-          "Diuji pada kondisi tak lazim — nilai tepat di batas, sambungan langka, dan bank satu fasa: 87 kali di halaman dan 9.405 kondisi lain. [Lihat catatan uji](https://github.com/erict16/oltc-selector/issues/179).",
+          "Diuji pada kondisi tak lazim — nilai tepat di batas, sambungan langka, dan bank satu fasa: 87 kali di halaman. [Lihat catatan uji](https://github.com/erict16/oltc-selector/issues/179).",
         ] },
         { kind: "fix", items: [
           "Nilai SV dan HWDK terlalu tinggi — diturunkan sesuai brosur, sedangkan SHZVG yang terlalu rendah dinaikkan. Periksa kembali hasil lama.",
