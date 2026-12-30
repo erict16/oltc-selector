@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { DeepSea as Sea, hash, isSolid, TINT, type Grid } from "@/lib/deepSea";
+import { DeepSea as Sea, hash, isSolid, NARROW, TINT, type Grid } from "@/lib/deepSea";
 
 /** Character cells in CSS pixels: the animals', and the diver's smaller ones. */
 const COARSE: [number, number] = [8, 12];
 const FINE: [number, number] = [5, 8];
+/** A phone's animals are smaller, so their cells are too, or they fall apart into blocks. */
+const COARSE_NARROW: [number, number] = [6, 9];
+const FINE_NARROW: [number, number] = [4, 6];
 const FRAME = 1000 / 30;
 const LEVELS = 14;
 /** Dark to light. */
@@ -186,12 +189,14 @@ export default function DeepSea({ light }: { light: boolean }) {
     const build = () => {
       const { clientWidth: w, clientHeight: h } = canvas;
       if (!w || !h) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const narrow = w < NARROW;
+      // A phone's three pixels are drawn as three: two of them stretched to three blur every letter.
+      const dpr = Math.min(window.devicePixelRatio || 1, narrow ? 3.5 : 2);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       // Whole device pixels per cell, or the gaps between tiles beat.
       const px = (v: number) => Math.max(2, Math.round(v * dpr));
-      const [cw, ch, fw, fh] = [px(COARSE[0]), px(COARSE[1]), px(FINE[0]), px(FINE[1])];
+      const [cw, ch, fw, fh] = [...(narrow ? COARSE_NARROW : COARSE), ...(narrow ? FINE_NARROW : FINE)].map(px) as [number, number, number, number];
       const font = getComputedStyle(canvas).fontFamily;
       const coarse = makeAtlas(cw, ch, font, water.ink);
       const fine = makeAtlas(fw, fh, font, water.ink);

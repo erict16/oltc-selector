@@ -172,6 +172,19 @@ html[data-look="pixel-light"] .stage-sketch::before { content: ""; position: abs
   html[data-look="pixel-light"] .stage-sketch::before { width: round(down, 100% - 8px, 16px); height: round(down, 100% - 8px, 16px); }
 }
 html[data-look] .ui-dmc { --aui-radius-lg: 14px; --aui-radius-sm: 9px; --ui-dmc-radius: 14px; --ui-dmc-row-radius: 9px; --ui-dmc-shadow: var(--menu-edge); }
+/* Below two columns the cards cover the window, so their glass is thinner: an animal behind keeps its shape instead
+   of a smudge, dimmed on black and lifted on paper so that the text still reads over it. */
+@media (max-width: 1023px) {
+  html[data-look="pixel"] { --glass: rgb(5 9 16 / 0.54); --glass-blur: blur(2.5px) brightness(0.72); }
+  html[data-look="pixel-light"] { --glass: rgb(249 250 250 / 0.7); --glass-blur: blur(2.5px) brightness(1.06); }
+  /* Here the result card clips what runs over it, so its edge has to lie inside. */
+  html[data-look] .page .plate::before { inset: 0; }
+  html[data-look] .selector-page :is(.page-grid, .sheet) { gap: 1.25rem; }
+  /* There is hardly any water beside the cards: a stretch stays open at the end of the page, to look at and to
+     touch. The links above it stand on glass, or an animal passing behind takes them away. */
+  html[data-look] .selector-page .page-foot { padding-inline: 1.25rem; padding-bottom: calc(4.3125rem + 38svh); }
+  html[data-look] .selector-page .page-foot nav { width: fit-content; margin-left: auto; padding-inline: 1rem; border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+}
 /* On a phone the bare icon keeps its round ground, or a fish passing behind takes it away. The 44 px stay for the finger. */
 @media (max-width: 439px) {
   html[data-look] .alt-use { position: relative; width: 2.25rem; min-width: 2.25rem; height: 2.25rem; margin-right: 0; border-radius: 999px; }

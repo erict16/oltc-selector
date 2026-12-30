@@ -41,6 +41,18 @@ describe("looks", () => {
     expect(low).toEqual([]);
   });
 
+  it.each(LOOKS)("%s still reads on a phone, where the thinner glass lets the strongest shark through", (look) => {
+    const c = block(look);
+    const thin = SHEETS.looks.slice(SHEETS.looks.indexOf("@media (max-width: 1023px)"));
+    const [, r, g, b, a, dim] = thin.match(new RegExp(`data-look="${look}"\\] \\{ --glass: rgb\\((\\d+) (\\d+) (\\d+) / ([\\d.]+)\\); --glass-blur: blur\\([\\d.]+px\\) brightness\\(([\\d.]+)\\)`))!.map(Number);
+    // The tiles of components/DeepSea.tsx: the lightest on black, the darkest on paper.
+    const tile = look === "pixel" ? [177, 187, 206] : [86, 95, 120];
+    const ground = "#" + [r!, g!, b!].map((v, i) => Math.round(v * a! + Math.min(255, tile[i]! * dim!) * (1 - a!)).toString(16).padStart(2, "0")).join("");
+    for (const text of ["--color-ink", "--color-ink-2", "--color-muted", "--color-ok", "--color-warn", "--color-danger"]) {
+      expect(contrast(c[text]!, ground), `${text} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it("each has a colour for the browser bar and needs no file", () => {
     for (const look of LOOKS) expect(THEME_BAR[look]).toMatch(/^#[0-9a-f]{6}$/);
     expect(SHEETS.looks).not.toContain("url(");

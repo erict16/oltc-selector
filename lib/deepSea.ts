@@ -160,12 +160,15 @@ const SHARKS: readonly Shark[] = [
 
 /* ── Jellyfish ──────────────────────────────────────────────────────── */
 
-interface Jelly { tint: number; at: readonly [number, number]; size: number; beat: number; seed: number; depth: number }
+/** Narrower than this is a phone: cards fill the window, and the sea is seen through them. */
+export const NARROW = 700;
+
+interface Jelly { tint: number; at: readonly [number, number]; narrow: readonly [number, number]; size: number; beat: number; seed: number; depth: number }
 
 const JELLIES: readonly Jelly[] = [
-  { tint: TINT.violet, at: [0.045, 0.66], size: 1, beat: 1.25, seed: 3, depth: -180 },
-  { tint: TINT.teal, at: [0.955, 0.25], size: 0.92, beat: 1.45, seed: 11, depth: -120 },
-  { tint: TINT.abyss, at: [0.425, 0.44], size: 0.8, beat: 1.1, seed: 23, depth: -420 },
+  { tint: TINT.violet, at: [0.045, 0.66], narrow: [0.24, 0.7], size: 1, beat: 1.25, seed: 3, depth: -180 },
+  { tint: TINT.teal, at: [0.955, 0.25], narrow: [0.78, 0.27], size: 0.92, beat: 1.45, seed: 11, depth: -120 },
+  { tint: TINT.abyss, at: [0.425, 0.44], narrow: [0.5, 0.46], size: 0.8, beat: 1.1, seed: 23, depth: -420 },
 ];
 
 const SPINE = 30;
@@ -193,7 +196,7 @@ export class DeepSea {
     this.coarse = makeGrid(width, height, ...cell.coarse);
     this.fine = makeGrid(width, height, ...cell.fine);
     this.scale = clamp(Math.min(width / 1440, height / 800), 0.62, 1.3);
-    this.sharks = width < 700 ? SHARKS.slice(0, 3) : SHARKS;
+    this.sharks = width < NARROW ? SHARKS.slice(0, 3) : SHARKS;
     this.turn = SHARKS.map((s) => s.start * Math.PI * 2);
     this.fright = SHARKS.map(() => 0);
     this.beat = JELLIES.map((j) => j.seed);
@@ -344,8 +347,10 @@ export class DeepSea {
     const squeeze = Math.max(0, Math.sin(beat)) ** 2;
     const w = R * (1.06 - 0.2 * squeeze);
     const h = R * (0.92 + 0.16 * squeeze);
-    const cx = this.width * j.at[0] + Math.sin(t * 0.11 + j.seed) * this.width * 0.022;
-    const cy = this.height * j.at[1] + Math.sin(t * 0.085 + j.seed * 2) * this.height * 0.07 - squeeze * R * 0.1;
+    // At the edges of a phone they would be cut to a strip beside the cards.
+    const [ax, ay] = this.width < NARROW ? j.narrow : j.at;
+    const cx = this.width * ax + Math.sin(t * 0.11 + j.seed) * this.width * 0.022;
+    const cy = this.height * ay + Math.sin(t * 0.085 + j.seed * 2) * this.height * 0.07 - squeeze * R * 0.1;
     const lean = Math.sin(t * 0.21 + j.seed) * 0.16;
     const dim = j.tint === TINT.abyss ? 0.6 : 1;
     for (let y = cy - h * 1.05; y < cy + h * 0.45; y += g.ch) {
