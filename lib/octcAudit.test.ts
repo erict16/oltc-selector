@@ -60,7 +60,7 @@ describe("off-circuit catalogue and duty are separate checks", () => {
       });
     }
     expect(pick({ ...duty, phases: "III" }).model).toBeFalsy();
-    expect(pick({ ...duty, phases: "I" }).model).toBeFalsy();
+    expect(pick({ ...duty, phases: "I" }).model).toBe("WDGVIII-800/40.5-3x2A");
   });
   it("separates WDL, WSL and the unverified two-phase cage", () => {
     const a = { structure: "cage", um: 72.5, conn: "D", series: "IV" } as const;

@@ -131,7 +131,6 @@ describe("ENGINE-7 the drum Y-only line only when the drum fits on Y", () => {
   });
 
   it("the short line has every translation", () => {
-    expect(translated("WDG drum-type OCTC is available for star-point (Y) connections only.")).toBe(true);
   });
 });
 

@@ -29,10 +29,10 @@ const sc = (en: string) => SCOPE[en];
 
 /** Words inside the technical-review list (engine `review`). */
 const REVIEW_ITEM: Record<keyof Tr, Array<[string, string]>> = {
-  vi: [["selector grade", "cấp bộ chọn"], ["tap code", "mã nấc"], ["cage B above 5 positions", "lồng B trên 5 nấc"], ["positions", "nấc"], ["earth >", "với đất >"]],
-  es: [["selector grade", "clase del selector"], ["tap code", "código de tomas"], ["cage B above 5 positions", "jaula B con más de 5 posiciones"], ["positions", "posiciones"], ["earth >", "a tierra >"]],
-  tr: [["selector grade", "seçici sınıfı"], ["tap code", "kademe kodu"], ["cage B above 5 positions", "5 konumdan fazla B kafes"], ["positions", "konum"], ["earth >", "toprağa karşı >"]],
-  id: [["selector grade", "kelas selektor"], ["tap code", "kode tap"], ["cage B above 5 positions", "sangkar B di atas 5 posisi"], ["positions", "posisi"], ["earth >", "ke tanah >"]],
+  vi: [["drum in the brochure only, not in the catalogue list", "kiểu trống chỉ có trong tài liệu, không có trong danh mục"], ["selector grade", "cấp bộ chọn"], ["tap code", "mã nấc"], ["cage B above 5 positions", "lồng B trên 5 nấc"], ["positions", "nấc"], ["earth >", "với đất >"]],
+  es: [["drum in the brochure only, not in the catalogue list", "tambor que solo figura en el folleto, no en la lista"], ["selector grade", "clase del selector"], ["tap code", "código de tomas"], ["cage B above 5 positions", "jaula B con más de 5 posiciones"], ["positions", "posiciones"], ["earth >", "a tierra >"]],
+  tr: [["drum in the brochure only, not in the catalogue list", "yalnızca broşürde olan, listede olmayan tambur tipi"], ["selector grade", "seçici sınıfı"], ["tap code", "kademe kodu"], ["cage B above 5 positions", "5 konumdan fazla B kafes"], ["positions", "konum"], ["earth >", "toprağa karşı >"]],
+  id: [["drum in the brochure only, not in the catalogue list", "drum yang hanya ada di brosur, tidak ada di daftar"], ["selector grade", "kelas selektor"], ["tap code", "kode tap"], ["cage B above 5 positions", "sangkar B di atas 5 posisi"], ["positions", "posisi"], ["earth >", "ke tanah >"]],
 };
 
 const RULES: Rule[] = [
@@ -205,25 +205,7 @@ const RULES: Rule[] = [
       id: `Kontak ${m[1]} mencakup hingga ${m[2]} posisi; diminta ${m[3]}.`,
     }),
   ],
-  [
-    /^(\S+) drum-type OCTC is available for star-point \(Y\) connections only; use a cage type for delta \(D\)\.$/,
-    (m) => ({
-      vi: `OCTC kiểu trống ${m[1]} chỉ dùng cho điểm sao (Y); với đấu tam giác (D) hãy dùng kiểu lồng.`,
-      es: `El OCTC de tambor ${m[1]} solo está disponible para punto estrella (Y); use un tipo jaula para triángulo (D).`,
-      tr: `${m[1]} tambur tipi OCTC yalnızca yıldız noktası (Y) içindir; üçgen (D) için kafes tipi kullanın.`,
-      id: `OCTC tipe drum ${m[1]} hanya tersedia untuk titik bintang (Y); gunakan tipe sangkar untuk delta (D).`,
-    }),
-  ],
   // 2026-11-04 r3 engine track (ENGINE-6/7/8/10)
-  [
-    /^(\S+) drum-type OCTC is available for star-point \(Y\) connections only\.$/,
-    (m) => ({
-      vi: `OCTC kiểu trống ${m[1]} chỉ dùng cho điểm sao (Y).`,
-      es: `El OCTC de tambor ${m[1]} solo está disponible para punto estrella (Y).`,
-      tr: `${m[1]} tambur tipi OCTC yalnızca yıldız noktası (Y) içindir.`,
-      id: `OCTC tipe drum ${m[1]} hanya tersedia untuk titik bintang (Y).`,
-    }),
-  ],
   [
     /^No ([\d.]+) kV catalogue model covers this duty; stepped up to Um ([\d.]+) kV\.$/,
     (m) => ({
@@ -753,39 +735,125 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Listed (\S+) types: (.+)\. (.+) is not among them; confirm it with the factory from the wiring diagram\.$/,
-    (m) => ({
-      vi: `Danh mục ${m[1]} chỉ có ${m[2]}, không có ${m[3]}; hãy xác nhận với nhà máy theo sơ đồ đấu dây.`,
-      es: `Tipos ${m[1]} de la lista: ${m[2]}. ${m[3]} no figura; confírmelo con la fábrica según el esquema de conexión.`,
-      tr: `Listedeki ${m[1]} tipleri: ${m[2]}. ${m[3]} listede yok; bağlantı şemasına göre fabrikaya doğrulatın.`,
-      id: `Tipe ${m[1]} dalam daftar: ${m[2]}. ${m[3]} tidak ada; pastikan dengan pabrik berdasarkan diagram sambungan.`,
-    }),
-  ],
-  [
-    /^Listed (\S+) (.+) types go up to (\d+) A and ([\d.]+) kV; ([\d.]+ A) at Um ([\d.]+) kV is not among them\. Confirm it with the factory\.$/,
-    (m) => ({
-      vi: `Danh mục ${m[1]} ${m[2]} tối đa ${m[3]} A và ${m[4]} kV, không có ${m[5]} ở ${m[6]} kV; hãy xác nhận với nhà máy.`,
-      es: `Los tipos ${m[1]} ${m[2]} de la lista llegan a ${m[3]} A y ${m[4]} kV; no hay ${m[5]} a ${m[6]} kV. Confírmelo con la fábrica.`,
-      tr: `Listedeki ${m[1]} ${m[2]} tipleri en fazla ${m[3]} A ve ${m[4]} kV; ${m[6]} kV'ta ${m[5]} yok. Fabrikaya doğrulatın.`,
-      id: `Tipe ${m[1]} ${m[2]} dalam daftar sampai ${m[3]} A dan ${m[4]} kV; ${m[5]} pada ${m[6]} kV tidak ada. Pastikan dengan pabrik.`,
-    }),
-  ],
-  [
-    /^Lead arrangement B is made as single-phase WDG only, and the listed ones are for a star point \(Y\)\. Confirm a delta unit with the factory\.$/,
+    /^Lead arrangement B is made as single-phase WDG only\. For three phases on delta, confirm the arrangement with the factory from the wiring diagram\.$/,
     () => ({
-      vi: "Đầu dây kiểu B chỉ có ở WDG một pha, và các kiểu trong danh mục chỉ dùng cho điểm sao (Y). Nối tam giác hãy hỏi nhà máy.",
-      es: "Las salidas B solo existen en WDG monofásico, y los de la lista son para estrella (Y). Para triángulo, consulte a la fábrica.",
-      tr: "B uç düzeni yalnızca tek fazlı WDG'de vardır ve listedekiler yıldız noktası (Y) içindir. Üçgen için fabrikaya danışın.",
-      id: "Susunan kabel B hanya ada pada WDG satu fasa, dan yang terdaftar untuk titik bintang (Y). Untuk delta, hubungi pabrik.",
+      vi: "Đầu dây kiểu B chỉ có ở WDG một pha. Với ba pha nối tam giác, hãy xác nhận cách bố trí với nhà máy theo sơ đồ đấu dây.",
+      es: "Las salidas B solo existen en WDG monofásico. Para tres fases en triángulo, confirme la disposición con la fábrica según el esquema de conexión.",
+      tr: "B uç düzeni yalnızca tek fazlı WDG'de vardır. Üçgen bağlı üç faz için düzeni bağlantı şemasına göre fabrikaya doğrulatın.",
+      id: "Susunan kabel B hanya ada pada WDG satu fasa. Untuk tiga fasa delta, pastikan susunannya dengan pabrik berdasarkan diagram sambungan.",
     }),
   ],
   [
-    /^WSG drums with lead arrangement C are not among the listed types\. Confirm the type with the factory from the wiring diagram\.$/,
+    /^Three-phase WSG is made with wiring II, IV and V only\. (\S+) takes single- and two-phase drums \(WDG, WLG\); confirm the arrangement with the factory from the wiring diagram\.$/,
+    (m) => ({
+      vi: `WSG ba pha chỉ có sơ đồ II, IV và V. ${m[1]} dùng kiểu trống một pha và hai pha (WDG, WLG); hãy xác nhận cách bố trí với nhà máy theo sơ đồ đấu dây.`,
+      es: `El WSG trifásico solo tiene conexiones II, IV y V. ${m[1]} usa tambores de una y dos fases (WDG, WLG); confirme la disposición con la fábrica según el esquema de conexión.`,
+      tr: `Üç fazlı WSG yalnızca II, IV ve V bağlantılıdır. ${m[1]} için tek ve iki fazlı tamburlar (WDG, WLG) kullanılır; düzeni bağlantı şemasına göre fabrikaya doğrulatın.`,
+      id: `WSG tiga fasa hanya punya sambungan II, IV, dan V. ${m[1]} memakai drum satu dan dua fasa (WDG, WLG); pastikan susunannya dengan pabrik berdasarkan diagram sambungan.`,
+    }),
+  ],
+  [
+    /^(W[DLS]G [IV]+) is made with (.+), not (\S+)\.$/,
+    (m) => ({
+      vi: `${m[1]} chỉ có ${m[2]}, không có ${m[3]}.`,
+      es: `${m[1]} se fabrica con ${m[2]}, no con ${m[3]}.`,
+      tr: `${m[1]} yalnızca ${m[2]} ile yapılır, ${m[3]} yoktur.`,
+      id: `${m[1]} dibuat dengan ${m[2]}, bukan ${m[3]}.`,
+    }),
+  ],
+  [
+    /^The brochure has no (W[DLS]G [IV]+) with lead arrangement ([ABC])\.$/,
+    (m) => ({
+      vi: `Tài liệu không có ${m[1]} với đầu dây kiểu ${m[2]}.`,
+      es: `El catálogo no tiene ${m[1]} con salidas ${m[2]}.`,
+      tr: `Katalogda ${m[2]} uç düzenli ${m[1]} yok.`,
+      id: `Brosur tidak memiliki ${m[1]} dengan susunan kabel ${m[2]}.`,
+    }),
+  ],
+  [
+    /^(W[DLS]G [IV]+) contact (.+) is for (delta \(D\)|star \(Y\)) only(?:; (?:delta \(D\)|star \(Y\)) takes (.+))?\.$/,
+    (m) => {
+      const d = m[3]!.startsWith("delta");
+      const r = m[4];
+      return {
+        vi: `Tiếp điểm ${m[2]} của ${m[1]} chỉ dùng cho nối ${d ? "tam giác (D)" : "sao (Y)"}${r ? `; nối ${d ? "sao (Y)" : "tam giác (D)"} dùng ${r}` : ""}.`,
+        es: `El contacto ${m[2]} de ${m[1]} es solo para ${d ? "triángulo (D)" : "estrella (Y)"}${r ? `; en ${d ? "estrella (Y)" : "triángulo (D)"} es ${r}` : ""}.`,
+        tr: `${m[1]} ${m[2]} kontağı yalnızca ${d ? "üçgen (D)" : "yıldız (Y)"} içindir${r ? `; ${d ? "yıldızda (Y)" : "üçgende (D)"} ${r} kullanılır` : ""}.`,
+        id: `Kontak ${m[2]} pada ${m[1]} hanya untuk ${d ? "delta (D)" : "bintang (Y)"}${r ? `; ${d ? "bintang (Y)" : "delta (D)"} memakai ${r}` : ""}.`,
+      };
+    },
+  ],
+  [
+    /^(W[DLS]G [IV]+) (.+) has (\d+) positions; (\d+) are needed\.( The 5x7A is for delta \(D\) only\.| Wirings V and VII reach 7\.)?$/,
+    (m) => {
+      const t = m[5]?.includes("delta")
+        ? [" 5x7A chỉ dùng cho nối tam giác (D).", " El 5x7A es solo para triángulo (D).", " 5x7A yalnızca üçgen (D) içindir.", " 5x7A hanya untuk delta (D)."]
+        : m[5] ? [" Sơ đồ V và VII có đến 7 nấc.", " Las conexiones V y VII llegan a 7.", " V ve VII bağlantıları 7 konuma çıkar.", " Sambungan V dan VII sampai 7."] : ["", "", "", ""];
+      return {
+        vi: `${m[1]} ${m[2]} có ${m[3]} nấc, cần ${m[4]}.${t[0]}`,
+        es: `${m[1]} ${m[2]} tiene ${m[3]} posiciones; se necesitan ${m[4]}.${t[1]}`,
+        tr: `${m[1]} ${m[2]} ${m[3]} konumludur; ${m[4]} gerekir.${t[2]}`,
+        id: `${m[1]} ${m[2]} punya ${m[3]} posisi; dibutuhkan ${m[4]}.${t[3]}`,
+      };
+    },
+  ],
+  [
+    /^(W[DLS]G [IV]+) (.+?) (?:goes up to Um ([\d.]+) kV; ([\d.]+) kV is needed|at Um ([\d.]+) kV goes up to (\d+) A; ([\d.]+) A is needed)\.(?: The brochure gives (.+) for this duty\.| Confirm a larger one with the factory\.)$/,
+    (m) => {
+      const [top, need] = m[3] ? [`${m[3]} kV`, `${m[4]} kV`] : [`${m[6]} A`, `${m[7]} A`];
+      const at = m[5];
+      const o = m[8];
+      return {
+        vi: `${m[1]} ${m[2]}${at ? ` ở ${at} kV` : ""} tối đa ${top}, cần ${need}. ${o ? `Tài liệu cho ${o} ở trường hợp này.` : "Cỡ lớn hơn cần nhà máy xác nhận."}`,
+        es: `${m[1]} ${m[2]}${at ? ` a ${at} kV` : ""} llega a ${top}; se necesitan ${need}. ${o ? `Para este caso el catálogo da ${o}.` : "Confirme uno mayor con la fábrica."}`,
+        tr: `${m[1]} ${m[2]}${at ? ` ${at} kV'ta` : ""} en fazla ${top}; ${need} gerekir. ${o ? `Katalog bu durum için ${o} verir.` : "Daha büyüğünü fabrikaya doğrulatın."}`,
+        id: `${m[1]} ${m[2]}${at ? ` pada ${at} kV` : ""} sampai ${top}; dibutuhkan ${need}. ${o ? `Untuk kasus ini brosur memberi ${o}.` : "Pastikan yang lebih besar dengan pabrik."}`,
+      };
+    },
+  ],
+  [
+    /^Stated insulation is above this drum \((.+), Um ([\d.]+) kV\): (.+) \(LI \/ AC\)\.$/,
+    (m) => ({
+      vi: `Cách điện yêu cầu vượt giá trị của kiểu trống này (${m[1]}, ${m[2]} kV): ${m[3]} (LI / AC).`,
+      es: `El aislamiento indicado supera el de este tambor (${m[1]}, ${m[2]} kV): ${m[3]} (LI / AC).`,
+      tr: `İstenen yalıtım bu tamburun değerlerinin üzerinde (${m[1]}, ${m[2]} kV): ${m[3]} (LI / AC).`,
+      id: `Isolasi yang diminta di atas nilai drum ini (${m[1]}, ${m[2]} kV): ${m[3]} (LI / AC).`,
+    }),
+  ],
+  [
+    /^Only lead arrangement C, without leads, covers this duty; confirm how it is connected in the transformer\.$/,
     () => ({
-      vi: "WSG có đầu dây kiểu C chưa có trong danh mục; hãy xác nhận kiểu với nhà máy theo sơ đồ đấu dây.",
-      es: "Los WSG con salidas C no figuran en la lista. Confirme el tipo con la fábrica según el esquema de conexión.",
-      tr: "C uç düzenli WSG tipleri listede yok. Tipi bağlantı şemasına göre fabrikaya doğrulatın.",
-      id: "WSG dengan susunan kabel C tidak ada dalam daftar. Pastikan tipenya dengan pabrik berdasarkan diagram sambungan.",
+      vi: "Chỉ kiểu đầu dây C (không có dây ra) đáp ứng trường hợp này; hãy xác nhận cách đấu trong máy biến áp.",
+      es: "Solo la disposición C, sin cables de salida, cubre este caso; confirme cómo se conecta en el transformador.",
+      tr: "Bu durumu yalnızca uçsuz C düzeni karşılıyor; transformatör içindeki bağlantı şeklini doğrulayın.",
+      id: "Hanya susunan C, tanpa kabel keluar, yang memenuhi kasus ini; pastikan cara penyambungannya di dalam trafo.",
+    }),
+  ],
+  [
+    /^A drum type covers this duty; set the construction to drum\.$/,
+    () => ({
+      vi: "Có kiểu trống phù hợp với trường hợp này; hãy chọn kết cấu kiểu trống.",
+      es: "Hay un tipo de tambor que cubre este caso; elija la construcción de tambor.",
+      tr: "Bu durumu karşılayan bir tambur tipi var; yapı olarak tamburu seçin.",
+      id: "Ada tipe drum yang memenuhi kasus ini; pilih konstruksi drum.",
+    }),
+  ],
+  [
+    /^A cage type covers this duty\.$/,
+    () => ({
+      vi: "Có kiểu lồng phù hợp với trường hợp này.",
+      es: "Hay un tipo de jaula que cubre este caso.",
+      tr: "Bu durumu karşılayan bir kafes tipi var.",
+      id: "Ada tipe sangkar yang memenuhi kasus ini.",
+    }),
+  ],
+  [
+    /^Series-parallel drums are written 3x2 or 4x2; check the contact against the wiring diagram\.$/,
+    () => ({
+      vi: "Kiểu trống nối tiếp-song song được ghi 3x2 hoặc 4x2; hãy đối chiếu tiếp điểm với sơ đồ đấu dây.",
+      es: "Los tambores serie-paralelo se escriben 3x2 o 4x2; compruebe el contacto en el esquema de conexión.",
+      tr: "Seri-paralel tamburlar 3x2 veya 4x2 yazılır; kontağı bağlantı şemasından kontrol edin.",
+      id: "Drum seri-paralel ditulis 3x2 atau 4x2; periksa kontaknya pada diagram sambungan.",
     }),
   ],
   [
@@ -813,15 +881,6 @@ const RULES: Rule[] = [
       es: "Confirme las dimensiones en el plano del fabricante.",
       tr: "Ölçüleri üretici çiziminden doğrulayın.",
       id: "Pastikan dimensi sesuai dengan gambar pabrikan.",
-    }),
-  ],
-  [
-    /^Each WLG covers two phases\. Confirm the arrangement and quantity from the series-parallel winding diagram\.$/,
-    () => ({
-      vi: "Mỗi WLG có hai pha. Kiểm tra cách bố trí và số lượng trên sơ đồ đấu nối tiếp và song song.",
-      es: "Cada WLG cubre dos fases. Confirme disposición y cantidad en el esquema serie-paralelo.",
-      tr: "Her WLG iki fazlıdır. Düzeni ve adedi seri-paralel bağlantı şemasından doğrulayın.",
-      id: "Setiap WLG mencakup dua fasa. Periksa susunan dan jumlah pada diagram seri-paralel.",
     }),
   ],
   [
@@ -915,15 +974,6 @@ const RULES: Rule[] = [
       es: `a exige ${m[1]}, por encima de todos los grados de los catálogos, incluido el E de SHZVG (${m[2]}). Consulte a ingeniería.`,
       tr: `a için ${m[1]} isteniyor; SHZVG’nin E sınıfı (${m[2]}) dahil kataloglardaki tüm sınıfları aşıyor. Mühendislikle görüşün.`,
       id: `a diminta ${m[1]}, di atas semua kelas dalam brosur, termasuk kelas E SHZVG (${m[2]}). Hubungi engineering.`,
-    }),
-  ],
-  [
-    /^WSG wiring (\S+) has no (\S+) contact; the brochure gives (.+)\.$/,
-    (m) => ({
-      vi: `WSG sơ đồ ${m[1]} không có tiếp điểm ${m[2]}; tài liệu cho ${m[3]}.`,
-      es: `WSG con conexión ${m[1]} no tiene contacto ${m[2]}; el catálogo da ${m[3]}.`,
-      tr: `WSG ${m[1]} bağlantısında ${m[2]} kontağı yok; katalogda ${m[3]} var.`,
-      id: `WSG sambungan ${m[1]} tidak punya kontak ${m[2]}; brosur memberi ${m[3]}.`,
     }),
   ],
   [

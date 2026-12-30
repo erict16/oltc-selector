@@ -292,7 +292,7 @@ export function reviewDuty(
   const tapsShort = !octc && !!expected && !!taps && taps < expected;
   // A dry type's string carries no W / G, which proves nothing about them (#175).
   const regulationUnverified = LINEAR_ONLY.has(s.id) && i.regulation !== "linear";
-  const special = (octc && (!p.selectorSize || p.family === "WLG" || (cage && (!limits.a || (multi && !limits.b))))) || regulationUnverified || !!openConnection(raw) || !!expected && (octc ? !taps || taps < expected : taps !== expected);
+  const special = (octc && (!p.selectorSize || p.family === "WLG" || (p.family === "WDG" && ["VI", "VII", "VIII"].includes(p.phases)) || (cage && (!limits.a || (multi && !limits.b))))) || regulationUnverified || !!openConnection(raw) || !!expected && (octc ? !taps || taps < expected : taps !== expected);
   const nearLimit =
     i.throughCurrentA > p.currentA * 0.95 && i.throughCurrentA <= p.currentA;
   const missing = new Set<number>();
@@ -322,7 +322,10 @@ export function reviewDuty(
       (!!i.octcContact && normOctcContact(i.octcContact) !== p.tapCode) ||
       (i.connection === "D" && p.connection === "Y") ||
       (unitPhases === "I" ? p.unitCount !== units : unitPhases !== i.phases || p.unitCount !== 1) ||
-      ((p.family === "WDG" || p.family === "WLG") && i.connection === "D") ||
+      // Three single-phase drums are listed for a star point; one unit has no connection of its own.
+      (p.family === "WDG" && i.phases === "III" && i.connection === "D") ||
+      // Without a letter a reversing drum is the delta one, and only that has 5×7 (#171).
+      (["WDG", "WLG"].includes(p.family) && p.tapCode === "5x7" && i.connection === "Y") ||
       (!cage && !!requiredCage(i.octcContact) && requiredCage(i.octcContact) !== p.selectorSize)
     : (i.mounting === "reactor" ? "oil_vacuum" : i.medium) !== s.medium ||
     (!!i.preferStructure && i.preferStructure !== "auto" && s.structure !== i.preferStructure) ||

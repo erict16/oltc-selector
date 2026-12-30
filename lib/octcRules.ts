@@ -46,8 +46,8 @@ export function normOctcContact(raw: string | undefined): string {
 }
 
 /**
- * WSG A type, drum brochure Appendix 10–12 and the 2021 Chinese
- * edition: each wiring has its own contacts, least positions first. The first
+ * WSG A type, drum brochure App. 10–12 and the 2021 Chinese edition (App. 8–11
+ * and 23–27; 10-1 and 25-1 draw 5×7 for delta only): each wiring has its own contacts, least positions first. The first
  * number is the contact pitch, the second the operating positions (Fig. 1).
  * 5×7 is listed on delta only. #165: IV and V used to come out as 4×5.
  */
@@ -209,8 +209,9 @@ export function octcRoman(
   if (c === "5x4" || c === "4x3") return "V";
   if (c === "12x12") return "VII";
   // r3 ENGINE-9: the drum list ties the contact to the roman.
-  if (familyCode === "WDG" && c === "6x5") return "V";
-  if (familyCode === "WLG" && c === "4x2") return "VIII";
+  if (familyCode === "WDG" || familyCode === "WLG") {
+    return c === "6x5" || c === "8x7" ? "V" : c === "4x2" ? "VIII" : c === "4x5" || c === "5x7" ? "II" : "IV";
+  }
   if (familyCode === "WSG") {
     // The contact settles it, else delta is the reversing one (#165).
     const own = (["II", "IV", "V"] as const).find((r) => WSG_CONTACTS[r]!.includes(c));

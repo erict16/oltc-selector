@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { explainTool, selectTool } from "../dsh-plugin/src/tools";
+import { selectOltc } from "./engine";
+import { formSelectInput } from "./formState";
+import { decodeForm } from "./formUrl";
+import { localizeNote } from "./noteI18n";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -172,27 +176,110 @@ describe("#198: CMD 2400 A at the end of its curve", () => {
   });
 });
 
-describe("#171: a drum the list does not hold", () => {
+describe("#171: drums the brochure draws", () => {
   const drum = { octc: true, structure: "drum" };
+  const unlisted = /样本有、型号清单未列/;
+  // The duty as reported, the type, then the one change that must fail and why.
   it.each([
-    [{ phases: "II", conn: "D", series: "V", contact: "8x7A", iu: 2000, um: 126 }, "已收录的 WLG 只有 VIII 4x2A，没有 V 8x7A"],
-    [{ phases: "I", conn: "D", series: "VII", contact: "8x7A", iu: 1000, um: 126 }, "没有 VII 8x7A"],
-    [{ phases: "II", conn: "D", series: "VI", contact: "3x2A", iu: 1000, um: 12 }, "没有 VI 3x2A"],
-    [{ phases: "III", conn: "Y", series: "II", contact: "5x7C", iu: 1600, um: 40.5, b_li: 120 }, "C 型引线的 WSG 还没有收录"],
-    [{ phases: "I", conn: "D", series: "V", contact: "6x5B", iu: 2000, um: 252 }, "已收录的 WDG V 6x5B 最大 800 A、最高 72.5 kV"],
-    [{ phases: "II", conn: "D", series: "II", contact: "5x7A", iu: 1600, um: 126 }, "没有 II 5x7A"],
-    [{ phases: "I", conn: "D", series: "VIII", contact: "3x2A", iu: 1000, um: 40.5 }, "没有 VIII 3x2A"],
-    // 5x7 is a reversing contact on delta only.
-    [{ phases: "III", conn: "Y", series: "II", contact: "5x7A", iu: 600, um: 40.5 }, "WSG 的 II-Y 接线没有 5x7 触头，样本为 4x5"],
-  ])("%o", async (d, why) => {
+    [{ phases: "II", conn: "D", series: "V", contact: "8x7A", iu: 2000, um: 126 }, "WLGV-2000/126-8x7A", { iu: 2001 }, "WLG V 8x7A 在 126 kV 最大 2000 A，需要 2001 A"],
+    [{ phases: "I", conn: "D", series: "VII", contact: "8x7A", iu: 1000, um: 126 }, "WDGVII-1000/126-8x7A", { iu: 1001 }, "WDG VII 8x7A 在 126 kV 最大 1000 A，需要 1001 A"],
+    [{ phases: "II", conn: "D", series: "VI", contact: "3x2A", iu: 1000, um: 12 }, "WLGVI-1000/12-3x2A", { um: 72.5 }, "WLG VI 3x2A 最高 12 kV，需要 72.5 kV"],
+    [{ phases: "III", conn: "Y", series: "II", contact: "5x7C", iu: 1600, um: 40.5, b_li: 120 }, "WSGII-1600Y/40.5-5x7C", { b_li: 121 }, "b 120 / 40 kV"],
+    [{ phases: "I", conn: "D", series: "V", contact: "6x5B", iu: 2000, um: 252 }, "WDGV-2000/252-6x5B", { iu: 2001 }, "WDG V 6x5B 在 252 kV 最大 2000 A"],
+    // Reported on star; seven positions are drawn for delta only.
+    [{ phases: "II", conn: "D", series: "II", contact: "5x7A", iu: 1600, um: 126 }, "WLGII-1600/126-5x7A", { conn: "Y" }, "5x7A 只用于角接（D），星接（Y）为 4x5A"],
+    [{ phases: "II", conn: "D", series: "II", contact: "5x7A", iu: 1600, um: 126 }, "WLGII-1600/126-5x7A", { iu: 1601 }, "最大 1600 A，需要 1601 A"],
+    [{ phases: "I", conn: "D", series: "IV", contact: "5x5A", iu: 2000, um: 126, sc_ka: 20, sc_s: 3, sc_peak: 50 }, "WDGIV-2000/126-5x5A", { sc_peak: 50.1 }, "WDG 2000 A 为 3 秒 20 kA、峰值 50 kA"],
+    [{ phases: "I", conn: "D", series: "VIII", contact: "3x2A", iu: 1000, um: 40.5 }, "WDGVIII-1000/40.5-3x2A", { contact: "4x2A" }, "最大 300 A，需要 1000 A。此工况样本为 3x2A"],
+  ])("%o", async (d, model, change, why) => {
     const r = await select({ ...drum, ...d });
+    expect(r.model).toBe(model);
+    expect(r.cautions.join()).toMatch(unlisted);
+    const back = await check(model, { ...drum, ...d });
+    expect(back.exists).toBe(true);
+    expect(back.review.status).not.toBe("outside");
+    expect(back.cautions.join()).toMatch(unlisted);
+    const no = await select({ ...drum, ...d, ...change });
+    expect(no.model).toBeNull();
+    expect(no.errors[0]).toContain(why);
+    expect((await check(model, { ...drum, ...d, ...change })).review.status).toBe("outside");
+  });
+
+  it("a listed one comes without that caution", async () => {
+    for (const [d, model] of [
+      [{ phases: "I", conn: "D", series: "V", contact: "6x5B", iu: 1600, um: 252 }, "WDGV-1600/252-6x5B"],
+      [{ phases: "I", conn: "Y", series: "V", contact: "6x5B", iu: 2000, um: 126 }, "WDGV-2000/126-6x5B"],
+      [{ phases: "II", conn: "D", series: "II", iu: 1600, um: 40.5, pos: 5 }, "WLGII-1600/40.5-4x5A"],
+    ] as const) {
+      const r = await select({ ...drum, ...d });
+      expect(r.model).toBe(model);
+      expect(r.cautions.join()).not.toMatch(unlisted);
+    }
+  });
+
+  it("a reversing drum on star writes Y and has five positions", async () => {
+    const star = { ...drum, phases: "I", conn: "Y", series: "II", iu: 800, um: 40.5 };
+    expect((await select({ ...star, pos: 5 })).model).toBe("WDGII-800Y/40.5-4x5A");
+    expect((await select({ ...star, pos: 7 })).errors[0]).toBe("WDG II 4x5A 有 5 档，需要 7 档。5x7A 只用于角接（D）。");
+    expect((await select({ ...drum, phases: "III", conn: "Y", series: "II", contact: "5x7A", iu: 600, um: 40.5 })).errors[0]).toBe("WSG II 的 5x7A 只用于角接（D），星接（Y）为 4x5A。");
+  });
+
+  it("WSG with leads C is a star one, 600 A at most above 40.5 kV", async () => {
+    const c = { ...drum, phases: "III", conn: "Y", series: "II", contact: "4x5C", iu: 600, um: 126 };
+    expect((await select(c)).model).toBe("WSGII-600Y/126-4x5C");
+    expect((await select({ ...c, iu: 800 })).errors[0]).toContain("最大 600 A");
+    expect((await select({ ...c, conn: "D" })).errors[0]).toContain("只用于星接（Y）");
+  });
+
+  it("VI, VII and VIII on three phases need an arrangement, not one type", async () => {
+    for (const series of ["VI", "VII", "VIII"]) for (const conn of ["Y", "D"])
+      expect((await select({ ...drum, phases: "III", conn, series, iu: 600, um: 12 })).errors[0]).toContain(`${series} 要用单相和两相鼓式`);
+  });
+
+  it("two-position wirings say so on either connection", async () => {
+    for (const conn of ["Y", "D"]) for (const phases of ["I", "II"])
+      expect((await select({ ...drum, phases, conn, series: "VI", iu: 600, um: 12, pos: 5 })).errors[0]).toBe("VI Y-D 转换开关只有 2 个工作位置，要求 5 个。");
+  });
+
+  it("on auto a two-phase delta job is pointed to the drum", async () => {
+    const r = await select({ octc: true, phases: "II", conn: "D", series: "IV", iu: 600, um: 40.5, pos: 5 });
     expect(r.model).toBeNull();
-    expect(r.errors[0]).toContain(why);
+    expect(r.errors[0]).toBe("鼓式有适合此工况的型号，请把开关结构改为鼓式。");
+  });
+
+  it("the page opened from an answer shows the same type", async () => {
+    for (const d of [
+      { phases: "II", conn: "D", series: "V", contact: "8x7A", iu: 2000, um: 126 },
+      { phases: "III", conn: "Y", series: "II", contact: "5x7C", iu: 1600, um: 40.5, b_li: 120 },
+      { phases: "I", conn: "D", series: "VIII", contact: "3x2A", iu: 1000, um: 40.5 },
+    ]) {
+      const r = await select({ ...drum, ...d });
+      const s = formSelectInput(decodeForm(r.web).form);
+      expect(s.ok && selectOltc(s.input).results[0]?.model).toBe(r.model);
+    }
+  });
+
+  it("no drum is offered where none was asked for", async () => {
+    const r = await select({ octc: true, phases: "II", conn: "D", series: "V", iu: 2000, um: 126 });
+    expect([r.model, ...(r.alts ?? [])].join()).not.toContain("WLG");
   });
 
   it("the listed neighbours are still found", async () => {
     expect((await select({ ...drum, phases: "III", conn: "D", series: "II", contact: "5x7A", iu: 1000, um: 40.5 })).model).toBe("WSGII-1000D/40.5-5x7A");
     expect((await select({ ...drum, phases: "I", conn: "Y", series: "IV", contact: "5x5A", iu: 800, um: 40.5 })).model).toMatch(/^WDGIV-800/);
+  });
+
+  it("the refusals and the caution are translated", () => {
+    for (const s of [
+      "WLG V 8x7A at Um 126 kV goes up to 2000 A; 2001 A is needed. Confirm a larger one with the factory.",
+      "WDG VIII 4x2A at Um 40.5 kV goes up to 300 A; 1000 A is needed. The brochure gives 3x2A for this duty.",
+      "WLG VI 3x2A goes up to Um 12 kV; 72.5 kV is needed. Confirm a larger one with the factory.",
+      "WLG II contact 5x7A is for delta (D) only; star (Y) takes 4x5A.",
+      "WDG IV 5x5A / 5x5B has 5 positions; 7 are needed. Wirings V and VII reach 7.",
+      "WDG VIII is made with 3x2A / 4x2A, not 5x5A.",
+      "The brochure has no WDG VII with lead arrangement B.",
+      "Stated insulation is above this drum (WSG C, Um 40.5 kV): a 90 / 30 kV, b 120 / 40 kV (LI / AC).",
+    ]) for (const lang of ["vi", "es", "tr", "id"] as const) expect(localizeNote(s, lang), s).not.toBe(s);
   });
 });
 
@@ -204,16 +291,16 @@ describe("the four older reports, said precisely", () => {
     expect((await select({ ...cage, iu: 2401 })).errors[0]).toContain("需要 2401 A");
   });
 
-  it("#183: one- and two-phase drums name what is listed", async () => {
+  it("#183: one- and two-phase drums go past the 1000 A of a WSG", async () => {
     const drum = { octc: true, structure: "drum", um: 40.5, conn: "Y", series: "II", pos: 5, iu: 1001 };
-    expect((await select({ ...drum, phases: "I" })).errors[0]).toMatch(/已收录的 WDG 只有 .*没有 II，/);
-    expect((await select({ ...drum, phases: "II" })).errors[0]).toMatch(/已收录的 WLG 只有 VIII 4x2A，没有 II，/);
+    expect((await select({ ...drum, phases: "I" })).model).toBe("WDGII-1250Y/40.5-4x5A");
+    expect((await select({ ...drum, phases: "II" })).model).toBe("WLGII-1250Y/40.5-4x5A");
   });
 
   it("#184: B leads on delta", async () => {
     const r = await select({ octc: true, structure: "drum", iu: 800, um: 40.5, conn: "D", series: "IV", contact: "5x5B", phases: "III" });
     expect(r.model).toBeNull();
-    expect(r.errors[0]).toBe("B 型引线只有单相 WDG，已收录的只用于星点（Y）。角接（D）请向厂家确认。");
+    expect(r.errors[0]).toBe("B 型引线只有单相 WDG。三相角接（D）怎么配台，请按接线图向厂家确认。");
   });
 
   it.each([1200, 1500])("#189: SHZV %i A names the rating it is held to", async (a) => {

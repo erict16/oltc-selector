@@ -102,24 +102,23 @@ describe("ENGINE-2 a typed WSL contact must cover the positions", () => {
   });
 });
 
-describe("ENGINE-3 drum OCTC on D names the connection", () => {
+describe("ENGINE-3 single-phase drum OCTC on D", () => {
   it("300 A / 72.5 / drum / 5 positions / I / D", () => {
     const r = cli(["--iu", "300", "--um", "72.5", "--octc", "--structure", "drum", "--pos", "5", "--phases", "I", "--conn", "D"]);
-    expect(r.code).not.toBe(0);
-    const text = r.out + r.err;
-    expect(text).toContain("star-point (Y) connections only");
-    expect(text).not.toContain("40.5 kV, WSG");
+    // One single-phase drum has no connection of its own, and the brochure sets no limit (#171).
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("WDGIV-300/72.5-5x5");
     expect(first(["--iu", "300", "--um", "72.5", "--octc", "--structure", "drum", "--pos", "5", "--phases", "I", "--conn", "Y"])).toBe("WDGIV-300/72.5-5x5B");
   });
 });
 
-describe("ENGINE-4 drum no-result label is a listed row", () => {
-  it("1300 A drum names WDGIV-1250/72.5, 3× only for a three-phase set", () => {
-    const three = selectOltc(octc({ throughCurrentA: 1300, umKv: 40.5, positions: 5, preferStructure: "drum" }));
-    expect(three.errorsEn.join(" ")).toContain("3×WDGIV-1250/72.5");
-    const one = selectOltc(octc({ throughCurrentA: 1300, umKv: 40.5, positions: 5, preferStructure: "drum", phases: "I" }));
-    expect(one.errorsEn.join(" ")).toContain("(1250 A, WDGIV-1250/72.5)");
-    expect(one.errorsEn.join(" ")).not.toContain("WDGI-");
+describe("ENGINE-4 a drum above every rating names the limit", () => {
+  it("2400 A: the brochure stops at 2000 A, one or three units", () => {
+    for (const phases of ["I", "III"] as const) {
+      const out = selectOltc(octc({ throughCurrentA: 2400, umKv: 40.5, positions: 5, preferStructure: "drum", phases }));
+      expect(out.errorsEn[0]).toMatch(/^WDG IV .* at Um 40\.5 kV goes up to 2000 A; 2400 A is needed\./);
+    }
+    expect(selectOltc(octc({ throughCurrentA: 1300, umKv: 40.5, positions: 5, preferStructure: "drum" })).results[0]?.model).toBe("3xWDGIV-1600/40.5-5x5A");
   });
 });
 
@@ -194,14 +193,14 @@ describe("ORDERS-9 positions below 2 are refused", () => {
 describe("r2 engine notes are translated", () => {
   const notes = [
     ...selectOltc(octc({ throughCurrentA: 800, connection: "D", positions: 17, octcContact: "6x5" })).errorsEn,
-    ...selectOltc(octc({ throughCurrentA: 300, positions: 5, preferStructure: "drum", phases: "I", connection: "D" })).errorsEn,
+    ...selectOltc(octc({ throughCurrentA: 2400, positions: 5, preferStructure: "drum", phases: "I", connection: "D" })).errorsEn,
     ...selectOltc({ ...base, positions: 1, regulation: "linear" }).errorsEn,
     ...selectOltc({ ...base, umKv: 252, phases: "I", throughCurrentA: 550, acrossTapBilKv: 260, acrossTapPfKv: 82 }).results[0]!.cautionsEn,
     ...selectOltc({ ...base, preferStructure: "combined", stepVoltageV: 1000, tapWindingKv: 400 }).results[0]!.cautionsEn,
   ];
   it("collects the new notes", () => {
     expect(notes.some((n) => n.startsWith("Contact 6x5"))).toBe(true);
-    expect(notes.some((n) => n.includes("drum-type OCTC is available for star-point"))).toBe(true);
+    expect(notes.some((n) => n.startsWith("WDG IV "))).toBe(true);
     expect(notes.some((n) => n.startsWith("Positions must be"))).toBe(true);
     expect(notes.some((n) => n.includes("below the standard grade D for Um 252 kV"))).toBe(true);
     expect(notes.some((n) => n.includes("automatically raised to C"))).toBe(true);

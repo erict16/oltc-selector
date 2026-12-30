@@ -2,9 +2,10 @@ import { cageCoverage, isOctcSeries } from "./octcRules";
 import { parseTypeString } from "./parseType";
 import { SERIES } from "./catalog";
 import { shortRating } from "./shortCircuit";
+import { drumUnlisted } from "./drumTypes";
 import type { SelectInput, SeriesDef } from "./types";
 
-type Unit = { currentA: number; phases: string; um: number; size: string; tapCode: string; positions: number | null };
+type Unit = { type?: string; currentA: number; phases: string; um: number; size: string; tapCode: string; positions: number | null };
 type Duty = Partial<Pick<SelectInput, "stepVoltageV" | "throughCurrentA" | "shortKa" | "shortS" | "bilKv" | "pfKv">>;
 
 /**
@@ -65,6 +66,9 @@ export function factoryReview(s: SeriesDef, u: Unit, d: Duty = {}): [string, str
   // 2013 Chinese edition and the list go to 11.
   if (s.id === "wsl" && u.size === "B" && cageCoverage(u.tapCode) > 5)
     out.push(["cage B above 5 positions", "B 笼超过 5 档"]);
+  // A brochure row alone does not prove the drum is made (#171).
+  if (s.structure === "drum" && u.type && drumUnlisted(u.type))
+    out.push(["drum in the brochure only, not in the catalogue list", "样本有、型号清单未列的鼓式规格"]);
   // Drum ratings hold for 3 s in the English book, for 2 s in the Chinese one.
   if (s.structure === "drum" && d.shortKa) {
     const t = d.shortS ?? 3;
@@ -97,7 +101,7 @@ export function typeReviewNote(model: string, d?: Duty): { en: string; zh: strin
   if (!p || !s) return null;
   const code = /^\d{4}/.test(p.tapCode) ? Number(p.tapCode.slice(2, 4)) : Number(p.tapCode);
   return factoryReviewNote(s, {
-    currentA: p.currentA, phases: p.phases, um: p.umKv, size: p.selectorSize, tapCode: p.tapCode,
+    type: model, currentA: p.currentA, phases: p.phases, um: p.umKv, size: p.selectorSize, tapCode: p.tapCode,
     positions: Number.isFinite(code) ? code : null,
   }, d);
 }

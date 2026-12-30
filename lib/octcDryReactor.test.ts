@@ -47,7 +47,8 @@ describe("F1 drum OCTC is WDG/WLG", () => {
   it("listed types exist; other axes do not", () => {
     expect(listRowExists("WDGIV-800/40.5-5x5A")).toBe(true);
     expect(commercialTypeExists("3xWDGIV-800/40.5-5x5A")).toBe(true);
-    expect(commercialTypeExists("WDGIV-1250/40.5-5x5A")).toBe(false);
+    expect(commercialTypeExists("WDGIV-1250/40.5-5x5A")).toBe(true); // drawn in both brochure editions (#171)
+    expect(commercialTypeExists("WDGIV-2500/40.5-5x5A")).toBe(false);
     expect(resolveOctcListKey("3xWDGIV-300/72.5-5x5")).toBe(
       "3xWDGIV-300/72.5-5x5B",
     );
@@ -109,11 +110,11 @@ describe("F1 drum OCTC is WDG/WLG", () => {
 });
 
 describe("F2 WSG covers its positions and listed romans only", () => {
-  it("Um 12, 100 A, Y, 7 positions, II → no WSG; drum lock names positions", () => {
+  it("Um 12, 100 A, Y, 7 positions, II → no WSG A; a drum lock finds the C one", () => {
     expect(models({ umKv: 12, throughCurrentA: 100, positions: 7, octcSeries: "II" }).some((x) => x.startsWith("WSG"))).toBe(false);
     const drum = run({ umKv: 12, throughCurrentA: 100, positions: 7, octcSeries: "II", preferStructure: "drum" });
-    expect(drum.ok).toBe(false);
-    expect(drum.errorsEn.join(" ")).toMatch(/7 positions/);
+    expect(drum.results[0]?.model).toBe("WSGII-400Y/12-5x7C");
+    expect(drum.results[0]?.cautionsZh.join()).toMatch(/只有 C 型.*清单未列/);
   });
 
   it("no WSGVII / WSGVIII and no 12x12 hint", () => {
@@ -148,14 +149,14 @@ describe("#165 WSG: each wiring has its own contact, and 6x5 is five positions",
   it.each(["IV", "V"] as const)("%s has no six-position drum", (octcSeries) => {
     const out = run({ ...drum, octcSeries, positions: 6 });
     expect(out.ok).toBe(false);
-    expect(out.errorsZh.join("")).toBe(`6 个工作位置超出已收录的无载鼓式所有系列（最多 5，WSG${octcSeries}）。`);
-    // WDG V on Y: 6x5 is five positions there too.
-    expect(run({ ...drum, connection: "Y", octcSeries, positions: 6 }).ok).toBe(false);
+    expect(out.errorsZh.join("")).toMatch(new RegExp(`^WSG ${octcSeries} \\dx5A 有 5 档，需要 6 档。`));
+    // On Y three WDG V reach seven with 8x7 (#171); IV stops at five there too.
+    expect(run({ ...drum, connection: "Y", octcSeries, positions: 6 }).results[0]?.model).toBe(octcSeries === "V" ? "3xWDGV-800/40.5-8x7A" : undefined);
   });
   it("a typed contact of another wiring is refused, on its own it names the wiring", () => {
     expect(wsg({ octcSeries: "IV", positions: 5, octcContact: "4x5" })).toEqual([]);
     expect(wsg({ octcSeries: "II", positions: 5, octcContact: "6x5" })).toEqual([]);
-    expect(run({ ...drum, octcSeries: "II", positions: 5, octcContact: "6x5" }).errorsZh).toEqual(["WSG 的 II 接线没有 6x5 触头，样本为 4x5 / 5x7。"]);
+    expect(run({ ...drum, octcSeries: "II", positions: 5, octcContact: "6x5" }).errorsZh).toEqual(["WSG II 的触头只有 4x5A / 5x7A，没有 6x5。"]);
     expect(wsg({ positions: 5, octcContact: "6x5" })[0]!.model).toBe("WSGV-800D/40.5-6x5A");
     expect(wsg({ positions: 5, octcContact: "5x5" })[0]!.model).toBe("WSGIV-800D/40.5-5x5A");
   });

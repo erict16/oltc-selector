@@ -17,6 +17,7 @@ const CAGE: Rows = {
 };
 const DRUM: Rows = {
   250: [5, 12.5], 300: [5.4, 13.5], 400: [6, 15], 500: [7, 17.5], 600: [8, 20], 800: [10, 25], 1000: [12, 30], 1250: [14, 35],
+  1600: [16, 40], 2000: [20, 50],
 };
 const RATINGS: Record<string, Rows> = {
   shzv: COMBINED, sdzv: COMBINED, cmd: COMBINED, cm: CM, cm2: CM,

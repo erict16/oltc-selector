@@ -38,9 +38,10 @@
 - `altCautions` beside `alts`: what an alternative still has to confirm and the first choice has not (#194).
 - An on-load type with fewer positions than the duty is `outside`, and the first line gives both counts. Unknown wiring with enough positions stays `verify_wiring` (#197).
 - One middle position at ±14 or ±18 is refused as 29 or 37 positions, not 31 or 39 (#196).
-- Refusals name what is really missing: WDL for single-phase cages, the listed range apart from the series limit (WSL 4000 A, WDL 6000 A), and the drum wirings, contacts and currents the list holds (#195, #171).
+- Refusals name what is really missing: WDL for single-phase cages, the listed range apart from the series limit (WSL 4000 A, WDL 6000 A), and the current or Um at which a drum's own drawing stops (#195, #171).
 - CMD 2400 A: the table's 5600 kVA (2333 V) stays the limit. The full-load curve ends at about 2300 V, so a step voltage between the two asks for a factory review (#198).
-- Off-circuit refusals keep decimals just over a limit (2400.01 A), name the listed drums when only the wiring is given, and say that B leads are WDG only. A looked-up current without a rating names the rating it is held to (#183, #184, #189, #190).
+- Drums that are asked for (#171). When the usual list has none, the brochure's own dimension rows are used (`lib/drumTypes.ts`, English edition and the 2021 Chinese one): WDG and WLG in II, IV, V, VI, VII and VIII up to 2000 A, WDG with leads B up to 252 kV, WSG with leads C up to 1600 A on star. A type in the brochure but not in the catalogue list carries a factory-review caution. Seven positions in wiring II are for delta only with leads A; star with leads C has them, with its lower phase-to-phase withstand. VI is drawn at 12 kV only, whatever the summary table says. 1600 A and 2000 A drums have their short-circuit figures. Refusals name the row and the limit missed, and the cage or drum that does cover the duty. A search on auto, or for a cage, gives the same types as before.
+- Off-circuit refusals keep decimals just over a limit (2400.01 A), and say that B leads are WDG only. A looked-up current without a rating names the rating it is held to (#183, #184, #189, #190).
 
 ## 3.6.3 (2026-12-30)
 

@@ -1,5 +1,6 @@
 import { coversShort, shortRating } from "./shortCircuit";
 import { factoryReviewNote } from "./factoryReview";
+import { drumContactFor, drumDrawn, drumRefusal, drumSeriesFor } from "./drumTypes";
 import { candidateGrade, distancesText, earthExcess, familyEarthCoveringUms, gradeCautions,
   hasInternalStress, statedDistances, type InsulationInput } from "./insulationRules";
 import {
@@ -46,7 +47,6 @@ import {
   octcContactPositions,
   isTwoPosition,
   standardCageContacts,
-  wsgContacts,
   wsgMaxPositions,
   octcPositionsAsked,
   octcRoman,
@@ -152,7 +152,9 @@ function buildModelString(
     // WDG and WLG omit Y/D (WDGIV-800/40.5-5x5A).
     // VI (Y-D change-over) and VIII (series-parallel) omit Y/D in the brochure and list.
     const family = series.id === "wsl" && phases === "I" ? "WDL" : series.code;
-    const ydToken = family === "WDL" || WDG_WLG.has(series.id) || roman === "VI" || roman === "VIII" ? "" : yd;
+    // A reversing one on star is the exception: blank is the delta drum (WDGII-800Y/40.5-4x5A).
+    const drumYd = roman === "II" && yd === "Y" ? "Y" : "";
+    const ydToken = WDG_WLG.has(series.id) ? drumYd : family === "WDL" || roman === "VI" || roman === "VIII" ? "" : yd;
     core = `${family}${roman}-${current}${ydToken}/${umToken}-${tapCode}`;
   } else if (series.code === "HWDK") {
     // Leaflet: HWDK III - 2000 D / 72.5 - 33. Three-phase carries Y or D (#193).
@@ -690,52 +692,6 @@ function everyFamilyLine(
   }
 }
 
-/**
- * A one- or two-phase drum asked for by wiring and contact that the list does
- * not hold: what it does hold (#171). It says nothing on whether the factory
- * makes the other one, so it asks. Null when the listed types cover the duty.
- */
-function drumNotListed(input: SelectInput): { en: string; zh: string } | null {
-  if (input.dutyKind !== "octc" || input.preferStructure !== "drum") return null;
-  if (input.phases === "III") {
-    // The brochure has WSG type C (terminals on the drum), but no type of it is held here.
-    const lead = requiredCage(input.octcContact);
-    // Type B is a single-phase WDG, and every listed one is for the star point (#184).
-    if (lead === "B" && input.connection === "D") return {
-      en: "Lead arrangement B is made as single-phase WDG only, and the listed ones are for a star point (Y). Confirm a delta unit with the factory.",
-      zh: "B 型引线只有单相 WDG，已收录的只用于星点（Y）。角接（D）请向厂家确认。",
-    };
-    if (lead !== "C") return null;
-    return {
-      en: "WSG drums with lead arrangement C are not among the listed types. Confirm the type with the factory from the wiring diagram.",
-      zh: "C 型引线的 WSG 还没有收录，请按接线图向厂家确认型号。",
-    };
-  }
-  const code = input.phases === "I" ? "WDG" : "WLG";
-  const roman = input.octcSeries && input.octcSeries !== "auto" ? input.octcSeries : null;
-  const contact = normOctcContact(input.octcContact);
-  if (!roman) return null;
-  const lead = requiredCage(input.octcContact) ?? "";
-  const rows = DRUM_LIST_ROWS.flatMap((r) => parseTypeString(r) ?? []).filter((p) => p.family === code);
-  const same = rows.filter((p) => p.phases === roman && (!contact || p.tapCode === contact) && (!lead || p.selectorSize === lead));
-  const asked = `${roman} ${contact}${lead}`.trim();
-  const span = (list: typeof rows) => [Math.max(...list.map((p) => p.currentA)), Math.max(...list.map((p) => p.umKv))];
-  if (!same.length) {
-    const kinds = [...new Set(rows.map((p) => `${p.phases} ${p.tapCode}${p.selectorSize}`))];
-    return {
-      en: `Listed ${code} types: ${kinds.join(", ")}. ${asked} is not among them; confirm it with the factory from the wiring diagram.`,
-      zh: `已收录的 ${code} 只有 ${kinds.join("、")}，没有 ${asked}，请按接线图向厂家确认。`,
-    };
-  }
-  const [a, um] = span(same);
-  if (ratingCoversDuty(input.throughCurrentA, a) && input.umKv <= um + 0.1) return null;
-  const need = `${ampsOver(input.throughCurrentA, a)} A`;
-  return {
-    en: `Listed ${code} ${asked} types go up to ${a} A and ${formatUmKv(um)} kV; ${need} at Um ${formatUmKv(input.umKv)} kV is not among them. Confirm it with the factory.`,
-    zh: `已收录的 ${code} ${asked} 最大 ${a} A、最高 ${formatUmKv(um)} kV，没有 ${formatUmKv(input.umKv)} kV、${need} 的规格，请向厂家确认。`,
-  };
-}
-
 /** One family's own limit, when no single limit blocks every family. */
 function familyLine(code: string, b: LimitBlock, pitch: number): { en: string; zh: string } {
   const max = fmtNeed(b.axis, b.limit);
@@ -918,6 +874,31 @@ const withoutShort = (input: SelectInput) =>
 
 /** `explain`: for whoever shows the refusal; it tries more duties to find what is in the way, so a yes or no goes without. */
 export function selectOltc(input: SelectInput, explain = false): SelectOutput {
+  const out = selectFrom(input, explain, false);
+  if (out.ok || input.dutyKind !== "octc") return out;
+  if (!drumContact(input)) {
+    // Auto never takes a drum off the brochure alone: it says that there is one.
+    if (!explain || (input.preferStructure ?? "auto") !== "auto" || input.octcContact ||
+        !selectOltc({ ...input, preferStructure: "drum" }).ok) return out;
+    const vague = (e: string) => !/^Parameters out of catalogue range|^参数超出目录范围/.test(e);
+    return { ...out,
+      errorsEn: [...out.errorsEn.filter(vague), "A drum type covers this duty; set the construction to drum."],
+      errorsZh: [...out.errorsZh.filter(vague), "鼓式有适合此工况的型号，请把开关结构改为鼓式。"] };
+  }
+  // A drum that is asked for and is not among the usual ones: the brochure's own rows (#171).
+  const drawn = selectFrom(input, explain, true);
+  if (drawn.ok) return drawn;
+  const why = drumRefusal(input);
+  if (why === "drawn") return drawn;
+  if (!why) return out;
+  const cage = explain && !input.octcContact && selectFrom({ ...input, preferStructure: "cage" }, false, false).ok;
+  return { ok: false, results: [],
+    errorsEn: [why.en, ...(cage ? ["A cage type covers this duty."] : [])],
+    errorsZh: [why.zh, ...(cage ? ["笼式有适合此工况的型号。"] : [])] };
+}
+
+/** `drumRows`: the drums the brochure draws, in place of the usual families. */
+function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): SelectOutput {
   const errorsEn: string[] = [];
   const errorsZh: string[] = [];
 
@@ -994,7 +975,7 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
   });
 
   const wantOctc = input.dutyKind === "octc";
-  let candidates = SERIES.filter((s) => {
+  let candidates = (drumRows ? drumSeriesFor(input) : SERIES).filter((s) => {
     if (isOctcSeries(s) !== wantOctc) return false;
     return seriesMatchesMounting(s, input) && seriesMatchesMedium(s, input);
   });
@@ -1091,8 +1072,6 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
   }
 
   if (!candidates.length) {
-    const listed = drumNotListed(input);
-    if (listed) return { ok: false, results: [], errorsEn: [listed.en], errorsZh: [listed.zh] };
     const oilOutside = !wantOctc && input.medium === "oil" && (input.mounting === "on_tank" || input.mounting === "external_compartment");
     return {
       ok: false,
@@ -1118,6 +1097,8 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
   const seen = new Set<string>();
   /** A family fit on current/Um/Ust but no grade covered the across-tap stress. */
   let acrossTapShort = false;
+  /** What a drum withstands where the stated a / b is higher. */
+  let drumLimit: { code: string; um: number; a: { pf: number; li: number }; b: { pf: number; li: number } } | null = null;
   /** A family fit on current/Um/Ust but its brochure a1 is below the stated a1. */
   let a1Short = false;
   const a1LiNeed = input.insulA1BilKv ?? 0;
@@ -1138,8 +1119,8 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
   // 2026-12-29: from Um 12 the next class is 40.5, so a 10 kV winding with ±3
   // never reached the 72.5 kV cages that hold 7 positions. The last pass walks
   // every class above; the ranking keeps the lowest and a caution names it.
-  const passes: Array<{ wide: boolean; all: boolean; everyUm?: boolean }> = !wantOctc
-    ? [{ wide: false, all: false }]
+  const passes: Array<{ wide: boolean; all: boolean; everyUm?: boolean }> = !wantOctc || drumRows
+    ? [{ wide: false, all: drumRows }]
     : octcWidePass
       ? [
           { wide: false, all: false },
@@ -1230,7 +1211,8 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
         for (const current of currentsToEmit) {
         if (listGated && listRowsEmitted >= 3) break;
         const octc = isOctcSeries(s);
-        const contact = octc ? octcContactCode(input, s.id) : "";
+        const drawn = drumRows ? drumContactFor(input, s.code, current, att.um) : null;
+        const contact = drumRows ? drawn?.contact ?? "" : octc ? octcContactCode(input, s.id) : "";
         if (octc && !contact) continue;
         // #187: a special contact counts only where the catalogue lists it at the
         // current the duty calls for. The current is never raised to reach a row.
@@ -1254,7 +1236,7 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           continue;
         }
         // On a WSG the letter is the lead arrangement, A from the middle; it is no size.
-        let selectorSize: SelectorSize = s.id === "wsg" ? "A" : octc
+        let selectorSize: SelectorSize = drawn ? drawn.lead : s.id === "wsg" ? "A" : octc
           ? octcSizeLetter(
               att.um,
               contact,
@@ -1358,7 +1340,8 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
               }
             }
           } else if (s.id === "wsg" || s.id === "wdg" || s.id === "wlg") {
-            const w = wsgInternalWithstand(att.um, conn === "D" ? "D" : "Y");
+            const w = wsgInternalWithstand(att.um, conn === "D" ? "D" : "Y", selectorSize === "C" ? "C" : "A");
+            if (w && drumRows) drumLimit ??= { code: `${s.code} ${selectorSize}`, um: att.um, ...w };
             if (needALi > 0 && (!w || w.a.li < needALi)) {
               acrossTapShort = true;
               continue;
@@ -1455,7 +1438,7 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           }
           // 3000 A is in Table 1. Admit only complete, indexed III combinations.
           if (s.id === "wsl" && current > 2400 && !exactListRow(finalModel)) continue;
-          const listed = resolveOctcListModel(finalModel);
+          const listed = drumRows ? (drumDrawn(finalModel) ? finalModel : null) : resolveOctcListModel(finalModel);
           if (!listed) continue;
           if (drumLead && !listed.endsWith(drumLead)) continue;
           if (s.structure === "cage" && !/[ABDE]$/.test(listed)) continue;
@@ -1536,9 +1519,17 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           cautionsEn.push("WLG is a two-phase unit; confirm the number of units with the factory.");
           cautionsZh.push("WLG 每台为两相，台数须厂家确认。");
         }
+        if (drawn?.lead === "C" && !drumLead) {
+          cautionsEn.push("Only lead arrangement C, without leads, covers this duty; confirm how it is connected in the transformer.");
+          cautionsZh.push("此工况只有 C 型（无引出线）的规格，请确认变压器内的接线方式。");
+        }
+        if (drumRows && octcRoman(conn, contact, input.octcSeries, s.code) === "VIII") {
+          cautionsEn.push("Series-parallel drums are written 3x2 or 4x2; check the contact against the wiring diagram.");
+          cautionsZh.push("串并联鼓式的触头有 3x2 和 4x2 两种写法，请按接线图核对。");
+        }
         const review = factoryReviewNote(
           s,
-          { currentA: current, phases: att.phases, um: att.um, size: selectorSize, tapCode: octc ? contact : tap.tapCode, positions: tap.positions },
+          { type: finalModel, currentA: current, phases: att.phases, um: att.um, size: selectorSize, tapCode: octc ? contact : tap.tapCode, positions: tap.positions },
           input,
         );
         if (review) {
@@ -1903,38 +1894,20 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           errorsZh: [`没有型号能承受流过开关的短路电流 ${needZh}${input.shortS ? `（${input.shortS} 秒）` : ""}。例如 ${r.seriesCode} ${r.currentA} A 为 3 秒 ${k.thermal3sKa} kA、峰值 ${k.peakKa} kA。请核对该值是流过开关的电流，不是系统短路水平。`] };
       }
     }
+    if (drumRows && acrossTapShort && drumLimit) {
+      const { code, um, a, b } = drumLimit;
+      return { ok: false, results: [],
+        errorsEn: [`Stated insulation is above this drum (${code}, Um ${formatUmKv(um)} kV): a ${a.li} / ${a.pf} kV, b ${b.li} / ${b.pf} kV (LI / AC).`],
+        errorsZh: [`内部绝缘要求超过该鼓式（${code}，${formatUmKv(um)} kV）的样本值：a ${a.li} / ${a.pf} kV，b ${b.li} / ${b.pf} kV（雷电 / 工频）。`] };
+    }
     const why = noFitReasons(locked, input, baseTap);
     // 2026-11-04 r2 ENGINE-2: a typed contact short of the positions is the block.
     const hinted = normOctcContact(input.octcContact);
     const asked = octcPositionsAsked(input);
-    if (wantOctc && wantStruct === "drum" && (input.octcSeries === "VIII" || hinted === "4x2") &&
-        input.phases !== "II" && (asked ?? 2) <= 2) {
-      return { ok: false, results: [],
-        errorsZh: ["WLG 每台为两相。请提供串并联接线图，确认开关组合和台数。"],
-        errorsEn: ["Each WLG covers two phases. Confirm the arrangement and quantity from the series-parallel winding diagram."] };
-    }
     if (drumLead && !["A", "B", "C"].includes(drumLead)) {
       return { ok: false, results: [],
         errorsZh: [`鼓式开关的引线结构只有 A、B、C，没有 ${drumLead}，请核对。`],
         errorsEn: [`Drum types have lead arrangements A, B and C only, not ${drumLead}.`] };
-    }
-    const listed = drumNotListed(input);
-    if (listed) return { ok: false, results: [], errorsEn: [listed.en], errorsZh: [listed.zh] };
-    // #165: on delta the only drum is WSG, and each wiring has its own contacts. On star
-    // only reversing is WSG's alone, so 5x7 there is a contact it has on delta (#171).
-    const conn = input.connection === "D" ? "D" : input.connection === "Y" && input.octcSeries === "II" ? "Y" : null;
-    if (wantOctc && hinted && input.preferStructure === "drum" && conn && input.phases === "III") {
-      const roman = octcRoman(conn, hinted, input.octcSeries, "WSG");
-      const made = wsgContacts(roman, conn);
-      const at = conn === "Y" ? `${roman}-Y` : roman;
-      if (made.length && !made.includes(hinted)) {
-        return {
-          ok: false,
-          results: [],
-          errorsEn: [`WSG wiring ${at} has no ${hinted} contact; the brochure gives ${made.join(" / ")}.`, ...(why?.en ?? [])],
-          errorsZh: [`WSG 的 ${at} 接线没有 ${hinted} 触头，样本为 ${made.join(" / ")}。`, ...(why?.zh ?? [])],
-        };
-      }
     }
     if (drumLead && !acrossTapShort && why) {
       return { ok: false, results: [], errorsEn: why.en, errorsZh: why.zh, limits: why.limits };
@@ -1978,52 +1951,6 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
           results: [],
           errorsEn: [`Contact ${hinted} is not standard for wiring ${roman} (brochure: ${std}), and the catalogue lists none for this duty. Check the wiring diagram or drawing number.`],
           errorsZh: [`${hinted} 不是 ${roman} 接线的标准触头（样本为 ${std}），清单里也没有适合此工况的型号，请核对接线图或图号。`],
-        };
-      }
-    }
-    // 2026-11-04 r2 ENGINE-3: WDG/WLG left by the Y/D filter used to read as
-    // "Um above the highest OCTC class". Name the connection when that family
-    // would fit on its own connection. Only the drum families are Y-only.
-    if (wantOctc && input.connection === "D") {
-      const conn = input.connection;
-      const dropped = SERIES.filter(
-        (s) =>
-          isOctcSeries(s) &&
-          s.medium === "oil" &&
-          !s.vacuum &&
-          seriesMatchesMounting(s, input) &&
-          seriesMatchesMedium(s, input) &&
-          !s.connections.includes(conn) &&
-          !s.connections.includes("any") &&
-          (!wantStruct || wantStruct === "auto" || s.structure === wantStruct),
-      );
-      // 2026-11-04 r3 ENGINE-7: run Y for real. familyMiss skipped the roman, the
-      // contact and the listed row's Um, so the line showed when the drum did not
-      // fit on Y either, and it sent users to a cage type that did not fit. The Y
-      // run skips this branch and the cage run drops the drums: no loop.
-      const onY = dropped.length ? selectOltc({ ...input, connection: "Y" }) : null;
-      const fitY = dropped.filter((s) => onY?.ok && onY.results.some((r) => r.seriesId === s.id));
-      if (fitY.length) {
-        const codes = fitY.map((s) => s.code).join("/");
-        if (selectOltc({ ...input, preferStructure: "cage" }).ok) {
-          return {
-            ok: false,
-            results: [],
-            errorsEn: [`${codes} drum-type OCTC is available for star-point (Y) connections only; use a cage type for delta (D).`],
-            errorsZh: [`${codes} 鼓式无载只用于星点（Y）；角接（D）请用笼式。`],
-          };
-        }
-        return {
-          ok: false,
-          results: [],
-          errorsEn: [
-            `${codes} drum-type OCTC is available for star-point (Y) connections only.`,
-            ...(why?.en ?? ["Parameters out of catalogue range (current, Um, step voltage, or positions)."]),
-          ],
-          errorsZh: [
-            `${codes} 鼓式无载只用于星点（Y）。`,
-            ...(why?.zh ?? ["参数超出目录范围（电流、Um、级电压或档位数）。"]),
-          ],
         };
       }
     }

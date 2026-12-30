@@ -7,6 +7,7 @@ import {
   wslPhaseBWithstand,
 } from "./catalog";
 import { compactTypeKey, exactListRow, listRowExists, resolveOctcListKey } from "./listIndex";
+import { drumDrawn } from "./drumTypes";
 import { standardCageContacts, wsgContacts } from "./octcRules";
 import { parseTypeString } from "./parseType";
 import { toExport } from "./domesticModel";
@@ -45,6 +46,7 @@ export function commercialTypeExists(
     if (["WSG", "WSL", "WLG"].includes(parsed.family) && parsed.unitCount !== 1) return false;
     // WSG has no type list sheet — catalogue axes only.
     if (s.id === "wsg") {
+      if (parsed.selectorSize === "C") return drumDrawn(model);
       const i = s.currents.III?.includes(parsed.currentA) && parsed.selectorSize === "A";
       // Wiring and contact go together (#165): no WSGIV-…-4x5, no WSGVIII.
       const contact = wsgContacts(parsed.phases, parsed.connection || "D").includes(parsed.tapCode);
@@ -57,7 +59,7 @@ export function commercialTypeExists(
     if (s.id === "wsl" || s.id === "wdl") {
       return listRowExists(model) || wslBrochureTypeExists(model);
     }
-    return listRowExists(model);
+    return listRowExists(model) || drumDrawn(model);
   }
 
   if (parsed.selectorSize && !["B", "C", "D", "DE"].includes(parsed.selectorSize)) return false;

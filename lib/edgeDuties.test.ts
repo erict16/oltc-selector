@@ -57,7 +57,8 @@ const PICK: Record<string, Pick[]> = {
   WLG: [
     ["VIII 800 A", "--octc --structure drum --series VIII --iu 800 --um 40.5 --phases II --pos 2", "WLGVIII-800/40.5-4x2A"],
     ["three-phase asks for the diagram", "--octc --structure drum --series VIII --iu 800 --um 40.5 --pos 2", "-"],
-    ["VIII 801 A", "--octc --structure drum --series VIII --iu 801 --um 40.5 --phases II --pos 2", "-"],
+    ["VIII 801 A", "--octc --structure drum --series VIII --iu 801 --um 40.5 --phases II --pos 2", "WLGVIII-1000/40.5-3x2A"],
+    ["VIII 1001 A", "--octc --structure drum --series VIII --iu 1001 --um 40.5 --phases II --pos 2", "-"],
     ["VIII above 40.5 kV", "--octc --structure drum --series VIII --iu 600 --um 72.5 --phases II --pos 2", "-"],
     ["b 200 LI", "--octc --structure drum --series VIII --iu 800 --um 40.5 --phases II --pos 2 --b-li 200", "WLGVIII-800/40.5-4x2A"],
     ["b 201 LI", "--octc --structure drum --series VIII --iu 800 --um 40.5 --phases II --pos 2 --b-li 201", "-"],
@@ -65,7 +66,8 @@ const PICK: Record<string, Pick[]> = {
     ["earth 201 LI", "--octc --structure drum --series VIII --iu 800 --um 40.5 --phases II --pos 2 --earth-li 201", "-"],
     ["two-phase V", "--octc --structure drum --series V --iu 600 --um 72.5 --phases II --pos 5", "2xWDGV-800/72.5-6x5B"],
     ["short 10 kA", "--octc --structure drum --series VIII --iu 800 --um 40.5 --phases II --pos 2 --sc-ka 10", "WLGVIII-800/40.5-4x2A"],
-    ["short 10.1 kA", "--octc --structure drum --series VIII --iu 800 --um 40.5 --phases II --pos 2 --sc-ka 10.1", "-"],
+    ["short 10.1 kA", "--octc --structure drum --series VIII --iu 800 --um 40.5 --phases II --pos 2 --sc-ka 10.1", "WLGVIII-1000/40.5-3x2A"],
+    ["short 12.1 kA", "--octc --structure drum --series VIII --iu 800 --um 40.5 --phases II --pos 2 --sc-ka 12.1", "-"],
   ],
 };
 const oil = { medium: "oil" };
