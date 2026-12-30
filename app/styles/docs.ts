@@ -511,14 +511,22 @@ export const docs = css`
   height: auto;
 }
 
-/* A window on its own, as Linear, Cursor and Codex show one: flat, as wide as
-   the text, one hairline, no ground and no shadow, with room above and below. */
+/* A window on its own, lifted off the page: a hairline and a wide, pale shadow
+   on every side, no ground, and room below for the shadow to end. */
 .log-shot.is-bare {
-  margin: 1.5rem 0 1.75rem;
-  border-color: rgb(var(--ink-rgb) / 0.12);
-  border-radius: 10px;
+  margin: 1.75rem 0 3rem;
+  overflow: visible;
+  border: 0;
   background: none;
   box-shadow: none;
+}
+
+.log-shot.is-bare img {
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px rgb(var(--shadow-rgb) / 0.08),
+    0 4px 12px rgb(var(--shadow-rgb) / 0.08),
+    0 20px 56px rgb(var(--shadow-rgb) / 0.16);
 }
 
 .log-notes {

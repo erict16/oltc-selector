@@ -14,7 +14,7 @@ export type Release = {
 /** What is the same in every language: the exact day (from the version
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000.
- *  `bare`: a window cropped to its edges, flat on the page inside one hairline. */
+ *  `bare`: a window cropped to its edges, lifted off the page by a soft shadow, no ground. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number]; bare?: boolean }> = {
   "3.6.5": { day: "2026-12-31", image: "/changelog/v3.6.5.webp", size: [1940, 1242], bare: true },
   "3.6.4": { day: "2026-12-30" },
