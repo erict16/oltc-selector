@@ -5,8 +5,12 @@ import type { FormState } from "@/lib/formState";
 import { postFormToParent } from "@/lib/frameMessage";
 import { decodeForm, encodeForm, type Choice, type DecodedForm, type LinkFault } from "@/lib/formUrl";
 
-/** Where the public page keeps the job for a reload in the same tab. */
-const SAVED_KEY = "oltc-selector-form";
+/**
+ * Where the public page keeps the job for a reload in the same tab. Count it
+ * up when a row leaves the form: a job saved before would bring the row back
+ * on every reload (2: 短路阻抗, 2026-12-31).
+ */
+const SAVED_KEY = "oltc-selector-form-2";
 
 /** Latest encoded form hash, updated synchronously before the 300 ms debounce. */
 let latestFormHash = "";
