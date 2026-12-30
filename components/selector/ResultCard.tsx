@@ -16,7 +16,7 @@ import { displayModel } from "@/lib/domesticModel";
 import { usePanelAddress } from "@/lib/embed";
 import { useTypeNaming } from "@/lib/typeNaming";
 import { showsMinimumLabel } from "@/lib/engine";
-import { isOctc as formIsOctc, noSteps, type FormState } from "@/lib/formState";
+import { isOctc as formIsOctc, noSteps, stepsLabel, type FormState } from "@/lib/formState";
 import { t, type Lang } from "@/lib/i18n";
 import type { TapPoint } from "@/lib/transformer";
 import { SwapArrows } from "./SwapArrows";
@@ -236,6 +236,7 @@ export function ResultCard({
               model={primary}
               short={sized}
               octc={isOctc}
+              furnace={!isOctc && !!input.furnace}
               limits={sel.result.limits}
             />
             {/* The type's own data. It was a band under the sketch until
@@ -383,7 +384,7 @@ function waitRows(lang: Lang, form: FormState): { label: string; value: string |
           label: t(lang, form.currentBasis === "rated" ? "basisRated" : "basisLowest"),
           value: form.input.throughCurrentA > 0 ? `${form.input.throughCurrentA} A` : null,
         };
-  return [...voltage, duty, ...(noSteps(form) ? [{ label: t(lang, "tapSteps"), value: null }] : [])];
+  return [...voltage, duty, ...(noSteps(form) ? [{ label: t(lang, stepsLabel(form)), value: null }] : [])];
 }
 
 /** Takes the person to a row of the form by its label and opens it. */

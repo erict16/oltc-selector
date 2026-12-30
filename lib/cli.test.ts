@@ -651,7 +651,7 @@ describe("formulas in the JSON answer (Markdown with LaTeX)", () => {
       "**最负分接电流**\n$$I_{max} = \\frac{I_N}{1 - n\\,\\delta} = \\frac{131.2\\ \\mathrm{A}}{1 - 8 \\times 1.25\\,\\%} = 145.8\\ \\mathrm{A}$$",
       "**级电压**\n$$U_{st} = \\frac{U}{\\sqrt{3}}\\,\\delta = \\frac{110\\ \\mathrm{kV}}{\\sqrt{3}} \\times 1.25\\,\\% = 793.9\\ \\mathrm{V}$$",
       "**级容量**\n$$P_{st} = U_{st}\\,I = 793.9\\ \\mathrm{V} \\times 145.8\\ \\mathrm{A} = 115.7\\ \\mathrm{kVA}$$",
-      "**校核**\n$$\\begin{aligned}I = 145.8\\ \\mathrm{A} &\\le I_{um} = 350\\ \\mathrm{A}\\quad(42\\,\\%) \\\\ U_{st} = 793.9\\ \\mathrm{V} &\\le U_{st,max} = 2\\,000\\ \\mathrm{V}\\quad(40\\,\\%) \\\\ P_{st} = 115.7\\ \\mathrm{kVA} &\\le P_{st,max} = 700\\ \\mathrm{kVA}\\quad(17\\,\\%)\\end{aligned}$$",
+      "**校核**\n$$\\begin{aligned}I = 145.8\\ \\mathrm{A} &\\le I_{um} = 350\\ \\mathrm{A}\\quad(42\\,\\%) \\\\ U_{st} = 793.9\\ \\mathrm{V} &\\le U_{im} = 2\\,000\\ \\mathrm{V}\\quad(40\\,\\%) \\\\ P_{st} = 115.7\\ \\mathrm{kVA} &\\le P_{StN} = 700\\ \\mathrm{kVA}\\quad(17\\,\\%)\\end{aligned}$$",
       "**对地绝缘**：中性点 Um 72.5 kV",
     ]);
   });

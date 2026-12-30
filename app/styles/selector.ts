@@ -49,8 +49,20 @@ export const selector = css`
   overflow: hidden;
 }
 
+/* A form row: out of reach while closed, and room at the sides for the focus ring. */
+.steps-reveal > div {
+  margin-inline: -6px;
+  padding-inline: 6px;
+  visibility: hidden;
+  transition: visibility 280ms;
+}
+
+.steps-reveal.is-open > div {
+  visibility: visible;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .row-reveal {
+  .row-reveal, .steps-reveal > div {
     transition: none;
   }
 }

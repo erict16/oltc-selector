@@ -101,7 +101,10 @@ export type CliArgs = WithstandArgs & {
   /** Short-circuit impedance of the transformer, %. */
   zk?: number;
   /** --grade: a selector grade picked by hand. */
-  grade?: "B" | "C" | "D" | "DE";
+  grade?: "B" | "C" | "D" | "DE" | "E";
+  /** --furnace / --ester: said by hand; a --line that names them counts the same. */
+  furnace?: boolean;
+  ester?: boolean;
   /** Mid positions of the W/G diagram (--mid, or the +a/−b geometry). */
   mid?: 1 | 3;
   /** +a/−b as stated by --range or --line, for the 假定 echo. */
@@ -169,7 +172,7 @@ const DISTANCE_FLAGS: Record<string, "a1Li" | "a1Ac" | "bLi" | "bAc" | "c1Li" | 
 
 /** Every flag the parser reads, for "did you mean" (and the MCP parameter check). */
 export const KNOWN_FLAGS = [
-  "--help", "--version", "--json", "--lang", "--naming", "--no-update-check", "--tertiary-loaded", "--octc", "--oil",
+  "--help", "--version", "--json", "--lang", "--naming", "--no-update-check", "--tertiary-loaded", "--furnace", "--ester", "--octc", "--oil",
   "--vacuum", "--iu", "--imax", "--os-imax", "--sc-ka", "--sc-s", "--sc-peak", "--zk", "--market", "--across-li", "--across-ac",
   "--b-li", "--b-ac", "--a1-li", "--a1-ac", "--c1-li", "--c1-ac", "--c2-li", "--c2-ac", "--grade",
   "--mva", "--kv", "--um", "--ust", "--step-pct", "--k", "--basis", "--conn", "--connection",
@@ -181,7 +184,7 @@ export const KNOWN_FLAGS = [
 
 /** Flags that take no value: a repeat is harmless. */
 const SWITCH_FLAGS = new Set([
-  "--help", "-h", "--version", "-v", "-V", "--json", "--no-update-check", "--tertiary-loaded", "--octc",
+  "--help", "-h", "--version", "-v", "-V", "--json", "--no-update-check", "--tertiary-loaded", "--furnace", "--ester", "--octc",
   "--oil", "--vacuum", "--auto",
 ]);
 
@@ -310,6 +313,14 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
     }
     // Read by scripts/oltc.ts before the update check; nothing to select on.
     if (a === "--no-update-check") {
+      continue;
+    }
+    if (a === "--furnace") {
+      out.furnace = true;
+      continue;
+    }
+    if (a === "--ester") {
+      out.ester = true;
       continue;
     }
     if (a === "--tertiary-loaded") {
@@ -557,8 +568,8 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
       const [v, n] = take(i, a);
       const g = v.toUpperCase();
       if (g !== "AUTO") {
-        if (g !== "B" && g !== "C" && g !== "D" && g !== "DE") {
-          throw new CliError("--grade must be auto|B|C|D|DE");
+        if (g !== "B" && g !== "C" && g !== "D" && g !== "DE" && g !== "E") {
+          throw new CliError("--grade must be auto|B|C|D|DE|E");
         }
         out.grade = g;
       }
@@ -898,7 +909,7 @@ Flags:
                      given, it is the OS figure and a floor (never lowers Ust).
   --across-li kV --across-ac kV
                      Stated across-tap-winding LI / AC withstand (distance a):
-                     sets the selector grade (B/C/D/DE).
+                     sets the selector grade (B/C/D/DE/E).
   --b-li kV --b-ac kV
   --a1-li kV --a1-ac kV
   --c1-li kV --c1-ac kV
@@ -908,7 +919,7 @@ Flags:
                      c1: change-over (−) contact to take-off terminal. c2: (−)
                      contacts of different phases (OLTC only). The grade is the smallest that covers all of them.
                      b and c2 count on three-phase units, c1 and c2 with W or G.
-  --grade B|C|D|DE   Selector grade picked by hand. Raised, with a note, when it
+  --grade B|C|D|DE|E Selector grade picked by hand. Raised, with a note, when it
                      does not cover the stated values. On-load only.
   --step-pct %       Step as percent (1.25 means 1.25%). Capacity path only.
   --basis lowest|rated
@@ -925,6 +936,10 @@ Flags:
   --minus N          Minus steps for the lowest-tap current (beside --pm/--pos).
   --mid 1|3          Mid positions of the W/G diagram, when Fig. 3-3 has the pair.
   --pos, --positions Linear / OCTC positions.
+  --furnace          Arc or ladle furnace transformer: step voltage and step capacity
+                     are held to 80 % of the rating. Read from --line too.
+  --ester            Transformer filled with ester: vacuum types only on load.
+                     Read from --line too.
   --octc             Off-circuit (无载). Default on-load. (--duty octc|oltc is the same.)
   --structure        auto|combined|compound|cage|drum  (组合式/复合式/笼式/鼓式)
   --series           II|IV|V|VI|VII|VIII  OCTC wiring. Default auto is linear IV (Y and D).
@@ -1293,6 +1308,8 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     ...statedWithstands(args),
     ...shortNeed({ shortKa: args.scKa, shortS: args.scS, shortPeakKa: args.scPeak, zkPct: args.zk }, fault),
     preferStructure: args.structure,
+    ...(isFurnace(args) ? { furnace: true } : {}),
+    ...(isEster(args) ? { ester: true } : {}),
     mdu: "none",
   };
 
@@ -1722,24 +1739,30 @@ function earthOutOfRange(args: CliArgs): boolean {
  * What special duties need beside the ratings. The type is sized on the figures given; these
  * say what those figures have to be.
  */
-const SPECIAL_DUTY_NOTE: Record<SpecialDuty, [string, string]> = {
+const SPECIAL_DUTY_NOTE: Record<Exclude<SpecialDuty, "ester">, [string, string]> = {
   furnace: [
-    "Furnace duty: overload may reach 2.5 times the rating. Select on the real maximum current and use at most 80 % of the permissible step voltage; send the wiring diagram and nameplate to the factory. Above 500 operations a day an engineer has to verify the type; generally only CM or CM2 is used.",
-    "电炉变过载可达额定的 2.5 倍，请按实际最大电流选，级电压不超过允许值的 80%，并把接线图和铭牌发给厂家。每天操作超过 500 次须由工程师核对，一般只用 CM、CM2。",
+    "Furnace duty: overload may reach 2.5 times the rating. Send the wiring diagram and nameplate to the factory. Above 500 operations a day an engineer has to verify the type; generally only CM or CM2 is used.",
+    "电炉变过载可达额定的 2.5 倍，请把接线图和铭牌发给厂家。每天操作超过 500 次须由工程师核对，一般只用 CM、CM2。",
   ],
   rectifier: [
     "Non-sinusoidal current is harder to interrupt. Send the current waveform, the overload and the number of operations a year to the factory.",
     "含谐波的电流更难开断，请把电流波形、过载情况和每年操作次数发给厂家核对。",
-  ],
-  ester: [
-    "Ester liquid: approved for CV2, CM2, SHZV and SHZVG only, in sealed transformers. State the liquid in the order.",
-    "酯类绝缘油只认可 CV2、CM2、SHZV、SHZVG，且变压器须为密封式，订货时请注明油品。",
   ],
   cold: [
     "Below −25 °C the standard switch and drive do not apply. State the lowest temperature in the order.",
     "低于 −25 ℃ 超出标准开关和电动机构的使用范围，订货时请写明最低温度。",
   ],
 };
+
+/** The same lines for a type picked, an existing one checked and the panel read back. */
+export function specialDutyNotes(named: SpecialDuty[] | undefined, input: SelectInput, en: boolean): string[] {
+  const duties = new Set(named ?? []);
+  if (input.furnace) duties.add("furnace");
+  return [...duties].flatMap((k) =>
+    // Ester is the engine's to say: it depends on the type. Interrupting, overload and operations a day are on-load matters.
+    k === "ester" || (k === "cold" && input.mounting === "dry_type") || (input.dutyKind === "octc" && k !== "cold")
+      ? [] : [SPECIAL_DUTY_NOTE[k][en ? 0 : 1]]);
+}
 
 function cliNotes(
   args: CliArgs | undefined,
@@ -1756,11 +1779,7 @@ function cliNotes(
       ? `${unused} does not apply to this phase or regulation arrangement and was not checked. Verify the winding diagram.`
       : `当前相数或调压方式不适用 ${unused}，未校验这些耐压值，请核对绕组接线图。`);
   }
-  for (const k of args.line?.specialDuty ?? []) {
-    // Ester approval covers oil-immersed vacuum types only; a dry unit has no oil.
-    if ((k === "ester" || k === "cold") && input.mounting === "dry_type") continue;
-    notes.push(SPECIAL_DUTY_NOTE[k][en ? 0 : 1]);
-  }
+  notes.push(...specialDutyNotes(args.line?.specialDuty, input, en));
   if (args.bankPhases) {
     notes.push(en
       ? "Each single-phase transformer takes its own switch; a bank of three needs three."
@@ -1832,8 +1851,10 @@ export function unitMvaClash(args: CliArgs): { zh: string; en: string } | null {
 /** Lowest rated winding voltage a switch of this Um class is used on, kV. */
 const WINDING_OF_UM: Record<number, number> = { 252: 220, 300: 275, 363: 330 };
 
-/** The line names a furnace: its largest current is well above the rated one. */
-export const knownOverload = (args: CliArgs): boolean => !!args.line?.specialDuty?.includes("furnace");
+/** An arc furnace: its largest current is well above the rated one, and the step voltage counts at 80 %. */
+export const isFurnace = (args: CliArgs): boolean => !!args.furnace || !!args.line?.specialDuty?.includes("furnace");
+/** Filled with natural or synthetic ester. */
+export const isEster = (args: CliArgs): boolean => !!args.ester || !!args.line?.specialDuty?.includes("ester");
 
 /** A stated current or step voltage far off the calculated one holds the type, as on the page (#169). */
 function selectUnlessHeld(input: SelectInput, args?: CliArgs): SelectOutput & { held?: true } {
@@ -1841,7 +1862,7 @@ function selectUnlessHeld(input: SelectInput, args?: CliArgs): SelectOutput & { 
   if (why) return { ok: false, held: true, results: [], errorsEn: [why.en], errorsZh: [why.zh] };
   if (args && !args.octc && args.mva && (args.osImax || args.ust)) {
     const base = cliDuty({ ...args, osImax: undefined, ust: undefined });
-    if (base?.ok && conflictingDuty(base, args.osImax, args.ust, args.given.has("stepPct"), args.kind === "auto", knownOverload(args))) {
+    if (base?.ok && conflictingDuty(base, args.osImax, args.ust, args.given.has("stepPct"), args.kind === "auto", isFurnace(args))) {
       const note = conflictNote(base, args.osImax, args.ust);
       return { ok: false, held: true, results: [], errorsEn: [note.en], errorsZh: [note.zh] };
     }
@@ -2045,6 +2066,9 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
       positions: input.positions ?? null,
       mounting: input.mounting,
       medium: input.medium,
+      // Held to 80 % of the step ratings; vacuum types only.
+      ...(input.furnace ? { furnace: true } : {}),
+      ...(input.ester ? { ester: true } : {}),
       // The short circuit it was sized on, and where that came from.
       ...(input.shortKa || input.shortPeakKa
         ? { shortCircuit: { kA: ka4(input.shortKa), seconds: input.shortS ?? null, peakKa: ka4(input.shortPeakKa), impedancePct: input.shortFrom?.zkPct ?? null } }

@@ -27,4 +27,5 @@ export const DUTIES: Record<string, unknown>[] = [
   { mva: 25, kv: 110, across_li: 9999 },
   { mva: 100, kv: 110, sc_ka: 9, sc_s: 3 },
   { mva: 25, kv: 110, sc_ka: 40 },
+  { mva: 40, kv: 110, furnace: true, ester: true, grade: "E" },
 ];

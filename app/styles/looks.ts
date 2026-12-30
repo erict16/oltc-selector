@@ -183,7 +183,7 @@ html[data-look] .ui-dmc { --aui-radius-lg: 14px; --aui-radius-sm: 9px; --ui-dmc-
   html[data-look] .selector-page :is(.page-grid, .sheet) { gap: 1.25rem; }
   /* There is hardly any water beside the cards: a stretch stays open at the end of the page, to look at and to
      touch. The links above it stand on glass, or an animal passing behind takes them away. */
-  html[data-look] .selector-page .page-foot { padding-inline: 1.25rem; padding-bottom: calc(4.3125rem + 38svh); }
+  html[data-look] .selector-page .page-foot { padding-inline: 1.25rem; padding-bottom: calc(4.3125rem + 19svh); }
   html[data-look] .selector-page .page-foot nav { width: fit-content; margin-left: auto; padding-inline: 1rem; border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 }
 /* On a phone the bare icon keeps its round ground, or a fish passing behind takes it away. The 44 px stay for the finger. */

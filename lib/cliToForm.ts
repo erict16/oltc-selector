@@ -4,7 +4,7 @@
  * through the page's own edit functions, the way a person would fill it.
  * `lib/cliToForm.test.ts` holds the CLI and the page to the same type.
  */
-import { cliTapPoint, cliToSelectInput, knownOverload, parseCliArgs, type CliArgs } from "./cli";
+import { cliTapPoint, cliToSelectInput, isEster, isFurnace, parseCliArgs, type CliArgs } from "./cli";
 import {
   applyMid,
   commitSafetyK,
@@ -180,7 +180,9 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     f = editStepPct(f, 0, true);
   }
   if (args.osImax != null) f = setField(f, "osImaxA", args.osImax);
-  if (args.osImax != null && knownOverload(args)) f = { ...f, osOverload: true };
+  if (args.osImax != null && isFurnace(args)) f = { ...f, osOverload: true };
+  if (isFurnace(args)) f = patchInput(f, "furnace", true);
+  if (isEster(args)) f = patchInput(f, "ester", true);
   // As stated: the page leaves a network fault level out itself, and says so.
   for (const [key, v] of [["shortKa", args.scKa], ["shortS", args.scS], ["shortPeakKa", args.scPeak]] as const) {
     if (v != null) f = patchInput(f, key, v);

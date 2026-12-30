@@ -1,7 +1,30 @@
 # Changelog
 
-## Unreleased
+## 3.6.5 (2026-12-31)
 
+- **SHZV selector grade E**, from the SHZV data book of 2025-06 (Table 4-3): a and b 670 / 180 kV, c1 820 / 250, c2 820 / 280 (LI / AC), Um 72.5 to 363 kV. It is taken when a stated distance is above DE, and can be picked on the page, with `--grade E` and in the plugins. A type with E exists on SHZV only; picking E moves another type to SHZV and says why. In oil, outside the tank or on a compound type it is refused with the reason, never turned into DE. SHZVG grade E stays named and not offered (#177): where three SHZV units would do the work of one SHZVG, a caution says to ask the factory.
+- SHZV grade C, b: 365 kV LI, as in the same table (350 until the 2024 edition). SDZV keeps 350.
+- **Furnace** (`--furnace`, `furnace`, or named in the line): step voltage and step capacity are held to 80 % of the rating when a type is picked, checked, refused and shown. It was only a sentence. The page has no row for it: a link carries it and the card says so.
+- **Ester** (`--ester`, `ester`, or named in the line): vacuum types only on load. With oil it gave a CV type and a note that contradicted it. Cautions follow the type: natural ester sealed and blocked when cold, the 220 kV class, above it or another family to the factory, the next current when nearly full. An off-circuit switch no longer gets the on-load note.
+- From 50 cases by a second tester:
+  - Changing the construction or wiring keeps a stated contact that still fits. 6x5D became the Ø350 mm 6x5A when a cage was asked for.
+  - Arcing in oil outside the tank with a stated earth withstand is refused for the oil, not for "above every catalogue Um".
+  - A reactor switch says that an earlier choice of arcing in oil does not apply.
+- From a code review of these changes:
+  - Changing the wiring on the page goes through the same rule for a stated contact. A drum 5x5A moved from IV to V kept it and left no type. A type offered under 改一项就能选 keeps the stated cage size where it can.
+  - Checking an existing type follows the rules of picking one. A selector grade that is lower than the stated one, or missing, does not fit (it passed). Arcing in oil on an ester-filled transformer does not fit, also when oil was asked for. The furnace and ester cautions are worked out on that type.
+  - 酯类油, éster, dầu este and Envirotemp are read as ester. 非电炉变, not a furnace, 非酯油 and the like are not taken for one, and no longer let a contradicting order current through.
+  - A refusal, the load names (×0.8) and the read-back from the panel say that a furnace is held to 80 %. The read-back also has the autotransformer's step-voltage caution and the furnace's operations a day.
+  - An unreadable `fu` or `est` in a link is named on the page.
+  - `explain_type` gives the off-circuit letter as `cageSize` or `leadArrangement`; `selectorGrade` is for on-load types only.
+- From a second review, comparing picking, checking, links and the panel with each other and with 3.6.4:
+  - The points where a duty goes to the factory (`须厂家技术评审`: CM2 above 2500 V, SHZV above 3300 V and the like) are held to 80 % on a furnace as well. They were compared at the full figure.
+  - The read-back from the panel and `explain_type` use one set of type names, those of the language. Chinese cautions named CM2 beside VCM.
+  - Against 3.6.4 only duties with 670 / 180 kV (now SHZV grade E) or 365 kV on b (SHZV grade C) change type.
+- 计算过程 explains every symbol under the formula that uses it. The step capacity had no line at all, and nothing said which current its I is.
+- 计算过程 names the ratings as the data books do: U_im 最大额定级电压 and P_StN 额定级容量. It wrote P_st,max, which in those books is the breaking capacity, twice as high. Figures are unchanged.
+- The row for a custom range slides open and closed, and is called 自定义调压级数 beside ±N. On a linear or off-circuit switch it is the only entry and stays 调压级数.
+- 深海 and 浅海 on narrow screens: half the open water at the end of the page.
 - A tab that still held a job from before 短路阻抗 left the page showed the row on every reload. Such saved jobs are no longer read.
 - `/plugin/`: the DeepSeek Harness sentence is shorter, and the sentence selected by hand is copied once, not twice (the hidden copy for screen readers came along).
 - Short circuit from the impedance: the AI plugins take `zk`, the nameplate percentage, for two separate windings. Lowest-tap current over the impedance gives the current through the switch (IEC 60076-5, network impedance left out, so never too low), 2 s, peak 2.5 times. It is checked against the brochure figure and moves the type up where the smaller one is too weak: 100 MVA, 110 kV at 6 % needs 9.72 kA and goes from CV2 600 A to SHZV 1000 A. An autotransformer still needs the maker's current. Under 2 % or over 50 % is asked about. The page shows the row, the load and the working only when a link brings such data: ordinary impedances do not change a type.
@@ -15,7 +38,7 @@
   - An impedance on an autotransformer's link, a value written twice and a link too long to read are named on the page.
   - Current, time and peak are reviewed one by one: what the maker stated, what was estimated, what was not checked. The load shown is the one nearer its limit.
   - No step voltage or step capacity in 计算过程 off circuit. 改一项就能选 reads 调整后可选 when the contacts change too.
-- The result says which wiring and how many phases: IV reads 线性调, III 三相, 3×I 3 台单相; the automatic wiring in the form says it too.
+- Off circuit, the wiring code says what it means on the result: IV reads 线性调 (it read 接线方式); the automatic wiring in the form says it too. Under the phases of every type stands 三相 or 3 台单相 instead of 相数.
 - No step voltage or step capacity off circuit: such a switch moves with the transformer dead and no brochure rates one. Its second load is the short circuit.
 - From a run of 35 duties by a second tester:
   - A link with a value that cannot be read (−63 MVA, `abc`) no longer falls back to the default in silence: the card names it, and a value a type needs is asked for. Two values that contradict each other (delta with a neutral-point switch): nothing of the link is used, and the card names both. A reload keeps the note.

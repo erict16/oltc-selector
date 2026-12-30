@@ -1,4 +1,4 @@
-import { cageHoldsRing, coversAcrossTap, internalInsulation, minFamilyEarthUm, selectorSizesForUm, wslAcrossTapWithstand, wslOperatingPositions } from "./catalog";
+import { GRADE_E_SERIES, cageHoldsRing, coversAcrossTap, internalInsulation, minFamilyEarthUm, selectorSizesForUm, wslAcrossTapWithstand, wslOperatingPositions } from "./catalog";
 import { CAGE_SIZES, isOctc, supportsCageSize, supportsSelectorGrade, type FormState } from "./formState";
 import { statedDistances } from "./insulationRules";
 import { octcContactCode, octcRoman } from "./octcRules";
@@ -51,12 +51,14 @@ export function gradePick(f: FormState, model: ModelResult | null) {
   if (!supportsSelectorGrade(f)) return null;
   const series = model?.selectorSize ? model.seriesId : input.preferVacuum ? "cm2" : "cm";
   const more = statedDistances(input, model?.phases ?? input.phases, input.regulation);
+  // Grade E is SHZV's own, a vacuum type: its figures stand beside it whatever type is on the card.
+  const maker = (g: SelectorSize) => (g === "E" ? GRADE_E_SERIES : series);
   const holds = (g: SelectorSize) =>
-    coversAcrossTap(g, input.acrossTapBilKv ?? 0, input.acrossTapPfKv ?? 0, series, more);
-  const sizes = selectorSizesForUm(model?.umKv ?? f.earthUm);
+    coversAcrossTap(g, input.acrossTapBilKv ?? 0, input.acrossTapPfKv ?? 0, maker(g), more);
+  const sizes = selectorSizesForUm(model?.umKv ?? f.earthUm, input.preferVacuum ? GRADE_E_SERIES : series);
   const own = input.selectorSize && input.selectorSize !== "auto" ? input.selectorSize : null;
   const stands = (g: SelectorSize) => {
-    const e = internalInsulation(series, g);
+    const e = internalInsulation(maker(g), g);
     return { li: e.a_li, ac: e.a_pf };
   };
   return { sizes, holds, stands, picked: own && sizes.includes(own) && holds(own) ? own : null };

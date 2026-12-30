@@ -82,7 +82,11 @@ describe("grade from b / c1 / c2", () => {
     // CM2 C holds 545 on c1, not 550.
     expect(resolveSelectorSize(72.5, "auto", 0, 0, "cm2", false, undefined, { c1: { li: 546 } }).size).toBe("D");
     expect(resolveSelectorSize(72.5, "auto", 0, 0, "shzv", false, undefined, { c2: { pf: 240 } }).size).toBe("DE");
-    expect(resolveSelectorSize(72.5, "auto", 0, 0, "shzv", false, undefined, { c2: { pf: 260 } }).size).toBeNull();
+    expect(resolveSelectorSize(72.5, "auto", 0, 0, "shzv", false, undefined, { c2: { pf: 260 } }).size).toBe("E");
+    expect(resolveSelectorSize(72.5, "auto", 0, 0, "shzv", false, undefined, { c2: { pf: 281 } }).size).toBeNull();
+    // Only SHZV has E: any other family stops at DE.
+    expect(resolveSelectorSize(72.5, "auto", 0, 0, "shzvg", false, undefined, { c2: { pf: 260 } }).size).toBeNull();
+    expect(resolveSelectorSize(72.5, "E", 0, 0, "cm2").size).toBeNull();
   });
 
   it("a stated a may lower the grade, but not below what b needs", () => {

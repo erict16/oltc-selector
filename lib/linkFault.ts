@@ -34,12 +34,28 @@ const TEXT: Record<Lang, { unread: string; clash: string; long: string; join: st
   id: { unread: "Nilai di tautan tidak terbaca: {rows}. Isi kembali.", clash: "Isi tautan saling bertentangan ({rows}) sehingga tidak dipakai. Isi kembali formulir.", long: "Tautan terlalu panjang sehingga tidak dipakai. Isi kembali formulir.", join: ", " },
 };
 
+/** An unreadable furnace or ester mark: the duty was sized as an ordinary transformer. */
+const SPECIAL: Record<Lang, Record<"fu" | "est" | "both", string>> = {
+  zh: { fu: "链接里是否电炉变读不出来，已按普通变压器选。", est: "链接里是否酯类油读不出来，已按矿物油选。", both: "链接里是否电炉变、酯类油读不出来，已按普通变压器和矿物油选。" },
+  en: { fu: "The link does not say clearly whether this is a furnace transformer; an ordinary one was assumed.", est: "The link does not say clearly whether the liquid is an ester; mineral oil was assumed.", both: "The link does not say clearly whether this is a furnace transformer or ester-filled; an ordinary one in mineral oil was assumed." },
+  vi: { fu: "Liên kết không nêu rõ có phải máy biến áp lò hay không; đã tính như máy thông thường.", est: "Liên kết không nêu rõ có dùng dầu este hay không; đã tính theo dầu khoáng.", both: "Liên kết không nêu rõ máy biến áp lò hay dầu este; đã tính như máy thông thường dùng dầu khoáng." },
+  es: { fu: "El enlace no indica con claridad si es un transformador de horno; se ha tomado uno normal.", est: "El enlace no indica con claridad si el líquido es éster; se ha tomado aceite mineral.", both: "El enlace no indica con claridad si es un transformador de horno o con éster; se ha tomado uno normal en aceite mineral." },
+  tr: { fu: "Bağlantıda ocak trafosu olup olmadığı okunamadı; normal trafo kabul edildi.", est: "Bağlantıda sıvının ester olup olmadığı okunamadı; mineral yağ kabul edildi.", both: "Bağlantıda ocak trafosu ve ester bilgisi okunamadı; mineral yağlı normal trafo kabul edildi." },
+  id: { fu: "Tautan tidak jelas menyebut transformator tungku; dianggap transformator biasa.", est: "Tautan tidak jelas menyebut cairan ester; dianggap minyak mineral.", both: "Tautan tidak jelas menyebut transformator tungku atau ester; dianggap transformator biasa dengan minyak mineral." },
+};
+
 /** One line on what a link got wrong; null when nothing of it matters to the form. */
 export function linkFaultNote(lang: Lang, fault: LinkFault | null): string | null {
   if (!fault) return null;
   const rows = [...new Set(fault.keys.map((k) => rowName(lang, k)).filter(Boolean))];
   const tx = TEXT[lang];
   if (fault.long) return tx.long;
+  // These two have no row to fill in: say what the type was sized as instead.
+  const special = fault.clash ? [] : fault.keys.filter((k) => k === "fu" || k === "est");
+  if (special.length) {
+    const said = SPECIAL[lang][special.length === 2 ? "both" : (special[0] as "fu" | "est")];
+    return rows.length ? `${tx.unread.replace("{rows}", rows.join(tx.join))}${lang === "zh" ? "" : " "}${said}` : said;
+  }
   if (!rows.length && !fault.clash) return null;
   return tx[fault.clash ? "clash" : "unread"].replace("{rows}", rows.join(tx.join));
 }

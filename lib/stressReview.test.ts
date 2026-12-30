@@ -24,14 +24,16 @@ const base: SelectInput = {
 const run = (p: Partial<SelectInput>) => selectOltc({ ...base, ...p });
 
 describe("across-tap above every grade", () => {
-  it("LI 650 @252 has no type (DE is 550), not a silent DE", () => {
-    const out = run({ umKv: 252, throughCurrentA: 600, stepVoltageV: 2500, acrossTapBilKv: 650 });
+  it("LI 650 @252 takes SHZV grade E, LI 671 has no type", () => {
+    expect(run({ umKv: 252, throughCurrentA: 600, stepVoltageV: 2500, acrossTapBilKv: 650 }).results[0]?.model).toBe("SHZVIII-600Y/252E-10193W");
+    const out = run({ umKv: 252, throughCurrentA: 600, stepVoltageV: 2500, acrossTapBilKv: 671 });
     expect(out.ok).toBe(false);
     expect(out.errorsZh[0]).toContain("调压绕组间绝缘");
   });
 
-  it("PF 150 @126 has no type (DE is 120)", () => {
-    const out = run({ umKv: 126, throughCurrentA: 600, stepVoltageV: 2500, acrossTapPfKv: 150 });
+  it("PF 181 @126 has no type (E is 180)", () => {
+    expect(run({ umKv: 126, throughCurrentA: 600, stepVoltageV: 2500, acrossTapPfKv: 180 }).results[0]?.selectorSize).toBe("E");
+    const out = run({ umKv: 126, throughCurrentA: 600, stepVoltageV: 2500, acrossTapPfKv: 181 });
     expect(out.ok).toBe(false);
   });
 

@@ -99,7 +99,7 @@ type ReplayOut = {
  * verdicts ignore the letter, so a weaker engine grade never showed.
  */
 type GradeCmp = "match" | "weaker" | "stronger";
-const GRADE_ORDER = ["B", "C", "D", "DE"];
+const GRADE_ORDER = ["B", "C", "D", "DE", "E"];
 function gradeCmp(engine: string, sold: string): GradeCmp | null {
   const e = GRADE_ORDER.indexOf(engine);
   const s = GRADE_ORDER.indexOf(sold);

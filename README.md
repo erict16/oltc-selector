@@ -33,7 +33,7 @@ One deterministic engine in your browser and inside your AI assistant · 6 langu
 
 ### What it solves
 
-Sizing a tap changer from a tender line or order specification means juggling tap-point currents, variable-flux autotransformer turns, step voltages, selector grades (`B / C / D / DE`), and per-family insulation tables (`Um`, `a`, `a1`, `b`, `c1`, `c2`) — while avoiding catalogue combinations that do not exist.
+Sizing a tap changer from a tender line or order specification means juggling tap-point currents, variable-flux autotransformer turns, step voltages, selector grades (`B / C / D / DE`, and `E` on SHZV), and per-family insulation tables (`Um`, `a`, `a1`, `b`, `c1`, `c2`) — while avoiding catalogue combinations that do not exist.
 
 OLTC Selector computes the duty locally and returns **the smallest real catalogue type that covers it**, with every formula, load ratio, and engineering caution laid out in the open.
 
@@ -148,7 +148,7 @@ Full setup guide and offline zips: **[oltc-selector.vercel.app/plugin](https://o
 2. **Catalogue-backed only.** On-load types come from the brochure and catalogue (`lib/catalog.ts`), never from a guess.
 3. **No CV2-500.** `CV2 III` is manufactured in 350 A and 600 A only.
 4. **Combined three-phase types are star point (Y).** `CM`, `CM2`, `CMD`, `SHZV`, `SDZV`, and `SHZVG` cover delta with three single-phase `3x…I-` units where available. Compound `CV` / `CV2` / `SV` and on-tank `HWV` offer `III D`. No `SDZV II`, `I-1200/1500`, or `III-1300`.
-5. **Selector grades.** Compound types carry no grade letter; combined in-tank types carry `B / C / D / DE` after `Um` as required by insulation.
+5. **Selector grades.** Compound types carry no grade letter; combined in-tank types carry `B / C / D / DE` (SHZV also `E`) after `Um` as required by insulation.
 6. **WSL / WDL types follow the brochure and catalogue list.** Cage size (`A / B / D / E`) follows operating positions and across-tap withstand (`a`); stated phase-to-phase withstand (`b`) upgrades star neutral (`Y`) to full phase insulation (`D`) when required.
 7. **Off-circuit drum (`WDG` / `WLG` / `WSG`).** Single-phase `WDG` / `WLG` (`3x` per three-phase set): `WDG IV` is `5x5` up to 5 positions, `V` is `6x5` up to 6, none on delta. `WSG` follows catalogue series `II / IV / V` up to 6 positions.
 8. **Typed current.** Taken as the selected basis current multiplied by the safety factor `k`.

@@ -13,8 +13,10 @@ export type Release = {
 
 /** What is the same in every language: the exact day (from the version
  *  commit or tag, where git has one) and a screenshot of how the page looked
- *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
-export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+ *  in that release. Screenshots in public/changelog/ default to 1600 × 1000.
+ *  `bare`: a window cropped to its edges, lifted off the page by a soft shadow, no ground. */
+export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number]; bare?: boolean }> = {
+  "3.6.5": { day: "2026-12-31", image: "/changelog/v3.6.5.webp", size: [1940, 1242], bare: true },
   "3.6.4": { day: "2026-12-30" },
   "3.6.3": { day: "2026-12-30", image: "/changelog/v3.6.3.webp", size: [1280, 728] },
   "3.6.2": { day: "2026-12-26" },
@@ -72,6 +74,27 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.6.5",
+      date: "2026-12",
+      title: "SHZV 新增 E 级；AI 选型插件可用于短路核对，注意事项增强",
+      groups: [
+        { kind: "new", items: [
+          "SHZV 可选 E 级：调压绕组间耐压到雷电 670 kV、工频 180 kV。要求超过 DE 级时自动改用 SHZV 的 E 级，也可以自己在分接选择器等级里选。",
+          "用短路阻抗核对：双绕组变压器不知道短路电流时，把铭牌上的短路阻抗告诉 AI 选型插件，就会核对开关能否承受，不够时改选更大的型号。",
+          "频繁调压提醒：AI 选型插件会先问每天调压多少次，避开不适合频繁动作的型号；电炉变每天超过 500 次时，会提示由工程师核对。",
+          "电炉变和酯类油：告诉 AI 选型插件后，电炉变的级电压和级容量按 80% 核对，酯类油变压器的有载开关只选真空型，并说明要向厂家确认什么。",
+        ] },
+        { kind: "imp", items: [
+          "无载接线方式写明含义：型号里的 IV，在结果上直接注明是线性调。",
+          "Codex 参与测试：这一版请 Codex 试了 115 组工况，重点是短路、绝缘和无载开关，并按测试结果修正了选型和提示。",
+        ] },
+        { kind: "fix", items: [
+          "数据有误会指明：雷电和工频填反、a1 大于 a、电流小得不合理，或链接里的数据读不出时，会写明要核对哪一项。",
+          "按指定的等级和笼径核对：选择器等级低于要求的型号会判为不符合；无载开关改了结构或接线方式，仍然适用的笼径不变。",
+        ] },
+      ],
+    },
     {
       version: "3.6.4",
       date: "2026-12",
@@ -723,6 +746,27 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.6.5",
+      date: "2026-12",
+      title: "SHZV gains grade E; the AI plugin checks short circuit, with stronger cautions",
+      groups: [
+        { kind: "new", items: [
+          "Grade E on SHZV — LI 670 kV and AC 180 kV across the tap winding. It is taken when the figures you give exceed grade DE, or pick it as selector grade.",
+          "Check from the impedance — if a two-winding unit has no short-circuit current, give the nameplate impedance; a type too weak gives way to a larger one.",
+          "Frequent operation — the AI plugin asks how many operations a day and avoids unsuitable types; a furnace above 500 a day goes to the engineers.",
+          "Furnace and ester duty — tell the AI plugin: a furnace is checked at 80 % of step voltage and capacity, and ester-filled units get vacuum on-load types only.",
+        ] },
+        { kind: "imp", items: [
+          "Off-circuit wiring explained — the result says that IV means linear.",
+          "Tested with Codex — 115 duties, mostly short circuit, insulation and off-circuit switches; selection and cautions were corrected from the results.",
+        ] },
+        { kind: "fix", items: [
+          "Doubtful data named — LI and AC swapped, a1 above a, a current far too small or an unreadable value in a link: you are told which one to check.",
+          "Stated grade and cage kept — a type below the selector grade you state no longer fits, and a cage size stays when the new construction or wiring takes it.",
+        ] },
+      ],
+    },
     {
       version: "3.6.4",
       date: "2026-12",
@@ -1379,6 +1423,27 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.6.5",
+      date: "2026-12",
+      title: "SHZV có thêm cấp E; plugin AI kiểm tra ngắn mạch, lưu ý đầy đủ hơn",
+      groups: [
+        { kind: "new", items: [
+          "Cấp E cho SHZV — chịu LI 670 kV và AC 180 kV giữa hai đầu cuộn điều chỉnh. Tự động dùng khi yêu cầu vượt cấp DE, hoặc tự chọn ở mục cấp bộ chọn.",
+          "Kiểm tra theo điện áp ngắn mạch — máy hai dây quấn chưa có dòng ngắn mạch thì đưa trị số % trên nhãn máy; mã không đủ sẽ được thay bằng mã lớn hơn.",
+          "Chuyển nấc thường xuyên — plugin AI hỏi số lần mỗi ngày và tránh các mã không phù hợp; lò điện trên 500 lần mỗi ngày cần kỹ sư kiểm tra.",
+          "Lò điện và dầu este — báo cho plugin AI: lò điện được kiểm tra ở 80 % điện áp cấp và công suất cấp, máy dùng dầu este chỉ chọn bộ điều áp dưới tải chân không.",
+        ] },
+        { kind: "imp", items: [
+          "Sơ đồ không điện dễ hiểu — kết quả ghi rõ IV là tuyến tính.",
+          "Thử nghiệm cùng Codex — 115 trường hợp, chủ yếu về ngắn mạch, cách điện và bộ chuyển nấc không điện; kết quả đã dùng để sửa việc chọn và các lưu ý.",
+        ] },
+        { kind: "fix", items: [
+          "Nêu rõ dữ liệu đáng ngờ — LI và AC bị đảo, a1 lớn hơn a, dòng quá nhỏ hoặc trị số trong liên kết không đọc được: trang chỉ rõ mục cần kiểm tra.",
+          "Giữ đúng cấp và cỡ lồng đã nêu — loại có cấp bộ chọn thấp hơn yêu cầu là không đạt; cỡ lồng được giữ khi kết cấu hoặc sơ đồ mới vẫn dùng được.",
+        ] },
+      ],
+    },
+    {
       version: "3.6.4",
       date: "2026-12",
       title: "Sửa việc chọn loại không điện; plugin AI thêm kiểm tra ngắn mạch và chế độ đặc biệt",
@@ -2031,6 +2096,27 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.6.5",
+      date: "2026-12",
+      title: "SHZV incorpora la clase E; el complemento de IA verifica el cortocircuito y avisa mejor",
+      groups: [
+        { kind: "new", items: [
+          "Clase E en SHZV — LI 670 kV y AC 180 kV entre extremos del devanado de regulación. Se usa si lo pedido supera la clase DE, o elíjala usted mismo.",
+          "Verificar con la impedancia — si un transformador de dos devanados no trae la corriente de cortocircuito, dé la impedancia de placa; si no basta, sube el tipo.",
+          "Maniobra frecuente — el complemento de IA pregunta las maniobras por día y evita tipos no aptos; un horno con más de 500 al día pasa a ingeniería.",
+          "Hornos y éster — indíquelo al complemento de IA: el horno se verifica al 80 % de tensión y potencia de escalón, y con éster solo se eligen tipos en carga de vacío.",
+        ] },
+        { kind: "imp", items: [
+          "Conexión sin tensión explicada — el resultado indica que IV es lineal.",
+          "Probado con Codex — 115 casos, sobre todo cortocircuito, aislamiento y cambiadores sin tensión; con ellos se corrigieron la selección y los avisos.",
+        ] },
+        { kind: "fix", items: [
+          "Datos dudosos señalados — LI y AC invertidos, a1 mayor que a, corriente demasiado baja o un valor ilegible en un enlace: se indica cuál revisar.",
+          "Clase y jaula indicadas — un tipo con clase de selector inferior a la pedida no vale, y la jaula se conserva si la nueva construcción o conexión la admite.",
+        ] },
+      ],
+    },
     {
       version: "3.6.4",
       date: "2026-12",
@@ -2687,6 +2773,27 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.6.5",
+      date: "2026-12",
+      title: "SHZV’ye E sınıfı eklendi; AI eklentisi kısa devreyi denetler, uyarıları güçlendirildi",
+      groups: [
+        { kind: "new", items: [
+          "SHZV’de E sınıfı — ayar sargısının uçları arasında LI 670 kV, AC 180 kV. İstenen değer DE sınıfını aşarsa kendiliğinden seçilir; elle de seçebilirsiniz.",
+          "Empedansla denetim — iki sargılı trafoda kısa devre akımı bilinmiyorsa etiketteki empedansı verin; yetersiz tipin yerine daha büyüğü seçilir.",
+          "Sık kademe değişimi — AI eklentisi günlük işlem sayısını sorar ve uygun olmayan tiplerden kaçınır; günde 500’ü aşan ocaklar mühendise yönlendirilir.",
+          "Ocak ve ester — AI eklentisine söyleyin: ocakta kademe gerilimi ve gücü % 80 üzerinden denetlenir, esterli trafoda yük altında yalnız vakumlu tipler seçilir.",
+        ] },
+        { kind: "imp", items: [
+          "Yüksüz bağlantının anlamı — sonuçta IV için doğrusal yazar.",
+          "Codex ile denendi — çoğu kısa devre, yalıtım ve yüksüz değiştirici olan 115 durum; seçim ve uyarılar sonuçlara göre düzeltildi.",
+        ] },
+        { kind: "fix", items: [
+          "Şüpheli veri belirtilir — LI ile AC yer değişmişse, a1 a’dan büyükse, akım çok küçükse veya bağlantıdaki değer okunamazsa hangisine bakılacağı yazılır.",
+          "Verilen sınıf ve kafes boyu — seçici sınıfı istenenden düşük tip uygun sayılmaz; kafes boyu, yeni yapı ya da bağlantı ona uygunsa korunur.",
+        ] },
+      ],
+    },
+    {
       version: "3.6.4",
       date: "2026-12",
       title: "Yüksüz tip seçimi düzeltildi; AI eklentisine kısa devre ve özel koşul denetimi eklendi",
@@ -3339,6 +3446,27 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.6.5",
+      date: "2026-12",
+      title: "SHZV kini punya kelas E; plugin AI memeriksa hubung singkat, peringatan lebih lengkap",
+      groups: [
+        { kind: "new", items: [
+          "Kelas E pada SHZV — LI 670 kV dan AC 180 kV antar ujung belitan pengatur. Dipakai otomatis bila permintaan melebihi kelas DE, atau pilih sendiri.",
+          "Periksa dari impedansi — bila arus hubung singkat trafo dua belitan tidak diketahui, beri impedansi pelat nama; tipe yang kurang kuat diganti yang lebih besar.",
+          "Operasi yang sering — plugin AI menanyakan jumlah operasi per hari dan menghindari tipe yang tidak cocok; tungku di atas 500 per hari diperiksa teknisi.",
+          "Tungku dan ester — beri tahu plugin AI: tungku diperiksa pada 80 % tegangan dan kapasitas step, dan trafo berisi ester hanya mendapat tipe berbeban vakum.",
+        ] },
+        { kind: "imp", items: [
+          "Arti sambungan tanpa beban — hasil menyebut IV sebagai linear.",
+          "Diuji dengan Codex — 115 kasus, terutama hubung singkat, isolasi dan sakelar tanpa beban; pemilihan dan peringatan diperbaiki dari hasilnya.",
+        ] },
+        { kind: "fix", items: [
+          "Data meragukan ditunjukkan — LI dan AC tertukar, a1 lebih besar dari a, arus terlalu kecil, atau nilai tautan tak terbaca: disebutkan mana yang perlu dicek.",
+          "Kelas dan sangkar yang diminta — tipe dengan kelas selektor lebih rendah tidak cocok; ukuran sangkar tetap selama konstruksi atau sambungan baru memakainya.",
+        ] },
+      ],
+    },
     {
       version: "3.6.4",
       date: "2026-12",

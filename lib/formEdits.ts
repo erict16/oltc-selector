@@ -23,6 +23,7 @@ import {
   type TapPoint,
   type WindingConnection,
 } from "./transformer";
+import { contactAfter } from "./octcRules";
 import type { CurrentBasis } from "./transformer";
 import type { SelectInput } from "./types";
 
@@ -53,8 +54,9 @@ export function patchInput<K extends keyof SelectInput>(
 ): FormState {
   const input = { ...f.input, [k]: v };
   if (k === "connection" && f.voltageMode === "winding") input.umKv = 0;
-  // A different construction or wiring scheme starts a new contact arrangement.
-  if ((k === "preferStructure" || k === "octcSeries") && f.input[k] !== v) input.octcContact = undefined;
+  if ((k === "preferStructure" || k === "octcSeries") && f.input[k] !== v) {
+    Object.assign(input, contactAfter(f.input, input));
+  }
   // The size picked here replaces the letter a stated contact came with (12x11D).
   if (k === "selectorSize" && input.octcContact) input.octcContact = input.octcContact.replace(/[a-e]$/i, "");
   return { ...f, input };

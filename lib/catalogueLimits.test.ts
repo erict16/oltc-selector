@@ -167,8 +167,8 @@ describe("no-result reason names the limit", () => {
     expect(out.results.every((r) => r.seriesId === "shzvg")).toBe(true);
   });
 
-  it("across-tap above DE keeps its own message", () => {
-    const out = selectOltc({ ...vac, umKv: 126, acrossTapBilKv: 600 });
+  it("across-tap above grade E keeps its own message", () => {
+    const out = selectOltc({ ...vac, umKv: 126, acrossTapBilKv: 671 });
     expect(out.errorsEn[0]).toMatch(/^Across-tap insulation is above every selector grade/);
   });
 

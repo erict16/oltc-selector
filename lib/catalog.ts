@@ -145,13 +145,22 @@ const SELECTOR_SIZES_BY_UM: Record<number, SelectorSize[]> = {
   363: ["DE"],
 };
 
-/** The selector sizes made at this Um; all of them while the Um is open. */
-export const selectorSizesForUm = (um: number): SelectorSize[] => [
+/**
+ * Grade E, 670 / 180 kV across the tap winding: SHZV only (data book 2025-06,
+ * § 4.8 and Table 4-3; the Chinese one of 2025-08 gives the same figures). The
+ * SHZVG book prints an E column too, while its § 4.8 still calls DE the highest,
+ * so that one is named and never offered (#177).
+ */
+export const GRADE_E_SERIES = "shzv";
+
+/** The selector sizes made at this Um, by this family; all of them while the Um is open. */
+export const selectorSizesForUm = (um: number, seriesId?: string): SelectorSize[] => [
   ...(SELECTOR_SIZES_BY_UM[um] ?? (["B", "C", "D", "DE"] as const)),
+  ...(seriesId === GRADE_E_SERIES ? (["E"] as const) : []),
 ];
 
 /** Rank selector sizes weakest → strongest */
-export const SIZE_ORDER: SelectorSize[] = ["B", "C", "D", "DE"];
+export const SIZE_ORDER: SelectorSize[] = ["B", "C", "D", "DE", "E"];
 
 type InternalInsulation = {
   a_li: number;
@@ -198,7 +207,8 @@ const ins = (
 const NO_INSULATION = ins([0, 0], [0, 0], [0, 0], [0, 0]);
 
 /**
- * Internal insulation withstand (kV) by selector size — SHZV Table 4-2.
+ * Internal insulation withstand (kV) by selector size — SHZV Table 4-2 of the
+ * 2024 edition, which the SDZV book of 2024-11 still prints.
  * Default for every combined family; see INTERNAL_INSULATION_BY_FAMILY for
  * brochure overrides.
  */
@@ -226,8 +236,10 @@ const CM_INSULATION: Partial<Record<SelectorSize, InternalInsulation>> = {
  *    and D (B c1 485 / 143, C c1 545 / 178, D c1 590 / 208).
  *  - CMD Table 2: the English book prints D a / b = 490 kV LI, the Chinese
  *    one 460 as every other type; the default 460 stands.
- *  - SHZVG brochure Table 4-3: C b = 365 kV LI (SHZV 350).
- * SHZV / SDZV keep the default table.
+ *  - SHZVG brochure Table 4-3: C b = 365 kV LI.
+ *  - SHZV data book 2025-06 Table 4-3: C b = 365 kV LI (350 until 2024), and
+ *    grade E.
+ * SDZV keeps the default table.
  */
 const INTERNAL_INSULATION_BY_FAMILY: Record<
   string,
@@ -236,6 +248,10 @@ const INTERNAL_INSULATION_BY_FAMILY: Record<
   cm2: CM_INSULATION,
   cm: CM_INSULATION,
   shzvg: { C: ins([365, 82], [365, 82], [550, 180], [550, 195]) },
+  shzv: {
+    C: ins([365, 82], [365, 82], [550, 180], [550, 195]),
+    E: ins([670, 180], [670, 180], [820, 250], [820, 280]),
+  },
 };
 
 /**
@@ -493,6 +509,14 @@ export function maxStepVoltageForSeries(
   }
   return s.maxStepVoltageV;
 }
+
+/**
+ * Share of the rated step voltage and step capacity a duty may use. The
+ * selecting manual (clause 1.12) takes the permissible step voltage of a furnace
+ * transformer down to 80 %, and that is the lower of the rated step voltage and
+ * the capacity over the current: so both count. Every check asks here.
+ */
+export const stepShare = (input: { furnace?: boolean }): number => (input.furnace ? 0.8 : 1);
 
 /** Steps across the tap winding on the selector itself: 9 for 10191W, 8 for 10193W, 11 for linear 12. */
 export function windingSteps(positions: number, mid: number, linear: boolean): number {
@@ -1205,7 +1229,8 @@ type SelectorSizePick = {
  * (see `umForEarthInsulation`).
  * A typed grade stays when it is legal on this Um and covers the stress.
  * Otherwise it is raised and `raisedFrom` says so.
- * Stress above DE returns null. Never hand back a grade that does not cover.
+ * Stress above the family's highest grade returns null, and so does a typed
+ * grade above it. Never hand back a grade that does not cover.
  * `seriesId` picks that family's own withstand table (CM2 C is 350, not 365).
  * `statedFloor`: a star point or single-phase unit with a stated across-tap
  * stress starts from the weakest grade on the Um row, not the Um default.
@@ -1228,10 +1253,11 @@ export function resolveSelectorSize(
   minSize?: SelectorSize,
   more?: InternalNeed,
 ): SelectorSizePick {
-  const allowed = SELECTOR_SIZES_BY_UM[um] ?? ["B", "C", "D", "DE"];
+  const allowed = selectorSizesForUm(um, seriesId);
   const needALi = acrossTapBilKv ?? 0;
   const needAPf = acrossTapPfKv ?? 0;
   const typed = requested && requested !== "auto" ? requested : null;
+  if (typed === "E" && !allowed.includes("E")) return { size: null };
   const stated = statedFloor && needALi > 0 && needAPf > 0;
   const umDefault = defaultSelectorSizeForUm(um);
   const untyped =

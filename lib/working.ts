@@ -1,4 +1,5 @@
 import { type DutyBasis } from "./transformer";
+import { stepShare } from "./catalog";
 import { kaPair, shortRating, thermalLimitKa } from "./shortCircuit";
 import type { ModelResult, SelectInput } from "./types";
 
@@ -37,7 +38,7 @@ export interface FormulaStep {
   rhs?: string[];
   /** The check: left ≤ right, with the share of the rating used. */
   rows?: { left: string; right: string; share: number | null }[];
-  /** Symbols the equation uses, for a legend in the page's language. */
+  /** Every symbol right of the first equals sign, also one the step above gave: each step reads on its own (2026-12-31). */
   syms?: string[];
   /** Figures the label needs (worst tap, flux). */
   vars?: Record<string, string>;
@@ -53,7 +54,7 @@ export interface FormulaStep {
   };
 }
 
-type Sized = Pick<SelectInput, "throughCurrentA" | "stepVoltageV"> & Partial<Pick<SelectInput, "dutyKind" | "shortKa" | "shortS" | "shortPeakKa" | "shortFrom">>;
+type Sized = Pick<SelectInput, "throughCurrentA" | "stepVoltageV"> & Partial<Pick<SelectInput, "dutyKind" | "shortKa" | "shortS" | "shortPeakKa" | "shortFrom" | "furnace">>;
 type Rated = Pick<ModelResult, "currentA" | "maxStepVoltageV" | "stepCapacityKva" | "umKv"> & Partial<Pick<ModelResult, "seriesId">>;
 
 /**
@@ -97,9 +98,9 @@ export function formulaSteps(
       eq("rated", "额定电流", "Rated current", "I_N", [`\\frac{S}{${div}\\,U}`, `\\frac{${c.singleUnit ? `3 \\times ${u((c.mva * 1000) / 3, "kVA")}` : u(c.mva * 1000, "kVA")}}{${div} \\times ${u(d.currentKv, "kV")}}`, u(d.ratedA, "A")], ["S", "U"]);
       if (d.maxRule === "stated") eq("lowest_stated", "最负分接电流", "Lowest-tap current", "I_{max}", ["I_{OS}", u(d.maxA, "A")], ["I_{OS}"]);
       else if (d.junctionMv?.held === "mv")
-        eq("lowest_held_mv", "最负分接电流（中压不变，各档相同）", "Lowest-tap current (MV held: same on every tap)", "I_{max}", ["I_N", u(d.maxA, "A")]);
+        eq("lowest_held_mv", "最负分接电流（中压不变，各档相同）", "Lowest-tap current (MV held: same on every tap)", "I_{max}", ["I_N", u(d.maxA, "A")], ["I_N"]);
       else if (d.junctionMv)
-        eq("lowest_held", "最负分接电流（高压不变，各档相同）", "Lowest-tap current (HV held: same on every tap)", "I_{max}", ["I_N", u(d.maxA, "A")]);
+        eq("lowest_held", "最负分接电流（高压不变，各档相同）", "Lowest-tap current (HV held: same on every tap)", "I_{max}", ["I_N", u(d.maxA, "A")], ["I_N"]);
       else if (c.maxStepFraction != null && c.minusSteps > 0)
         eq(
           "lowest",
@@ -111,11 +112,11 @@ export function formulaSteps(
             `\\frac{${u(d.ratedA, "A")}}{1 - ${c.minusSteps} \\times ${pct(c.maxStepFraction)}}`,
             u(d.maxA, "A"),
           ],
-          ["n", "\\delta"],
+          ["I_N", "n", "\\delta"],
         );
     }
-    if (d.currentBasis === "rated") eq("duty_rated", "选型电流", "Selection current", "I", ["k\\,I_N", `${d.safetyK} \\times ${u(d.ratedA, "A")}`, u(d.dutyA, "A")], ["k"]);
-    else if (d.safetyK !== 1) eq("duty_lowest", "选型电流", "Selection current", "I", ["k\\,I_{max}", `${d.safetyK} \\times ${u(d.maxA, "A")}`, u(d.dutyA, "A")], ["k"]);
+    if (d.currentBasis === "rated") eq("duty_rated", "选型电流", "Selection current", "I", ["k\\,I_N", `${d.safetyK} \\times ${u(d.ratedA, "A")}`, u(d.dutyA, "A")], ["k", "I_N"]);
+    else if (d.safetyK !== 1) eq("duty_lowest", "选型电流", "Selection current", "I", ["k\\,I_{max}", `${d.safetyK} \\times ${u(d.maxA, "A")}`, u(d.dutyA, "A")], ["k", "I_{max}"]);
   }
   // Off circuit nothing rates the step voltage or the step capacity.
   const octc = input.dutyKind === "octc";
@@ -174,7 +175,7 @@ export function formulaSteps(
   const I = input.throughCurrentA;
   const U = octc ? 0 : input.stepVoltageV;
   const P = (U * I) / 1000;
-  if (I > 0 && U > 0) eq("psin", "级容量", "Step capacity", "P_{st}", ["U_{st}\\,I", `${u(U, "V")} \\times ${u(I, "A")}`, u(P, "kVA")]);
+  if (I > 0 && U > 0) eq("psin", "级容量", "Step capacity", "P_{st}", ["U_{st}\\,I", `${u(U, "V")} \\times ${u(I, "A")}`, u(P, "kVA")], ["U_{st}", "I"]);
   const kA = input.shortKa;
   const peak = input.shortPeakKa;
   const own = r?.seriesId && (kA || peak) ? shortRating(r.seriesId, r.currentA) : null;
@@ -188,24 +189,24 @@ export function formulaSteps(
       eq("lowest", "最负分接电流", "Lowest-tap current", "I_{max}",
         ["\\frac{I_N}{1 - n\\,\\delta}", `\\frac{${u(raised.ratedA, "A")}}{1 - ${raised.steps} \\times ${pct(raised.fraction)}}`, u(amps, "A")],
         ["I_N", "n", "\\delta"]);
-    // A typed current has no step above that names it.
-    const typed = !(d?.ok && d.ratedA > 0) && !raised;
     const s = String(input.shortS ?? 3);
-    eq("short", `短路电流（持续 ${s} 秒）`, `Short-circuit current (for ${s} s)`, "I_k", ["\\frac{I_{max}}{u_k}", `\\frac{${u(amps, "A")}}{${zkPct}\\,\\%}`, inKa(thermal)], [...(typed ? ["I_{max}"] : []), "u_k"], { s });
-    if (peak && !peakStated) eq("short_peak", "短路电流峰值", "Short-circuit peak", "i_p", ["2.5\\,I_k", `2.5 \\times ${inKa(thermal)}`, inKa(dynamic)]);
+    eq("short", `短路电流（持续 ${s} 秒）`, `Short-circuit current (for ${s} s)`, "I_k", ["\\frac{I_{max}}{u_k}", `\\frac{${u(amps, "A")}}{${zkPct}\\,\\%}`, inKa(thermal)], ["I_{max}", "u_k"], { s });
+    if (peak && !peakStated) eq("short_peak", "短路电流峰值", "Short-circuit peak", "i_p", ["2.5\\,I_k", `2.5 \\times ${inKa(thermal)}`, inKa(dynamic)], ["I_k"]);
   }
   if (r) {
+    // The two limits already hold the furnace share: say so beside the symbol.
+    const cut = stepShare(input) < 1 ? `${stepShare(input)}\\,` : "";
     const rows: NonNullable<FormulaStep["rows"]> = [];
     const share = (a: number, b: number) => (b > 0 ? a / b : null);
     if (I > 0) rows.push({ left: `I = ${u(I, "A")}`, right: `I_{um} = ${u(r.currentA, "A")}`, share: share(I, r.currentA) });
     if (U > 0 && r.maxStepVoltageV)
-      rows.push({ left: `U_{st} = ${u(U, "V")}`, right: `U_{st,max} = ${u(r.maxStepVoltageV, "V")}`, share: share(U, r.maxStepVoltageV) });
+      rows.push({ left: `U_{st} = ${u(U, "V")}`, right: `${cut}U_{im} = ${u(r.maxStepVoltageV, "V")}`, share: share(U, r.maxStepVoltageV) });
     if (I > 0 && U > 0 && r.stepCapacityKva)
-      rows.push({ left: `P_{st} = ${u(P, "kVA")}`, right: `P_{st,max} = ${u(r.stepCapacityKva, "kVA")}`, share: share(P, r.stepCapacityKva) });
+      rows.push({ left: `P_{st} = ${u(P, "kVA")}`, right: `${cut}P_{StN} = ${u(r.stepCapacityKva, "kVA")}`, share: share(P, r.stepCapacityKva) });
     if (kA && own) rows.push({ left: `I_k = ${inKa(thermal)}`, right: `I_{th} = ${inKa(thermalTop!)}`, share: share(kA, thermalLimitKa(own, input.shortS)) });
     if (peak && own) rows.push({ left: `i_p = ${inKa(dynamic)}`, right: `i_{p,max} = ${inKa(dynamicTop!)}`, share: share(peak, own.peakKa) });
     if (rows.length)
-      out.push({ id: "check", zh: "校核", en: "Check against the type", rows, syms: rows.map((x) => x.right.split(" ")[0]!) });
+      out.push({ id: "check", zh: "校核", en: "Check against the type", rows, syms: rows.map((x) => x.right.replace(cut, "").split(" ")[0]!) });
   }
   if (d?.ok) {
     const base = { umKv: d.umKv };

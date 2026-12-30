@@ -76,6 +76,7 @@ export function BasisTable({
   model,
   short,
   octc,
+  furnace,
   limits,
 }: {
   lang: Lang;
@@ -86,6 +87,8 @@ export function BasisTable({
   /** The short circuit it was sized for; no row without one. */
   short?: Pick<SelectInput, "shortKa" | "shortS" | "shortPeakKa"> | null;
   octc?: boolean;
+  /** The limits are 80 % of the ratings, and the names say so. */
+  furnace?: boolean;
   /** With no type: the highest rating there is, on the loads that rule every type out. */
   limits?: SelectOutput["limits"];
 }) {
@@ -124,7 +127,7 @@ export function BasisTable({
     },
     {
       key: "u",
-      label: t(lang, "kpiUst"),
+      label: furnace ? `${t(lang, "specUst")} ×0.8` : t(lang, "kpiUst"),
       need: u != null ? round1(u) : "—",
       unit: "V",
       rating:
@@ -133,7 +136,7 @@ export function BasisTable({
     },
     {
       key: "p",
-      label: t(lang, "specPsin"),
+      label: t(lang, "specPsin") + (furnace ? " ×0.8" : ""),
       need: kva != null ? round1(kva) : "—",
       unit: "kVA",
       rating:

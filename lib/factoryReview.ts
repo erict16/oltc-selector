@@ -1,12 +1,12 @@
 import { cageCoverage, isOctcSeries } from "./octcRules";
 import { parseTypeString } from "./parseType";
-import { SERIES } from "./catalog";
+import { SERIES, stepShare } from "./catalog";
 import { kaPair, shortRating } from "./shortCircuit";
 import { drumUnlisted } from "./drumTypes";
 import type { SelectInput, SeriesDef } from "./types";
 
 type Unit = { type?: string; currentA: number; phases: string; um: number; size: string; tapCode: string; positions: number | null };
-type Duty = Partial<Pick<SelectInput, "stepVoltageV" | "throughCurrentA" | "shortKa" | "shortS" | "bilKv" | "pfKv">>;
+type Duty = Partial<Pick<SelectInput, "stepVoltageV" | "throughCurrentA" | "shortKa" | "shortS" | "bilKv" | "pfKv" | "furnace">>;
 
 /**
  * Step capacity of the CM2 (VCM) in the Chinese book of 13 Nov 2024, kVA, where
@@ -25,10 +25,14 @@ export function factoryReview(s: SeriesDef, u: Unit, d: Duty = {}): [string, str
   const V = d.stepVoltageV ?? 0;
   const I = d.throughCurrentA ?? 0;
   const kva = (V * I) / 1000;
-  const overV = (limit: number, name = s.code) => {
+  // A furnace may use 80 % of these too, as of the ratings (2026-12-31).
+  const share = stepShare(d);
+  const overV = (rated: number, name = s.code) => {
+    const limit = Math.round(rated * share);
     if (V > limit + 0.5) out.push([`${name} Ust > ${limit} V`, `${name} 级电压超过 ${limit} V`]);
   };
-  const overKva = (limit?: number) => {
+  const overKva = (rated?: number) => {
+    const limit = rated && Math.round(rated * share);
     if (limit && kva > limit + 0.5) out.push([`${s.code} Pst > ${limit} kVA`, `${s.code} 级容量超过 ${limit} kVA`]);
   };
 

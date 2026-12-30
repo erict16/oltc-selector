@@ -130,7 +130,8 @@ describe("oltc MCP server", () => {
       currentA: 600,
       connection: "D",
       umKv: 72.5,
-      selectorGrade: "D",
+      selectorGrade: null,
+      cageSize: "D",
       tapCode: "9x8",
       tapCodeParts: { contact: "9x8", contactPitch: 9, operatingPositions: 8 },
     });

@@ -1,4 +1,4 @@
-import { isTwoPosition } from "./octcRules";
+import { contactAfter, isTwoPosition } from "./octcRules";
 import { earthRequirement } from "./insulationRules";
 /**
  * The selector page's form as one value, and the transitions that change
@@ -339,6 +339,10 @@ type FormSizing =
 /** +0 / −0: a range that regulates nothing, never the ±8 of an untouched form. A ±N counts only where it is on screen. */
 export const noSteps = (f: FormState): boolean => rangeLive(f) && f.tapRange == null && f.tapPlus <= 0 && f.tapMinus <= 0;
 
+/** The +a / −b row: the only entry on a linear switch, the custom one beside ±N. */
+export const stepsLabel = (f: FormState): "tapSteps" | "tapStepsCustom" =>
+  isOctc(f) || f.input.regulation === "linear" ? "tapSteps" : "tapStepsCustom";
+
 /** What the page sends to the engine, or why it sends nothing. */
 export function formSelectInput(f: FormState): FormSizing {
   if (f.safetyK > 0 && f.safetyK < 1) return { ok: false, msgKey: "kBelowOne" };
@@ -621,6 +625,8 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean)
     input: {
       ...f.input,
       octcContact: undefined,
+      furnace: tl.specialDuty?.includes("furnace") || undefined,
+      ester: tl.specialDuty?.includes("ester") || undefined,
       connection: connFor(s.tapPoint),
       umKv: 0,
       phases,
@@ -699,7 +705,9 @@ export function pickOctc(f: FormState): FormState {
  * (#178). Steps somebody set stay, and the card says what does not fit.
  */
 export function pickOctcSeries(f: FormState, series: SelectInput["octcSeries"]): FormState {
-  const next = { ...f, input: { ...f.input, octcSeries: series } };
+  if (series === f.input.octcSeries) return f;
+  const input = { ...f.input, octcSeries: series };
+  const next = { ...f, input: { ...input, ...contactAfter(f.input, input) } };
   const { steps } = OCTC_PRESET;
   if (isTwoPosition(series) && f.tapPlus === steps && f.tapMinus === steps) return commitRange({ ...next, pm: "" }, 1, 0, f.stepPercentPct);
   if (!isTwoPosition(series) && isTwoPosition(f.input.octcSeries) && f.tapPlus === 1 && f.tapMinus === 0) {

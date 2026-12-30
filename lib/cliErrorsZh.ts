@@ -42,7 +42,7 @@ const ROWS: Array<[RegExp, string | ((m: RegExpMatchArray) => string)]> = [
   [/^--pm must be a whole number of at least 1$/, "--pm 必须是不小于 1 的整数"],
   [/^(\S+) must be a whole number of at least 2$/, "$1 必须是不小于 2 的整数"],
   [/^--structure must be auto\|combined\|compound\|cage\|drum$/, "--structure 只能是 auto、combined、compound、cage 或 drum"],
-  [/^--grade must be auto\|B\|C\|D\|DE$/, "--grade 只能是 auto、B、C、D 或 DE"],
+  [/^--grade must be auto\|B\|C\|D\|DE\|E$/, "--grade 只能是 auto、B、C、D、DE 或 E"],
   [/^--series must be II\|IV\|V\|VI\|VII\|VIII$/, "--series 只能是 II、IV、V、VI、VII 或 VIII"],
   [/^--mount must be in-tank\|on-tank\|dry\|reactor$/, "--mount 只能是 in-tank、on-tank、dry 或 reactor"],
   [/^--contact must look like 6x5 or 12x11D$/, "--contact 的写法如 6x5 或 12x11D"],
