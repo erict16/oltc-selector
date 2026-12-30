@@ -105,6 +105,7 @@ Release: merge the version commit, then push tag `v<APP_VERSION>`; `.github/work
 4. A new tool, page or file: add it to the smoke check in the same commit.
 5. Before the tag: `npm view @deepseek-ai/dsh versions`; add a new minor to `DSH_RANGE` only after trying it. Install the zip in the current desktop app, restart it, make one selection, open the panel, change a value and send it back. A test on localhost or of the source does not count.
 6. Publish the npm package with the release: npm must not stay on a version that fails the check.
+7. An update takes effect after a full quit and restart. Never install a daily-use Harness from a repo's `pack-dsh/` folder: a folder install is a link, so the next pack changes or removes the plugin under it. Use npm, or a copy of the zip kept elsewhere. Name the exact version in every install command (`oltc-selector-dsh@<APP_VERSION>`): the Harness's pnpm 11 passes over a release younger than 24 hours, so a bare name or `@latest` takes an older one.
 
 ## Plugins for Claude Code, Codex, WorkBuddy and Antigravity
 

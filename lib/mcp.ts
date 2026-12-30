@@ -577,7 +577,10 @@ export function readSelectorPanel(
     };
   }
   const out = selectOltc(sized.input, true);
-  const best = out.results[0];
+  const first = out.results[0];
+  // A type the user switched to on the panel stands while the first one is the same, as on the page.
+  const { pick } = decoded;
+  const best = (pick && pick.first === first?.model && out.results.find((r) => r.model === pick.model)) || first;
   const name = (m: string) => displayModel(m, naming);
   const dutyCautions = lang === "en" ? sized.duty.cautionsEn : sized.duty.cautionsZh;
   const stepNote =
@@ -601,7 +604,8 @@ export function readSelectorPanel(
     lang,
     model: best ? name(best.model) : null,
     ...(best ? bothNames(best.model) : { modelExport: null, modelDomestic: null }),
-    alts: out.results.slice(1, 4).map((r) => name(r.model)),
+    alts: out.results.filter((r) => r !== best).slice(0, 3).map((r) => name(r.model)),
+    ...(best && first && best !== first ? { switchedFrom: name(first.model) } : {}),
     throughCurrentA: sized.input.throughCurrentA,
     umKv: sized.input.umKv,
     stepVoltageV: sized.input.stepVoltageV ?? null,

@@ -137,11 +137,14 @@ export function planSetup(
         after: ["Type the two lines above in the WorkBuddy chat, one at a time, then start a new chat."],
       };
     case "dsh":
+      // The exact version, never @latest: the Harness's pnpm 11 passes over a
+      // release younger than 24 hours and quietly takes an older one (2026-12-30:
+      // @latest gave 3.5.9 with 3.6.3 out for 15 hours, and the Harness refused it).
       return {
         steps: [
-          { cmd: opts.dshBin ?? "dsh", args: ["plugin", "--profile", opts.profile ?? "desktop", "add", `${DSH_PACKAGE}@latest`] },
+          { cmd: opts.dshBin ?? "dsh", args: ["plugin", "--profile", opts.profile ?? "desktop", "add", `${DSH_PACKAGE}@${APP_VERSION}`] },
         ],
-        after: ["In DeepSeek Harness open Plugins, press Refresh and enable OLTC Selector if it is off, then start a new chat."],
+        after: ["Quit DeepSeek Harness fully and open it again: until then it runs the old version. If OLTC Selector is off under Plugins, enable it, then start a new chat."],
       };
   }
 }
@@ -174,9 +177,22 @@ function has(cmd: string): boolean {
   return r.status === 0;
 }
 
-/** DeepSeek Harness: on PATH, or inside the macOS app. */
+/** Where the Windows installer put an app, from the `reg query … /s` print of its Uninstall keys. */
+export function installedAt(reg: string, app: string): string | undefined {
+  const key = reg.split(/\r?\n(?=HKEY_)/).find((k) => new RegExp(`^\\s*DisplayName\\s+REG_SZ\\s+${app}(?: [\\d.]\\S*)?\\s*$`, "m").test(k));
+  return /^\s*InstallLocation\s+REG_SZ\s+(.+?)\s*$/m.exec(key ?? "")?.[1];
+}
+
+/** DeepSeek Harness: on PATH, or inside the desktop app (its installer puts nothing on PATH). */
 function findDsh(): string | undefined {
   if (has("dsh")) return "dsh";
+  if (isWin) {
+    const keys = String.raw`HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall`;
+    const reg = spawnSync("reg", ["query", keys, "/s"], { encoding: "utf8", maxBuffer: 1e8 });
+    const dir = installedAt(reg.stdout ?? "", "DeepSeek Harness");
+    const bin = dir && path.join(dir, "resources", "runtime", "cli", "bin", "dsh.cmd");
+    return bin && existsSync(bin) ? bin : undefined;
+  }
   const mac = "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh";
   return existsSync(mac) ? mac : undefined;
 }
@@ -272,7 +288,7 @@ export async function runSetup(argv: string[], binFile: string): Promise<number>
     }
     plan = planSetup("dsh", dir, { dshBin: bin, profile: p });
     if (!bin) {
-      err(`DeepSeek Harness's dsh command was not found. In DeepSeek Harness open Plugins › Add plugin, enter ${DSH_PACKAGE}, then Install and Enable now.`);
+      err(`DeepSeek Harness's dsh command was not found. In DeepSeek Harness open Plugins › Add plugin, enter ${DSH_PACKAGE}@${APP_VERSION}, then Install and Enable now.`);
       return 1;
     }
   } else {

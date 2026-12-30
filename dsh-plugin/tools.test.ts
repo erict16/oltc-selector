@@ -1,8 +1,8 @@
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
-import { explainTool, panelTool, selectTool, webFile, WEB_PATH } from "./src/tools";
+import { describe, expect, it, vi } from "vitest";
+import { explainTool, holdPages, panelTool, selectTool, webFile, WEB_PATH } from "./src/tools";
 import { COPY } from "./src/client";
 import { DUTIES, lossy } from "./calls";
 import { decodeForm } from "../lib/formUrl";
@@ -57,6 +57,34 @@ describe("DeepSeek Harness plugin tools (#113)", () => {
     expect(p.model).toBe("VCV-GIII-350Y/72.5-10193W");
   });
 
+  it("a type switched on the panel is the one the chat reads", async () => {
+    const r = await selectTool.execute({ line: "40MVA 38.5±2x2.5%/10.5kV YNd11", octc: true, structure: "cage" });
+    const [first, other] = [r.model as string, (r.alts as string[])[0]!];
+    const web = `${r.web as string}&${new URLSearchParams({ pk: `${first}|${other}` })}`;
+    const p = await panelTool.execute({ web });
+    expect(p).toMatchObject({ ok: true, model: other, switchedFrom: first });
+    expect(p.alts).toContain(first);
+    expect(lossy(p)).toEqual([]);
+    // It lapses once the first type is another, or the picked one no longer fits.
+    for (const pk of [`WSLIV-600Y/72.5-6x5A|${other}`, `${first}|WSLIV-9999Y/72.5-6x5A`]) {
+      const back = await panelTool.execute({ web: `${r.web as string}&${new URLSearchParams({ pk })}` });
+      expect(back.model).toBe(first);
+      expect(back).not.toHaveProperty("switchedFrom");
+    }
+  });
+
+  it("keeps serving its own page when an update replaces the files", async () => {
+    const root = mkdtempSync(path.join(tmpdir(), "oltc-held-"));
+    writeFileSync(path.join(root, "old.js"), "1");
+    vi.resetModules();
+    const fresh = await import("./src/tools");
+    const files = await fresh.holdPages(root);
+    rmSync(path.join(root, "old.js"));
+    const hit = fresh.webFile(root, `${WEB_PATH}/old.js`, files);
+    expect(new TextDecoder().decode(files.get(hit!.file))).toBe("1");
+    expect(await fresh.holdPages(root)).toBe(files);
+  });
+
   it("a call the tool refuses opens no panel (2026-12-12)", async () => {
     // --step-pct beside --iu is refused; the page would still have sized a type.
     const r = (await selectTool.execute({ octc: true, iu: 56.1, um: 12, conn: "D", pm: 2, step_pct: 2.5 })) as {
@@ -88,12 +116,13 @@ describe("DeepSeek Harness plugin tools (#113)", () => {
     writeFileSync(path.join(root, "index.html"), "<html>");
     writeFileSync(path.join(root, "mcp", "index.html"), "<html>");
     writeFileSync(path.join(root, "secret.env"), "x");
-    expect((await webFile(root, `${WEB_PATH}/`))?.type).toMatch(/html/);
-    expect((await webFile(root, `${WEB_PATH}/mcp`))?.file).toBe(path.join(root, "mcp", "index.html"));
-    expect(await webFile(root, `${WEB_PATH}/../package.json`)).toBeNull();
-    expect(await webFile(root, `${WEB_PATH}/%2e%2e/package.json`)).toBeNull();
-    expect(await webFile(root, `${WEB_PATH}/secret.env`)).toBeNull();
-    expect(await webFile(root, `${WEB_PATH}/%E0%A4%A`)).toBeNull();
+    const files = await holdPages(root);
+    expect(webFile(root, `${WEB_PATH}/`, files)?.type).toMatch(/html/);
+    expect(webFile(root, `${WEB_PATH}/mcp`, files)?.file).toBe(path.join(root, "mcp", "index.html"));
+    expect(webFile(root, `${WEB_PATH}/../package.json`, files)).toBeNull();
+    expect(webFile(root, `${WEB_PATH}/%2e%2e/package.json`, files)).toBeNull();
+    expect(webFile(root, `${WEB_PATH}/secret.env`, files)).toBeNull();
+    expect(webFile(root, `${WEB_PATH}/%E0%A4%A`, files)).toBeNull();
   });
 
   it("the panel has its words in every language it ships", () => {

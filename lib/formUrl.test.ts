@@ -13,7 +13,7 @@ import {
   toOltc,
   type FormState,
 } from "./formState";
-import { decodeForm, encodeForm } from "./formUrl";
+import { decodeForm, decodePanelForm, encodeForm } from "./formUrl";
 
 const roundTrip = (f: FormState, line = "") => decodeForm(`#${encodeForm(f, line)}`);
 
@@ -211,4 +211,12 @@ describe("2026-11-13 second review", () => {
       expect(decodeForm(hash).form).toBe(INITIAL_FORM);
     },
   );
+});
+
+it("a type switched on the page goes with the link", () => {
+  const pick = { first: "WSLIV-800Y/72.5-6x5A", model: "3xCM2I-800/170C-10193W" };
+  expect(decodeForm(encodeForm(INITIAL_FORM, "", pick))).toEqual({ form: INITIAL_FORM, line: "", pick });
+  expect(decodeForm("mva=63").pick).toBeNull();
+  expect(decodeForm("mva=63&pk=%3Cb%3E").pick).toBeNull();
+  expect(decodePanelForm("mva=63&pk=%3Cb%3E")).toBeNull();
 });

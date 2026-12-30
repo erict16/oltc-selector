@@ -27,6 +27,10 @@
 - A tender line naming a furnace, rectifier, ester liquid or a temperature below −25 °C carries what the selecting manual asks for. A furnace's stated maximum current no longer counts as a contradiction.
 - The page rounds the step voltage to 1 mV: 1500 V worked back from a percent came out as 1500.0000007 V and moved a duty at the limit to the next larger type. Links from the AI plugins carry the short-circuit data, so the panel gives the same type as the chat. A current-and-Um duty at 252 kV and above follows the same family practice as the page.
 - 66 duties on the edge of a printed limit, worked out by hand first, run on the engine and through the page's form (`lib/weakSpots.cases.ts`).
+- The type switched to under 其他可选 is part of the form link (`pk=first|picked`). "Send to chat" from the DeepSeek Harness and MCP App panels gave the first type back; `read_selector_panel` now reads the picked one and names the other in `switchedFrom`. It lapses when the first type is another.
+- DeepSeek Harness plugin: the page is held in memory from the start. An update replaces the files while the Harness still runs the old engine, and 9 of 14 page files were gone until a restart.
+- `setup dsh` finds the Windows desktop app through its installer's record; it is not on PATH, so the command always stopped there. It asks for a restart afterwards. It names the exact version: the Harness's pnpm 11 passes over a release younger than 24 hours, so `@latest` gave 3.5.9 with 3.6.3 out.
+- The image smoke test expects `selection_guide`.
 - `selection_guide` also says that two tapped windings need two calls, on load and off circuit, and how to enter an overload beyond the loading guide.
 - 计算过程 opens and shuts without dropped frames. The formulas are set while the fold is still shut and it opens once they and their fonts are drawn; they are measured in one pass instead of one by one; `aria-hidden` replaces `inert`, which restyled every glyph at each toggle. On a computer four times slower, the frame after a click went from 100–300 ms to 17–50 ms. Same curve and length.
 

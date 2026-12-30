@@ -200,13 +200,24 @@ const INPUT: InputSpec = {
 };
 
 const LINE_KEY = "ln";
+/** The type picked from 其他可选: `first|picked`. */
+const PICK_KEY = "pk";
+const PICK_RE = /^([\w/.-]{4,60})\|([\w/.-]{4,60})$/;
+
+/** A type picked from 其他可选, and the first type it was picked against. */
+export interface Choice {
+  first: string;
+  model: string;
+}
 
 /**
  * The hash for a form, without the leading "#". Empty for the default form.
  * `line` is the tender line the form was last read from, kept so the reader's
- * figures (its real minus steps) come back with the link.
+ * figures (its real minus steps) come back with the link. `pick` is the type
+ * the user switched to, so the chat reads the type on the card (2026-12-30:
+ * a switched type was sent back as the first one).
  */
-export function encodeForm(f: FormState, line = ""): string {
+export function encodeForm(f: FormState, line = "", pick: Choice | null = null): string {
   const p = new URLSearchParams();
   for (const k of Object.keys(TOP) as TopKey[]) {
     const [short, codec] = TOP[k] as [string, Codec<unknown>];
@@ -220,6 +231,7 @@ export function encodeForm(f: FormState, line = ""): string {
   }
   const text = line.trim();
   if (f.lineRead && text && text.length <= MAX_LINE) p.set(LINE_KEY, text);
+  if (pick) p.set(PICK_KEY, `${pick.first}|${pick.model}`);
   return p.toString();
 }
 
@@ -227,9 +239,11 @@ export interface DecodedForm {
   form: FormState;
   /** Tender line the form was read from; "" when none. */
   line: string;
+  /** Type picked from 其他可选; null when the first one stands. */
+  pick: Choice | null;
 }
 
-const DEFAULTS: DecodedForm = { form: INITIAL_FORM, line: "" };
+const DEFAULTS: DecodedForm = { form: INITIAL_FORM, line: "", pick: null };
 
 /** A form the page's own controls could have produced. */
 function plausible(f: FormState): boolean {
@@ -277,7 +291,11 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
         touched = true;
       }
     }
-    if (!touched) return null;
+    const picked = p.get(PICK_KEY);
+    const m = picked == null ? null : PICK_RE.exec(picked);
+    if (strict && picked != null && (!m || p.getAll(PICK_KEY).length !== 1)) return null;
+    const pick = m ? { first: m[1]!, model: m[2]! } : null;
+    if (!touched && !pick) return null;
     let form: FormState = {
       ...INITIAL_FORM,
       ...(top as Partial<FormState>),
@@ -292,7 +310,7 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
       if (read) form = { ...form, lineRead: read };
       else line = "";
     }
-    return { form, line };
+    return { form, line, pick };
   } catch {
     return null;
   }

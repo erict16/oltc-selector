@@ -7,6 +7,7 @@ import { earthPrompt, insulationText } from "./insulationText";
 import { useMemo } from "react";
 import { formatUmKv } from "@/lib/deriveUm";
 import { displayModel, displayNote, type Naming } from "@/lib/domesticModel";
+import type { Choice } from "@/lib/formUrl";
 import { useTypeNaming } from "@/lib/typeNaming";
 import {
   insuranceModel,
@@ -51,12 +52,6 @@ const safe = <T,>(get: () => T, fallback: T): T => {
     return fallback;
   }
 };
-
-/** A type picked from 其他可选, and the first type it was picked against. */
-export interface Choice {
-  first: string;
-  model: string;
-}
 
 /** Everything the page shows that follows from the form. */
 export interface Selection {
