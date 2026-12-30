@@ -29,10 +29,10 @@ const sc = (en: string) => SCOPE[en];
 
 /** Words inside the technical-review list (engine `review`). */
 const REVIEW_ITEM: Record<keyof Tr, Array<[string, string]>> = {
-  vi: [["drum in the brochure only, not in the catalogue list", "kiểu trống chỉ có trong tài liệu, không có trong danh mục"], ["selector grade", "cấp bộ chọn"], ["tap code", "mã nấc"], ["cage B above 5 positions", "lồng B trên 5 nấc"], ["positions", "nấc"], ["earth >", "với đất >"]],
-  es: [["drum in the brochure only, not in the catalogue list", "tambor que solo figura en el folleto, no en la lista"], ["selector grade", "clase del selector"], ["tap code", "código de tomas"], ["cage B above 5 positions", "jaula B con más de 5 posiciones"], ["positions", "posiciones"], ["earth >", "a tierra >"]],
-  tr: [["drum in the brochure only, not in the catalogue list", "yalnızca broşürde olan, listede olmayan tambur tipi"], ["selector grade", "seçici sınıfı"], ["tap code", "kademe kodu"], ["cage B above 5 positions", "5 konumdan fazla B kafes"], ["positions", "konum"], ["earth >", "toprağa karşı >"]],
-  id: [["drum in the brochure only, not in the catalogue list", "drum yang hanya ada di brosur, tidak ada di daftar"], ["selector grade", "kelas selektor"], ["tap code", "kode tap"], ["cage B above 5 positions", "sangkar B di atas 5 posisi"], ["positions", "posisi"], ["earth >", "ke tanah >"]],
+  vi: [["uncommon drum type", "kiểu trống ít gặp"], ["selector grade", "cấp bộ chọn"], ["tap code", "mã nấc"], ["cage B above 5 positions", "lồng B trên 5 nấc"], ["positions", "nấc"], ["earth >", "với đất >"]],
+  es: [["uncommon drum type", "tipo de tambor poco común"], ["selector grade", "clase del selector"], ["tap code", "código de tomas"], ["cage B above 5 positions", "jaula B con más de 5 posiciones"], ["positions", "posiciones"], ["earth >", "a tierra >"]],
+  tr: [["uncommon drum type", "az görülen tambur tipi"], ["selector grade", "seçici sınıfı"], ["tap code", "kademe kodu"], ["cage B above 5 positions", "5 konumdan fazla B kafes"], ["positions", "konum"], ["earth >", "toprağa karşı >"]],
+  id: [["uncommon drum type", "tipe drum yang jarang"], ["selector grade", "kelas selektor"], ["tap code", "kode tap"], ["cage B above 5 positions", "sangkar B di atas 5 posisi"], ["positions", "posisi"], ["earth >", "ke tanah >"]],
 };
 
 const RULES: Rule[] = [

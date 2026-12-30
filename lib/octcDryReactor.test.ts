@@ -114,7 +114,7 @@ describe("F2 WSG covers its positions and listed romans only", () => {
     expect(models({ umKv: 12, throughCurrentA: 100, positions: 7, octcSeries: "II" }).some((x) => x.startsWith("WSG"))).toBe(false);
     const drum = run({ umKv: 12, throughCurrentA: 100, positions: 7, octcSeries: "II", preferStructure: "drum" });
     expect(drum.results[0]?.model).toBe("WSGII-400Y/12-5x7C");
-    expect(drum.results[0]?.cautionsZh.join()).toMatch(/只有 C 型.*清单未列/);
+    expect(drum.results[0]?.cautionsZh.join()).toMatch(/只有 C 型.*少见的鼓式规格/);
   });
 
   it("no WSGVII / WSGVIII and no 12x12 hint", () => {

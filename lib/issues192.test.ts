@@ -178,7 +178,7 @@ describe("#198: CMD 2400 A at the end of its curve", () => {
 
 describe("#171: drums the brochure draws", () => {
   const drum = { octc: true, structure: "drum" };
-  const unlisted = /样本有、型号清单未列/;
+  const unlisted = /少见的鼓式规格/;
   // The duty as reported, the type, then the one change that must fail and why.
   it.each([
     [{ phases: "II", conn: "D", series: "V", contact: "8x7A", iu: 2000, um: 126 }, "WLGV-2000/126-8x7A", { iu: 2001 }, "WLG V 8x7A 在 126 kV 最大 2000 A，需要 2001 A"],

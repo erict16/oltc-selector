@@ -82,7 +82,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "核对短路耐受：把流过开关的短路电流告诉 AI 选型插件，不够会另选型号。",
           "选型说明不再过期：AI 选型插件每次读最新说明，旧版插件会提醒更新一次。",
           "两版样本不一致会提醒：中英文样本上限不同时，型号照给，并写明要向厂家确认哪一项，涉及 VCM、CZ、SHZV 和鼓式无载开关。",
-          "指定鼓式时可选更多型号：样本有、清单没有的也会给出，并提醒向厂家确认。",
+          "鼓式无载型号更全：少见的规格现在也能选出，并会提醒先问厂家。",
           "特殊工况会提醒：招标行写了电炉、整流、低温或酯类油时，AI 选型插件会说明要补什么；电炉变可按实际最大电流选。",
         ] },
         { kind: "fix", items: [
@@ -767,7 +767,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Short circuit — Give the AI plugin the current through the switch to check it.",
           "Always current — The AI plugin reads the latest guide; old copies are flagged.",
           "Data books that disagree — where the Chinese and English limits differ, the type stays and the note names what to confirm with the factory (CM2, CZ, SHZV, drum types).",
-          "More drum types — brochure-only ones are offered too, with a factory check.",
+          "More drum types — less common ones now appear, with a note to ask the maker.",
           "Special duties — if a tender line names a furnace, rectifier, cold site or ester oil, the AI plugin says what to add; a furnace can be sized on its real maximum current.",
         ] },
         { kind: "fix", items: [
@@ -1456,7 +1456,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Ngắn mạch — Cho plugin AI dòng ngắn mạch qua bộ chuyển nấc để kiểm tra.",
           "Hướng dẫn luôn mới — Plugin AI đọc bản mới nhất, bản cũ được nhắc một lần.",
           "Hai bản tài liệu khác nhau — khi giới hạn bản tiếng Trung và tiếng Anh khác nhau, mã vẫn được đưa ra kèm mục cần hỏi nhà máy (CM2, CZ, SHZV, kiểu trống).",
-          "Thêm mã kiểu trống — gồm cả mã chỉ có trong tài liệu, cần hỏi nhà máy.",
+          "Thêm mã kiểu trống — nay có cả loại ít gặp, kèm lời nhắc hỏi nhà máy.",
           "Chế độ đặc biệt — nếu dòng mời thầu ghi lò điện, chỉnh lưu, nơi lạnh hoặc dầu ester, plugin AI nói cần bổ sung gì; máy lò điện có thể chọn theo dòng lớn nhất thực tế.",
         ] },
         { kind: "fix", items: [
@@ -2143,7 +2143,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Cortocircuito — El complemento de IA verifica la corriente por el cambiador.",
           "Guía al día — El complemento de IA lee la última; avisa si el suyo es viejo.",
           "Catálogos que no coinciden — si los límites en chino y en inglés difieren, el modelo se mantiene y la nota dice qué confirmar con fábrica (CM2, CZ, SHZV, tambor).",
-          "Más tipos de tambor — incluye los que solo da el folleto, a confirmar.",
+          "Más tipos de tambor — también los poco comunes, con aviso de consultar.",
           "Servicios especiales — si la línea cita horno, rectificador, frío o aceite éster, el complemento de IA dice qué añadir; un horno puede elegirse por su corriente máxima real.",
         ] },
         { kind: "fix", items: [
@@ -2832,7 +2832,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Kısa devre — Yapay zekâ eklentisi anahtardan geçen akımı denetler.",
           "Güncel yönergeler — Eklenti hep son sürümü okur, eski kopyayı bildirir.",
           "Kataloglar farklıysa uyarı — Çince ve İngilizce sınırlar ayrıldığında model yine verilir, not fabrikaya neyin sorulacağını söyler (CM2, CZ, SHZV, tambur).",
-          "Daha çok tambur tipi — yalnız broşürdekiler de sunulur, fabrikaya sorulur.",
+          "Daha çok tambur tipi — az görülenler de çıkar, fabrikaya sorma notuyla.",
           "Özel çalışma koşulları — ihale satırında ocak, redresör, soğuk yer veya ester yağı geçerse YZ eklentisi neyin ekleneceğini söyler; ocak trafosu gerçek azami akımla seçilebilir.",
         ] },
         { kind: "fix", items: [
@@ -3519,7 +3519,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Hubung singkat — Plugin AI memeriksa arus yang melewati sakelar.",
           "Panduan selalu baru — Plugin AI membaca versi terakhir, salinan lama ditandai.",
           "Katalog yang berbeda — bila batas edisi Mandarin dan Inggris berbeda, tipe tetap diberikan dan catatan menyebut apa yang perlu ditanyakan ke pabrik (CM2, CZ, SHZV, drum).",
-          "Lebih banyak tipe drum — yang hanya ada di brosur juga muncul, perlu cek.",
+          "Lebih banyak tipe drum — yang jarang pun muncul, dengan saran tanya pabrik.",
           "Kondisi khusus — bila baris tender menyebut tungku, penyearah, lokasi dingin, atau minyak ester, plugin AI menyebut data yang perlu ditambah; tungku dapat dipilih dari arus maksimumnya.",
         ] },
         { kind: "fix", items: [

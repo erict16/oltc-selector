@@ -68,7 +68,7 @@ export function factoryReview(s: SeriesDef, u: Unit, d: Duty = {}): [string, str
     out.push(["cage B above 5 positions", "B 笼超过 5 档"]);
   // A brochure row alone does not prove the drum is made (#171).
   if (s.structure === "drum" && u.type && drumUnlisted(u.type))
-    out.push(["drum in the brochure only, not in the catalogue list", "样本有、型号清单未列的鼓式规格"]);
+    out.push(["uncommon drum type", "少见的鼓式规格"]);
   // Drum ratings hold for 3 s in the English book, for 2 s in the Chinese one.
   if (s.structure === "drum" && d.shortKa) {
     const t = d.shortS ?? 3;
