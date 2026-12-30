@@ -27,7 +27,7 @@
   - An impedance on an autotransformer's link, a value written twice and a link too long to read are named on the page.
   - Current, time and peak are reviewed one by one: what the maker stated, what was estimated, what was not checked. The load shown is the one nearer its limit.
   - No step voltage or step capacity in 计算过程 off circuit. 改一项就能选 reads 调整后可选 when the contacts change too.
-- The result says which wiring and how many phases: IV reads 线性调, III 三相, 3×I 3 台单相; the automatic wiring in the form says it too.
+- Off circuit, the wiring code says what it means on the result: IV reads 线性调 (it read 接线方式); the automatic wiring in the form says it too. Under the phases of every type stands 三相 or 3 台单相 instead of 相数.
 - No step voltage or step capacity off circuit: such a switch moves with the transformer dead and no brochure rates one. Its second load is the short circuit.
 - From a run of 35 duties by a second tester:
   - A link with a value that cannot be read (−63 MVA, `abc`) no longer falls back to the default in silence: the card names it, and a value a type needs is asked for. Two values that contradict each other (delta with a neutral-point switch): nothing of the link is used, and the card names both. A reload keeps the note.

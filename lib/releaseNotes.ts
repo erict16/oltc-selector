@@ -85,7 +85,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "电炉变和酯类油：告诉 AI 选型插件后，电炉变的级电压和级容量按 80% 核对，酯类油变压器只选真空开关，并说明要向厂家确认什么。",
         ] },
         { kind: "imp", items: [
-          "代号写明含义：选型结果直接写出线性调、三相、3 台单相等含义。",
+          "无载接线方式写明含义：型号里的 IV，在结果上直接注明是线性调。",
         ] },
         { kind: "fix", items: [
           "数据有误会指明：雷电和工频填反、a1 大于 a、电流小得不合理，或链接里的数据读不出时，会写明要核对哪一项。",
@@ -756,7 +756,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Furnace and ester duty — tell the AI plugin: a furnace is checked at 80 % of step voltage and capacity, and ester-filled units get vacuum types only.",
         ] },
         { kind: "imp", items: [
-          "Codes explained — the result says linear, three-phase or 3 single-phase.",
+          "Off-circuit wiring explained — the result says that IV means linear.",
         ] },
         { kind: "fix", items: [
           "Doubtful data named — LI and AC swapped, a1 above a, a current far too small or an unreadable value in a link: you are told which one to check.",
@@ -1431,7 +1431,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Lò điện và dầu este — báo cho plugin AI: lò điện được kiểm tra ở 80 % điện áp cấp và công suất cấp, máy dùng dầu este chỉ chọn loại chân không.",
         ] },
         { kind: "imp", items: [
-          "Giải thích ký hiệu — kết quả ghi rõ tuyến tính, ba pha hay 3 bộ một pha.",
+          "Sơ đồ không điện dễ hiểu — kết quả ghi rõ IV là tuyến tính.",
         ] },
         { kind: "fix", items: [
           "Nêu rõ dữ liệu đáng ngờ — LI và AC bị đảo, a1 lớn hơn a, dòng quá nhỏ hoặc trị số trong liên kết không đọc được: trang chỉ rõ mục cần kiểm tra.",
@@ -2104,7 +2104,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Hornos y éster — indíquelo al complemento de IA: el horno se verifica al 80 % de tensión y potencia de escalón, y con éster solo se eligen tipos de vacío.",
         ] },
         { kind: "imp", items: [
-          "Códigos explicados — el resultado dice lineal, trifásico o 3 monofásicos.",
+          "Conexión sin tensión explicada — el resultado indica que IV es lineal.",
         ] },
         { kind: "fix", items: [
           "Datos dudosos señalados — LI y AC invertidos, a1 mayor que a, corriente demasiado baja o un valor ilegible en un enlace: se indica cuál revisar.",
@@ -2779,7 +2779,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Ocak ve ester — AI eklentisine söyleyin: ocakta kademe gerilimi ve gücü % 80 üzerinden denetlenir, esterli trafoda yalnız vakumlu tipler seçilir.",
         ] },
         { kind: "imp", items: [
-          "Kodların anlamı — sonuçta doğrusal, üç fazlı veya 3 adet tek fazlı yazar.",
+          "Yüksüz bağlantının anlamı — sonuçta IV için doğrusal yazar.",
         ] },
         { kind: "fix", items: [
           "Şüpheli veri belirtilir — LI ile AC yer değişmişse, a1 a’dan büyükse, akım çok küçükse veya bağlantıdaki değer okunamazsa hangisine bakılacağı yazılır.",
@@ -3452,7 +3452,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Tungku dan ester — beri tahu plugin AI: tungku diperiksa pada 80 % tegangan dan kapasitas step, dan trafo berisi ester hanya mendapat tipe vakum.",
         ] },
         { kind: "imp", items: [
-          "Arti kode — hasil menyebut linear, tiga fasa, atau 3 unit satu fasa.",
+          "Arti sambungan tanpa beban — hasil menyebut IV sebagai linear.",
         ] },
         { kind: "fix", items: [
           "Data meragukan ditunjukkan — LI dan AC tertukar, a1 lebih besar dari a, arus terlalu kecil, atau nilai tautan tak terbaca: disebutkan mana yang perlu dicek.",
