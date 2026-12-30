@@ -51,3 +51,21 @@ describe("autotransformer with no switch position", () => {
     expect(pick(`${LINE} 中性点调压`).cautions.some((c) => OPEN.test(c))).toBe(false);
   });
 });
+
+describe("Chinese units (2026-12-31)", () => {
+  const END = "110±8×1.25%/10.5";
+  it.each([
+    [`63兆伏安 ${END}kV YNd11`, 63], [`63000千伏安 ${END}千伏 YNd11`, 63], [`6.3万千伏安 ${END}kV YNd11`, 63], [`24万kVA ${END}kV YNd11`, 240],
+  ])("%s", (line, mva) => {
+    const t = parseTenderLine(line);
+    expect(t?.mva).toBe(mva);
+    expect(t?.voltagesKv).toEqual([110, 10.5]);
+  });
+});
+
+it("a refusal in Chinese uses the names of the page", () => {
+  const no = (lang: "zh" | "en") => (runSelect({ mva: 180, kv: 35, pm: 8, step_pct: 2.5, earth_um: 170, lang }) as unknown as { errors: string[] }).errors.join(" ");
+  expect(no("zh")).toMatch(/CHVTI-3600/);
+  expect(no("zh")).not.toMatch(/SHZVG/);
+  expect(no("en")).toMatch(/SHZVGI-3600/);
+});

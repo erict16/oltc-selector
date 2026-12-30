@@ -10,6 +10,8 @@
   - Figures of the wrong size give 订货数据要核对 and no margin badge: a rated voltage above 1200 kV, a step below 0.2 %, a safety factor above 5, a current above 10,000 A.
 - Order lines in the plugins, from a test of the DeepSeek Harness plugin:
   - A Chinese full stop between digits is a decimal point here too. `63。5MVA` was read as 5 MVA and took a 350 A type for 370 A.
+  - 兆伏安, 千伏安, 千伏 and 万 (`24万kVA` is 240 MVA) are read. Such a line was refused.
+  - A refusal in Chinese names types as the page does (CHVT, not SHZVG).
   - 单相变压器组 120MVA, 三相组总容量 120MVA and 三台单相组成 120MVA are the bank's total, as "120 MVA bank" was already. They were sized as one unit, on three times the current. Unless the line says 单台 or 3 × 40 MVA, a caution names both figures to check.
   - An autotransformer whose line does not say where the switch sits gets a caution that the position was taken as the MV end of the series winding.
   - The DeepSeek Harness plugin has `selection_guide`, as the MCP has.

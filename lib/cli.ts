@@ -2137,7 +2137,8 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
       ? assumptionsFromArgs(args, primary?.seriesCode).map((a) => (en ? assumptionEn(a) : a))
       : [],
     // Same lines as the text output: Chinese then English, or English alone.
-    errors: [...(en ? out.errorsEn : [...out.errorsZh, ...out.errorsEn]), ...(hint ? [hint] : [])],
+    // The names follow the answer's, as on the page: a Chinese refusal said SHZVG.
+    errors: [...(en ? out.errorsEn : [...out.errorsZh, ...out.errorsEn]), ...(hint ? [hint] : [])].map(nn),
   };
   return JSON.stringify(payload, null, 2) + "\n";
 }

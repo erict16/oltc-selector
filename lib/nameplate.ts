@@ -191,6 +191,12 @@ export function normalizeTenderText(raw: string): string {
       // 2026-12-31 plugin test: with a Chinese keyboard on, "63。5MVA" read 5 MVA
       // and gave a switch far too small. Between two digits 。 is the decimal point.
       .replace(/(?<=\d)[。｡](?=\d)/g, ".")
+      // 2026-12-31: "63兆伏安", "63000千伏安" and "24万千伏安" were refused; so was
+      // "24万kVA". 万 is ten thousand, so 24万 kVA is 240 MVA.
+      .replace(/(\d+(?:\.\d+)?)\s*万\s*(?:千伏安|kVA)/gi, (_m: string, n: string) => `${Number((Number(n) * 10).toFixed(4))}MVA`)
+      .replace(/兆伏安/g, "MVA")
+      .replace(/千伏安/g, "kVA")
+      .replace(/千伏/g, "kV")
       // "110+8x1.25%-8x1.25%" is ±8×1.25 %; uneven counts become +a/−b.
       .replace(
         /\+\s*(\d{1,2})\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*%\s*[-−–]\s*(\d{1,2})\s*[x×*]\s*\2\s*%/g,
