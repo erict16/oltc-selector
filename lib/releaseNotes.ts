@@ -75,27 +75,27 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.4",
       date: "2026-12",
-      title: "按样本重新核对无载开关选型和各型号上限",
+      title: "修正无载开关选型，AI 选型插件新增短路核对和特殊工况提醒",
       groups: [
         { kind: "new", items: [
-          "特殊工况提醒：遇到电炉、整流、低温或酯类油时，会说明还要补什么资料。",
+          "AI 选型插件提醒特殊工况：电炉、整流、低温或酯类油，会说明还要补什么资料。",
+          "能核对短路电流：告诉 AI 选型插件短路电流，它会核对开关能否承受，不够就另选。",
         ] },
         { kind: "imp", items: [
           "鼓式无载型号更全：少见的规格现在也能选出，并会提醒先和用户确认。",
-          "AI 选型插件核对短路：给出短路电流后，会核对开关能否承受，不够就另选。",
         ] },
         { kind: "fix", items: [
-          "无载选型按样本核对：相数、接线、笼径和引线都会按你的要求给出；没有合适的型号时，会说明卡在哪一项。",
-          "上限按样本更正：CV、SV 的级电压和部分型号的耐压、电流上限比以前低；刚好用满时，会给出刚好够用的型号。",
+          "修正无载开关选型：相数、接线、笼径和引线都会按你的要求给出；没有合适的型号时，会说明卡在哪一项。",
+          "调低偏高的上限：CV、SV 的级电压和部分型号的耐压、电流上限已按样本改低；刚好用满时，会给出刚好够用的型号。",
           "来回切换不丢参数：有载、无载切换后，填过的耐压、等级和安全系数都还在。",
-          "DSH 里换用能带回：发回对话后，AI 助手读到的就是换用的型号；从这一版起，更新插件时面板也照常可用。",
+          "换用的型号能发回对话：在 DSH 里换型号后发回，AI 助手会按新型号回答；从这一版起，更新插件时面板也照常可用。",
         ] },
       ],
     },
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "新增两个动态主题；大量选型问题修复优化；用 affectUI 重写了网页界面，并提升了用户交互体验",
+      title: "新增浅海、深海主题，重做网页界面，修正多处选型问题",
       groups: [
         { kind: "new", items: [
           "浅海、深海主题：鲨鱼、水母和潜水员在页面背后慢慢游动，右上角可切换。",
@@ -106,9 +106,9 @@ export const RELEASES: Record<Lang, Release[]> = {
           "AI 助手会讲理由：先给型号和理由，再说明哪些是假定、还缺哪些资料；读订货规范时，只采用打了勾的数值。",
         ] },
         { kind: "fix", items: [
-          "上限按样本更正：SV、HWDK、CZ 的上限比以前低；只填一项耐压时，自动选的电压等级也不会因此降低。",
-          "无载接线按样本更正：Y-D 和串并联是 2 个工作位置，WSG 用样本上的触头代号。",
-          "单相、干式按常规配：每台单相变压器配一只开关，干式默认用线性调。",
+          "调低偏高的上限：SV、HWDK、CZ 的上限已按样本改低；只填一项耐压时，自动选的电压等级也不会因此降低。",
+          "修正无载接线：Y-D 和串并联按 2 个工作位置选，WSG 的触头代号也已改对。",
+          "调整单相和干式默认值：每台单相变压器配一只开关，干式默认用线性调。",
           "网页和 AI 型号一致：没给级电压时两边也相同，DSH 里能正常选型。",
         ] },
       ],
@@ -726,14 +726,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.4",
       date: "2026-12",
-      title: "Off-circuit selection and type limits rechecked against the brochures",
+      title: "Off-circuit selection corrected; AI plugin adds short-circuit and special-duty checks",
       groups: [
         { kind: "new", items: [
           "Special duties — the AI plugin asks for more on furnaces, cold or esters.",
+          "Short circuit in the AI plugin — give the current and it checks the switch.",
         ] },
         { kind: "imp", items: [
           "More drum types — less common ones appear, with a note to ask the customer.",
-          "Short circuit in the AI plugin — give the current and it checks the switch.",
         ] },
         { kind: "fix", items: [
           "Off-circuit types match the brochure — phases, wiring, cage and drum leads follow what you ask; if no type fits, you are told what stops it.",
@@ -746,7 +746,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Two animated themes; many selection fixes and improvements; the web page rebuilt with affectUI and smoother to use",
+      title: "Two sea themes, a rebuilt page, and many selection fixes",
       groups: [
         { kind: "new", items: [
           "Shallow and deep sea themes — sharks, jellyfish and a diver made of characters swim behind the page. Pick one from the theme menu at top right.",
@@ -1381,14 +1381,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.4",
       date: "2026-12",
-      title: "Rà lại việc chọn loại không điện và giới hạn các kiểu theo tài liệu",
+      title: "Sửa việc chọn loại không điện; plugin AI thêm kiểm tra ngắn mạch và chế độ đặc biệt",
       groups: [
         { kind: "new", items: [
-          "Chế độ đặc biệt — lò điện, chỉnh lưu, dầu ester: báo cần thêm gì.",
+          "Chế độ đặc biệt — plugin AI báo cần thêm gì cho lò điện hoặc dầu ester.",
+          "Ngắn mạch trong plugin AI — đưa dòng ngắn mạch để kiểm tra bộ chuyển nấc.",
         ] },
         { kind: "imp", items: [
           "Thêm mã kiểu trống — nay có cả loại ít gặp, kèm lời nhắc hỏi khách hàng.",
-          "Ngắn mạch trong plugin AI — đưa dòng ngắn mạch để kiểm tra bộ chuyển nấc.",
         ] },
         { kind: "fix", items: [
           "Loại không điện theo tài liệu — số pha, sơ đồ, cỡ lồng và đầu dây theo đúng yêu cầu của bạn; không có mã phù hợp thì nêu rõ vướng ở đâu.",
@@ -1401,7 +1401,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Hai giao diện động; nhiều sửa lỗi và cải tiến khi chọn kiểu; trang web viết lại bằng affectUI, dễ dùng hơn",
+      title: "Hai giao diện biển, trang web làm lại và nhiều sửa lỗi khi chọn kiểu",
       groups: [
         { kind: "new", items: [
           "Giao diện biển nông và biển sâu — cá mập, sứa và thợ lặn bằng ký tự bơi sau trang. Chọn trong mục giao diện ở góc trên bên phải.",
@@ -2034,14 +2034,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.4",
       date: "2026-12",
-      title: "Selección sin tensión y límites de los tipos revisados con los catálogos",
+      title: "Selección sin tensión corregida; el complemento de IA revisa cortocircuito y servicios especiales",
       groups: [
         { kind: "new", items: [
           "Servicios especiales — con horno, rectificador, frío o aceite éster, el complemento de IA dice qué datos añadir.",
+          "Cortocircuito en el complemento de IA — verifica la corriente que indique.",
         ] },
         { kind: "imp", items: [
           "Más tipos de tambor — también los raros, con aviso de consultar al cliente.",
-          "Cortocircuito en el complemento de IA — verifica la corriente que indique.",
         ] },
         { kind: "fix", items: [
           "Tipos sin tensión según catálogo — fases, conexión, jaula y salidas siguen lo que usted pide; si no hay tipo, se indica qué lo impide.",
@@ -2054,7 +2054,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Dos temas animados; muchas correcciones y mejoras en la selección; página rehecha con affectUI y más cómoda de usar",
+      title: "Dos temas marinos, página rehecha y muchas correcciones en la selección",
       groups: [
         { kind: "new", items: [
           "Temas mar somero y mar profundo — tiburones, medusas y un buzo hechos de letras nadan tras la página. Se eligen arriba a la derecha.",
@@ -2689,14 +2689,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.4",
       date: "2026-12",
-      title: "Yüksüz tip seçimi ve tip sınırları kataloglara göre yeniden denetlendi",
+      title: "Yüksüz tip seçimi düzeltildi; AI eklentisine kısa devre ve özel koşul denetimi eklendi",
       groups: [
         { kind: "new", items: [
           "Özel çalışma koşulları — ocak, redresör, soğuk yer veya ester yağında AI eklentisi hangi verinin ekleneceğini söyler.",
+          "AI eklentisinde kısa devre — verdiğiniz akıma göre anahtarı denetler.",
         ] },
         { kind: "imp", items: [
           "Daha çok tambur tipi — az görülenler de çıkar, müşteriye sorma notuyla.",
-          "AI eklentisinde kısa devre — verdiğiniz akıma göre anahtarı denetler.",
         ] },
         { kind: "fix", items: [
           "Yüksüz tipler kataloğa göre — faz, bağlantı, kafes ve uçlar istediğinize uyar; uygun tip yoksa neyin engellediği yazılır.",
@@ -2709,7 +2709,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "İki hareketli tema; tip seçiminde çok sayıda düzeltme ve iyileştirme; affectUI ile yeniden yazılan, daha rahat kullanılan sayfa",
+      title: "İki deniz teması, yenilenen sayfa ve tip seçiminde birçok düzeltme",
       groups: [
         { kind: "new", items: [
           "Sığ ve derin deniz temaları — harflerden köpekbalıkları, denizanaları ve bir dalgıç sayfanın arkasında yüzer. Sağ üstten seçin.",
@@ -3342,14 +3342,14 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.4",
       date: "2026-12",
-      title: "Pemilihan tanpa beban dan batas tiap tipe diperiksa ulang dengan brosur",
+      title: "Pemilihan tanpa beban dikoreksi; plugin AI kini memeriksa hubung singkat dan kondisi khusus",
       groups: [
         { kind: "new", items: [
           "Kondisi khusus — untuk tungku, penyearah, lokasi dingin, atau minyak ester, plugin AI menyebut data yang perlu ditambah.",
+          "Hubung singkat di plugin AI — beri arusnya, dan sakelar akan diperiksa.",
         ] },
         { kind: "imp", items: [
           "Lebih banyak tipe drum — yang jarang pun muncul, dengan saran tanya pelanggan.",
-          "Hubung singkat di plugin AI — beri arusnya, dan sakelar akan diperiksa.",
         ] },
         { kind: "fix", items: [
           "Tipe tanpa beban sesuai brosur — fasa, sambungan, sangkar, dan susunan kabel mengikuti permintaan Anda; bila tidak ada, penyebabnya disebutkan.",
@@ -3362,7 +3362,7 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.3",
       date: "2026-12",
-      title: "Dua tema bergerak; banyak perbaikan pemilihan tipe; halaman web ditulis ulang dengan affectUI dan lebih nyaman dipakai",
+      title: "Dua tema laut, halaman yang dibuat ulang, dan banyak perbaikan pemilihan",
       groups: [
         { kind: "new", items: [
           "Tema laut dangkal dan laut dalam — hiu, ubur-ubur, dan penyelam dari huruf berenang di balik halaman. Pilih di kanan atas.",
