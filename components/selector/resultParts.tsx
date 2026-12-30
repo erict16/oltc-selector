@@ -451,7 +451,7 @@ export function ModelSpec({
     const table = size ? internalInsulation(r.seriesId, size) : fixedInternalInsulation(r.seriesId, r.umKv, conn, pitch);
     return table && table.a_li > 0 && table.a_pf > 0 ? { li: table.a_li, pf: table.a_pf } : null;
   })();
-  const items: Array<{ key: string; label?: string; value: string }> = [];
+  const items: Array<{ key: string; value: string }> = [];
   if (!hideRatings && r.maxStepVoltageV != null) {
     items.push({ key: "specUst", value: `${r.maxStepVoltageV}${nb}V` });
   }
@@ -470,10 +470,9 @@ export function ModelSpec({
       { key: "specAcrossPf", value: `${across.pf}${nb}kV` },
     );
   }
-  // Interrupter and construction are under the type already; a cage adds its diameter, named
-  // with the letter that stands for it in the type (6x5A). The value stays a bare figure like its neighbours.
+  // Interrupter and construction are under the type already; a cage adds its diameter.
   const mm = cage && size ? CAGE_MM[size] : undefined;
-  if (mm) items.push({ key: "cageDiameter", label: t(lang, "cageDiameter", { size: size! }), value: `Ø${mm}${nb}mm` });
+  if (mm) items.push({ key: "cageDiameter", value: `Ø${mm}${nb}mm` });
   items.push({
     key: "mounting",
     value: t(lang, mountLabelKey(mount)),
@@ -502,7 +501,7 @@ export function ModelSpec({
       {items.map((item) => (
         <div key={item.key} className="min-w-0">
           <dt className="text-[0.75rem] leading-snug break-words text-[var(--color-muted)]">
-            {item.label ?? t(lang, item.key)}
+            {t(lang, item.key)}
           </dt>
           <dd
             className="text-[0.875rem] leading-snug tabular-nums text-[var(--color-ink)]"
