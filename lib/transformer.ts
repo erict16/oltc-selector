@@ -882,3 +882,13 @@ export function autoStepNote(
     en: `Autotransformer step voltage is ${Math.round(est)} V at the rated tap; this model is limited to ${v} V at the highest-voltage step.`,
   };
 }
+
+/** The duty's cautions beside a type. When the class assumed for the neutral has no type and a higher one
+ *  was taken, the line names the class of the type: two classes side by side contradicted each other. */
+export function dutyCautions(duty: DutyBasis, umKv?: number | null): { zh: string[]; en: string[] } {
+  if (!duty.umAssumed || !umKv || umKv <= duty.umKv + 0.1) return { zh: duty.cautionsZh, en: duty.cautionsEn };
+  return {
+    zh: duty.cautionsZh.map((c) => c.startsWith("未填中性点绝缘强度") ? `未填中性点绝缘强度，自动按开关设备电压 ${umKv} kV 填入。` : c),
+    en: duty.cautionsEn.map((c) => c.startsWith("Neutral insulation to earth not specified") ? `Neutral insulation to earth not specified; Um ${umKv} kV selected automatically.` : c),
+  };
+}

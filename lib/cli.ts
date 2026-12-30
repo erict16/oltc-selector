@@ -11,6 +11,7 @@ import {
   conflictingDuty,
   conflictNote,
   deriveDuty,
+  dutyCautions,
   umChoices,
   type DutyBasis,
   type RegulatedSide,
@@ -1876,7 +1877,7 @@ export function formatCliText(input: SelectInput, args?: CliArgs): string {
   const note = en ? "Note: " : "注意：";
   if (duty?.ok) lines.push(en ? `Basis: ${basisLineEn(duty)}` : `依据：${basisLineZh(duty)}`);
   for (const c of en ? primary.cautionsEn : primary.cautionsZh) lines.push(`${note}${nn(c)}`);
-  for (const c of (en ? duty?.cautionsEn : duty?.cautionsZh) ?? []) lines.push(`${note}${nn(c)}`);
+  for (const c of duty ? dutyCautions(duty, primary.umKv)[en ? "en" : "zh"] : []) lines.push(`${note}${nn(c)}`);
   for (const c of cliNotes(args, input, primary.umKv, en, [...primary.cautionsEn, ...primary.cautionsZh])) {
     lines.push(`${note}${c}`);
   }
@@ -1971,8 +1972,8 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
     alts: alts.map((r) => nm(r.model)),
     ...altCautions(alts, primary, en, nm, nn),
     cautions: (en
-      ? [...(primary?.cautionsEn ?? []), ...(dutyJ?.cautionsEn ?? []), ...(stepNote ? [stepNote.en] : []), ...cliNotes(args, input, primary?.umKv ?? null, true, primary?.cautionsEn)]
-      : [...(primary?.cautionsZh ?? []), ...(dutyJ?.cautionsZh ?? []), ...(stepNote ? [stepNote.zh] : []), ...cliNotes(args, input, primary?.umKv ?? null, false, primary?.cautionsZh)]
+      ? [...(primary?.cautionsEn ?? []), ...(dutyJ ? dutyCautions(dutyJ, primary?.umKv).en : []), ...(stepNote ? [stepNote.en] : []), ...cliNotes(args, input, primary?.umKv ?? null, true, primary?.cautionsEn)]
+      : [...(primary?.cautionsZh ?? []), ...(dutyJ ? dutyCautions(dutyJ, primary?.umKv).zh : []), ...(stepNote ? [stepNote.zh] : []), ...cliNotes(args, input, primary?.umKv ?? null, false, primary?.cautionsZh)]
     ).map(nn),
     // What the engine was asked, as numbers: no prose to parse.
     resolved: {

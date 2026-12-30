@@ -16,10 +16,10 @@ import {
   selectOltc,
 } from "@/lib/engine";
 import { formSelectInput, formSpec, isOctc, liveInput, refusalKey, supportsSelectorGrade, type FormState } from "@/lib/formState";
-import { formatDataWarnings } from "@/lib/inputSanity";
+import { formatDataWarnings, IMPOSSIBLE } from "@/lib/inputSanity";
 import { t, type Lang } from "@/lib/i18n";
 import { localizeNote, notesFor } from "@/lib/noteI18n";
-import { autoStepNote, deriveDuty, type DutyBasis } from "@/lib/transformer";
+import { autoStepNote, deriveDuty, dutyCautions, type DutyBasis } from "@/lib/transformer";
 import type { ModelResult, SelectInput, SelectOutput } from "@/lib/types";
 
 /** Stands in for the duty when the sizing itself threw. */
@@ -172,7 +172,12 @@ function selectionFor(
   const unresolved = rows.filter(r => r.state === "unverified" || r.state === "fail");
   // Without a step voltage neither it nor the kVA is checked: no 裕度充足 (#172).
   const noStep = !!primary && !isOctc(form) && !(pickedStepV > 0);
-  const checkPrompt = review?.status === "outside" ? tx.fail
+  const sanityWarnings = safe(() => checkFormSanity(form, duty), []);
+  const dataNotes = (all: typeof sanityWarnings) => notesFor(lang, formatDataWarnings(all, "zh"), formatDataWarnings(all, "en"));
+  // Figures that cannot be true: the type rests on them, so it is not shown as having margin.
+  const impossible = sanityWarnings.filter((w) => IMPOSSIBLE.has(w.code));
+  const checkPrompt = impossible.length ? t(lang, "checkData")
+    : review?.status === "outside" ? tx.fail
     : noStep ? t(lang, "needMore")
     : unresolved.length || review?.ratingUnverified || review?.regulationUnverified
       ? [...new Set([...(review?.regulationUnverified ? [t(lang, "regulation")] : []), ...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...unresolved.map(r => r.id)])].join("/") + " " + tx.unverified
@@ -181,7 +186,7 @@ function selectionFor(
   const loose = !!primary && !checkPrompt && !prompt && hasMargin(primary);
   // An earth class still to confirm holds for every type alike and the card says so: the row keeps its margin.
   const roomy = new Set(alts.filter(r => {
-    if (noStep || !hasMargin(r)) return false;
+    if (noStep || impossible.length || !hasMargin(r)) return false;
     const alt = reviewModel(r);
     return alt && alt.status !== "outside" && !alt.ratingUnverified && !alt.regulationUnverified && !alt.insulation.some(x => x.state === "unverified");
   }).map(r => r.model));
@@ -192,7 +197,6 @@ function selectionFor(
       : null;
   const ustV = duty.ok && duty.stepV != null && duty.stepV > 0 ? duty.stepV : null;
   const ruleDuty = form.earthUm > 0 ? safe(() => deriveDuty({ ...formSpec(form), earthUmKv: undefined }), NO_DUTY) : duty;
-  const sanityWarnings = safe(() => checkFormSanity(form, duty), []);
 
   // Picking a grade drops the compound types: compare with the type Auto gives.
   const graded = supportsSelectorGrade(form) && (form.input.selectorSize ?? "auto") !== "auto" &&
@@ -205,7 +209,7 @@ function selectionFor(
   const cautions = (
     primary
       ? [
-          ...formatDataWarnings(sanityWarnings, lang),
+          ...dataNotes(sanityWarnings),
           ...(ignored.length ? [ignored.join(" / ") + " · " + tx.excluded] : []),
           ...replacedNotes(lang, form, primary, ungraded),
           ...autoFilledNotes(lang, form, primary, rows, duty),
@@ -224,7 +228,7 @@ function selectionFor(
               ]
             : []),
           ...notesFor(lang, primary.cautionsZh, primary.cautionsEn),
-          ...(duty.ok ? notesFor(lang, duty.cautionsZh, duty.cautionsEn) : []),
+          ...(duty.ok ? ((c) => notesFor(lang, c.zh, c.en))(dutyCautions(duty, primary.umKv)) : []),
           ...((n) => (n ? notesFor(lang, [n.zh], [n.en]) : []))(
             pickedDutyA != null ? safe(() => autoStepNote(duty, primary, pickedDutyA), null) : null,
           ),
@@ -234,10 +238,14 @@ function selectionFor(
     .map((c) => displayNote(c, naming))
     .filter((c, i, all) => all.indexOf(c) === i);
 
-  const emptyKey = calcFailed ? "calcFailed" : refusal ?? "noMatch";
+  // Nothing fits figures that cannot be true: ask for those, not for another switch.
+  const badData = !primary && !calcFailed && !refusal && impossible.length > 0;
+  const emptyKey = calcFailed ? "calcFailed" : badData ? "checkData" : refusal ?? "noMatch";
   const emptyNotes = primary
     ? []
-    : notesFor(lang, result.errorsZh, result.errorsEn)
+    : badData
+    ? dataNotes(impossible)
+    : [...(emptyKey === "noMatch" ? dataNotes(sanityWarnings) : []), ...notesFor(lang, result.errorsZh, result.errorsEn)]
         .filter(Boolean)
         .map((e) => displayNote(e, naming));
   const nearby = emptyKey === "noMatch" && !primary ? nearbyTypes(form, lang) : [];

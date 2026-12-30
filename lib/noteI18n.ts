@@ -35,7 +35,116 @@ const REVIEW_ITEM: Record<keyof Tr, Array<[string, string]>> = {
   id: [["uncommon drum type", "tipe drum yang jarang"], ["selector grade", "kelas selektor"], ["tap code", "kode tap"], ["cage B above 5 positions", "sangkar B di atas 5 posisi"], ["positions", "posisi"], ["earth >", "ke tanah >"]],
 };
 
+const DIST: Record<string, Tr> = {
+  "earth insulation": { vi: "cách điện với đất", es: "aislamiento a tierra", tr: "toprağa yalıtım", id: "isolasi ke tanah" },
+  "across-tap (a)": { vi: "hai đầu cuộn điều chỉnh (a)", es: "entre extremos del devanado de regulación (a)", tr: "ayar sargısının uçları arası (a)", id: "antar ujung belitan pengatur (a)" },
+  "adjacent-step (a1)": { vi: "giữa hai nấc liền kề (a1)", es: "entre tomas adyacentes (a1)", tr: "komşu kademeler arası (a1)", id: "antar tap berdekatan (a1)" },
+  "phase-to-phase (b)": { vi: "giữa các pha (b)", es: "entre fases (b)", tr: "fazlar arası (b)", id: "antar fasa (b)" },
+  "coarse-fine same-phase (c1)": { vi: "thô-tinh cùng pha (c1)", es: "gruesa-fina, misma fase (c1)", tr: "kaba-ince, aynı faz (c1)", id: "kasar-halus sefasa (c1)" },
+  "coarse-fine phase-to-phase (c2)": { vi: "thô-tinh giữa các pha (c2)", es: "gruesa-fina, entre fases (c2)", tr: "kaba-ince, fazlar arası (c2)", id: "kasar-halus antar fasa (c2)" },
+};
+
 const RULES: Rule[] = [
+  // The customer's own figures (lib/inputSanity.ts).
+  [
+    /^Possible customer data error: the current is only ([\d.]+) A\. Check the capacity unit/,
+    (m) => ({
+      vi: `Dòng điện chỉ có ${m[1]} A. Kiểm tra đơn vị công suất (MVA hay kVA), điện áp và dòng điện.`,
+      es: `La corriente es de solo ${m[1]} A. Compruebe la unidad de potencia (MVA o kVA), la tensión y la corriente.`,
+      tr: `Akım yalnızca ${m[1]} A. Güç birimini (MVA mı kVA mı), gerilimi ve akımı kontrol edin.`,
+      id: `Arusnya hanya ${m[1]} A. Periksa satuan daya (MVA atau kVA), tegangan, dan arus.`,
+    }),
+  ],
+  [
+    new RegExp(`^Possible customer data error: (${Object.keys(DIST).map((k) => k.replace(/[()]/g, "\\$&")).join("|")}) AC \\(([\\d.]+) kV\\) ≥ LI \\(([\\d.]+) kV\\)\\.`),
+    (m) => ({
+      vi: `Cách điện ${DIST[m[1]].vi.replace("cách điện ", "")}: AC (${m[2]} kV) không thấp hơn LI (${m[3]} kV). Có thể LI và AC bị nhập ngược; hãy hỏi lại khách hàng.`,
+      es: `Aislamiento ${DIST[m[1]].es.replace("aislamiento ", "")}: AC (${m[2]} kV) no es menor que LI (${m[3]} kV). LI y AC pueden estar invertidos; consulte al cliente.`,
+      tr: `Yalıtım, ${DIST[m[1]].tr}: AC (${m[2]} kV), LI değerinden (${m[3]} kV) düşük değil. LI ve AC yer değiştirmiş olabilir; müşteriye sorun.`,
+      id: `Isolasi ${DIST[m[1]].id.replace("isolasi ", "")}: AC (${m[2]} kV) tidak lebih rendah dari LI (${m[3]} kV). LI dan AC mungkin tertukar; tanyakan ke pelanggan.`,
+    }),
+  ],
+  [
+    /^Possible customer data error: adjacent-step withstand \(a1\) exceeds across-tap withstand \(a\)\./,
+    () => ({
+      vi: "Mức chịu giữa hai nấc liền kề (a1) cao hơn hai đầu cuộn điều chỉnh (a). Có thể a và a1 bị nhập ngược; hãy hỏi lại khách hàng.",
+      es: "La tensión soportada entre tomas adyacentes (a1) supera la de todo el devanado de regulación (a). a y a1 pueden estar invertidos; consulte al cliente.",
+      tr: "Komşu kademeler arası dayanım (a1), tüm ayar sargısının dayanımından (a) yüksek. a ve a1 yer değiştirmiş olabilir; müşteriye sorun.",
+      id: "Ketahanan antar tap berdekatan (a1) lebih tinggi dari seluruh belitan pengatur (a). a dan a1 mungkin tertukar; tanyakan ke pelanggan.",
+    }),
+  ],
+  [
+    /^Possible customer data error: across-tap withstand \(a\) exceeds earth withstand\./,
+    () => ({
+      vi: "Mức chịu a cao hơn mức chịu với đất, hiếm gặp ở máy biến áp điện lực. Hãy kiểm tra lại các cột số liệu.",
+      es: "La tensión soportada a supera la de tierra, algo poco común en transformadores de potencia. Compruebe las columnas del pedido.",
+      tr: "a dayanımı toprağa dayanımdan yüksek; güç transformatörlerinde nadirdir. Sipariş formundaki sütunları kontrol edin.",
+      id: "Ketahanan a lebih tinggi dari ketahanan ke tanah, jarang pada transformator daya. Periksa kolom pada lembar pesanan.",
+    }),
+  ],
+  [
+    /^Possible customer data error: stated Imax \(([\d.]+) A\) differs by ~(3|√3)× from calculated ([\d.]+) A/,
+    (m) => ({
+      vi: `Dòng lớn nhất đã cho ${m[1]} A lệch khoảng ${m[2]} lần so với ${m[3]} A tính từ công suất. ${m[2] === "3" ? "Có thể nhầm công suất một pha với cả tổ ba pha." : "Có thể nhầm điện áp pha với điện áp dây."}`,
+      es: `La corriente máxima indicada, ${m[1]} A, difiere unas ${m[2]} veces de los ${m[3]} A calculados. ${m[2] === "3" ? "Puede haberse confundido la potencia de una unidad monofásica con la del banco." : "Puede haberse confundido la tensión de fase con la de línea."}`,
+      tr: `Verilen azami akım ${m[1]} A, hesaplanan ${m[3]} A değerinden yaklaşık ${m[2]} kat farklı. ${m[2] === "3" ? "Tek fazlı ünite gücü ile üç fazlı grup gücü karışmış olabilir." : "Faz gerilimi ile hat gerilimi karışmış olabilir."}`,
+      id: `Arus maksimum yang diberikan, ${m[1]} A, berbeda sekitar ${m[2]} kali dari ${m[3]} A hasil hitungan. ${m[2] === "3" ? "Daya satu unit satu fasa mungkin tertukar dengan daya bank tiga fasa." : "Tegangan fasa mungkin tertukar dengan tegangan saluran."}`,
+    }),
+  ],
+  [
+    /^Data check: stated current \(([\d.]+) A\) is close to rated \(([\d.]+) A\) but well below lowest-tap \(([\d.]+) A\)/,
+    (m) => ({
+      vi: `Dòng đã cho ${m[1]} A gần dòng định mức (${m[2]} A) nhưng thấp hơn nhiều so với dòng ở nấc thấp nhất (${m[3]} A). Hãy xác nhận đó là dòng định mức hay dòng lớn nhất.`,
+      es: `La corriente indicada, ${m[1]} A, es casi la nominal (${m[2]} A) y muy inferior a la de la toma más baja (${m[3]} A). Confirme si es la nominal o la máxima.`,
+      tr: `Verilen akım ${m[1]} A, anma akımına (${m[2]} A) yakın ama en düşük kademedeki akımın (${m[3]} A) çok altında. Anma akımı mı azami akım mı olduğunu doğrulayın.`,
+      id: `Arus yang diberikan, ${m[1]} A, mendekati arus pengenal (${m[2]} A) tetapi jauh di bawah arus tap terendah (${m[3]} A). Pastikan itu arus pengenal atau arus maksimum.`,
+    }),
+  ],
+  [
+    /^Possible customer data error: one-sided tap range is ([\d.]+)% \((\d+) × ([\d.]+)%\)\./,
+    (m) => ({
+      vi: `Dải điều chỉnh một phía tới ${m[1]}% (${m[2]} × ${m[3]}%). Kiểm tra xem tổng dải có bị nhập thành % mỗi nấc không.`,
+      es: `El rango de regulación por un lado llega al ${m[1]} % (${m[2]} × ${m[3]} %). Compruebe si se indicó el rango total como % por escalón.`,
+      tr: `Tek yönlü ayar aralığı %${m[1]} (${m[2]} × %${m[3]}). Toplam aralık, kademe başına yüzde olarak girilmiş olabilir.`,
+      id: `Rentang pengaturan satu sisi mencapai ${m[1]}% (${m[2]} × ${m[3]}%). Periksa apakah rentang total diisi sebagai % per tap.`,
+    }),
+  ],
+  [
+    /^Possible customer data error: step voltage Ust = ([\d.]+) V is outside typical OLTC magnitude/,
+    (m) => ({
+      vi: `Điện áp nấc ${m[1]} V nằm ngoài khoảng thường gặp (100–6000 V). Kiểm tra đơn vị V / kV hoặc dấu thập phân.`,
+      es: `La tensión de escalón, ${m[1]} V, está fuera de lo habitual (100–6000 V). Compruebe la unidad (V o kV) o la coma decimal.`,
+      tr: `Kademe gerilimi ${m[1]} V, olağan aralığın (100–6000 V) dışında. Birimi (V / kV) veya ondalık ayırıcıyı kontrol edin.`,
+      id: `Tegangan tap ${m[1]} V di luar kisaran umum (100–6000 V). Periksa satuan V / kV atau tanda desimal.`,
+    }),
+  ],
+  [
+    /^Possible customer data error: stated earth Um ([\d.]+) kV \((.+?) kV\) conflicts with stated earth withstand \((.+?) kV\)\./,
+    (m) => ({
+      vi: `Um ${m[1]} kV đã chọn (${m[2]} kV) không khớp với mức chịu với đất đã nhập (${m[3]} kV). Hãy hỏi khách hàng lấy theo giá trị nào.`,
+      es: `La Um indicada, ${m[1]} kV (${m[2]} kV), no concuerda con el aislamiento a tierra indicado (${m[3]} kV). Pregunte al cliente cuál vale.`,
+      tr: `Verilen Um ${m[1]} kV (${m[2]} kV), girilen toprağa dayanımla (${m[3]} kV) çelişiyor. Hangisinin geçerli olduğunu müşteriye sorun.`,
+      id: `Um ${m[1]} kV yang diberikan (${m[2]} kV) tidak cocok dengan ketahanan ke tanah yang diisi (${m[3]} kV). Tanyakan ke pelanggan mana yang berlaku.`,
+    }),
+  ],
+  [
+    /^Possible customer data error: autotransformer HV\/MV ratio ([\d.]+)\/([\d.]+) kV \(([\d.]+)\) is unusual/,
+    (m) => ({
+      vi: `Tỷ số cao/trung áp ${m[1]}/${m[2]} kV (${m[3]}) của máy tự ngẫu khác thường (thường 1.1–4.5). Kiểm tra xem trung áp có bị nhập thành điện áp cuộn thứ ba không.`,
+      es: `La relación AT/MT ${m[1]}/${m[2]} kV (${m[3]}) del autotransformador es inusual (normal 1.1–4.5). Compruebe si se indicó como MT la tensión del terciario.`,
+      tr: `Ototransformatörün YG/OG oranı ${m[1]}/${m[2]} kV (${m[3]}) olağan dışı (genelde 1.1–4.5). OG yerine üçüncü sargı gerilimi girilmiş olabilir.`,
+      id: `Rasio TT/TM autotransformator ${m[1]}/${m[2]} kV (${m[3]}) tidak lazim (biasanya 1.1–4.5). Periksa apakah tegangan belitan tersier diisi sebagai TM.`,
+    }),
+  ],
+  [
+    /^Stated (a|b|c1|c2) \((.+?)\) is above the highest available for this duty \((.+?)\)\. Contact engineering\.$/,
+    (m) => ({
+      vi: `${m[1]} yêu cầu ${m[2]}, vượt mức cao nhất chọn được cho điều kiện này (${m[3]}). Liên hệ kỹ thuật.`,
+      es: `${m[1]} exige ${m[2]}, por encima del máximo disponible para este servicio (${m[3]}). Contacte con ingeniería.`,
+      tr: `${m[1]} için ${m[2]} isteniyor; bu göreve uyan en yüksek değeri (${m[3]}) aşıyor. Mühendislikle görüşün.`,
+      id: `${m[1]} diminta ${m[2]}, di atas nilai tertinggi untuk kondisi ini (${m[3]}). Hubungi bagian teknik.`,
+    }),
+  ],
   [
     /^Earth (LI|AC) ([\d.]+) kV exceeds the catalogue limit of ([\d.]+) kV\.$/,
     ([, test, need, limit]) => ({

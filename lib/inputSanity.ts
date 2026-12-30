@@ -31,6 +31,7 @@ export type SanityCheckInput = WithstandArgs & {
 
 export type DataWarning = {
   code:
+    | "current_magnitude"
     | "li_below_ac"
     | "a1_above_a"
     | "a_above_earth"
@@ -44,6 +45,12 @@ export type DataWarning = {
   zh: string;
   en: string;
 };
+
+/** What cannot be true of any transformer: no type is right on it, and none is shown as having margin. */
+export const IMPOSSIBLE: ReadonlySet<DataWarning["code"]> = new Set(["current_magnitude", "li_below_ac", "a1_above_a"]);
+
+/** Below this no power transformer carries a tap changer: 1 MVA at 110 kV is 5.2 A. */
+const LEAST_A = 5;
 
 /**
  * High-precision physics & engineering sanity checks on customer-supplied RFQ / OS
@@ -64,6 +71,16 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
     });
   }
 
+  const amps = inp.iu ?? inp.calcRatedA;
+  if (amps && amps > 0 && amps < LEAST_A) {
+    const a = Number(amps.toPrecision(2));
+    out.push({
+      code: "current_magnitude",
+      zh: `客户数据疑误：电流只有 ${a} A，请核对容量单位（MVA 还是 kVA）、电压和电流。`,
+      en: `Possible customer data error: the current is only ${a} A. Check the capacity unit (MVA or kVA), the voltage and the current.`,
+    });
+  }
+
   // 1. LI vs AC swapped (AC >= LI is physically impossible on any insulation distance).
   const pairs: Array<[string, string, number | undefined, number | undefined]> = [
     ["对地绝缘", "earth insulation", inp.earthLi, inp.earthAc],
@@ -77,7 +94,7 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
     if (li != null && li > 0 && ac != null && ac > 0 && ac >= li) {
       out.push({
         code: "li_below_ac",
-        zh: `客户数据疑误：${zhName}的工频耐压（${ac} kV）不低于雷电冲击（${li} kV），疑似 LI 与 AC 填反，请向客户核实。`,
+        zh: `客户数据疑误：${zhName}${/\w$/.test(zhName) ? " " : ""}的工频耐压（${ac} kV）不低于雷电冲击（${li} kV），疑似 LI 与 AC 填反，请向客户核实。`,
         en: `Possible customer data error: ${enName} AC (${ac} kV) ≥ LI (${li} kV). LI and AC may be swapped — verify with the customer.`,
       });
     }

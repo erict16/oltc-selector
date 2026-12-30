@@ -3,7 +3,9 @@ import { factoryReviewNote } from "./factoryReview";
 import { drumContactFor, drumDrawn, drumRefusal, drumSeriesFor } from "./drumTypes";
 import { candidateGrade, distancesText, earthExcess, familyEarthCoveringUms, gradeCautions,
   hasInternalStress, statedDistances, type InsulationInput } from "./insulationRules";
+import { distances } from "./insulationReview";
 import {
+  selectorSizesForUm,
   earthInsulationFor,
   maxStepVoltageForSeries,
   windingSteps,
@@ -757,7 +759,9 @@ function noFitReasons(
         .map((m) => ({ m, b: m.blocks.find((b) => b.axis === ax)! }))
         .sort((x, y) => y.b.limit - x.b.limit || x.m.s.rank - y.m.s.rank);
       const ceiling = blocks[0].b;
-      if (ax === "current" || ax === "ust" || ax === "kva") limits[ax] = ceiling.limit;
+      // The bar shows the limit the sentence names: the series maximum once the duty is above it.
+      const top = ax === "current" ? CAGE_SERIES_A[ceiling.label] : undefined;
+      if (ax === "current" || ax === "ust" || ax === "kva") limits[ax] = top && ceiling.need > top ? top : ceiling.limit;
       // Families that share a code-level ceiling (35 positions) are listed together.
       const label =
         ax === "current" || ax === "kva"
@@ -867,6 +871,32 @@ function aboveDe(input: SelectInput): { en: string; zh: string } | null {
         en: `Stated a (LI / AC ${need}) is above every grade in the brochures, SHZVG grade E (670 / 180 kV) included. Contact engineering.`,
         zh: `a 要求 ${need}，超过样本所列的全部等级，包括 SHZVG 的 E 级（670 / 180 kV）。请联系工程。`,
       };
+}
+
+/** One stated distance alone rules every type out: name it, and the most a type for this duty holds there. */
+function distanceShort(input: SelectInput, pitch: number): { en: string; zh: string } | null {
+  const short = distances.filter((d) => d.id !== "earth" && d.id !== "a1" && (input[d.li] || input[d.pf])).flatMap((d) => {
+    const open = selectOltc({ ...input, [d.li]: undefined, [d.pf]: undefined }).results;
+    return open.length ? [{ d, open }] : [];
+  });
+  if (short.length !== 1) return null;
+  const { d, open } = short[0]!;
+  const id = d.id as "a" | "b" | "c1" | "c2";
+  const best = open
+    .flatMap((r) => {
+      const sizes = selectorSizesForUm(r.umKv);
+      const fixed = fixedInternalInsulation(r.seriesId, r.umKv, input.connection === "D" ? "D" : "Y", pitch);
+      return fixed ? [fixed] : r.selectorSize ? sizes.map((s) => internalInsulation(r.seriesId, s)) : [];
+    })
+    .map((w) => ({ li: w[`${id}_li`], pf: w[`${id}_pf`] }))
+    .sort((x, y) => y.li - x.li || y.pf - x.pf)[0];
+  // Only a figure that really gives a type.
+  if (!best || !selectOltc({ ...input, [d.li]: input[d.li] ? best.li : undefined, [d.pf]: input[d.pf] ? best.pf : undefined }).ok) return null;
+  const said = (li: string, ac: string) => [input[d.li] ? `${li} ${input[d.li]}` : "", input[d.pf] ? `${ac} ${input[d.pf]}` : ""].filter(Boolean).join(" / ");
+  return {
+    en: `Stated ${id} (${said("LI", "AC")} kV) is above the highest available for this duty (LI ${best.li} / AC ${best.pf} kV). Contact engineering.`,
+    zh: `${id} 要求${said("雷电", "工频")} kV，超过此工况可选的最高值（雷电 ${best.li} / 工频 ${best.pf} kV）。请联系工程。`,
+  };
 }
 
 const withoutShort = (input: SelectInput) =>
@@ -1962,6 +1992,8 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
     const noGradeOnly = !wantOctc && candidates.every((s) => !s.usesSelectorSize);
     const beyondDe = explain && acrossTapShort && !wantOctc ? aboveDe(input) : null;
     if (beyondDe) return { ok: false, results: [], errorsEn: [beyondDe.en], errorsZh: [beyondDe.zh] };
+    const one = explain && acrossTapShort && !wantOctc ? distanceShort(input, baseTap.pitch) : null;
+    if (one) return { ok: false, results: [], errorsEn: [one.en], errorsZh: [one.zh] };
     return {
       ok: false,
       results: [],

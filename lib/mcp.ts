@@ -29,6 +29,7 @@ import { checkFormSanity, reviewFormModel } from "./formReview";
 import { typeReviewNote } from "./factoryReview";
 import { insulationWarnings, withstandFields, type WithstandArgs } from "./insulationReview";
 import { checkInputSanity, formatDataWarnings } from "./inputSanity";
+import { dutyCautions } from "./transformer";
 import { reviewSelection } from "./reviewSelection";
 import { SELECTION_GUIDE } from "./selectionGuide";
 import { recoveryLimitKv, shortRating } from "./shortCircuit";
@@ -594,7 +595,7 @@ export function readSelectorPanel(
   const best = (pick && pick.first === first?.model && out.results.find((r) => r.model === pick.model)) || first;
   const name = (m: string) => displayModel(m, naming);
   const others = out.results.filter((r) => r !== best).slice(0, 3);
-  const dutyCautions = lang === "en" ? sized.duty.cautionsEn : sized.duty.cautionsZh;
+  const ofDuty = dutyCautions(sized.duty, best?.umKv)[lang === "en" ? "en" : "zh"];
   const stepNote =
     form.kind === "auto" &&
     (form.tapPoint === "neutral" || form.tapPoint === "auto_junction" || form.tapPoint === "auto_mv_line") &&
@@ -605,7 +606,7 @@ export function readSelectorPanel(
       : null;
   const bestCautions = best ? (lang === "en" ? best.cautionsEn : best.cautionsZh) : [];
   const change = best && classChangeNote(form.earthUm || sized.input.umKv, best.umKv, lang === "en", bestCautions);
-  const cautions = [...dutyCautions, ...(stepNote ? [stepNote] : []), ...bestCautions, ...(change ? [change] : [])];
+  const cautions = [...ofDuty, ...(stepNote ? [stepNote] : []), ...bestCautions, ...(change ? [change] : [])];
   const review = best ? reviewFormModel(form, sized.input, sized.duty, best.model, lang) : null;
   const warnings = formatDataWarnings(checkFormSanity(form, sized.duty), lang);
   return {
