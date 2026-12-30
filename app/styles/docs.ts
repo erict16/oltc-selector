@@ -512,9 +512,9 @@ export const docs = css`
 }
 
 /* A window on its own, lifted off the page: a hairline and a wide, pale shadow
-   on every side, no ground, and room below for the shadow to end. */
+   on every side, no ground. */
 .log-shot.is-bare {
-  margin: 1.75rem 0 3rem;
+  margin: 1.125rem 0 1.625rem;
   overflow: visible;
   border: 0;
   background: none;
