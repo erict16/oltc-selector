@@ -2,6 +2,7 @@
 
 ## 3.6.5 (2026-12-31)
 
+- 计算过程 names the ratings as the data books do: U_im 最大额定级电压 and P_StN 额定级容量. It wrote P_st,max, which in those books is the breaking capacity, twice as high. Figures are unchanged.
 - The row for a custom range slides open and closed, and is called 自定义调压级数 beside ±N. On a linear or off-circuit switch it is the only entry and stays 调压级数.
 - 深海 and 浅海 on narrow screens: half the open water at the end of the page.
 - A tab that still held a job from before 短路阻抗 left the page showed the row on every reload. Such saved jobs are no longer read.

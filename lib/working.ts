@@ -199,9 +199,9 @@ export function formulaSteps(
     const share = (a: number, b: number) => (b > 0 ? a / b : null);
     if (I > 0) rows.push({ left: `I = ${u(I, "A")}`, right: `I_{um} = ${u(r.currentA, "A")}`, share: share(I, r.currentA) });
     if (U > 0 && r.maxStepVoltageV)
-      rows.push({ left: `U_{st} = ${u(U, "V")}`, right: `U_{st,max} = ${u(r.maxStepVoltageV, "V")}`, share: share(U, r.maxStepVoltageV) });
+      rows.push({ left: `U_{st} = ${u(U, "V")}`, right: `U_{im} = ${u(r.maxStepVoltageV, "V")}`, share: share(U, r.maxStepVoltageV) });
     if (I > 0 && U > 0 && r.stepCapacityKva)
-      rows.push({ left: `P_{st} = ${u(P, "kVA")}`, right: `P_{st,max} = ${u(r.stepCapacityKva, "kVA")}`, share: share(P, r.stepCapacityKva) });
+      rows.push({ left: `P_{st} = ${u(P, "kVA")}`, right: `P_{StN} = ${u(r.stepCapacityKva, "kVA")}`, share: share(P, r.stepCapacityKva) });
     if (kA && own) rows.push({ left: `I_k = ${inKa(thermal)}`, right: `I_{th} = ${inKa(thermalTop!)}`, share: share(kA, thermalLimitKa(own, input.shortS)) });
     if (peak && own) rows.push({ left: `i_p = ${inKa(dynamic)}`, right: `i_{p,max} = ${inKa(dynamicTop!)}`, share: share(peak, own.peakKa) });
     if (rows.length)
