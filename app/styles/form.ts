@@ -110,15 +110,16 @@ html[data-theme="dark"] .unit-switch { --unit-key: rgb(var(--ink-rgb) / 0.16); }
 .form-unit { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; color: var(--color-muted); pointer-events: none; }
 
 /* On the card itself, no ground and no frame, its left edge that of the names above; the name under it ends level with the last box.
+   The sketch hangs from the head of the first box, so neither the name nor the air above it can move a letter off its row.
    Fine lines, a step lighter than the names; with a distance in hand all else steps back. */
-.insul-figure { display: flex; flex-direction: column; grid-column: 1; align-items: flex-start; justify-content: flex-end; gap: 8px; container-type: inline-size; min-width: 0; margin: calc((var(--row) - var(--field)) / 2) -1rem calc((var(--row) - var(--field)) / 2) 0; }
+.insul-figure { display: flex; flex-direction: column; grid-column: 1; align-items: flex-start; gap: 8px; container-type: inline-size; min-width: 0; margin: calc((var(--row) - var(--field)) / 2) -1rem calc((var(--row) - var(--field)) / 2) 0; }
 /* One line; a longer name hangs its second line in the foot of the card, so the sketch never moves. */
-.insul-name { height: 16px; font-size: 0.75rem; line-height: 16px; text-wrap: balance; color: var(--color-muted); }
+.insul-name { height: 16px; margin-top: auto; font-size: 0.75rem; line-height: 16px; text-wrap: balance; color: var(--color-muted); }
 .insul-name[data-hot] { color: var(--color-ink); }
 .insul-name i { font-style: normal; color: var(--color-muted); }
 /* The winding leads, its dimensions stand back, the letters read first. */
-.insul-sketch { --wire: color-mix(in srgb, var(--color-muted) 88%, var(--surface)); position: relative; display: none; flex: none; max-width: 100%; height: auto; overflow: visible; }
-/* Each at its own size, chosen by the widths that set the rows. Only a card under 320 px still makes it smaller, both ways alike. */
+.insul-sketch { --wire: color-mix(in srgb, var(--color-muted) 88%, var(--surface)); position: relative; display: none; flex: none; max-width: none; overflow: visible; }
+/* Each at its own size, chosen by the widths that set the rows. Never scaled, not even to fit, or its letters leave their rows: under 320 px the boxes give way (77 px, with the 1rem margin, is the slim drawing). */
 .insul-sketch[data-size="wide"] { display: block; }
 @media (min-width: 1024px) and (max-width: 1167px) {
   .insul-sketch[data-size="wide"] { display: none; }
@@ -191,7 +192,7 @@ html[data-theme="dark"] .unit-switch { --unit-key: rgb(var(--ink-rgb) / 0.16); }
 }
 @media (max-width: 389px) {
   .form-row { grid-template-columns: minmax(0, 1fr) minmax(0, 58%); }
-  .insul-set { --letter: 2.25rem; grid-template-columns: minmax(0, 1fr) var(--letter) minmax(0, 58%); }
+  .insul-set { --letter: 2.25rem; grid-template-columns: minmax(77px, 1fr) var(--letter) minmax(0, 58%); }
   .insul-figure { gap: 14px; }
   .insul-sketch[data-size="phone"] { display: none; }
   .insul-sketch[data-size="slim"] { display: block; }

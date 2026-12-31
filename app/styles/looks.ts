@@ -187,9 +187,11 @@ html[data-look="pixel-light"] .stage-sketch::before { content: ""; position: abs
   html[data-look="pixel-light"] .stage-sketch::before { width: round(down, 100% - 8px, 16px); height: round(down, 100% - 8px, 16px); }
 }
 html[data-look] .ui-dmc { --aui-radius-lg: 14px; --aui-radius-sm: 9px; --ui-dmc-radius: 14px; --ui-dmc-row-radius: 9px; --ui-dmc-shadow: var(--menu-edge); }
-/* Below two columns the cards cover the window. The glass keeps the look's own tint and frosts harder (FROST), so that
-   an animal passing behind is a soft colour, never characters (2026-12-31 Eric: 原来的透明度, 没那么 distract). */
+/* Below two columns the cards cover the window. The glass is a little clearer there and frosts harder (FROST): an animal
+   passing behind is a soft light, never characters (2026-12-31 Eric: 稍微透那么一点, 但没之前那么透, 有磨砂玻璃的模糊质感). */
 @media (max-width: 1023px) {
+  html[data-look="pixel"] { --glass: rgb(5 9 16 / 0.46); }
+  html[data-look="pixel-light"] { --glass: rgb(247 249 249 / 0.58); }
   ${frost("narrow", CARDS, ".selector-page .page-foot nav")}
   /* Here the result card clips what runs over it, so its edge has to lie inside. */
   html[data-look] .page .plate::before { inset: 0; }
