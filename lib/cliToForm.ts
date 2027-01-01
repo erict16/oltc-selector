@@ -4,7 +4,7 @@
  * through the page's own edit functions, the way a person would fill it.
  * `lib/cliToForm.test.ts` holds the CLI and the page to the same type.
  */
-import { cliTapPoint, cliToSelectInput, isEster, isFurnace, orderMaxA, overloadA, parseCliArgs, type CliArgs } from "./cli";
+import { cliTapPoint, cliToSelectInput, isEster, isFurnace, isRectifier, orderMaxA, overloadA, parseCliArgs, type CliArgs } from "./cli";
 import {
   applyMid,
   commitSafetyK,
@@ -28,7 +28,7 @@ import {
   geometryForPm,
   INITIAL_FORM,
   isOctc,
-  pickApplication,
+  withApplication,
   pickKind,
   pickPhases,
   pickPm,
@@ -181,7 +181,7 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   if (args.mva == null && args.iu != null && !args.octc && !(cliToSelectInput(args).stepVoltageV > 0)) {
     f = editStepPct(f, 0, true);
   }
-  if (isFurnace(args)) f = pickApplication(f, true);
+  if (isFurnace(args) || isRectifier(args)) f = withApplication(f, isFurnace(args), isRectifier(args));
   const over = overloadA(args), maker = orderMaxA(args);
   if (over != null) f = setField(f, "maxOverloadA", over);
   if (maker != null) f = setField(f, "osImaxA", maker);

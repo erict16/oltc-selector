@@ -17,7 +17,7 @@ import {
   primaryIsInsurance,
   selectOltc,
 } from "@/lib/engine";
-import { formSelectInput, formSpec, isOctc, liveInput, noSteps, refusalKey, stepsLabel, supportsSelectorGrade, type FormState } from "@/lib/formState";
+import { applicationOf, formSelectInput, formSpec, isOctc, liveInput, noSteps, refusalKey, stepsLabel, supportsSelectorGrade, type FormState } from "@/lib/formState";
 import { formatDataWarnings, IMPOSSIBLE } from "@/lib/inputSanity";
 import { t, type Lang } from "@/lib/i18n";
 import { localizeNote, notesFor } from "@/lib/noteI18n";
@@ -212,16 +212,17 @@ export function selectionFor(
   const unresolved = rows.filter(r => r.state === "unverified" || r.state === "fail");
   // Without a step voltage neither it nor the kVA is checked: no 裕度充足 (#172).
   const noStep = !!primary && !isOctc(form) && !(pickedStepV > 0);
-  // A furnace without its overload is a first choice only, and never has ample margin (2026-12-31).
-  const noOverload = !!primary && !!sized?.furnace && sized.overload === "missing";
+  // A furnace or a rectifier without its overload is a first choice only, and never has ample margin (2026-12-31, 2027-01-01).
+  const special = !!sized?.furnace || !!sized?.rectifier;
+  const noOverload = !!primary && special && sized?.overload === "missing";
   const sanityWarnings = safe(() => checkFormSanity(form, duty), []);
   const dataNotes = (all: typeof sanityWarnings) => notesFor(lang, formatDataWarnings(all, "zh"), formatDataWarnings(all, "en"));
   // Figures that cannot be true: the type rests on them, so it is not shown as having margin.
   const impossible = sanityWarnings.filter((w) => IMPOSSIBLE.has(w.code));
-  const linkNote = linkFaultNote(lang, fault, !!form.input.furnace);
+  const linkNote = linkFaultNote(lang, fault, applicationOf(form.input) !== "power");
   // Stated, and not checked: a network level, or a current the brochure gives no figure for.
   const shortOpen = (r: ModelResult) => shortShare(r) === null || (!sized?.shortKa && sanityWarnings.some((w) => w.code === "short_network_level" || w.code === "impedance_unused"));
-  // A furnace's own badge comes before these, so the card names them in the cautions instead.
+  // The badge of a furnace or a rectifier comes before these, so the card names them in the cautions instead.
   const open = unresolved.length || review?.ratingUnverified || review?.regulationUnverified || (primary && shortOpen(primary))
     ? [...new Set([...(review?.regulationUnverified ? [t(lang, "regulation")] : []), ...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...(primary && shortOpen(primary) ? [t(lang, "kpiShort")] : []), ...unresolved.map(r => r.id)])].join("/") + " " + tx.unverified
     : undefined;
@@ -230,17 +231,17 @@ export function selectionFor(
   const checkPrompts = impossible.length || linkNote ? [t(lang, "checkData")]
     : review?.status === "outside" ? [tx.fail]
     : missing.length ? missing
-    // Until its rules are settled the factory confirms every furnace.
-    : primary && sized?.furnace ? [t(lang, "factoryConfirm")] : open ? [open] : [];
+    // The factory confirms every furnace, until its rules are settled, and every rectifier, for its waveform.
+    : primary && special ? [t(lang, "factoryConfirm")] : open ? [open] : [];
   const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => r.id))];
   const loose = !!primary && !checkPrompts.length && !prompt && hasMargin(primary);
   // An earth class still to confirm holds for every type alike and the card says so: the row keeps its margin.
   const roomy = new Set(alts.filter(r => {
-    if (noStep || sized?.furnace || impossible.length || linkNote || !hasMargin(r) || shortOpen(r)) return false;
+    if (noStep || special || impossible.length || linkNote || !hasMargin(r) || shortOpen(r)) return false;
     const alt = reviewModel(r);
     return alt && alt.status !== "outside" && !alt.ratingUnverified && !alt.regulationUnverified && !alt.insulation.some(x => x.state === "unverified");
   }).map(r => r.model));
-  const tight = new Set(sized?.furnace ? [] : alts.filter(r => !hasMargin(r)).map(r => r.model));
+  const tight = new Set(special ? [] : alts.filter(r => !hasMargin(r)).map(r => r.model));
   const derivedA =
     form.currentMode === "capacity" && duty.ok && Number.isFinite(duty.dutyA) && duty.dutyA > 0
       ? duty.dutyA
@@ -261,7 +262,7 @@ export function selectionFor(
       ? [
           ...(linkNote ? [linkNote] : []),
           ...dataNotes(sanityWarnings),
-          ...(sized?.furnace && open ? [open] : []),
+          ...(special && open ? [open] : []),
           ...(ignored.length ? [ignored.join(" / ") + " · " + tx.excluded] : []),
           ...replacedNotes(lang, form, primary, ungraded),
           ...autoFilledNotes(lang, form, primary, rows, duty),

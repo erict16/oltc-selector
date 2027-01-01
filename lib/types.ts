@@ -133,8 +133,10 @@ export interface SelectInput {
   };
   /** Arc-furnace transformer: the step voltage and the step capacity count at 80 % (stepShare). */
   furnace?: boolean;
+  /** Rectifier transformer (整流变): plain ratings, a current with harmonics to settle with the factory. */
+  rectifier?: boolean;
   /**
-   * What is known of a furnace's maximum overload current: given as such, a
+   * What is known of a furnace's or a rectifier's maximum overload current: given as such, a
    * typed current that should be it, or nothing (also when left out here).
    */
   overload?: "stated" | "typed" | "missing";

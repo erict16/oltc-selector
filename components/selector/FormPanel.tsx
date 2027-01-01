@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode, type Ref } from "react";
 import { STEP_VOLTAGE_MENU } from "@/lib/catalog";
 import { WINDING_RATED_KV } from "@/lib/deriveUm";
-import { INITIAL_FORM, OCTC_PRESET, isOctc as formIsOctc, stepsLabel, transformerRows, type FormState } from "@/lib/formState";
+import { applicationOf, INITIAL_FORM, OCTC_PRESET, isOctc as formIsOctc, stepsLabel, transformerRows, type Application, type FormState } from "@/lib/formState";
 import type { LinkFault } from "@/lib/formUrl";
 import { currentLabel, octcWiring, t, type Lang } from "@/lib/i18n";
 import { parseTypeString } from "@/lib/parseType";
@@ -119,10 +119,10 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
             })}
           {choice<TransformerKind>("kind", t(lang, "kindLabel"), kind, init.kind,
             [{ value: "two_winding", label: t(lang, "kindTwo") }, { value: "auto", label: t(lang, "kindAuto") }], actions.pickKind)}
-          {choice("application", t(lang, "application"), input.furnace ? "furnace" : "power", "power",
-            [{ value: "power", label: t(lang, "appPower") }, { value: "furnace", label: t(lang, "appFurnace") }], (v) => {
-              actions.pickApplication(v === "furnace");
-              // An impedance row left empty goes with the furnace.
+          {choice<Application>("application", t(lang, "application"), applicationOf(input), "power",
+            [{ value: "power", label: t(lang, "appPower") }, { value: "furnace", label: t(lang, "appFurnace") }, { value: "rectifier", label: t(lang, "appRectifier") }], (v) => {
+              actions.pickApplication(v);
+              // An impedance row left empty goes with the furnace or the rectifier.
               if (v === "power" && !(form.zkPct > 0)) setTouched((s) => new Set([...s].filter((k) => k !== "zk")));
             })}
           {/* Of the transformer, not the switch: single-phase means one unit's MVA. */}

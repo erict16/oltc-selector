@@ -158,7 +158,7 @@ describe("links", () => {
   });
   it("a furnace on other steps than the uneven line it was read from keeps its own link", () => {
     const line = "SFZ-50000/110 110+4-12x1.25%/38.5 YNd11";
-    const f = setMaxOverload(pickApplication(pickPm(readLine(W, line), "10"), true), 150);
+    const f = setMaxOverload(pickApplication(pickPm(readLine(W, line), "10"), "furnace"), 150);
     const link = encodeForm(f, line);
     expect(decodeForm(link).fault).toBeNull();
     expect(decodePanelForm(link)?.form).toEqual(f);

@@ -1,5 +1,5 @@
 import { coversShort, kaPair, shortRating, thermalLimitKa, withinKa } from "./shortCircuit";
-import { CV2_ON_FURNACE, factoryReview, reviewLine } from "./factoryReview";
+import { CV2_ON_FURNACE, CV2_ON_RECTIFIER, factoryReview, reviewLine } from "./factoryReview";
 import { operationsNote } from "./operations";
 import { drumContactFor, drumDrawn, drumRefusal, drumSeriesFor } from "./drumTypes";
 import { candidateGrade, distancesText, earthExcess, familyEarthCoveringUms, gradeCautions,
@@ -896,7 +896,7 @@ const FURNACE_LIMITS = {
   en: "Furnace duty: step voltage and step capacity are checked at 80 % of the rating.",
   zh: "电炉变：级电压和级容量按额定值的 80% 核对；",
 };
-/** What is still open on a furnace. Until the factory has settled the rules, its type is never final. */
+/** What is still open on a furnace (the first two on a rectifier too). Until the factory has settled the rules, its type is never final. */
 const FURNACE_OPEN: Record<NonNullable<SelectInput["overload"]>, { en: string; zh: string }> = {
   missing: {
     en: "The maximum overload current is not given, so the type is provisional: send it.",
@@ -912,7 +912,26 @@ const FURNACE_OPEN: Record<NonNullable<SelectInput["overload"]>, { en: string; z
   },
 };
 
-/** What a furnace or an ester filling asks of a type beside its ratings: for a type picked, an existing one checked and the panel read back. */
+/**
+ * What a rectifier transformer asks: one source for the page, the plugins and the panel read-back. The selecting
+ * manual asks for the current waveform, and for an oil filter beside a type with arcing in oil; it gives no reduced
+ * step voltage and no multiple of the current, so neither is made up here.
+ */
+function rectifierNotes(input: SelectInput, s: SeriesDef): { en: string; zh: string }[] {
+  if (!input.rectifier) return [];
+  const octc = input.dutyKind === "octc", open = input.overload ?? "missing";
+  return [
+    // On a furnace its own line says it.
+    ...(input.furnace || open === "stated" ? [] : [{ en: `Rectifier duty. ${FURNACE_OPEN[open].en}`, zh: `整流变：${FURNACE_OPEN[open].zh}` }]),
+    octc
+      ? { en: "The current holds harmonics. Send the current waveform and the overload to the factory.", zh: "电流含谐波，请把电流波形和过载情况发给厂家核对。" }
+      : { en: "Non-sinusoidal current is harder to interrupt. Send the current waveform, the overload and the number of operations a year to the factory.",
+          zh: "含谐波的电流更难开断，请把电流波形、过载情况和每年操作次数发给厂家核对。" },
+    ...(!octc && s.medium === "oil" ? [{ en: "On a rectifier transformer, a type with arcing in oil should have an oil filter.", zh: "整流变用油灭弧开关时，建议配滤油机。" }] : []),
+  ];
+}
+
+/** What a furnace, a rectifier or an ester filling asks of a type beside its ratings: for a type picked, an existing one checked and the panel read back. */
 export function dutyNotes(input: SelectInput, s: SeriesDef, um: number, current: number): { en: string; zh: string }[] {
   const out: { en: string; zh: string }[] = [];
   const octc = input.dutyKind === "octc";
@@ -923,6 +942,7 @@ export function dutyNotes(input: SelectInput, s: SeriesDef, um: number, current:
       : { en: `${FURNACE_LIMITS.en} ${open.en}`, zh: FURNACE_LIMITS.zh + open.zh });
     if (!octc) out.push(operationsNote(s.id, s.code));
   }
+  out.push(...rectifierNotes(input, s));
   if (!input.ester || input.mounting === "dry_type") return out;
   if (octc) return [...out, {
     en: "Ester-filled transformer: state the liquid in the order.",
@@ -1894,8 +1914,9 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
 
         let confidence = 0.88;
         if (rankUnits(s.id, att.unitCount) > 1) confidence -= 0.08;
-        // The score settles ties: what a furnace has to ask the factory must not move a type in the list.
-        const asksOnly = input.furnace ? 1 + (reviewed.length === 1 && reviewed[0] === CV2_ON_FURNACE ? 1 : 0) : 0;
+        // The score settles ties: what a furnace or a rectifier has to ask the factory must not move a type in the list.
+        const asksOnly = (input.furnace ? 1 : 0) + rectifierNotes(input, s).length +
+          (reviewed.length === 1 && (reviewed[0] === CV2_ON_FURNACE || reviewed[0] === CV2_ON_RECTIFIER) ? 1 : 0);
         confidence -= 0.05 * (cautionsEn.length - asksOnly);
         if (warningsEn.length > 2) confidence -= 0.03;
         confidence = Math.max(0.45, Math.min(0.96, confidence));

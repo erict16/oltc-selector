@@ -33,7 +33,7 @@ import { autoStepNote, dutyCautions } from "./transformer";
 import { reviewSelection } from "./reviewSelection";
 import { SELECTION_GUIDE } from "./selectionGuide";
 import { recoveryLimitKv, shortRating } from "./shortCircuit";
-import { altCautions, classChangeNote, isFurnace, parseCliArgs, runCli, specialDutyNotes } from "./cli";
+import { altCautions, classChangeNote, isFurnace, isRectifier, parseCliArgs, runCli, specialDutyNotes } from "./cli";
 import { normalizeType, parseTypeString } from "./parseType";
 import { transformerTapsFromCode } from "./tapCode";
 import { commercialTypeExists, openConnection, wslBrochureTypeExists } from "./typeExists";
@@ -59,7 +59,7 @@ export const SELECT_SHAPE = {
   kv: num("Rated voltage of the tapped winding (kV). Also pass it beside iu when the OS gives it: 330 kV and up raises the selector grade.").optional(),
   iu: num("Typed current (A): the lowest-tap current, or the rated current with basis rated; k multiplies it. Use instead of mva.").optional(),
   os_imax: num("Capacity path: the Imax the OS or maker states at the lowest tap (A). On a furnace give the overload as max_overload; on a two-winding furnace without it this figure is taken as the overload.").optional(),
-  max_overload: num("Furnace transformer only (furnace, or a line that names one): its maximum overload current (A), beside mva or iu. The switch is sized on it, never below the calculated tap current; the short circuit is still worked out without it. It never stands in for the maker's current (os_imax) of a loaded tertiary.").optional(),
+  max_overload: num("Furnace or rectifier transformer only (furnace, rectifier, or a line that names one): its maximum overload current (A), beside mva or iu. The switch is sized on it, never below the calculated tap current; the short circuit is still worked out without it. It never stands in for the maker's current (os_imax) of a loaded tertiary.").optional(),
   sc_ka: num("Short-circuit current THROUGH the tap changer (rms kA): what the transformer lets through, In / Zk at the same tap. Never the network or busbar fault level (31.5, 40, 50, 63 kA): with only that, leave it out and ask for the impedance.").optional(),
   sc_s: num("Duration of sc_ka (s). Default 3.").optional(),
   sc_peak: num("Peak of the same current through the tap changer (kA).").optional(),
@@ -98,6 +98,7 @@ export const SELECT_SHAPE = {
     ).optional(),
   tertiary_loaded: z.boolean().describe("Set true for a loaded tertiary on a neutral-end autotransformer. Supply maker worst-tap current as os_imax, also on a furnace; its overload goes into max_overload.").optional(),
   furnace: z.boolean().describe("Set true for an arc or ladle furnace transformer (电炉变), also when the line names it: step voltage and step capacity are then held to 80 % of the rating on load. Give the capacity and the maximum overload current as max_overload. An iu on the lowest-tap basis without max_overload must be the real overload current; with basis rated it is the rated current and the overload stays open. A line that names a furnace counts even with false here.").optional(),
+  rectifier: z.boolean().describe("Set true for a rectifier transformer (整流变: electrolysis, phase-shifting, converter), also when the line names it. The full ratings hold, not the 80 % of a furnace. Give the capacity and the maximum overload current as max_overload; the harmonics are for the factory to check. A line that names a rectifier counts even with false here.").optional(),
   ester: z.boolean().describe("Set true for a transformer filled with natural or synthetic ester (酯类油, FR3, Midel), also when the line names it: only vacuum types then come up on load.").optional(),
   octc: z.boolean().describe("Off-circuit (de-energized) tap changer instead of on-load.").optional(),
   structure: z
@@ -191,6 +192,7 @@ export function selectArgv(a: SelectArgs): string[] {
   }
   if (a.tertiary_loaded) argv.push("--tertiary-loaded");
   if (a.furnace) argv.push("--furnace");
+  if (a.rectifier) argv.push("--rectifier");
   if (a.ester) argv.push("--ester");
   if (a.octc) argv.push("--octc");
   if (a.medium === "vacuum") argv.push("--vacuum");
@@ -239,10 +241,12 @@ function reviewNotices(review: ReturnType<typeof reviewDuty> | undefined, lang: 
 
 /** An agent sends false as a mere default: the line still counts, and the answer says so. */
 const LINE_FURNACE = { zh: "招标行写明是电炉变，已按电炉变选型和核对。", en: "The line names a furnace transformer, so the furnace rules were applied." };
-const lineFurnace = (a: SelectArgs, argv: string[], lang: Lang): string[] => {
-  if (a.furnace !== false || !a.line) return [];
+const LINE_RECTIFIER = { zh: "招标行写明是整流变，已按整流变选型和核对。", en: "The line names a rectifier transformer, so it was treated as one." };
+const lineApplication = (a: SelectArgs, argv: string[], lang: Lang): string[] => {
+  if ((a.furnace !== false && a.rectifier !== false) || !a.line) return [];
   try {
-    return isFurnace(parseCliArgs(argv)) ? [LINE_FURNACE[lang === "en" ? "en" : "zh"]] : [];
+    const args = parseCliArgs(argv), l = lang === "en" ? "en" : "zh";
+    return [...(a.furnace === false && isFurnace(args) ? [LINE_FURNACE[l]] : []), ...(a.rectifier === false && isRectifier(args) ? [LINE_RECTIFIER[l]] : [])];
   } catch {
     return [];
   }
@@ -260,7 +264,7 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
     // Retain the stated-class reference for engineering, never a successful
     // recommendation or a panel link when a hard check failed.
     ...(outside ? outsideDuty(lang) : {}),
-    ...(warnings.length || review ? reviewNotices(review, lang, warnings, [...(extra.cautions ?? baseCautions), ...lineFurnace(a, argv, lang)]) : {}),
+    ...(warnings.length || review ? reviewNotices(review, lang, warnings, [...(extra.cautions ?? baseCautions), ...lineApplication(a, argv, lang)]) : {}),
     disclaimer: DISCLAIMER[lang],
     ...updateField(APP_VERSION),
   };
@@ -452,7 +456,7 @@ function checkExistingType(raw: string, duty: SelectArgs, lang: Lang) {
   return {
     review: review ?? { status: "unverified" },
     assumptions: obj.assumptions,
-    ...reviewNotices(review, lang, warnings, [...(details.cautions ?? []).map((c) => displayNote(c, naming)), ...lineFurnace(duty, argv, lang)]),
+    ...reviewNotices(review, lang, warnings, [...(details.cautions ?? []).map((c) => displayNote(c, naming)), ...lineApplication(duty, argv, lang)]),
   };
 }
 

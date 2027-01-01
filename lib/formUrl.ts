@@ -217,6 +217,7 @@ type InputKey =
   | "shortS"
   | "shortPeakKa"
   | "furnace"
+  | "rectifier"
   | "ester";
 type InputSpec = { [K in InputKey]: [short: string, codec: Codec<SelectInput[K]>] };
 
@@ -228,6 +229,9 @@ const INPUT: InputSpec = {
   shortPeakKa: ["skp", optional(num())],
   // The page has no row for the ester: the card says what it changes.
   furnace: ["fu", optional(bool)],
+  // A key of its own: a copy before 3.6.6 skips it, where a third value of `fu` would read as unreadable
+  // and `fu=1` would hold the step voltage of a rectifier to 80 %.
+  rectifier: ["rf", optional(bool)],
   ester: ["est", optional(bool)],
   mounting: ["mt", oneOf("in_tank", "on_tank", "external_compartment", "dry_type", "reactor")],
   medium: ["md", oneOf("oil", "oil_vacuum", "dry")],
@@ -295,9 +299,11 @@ function carryCurrents(f: FormState, p: URLSearchParams): void {
   const overload = transformerRows(f).overload.value;
   if (!(overload > 0 || f.osImaxA > 0)) return;
   const final = sizing(f);
+  // A rectifier's overload counts as a furnace's does. Without one its order is read as on 电力变.
+  const special = !!f.input.furnace || (!!f.input.rectifier && overload > 0);
   // On 电力变 an older copy goes wrong in two places: the order's maximum above rated × k, the one figure
   // decided without the factor, and one below the rated current beside a stated step voltage.
-  if (!f.input.furnace && !(final && (!final.duty.sizedOn.withK || (f.currentMode === "capacity" && f.osUstV > 0 && final.duty.maxRule !== "stated")))) return;
+  if (!special && !(final && (!final.duty.sizedOn.withK || (f.currentMode === "capacity" && f.osUstV > 0 && final.duty.maxRule !== "stated")))) return;
   const own: Record<OwnKey, unknown> = {
     currentBasis: f.currentBasis, safetyK: f.safetyK, throughCurrentA: f.input.throughCurrentA, osImaxA: f.osImaxA,
   };
@@ -317,7 +323,7 @@ function carryCurrents(f: FormState, p: URLSearchParams): void {
     // Held on the order's own maximum: an older copy has to see that figure, or it picks a type on the rest.
     const held = amps == null && f.osImaxA > 0;
     p.set("oi", tidy(amps ?? (f.osImaxA || overload)));
-    if (f.input.furnace && !held) p.set(OVERLOAD_KEY, "1");
+    if (special && !held) p.set(OVERLOAD_KEY, "1");
   }
 }
 
@@ -490,12 +496,12 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
     const marks = p.getAll(OVERLOAD_KEY);
     const over = marks.length ? (marks.some((x) => x !== marks[0]) ? BAD : bool.dec(marks[0]!)) : undefined;
     if (strict && (over === BAD || marks.length > 1)) return null;
-    // `mo` or `om`: written by 3.6.6 or later. An unreadable `fu` leaves this way of writing in force.
-    const furnace = input.furnace === true || unread.includes("fu");
-    const split = p.has(OWN.osImaxA) || (p.has("mo") && furnace);
+    // `mo` or `om`: written by 3.6.6 or later. An unreadable `fu` or `rf` leaves this way of writing in force.
+    const special = input.furnace === true || input.rectifier === true || unread.includes("fu") || unread.includes("rf");
+    const split = p.has(OWN.osImaxA) || (p.has("mo") && special);
     // The overload has a row, the old key has none: what is wrong with either is asked for there, and not counted.
     const oldOverload = !split && input.furnace === true && (top.kind !== "auto" || over === true || over === BAD);
-    if (((split && furnace) || oldOverload) && p.has("oi") && (over === BAD || unread.includes("oi"))) {
+    if (((split && special) || oldOverload) && p.has("oi") && (over === BAD || unread.includes("oi"))) {
       if (unread.includes("oi")) unread.splice(unread.indexOf("oi"), 1);
       unread.push("mo");
       if (oldOverload) top.osImaxA = 0;
@@ -539,12 +545,14 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
     const read = line ? parseTenderLine(line) : null;
     if (read) form = { ...form, lineRead: read };
     else line = "";
+    // Before 3.6.6 the line alone said that it is a rectifier. Since then the choice made is always written beside it.
+    if (read?.specialDuty?.includes("rectifier") && !p.has("rf") && input.furnace !== false) form = { ...form, input: { ...form.input, rectifier: true } };
     const mixed = ["mo", ...Object.values(OWN)].some((k) => p.has(k)) && !unread.some((k) => !KEPT.has(k)) && !carriedKeys(form, p);
     const written = form.currentMode === "current" ? "a" : "oi";
     // On 电力变 it is the order's maximum against the current it was to be sized on, whatever overload is kept.
     // One of them unreadable is named as such.
     const steps = !unread.some((k) => STEP_KEYS.has(k)) && !stepsAgree(form);
-    const clash = clashIn(form) ?? (steps ? ["tr", "sp"] : null) ?? (mixed ? (furnace || !p.has(OWN.osImaxA) ? ["mo", written] : [written, "cb"]) : null);
+    const clash = clashIn(form) ?? (steps ? ["tr", "sp"] : null) ?? (mixed ? (special || !p.has(OWN.osImaxA) ? ["mo", written] : [written, "cb"]) : null);
     if (clash) return strict ? null : { ...DEFAULTS, fault: { keys: clash, clash: true, form: INITIAL_FORM } };
     if (listed[0] === "clash") return { ...DEFAULTS, fault: { keys: unread, clash: true, form: INITIAL_FORM } };
     // They say what a choice goes back to, never what is in force: one that does not go with the rest is left out.

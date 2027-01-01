@@ -229,9 +229,27 @@ Links carry no format number, and a key a copy does not know is skipped without 
 
 **Page check** (the built site in a browser, 2027-01-01): 320 / 360 / 390 / 430 / 1024 / 1280 px, the four themes, six languages, 144 combinations with all three rows open. No sideways scroll, one left and one right edge for all rows, one row height per width (60 px on a phone, 52 px above), closed rows take no room, no value of the new rows cut and no label of theirs over two lines. The control in hand moves by 0 px while the rows open, and keeps the focus. At 320 px some older rows are cut or take three lines (类型 and 选型电流 in English, Spanish and Vietnamese, the safety factor in Spanish); they were so before.
 
-**Later, when there are figures for it:** how the switch is connected (straight to the tapped winding, or through a series transformer, where neither current nor step voltage follows from MVA and kV), operations a day as an input, kinds of furnace, impedance per tap, rectifier duty.
+**Later, when there are figures for it:** how the switch is connected (straight to the tapped winding, or through a series transformer, where neither current nor step voltage follows from MVA and kV), operations a day as an input, kinds of furnace, impedance per tap.
+
+### 整流变, the third choice (2027-01-01)
+
+| | 电炉变 | 整流变 |
+|---|---|---|
+| 最大过载电流, 短路阻抗 (two windings) | shown, count | the same |
+| Step voltage and step capacity | 80 % on load | full ratings |
+| Overload asked about | above 2.5 times, a data error above 5 | a data error from ten times, the moved decimal point; no multiple is in the manual |
+| Operations a day | 50 / 200 / 500 | not given by the manual; the factory gets the operations a year |
+| `os_imax` alone, two windings | stands for the overload | the order's own maximum, as on 电力变 |
+| Badge | 需要最大过载电流, then 须厂家确认 | the same |
+| In a link | `fu` | `rf`, which 3.6.5 skips |
+
+The selecting manual asks for the current waveform of a rectifier and recommends an oil filter beside arcing in oil, and the curve of CV2 carries a mark for industrial transformers at 500 A. Nothing else is said of rectifiers, so nothing else is a rule here.
+
+Checked against the released 3.6.5, outside the repository: 41,472 rectifier links, none read as a furnace, none sized on less current (36,288 on the same, 5,184 held in both). 4,608 links of 3.6.5 give the same current, step voltage and type as on this branch before the change.
 
 ## 6. Tests
+
+整流变 in `lib/rectifier.test.ts`, what is missing by its name in `lib/missingData.test.ts`.
 
 P0, in `lib/furnace.test.ts`, `lib/orderMax.test.ts` and `lib/weakSpots.cases.ts` (worked out by hand first):
 

@@ -55,6 +55,7 @@ const phrases = {
     "短路电流峰值",
     "最大过载电流",
     "电炉变工况（接线图和铭牌）",
+    "整流变工况（电流波形和每年操作次数）",
   ],
   en: [
     "Winding diagram and flux regulation",
@@ -71,6 +72,7 @@ const phrases = {
     "Short-circuit peak current",
     "Maximum overload current",
     "Furnace duty (wiring diagram and nameplate)",
+    "Rectifier duty (current waveform and operations a year)",
   ],
   vi: [
     "Sơ đồ dây và điều chỉnh từ thông",
@@ -87,6 +89,7 @@ const phrases = {
     "Dòng ngắn mạch đỉnh",
     "Dòng quá tải lớn nhất",
     "Điều kiện máy biến áp lò (sơ đồ đấu dây và nhãn máy)",
+    "Điều kiện máy biến áp chỉnh lưu (dạng sóng dòng điện và số lần chuyển nấc mỗi năm)",
   ],
   es: [
     "Esquema y regulación de flujo",
@@ -103,6 +106,7 @@ const phrases = {
     "Cresta de la corriente de cortocircuito",
     "Corriente máxima de sobrecarga",
     "Servicio de horno (esquema de conexión y placa)",
+    "Servicio de rectificador (forma de onda de la corriente y maniobras al año)",
   ],
   tr: [
     "Sargı şeması ve akı ayarı",
@@ -119,6 +123,7 @@ const phrases = {
     "Kısa devre tepe akımı",
     "Maksimum aşırı yük akımı",
     "Ocak trafosu koşulu (bağlantı şeması ve etiket)",
+    "Redresör trafosu koşulu (akım dalga şekli ve yıllık işlem sayısı)",
   ],
   id: [
     "Diagram belitan dan pengaturan fluks",
@@ -135,6 +140,7 @@ const phrases = {
     "Arus puncak hubung singkat",
     "Arus beban lebih maksimum",
     "Kondisi trafo tungku (diagram belitan dan pelat nama)",
+    "Kondisi trafo penyearah (bentuk gelombang arus dan jumlah operasi per tahun)",
   ],
 };
 
@@ -342,6 +348,11 @@ export function reviewDuty(
   const missing = new Set<number>();
   // A furnace stays open until the factory has settled its rules: first the overload, then the duty itself.
   if (i.furnace) missing.add((i.overload ?? "missing") === "missing" ? 12 : 13);
+  // So does a rectifier: its waveform is for the factory to judge.
+  if (i.rectifier) {
+    missing.add(14);
+    if ((i.overload ?? "missing") === "missing") missing.add(12);
+  }
   if (i.transformerKind === "auto") missing.add(0);
 
   if (unrated) missing.add(1);

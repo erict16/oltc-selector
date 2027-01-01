@@ -1,5 +1,5 @@
 import { isNetworkLevel, type FaultAmps } from "./shortCircuit";
-import { OVERLOAD_WILD, timesOver } from "./transformer";
+import { OVERLOAD_SLIP, OVERLOAD_WILD, timesOver } from "./transformer";
 import { earthInsulationFor } from "./catalog";
 import type { WithstandArgs } from "./insulationReview";
 import type { Lang } from "./types";
@@ -13,12 +13,15 @@ export type SanityCheckInput = WithstandArgs & {
   kv?: number;
   iu?: number;
   osImax?: number;
-  /** A furnace's maximum overload current. */
+  /** The maximum overload current of a furnace or a rectifier. */
   overload?: number;
   /** On a furnace the maker's own current (`osImax`) may hold the overload: above the calculated one it is no slip. */
   furnace?: boolean;
   /** A furnace's lowest-tap current typed in: nothing says whether the overload is in it. */
   furnaceAmps?: boolean;
+  rectifier?: boolean;
+  /** The same on a rectifier, which has no usual multiple to tell a network level by. */
+  rectifierAmps?: boolean;
   ust?: number;
   pm?: number;
   plus?: number;
@@ -113,7 +116,7 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
   }
 
   // The check stands, because dropping it would let a smaller switch through; only its base is open.
-  if (inp.furnaceAmps && byZk && (!inp.scKa || network)) out.push({
+  if ((inp.furnaceAmps || inp.rectifierAmps) && byZk && (!inp.scKa || network)) out.push({
     code: "fault_on_typed_current",
     zh: "短路电流按填写的电流算出；如果它是过载电流，结果会偏大，请补充变压器容量。",
     en: "The short-circuit current was worked out from the current entered. If that is the overload, the result is too high: give the transformer capacity.",
@@ -123,7 +126,9 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
     zh: `短路电流 ${inp.scKa ? "" : "峰值 "}${inp.scKa || inp.scPeak} kA 可能是系统短路水平，只凭填写的电流分不清，请补充变压器容量。`,
     en: `A short-circuit current of ${inp.scKa || inp.scPeak} kA${inp.scKa ? "" : " peak"} may be the network fault level; the current entered alone cannot tell. Give the transformer capacity.`,
   });
-  if (inp.overload && inp.calcMaxA && inp.overload > OVERLOAD_WILD * inp.calcMaxA) out.push({
+  // A rectifier has no book figure for it: only a moved decimal point is sure to be wrong there.
+  const wild = (a: number, calc: number) => inp.rectifier && !inp.furnace ? a >= 0.99 * OVERLOAD_SLIP * calc : a > OVERLOAD_WILD * calc;
+  if (inp.overload && inp.calcMaxA && wild(inp.overload, inp.calcMaxA)) out.push({
     code: "overload_magnitude",
     zh: `客户数据疑误：最大过载电流 ${inp.overload} A 是计算电流 ${Math.round(inp.calcMaxA)} A 的 ${timesOver(inp.overload / inp.calcMaxA)} 倍，请核对小数点和单位。`,
     en: `Possible customer data error: a maximum overload current of ${inp.overload} A is ${timesOver(inp.overload / inp.calcMaxA)} times the calculated ${Math.round(inp.calcMaxA)} A. Check the decimal point and the unit.`,

@@ -1,3 +1,4 @@
+import { applicationOf } from "./formState";
 import type { LinkFault } from "./formUrl";
 import { t, type Lang } from "./i18n";
 import { withstandFields } from "./insulationReview";
@@ -34,6 +35,9 @@ const TEXT: Record<Lang, { unread: string; clash: string; long: string; join: st
   id: { unread: "Nilai di tautan tidak terbaca: {rows}. Isi kembali.", clash: "Isi tautan saling bertentangan ({rows}) sehingga tidak dipakai. Isi kembali formulir.", long: "Tautan terlalu panjang sehingga tidak dipakai. Isi kembali formulir.", join: ", " },
 };
 
+/** The two marks of 变压器用途. */
+const APPLICATION = ["fu", "rf"];
+
 /** An unreadable application or ester mark: says what the duty was sized as. */
 const SPECIAL: Record<Lang, Record<"fu" | "est" | "both", string>> = {
   zh: { fu: "链接里的变压器用途读不出来，已按电力变选，请核对。", est: "链接里是否酯类油读不出来，已按矿物油选。", both: "链接里的变压器用途和酯类油读不出来，已按电力变和矿物油选，请核对。" },
@@ -44,17 +48,20 @@ const SPECIAL: Record<Lang, Record<"fu" | "est" | "both", string>> = {
   id: { fu: "Aplikasi trafo di tautan tidak terbaca; dianggap Daya. Mohon periksa.", est: "Tautan tidak jelas menyebut cairan ester; dianggap minyak mineral.", both: "Aplikasi trafo dan cairannya di tautan tidak terbaca; dianggap Daya dan minyak mineral. Mohon periksa." },
 };
 
-/** One line on what a link got wrong; null when nothing of it matters to the form. `furnace`: the 变压器用途 in force now. */
-export function linkFaultNote(lang: Lang, fault: LinkFault | null, furnace = !!fault?.form.input.furnace): string | null {
+/** One line on what a link got wrong; null when nothing of it matters to the form. `special`: 电炉变 or 整流变 is in force now. */
+export function linkFaultNote(lang: Lang, fault: LinkFault | null, special = !!fault && applicationOf(fault.form.input) !== "power"): string | null {
   if (!fault) return null;
-  // The overload has its row only on a furnace: on 电力变 it counts nowhere, and is named once its row is there.
-  const rows = [...new Set(fault.keys.filter((k) => k !== "mo" || fault.clash || furnace || fault.keys.includes("fu")).map((k) => k === "a" && fault.form.currentBasis === "rated" ? t(lang, "basisRated") : rowName(lang, k)).filter(Boolean))];
+  // The overload has its row only on 电炉变 and 整流变: on 电力变 it counts nowhere, and is named once its row is there.
+  const rows = [...new Set(fault.keys.filter((k) => k !== "mo" || fault.clash || special || APPLICATION.some((x) => fault.keys.includes(x))).map((k) => k === "a" && fault.form.currentBasis === "rated" ? t(lang, "basisRated") : rowName(lang, k)).filter(Boolean))];
   const tx = TEXT[lang];
   if (fault.long) return tx.long;
   // The type was sized as something all the same: say as what.
-  const special = fault.clash ? [] : fault.keys.filter((k) => k === "fu" || k === "est");
-  if (special.length) {
-    const said = SPECIAL[lang][special.length === 2 ? "both" : (special[0] as "fu" | "est")];
+  const fu = !fault.clash && APPLICATION.some((k) => fault.keys.includes(k)), est = !fault.clash && fault.keys.includes("est");
+  // The other mark was read and holds: what could not be read is named, and nothing said of 电力变.
+  if (fu && applicationOf(fault.form.input) !== "power") rows.unshift(t(lang, "application"));
+  const assumed = fu && applicationOf(fault.form.input) === "power";
+  if (assumed || est) {
+    const said = SPECIAL[lang][assumed && est ? "both" : assumed ? "fu" : "est"];
     return rows.length ? `${tx.unread.replace("{rows}", rows.join(tx.join))}${lang === "zh" ? "" : " "}${said}` : said;
   }
   if (!rows.length && !fault.clash) return null;

@@ -30,6 +30,7 @@ import {
   pickOctcSeries,
   setMaxOverload,
   toOltc,
+  type Application,
   type FormState,
 } from "@/lib/formState";
 import { settleOrder, type LinkFault } from "@/lib/formUrl";
@@ -48,7 +49,7 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>, set
       /** Put a whole form in force (a link was opened). */
       replace: (next: FormState) => setForm(next),
       pickKind: (k: TransformerKind) => run((f) => pickKind(f, k)),
-      pickApplication: (furnace: boolean) => run((f) => pickApplication(f, furnace)),
+      pickApplication: (to: Application) => run((f) => pickApplication(f, to)),
       setMaxOverload: (n: number) => run((f) => setMaxOverload(f, n)),
       pickTap: (p: TapPoint) => run((f) => pickTap(f, p)),
       pickWinding: (w: WindingConnection) => run((f) => pickWinding(f, w)),

@@ -31,6 +31,8 @@ export function checkFormSanity(form: FormState, duty: DutyBasis) {
     overload: overload > 0 ? overload : undefined,
     furnace: live.furnace,
     furnaceAmps: !!live.furnace && form.currentMode === "current" && form.currentBasis !== "rated" && !overload,
+    rectifier: live.rectifier,
+    rectifierAmps: !!live.rectifier && form.currentMode === "current" && form.currentBasis !== "rated" && !overload,
     ust: form.osUstV > 0 ? form.osUstV : undefined,
     pm: form.input.plusMinusSteps,
     // The range in force: tapPlus / tapMinus keep the last typed one while a ±N is picked.
@@ -41,7 +43,7 @@ export function checkFormSanity(form: FormState, duty: DutyBasis) {
     ...tests,
     octc: form.input.dutyKind === "octc",
     calcRatedA: duty.ok && Number.isFinite(duty.ratedA) ? duty.ratedA : undefined,
-    calcMaxA: duty.ok && Number.isFinite(duty.maxA) ? (duty.furnace ? duty.calcMaxA : duty.maxA) : overload ? formFaultAmps(form, duty).lowest ?? undefined : undefined,
+    calcMaxA: duty.ok && Number.isFinite(duty.maxA) ? (duty.furnace || overload ? duty.calcMaxA : duty.maxA) : overload ? formFaultAmps(form, duty).lowest ?? undefined : undefined,
     calcStepV: duty.ok ? duty.stepV : undefined,
     scKa: live.shortKa,
     scPeak: live.shortPeakKa,

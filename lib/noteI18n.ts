@@ -39,10 +39,10 @@ const sc = (en: string) => SCOPE[en];
 
 /** Words inside the technical-review list (engine `review`). */
 const REVIEW_ITEM: Record<keyof Tr, Array<[string, string]>> = {
-  vi: [["CV2 above 500 A on a furnace", "CV2 trên 500 A cho máy biến áp lò"], ["uncommon drum type", "kiểu trống ít gặp"], ["selector grade", "cấp bộ chọn"], ["tap code", "mã nấc"], ["cage B above 5 positions", "lồng B trên 5 nấc"], ["positions", "nấc"], ["earth >", "với đất >"]],
-  es: [["CV2 above 500 A on a furnace", "CV2 por encima de 500 A en horno"], ["uncommon drum type", "tipo de tambor poco común"], ["selector grade", "clase del selector"], ["tap code", "código de tomas"], ["cage B above 5 positions", "jaula B con más de 5 posiciones"], ["positions", "posiciones"], ["earth >", "a tierra >"]],
-  tr: [["CV2 above 500 A on a furnace", "ocak trafosunda 500 A üzerinde CV2"], ["uncommon drum type", "az görülen tambur tipi"], ["selector grade", "seçici sınıfı"], ["tap code", "kademe kodu"], ["cage B above 5 positions", "5 konumdan fazla B kafes"], ["positions", "konum"], ["earth >", "toprağa karşı >"]],
-  id: [["CV2 above 500 A on a furnace", "CV2 di atas 500 A pada trafo tungku"], ["uncommon drum type", "tipe drum yang jarang"], ["selector grade", "kelas selektor"], ["tap code", "kode tap"], ["cage B above 5 positions", "sangkar B di atas 5 posisi"], ["positions", "posisi"], ["earth >", "ke tanah >"]],
+  vi: [["CV2 above 500 A on a furnace", "CV2 trên 500 A cho máy biến áp lò"], ["CV2 above 500 A on a rectifier", "CV2 trên 500 A cho máy biến áp chỉnh lưu"], ["uncommon drum type", "kiểu trống ít gặp"], ["selector grade", "cấp bộ chọn"], ["tap code", "mã nấc"], ["cage B above 5 positions", "lồng B trên 5 nấc"], ["positions", "nấc"], ["earth >", "với đất >"]],
+  es: [["CV2 above 500 A on a furnace", "CV2 por encima de 500 A en horno"], ["CV2 above 500 A on a rectifier", "CV2 por encima de 500 A en rectificador"], ["uncommon drum type", "tipo de tambor poco común"], ["selector grade", "clase del selector"], ["tap code", "código de tomas"], ["cage B above 5 positions", "jaula B con más de 5 posiciones"], ["positions", "posiciones"], ["earth >", "a tierra >"]],
+  tr: [["CV2 above 500 A on a furnace", "ocak trafosunda 500 A üzerinde CV2"], ["CV2 above 500 A on a rectifier", "redresör trafosunda 500 A üzerinde CV2"], ["uncommon drum type", "az görülen tambur tipi"], ["selector grade", "seçici sınıfı"], ["tap code", "kademe kodu"], ["cage B above 5 positions", "5 konumdan fazla B kafes"], ["positions", "konum"], ["earth >", "toprağa karşı >"]],
+  id: [["CV2 above 500 A on a furnace", "CV2 di atas 500 A pada trafo tungku"], ["CV2 above 500 A on a rectifier", "CV2 di atas 500 A pada trafo penyearah"], ["uncommon drum type", "tipe drum yang jarang"], ["selector grade", "kelas selektor"], ["tap code", "kode tap"], ["cage B above 5 positions", "sangkar B di atas 5 posisi"], ["positions", "posisi"], ["earth >", "ke tanah >"]],
 };
 
 const DIST: Record<string, Tr> = {
@@ -63,6 +63,7 @@ const FURNACE_LEAD: Record<string, Tr> = {
     id: "Transformator tungku: tegangan dan kapasitas per tap diperiksa pada 80 % dari nilai pengenal.",
   },
   "Furnace duty.": { vi: "Máy biến áp lò.", es: "Transformador de horno.", tr: "Ocak trafosu.", id: "Transformator tungku." },
+  "Rectifier duty.": { vi: "Máy biến áp chỉnh lưu.", es: "Transformador rectificador.", tr: "Redresör trafosu.", id: "Transformator penyearah." },
 };
 const FURNACE_TAIL: Record<string, Tr> = {
   "": { vi: "", es: "", tr: "", id: "" },
@@ -131,6 +132,33 @@ const RULES: Rule[] = [
       const it = (l: keyof Tr) => FURNACE_LEAD[m[1]][l] + FURNACE_TAIL[m[2]][l];
       return { vi: it("vi"), es: it("es"), tr: it("tr"), id: it("id") };
     },
+  ],
+  [
+    /^Non-sinusoidal current is harder to interrupt\. Send the current waveform, the overload and the number of operations a year to the factory\.$/,
+    () => ({
+      vi: "Dòng điện có sóng hài khó cắt hơn; hãy gửi dạng sóng dòng điện, mức quá tải và số lần chuyển nấc mỗi năm cho nhà máy.",
+      es: "La corriente con armónicos es más difícil de interrumpir: envíe a la fábrica la forma de onda, la sobrecarga y las maniobras al año.",
+      tr: "Harmonikli akımı kesmek daha zordur; akım dalga şeklini, aşırı yükü ve yıllık işlem sayısını fabrikaya gönderin.",
+      id: "Arus berharmonik lebih sulit diputus; kirim bentuk gelombang arus, beban lebih, dan jumlah operasi per tahun ke pabrik.",
+    }),
+  ],
+  [
+    /^The current holds harmonics\. Send the current waveform and the overload to the factory\.$/,
+    () => ({
+      vi: "Dòng điện có sóng hài; hãy gửi dạng sóng dòng điện và mức quá tải cho nhà máy.",
+      es: "La corriente contiene armónicos: envíe a la fábrica la forma de onda y la sobrecarga.",
+      tr: "Akım harmonik içerir; akım dalga şeklini ve aşırı yükü fabrikaya gönderin.",
+      id: "Arus mengandung harmonik; kirim bentuk gelombang arus dan beban lebih ke pabrik.",
+    }),
+  ],
+  [
+    /^On a rectifier transformer, a type with arcing in oil should have an oil filter\.$/,
+    () => ({
+      vi: "Với máy biến áp chỉnh lưu, loại dập hồ quang trong dầu nên có bộ lọc dầu.",
+      es: "En un transformador rectificador, un tipo con arco en aceite debería llevar filtro de aceite.",
+      tr: "Redresör trafosunda, yağda ark söndüren tipte yağ filtresi önerilir.",
+      id: "Pada transformator penyearah, tipe dengan busur dalam minyak sebaiknya memakai filter minyak.",
+    }),
   ],
   [
     /^Above (\d+) operations a day a furnace does not take (\S+): give the number of operations a day\.$/,

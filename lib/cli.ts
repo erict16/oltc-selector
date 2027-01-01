@@ -97,7 +97,7 @@ export type CliArgs = WithstandArgs & {
   regulates?: RegulatedSide;
   /** OS / maker Imax on the --mva path (--os-imax, or --imax beside --mva). */
   osImax?: number;
-  /** --max-overload: a furnace's maximum overload current, beside --mva or --iu. */
+  /** --max-overload: the maximum overload current of a furnace or a rectifier, beside --mva or --iu. */
   maxOverload?: number;
   /** --sc-ka / --sc-s / --sc-peak: short-circuit current through the switch. */
   scKa?: number;
@@ -107,8 +107,9 @@ export type CliArgs = WithstandArgs & {
   zk?: number;
   /** --grade: a selector grade picked by hand. */
   grade?: "B" | "C" | "D" | "DE" | "E";
-  /** --furnace / --ester: said by hand; a --line that names them counts the same. */
+  /** --furnace / --rectifier / --ester: said by hand; a --line that names them counts the same. */
   furnace?: boolean;
+  rectifier?: boolean;
   ester?: boolean;
   /** Mid positions of the W/G diagram (--mid, or the +a/−b geometry). */
   mid?: 1 | 3;
@@ -177,7 +178,7 @@ const DISTANCE_FLAGS: Record<string, "a1Li" | "a1Ac" | "bLi" | "bAc" | "c1Li" | 
 
 /** Every flag the parser reads, for "did you mean" (and the MCP parameter check). */
 export const KNOWN_FLAGS = [
-  "--help", "--version", "--json", "--lang", "--naming", "--no-update-check", "--tertiary-loaded", "--furnace", "--ester", "--octc", "--oil",
+  "--help", "--version", "--json", "--lang", "--naming", "--no-update-check", "--tertiary-loaded", "--furnace", "--rectifier", "--ester", "--octc", "--oil",
   "--vacuum", "--iu", "--imax", "--os-imax", "--max-overload", "--sc-ka", "--sc-s", "--sc-peak", "--zk", "--market", "--across-li", "--across-ac",
   "--b-li", "--b-ac", "--a1-li", "--a1-ac", "--c1-li", "--c1-ac", "--c2-li", "--c2-ac", "--grade",
   "--mva", "--kv", "--um", "--ust", "--step-pct", "--k", "--basis", "--conn", "--connection",
@@ -189,7 +190,7 @@ export const KNOWN_FLAGS = [
 
 /** Flags that take no value: a repeat is harmless. */
 const SWITCH_FLAGS = new Set([
-  "--help", "-h", "--version", "-v", "-V", "--json", "--no-update-check", "--tertiary-loaded", "--furnace", "--ester", "--octc",
+  "--help", "-h", "--version", "-v", "-V", "--json", "--no-update-check", "--tertiary-loaded", "--furnace", "--rectifier", "--ester", "--octc",
   "--oil", "--vacuum", "--auto",
 ]);
 
@@ -322,6 +323,10 @@ export function parseCliArgs(rawArgv: string[]): CliArgs {
     }
     if (a === "--furnace") {
       out.furnace = true;
+      continue;
+    }
+    if (a === "--rectifier") {
+      out.rectifier = true;
       continue;
     }
     if (a === "--ester") {
@@ -875,7 +880,7 @@ Flags:
   --os-imax A        Capacity path: the OS / maker Imax at the lowest tap.
                      Replaces the full-range current, floored at rated I.
                      On a two-winding furnace without --max-overload it is the overload.
-  --max-overload A   Furnace transformer (--furnace): its maximum overload current,
+  --max-overload A   Furnace or rectifier (--furnace, --rectifier): its maximum overload current,
                      beside --mva or --iu. The switch is sized on it; the short
                      circuit is still worked out without it.
   --zk %                  Transformer impedance: the short-circuit current is worked out and checked
@@ -948,6 +953,8 @@ Flags:
   --pos, --positions Linear / OCTC positions.
   --furnace          Arc or ladle furnace transformer: step voltage and step capacity
                      are held to 80 % of the rating. Read from --line too.
+  --rectifier        Rectifier transformer: full ratings; the harmonics are for the factory
+                     to check. Read from --line too.
   --ester            Transformer filled with ester: vacuum types only on load.
                      Read from --line too.
   --octc             Off-circuit (无载). Default on-load. (--duty octc|oltc is the same.)
@@ -1088,14 +1095,14 @@ export function cliDuty(args: CliArgs): DutyBasis | null {
   return d;
 }
 
-/** A furnace's overload beside a typed current, weighed as on the page. */
+/** An overload beside a typed current, weighed as on the page. */
 function typedOverload(args: CliArgs, duty: DutyBasis | null): TypedOverload | null {
   const given = overloadA(args);
   if (!given || args.mva != null || !(args.iu! > 0)) return null;
   const rated = args.basis === "rated", auto = args.kind === "auto";
   return {
     given, amps: args.iu!, lowest: (auto ? null : cliFaultAmps(args, duty).lowest) ?? args.iu!,
-    basis: rated ? "rated" : "lowest_tap", k: args.k ?? (rated ? 1.2 : 1), auto,
+    basis: rated ? "rated" : "lowest_tap", k: args.k ?? (rated ? 1.2 : 1), auto, noUsual: !isFurnace(args),
   };
 }
 
@@ -1142,6 +1149,7 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     currentBasis: args.basis === "rated" ? "rated" : "lowest_tap",
     ...earthRequirement(args.earthUm || args.um, args.earthLi, args.earthAc, args.octc, args.mount === "reactor"),
     ...(isFurnace(args) ? { furnace: true } : {}),
+    ...(isRectifier(args) ? { rectifier: true } : {}),
     ...(args.mva != null && orderMaxA(args)! > 0 ? { statedMaxA: orderMaxA(args) } : {}),
     ...(args.mva != null && overloadA(args)! > 0 ? { overloadA: overloadA(args) } : {}),
     // --ust used to replace Ust after deriveDuty: basis.stepV disagreed (D3).
@@ -1255,8 +1263,8 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
   if (args.osImax != null && args.mva == null) {
     throw new CliError("--os-imax needs --mva/--kv; on the --iu path give the current as --iu");
   }
-  if (args.maxOverload != null && !isFurnace(args)) {
-    throw new CliError("--max-overload is a furnace transformer's overload: add --furnace. Without a furnace give the order's largest current as --os-imax");
+  if (args.maxOverload != null && !isFurnace(args) && !isRectifier(args)) {
+    throw new CliError("--max-overload is the overload of a furnace or rectifier transformer: add --furnace or --rectifier. On any other give the order's largest current as --os-imax");
   }
   if (args.scS != null && args.scKa == null && args.zk == null) {
     throw new CliError("--sc-s is the duration of --sc-ka: give the current too");
@@ -1338,7 +1346,9 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     ...statedWithstands(args),
     ...shortNeed({ shortKa: args.scKa, shortS: args.scS, shortPeakKa: args.scPeak, zkPct: args.zk }, fault),
     preferStructure: args.structure,
-    ...(isFurnace(args) ? { furnace: true, overload: overloadA(args) ? "stated" as const : args.mva == null && args.basis !== "rated" ? "typed" as const : "missing" as const } : {}),
+    ...(isFurnace(args) ? { furnace: true } : {}),
+    ...(isRectifier(args) ? { rectifier: true } : {}),
+    ...(isFurnace(args) || isRectifier(args) ? { overload: overloadA(args) ? "stated" as const : args.mva == null && args.basis !== "rated" ? "typed" as const : "missing" as const } : {}),
     ...(isEster(args) ? { ester: true } : {}),
     mdu: "none",
   };
@@ -1773,11 +1783,7 @@ function earthOutOfRange(args: CliArgs): boolean {
  * What special duties need beside the ratings. The type is sized on the figures given; these
  * say what those figures have to be.
  */
-const SPECIAL_DUTY_NOTE: Record<Exclude<SpecialDuty, "ester" | "furnace">, [string, string]> = {
-  rectifier: [
-    "Non-sinusoidal current is harder to interrupt. Send the current waveform, the overload and the number of operations a year to the factory.",
-    "含谐波的电流更难开断，请把电流波形、过载情况和每年操作次数发给厂家核对。",
-  ],
+const SPECIAL_DUTY_NOTE: Record<"cold", [string, string]> = {
   cold: [
     "Below −25 °C the standard switch and drive do not apply. State the lowest temperature in the order.",
     "低于 −25 ℃ 超出标准开关和电动机构的使用范围，订货时请写明最低温度。",
@@ -1787,8 +1793,8 @@ const SPECIAL_DUTY_NOTE: Record<Exclude<SpecialDuty, "ester" | "furnace">, [stri
 /** The same lines for a type picked, an existing one checked and the panel read back. */
 export function specialDutyNotes(named: SpecialDuty[] | undefined, input: SelectInput, en: boolean): string[] {
   return [...new Set(named ?? [])].flatMap((k) =>
-    // Furnace and ester are the engine's to say (`dutyNotes`): they depend on the type, and on the form in force rather than on the line.
-    k === "ester" || k === "furnace" || (k === "cold" && input.mounting === "dry_type") || (input.dutyKind === "octc" && k !== "cold")
+    // Furnace, rectifier and ester are the engine's to say (`dutyNotes`): they depend on the type, and on the form in force rather than on the line.
+    k !== "cold" || input.mounting === "dry_type"
       ? [] : [SPECIAL_DUTY_NOTE[k][en ? 0 : 1]]);
 }
 
@@ -1866,7 +1872,7 @@ const TERTIARY_FURNACE = {
   zh: "第三绕组带载，最大过载电流不能代替厂家确认的各档最大通过电流，请先提供后者。",
   en: "The tertiary carries load, and the maximum overload current cannot stand in for the manufacturer's maximum through-current over all taps. Obtain that first.",
 };
-export const tertiaryNote = (args: CliArgs) => (isFurnace(args) && args.maxOverload ? TERTIARY_FURNACE : TERTIARY_NOTE);
+export const tertiaryNote = (args: CliArgs) => ((isFurnace(args) || isRectifier(args)) && args.maxOverload ? TERTIARY_FURNACE : TERTIARY_NOTE);
 
 /**
  * A line that gives one single-phase unit's MVA beside a typed total that is
@@ -1889,12 +1895,14 @@ const WINDING_OF_UM: Record<number, number> = { 252: 220, 300: 275, 363: 330 };
 
 /** An arc furnace: its largest current is well above the rated one, and the step voltage counts at 80 %. */
 export const isFurnace = (args: CliArgs): boolean => !!args.furnace || !!args.line?.specialDuty?.includes("furnace");
+/** A rectifier transformer: full ratings, a current with harmonics. */
+export const isRectifier = (args: CliArgs): boolean => !!args.rectifier || !!args.line?.specialDuty?.includes("rectifier");
 /**
- * A furnace's maximum overload current. With two windings --os-imax still stands for
+ * The maximum overload current of a furnace or a rectifier. On a furnace with two windings --os-imax still stands for
  * it where --max-overload is not given: agents learned it so.
  */
 export const overloadA = (args: CliArgs): number | undefined =>
-  isFurnace(args) ? (args.maxOverload ?? (args.kind === "auto" ? undefined : args.osImax)) : undefined;
+  isFurnace(args) ? (args.maxOverload ?? (args.kind === "auto" ? undefined : args.osImax)) : isRectifier(args) ? args.maxOverload : undefined;
 /** The largest tap current the order or the transformer maker gives. An overload is none: no tap table holds it. */
 export const orderMaxA = (args: CliArgs): number | undefined =>
   isFurnace(args) && args.kind !== "auto" && args.maxOverload == null ? undefined : args.osImax;
@@ -2041,6 +2049,8 @@ function cliDataWarnings(args: CliArgs): string[] {
     overload: overloadA(args),
     furnace: isFurnace(args),
     furnaceAmps: isFurnace(args) && args.mva == null && args.basis !== "rated" && !overloadA(args),
+    rectifier: isRectifier(args),
+    rectifierAmps: isRectifier(args) && args.mva == null && args.basis !== "rated" && !overloadA(args),
     ust: own(args.ust, "--ust"),
     pm: own(args.pm, "--pm"),
     plus: own(args.range?.plus, "--range"),
@@ -2050,7 +2060,7 @@ function cliDataWarnings(args: CliArgs): string[] {
     ...tests,
     octc: args.octc,
     calcRatedA: d?.ratedA || undefined,
-    calcMaxA: (d?.furnace ? d.calcMaxA : d?.maxA) || (overloadA(args) ? cliFaultAmps(args, duty).lowest ?? undefined : undefined),
+    calcMaxA: (d?.furnace || (d && overloadA(args)) ? d.calcMaxA : d?.maxA) || (overloadA(args) ? cliFaultAmps(args, duty).lowest ?? undefined : undefined),
     calcStepV: d?.stepV,
     scKa: args.scKa,
     scPeak: args.scPeak,
@@ -2116,6 +2126,7 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
       medium: input.medium,
       // Held to 80 % of the step ratings; vacuum types only.
       ...(input.furnace ? { furnace: true } : {}),
+      ...(input.rectifier ? { rectifier: true } : {}),
       ...(input.ester ? { ester: true } : {}),
       // The short circuit it was sized on, and where that came from.
       ...(input.shortKa || input.shortPeakKa

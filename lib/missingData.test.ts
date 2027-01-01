@@ -11,7 +11,7 @@ import { readSelectorPanel } from "./mcp";
 /** What is missing is named by its field, one badge each, never as "more data" (2027-01-01 Eric). */
 const T: FormState = { ...INITIAL_FORM, transformerMva: 40 };
 const LANGS = ["zh", "en", "vi", "es", "tr", "id"] as const;
-const furnace = (f: FormState) => pickApplication(f, true);
+const furnace = (f: FormState) => pickApplication(f, "furnace");
 const noStep = (f: FormState) => editStepPct(f, 0, true);
 const at = (f: FormState, lang: Lang = "zh") => selectionFor(f, lang);
 const OVERLOAD = "需要最大过载电流", STEP = "需要级电压";

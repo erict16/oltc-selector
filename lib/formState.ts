@@ -117,7 +117,7 @@ export interface FormState {
   earthUm: number;
   /** The greatest current through the switch the order or the transformer maker gives. Never a furnace's overload. */
   osImaxA: number;
-  /** 最大过载电流 of a furnace, as entered; 0 when not given. It counts only on a furnace (`transformerRows`). */
+  /** 最大过载电流 of a furnace or a rectifier, as entered; 0 when not given. It counts only on those (`transformerRows`). */
   maxOverloadA: number;
   osUstV: number;
   /** Short-circuit impedance on the nameplate, %; 0 when not given. */
@@ -268,6 +268,7 @@ export function liveInput(f: FormState): SelectInput {
   return {
     ...f.input,
     furnace: f.input.furnace || undefined,
+    rectifier: f.input.rectifier || undefined,
     selectorSize: supportsSelectorGrade(f) ? (f.input.selectorSize ?? "auto") : (cage ?? "auto"),
     ...(octc ? NO_A1_INSULATION : {}),
     ...(octc || f.input.regulation !== "coarse_fine" ? NO_COARSE_INSULATION : {}),
@@ -318,21 +319,33 @@ export interface FormRow {
  * `editing`: the impedance was just emptied by hand, or a link failed on it.
  */
 export function transformerRows(f: FormState, editing = false): { overload: FormRow; impedance: FormRow } {
-  const furnace = !!f.input.furnace;
+  const special = !!f.input.furnace || !!f.input.rectifier;
   // I / z needs two separate windings; an autotransformer needs the maker's current.
   const two = f.kind === "two_winding";
   return {
-    overload: { shown: furnace, value: furnace ? f.maxOverloadA : 0 },
+    overload: { shown: special, value: special ? f.maxOverloadA : 0 },
     impedance: {
-      shown: two && (furnace || f.zkPct > 0 || !!f.input.shortKa || !!f.input.shortPeakKa || editing),
+      shown: two && (special || f.zkPct > 0 || !!f.input.shortKa || !!f.input.shortPeakKa || editing),
       value: two ? f.zkPct : 0,
     },
   };
 }
 
-/** 变压器用途. What was picked by hand holds over the line the form was read from, both ways; the overload is never filled in. */
-export function pickApplication(f: FormState, furnace: boolean): FormState {
-  return f.input.furnace === furnace ? f : withCapacityAmps(f, { ...f, input: { ...f.input, furnace } });
+export type Application = "power" | "furnace" | "rectifier";
+
+/** 变压器用途 in force. A line that names both (a DC furnace) keeps both marks: the furnace has the harder rules, so its name stands. */
+export const applicationOf = (input: Pick<SelectInput, "furnace" | "rectifier">): Application =>
+  input.furnace ? "furnace" : input.rectifier ? "rectifier" : "power";
+
+/** 变压器用途. What was picked by hand holds over the line the form was read from, every way; the overload is never filled in. */
+export function pickApplication(f: FormState, to: Application): FormState {
+  return withApplication(f, to === "furnace", to === "rectifier");
+}
+
+/** Both marks as given: an order can name a furnace fed by a rectifier. */
+export function withApplication(f: FormState, furnace: boolean, rectifier: boolean): FormState {
+  return f.input.furnace === furnace && f.input.rectifier === rectifier ? f
+    : withCapacityAmps(f, { ...f, input: { ...f.input, furnace, rectifier } });
 }
 
 /** 最大过载电流. */
@@ -378,6 +391,7 @@ export function formSpec(f: FormState): TransformerSpec {
     ...earthRequirement(f.earthUm, f.input.bilKv, f.input.pfKv, isOctc(f), f.input.mounting === "reactor"),
     ...(f.currentMode === "capacity" && f.osImaxA > 0 ? { statedMaxA: f.osImaxA } : {}),
     ...(f.input.furnace ? { furnace: true } : {}),
+    ...(f.input.rectifier ? { rectifier: true } : {}),
     ...(f.currentMode === "capacity" && overload > 0 ? { overloadA: overload } : {}),
     // The order's step voltage holds whichever way the current is entered.
     ...(f.osUstV > 0 ? { statedStepV: f.osUstV } : {}),
@@ -457,7 +471,7 @@ export function formSelectInput(f: FormState): FormSizing {
     // and 填耐压值 (2026-12-11 had dropped the hand pick, #109). A grade below
     // the Um default is kept with a caution, as the CLI's --grade.
     connection: d.connection,
-    ...(input.furnace ? { overload: d.overloadA ? "stated" as const : f.currentMode === "current" && f.currentBasis !== "rated" ? "typed" as const : "missing" as const } : {}),
+    ...(input.furnace || input.rectifier ? { overload: d.overloadA ? "stated" as const : f.currentMode === "current" && f.currentBasis !== "rated" ? "typed" as const : "missing" as const } : {}),
     transformerKind: f.kind,
     combinedOnly: d.combinedOnly,
     ...(f.kind !== "auto" || f.tapPoint === "neutral" ? { tapWindingKv: d.umSystemKv } : {}),
@@ -487,6 +501,7 @@ export function formSelectInput(f: FormState): FormSizing {
       lowest: from?.maxA ?? (f.kind === "two_winding" ? formFaultAmps(f, d).lowest : null) ?? amps,
       calc: from?.maxRule === "stated" ? from.calcMaxA : undefined,
       basis: f.currentBasis, k: f.safetyK > 0 ? f.safetyK : BASIS_DEFAULT_K[f.currentBasis], auto: f.kind === "auto",
+      noUsual: !input.furnace,
     });
     return { ok: true, input: withOctcSeries({ ...sized, overload: "stated", throughCurrentA: duty.dutyA, ...short }), duty };
   }
@@ -503,7 +518,7 @@ export function formSelectInput(f: FormState): FormSizing {
 
 const basisA = (d: DutyBasis) => (d.currentBasis === "rated" ? d.ratedA : d.maxA);
 
-/** The rated or lowest-tap current the capacity gives, without the factor or a furnace's overload, which stays in its own field. */
+/** The rated or lowest-tap current the capacity gives, without the factor or an overload, which stays in its own field. */
 export function capacityBasisA(f: FormState): number | null {
   try {
     const d = deriveDuty(formSpec(f));
@@ -830,6 +845,7 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean)
       shortS: undefined,
       shortPeakKa: undefined,
       furnace: tl.specialDuty?.includes("furnace") || undefined,
+      rectifier: tl.specialDuty?.includes("rectifier") || undefined,
       ester: tl.specialDuty?.includes("ester") || undefined,
       connection: connFor(s.tapPoint),
       umKv: 0,
