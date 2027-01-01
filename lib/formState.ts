@@ -624,6 +624,7 @@ export function stepsAgree(f: FormState): boolean {
     : preset ? geometryForPm(Number(f.pm), input.regulation, input.midPositions === 1 ? 1 : 3)
     : input.regulation === "linear" ? octcGeometry(plus, minus)
     : (({ mid, ...x }) => ({ ...x, midPositions: mid }))(geometryForRange(plus, minus, input.regulation));
+  if (r && !preset && r.positions !== g.positions) return false;
   // 中间位 and pitch count on 正反调 and 粗细调 only; links of 3.6.5 have others beside linear steps.
   return (["positions", "plusMinusSteps", ...(isLinear(f) ? [] : ["midPositions", "pitch"] as const)] as const).every((k) => input[k] === g[k]);
 }

@@ -168,7 +168,7 @@ describe("links", () => {
     for (const [f, k, v] of [
       [W, "ps", "1"], [W, "ps", "17"], [W, "pt", "18"], [W, "mid", "1"], [applyMid(W, "1"), "mid", "3"], [pickPm(W, "12"), "ps", "0"],
       [custom, "tm", "3"], [custom, "tr", ""], [custom, "sp", "5"], [custom, "pms", "12"],
-      [off, "tm", "8"], [off, "sp", "17"], [off, "pms", "3"], [setTapSide(off, "minus", 0), "tr", ""], [pickOctcSeries(off, "VI"), "tp", "0"], [reg(W, "linear"), "tp", "17"],
+      [off, "tm", "8"], [off, "sp", "17"], [off, "pms", "3"], [setTapSide(off, "minus", 0), "tr", ""], [setTapSide(off, "minus", 1), "tr", "2_1_5_0.025"], [custom, "tr", "8_6_16_0.0125"], [pickOctcSeries(off, "VI"), "tp", "0"], [reg(W, "linear"), "tp", "17"],
     ] as const) {
       const p = new URLSearchParams(encodeForm(f));
       p.set(k, v);
@@ -181,7 +181,7 @@ describe("links", () => {
       const f: FormState = { ...pickOctc(W), pm, tapPlus: n, tapMinus: n, tapRange: null };
       f.input = { ...f.input, positions: 2 * n + 1, pitch: defaultPitch(2 * n + 1, "linear") as never };
       const d = decodeForm(encodeForm(f));
-      expect(d.fault, pm).toBeUndefined();
+      expect(d.fault, pm).toBeNull();
       expect(formSelectInput(d.form)).toEqual(formSelectInput(f));
     }
   });
