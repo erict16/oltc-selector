@@ -13,7 +13,7 @@ import { FormPanel } from "@/components/selector/FormPanel";
 import { useFormActions } from "@/components/selector/useFormActions";
 import { getLatestFormHash, useFormUrl } from "@/components/selector/useFormUrl";
 import { useSelection } from "@/components/selector/useSelection";
-import { openFault, type Choice, type LinkFault } from "@/lib/formUrl";
+import { openFault, settleOrder, type Choice, type LinkFault } from "@/lib/formUrl";
 import { copyText } from "@/lib/clipboard";
 import { INITIAL_FORM, type FormState } from "@/lib/formState";
 import { t } from "@/lib/i18n";
@@ -34,7 +34,9 @@ export function SelectorApp() {
   const earthRef = useRef<() => void>(null);
   /** What the link this form came from got wrong, until it is filled in again. */
   const [linkFault, setLinkFault] = useState<LinkFault | null>(null);
-  const fault = useMemo(() => openFault(linkFault, form), [linkFault, form]);
+  const standing = settleOrder(linkFault, form);
+  if (standing !== linkFault) setLinkFault(standing);
+  const fault = useMemo(() => openFault(standing, form), [standing, form]);
   const sel = useSelection(form, lang, choice, fault);
   const pickModel = (model: string) => {
     if (!sel.firstModel) return;

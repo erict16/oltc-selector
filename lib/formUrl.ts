@@ -326,9 +326,21 @@ const FAULT_KEY = "bad";
 const SHORTS = new Map<string, (f: FormState) => unknown>([
   ...(Object.keys(TOP) as TopKey[]).map((k) => [TOP[k][0], (f: FormState) => f[k]] as const),
   ...(Object.keys(INPUT) as InputKey[]).map((k) => [INPUT[k][0], (f: FormState) => f.input[k]] as const),
-  // The order's maximum has no row: a current typed by hand takes its place.
-  ["oi", (f) => [f.osImaxA, f.currentMode === "current" && !f.ampsFromMva ? f.input.throughCurrentA : 0]],
 ]);
+
+/**
+ * The order's maximum has no row, so a current typed by hand takes its place and
+ * settles a fault in it, for good: the page keeps what this returns. Turning
+ * MVA to A or back types nothing and settles nothing.
+ */
+export function settleOrder(fault: LinkFault | null, form: FormState): LinkFault | null {
+  if (!fault || fault.clash || fault.long || !fault.keys.includes("oi")) return fault;
+  const a = form.input.throughCurrentA, was = fault.form;
+  const typed = form.currentMode === "current" && !form.ampsFromMva && a > 0 && !(was.currentMode === "current" && a === was.input.throughCurrentA);
+  if (!typed) return fault;
+  const keys = fault.keys.filter((k) => k !== "oi");
+  return keys.length ? { ...fault, keys } : null;
+}
 
 /** What of a fault still stands: a value is settled once it is filled in again, a clash by any change. */
 export function openFault(fault: LinkFault | null, form: FormState): LinkFault | null {
@@ -488,8 +500,8 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
     };
     const mixed = ["mo", ...Object.values(OWN)].some((k) => p.has(k)) && !unread.length && !carriedKeys(form, p);
     const written = form.currentMode === "current" ? "a" : "oi";
-    // Without an overload in it, it is the order's maximum against the current it was to be sized on.
-    const clash = clashIn(form) ?? (mixed ? (furnace || p.has("mo") ? ["mo", written] : [written, "cb"]) : null);
+    // On 电力变 it is the order's maximum against the current it was to be sized on, whatever overload is kept.
+    const clash = clashIn(form) ?? (mixed ? (furnace || !p.has(OWN.osImaxA) ? ["mo", written] : [written, "cb"]) : null);
     if (clash) return strict ? null : { ...DEFAULTS, fault: { keys: clash, clash: true, form: INITIAL_FORM } };
     if (listed[0] === "clash") return { ...DEFAULTS, fault: { keys: unread, clash: true, form: INITIAL_FORM } };
     if (strict && form.input.octcContact && form.input.dutyKind !== "octc") return null;

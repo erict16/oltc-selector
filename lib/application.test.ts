@@ -9,7 +9,7 @@ import { checkFormSanity } from "./formReview";
 import {
   formSelectInput, formSpec, INITIAL_FORM, pickApplication, pickKind, pickOctc, pickSingleUnit, readLine, setMaxOverload, toOltc, transformerRows, type FormState,
 } from "./formState";
-import { decodeForm, decodePanelForm, encodeForm, openFault } from "./formUrl";
+import { decodeForm, decodePanelForm, encodeForm, openFault, settleOrder, type LinkFault } from "./formUrl";
 import { t, type Lang } from "./i18n";
 import { linkFaultNote } from "./linkFault";
 import { readSelectorPanel, runSelect, selectArgv, SELECT_SHAPE, type SelectArgs } from "./mcp";
@@ -318,14 +318,24 @@ describe("links", () => {
   });
   it("on 电力变 what is wrong with the order's maximum names no overload, and a typed current settles it", () => {
     const good = encodeForm(commitSafetyK(setCurrentBasis({ ...T, transformerMva: 60, osImaxA: 360 }, "rated"), 1));
+    // Also with an overload kept from a look at 电炉变.
+    for (const h of [good, good.replace("&ob=", "&mo=583.2&fu=0&ob=")]) expect(decodeForm(h.replace("oi=360", "oi=320")).fault, h).toMatchObject({ clash: true, keys: ["oi", "cb"] });
     const two = decodeForm(good.replace("oi=360", "oi=320"));
-    expect(two.fault).toMatchObject({ clash: true, keys: ["oi", "cb"] });
     expect(linkFaultNote("zh", two.fault)).toBe("链接里的最负分接电流、选型电流互相矛盾，整张表都没有采用，请重新填写。");
     for (const h of [`${good}&om=360`, "mva=60&oi=x"]) {
-      const d = decodeForm(h), turned = pickRatingEntry(d.form, "lowest_tap"), typed = patchInput(turned, "throughCurrentA", 360);
-      expect([d.fault?.keys, openFault(d.fault, turned)?.keys, openFault(d.fault, typed)], h).toEqual([["oi"], ["oi"], null]);
-      expect(decodePanelForm(encodeForm(typed, "", null, openFault(d.fault, typed)))).not.toBeNull();
+      const d = decodeForm(h);
+      // As the page keeps it: each step's fault goes into the next.
+      let f = d.form, fault: LinkFault | null = d.fault;
+      const step = (next: FormState) => { f = next; fault = settleOrder(fault, f); return openFault(fault, f)?.keys ?? null; };
+      expect([step(f), step(pickRatingEntry(f, "lowest_tap")), step(pickRatingEntry(f, "capacity")), step(pickRatingEntry(f, "lowest_tap"))], h).toEqual([["oi"], ["oi"], ["oi"], ["oi"]]);
+      expect([step(patchInput(f, "throughCurrentA", 400)), step(pickRatingEntry(f, "capacity")), step(pickRatingEntry(f, "rated"))], h).toEqual([null, null, null]);
+      expect(decodePanelForm(encodeForm(f, "", null, fault))).not.toBeNull();
     }
+    // Opened on a current: turning it to MVA is no new figure, another current is.
+    const on = decodeForm("cm=current&mva=60&ko=1&cb=rated&oi=360&a=315&oi=370");
+    expect(settleOrder(on.fault, pickRatingEntry(on.form, "capacity"))).toBe(on.fault);
+    expect(settleOrder(on.fault, pickRatingEntry(pickRatingEntry(on.form, "capacity"), "rated"))).toBe(on.fault);
+    expect(settleOrder(on.fault, patchInput(on.form, "throughCurrentA", 320))).toBeNull();
     expect(linkFaultNote("zh", decodeForm("cm=current&cb=rated&k=1.2&a=x").fault)).toContain("额定电流");
   });
   it("one that cannot be read is named by its row, and settled once filled in", () => {
