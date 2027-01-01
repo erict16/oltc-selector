@@ -12,7 +12,8 @@
   - 开关位置 set by hand was lost over 类型. Line end, 自耦变 and back gave 中性点: 72.5 kV in place of 126. Each 类型 keeps its own.
   - 开关相数 II or I was III after a look at a single-phase transformer.
   - Steps emptied to +0/−0 became ±8 or ±4 after 调压方式 or 有载 / 无载, and ±2 off circuit. They are asked for now.
-  - With the capacity empty, A showed 400 A, or the current of the capacity before, which nobody had typed, and gave a type. It is empty now.
+  - With the capacity empty, A showed 400 A, or the current of the capacity before, which nobody had typed, and gave a type. It is empty now. With the voltage missing neither can be converted: a current typed waits for A, 400 A too, and a capacity nobody replaced is back in MVA.
+  - After an uneven line the sizing kept that line's minus under any steps picked later: off circuit at ±2 after a +4/−12 line, 374.9 A in place of 276.2, one size too large. It is sized on the steps on the page.
   - 正反调 picked for a dry switch was linear again after 无载.
   - A side of a custom range picked in the moment its row closes under a new ±N left ±10 on the page and +16/−10 in the sizing. It is a custom range then.
 - **Links.** Steps that contradict each other (the sides against the live range, the step %, the positions, 中间位) are named on the page and refused by the plugins; the page showed one range and sized another. Checked against 33,885 links of 3.6.5, page and plugins: none is refused. A line with ±20 made a link whose pitch the page could not read, so a reload lost it and the plugins could not read the page. A furnace on other steps than the uneven line it was read from could not read its own link either.
