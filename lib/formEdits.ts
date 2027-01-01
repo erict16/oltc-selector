@@ -161,9 +161,10 @@ export function applyMid(was: FormState, raw: string): FormState {
 export function setTapSide(f: FormState, side: "plus" | "minus", n: number): FormState {
   const plus = side === "plus" ? n : f.tapPlus;
   const minus = side === "minus" ? n : f.tapMinus;
-  // Changed on load, the range is the user's own and no longer the ±N it was laid from.
+  // Changed on load, the range is the user's own and no longer a ±N: also where the
+  // row was still closing under a ±N just picked (±10 on screen, +16/−10 sized).
   const own = !isOctc(f) && (plus !== f.tapPlus || minus !== f.tapMinus);
-  return commitRange({ ...f, tapPlus: plus, tapMinus: minus, ...(own ? { stepsFrom: undefined } : {}) }, plus, minus, f.stepPercentPct);
+  return commitRange({ ...f, tapPlus: plus, tapMinus: minus, ...(own ? { pm: "", stepsFrom: undefined } : {}) }, plus, minus, f.stepPercentPct);
 }
 
 /**

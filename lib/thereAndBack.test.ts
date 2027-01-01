@@ -33,6 +33,11 @@ describe("调压方式 there and back", () => {
     expect(range(reg(applyMid(reg(applyMid(W, "1"), "coarse_fine"), "3"), "reversing"))).toEqual(["8", 8, 8, "reversing", 3]);
     expect(range(reg(pickPm(reg(four, "coarse_fine"), ""), "reversing"))).toEqual(["", 8, 8, "reversing", 3]);
   });
+  it("a side picked over a ±N makes it a custom range, never two ranges at once", () => {
+    const f = setTapSide(pickPm(W, "10"), "plus", 16);
+    expect(range(f)).toEqual(["", 16, 10, "reversing", 1]);
+    expect(reload(f)).toEqual(f);
+  });
   it("with 无载 or dry in between", () => {
     const g = reg(four, "coarse_fine");
     for (const f of [toOltc(pickOctc(g)), toOltc(reload(pickOctc(g))), setMounting(setMounting(g, "dry_type"), "in_tank")]) {
