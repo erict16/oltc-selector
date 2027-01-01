@@ -13,12 +13,14 @@ import {
   pickRatingEntry,
   type RatingEntry,
   setField,
+  setImpedance,
   setMounting,
   setTapSide,
   setVoltageKv,
 } from "@/lib/formEdits";
 import {
   editStepPct,
+  pickApplication,
   pickKind,
   pickPhases,
   pickSingleUnit,
@@ -44,6 +46,8 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       /** Put a whole form in force (a link was opened). */
       replace: (next: FormState) => setForm(next),
       pickKind: (k: TransformerKind) => run((f) => pickKind(f, k)),
+      pickApplication: (furnace: boolean) => run((f) => pickApplication(f, furnace)),
+      setMaxOverload: (n: number) => run((f) => setField(f, "maxOverloadA", n)),
       pickTap: (p: TapPoint) => run((f) => pickTap(f, p)),
       pickWinding: (w: WindingConnection) => run((f) => pickWinding(f, w)),
       setHvKv: (kv: number) => run((f) => setField(f, "hvKv", kv)),
@@ -54,8 +58,7 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       setEarthUm: (um: number) => run((f) => setField(f, "earthUm", um)),
       patch: <K extends keyof SelectInput>(k: K, v: SelectInput[K]) =>
         run((f) => patchInput(f, k, v)),
-      /** It replaces a short-circuit current that came with a link. */
-      setImpedance: (n: number) => run((f) => setField({ ...f, input: { ...f.input, shortKa: undefined, shortS: undefined, shortPeakKa: undefined } }, "zkPct", n)),
+      setImpedance: (n: number) => run((f) => setImpedance(f, n)),
       setTransformerMva: (n: number) => run((f) => setField(f, "transformerMva", n)),
       setMvaCustom: (on: boolean) => run((f) => setField(f, "mvaCustom", on)),
       pickRatingEntry: (e: RatingEntry) => run((f) => pickRatingEntry(f, e)),
