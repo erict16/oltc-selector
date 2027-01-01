@@ -33,7 +33,7 @@ import {
 import {
   RATED_SHORT,
   deriveDuty,
-  weighOverload,
+  withTypedOverload,
   type DutyBasis,
   type RegulatedSide,
   type TapPoint,
@@ -112,9 +112,10 @@ export interface FormState {
   /** The same for a tap winding in the MV line: MV unless HV is picked. */
   autoRegLine: RegulatedSide;
   earthUm: number;
+  /** The greatest current through the switch the order or the transformer maker gives. Never a furnace's overload. */
   osImaxA: number;
-  /** The stated current is a furnace's overload, not the order's largest tap current. Without a furnace it says nothing. */
-  osOverload?: boolean;
+  /** 最大过载电流 of a furnace, as entered; 0 when not given. It counts only on a furnace (`transformerRows`). */
+  maxOverloadA: number;
   osUstV: number;
   /** Short-circuit impedance on the nameplate, %; 0 when not given. */
   zkPct: number;
@@ -202,6 +203,7 @@ export const INITIAL_FORM: FormState = {
   autoRegLine: "mv",
   earthUm: 0,
   osImaxA: 0,
+  maxOverloadA: 0,
   osUstV: 0,
   zkPct: 0,
   market: "",
@@ -246,6 +248,7 @@ export function liveInput(f: FormState): SelectInput {
   const cage = supportsCageSize(f) ? CAGE_SIZES.find((g) => g === f.input.selectorSize) : undefined;
   return {
     ...f.input,
+    furnace: f.input.furnace || undefined,
     selectorSize: supportsSelectorGrade(f) ? (f.input.selectorSize ?? "auto") : (cage ?? "auto"),
     ...(octc ? NO_A1_INSULATION : {}),
     ...(octc || f.input.regulation !== "coarse_fine" ? NO_COARSE_INSULATION : {}),
@@ -287,12 +290,40 @@ export function formPlusSteps(f: FormState): number {
   return formMinusSteps(f);
 }
 
-/** The current beside the capacity is a furnace's overload, not the order's largest tap current. */
-export const formOverload = (f: FormState): boolean =>
-  !!f.input.furnace && f.osImaxA > 0 && (f.kind === "two_winding" || !!f.osOverload);
+export interface FormRow {
+  /** On the page. */
+  shown: boolean;
+  /** What counts: the value of a row that applies, else 0. The form keeps the other. */
+  value: number;
+}
+
+/**
+ * The two rows that come and go with 变压器用途 and 类型, in one place for the
+ * page, the engine input, the data check and the panel read-back. A value whose
+ * row does not apply stays in the form, counts nowhere, and is back with its row.
+ * `editing`: the impedance was just emptied by hand, or a link failed on it.
+ */
+export function transformerRows(f: FormState, editing = false): { overload: FormRow; impedance: FormRow } {
+  const furnace = !!f.input.furnace;
+  // I / z needs two separate windings; an autotransformer needs the maker's current.
+  const two = f.kind === "two_winding";
+  return {
+    overload: { shown: furnace, value: furnace ? f.maxOverloadA : 0 },
+    impedance: {
+      shown: two && (furnace || f.zkPct > 0 || !!f.input.shortKa || !!f.input.shortPeakKa || editing),
+      value: two ? f.zkPct : 0,
+    },
+  };
+}
+
+/** 变压器用途. What was picked by hand holds over the line the form was read from, both ways; the overload is never filled in. */
+export function pickApplication(f: FormState, furnace: boolean): FormState {
+  return f.input.furnace === furnace ? f : { ...f, input: { ...f.input, furnace } };
+}
 
 /** Transformer → duty. The one place current, Ust and Um come from. */
 export function formSpec(f: FormState): TransformerSpec {
+  const overload = transformerRows(f).overload.value;
   return {
     kind: f.kind,
     tapPoint: f.tapPoint,
@@ -315,7 +346,9 @@ export function formSpec(f: FormState): TransformerSpec {
     safetyK: f.safetyK,
     currentBasis: f.currentBasis,
     ...earthRequirement(f.earthUm, f.input.bilKv, f.input.pfKv, isOctc(f), f.input.mounting === "reactor"),
-    ...(f.currentMode === "capacity" && f.osImaxA > 0 ? { [formOverload(f) ? "overloadA" : "statedMaxA"]: f.osImaxA } : {}),
+    ...(f.currentMode === "capacity" && f.osImaxA > 0 ? { statedMaxA: f.osImaxA } : {}),
+    ...(f.input.furnace ? { furnace: true } : {}),
+    ...(f.currentMode === "capacity" && overload > 0 ? { overloadA: overload } : {}),
     // The order's step voltage holds whichever way the current is entered.
     ...(f.osUstV > 0 ? { statedStepV: f.osUstV } : {}),
     ...(f.market ? { market: f.market } : {}),
@@ -358,6 +391,7 @@ export function formSelectInput(f: FormState): FormSizing {
   if (noSteps(f)) return { ok: false, msgKey: "needInput" };
   const spec = formSpec(f);
   const d = deriveDuty(spec);
+  const rows = transformerRows(f);
   // An OS current or step voltage far off the calculated duty means a
   // different winding arrangement: hold the type until it is checked.
   if (d.ok && !isOctc(f) && (spec.statedMaxA || spec.statedStepV)) {
@@ -399,11 +433,10 @@ export function formSelectInput(f: FormState): FormSizing {
     umKv: d.umKv,
     stepVoltageV: ust ?? (f.stepPercentPct > 0 ? 0 : f.input.stepVoltageV),
   };
-  // The impedance row is hidden for an autotransformer, and does not count there.
   const { shortKa, shortS, shortPeakKa } = input;
   const short = {
     shortKa: undefined, shortS: undefined, shortPeakKa: undefined,
-    ...shortNeed({ shortKa, shortS, shortPeakKa, zkPct: f.kind === "two_winding" ? f.zkPct : 0 }, formFaultAmps(f, d)),
+    ...shortNeed({ shortKa, shortS, shortPeakKa, zkPct: rows.impedance.value }, formFaultAmps(f, d)),
   };
   if (f.currentMode === "capacity") {
     if (!(d.dutyA > 0)) return { ok: false, msgKey: "needMva" };
@@ -411,20 +444,17 @@ export function formSelectInput(f: FormState): FormSizing {
   }
   // A known overload stays one beside a typed current: it sizes the switch, and the short circuit stands on the typed one.
   // Nothing typed yet is asked for below, never covered up by the overload.
-  if (formOverload(f) && f.input.throughCurrentA > 0) {
+  if (rows.overload.value > 0 && f.input.throughCurrentA > 0) {
     const amps = f.input.throughCurrentA;
     // The rise over the range is a two-winding one; an autotransformer has its worst tap only from its capacity.
-    const lowest = carriedDuty(f)?.maxA ?? (f.kind === "two_winding" ? formFaultAmps(f, d).lowest : null) ?? amps;
-    const o = weighOverload(f.osImaxA, f.currentBasis, f.safetyK > 0 ? f.safetyK : BASIS_DEFAULT_K[f.currentBasis], { rated: amps, lowest }, f.kind === "auto");
-    return {
-      ok: true, input: withOctcSeries({ ...sized, overload: "stated", throughCurrentA: o.sized.dutyA, ...short }),
-      duty: {
-        ...d, typedA: amps, overloadA: o.overloadA, ...o.sized,
-        // deriveDuty has not seen the typed current: with the overload the lowest tap is covered.
-        cautionsZh: [...d.cautionsZh.filter((c) => c !== RATED_SHORT.zh), ...o.cautionsZh],
-        cautionsEn: [...d.cautionsEn.filter((c) => c !== RATED_SHORT.en), ...o.cautionsEn],
-      },
-    };
+    const from = carriedDuty(f);
+    const duty = withTypedOverload(d, {
+      given: rows.overload.value, amps,
+      lowest: from?.maxA ?? (f.kind === "two_winding" ? formFaultAmps(f, d).lowest : null) ?? amps,
+      calc: from?.maxRule === "stated" ? from.calcMaxA : undefined,
+      basis: f.currentBasis, k: f.safetyK > 0 ? f.safetyK : BASIS_DEFAULT_K[f.currentBasis], auto: f.kind === "auto",
+    });
+    return { ok: true, input: withOctcSeries({ ...sized, overload: "stated", throughCurrentA: duty.dutyA, ...short }), duty };
   }
   // Turned from a capacity whose order gives a larger maximum: that still counts.
   const from = carriedDuty(f);
@@ -685,7 +715,7 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean)
     autoRegLine: s.tapPoint === "auto_mv_line" ? (s.regulates ?? INITIAL_FORM.autoRegLine) : INITIAL_FORM.autoRegLine,
     earthUm: s.earthUm ?? 0,
     osImaxA: 0,
-    osOverload: undefined,
+    maxOverloadA: 0,
     osUstV: 0,
     zkPct: 0,
     market: INITIAL_FORM.market,
@@ -698,6 +728,10 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean)
     input: {
       ...f.input,
       octcContact: undefined,
+      // The short circuit of the last transformer has no row to empty by hand.
+      shortKa: undefined,
+      shortS: undefined,
+      shortPeakKa: undefined,
       furnace: tl.specialDuty?.includes("furnace") || undefined,
       ester: tl.specialDuty?.includes("ester") || undefined,
       connection: connFor(s.tapPoint),

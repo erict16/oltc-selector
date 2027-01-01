@@ -89,14 +89,16 @@ export interface FaultAmps {
 /**
  * From the capacity the lowest-tap current is worked out, without a furnace's
  * overload: the impedance refers to the transformer, not to its load. So a maximum the
- * order keeps below it changes nothing here, while a higher one counts. A typed rated current
+ * order keeps below it changes nothing here, while a higher one counts, except on a
+ * furnace, where it may hold the overload. A typed rated current
  * is raised to it over the range, I / (1 − n·δ): the fault is largest there, and
  * the same transformer must give the same type from its MVA and its current.
  */
 export function faultAmps(d: DutyBasis | null, typed?: { amps: number; rated: boolean }): FaultAmps {
   if (!typed) {
     if (!d || !(d.maxA > 0)) return { amps: d?.maxA ?? 0, lowest: null };
-    if (!(d.calcMaxA > d.maxA * (1 + 1e-9))) return { amps: d.maxA, lowest: d.maxA };
+    const calculated = d.calcMaxA > d.maxA * (1 + 1e-9) || (d.furnace && d.calcMaxA > 0);
+    if (!calculated) return { amps: d.maxA, lowest: d.maxA };
     const n = d.calc?.minusSteps ?? 0;
     return {
       amps: d.calcMaxA, lowest: d.calcMaxA,

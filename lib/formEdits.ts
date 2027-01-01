@@ -8,7 +8,6 @@ import { DEFAULT_WINDING_RATED_KV } from "./deriveUm";
 import {
   capacityBasisA,
   commitRange,
-  formOverload,
   geometryForPm,
   isOctc,
   pickPm,
@@ -44,6 +43,11 @@ export function setField<K extends Exclude<keyof FormState, "input">>(
   v: FormState[K],
 ): FormState {
   return f[k] === v ? f : { ...f, [k]: v };
+}
+
+/** 短路阻抗. A value on view takes the place of a short-circuit current that came with a link and has no row. */
+export function setImpedance(f: FormState, pct: number): FormState {
+  return { ...f, zkPct: pct, input: { ...f.input, shortKa: undefined, shortS: undefined, shortPeakKa: undefined } };
 }
 
 /** One engine-input field. A new connection drops a typed Um in rated-voltage mode. */
@@ -197,8 +201,8 @@ export function pickRatingEntry(f: FormState, entry: RatingEntry): FormState {
     const next = setCurrentEntry(f, "capacity");
     if (carried) return next; // Keep the original MVA despite rounding the displayed amps.
     // The basis current is proportional to MVA, before k. Let the same winding,
-    // tap and single-unit rules supply the ratio. A fixed OS current has no inverse.
-    const fixed = f.currentBasis === "lowest_tap" && f.osImaxA > 0 && !formOverload(f);
+    // tap and single-unit rules supply the ratio. A fixed OS current has no inverse; an overload is never in the ratio.
+    const fixed = f.currentBasis === "lowest_tap" && f.osImaxA > 0;
     const perMva = !fixed && f.voltageMode === "winding"
       ? capacityBasisA({ ...next, transformerMva: 1 }) : null;
     const mva = perMva && f.input.throughCurrentA > 0 ? f.input.throughCurrentA / perMva : 0;

@@ -6,7 +6,7 @@
  * a value it cannot read and a pair that cannot go together are named in
  * `fault`, and the page says so.
  */
-import { INITIAL_FORM, type DutyPicks, type FormState } from "./formState";
+import { formSelectInput, INITIAL_FORM, transformerRows, type DutyPicks, type FormState } from "./formState";
 import { parseTenderLine } from "./nameplate";
 import type { ParsedTapRange } from "./tapCode";
 import { TAP_POINTS_FOR } from "./transformer";
@@ -137,7 +137,7 @@ const TOP: TopSpec = {
   autoRegLine: ["arl", oneOf("hv", "mv")],
   earthUm: ["um", num()],
   osImaxA: ["oi", num()],
-  osOverload: ["ov", optional(bool)],
+  maxOverloadA: ["mo", num()],
   osUstV: ["ou", num()],
   market: ["mk", text(/^[A-Z]{0,3}$/)],
   stepStated: ["ss", optional(bool)],
@@ -192,7 +192,7 @@ const INPUT: InputSpec = {
   shortKa: ["ska", optional(num())],
   shortS: ["sks", optional(num())],
   shortPeakKa: ["skp", optional(num())],
-  // The page has no row for these two: the card says what they change.
+  // The page has no row for the ester: the card says what it changes.
   furnace: ["fu", optional(bool)],
   ester: ["est", optional(bool)],
   mounting: ["mt", oneOf("in_tank", "on_tank", "external_compartment", "dry_type", "reactor")],
@@ -227,6 +227,70 @@ const INPUT: InputSpec = {
   insulC2BilKv: ["c2li", optional(num())],
   insulC2PfKv: ["c2ac", optional(num())],
 };
+
+/**
+ * A furnace's currents. A copy before 3.6.6 skips every key it does not know, and
+ * installed panels are offline copies: `mo` alone left it on the plain duty, a
+ * size too small. So beside `mo` the old keys carry the current the switch is
+ * finally sized on, as the largest tap current, on the lowest-tap basis with
+ * k = 1, the one way of writing it an old copy cannot read smaller. What was
+ * entered goes into keys of its own, read first: basis, factor, typed current,
+ * and the maker's own current. When the sizing rule changes one day, links
+ * written by this version must still be read (`carriedKeys`).
+ */
+const OWN = { currentBasis: "ob", safetyK: "ok", throughCurrentA: "oa", osImaxA: "om" } as const;
+type OwnKey = keyof typeof OWN;
+const ownCodec = (k: OwnKey): Codec<unknown> =>
+  (k === "throughCurrentA" ? INPUT.throughCurrentA[1] : TOP[k][1]) as Codec<unknown>;
+/** The old key each of them stands in for, by which a fault is named. */
+const OLD_KEY: Record<OwnKey, string> = { currentBasis: "cb", safetyK: "k", throughCurrentA: "a", osImaxA: "oi" };
+/** The stated current is an overload: the old mark, still written and read. */
+const OVERLOAD_KEY = "ov";
+
+/** The current the switch is sized on, before any limit of a type; null while the form gives none. */
+function sizingA(f: FormState): number | null {
+  const at = formSelectInput(f);
+  if (at.ok) return at.input.throughCurrentA;
+  // Held on its step voltage: the current is still known.
+  const plain = f.osUstV > 0 ? formSelectInput({ ...f, osUstV: 0 }) : at;
+  return plain.ok ? plain.input.throughCurrentA : null;
+}
+
+/** Puts a furnace's currents into the old keys and its entries into the new ones. */
+function carryFurnace(f: FormState, p: URLSearchParams): void {
+  const overload = transformerRows(f).overload.value;
+  if (!f.input.furnace || !(overload > 0 || f.osImaxA > 0)) return;
+  const own: Record<OwnKey, unknown> = {
+    currentBasis: f.currentBasis, safetyK: f.safetyK, throughCurrentA: f.input.throughCurrentA, osImaxA: f.osImaxA,
+  };
+  const current = f.currentMode === "current";
+  for (const k of Object.keys(OWN) as OwnKey[]) {
+    const first = k === "throughCurrentA" ? null : INITIAL_FORM[k];
+    if (k === "throughCurrentA" ? current : own[k] !== first) p.set(OWN[k], ownCodec(k).enc(own[k]));
+  }
+  const amps = sizingA(f);
+  p.delete("cb");
+  // No type yet: the factor stays, so that an old copy asks for the same thing.
+  if (amps != null) p.delete("k");
+  if (current) {
+    p.delete("oi");
+    if (amps != null) p.set("a", tidy(amps));
+  } else {
+    p.set("oi", tidy(amps ?? Math.max(overload, f.osImaxA)));
+    p.set(OVERLOAD_KEY, "1");
+  }
+}
+
+/** The keys a furnace's currents are written in. A link with `mo` whose old keys say something else contradicts itself. */
+const CARRIED = ["oi", OVERLOAD_KEY, "cb", "k", "a", ...Object.values(OWN)];
+function carriedKeys(f: FormState, p: URLSearchParams): boolean {
+  const want = new URLSearchParams(encodeForm(f));
+  const first: Record<string, string> = { oi: "0", ov: "0", cb: "lowest_tap", k: "1", a: "400", ob: "lowest_tap", ok: "1", om: "0" };
+  return CARRIED.every((k) => {
+    const x = p.get(k) || (first[k] ?? ""), y = want.get(k) || (first[k] ?? "");
+    return x === y || Math.abs(Number(x) - Number(y)) <= 1e-6 * Math.abs(Number(y));
+  });
+}
 
 const LINE_KEY = "ln";
 /** The type picked from 其他可选: `first|picked`. */
@@ -289,6 +353,7 @@ export function encodeForm(f: FormState, line = "", pick: Choice | null = null, 
     const v = codec.enc(f.input[k]);
     if (v !== codec.enc(INITIAL_FORM.input[k])) p.set(short, v);
   }
+  carryFurnace(f, p);
   const text = line.trim();
   if (f.lineRead && text && text.length <= MAX_LINE) p.set(LINE_KEY, text);
   if (pick) p.set(PICK_KEY, `${pick.first}|${pick.model}`);
@@ -367,6 +432,35 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
         touched = true;
       }
     }
+    const one = <T>(short: string, codec: Codec<T>): T | Bad | undefined => {
+      const all = p.getAll(short);
+      return all.length ? (all.some((x) => x !== all[0]) ? BAD : codec.dec(all[0]!)) : undefined;
+    };
+    const own: Partial<Record<OwnKey, unknown>> = {};
+    for (const k of Object.keys(OWN) as OwnKey[]) {
+      const v = one(OWN[k], ownCodec(k));
+      if (strict && (v === BAD || p.getAll(OWN[k]).length > 1)) return null;
+      // A figure that cannot be read is asked for; a choice falls back to the first form's, and is named.
+      if (v === BAD) unread.push(OLD_KEY[k]);
+      own[k] = v !== BAD ? v : k === "throughCurrentA" ? 0 : undefined;
+    }
+    const over = one(OVERLOAD_KEY, bool);
+    if (strict && (over === BAD || p.getAll(OVERLOAD_KEY).length > 1)) return null;
+    // `mo` or the maker's own current: written by 3.6.6 or later. An unreadable `fu` leaves this way of writing in force.
+    const split = (p.has("mo") || p.has(OWN.osImaxA)) && (input.furnace === true || unread.includes("fu"));
+    // The overload has a row, the old key has none: what is wrong with either is asked for there.
+    const oldOverload = !split && input.furnace === true && (top.kind !== "auto" || over === true || over === BAD);
+    if ((split || oldOverload) && p.has("oi") && (over === BAD || unread.includes("oi")) && !p.has(OWN.osImaxA)) unread.push("mo");
+    if (split) {
+      top.osImaxA = own.osImaxA ?? 0;
+      top.currentBasis = own.currentBasis ?? INITIAL_FORM.currentBasis;
+      top.safetyK = own.safetyK ?? INITIAL_FORM.safetyK;
+      if (top.currentMode === "current") input.throughCurrentA = own.throughCurrentA ?? input.throughCurrentA;
+    } else if (input.furnace === true && Number(top.osImaxA) > 0 && oldOverload) {
+      // Before 3.6.6 a furnace's overload stood in the place of the order's maximum.
+      top.maxOverloadA = top.osImaxA;
+      top.osImaxA = 0;
+    }
     const picked = p.get(PICK_KEY);
     const m = picked == null ? null : PICK_RE.exec(picked);
     if (strict && picked != null && (!m || p.getAll(PICK_KEY).length !== 1)) return null;
@@ -378,7 +472,8 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
       ...(top as Partial<FormState>),
       input: { ...INITIAL_FORM.input, ...(input as Partial<SelectInput>) },
     };
-    const clash = clashIn(form);
+    const mixed = ["mo", ...Object.values(OWN)].some((k) => p.has(k)) && !unread.length && !carriedKeys(form, p);
+    const clash = clashIn(form) ?? (mixed ? ["mo", form.currentMode === "current" ? "a" : "oi"] : null);
     if (clash) return strict ? null : { ...DEFAULTS, fault: { keys: clash, clash: true, form: INITIAL_FORM } };
     if (listed[0] === "clash") return { ...DEFAULTS, fault: { keys: unread, clash: true, form: INITIAL_FORM } };
     if (strict && form.input.octcContact && form.input.dutyKind !== "octc") return null;
@@ -389,7 +484,7 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
       if (read) form = { ...form, lineRead: read };
       else line = "";
     }
-    const keys = [...new Set(unread)];
+    const keys = [...new Set(unread)].filter((k) => k !== "oi" || !unread.includes("mo"));
     return { form, line, pick, fault: keys.length ? { keys, clash: false, form } : null };
   } catch {
     return null;

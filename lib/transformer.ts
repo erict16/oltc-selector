@@ -123,9 +123,12 @@ export interface TransformerSpec {
    * (2026-11-04 audit D1). Floored at the rated current.
    */
   statedMaxA?: number;
+  /** A furnace transformer (电炉变): a greatest current above the calculated one is no slip, and no base for a fault. */
+  furnace?: boolean;
   /**
    * Maximum overload current of a furnace (A). The switch is sized on it, never
-   * below the calculated lowest-tap current; a short circuit has nothing to do with it.
+   * below the calculated lowest-tap current or the maker's own (`statedMaxA`);
+   * a short circuit has nothing to do with it.
    */
   overloadA?: number;
   /**
@@ -181,7 +184,8 @@ export interface DutyBasis {
   maxA: number;
   /** The lowest-tap (auto: worst-tap) current worked out from the capacity, whatever the order's maximum says: a fault does not know a load limit. */
   calcMaxA: number;
-  /** Furnace: the overload the switch is sized on, raised to the calculated current if it was below. */
+  furnace?: true;
+  /** Furnace: the overload the switch is sized on, raised to the calculated or the maker's current if it was below. */
   overloadA?: number;
   /** A typed current with a furnace's overload beside it: what the working starts from. */
   typedA?: number;
@@ -312,25 +316,59 @@ export const RATED_SHORT = {
 export const timesOver = (x: number): string => String(x < 10 ? Math.ceil(x * 100 - 1e-6) / 100 : Math.round(x));
 
 /** A furnace's overload against the lowest-tap current without it, calculated or typed in: what sizes the switch, and what to ask about. */
-export function weighOverload(given: number, basis: CurrentBasis, k: number, a: { rated: number; lowest: number }, auto: boolean) {
+export function weighOverload(
+  given: number, basis: CurrentBasis, k: number,
+  /** `calc`: the calculated current, where `lowest` is the maker's own above it. */
+  a: { rated: number; lowest: number; calc?: number }, auto: boolean,
+) {
   const cautionsZh: string[] = [], cautionsEn: string[] = [];
   const overloadA = Math.max(given, a.lowest);
   const sized = sizingCurrent(basis, k, { ...a, overload: overloadA, overloadRaised: overloadA > given });
   const at = auto ? "最不利档" : "最负分接";
   const atEn = auto ? "worst-tap" : "lowest-tap";
-  if (given < a.lowest) {
+  const calc = a.calc ?? a.lowest;
+  if (given < a.lowest && a.calc != null) {
+    cautionsZh.push(`最大过载电流 ${fmtA(given)} A 低于订货表的最大电流，已改用 ${fmtA(a.lowest)} A，请核对。`);
+    cautionsEn.push(`The maximum overload current (${fmtA(given)} A) is below the specified maximum current; ${fmtA(a.lowest)} A was used instead. Verify the overload.`);
+  } else if (given < a.lowest) {
     cautionsZh.push(`最大过载电流 ${fmtA(given)} A 低于${at}电流，已改用 ${fmtA(a.lowest)} A，请核对。`);
     cautionsEn.push(`The maximum overload current (${fmtA(given)} A) is below the ${atEn} current; ${fmtA(a.lowest)} A was used instead. Verify the overload.`);
-  } else if (given > OVERLOAD_USUAL * 1.01 * a.lowest && given <= OVERLOAD_WILD * a.lowest) {
-    const times = timesOver(given / a.lowest);
-    cautionsZh.push(`最大过载电流 ${fmtA(given)} A 是${at}电流 ${fmtA(a.lowest)} A 的 ${times} 倍，请与厂家确认。`);
-    cautionsEn.push(`The maximum overload current (${fmtA(given)} A) is ${times} times the ${atEn} current of ${fmtA(a.lowest)} A; confirm it with the factory.`);
+  } else if (given > OVERLOAD_USUAL * 1.01 * calc && given <= OVERLOAD_WILD * calc) {
+    const times = timesOver(given / calc);
+    cautionsZh.push(`最大过载电流 ${fmtA(given)} A 是${at}电流 ${fmtA(calc)} A 的 ${times} 倍，请与厂家确认。`);
+    cautionsEn.push(`The maximum overload current (${fmtA(given)} A) is ${times} times the ${atEn} current of ${fmtA(calc)} A; confirm it with the factory.`);
   }
   if (sized.sizedOn.current === "overload" && sized.sizedOn.withK && k >= DOUBLE_K) {
     cautionsZh.push(`电流安全系数 ${k} 又乘在最大过载电流上，过载可能算了两次，请核对。`);
     cautionsEn.push(`The current safety factor ${k} multiplies the maximum overload current as well; check that the overload is not counted twice.`);
   }
   return { overloadA, sized, cautionsZh, cautionsEn };
+}
+
+/**
+ * A furnace's overload beside a typed current, for the page and the adapter alike.
+ * `lowest` is the typed current raised over the range, or what the capacity gave.
+ */
+export interface TypedOverload {
+  given: number;
+  amps: number;
+  lowest: number;
+  calc?: number;
+  basis: CurrentBasis;
+  k: number;
+  auto: boolean;
+}
+export const weighTyped = (t: TypedOverload) =>
+  weighOverload(t.given, t.basis, t.k, { rated: t.amps, lowest: t.lowest, ...(t.calc ? { calc: t.calc } : {}) }, t.auto);
+
+/** deriveDuty has not seen the typed current: with the overload the lowest tap is covered. */
+export function withTypedOverload(d: DutyBasis, t: TypedOverload): DutyBasis {
+  const o = weighTyped(t);
+  return {
+    ...d, typedA: t.amps, overloadA: o.overloadA, ...o.sized, ...(t.calc ? { maxRule: "stated" as const } : {}),
+    cautionsZh: [...d.cautionsZh.filter((c) => c !== RATED_SHORT.zh), ...o.cautionsZh],
+    cautionsEn: [...d.cautionsEn.filter((c) => c !== RATED_SHORT.en), ...o.cautionsEn],
+  };
 }
 
 export function deriveDuty(spec: TransformerSpec): DutyBasis {
@@ -546,7 +584,14 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
   let maxStepFraction: number | null =
     !neutralEnd && !junctionMvDuty && spec.stepFraction != null && spec.stepFraction > 0 && spec.minusSteps > 0 ? spec.stepFraction : null;
   let maxRule: DutyBasis["maxRule"] = "full_range";
-  const statedMaxA = spec.statedMaxA ?? 0;
+  const overload = spec.overloadA ?? 0;
+  // Beside an overload the larger counts, so a maximum below the calculated current is said and left out.
+  const left = overload > 0 && (spec.statedMaxA ?? 0) > 0 && spec.statedMaxA! < expectedA;
+  const statedMaxA = left ? 0 : spec.statedMaxA ?? 0;
+  if (left && spec.statedMaxA! < 0.97 * expectedA) {
+    cautionsZh.push(`订货表的最大电流 ${fmtA(spec.statedMaxA!)} A 低于计算值 ${fmtA(expectedA)} A，没有采用，请核对。`);
+    cautionsEn.push(`Specified maximum current (${fmtA(spec.statedMaxA!)} A) is below the calculated ${fmtA(expectedA)} A and was not used. Verify against the order specification.`);
+  }
   const k = spec.safetyK > 0 ? spec.safetyK : 1;
   const basis: CurrentBasis = spec.currentBasis === "rated" ? "rated" : "lowest_tap";
   // On the rated basis the order's figure decides only when it is above rated × k.
@@ -569,7 +614,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       const capPct = (Math.max(0, 1 - ratedA / statedMaxA) * 100).toFixed(1);
       cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 低于计算值 ${fmtA(expectedA)} A，当作 −${capPct}% 以下降容量运行，${sizedOnZh}。`);
       cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is below the calculated ${fmtA(expectedA)} A; treated as current-limited below −${capPct}% and ${sizedOnEn}.`);
-    } else if (Number.isFinite(expectedA) && statedMaxA > 1.25 * expectedA) {
+    } else if (Number.isFinite(expectedA) && statedMaxA > 1.25 * Math.max(expectedA, overload)) {
       // Reference delta row: OS Imax 577 A = 2.0× rated; delta rows give the line current.
       cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 远高于计算值 ${fmtA(expectedA)} A，${sizedOnZh}，请确认有没有填错。`);
       cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is far above the calculated ${fmtA(expectedA)} A; ${sizedOnEn}. Verify against the order specification.`);
@@ -612,8 +657,9 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     }
   }
 
-  // On a furnace maxA is the calculated current, with the step a stated Ust implies.
-  const over = (spec.overloadA ?? 0) > 0 ? weighOverload(spec.overloadA!, basis, k, { rated: ratedA, lowest: maxA }, auto) : undefined;
+  // maxA is the calculated current, with the step a stated Ust implies, or the maker's own above it.
+  const over = overload > 0
+    ? weighOverload(overload, basis, k, { rated: ratedA, lowest: maxA, ...(maxRule === "stated" ? { calc: calcMaxA } : {}) }, auto) : undefined;
   if (over) {
     cautionsZh.push(...over.cautionsZh);
     cautionsEn.push(...over.cautionsEn);
@@ -847,6 +893,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     ratedA,
     maxA,
     calcMaxA,
+    ...(spec.furnace ? { furnace: true as const } : {}),
     ...(overloadA ? { overloadA } : {}),
     maxRule,
     currentBasis: basis,
@@ -920,9 +967,10 @@ function fmtA(a: number): string {
 
 // Use the existing OS warning thresholds for screening, not as a rating margin.
 // A furnace's overload is no current of the tap table: it is never passed here (deriveDuty weighs it).
+// The maker's own current of a furnace may hold the overload, so there only too small a one is a conflict.
 export function conflictingDuty(base:DutyBasis|null, current?:number, step?:number, explicitStep=false, auto=false) {
   return !!base?.ok && (
-    (!!current && (current<base.ratedA-0.05 || current>1.25*base.maxA)) ||
+    (!!current && (current<base.ratedA-0.05 || (!base.furnace && current>1.25*base.maxA))) ||
     (!!step && !!base.stepV && explicitStep &&
       (step<base.stepV*0.97 || (auto && step>base.stepV*1.03))));
 }

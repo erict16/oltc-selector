@@ -4,7 +4,7 @@
  * through the page's own edit functions, the way a person would fill it.
  * `lib/cliToForm.test.ts` holds the CLI and the page to the same type.
  */
-import { cliTapPoint, cliToSelectInput, isEster, isFurnace, parseCliArgs, type CliArgs } from "./cli";
+import { cliTapPoint, cliToSelectInput, isEster, isFurnace, orderMaxA, overloadA, parseCliArgs, type CliArgs } from "./cli";
 import {
   applyMid,
   commitSafetyK,
@@ -28,6 +28,7 @@ import {
   geometryForPm,
   INITIAL_FORM,
   isOctc,
+  pickApplication,
   pickKind,
   pickPhases,
   pickPm,
@@ -180,9 +181,10 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   if (args.mva == null && args.iu != null && !args.octc && !(cliToSelectInput(args).stepVoltageV > 0)) {
     f = editStepPct(f, 0, true);
   }
-  if (args.osImax != null) f = setField(f, "osImaxA", args.osImax);
-  if (args.osImax != null && isFurnace(args)) f = { ...f, osOverload: true };
-  if (isFurnace(args)) f = patchInput(f, "furnace", true);
+  if (isFurnace(args)) f = pickApplication(f, true);
+  const over = overloadA(args), maker = orderMaxA(args);
+  if (over != null) f = setField(f, "maxOverloadA", over);
+  if (maker != null) f = setField(f, "osImaxA", maker);
   if (isEster(args)) f = patchInput(f, "ester", true);
   // As stated: the page leaves a network fault level out itself, and says so.
   for (const [key, v] of [["shortKa", args.scKa], ["shortS", args.scS], ["shortPeakKa", args.scPeak]] as const) {

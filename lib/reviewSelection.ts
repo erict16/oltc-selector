@@ -102,7 +102,7 @@ export function reviewSelection(
       errors,
       cautions: errors,
       scenarios: missingCurrent || clash ? [] : scenarios,
-      stated: { currentA: a.osImax, stepV: a.ust },
+      stated: { currentA: orderMaxA(a) ?? a.osImax, stepV: a.ust },
       request: en
         ? "Please provide the winding connection diagram, flux regulation method, current and step voltage at each tap, and earth and internal insulation requirements (AC and LI)."
         : "请提供绕组接线图、调压方式、各分接电流和级电压，以及对地和纵绝缘耐压要求（工频与雷电冲击）。",

@@ -13,8 +13,10 @@ export type SanityCheckInput = WithstandArgs & {
   kv?: number;
   iu?: number;
   osImax?: number;
-  /** A furnace's maximum overload current, which takes the place of `osImax`. */
+  /** A furnace's maximum overload current. */
   overload?: number;
+  /** On a furnace the maker's own current (`osImax`) may hold the overload: above the calculated one it is no slip. */
+  furnace?: boolean;
   /** A furnace's lowest-tap current typed in: nothing says whether the overload is in it. */
   furnaceAmps?: boolean;
   ust?: number;
@@ -181,7 +183,7 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
   }
 
   // 4. Single-phase vs 3-phase bank MVA / line-vs-phase voltage confusion (3× or √3× ratio).
-  if (inp.osImax && inp.osImax > 0 && inp.calcMaxA && inp.calcMaxA > 0) {
+  if (inp.osImax && inp.osImax > 0 && inp.calcMaxA && inp.calcMaxA > 0 && !(inp.furnace && inp.osImax > inp.calcMaxA)) {
     const ratio = inp.osImax / inp.calcMaxA;
     const near = (x: number, target: number) => Math.abs(x - target) / target <= 0.12;
     if (near(ratio, 3) || near(ratio, 1 / 3)) {

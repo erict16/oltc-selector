@@ -142,8 +142,8 @@ describe("furnace: the overload sizes the switch", () => {
   it("an autotransformer: the overload counts, a loaded tertiary is still held", () => {
     const A: SelectArgs = { kind: "auto", tap: "junction", mva: 120, hv: 220, mv: 110, pm: 8, step_pct: 1.25, furnace: true };
     const plain = amps(run(A));
-    expect(amps(run({ ...A, os_imax: 700 }))).toBe(700);
-    expect(amps(run({ ...A, os_imax: 0.9 * plain }))).toBeCloseTo(plain, 1);
+    expect(amps(run({ ...A, max_overload: 700 }))).toBe(700);
+    expect(amps(run({ ...A, max_overload: 0.9 * plain }))).toBeCloseTo(plain, 1);
     expect(run({ ...A, tap: "neutral", regulates: "hv", tertiary_loaded: true }).ok).toBe(false);
   });
 });
@@ -243,13 +243,14 @@ it("every furnace line reads in the other languages", () => {
   const lines = new Set<string>();
   const A: SelectArgs = { kind: "auto", tap: "junction", mva: 100, hv: 220, mv: 110, pm: 8, step_pct: 1.25, furnace: true };
   for (const a of [F, { ...F, os_imax: OV, zk: 6 }, { ...F, os_imax: 200 }, { ...F, os_imax: 700 }, { ...F, os_imax: OV, k: 1.5 }, { ...F, os_imax: 1500 },
-    { ...F, octc: true, pm: 2, step_pct: 2.5 }, { ...A, os_imax: 100 }, { ...A, os_imax: 2000 },
+    { ...F, octc: true, pm: 2, step_pct: 2.5 }, { ...A, max_overload: 100 }, { ...A, max_overload: 1000 }, { ...A, max_overload: 2000 }, { ...A, os_imax: 600, max_overload: 500 },
+    { ...F, octc: true, pm: 2, step_pct: 2.5, os_imax: 212, max_overload: 400 },
     { iu: 300, um: 72.5, ust: 800, pm: 8, furnace: true, zk: 6 }, { iu: 300, um: 72.5, ust: 800, pm: 8, furnace: true, sc_ka: 5 }, { iu: 300, um: 72.5, ust: 800, pm: 8, furnace: true, sc_peak: 12 }] as SelectArgs[])
     for (const model of ["CV2III-600Y/72.5-10193W", "CM2III-600Y/72.5B-10193W", "CVIII-350Y/72.5-10193W", null]) {
       const o = model && !a.octc ? explainType(model, "en", a) as unknown as Out : runSelect({ ...a, lang: "en" }) as unknown as Out;
       for (const c of [...(o.cautions ?? []), ...(o.dataWarnings ?? [])]) if (/furnace|overload|short-circuit current/i.test(c)) lines.add(c);
     }
-  expect(lines.size).toBeGreaterThanOrEqual(14);
+  expect(lines.size).toBeGreaterThanOrEqual(16);
   for (const x of lines) for (const lang of ["vi", "es", "tr", "id"] as const) {
     const y = localizeNote(x, lang);
     expect(y, `${lang}: ${x}`).not.toBe(x);
@@ -268,13 +269,16 @@ describe("furnace: from the acceptance review", () => {
   });
   it("an overload never stands in for the maker's current of a loaded tertiary, nor for the tap table", () => {
     const A: SelectArgs = { kind: "auto", mva: 120, hv: 220, mv: 110, tap: "neutral", regulates: "hv", pm: 8, step_pct: 1.25, furnace: true, tertiary_loaded: true };
-    for (const os_imax of [200, 700]) {
-      const o = run({ ...A, os_imax });
+    for (const max_overload of [200, 700]) {
+      const o = run({ ...A, max_overload });
       expect([o.ok, o.status, o.modelExport]).toEqual([false, "unresolved", null]);
       expect(o.errors.join()).toMatch(/过载电流不能代替/);
-      expect((explainType("SHZVIII-1000Y/72.5B-10193W", "zh", { ...A, os_imax }).review as { status: string }).status).toBe("unresolved");
+      expect((explainType("SHZVIII-1000Y/72.5B-10193W", "zh", { ...A, max_overload }).review as { status: string }).status).toBe("unresolved");
     }
     expect(run({ ...A, furnace: undefined, os_imax: 400 }).ok).toBe(true);
+    // The maker's own current does, on a furnace too; the larger of the two sizes the switch.
+    expect(amps(run({ ...A, os_imax: 400, max_overload: 700 }))).toBe(700);
+    expect(amps(run({ ...A, os_imax: 700, max_overload: 400 }))).toBe(700);
     const J = "mva=100&kd=auto&tap=auto_junction&hv=220&mv=110&tp=8&tm=8&ss=1&fu=1&oi=700&ov=1";
     const taps = (h: string) => { const s = sized(h); return JSON.stringify(reviewFormModel(form(h), s.input, s.duty, s.model!, "zh")!.pending); };
     expect(taps(`${J}&ou=1588`)).toContain("分接表");
@@ -288,7 +292,7 @@ describe("furnace: from the acceptance review", () => {
       expect(r.input.shortKa).toBeCloseTo(3.888, 2);
       expect([r.model, r.input.overload, r.duty.sizedOn.current]).toEqual(["CV2III-600Y/72.5-10193W", "stated", "overload"]);
       const back = pickRatingEntry(g, "capacity");
-      expect([back.transformerMva, back.osImaxA]).toEqual([40, OV]);
+      expect([back.transformerMva, back.maxOverloadA, back.osImaxA]).toEqual([40, OV, 0]);
     }
     // Another current typed beside it: the larger sizes the switch, and the capacity can be worked back.
     const typed = { ...pickRatingEntry(f, "lowest_tap") };

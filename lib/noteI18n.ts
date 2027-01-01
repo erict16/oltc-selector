@@ -172,6 +172,24 @@ const RULES: Rule[] = [
     },
   ],
   [
+    /^The maximum overload current \(([\d.]+) A\) is below the specified maximum current; ([\d.]+) A was used instead\. Verify the overload\.$/,
+    (m) => ({
+      vi: `Dòng quá tải lớn nhất ${m[1]} A thấp hơn dòng tối đa trong quy cách đặt hàng; đã dùng ${m[2]} A. Hãy kiểm tra.`,
+      es: `La corriente máxima de sobrecarga (${m[1]} A) es menor que la corriente máxima del pedido; se usó ${m[2]} A. Verifíquela.`,
+      tr: `Maksimum aşırı yük akımı ${m[1]} A, siparişteki azami akımın altında; bunun yerine ${m[2]} A kullanıldı. Kontrol edin.`,
+      id: `Arus beban lebih maksimum ${m[1]} A lebih rendah dari arus maksimum pesanan; dipakai ${m[2]} A. Mohon periksa.`,
+    }),
+  ],
+  [
+    /^Specified maximum current \(([\d.]+) A\) is below the calculated ([\d.]+) A and was not used\. Verify against the order specification\.$/,
+    (m) => ({
+      vi: `Dòng điện tối đa đã nhập (${m[1]} A) thấp hơn giá trị tính toán ${m[2]} A nên không được dùng. Vui lòng kiểm tra quy cách đặt hàng.`,
+      es: `La corriente máxima indicada (${m[1]} A) es menor que los ${m[2]} A calculados y no se usó. Revise la especificación de pedido.`,
+      tr: `Belirtilen azami akım (${m[1]} A) hesaplanan ${m[2]} A değerinin altındadır ve kullanılmadı. Sipariş şartnamesini kontrol edin.`,
+      id: `Arus maksimum yang diisi (${m[1]} A) lebih rendah dari hitungan ${m[2]} A sehingga tidak dipakai. Periksa spesifikasi pesanan.`,
+    }),
+  ],
+  [
     /^The maximum overload current \(([\d.]+) A\) is ([\d.]+) times the (lowest|worst)-tap current of ([\d.]+) A; confirm it with the factory\.$/,
     (m) => {
       const low = m[3] === "lowest";
