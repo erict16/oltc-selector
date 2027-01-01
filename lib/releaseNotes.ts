@@ -84,10 +84,11 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "电炉变不再显示裕度充足：没给最大过载电流时，会请你补充；给出后，提醒把接线图和铭牌发给厂家确认。选型和核对的注意事项一致，并写明每天操作次数限制。",
-          "先定调压方式再填级数：调压方式或接线方式移到级数前面，中间位跟在级数后面。换成线性调或无载再换回来，没改过的 ±N 级数和中间位会恢复原样。",
+          "先定调压方式再填级数：调压方式或接线方式移到级数前面，中间位跟在级数后面。选好怎么调压，级数该怎么填当场就能看到。",
           "名称写明含义：结果里的调压绕组耐压写明是首末端之间，不会误读成对地耐压；正负级数不同时选「自定义级数」，原来叫自定义位置。",
         ] },
         { kind: "fix", items: [
+          "换回来还是原来的选择：试过别的调压方式、无载、自耦变或单相，再换回来，没改过的 ±N 级数、中间位、开关位置和开关相数都和原来一样。",
           "电炉变短路核对：把最大过载电流告诉 AI 选型插件后，短路电流仍按不含过载的最负分接电流计算，不会再因此选出过大的开关。",
           "电流按实际最大值核对：按额定电流选型时，不低于电炉变的最大过载电流或订货表的最大电流；最负分接降容量时，短路按计算的最负分接电流核对。",
         ] },
@@ -777,10 +778,11 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "No ample margin on a furnace — you are asked for a missing maximum overload; with it, send the diagram and nameplate to the factory. Cautions give daily limits.",
-          "Regulation before the steps — pick regulation or wiring, then steps and mid position. Back from linear or off-circuit, an unchanged ±N and its mid return.",
+          "Regulation before the steps — pick the regulation or wiring first, then the steps and the mid position, and see at once how the steps are to be given.",
           "Names that say what is meant — withstand across the tap winding can no longer be read as one to earth; for uneven plus and minus steps choose “Custom steps”.",
         ] },
         { kind: "fix", items: [
+          "Back to what you chose — after a look at another regulation, off-circuit, auto or single-phase, the ±N, mid position, tap position and switch phases are as before.",
           "Furnace short circuit — give the AI plugin the maximum overload current and the fault is still worked out without it, so the switch no longer comes out too large.",
           "Currents at their maximum — rated-current sizing covers the furnace overload and the order’s largest; at reduced load, the fault uses the calculated current.",
         ] },
@@ -1474,10 +1476,11 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Lò điện không còn báo dư nhiều — thiếu dòng quá tải lớn nhất thì được hỏi; có rồi thì gửi sơ đồ và nhãn máy cho nhà máy. Lưu ý ghi rõ giới hạn mỗi ngày.",
-          "Chọn điều áp trước số nấc — chọn điều áp hoặc sơ đồ đấu, rồi số nấc và vị trí giữa. Từ tuyến tính hay không điện đổi lại, ±N và vị trí giữa trở về như cũ.",
+          "Chọn điều áp trước số nấc — chọn kiểu điều áp hoặc sơ đồ đấu trước, rồi số nấc và vị trí giữa, và thấy ngay cần nhập số nấc thế nào.",
           "Tên gọi nói rõ ý nghĩa — độ bền giữa hai đầu cuộn điều chỉnh không còn bị hiểu nhầm là với đất; khi số nấc cộng và trừ khác nhau, chọn “Số nấc tùy chỉnh”.",
         ] },
         { kind: "fix", items: [
+          "Đổi lại vẫn như cũ — thử điều áp khác, không điện, tự ngẫu hay một pha rồi đổi lại, ±N, vị trí giữa, vị trí bộ điều áp và số pha vẫn như đã chọn.",
           "Ngắn mạch của máy biến áp lò — khi báo plugin AI dòng quá tải lớn nhất, dòng ngắn mạch vẫn tính không kể quá tải, nên không còn chọn bộ quá lớn.",
           "Dòng điện theo giá trị lớn nhất — chọn theo định mức không thấp hơn quá tải lò hay dòng lớn nhất của đơn hàng; khi giảm tải, ngắn mạch theo dòng tính được.",
         ] },
@@ -2169,10 +2172,11 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Un horno ya no muestra margen amplio — se pide la sobrecarga máxima si falta; con ella, envíe esquema y placa a la fábrica. Los avisos dan el límite diario.",
-          "Primero la regulación — regulación o esquema, luego escalones y posición media. Al volver de lineal o sin tensión, el ±N y su posición media se recuperan.",
+          "Primero la regulación — elija la regulación o el esquema, después los escalones y la posición media, y verá enseguida cómo indicar los escalones.",
           "Nombres que dicen qué son — lo que soporta el devanado entre extremos ya no se confunde con tierra; si + y − difieren, elija «Escalones a medida».",
         ] },
         { kind: "fix", items: [
+          "Al volver, lo que había — tras probar otra regulación, sin tensión, auto o monofásico, el ±N, la posición media, el lugar y las fases siguen como antes.",
           "Cortocircuito en hornos — al dar al complemento de IA la corriente máxima de sobrecarga, la falta se calcula sin ella y ya no sale un cambiador demasiado grande.",
           "Corrientes en su máximo — con la nominal se cubren la sobrecarga del horno y el máximo del pedido; con carga reducida, la falta usa la calculada.",
         ] },
@@ -2866,10 +2870,11 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Ocakta artık bol pay gösterilmez — eksik aşırı yük akımı istenir; verilince şema ve etiketi fabrikaya gönderin. Uyarılar günlük işlem sınırını belirtir.",
-          "Önce regülasyon, sonra kademe — ardından orta konum. Doğrusaldan veya yüksüzden dönünce, değiştirmediğiniz ±N ile orta konumu olduğu gibi geri gelir.",
+          "Önce regülasyon, sonra kademe — regülasyonu veya bağlantıyı seçin, ardından kademeleri ve orta konumu girin; kademelerin nasıl verileceği hemen görünür.",
           "Ne olduğunu söyleyen adlar — ayar sargısı uçları arasındaki dayanım artık toprağa olanla karışmaz; artı ve eksi kademeler farklıysa “Özel kademe sayısı”nı seçin.",
         ] },
         { kind: "fix", items: [
+          "Geri dönünce aynı seçim — başka regülasyon, yüksüz, oto veya tek fazdan dönünce ±N, orta konum, kademe yeri ve anahtar faz sayısı eskisi gibi kalır.",
           "Ocak trafosunda kısa devre — yapay zekâ eklentisine maksimum aşırı yük akımını verince kısa devre onsuz hesaplanır; artık gereğinden büyük tip çıkmaz.",
           "Akımlar en büyük değerde — anma akımıyla seçim ocağın aşırı yükünü ve siparişin en büyük akımını karşılar; azaltılmış yükte kısa devre hesaplanan akımladır.",
         ] },
@@ -3561,10 +3566,11 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "imp", items: [
           "Tungku tanpa tanda margin lega — arus beban lebih yang kurang akan diminta; setelah ada, kirim diagram dan pelat nama ke pabrik. Catatan memuat batas harian.",
-          "Cara pengaturan lebih dulu — lalu langkah dan posisi tengah. Kembali dari linear atau tanpa beban, ±N yang tidak diubah dan posisi tengahnya pulih.",
+          "Cara pengaturan lebih dulu — pilih pengaturan atau hubungannya, lalu langkah dan posisi tengah, dan langsung terlihat cara mengisi langkahnya.",
           "Nama yang menjelaskan artinya — ketahanan antar ujung belitan tidak lagi terbaca sebagai nilai ke tanah; bila langkah plus dan minus berbeda, pilih “Langkah kustom”.",
         ] },
         { kind: "fix", items: [
+          "Kembali ke pilihan semula — setelah mencoba pengaturan lain, tanpa beban, auto atau satu fase, ±N, posisi tengah, letak dan fase sakelar tetap seperti semula.",
           "Hubung singkat trafo tungku — saat arus beban lebih maksimum diberikan ke plugin AI, hubung singkat tetap dihitung tanpa itu, jadi sakelar tidak lagi terlalu besar.",
           "Arus pada nilai terbesar — arus pengenal mencakup beban lebih tungku dan arus terbesar pesanan; pada beban dikurangi, hubung singkat memakai arus hitung.",
         ] },
