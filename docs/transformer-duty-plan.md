@@ -91,7 +91,7 @@ Shown and counted are two questions. A hidden value never counts; it stays in th
 
 | Given | Badge, for the first type and the alternatives |
 |---|---|
-| No overload | 需要更多工况参数, and one caution that says what to send |
+| No overload | 需要最大过载电流, and one caution that says what to send |
 | Overload | to be confirmed with the factory (a badge of its own, not 接近额定上限, which would be untrue) |
 | A catalogue limit is exceeded | as today |
 | Figures that contradict each other | 订货数据要核对, as today |
@@ -170,7 +170,7 @@ Rows 11 and 12 change ordinary duties. They are related to the furnace (one curr
 |---|---|
 | `maxOverloadA` and the helpers for shown and counted | `lib/formState.ts`, `lib/formEdits.ts`, `lib/formReview.ts` |
 | 变压器用途 after 类型; 最大过载电流 right under the capacity or current; 短路阻抗 stays last | `components/selector/FormPanel.tsx`, `components/selector/useFormActions.ts` |
-| 需要更多工况参数 opens the overload row, as the earth reminder does | `components/selector/ResultCard.tsx`, `components/SelectorApp.tsx` |
+| 需要最大过载电流 opens the overload row, as the earth reminder does | `components/selector/ResultCard.tsx`, `components/SelectorApp.tsx` |
 | Links, below | `lib/formUrl.ts`, `lib/linkFault.ts`, `lib/cliToForm.ts` |
 | `--max-overload` / `max_overload`, with `mva` or with `iu` | `lib/cli.ts`, `lib/mcp.ts` (`SELECT_SHAPE`), `lib/selectionGuide.ts` |
 | Labels | `lib/i18n.ts`, `lib/i18nTransformer.ts` |
@@ -212,7 +212,7 @@ Links carry no format number, and a key a copy does not know is skipped without 
 **Built differently, or more than planned**
 
 - P1 is in the same pull request and version as P0, 3.6.6, not in one of its own.
-- 需要更多工况参数 stays a badge and is no button, as `AGENTS.md` asks. The overload's row opens right under the capacity, and the caution says what to send.
+- 需要最大过载电流 stays a badge and is no button, as `AGENTS.md` asks. The overload's row opens right under the capacity, and the caution says what to send.
 - The form had one field for two currents (`osImaxA` with a mark, `osOverload`). The mark is gone: `osImaxA` is the order's or the maker's own current, `maxOverloadA` the overload.
 - `os_imax` on an autotransformer furnace is now the maker's current only. P0, never released, had taken it for the overload.
 - A furnace with an order's maximum but no overload asks for the overload, and the fault stands on the calculated current there too.

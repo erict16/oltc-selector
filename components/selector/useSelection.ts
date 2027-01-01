@@ -17,7 +17,7 @@ import {
   primaryIsInsurance,
   selectOltc,
 } from "@/lib/engine";
-import { formSelectInput, formSpec, isOctc, liveInput, refusalKey, supportsSelectorGrade, type FormState } from "@/lib/formState";
+import { formSelectInput, formSpec, isOctc, liveInput, noSteps, refusalKey, stepsLabel, supportsSelectorGrade, type FormState } from "@/lib/formState";
 import { formatDataWarnings, IMPOSSIBLE } from "@/lib/inputSanity";
 import { t, type Lang } from "@/lib/i18n";
 import { localizeNote, notesFor } from "@/lib/noteI18n";
@@ -83,15 +83,18 @@ export interface Selection {
   duty: DutyBasis;
   review: ReturnType<typeof reviewFormModel>;
   earthPrompt?: string;
-  checkPrompt?: string;
+  /** The badges: what is open, one thing each, a missing value by the name of its field. */
+  checkPrompts: string[];
   /** Through-current the capacity gives; null in current entry. */
   derivedA: number | null;
   /** Step voltage the tap % and rated kV give; null when they cannot. */
   ustV: number | null;
   cautions: string[];
   /** Why there is no type: could not calculate, nothing fits, or the duty is incomplete. */
-  emptyKey: "calcFailed" | "noMatch" | "needInput" | "checkData" | "needMore";
+  emptyKey: "calcFailed" | "noMatch" | "needInput" | "checkData";
   emptyNotes: string[];
+  /** The rows still empty while there is no type, by their names. */
+  emptyRows: string[];
   /** What the link the form came from got wrong. */
   linkNote: string | null;
   /** Nothing of the form is somebody's own: no loads, no sketch. */
@@ -100,6 +103,26 @@ export interface Selection {
   nearby: Nearby[];
   /** What a screen reader hears once typing settles. */
   liveText: string;
+}
+
+/** The rows a type needs, with what is in them: null for the ones still to fill in. */
+export function waitRows(lang: Lang, form: FormState): { label: string; value: string | null }[] {
+  const kv = (n: number) => (n > 0 ? `${n} kV` : null);
+  const voltage =
+    form.kind === "auto"
+      ? [
+          { label: t(lang, "hvKv"), value: kv(form.hvKv) },
+          { label: t(lang, "mvKv"), value: kv(form.mvKv) },
+        ]
+      : [{ label: t(lang, "umWinding"), value: kv(form.windingRatedKv) }];
+  const duty =
+    form.currentMode === "capacity"
+      ? { label: t(lang, form.singleUnit ? "transformerMvaUnit" : form.input.phases === "I" ? "transformerMvaBank" : "transformerMva"), value: form.transformerMva > 0 ? `${form.transformerMva} MVA` : null }
+      : {
+          label: t(lang, form.currentBasis === "rated" ? "basisRated" : "basisLowest"),
+          value: form.input.throughCurrentA > 0 ? `${form.input.throughCurrentA} A` : null,
+        };
+  return [...voltage, duty, ...(noSteps(form) ? [{ label: t(lang, stepsLabel(form)), value: null }] : [])];
 }
 
 /**
@@ -202,13 +225,15 @@ export function selectionFor(
   const open = unresolved.length || review?.ratingUnverified || review?.regulationUnverified || (primary && shortOpen(primary))
     ? [...new Set([...(review?.regulationUnverified ? [t(lang, "regulation")] : []), ...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...(primary && shortOpen(primary) ? [t(lang, "kpiShort")] : []), ...unresolved.map(r => r.id)])].join("/") + " " + tx.unverified
     : undefined;
-  const checkPrompt = impossible.length || linkNote ? t(lang, "checkData")
-    : review?.status === "outside" ? tx.fail
-    : noStep || noOverload ? t(lang, "needMore")
+  // What is missing is named by its field, each on its own (2027-01-01 Eric), in the order of the form.
+  const missing = [...(noOverload ? [t(lang, "needOverload")] : []), ...(noStep ? [t(lang, "needUst")] : [])];
+  const checkPrompts = impossible.length || linkNote ? [t(lang, "checkData")]
+    : review?.status === "outside" ? [tx.fail]
+    : missing.length ? missing
     // Until its rules are settled the factory confirms every furnace.
-    : primary && sized?.furnace ? t(lang, "factoryConfirm") : open;
+    : primary && sized?.furnace ? [t(lang, "factoryConfirm")] : open ? [open] : [];
   const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => r.id))];
-  const loose = !!primary && !checkPrompt && !prompt && hasMargin(primary);
+  const loose = !!primary && !checkPrompts.length && !prompt && hasMargin(primary);
   // An earth class still to confirm holds for every type alike and the card says so: the row keeps its margin.
   const roomy = new Set(alts.filter(r => {
     if (noStep || sized?.furnace || impossible.length || linkNote || !hasMargin(r) || shortOpen(r)) return false;
@@ -277,16 +302,17 @@ export function selectionFor(
     : [...(linkNote ? [linkNote] : []), ...(emptyKey === "noMatch" ? dataNotes(sanityWarnings) : []), ...notesFor(lang, result.errorsZh, result.errorsEn)]
         .filter(Boolean)
         .map((e) => displayNote(e, naming));
+  const emptyRows = emptyKey === "needInput" ? waitRows(lang, form).filter((r) => r.value == null).map((r) => r.label) : [];
   const nearby = emptyKey === "noMatch" && !primary ? nearbyTypes(form, lang) : [];
   // With no type the reader hears why, never the type that was there before.
   const stop = lang === "zh" ? "。" : ". ";
   const liveText = primary
     ? [
         displayModel(primary.model, naming),
-        ...[prompt, checkPrompt].filter(Boolean),
+        ...(prompt ? [prompt] : []), ...checkPrompts,
         ...(cautions.length > 0 ? [t(lang, "cautionCount", { n: cautions.length })] : []),
       ].join(stop)
-    : [t(lang, emptyKey), ...emptyNotes].map((s) => s.replace(/[。.]$/, "")).join(stop);
+    : [t(lang, emptyKey), ...(emptyKey === "needInput" ? [...(linkNote ? [linkNote] : []), ...emptyRows] : emptyNotes)].map((s) => s.replace(/[。.]$/, "")).join(stop);
 
   return {
     sized,
@@ -303,13 +329,14 @@ export function selectionFor(
     tight,
     review,
     earthPrompt: prompt,
-    checkPrompt,
+    checkPrompts,
     duty,
     derivedA,
     ustV,
     cautions,
     emptyKey,
     emptyNotes,
+    emptyRows,
     linkNote,
     bare: !!fault?.clash,
     nearby,

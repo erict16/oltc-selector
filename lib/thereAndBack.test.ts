@@ -95,7 +95,7 @@ describe("the other choices", () => {
   it("容量 and 电流: an empty one gives an empty one, never a figure nobody typed", () => {
     const empty = setField(W, "transformerMva", 0), amps = pickRatingEntry(empty, "lowest_tap");
     expect(amps.input.throughCurrentA).toBe(0);
-    expect(formSelectInput(amps).ok && formSelectInput(amps)).toBeTruthy();
+    expect(formSelectInput(amps)).toEqual({ ok: false, msgKey: "needInput" });
     expect(pickRatingEntry(amps, "capacity").transformerMva).toBe(0);
     const before = setField(pickRatingEntry(pickRatingEntry(W, "lowest_tap"), "capacity"), "transformerMva", 0);
     expect(pickRatingEntry(before, "lowest_tap").input.throughCurrentA).toBe(0);

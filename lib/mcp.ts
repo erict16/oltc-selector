@@ -17,7 +17,7 @@ import { z } from "zod";
 import { bothNames, displayModel, displayNote, isNaming, toExport, type Naming } from "./domesticModel";
 import { webHashFromArgv } from "./cliToForm";
 import { selectOltc } from "./engine";
-import { formSelectInput } from "./formState";
+import { formSelectInput, noSteps } from "./formState";
 import { decodePanelForm } from "./formUrl";
 import { updateField } from "./mcpUpdate";
 import { APP_VERSION } from "./appVersion";
@@ -567,7 +567,9 @@ export function readSelectorPanel(
             ? "Current safety factor must be at least 1."
             : "电流安全系数须不小于 1。"
           : sized.msgKey === "needInput"
-            ? lang === "en" ? "Enter the tapping steps (+ / −)." : "请填写调压级数（+ / −）。"
+            ? noSteps(form)
+              ? lang === "en" ? "Enter the tapping steps (+ / −)." : "请填写调压级数（+ / −）。"
+              : lang === "en" ? "Enter the current (A)." : "请填写电流（A）。"
           : lang === "en"
             ? "Enter transformer power (MVA)."
             : "请填写变压器容量（MVA）。"

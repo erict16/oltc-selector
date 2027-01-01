@@ -50,7 +50,7 @@ describe("what shows and what counts", () => {
     expect([shown(f), f.maxOverloadA, f.zkPct]).toEqual([[true, true], 0, 0]);
     expect(amps(f)).toBeCloseTo(233.27, 2);
     expect(sized(f).input).toMatchObject({ furnace: true, overload: "missing" });
-    expect(selectionFor(f, "zh").checkPrompt).toBe("需要更多工况参数");
+    expect(selectionFor(f, "zh").checkPrompts).toEqual(["需要最大过载电流"]);
   });
   it("an impedance typed over a linked short circuit takes its place: current, peak and duration", () => {
     const linked = { ...furnace(T, OV), input: { ...furnace(T, OV).input, shortKa: 5, shortS: 3, shortPeakKa: 12.5 } };
@@ -61,14 +61,14 @@ describe("what shows and what counts", () => {
   });
   it("never fills the overload in from the order's own maximum", () => {
     const f = pickApplication(setField(T, "osImaxA", 250), true);
-    expect([f.maxOverloadA, sized(f).input.overload, selectionFor(f, "zh").checkPrompt]).toEqual([0, "missing", "需要更多工况参数"]);
+    expect([f.maxOverloadA, sized(f).input.overload, selectionFor(f, "zh").checkPrompts]).toEqual([0, "missing", ["需要最大过载电流"]]);
   });
   it("sizes on the overload, and the impedance stands on the calculated current", () => {
     const f = furnace(T, OV, 6);
     expect(amps(f)).toBe(OV);
     expect(kA(f)).toBeCloseTo(3.888, 3);
     expect(sized(f).model).toBe("CV2III-600Y/72.5-10193W");
-    expect(selectionFor(f, "zh")).toMatchObject({ checkPrompt: "须厂家确认", loose: false });
+    expect(selectionFor(f, "zh")).toMatchObject({ checkPrompts: ["须厂家确认"], loose: false });
   });
   it("an autotransformer shows the overload, hides the impedance, and names a kept one as unused", () => {
     const f = auto(furnace(T, 700, 6));
@@ -98,7 +98,7 @@ describe("there and back", () => {
       const back = pickApplication(furnace(from, OV), false);
       expect(engine(back)).toEqual(engine(from));
       expect(back.maxOverloadA).toBe(OV);
-      const said = (f: FormState) => { const s = selectionFor(f, "zh"); return [s.primary?.model, s.cautions, s.checkPrompt, s.loose]; };
+      const said = (f: FormState) => { const s = selectionFor(f, "zh"); return [s.primary?.model, s.cautions, s.checkPrompts, s.loose]; };
       expect(said(back)).toEqual(said(from));
       expect(said(through(back))).toEqual(said(from));
     }
@@ -157,7 +157,7 @@ describe("which current sizes the switch", () => {
     expect(plugin({ ...A, os_imax: 600, max_overload: 500, basis: "rated" })).toBe(600);
   });
   it("the maker's own current is not taken for the overload", () => {
-    expect(selectionFor({ ...furnace(auto(T)), osImaxA: 600 }, "zh").checkPrompt).toBe("需要更多工况参数");
+    expect(selectionFor({ ...furnace(auto(T)), osImaxA: 600 }, "zh").checkPrompts).toEqual(["需要最大过载电流"]);
     expect((runSelect({ ...A, os_imax: 600 }) as { cautions: string[] }).cautions.join()).toMatch(/未提供最大过载电流/);
   });
   it("turned to A, the calculated current goes into the box and the overload stays apart", () => {

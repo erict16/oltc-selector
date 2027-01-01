@@ -207,22 +207,22 @@ describe("furnace: what the page shows", () => {
   const BASE = "mva=40&kv=110&tp=8&tm=8&fu=1";
   it("asks for the overload, then for the factory, and never shows ample margin", () => {
     const wide = `${BASE}&bil=200&pf=50&bli=200&bac=50&eli=325&eac=140&a1li=100&a1ac=20`;
-    for (const h of [BASE, wide]) expect(page(h)).toMatchObject({ checkPrompt: "需要更多工况参数", loose: false });
+    for (const h of [BASE, wide]) expect(page(h)).toMatchObject({ checkPrompts: ["需要最大过载电流"], loose: false });
     const given = page(`${wide}&oi=${OV}`);
-    expect(given.checkPrompt).toBe("须厂家确认");
+    expect(given.checkPrompts).toEqual(["须厂家确认"]);
     for (const h of [BASE, `${BASE}&oi=${OV}`]) {
       const s = page(h);
       expect([s.loose, s.roomy.size, s.tight.size]).toEqual([false, 0, 0]);
     }
-    expect(page("mva=40&kv=110&tp=8&tm=8").checkPrompt).not.toBe("须厂家确认");
+    expect(page("mva=40&kv=110&tp=8&tm=8").checkPrompts).not.toContain("须厂家确认");
   });
   it("an impedance kept from a two-winding form is not judged on an autotransformer, only named as unused", () => {
     const s = form("mva=100&kd=auto&tap=auto_junction&hv=220&mv=110&tp=8&tm=8&zk=0.105&fu=1");
     expect(checkFormSanity(s, sizedForm(s).duty).map((w) => w.code)).toEqual(["impedance_unused"]);
-    expect(selectionFor(s, "zh").checkPrompt).not.toBe(t("zh", "checkData"));
+    expect(selectionFor(s, "zh").checkPrompts).not.toContain(t("zh", "checkData"));
   });
   it("figures that cannot be true still come first", () => {
-    expect(page(`${BASE}&oi=5832`).checkPrompt).toBe(t("zh", "checkData"));
+    expect(page(`${BASE}&oi=5832`).checkPrompts).toEqual([t("zh", "checkData")]);
   });
   it("names the current that decided, in the working and on the basis line", () => {
     const steps = (hash: string) => { const s = sized(hash); return formulaSteps(s.duty, s.input, null).map((x) => x.id); };
@@ -235,7 +235,7 @@ describe("furnace: what the page shows", () => {
   it("a typed rated current with no overload asks for it", () => {
     const r = pickRatingEntry(form(BASE), "rated");
     expect(r.input.throughCurrentA).toBeCloseTo(209.9, 1);
-    expect(selectionFor(r, "zh").checkPrompt).toBe("需要更多工况参数");
+    expect(selectionFor(r, "zh").checkPrompts).toEqual(["需要最大过载电流"]);
   });
 });
 
@@ -319,7 +319,7 @@ describe("furnace: from the acceptance review", () => {
   });
   it("the factory badge wins over an item still to check, which is then named below", () => {
     const s = selectionFor(form("mva=40&kv=110&tp=8&tm=8&ss=1&fu=1&oi=583.2&ska=16"), "zh");
-    expect(s.checkPrompt).toBe("须厂家确认");
+    expect(s.checkPrompts).toEqual(["须厂家确认"]);
     expect(s.cautions.join()).toMatch(/短路电流 待核/);
   });
   it("says so when the line makes it a furnace against furnace: false", () => {
@@ -346,8 +346,8 @@ describe("furnace: from the second acceptance round", () => {
   });
   it("a typed current of zero is asked for, whatever the overload", () => {
     const f = form("cm=current&a=0&fu=1&oi=300&ov=1&ska=7");
-    expect(sizedForm(f).model).toBeNull();
-    expect(selectionFor(f, "zh").primary).toBeNull();
+    expect(formSelectInput(f)).toEqual({ ok: false, msgKey: "needInput" });
+    expect(selectionFor(f, "zh")).toMatchObject({ primary: null, emptyKey: "needInput", emptyRows: ["最负分接电流"] });
   });
   it("an autotransformer keeps its own worst tap on every entry", () => {
     const h = "mva=160&kd=auto&tap=neutral&hv=220&mv=110&tp=8&tm=8&ss=1&fu=1&oi=440&ov=1&k=1&ko=1&ska=15";

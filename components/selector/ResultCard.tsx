@@ -16,7 +16,7 @@ import { displayModel } from "@/lib/domesticModel";
 import { usePanelAddress } from "@/lib/embed";
 import { useTypeNaming } from "@/lib/typeNaming";
 import { showsMinimumLabel } from "@/lib/engine";
-import { isOctc as formIsOctc, noSteps, stepsLabel, type FormState } from "@/lib/formState";
+import { isOctc as formIsOctc, type FormState } from "@/lib/formState";
 import { t, type Lang } from "@/lib/i18n";
 import type { TapPoint } from "@/lib/transformer";
 import { SwapArrows } from "./SwapArrows";
@@ -24,7 +24,7 @@ import { CopyButton } from "./CopyButton";
 import { cx } from "./fields";
 import { BasisTable, ModelSpec, TypeSegments, modelNodes, pageSettled, typeTokenSpans } from "./resultParts";
 import { getLatestFormHash } from "./useFormUrl";
-import type { Selection } from "./useSelection";
+import { waitRows, type Selection } from "./useSelection";
 import { webFormulaSteps } from "@/lib/working";
 import { Working } from "./Working";
 
@@ -120,7 +120,7 @@ export function ResultCard({
     ro.observe(el);
     return () => ro.disconnect();
   }, [hasAlts, alts.length]);
-  const needsData = !!(sel.earthPrompt || sel.checkPrompt);
+  const needsData = !!(sel.earthPrompt || sel.checkPrompts.length);
   const rawAlerts = cautions;
   // Put the tie-in resistor inquiry note last so immediate insulation / duty cautions read first.
   const isTieInNote = (s: string) =>
@@ -183,9 +183,9 @@ export function ResultCard({
                     {loose && <ShieldCheckIcon width={15} height={15} aria-hidden />}
                     {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
                   </span>}
-                  {sel.checkPrompt && <span className="plate-badge result-data-note">
-                    <CircleAlertIcon width={15} height={15} aria-hidden />{sel.checkPrompt}
-                  </span>}
+                  {sel.checkPrompts.map((p) => <span key={p} className="plate-badge result-data-note">
+                    <CircleAlertIcon width={15} height={15} aria-hidden />{p}
+                  </span>)}
                   {sel.earthPrompt && <button type="button" onClick={onEarth} className="plate-badge result-data-note">
                     <CircleAlertIcon width={15} height={15} aria-hidden />
                     {sel.earthPrompt}
@@ -232,7 +232,7 @@ export function ResultCard({
               lang={lang}
               duty={duty}
               dutyA={pickedDutyA ?? (currentMode === "capacity" ? derivedA : input.throughCurrentA)}
-              stepV={pickedStepV || (emptyKey === "needMore" ? (sel.ustV ?? 0) : 0)}
+              stepV={pickedStepV}
               model={primary}
               short={sized}
               octc={isOctc}
@@ -365,26 +365,6 @@ export function ResultCard({
       </section>
     </>
   );
-}
-
-/** The rows a type needs, with what is in them. */
-function waitRows(lang: Lang, form: FormState): { label: string; value: string | null }[] {
-  const kv = (n: number) => (n > 0 ? `${n} kV` : null);
-  const voltage =
-    form.kind === "auto"
-      ? [
-          { label: t(lang, "hvKv"), value: kv(form.hvKv) },
-          { label: t(lang, "mvKv"), value: kv(form.mvKv) },
-        ]
-      : [{ label: t(lang, "umWinding"), value: kv(form.windingRatedKv) }];
-  const duty =
-    form.currentMode === "capacity"
-      ? { label: t(lang, form.singleUnit ? "transformerMvaUnit" : form.input.phases === "I" ? "transformerMvaBank" : "transformerMva"), value: form.transformerMva > 0 ? `${form.transformerMva} MVA` : null }
-      : {
-          label: t(lang, form.currentBasis === "rated" ? "basisRated" : "basisLowest"),
-          value: form.input.throughCurrentA > 0 ? `${form.input.throughCurrentA} A` : null,
-        };
-  return [...voltage, duty, ...(noSteps(form) ? [{ label: t(lang, stepsLabel(form)), value: null }] : [])];
 }
 
 /** Takes the person to a row of the form by its label and opens it. */

@@ -405,7 +405,7 @@ function withOctcSeries(duty: SelectInput): SelectInput {
 type FormSizing =
   | { ok: true; input: SelectInput; duty: DutyBasis }
   | { ok: false; msgKey: "kBelowOne" | "needMva" | "needInput" }
-  | { ok: false; duty: DutyBasis; held?: true; need?: true };
+  | { ok: false; duty: DutyBasis; held?: true };
 
 /** +0 / −0: a range that regulates nothing, never the ±8 of an untouched form. A ±N counts only where it is on screen. */
 export const noSteps = (f: FormState): boolean => rangeLive(f) && f.tapRange == null && f.tapPlus <= 0 && f.tapMinus <= 0;
@@ -418,7 +418,8 @@ export const stepsLabel = (f: FormState): "tapSteps" | "tapStepsCustom" =>
 export function formSelectInput(f: FormState): FormSizing {
   if (f.safetyK > 0 && f.safetyK < 1) return { ok: false, msgKey: "kBelowOne" };
   if (f.currentMode === "capacity" && !(f.transformerMva > 0)) return { ok: false, msgKey: "needMva" };
-  if (noSteps(f)) return { ok: false, msgKey: "needInput" };
+  // An emptied current read as a duty no type fits (2027-01-01).
+  if (noSteps(f) || (f.currentMode === "current" && !(f.input.throughCurrentA > 0))) return { ok: false, msgKey: "needInput" };
   const spec = formSpec(f);
   const d = deriveDuty(spec);
   const rows = transformerRows(f);
@@ -549,8 +550,7 @@ export function formFaultAmps(f: FormState, d: DutyBasis): FaultAmps {
  * is really missing (2026-12-29: 500 kV at the line end said so with every
  * row ticked, and never that it is above the catalogue).
  */
-export function refusalKey(f: FormState, r: Extract<FormSizing, { ok: false }>): "needInput" | "needMore" | "checkData" | "noMatch" {
-  if ("need" in r && r.need) return "needMore";
+export function refusalKey(f: FormState, r: Extract<FormSizing, { ok: false }>): "needInput" | "checkData" | "noMatch" {
   if ("held" in r && r.held) return "checkData";
   const voltage = f.kind === "auto" ? f.hvKv > 0 && f.mvKv > 0 : f.windingRatedKv > 0;
   const load = f.currentMode === "capacity" ? f.transformerMva > 0 : f.input.throughCurrentA > 0;
