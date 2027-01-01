@@ -48,7 +48,7 @@ const SPECIAL: Record<Lang, Record<"fu" | "est" | "both", string>> = {
 export function linkFaultNote(lang: Lang, fault: LinkFault | null, furnace = !!fault?.form.input.furnace): string | null {
   if (!fault) return null;
   // The overload has its row only on a furnace: on 电力变 it counts nowhere, and is named once its row is there.
-  const rows = [...new Set(fault.keys.filter((k) => k !== "mo" || fault.clash || furnace || fault.keys.includes("fu")).map((k) => rowName(lang, k)).filter(Boolean))];
+  const rows = [...new Set(fault.keys.filter((k) => k !== "mo" || fault.clash || furnace || fault.keys.includes("fu")).map((k) => k === "a" && fault.form.currentBasis === "rated" ? t(lang, "basisRated") : rowName(lang, k)).filter(Boolean))];
   const tx = TEXT[lang];
   if (fault.long) return tx.long;
   // The type was sized as something all the same: say as what.

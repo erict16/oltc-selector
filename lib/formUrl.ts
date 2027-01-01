@@ -280,8 +280,10 @@ function carryCurrents(f: FormState, p: URLSearchParams): void {
     p.delete("oi");
     if (amps != null) p.set("a", tidy(amps));
   } else {
-    p.set("oi", tidy(amps ?? Math.max(overload, f.osImaxA)));
-    if (f.input.furnace) p.set(OVERLOAD_KEY, "1");
+    // Held on the order's own maximum: an older copy has to see that figure, or it picks a type on the rest.
+    const held = amps == null && f.osImaxA > 0;
+    p.set("oi", tidy(amps ?? (f.osImaxA || overload)));
+    if (f.input.furnace && !held) p.set(OVERLOAD_KEY, "1");
   }
 }
 
@@ -324,6 +326,8 @@ const FAULT_KEY = "bad";
 const SHORTS = new Map<string, (f: FormState) => unknown>([
   ...(Object.keys(TOP) as TopKey[]).map((k) => [TOP[k][0], (f: FormState) => f[k]] as const),
   ...(Object.keys(INPUT) as InputKey[]).map((k) => [INPUT[k][0], (f: FormState) => f.input[k]] as const),
+  // The order's maximum has no row: a current typed by hand takes its place.
+  ["oi", (f) => [f.osImaxA, f.currentMode === "current" && !f.ampsFromMva ? f.input.throughCurrentA : 0]],
 ]);
 
 /** What of a fault still stands: a value is settled once it is filled in again, a clash by any change. */
@@ -483,7 +487,9 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
       input: { ...INITIAL_FORM.input, ...(input as Partial<SelectInput>) },
     };
     const mixed = ["mo", ...Object.values(OWN)].some((k) => p.has(k)) && !unread.length && !carriedKeys(form, p);
-    const clash = clashIn(form) ?? (mixed ? ["mo", form.currentMode === "current" ? "a" : "oi"] : null);
+    const written = form.currentMode === "current" ? "a" : "oi";
+    // Without an overload in it, it is the order's maximum against the current it was to be sized on.
+    const clash = clashIn(form) ?? (mixed ? (furnace || p.has("mo") ? ["mo", written] : [written, "cb"]) : null);
     if (clash) return strict ? null : { ...DEFAULTS, fault: { keys: clash, clash: true, form: INITIAL_FORM } };
     if (listed[0] === "clash") return { ...DEFAULTS, fault: { keys: unread, clash: true, form: INITIAL_FORM } };
     if (strict && form.input.octcContact && form.input.dutyKind !== "octc") return null;

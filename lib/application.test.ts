@@ -308,6 +308,26 @@ describe("links", () => {
     }
     expect(decodeForm(encodeForm(pickRatingEntry(furnace(T, OV), "rated")).replace("oa=209.9", "oa=900")).fault).toMatchObject({ clash: true, keys: ["mo", "a"] });
   });
+  it("a type held on the order's data stays held in a 3.6.5 copy", () => {
+    // 63 MVA is 330.66 A rated, the order says 230 A: one of them is wrong, whatever the overload.
+    const f = { ...furnace({ ...T, transformerMva: 63 }, 345), osImaxA: 230 }, p = new URLSearchParams(encodeForm(f));
+    expect(formSelectInput(f)).toMatchObject({ ok: false, held: true });
+    expect([p.get("oi"), p.has("ov"), p.get("om"), p.get("mo")]).toEqual(["230", false, "230", "345"]);
+    expect(sizedBy365(encodeForm(f))).toBeNull();
+    expect(user(through(f))).toEqual(user(f));
+  });
+  it("on 电力变 what is wrong with the order's maximum names no overload, and a typed current settles it", () => {
+    const good = encodeForm(commitSafetyK(setCurrentBasis({ ...T, transformerMva: 60, osImaxA: 360 }, "rated"), 1));
+    const two = decodeForm(good.replace("oi=360", "oi=320"));
+    expect(two.fault).toMatchObject({ clash: true, keys: ["oi", "cb"] });
+    expect(linkFaultNote("zh", two.fault)).toBe("链接里的最负分接电流、选型电流互相矛盾，整张表都没有采用，请重新填写。");
+    for (const h of [`${good}&om=360`, "mva=60&oi=x"]) {
+      const d = decodeForm(h), turned = pickRatingEntry(d.form, "lowest_tap"), typed = patchInput(turned, "throughCurrentA", 360);
+      expect([d.fault?.keys, openFault(d.fault, turned)?.keys, openFault(d.fault, typed)], h).toEqual([["oi"], ["oi"], null]);
+      expect(decodePanelForm(encodeForm(typed, "", null, openFault(d.fault, typed)))).not.toBeNull();
+    }
+    expect(linkFaultNote("zh", decodeForm("cm=current&cb=rated&k=1.2&a=x").fault)).toContain("额定电流");
+  });
   it("one that cannot be read is named by its row, and settled once filled in", () => {
     const good = encodeForm(furnace(T, OV));
     for (const h of [good.replace("mo=583.2", "mo=abc"), `${good}&mo=600`, `${good}&mo=583.2`, good.replace("oi=583.2", "oi=x"), good.replace("ov=1", "ov=x"), "mva=40&fu=1&oi=x", "mva=40&fu=1&oi=583.2&ov=x"]) {
