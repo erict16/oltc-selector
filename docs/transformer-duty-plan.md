@@ -1,13 +1,13 @@
 # Transformer application (变压器用途): plan
 
-Status: **P0 is built, as 3.6.6**, and accepted by Codex after six rounds of review and tests; section 4 ends with what came out differently. **P1 is not started**: it gets a pull request of its own once P0 is released. The figures in section 1 were run on 3.6.5 (`72c30c2`), before P0.
+Status: **P0 and P1 are both built, as 3.6.6, in one pull request (#202)**. P0 was accepted by Codex after six rounds of review and tests; sections 4 and 5 end with what came out differently. The figures in section 1 were run on 3.6.5 (`72c30c2`), before P0.
 
 The page gets one new row, **变压器用途** (Transformer application): 电力变 (power, the default) or 电炉变 (furnace). Picking 电炉变 brings out 最大过载电流 (maximum overload current) and, on two separate windings, the existing 短路阻抗 (impedance) row. Before that row opens, the engine has to stop mixing up two currents:
 
 - the **overload current**, which the switch carries and is sized on;
 - the **calculated lowest-tap current**, without overload or safety factor, which the impedance refers to.
 
-So the work comes in two steps, **P0** (the engine) and then **P1** (the page). P1 does not ship before P0.
+So the work came in two steps, **P0** (the engine) and then **P1** (the page). They ship together.
 
 ## 1. What was wrong in 3.6.5
 
@@ -209,6 +209,22 @@ Links carry no format number, and a key a copy does not know is skipped without 
 - Typing an impedance replaces a short-circuit current that came with a link, as today: a value on view takes the place of one that is not.
 - 改一项就能选 never offers to change 变压器用途: it is the transformer's, not the switch's.
 
+**Built differently, or more than planned**
+
+- P1 is in the same pull request and version as P0, 3.6.6, not in one of its own.
+- 需要更多工况参数 stays a badge and is no button, as `AGENTS.md` asks. The overload's row opens right under the capacity, and the caution says what to send.
+- The form had one field for two currents (`osImaxA` with a mark, `osOverload`). The mark is gone: `osImaxA` is the order's or the maker's own current, `maxOverloadA` the overload.
+- `os_imax` on an autotransformer furnace is now the maker's current only. P0, never released, had taken it for the overload.
+- A furnace with an order's maximum but no overload asks for the overload, and the fault stands on the calculated current there too.
+- On a furnace, the maker's current is no conflict for being well above the calculated one, as it may hold the overload; below the rated current it still is one.
+- A current typed by hand stands in for the maker's own current, as it does without a furnace; a current turned from MVA keeps it.
+- `om` or `mo` marks a link written in the new way. An old link that is hand-edited into two readings is refused, and so is `mo` alone beside `fu`.
+- Reading another tender line clears a linked short-circuit current as well, which had no row to empty.
+- Picking 电力变 by hand writes `fu=0`, so the choice outlives the line after a reload.
+- Checked against the released 3.6.5 itself, outside the repository: 161,818 random links with a duty were sized on the same current there, none on less. In 25 of the types compared its rating was the lower one, 1200 A for 1500 A, still above the current: it sees the higher fault and takes three single-phase switches that withstand more.
+
+**Page check** (the built site in a browser, 2027-01-01): 320 / 360 / 390 / 430 / 1024 / 1280 px, the four themes, six languages, 144 combinations with all three rows open. No sideways scroll, one left and one right edge for all rows, one row height per width (60 px on a phone, 52 px above), closed rows take no room, no value of the new rows cut and no label of theirs over two lines. The control in hand moves by 0 px while the rows open, and keeps the focus. At 320 px some older rows are cut or take three lines (类型 and 选型电流 in English, Spanish and Vietnamese, the safety factor in Spanish); they were so before.
+
 **Later, when there are figures for it:** how the switch is connected (straight to the tapped winding, or through a series transformer, where neither current nor step voltage follows from MVA and kV), operations a day as an input, kinds of furnace, impedance per tap, rectifier duty.
 
 ## 6. Tests
@@ -230,33 +246,33 @@ P0, in `lib/furnace.test.ts`, `lib/orderMax.test.ts` and `lib/weakSpots.cases.ts
 - [x] Without a furnace, every existing case keeps its type, apart from rows 11 and 12 and the wider fault base of row 1 (a step voltage that implies another step, no minus taps).
 - [x] Page, adapter, MCP answer, panel read-back and the check of an existing type give the same notes and status.
 
-P1:
+P1, in `lib/application.test.ts` and `lib/furnace.test.ts`, the last two in the browser:
 
-- [ ] Autotransformer: maker 600 A, overload 500 A, calculated 400 A is sized on 600 A.
-- [ ] Every line of the matrix in section 3, and there and back: 电力变 ↔ 电炉变, two-winding ↔ auto, on load ↔ off circuit, reset, another tender line.
-- [ ] 40 MVA with 583.2 A turned to A shows 233.3 A, or 209.9 A on rated, and keeps 583.2 A apart; back to MVA gives 40.
-- [ ] A bank of single-phase units: the overload is not multiplied by 3, and 40 MVA a unit equals 120 MVA a bank.
-- [ ] A property test: for any form, a hidden row changes nothing in the engine input.
-- [ ] Every line of the link table; new links through the 3.6.5 decoder, never a smaller current: capacity and current, both bases, `k` other than 1, an overload below the typed current, an autotransformer with both currents.
-- [ ] Panel turned to 电力变 on a line that says 电炉变: no furnace note comes back, also after a reload.
-- [ ] Typing an impedance over a linked short-circuit current clears its current, peak and duration together.
-- [ ] 320 / 360 / 390 / 430 / 1024 / 1280 px, six languages, 浅色, 深色, 浅海, 深海, both options of the menu.
-- [ ] Keyboard order, focus after a row opens, reduced motion; `aria-label` of every new control reads "name: value".
+- [x] Autotransformer: maker 600 A, overload 500 A, calculated 400 A is sized on 600 A.
+- [x] Every line of the matrix in section 3, and there and back: 电力变 ↔ 电炉变, two-winding ↔ auto, on load ↔ off circuit, reset, another tender line.
+- [x] 40 MVA with 583.2 A turned to A shows 233.3 A, or 209.9 A on rated, and keeps 583.2 A apart; back to MVA gives 40.
+- [x] A bank of single-phase units: the overload is not multiplied by 3, and 40 MVA a unit equals 120 MVA a bank.
+- [x] A property test: for any form, a hidden row changes nothing in the engine input.
+- [x] Every line of the link table; new links through the 3.6.5 decoder, never a smaller current: capacity and current, both bases, `k` other than 1, an overload below the typed current, an autotransformer with both currents.
+- [x] Panel turned to 电力变 on a line that says 电炉变: no furnace note comes back, also after a reload.
+- [x] Typing an impedance over a linked short-circuit current clears its current, peak and duration together.
+- [x] 320 / 360 / 390 / 430 / 1024 / 1280 px, six languages, 浅色, 深色, 浅海, 深海, both options of the menu.
+- [x] Keyboard order, focus after a row opens, reduced motion; `aria-label` of every new control reads "name: value".
 
 Both, before each release: `npm test`, `npx tsc --noEmit`, `npm run lint`, `npm run build`, `npm run pack:mcp`, `npm run pack:dsh`, and the DeepSeek Harness zip really installed: restart, select, edit in the panel, send back.
 
 ## 7. Release
 
-- P0 changes types, so the page, the npm package and the DeepSeek Harness plugin go out as one version, 3.6.6. #201 was opened under the same number: if it is merged later, it takes another one. P1 is a version of its own.
+- P0 changes types, so the page, the npm package and the DeepSeek Harness plugin go out as one version, 3.6.6. #201 was opened under the same number: if it is merged later, it takes another one. P1 goes out with it.
 - Notes go into `lib/releaseNotes.ts` in six languages with equal counts, and into `CHANGELOG.md`, in the same commit as the change: a short lead for each line, like things in one line, eight at most. The field is written 变压器用途 with a few words on what it is, and no flag names. The Chinese title and lines are approved before any tag.
 - The version moves in every place at once: `package.json`, the lock file, `lib/appVersion.ts`, the three plugin manifests, `RELEASE_META`.
 - `npm run gen:activity`, then the merge, then the tag. `PLUGIN_SINCE` moves only if a file under `plugins/oltc-selector` changes.
 
-The P0 lines are in `lib/releaseNotes.ts` under 3.6.6, for approval before the tag. Draft line, P1: 「变压器用途：可选择电力变或电炉变，选择电炉变后可填写最大过载电流和短路阻抗。」
+The lines are in `lib/releaseNotes.ts` under 3.6.6, for approval before the tag.
 
 ## 8. Questions for factory engineering
 
-None of these blocks P0. A furnace stays "to be confirmed" until the first four are answered.
+None of these blocks P0 or P1. A furnace stays "to be confirmed" until the first four are answered.
 
 1. Which connections are usual on furnace transformers, and what has to be given when the switch is not on the tapped winding itself?
 2. The 80 %: at rated or at overload current, and for the step capacity as well?
