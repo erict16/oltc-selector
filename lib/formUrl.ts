@@ -8,7 +8,7 @@
  */
 import { formSelectInput, INITIAL_FORM, transformerRows, type DutyPicks, type FormState, type LinearFrom } from "./formState";
 import { parseTenderLine } from "./nameplate";
-import type { ParsedTapRange } from "./tapCode";
+import { hasMid, type ParsedTapRange } from "./tapCode";
 import { TAP_POINTS_FOR, type DutyBasis } from "./transformer";
 import type { SelectInput } from "./types";
 
@@ -94,7 +94,9 @@ const linearFrom: Codec<LinearFrom | undefined> = {
   dec: (s) => {
     if (s === "") return undefined;
     const m = /^([1-9]\d?)([WG])([13])$/.exec(s);
-    return m ? { steps: Number(m[1]), regulation: m[2] === "W" ? "reversing" : "coarse_fine", mid: m[3] === "1" ? 1 : 3 } : BAD;
+    if (!m) return BAD;
+    const steps = Number(m[1]), regulation = m[2] === "W" ? "reversing" : "coarse_fine", mid = m[3] === "1" ? 1 : 3;
+    return hasMid(steps, mid, regulation) ? { steps, regulation, mid } : BAD;
   },
 };
 

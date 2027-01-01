@@ -23,6 +23,7 @@ import {
 } from "./nameplate";
 import {
   defaultPitch,
+  hasMid,
   lookupDiagram,
   pitchFromPlusMinus,
   pmStepOptionsFor,
@@ -125,7 +126,7 @@ export interface FormState {
   stepStated?: boolean;
   /** 调压方式 to put back on leaving 无载 (OCTC runs linear, as the CLI). */
   oltcRegulation: Regulation;
-  /** The ±N a linear range was laid from. It comes back with 正反调 / 粗细调 while the +/− still says the same. */
+  /** The ±N the linear range on load was laid from, until its steps are changed. It comes back with 正反调 / 粗细调. */
   linearFrom?: LinearFrom;
   /** The on-load steps and step % to put back with it, when the page laid the off-circuit preset. */
   oltcRange: ParsedTapRange | null;
@@ -653,9 +654,10 @@ function rangeToOctc(f: FormState): RangeFields {
 
 /**
  * The range on screen now, mapped back onto 有载. A ±N preset (pm) comes
- * back as it was; the OCTC ±2 display and +/− edits do not stay in force.
+ * back as it was, 中间位 included (`positions`: what it had on load); the OCTC
+ * ±2 display and +/− edits do not stay in force.
  */
-function rangeToOltc(f: FormState, reg: Regulation): RangeFields {
+function rangeToOltc(f: FormState, reg: Regulation, positions?: number): RangeFields {
   if (!f.pm && f.tapRange) {
     const { plus, minus } = f.tapRange;
     const g = geometryForRange(plus, minus, reg);
@@ -687,7 +689,8 @@ function rangeToOltc(f: FormState, reg: Regulation): RangeFields {
     };
   }
   const r: Regulation = pmStepOptionsFor(reg).includes(n) ? reg : "reversing";
-  return { pm: String(n), tapPlus: n, tapMinus: n, tapRange: null, regulation: r, ...geometryForPm(n, r) };
+  const mid = ([1, 3] as const).find((m) => hasMid(n, m, r) && geometryForPm(n, r, m).positions === positions);
+  return { pm: String(n), tapPlus: n, tapMinus: n, tapRange: null, regulation: r, ...geometryForPm(n, r, mid) };
 }
 
 const lineStep = (s: LineSettings): number => (s.stepPct != null && s.stepPct > 0 ? s.stepPct : 1.25);
@@ -796,7 +799,9 @@ export function readLine(f0: FormState, text: string, octc?: boolean): FormState
 /** 无载. */
 export function toOctc(f: FormState): FormState {
   if (isOctc(f)) return f;
-  let next: FormState = { ...f, oltcRegulation: f.input.regulation };
+  // Dry made it linear: what it was before is still what it goes back to.
+  const dried = f.input.mounting === "dry_type" && f.input.regulation === "linear";
+  let next: FormState = dried ? f : { ...f, oltcRegulation: f.input.regulation };
   next = withRange(next, rangeToOctc(next));
   // B…DE and the on-load construction wait for the way back; so do a1 and c1 / c2 (liveInput).
   return swapDutyPicks(f, {
@@ -834,16 +839,17 @@ export function pickOctc(f: FormState): FormState {
 /**
  * 接线方式 picked on the page. Y-D and series-parallel switches have two
  * positions, so the untouched ±2 becomes +1 / −0 there and comes back after
- * (#178). Steps somebody set stay, and the card says what does not fit.
+ * (#178). Steps somebody set stay, and the card says what does not fit. The
+ * on-load ±N waits in `pm`: cleared here, ±12 came back as +8/−8 (2027-01-01).
  */
 export function pickOctcSeries(f: FormState, series: SelectInput["octcSeries"]): FormState {
   if (series === f.input.octcSeries) return f;
   const input = { ...f.input, octcSeries: series };
   const next = { ...f, input: { ...input, ...contactAfter(f.input, input) } };
   const { steps } = OCTC_PRESET;
-  if (isTwoPosition(series) && f.tapPlus === steps && f.tapMinus === steps) return commitRange({ ...next, pm: "" }, 1, 0, f.stepPercentPct);
+  if (isTwoPosition(series) && f.tapPlus === steps && f.tapMinus === steps) return commitRange(next, 1, 0, f.stepPercentPct);
   if (!isTwoPosition(series) && isTwoPosition(f.input.octcSeries) && f.tapPlus === 1 && f.tapMinus === 0) {
-    return commitRange({ ...next, pm: "" }, steps, steps, f.stepPercentPct);
+    return commitRange(next, steps, steps, f.stepPercentPct);
   }
   return next;
 }
@@ -862,10 +868,11 @@ export function toOltc(from: FormState): FormState {
     stepPercentPct: pctOf(own),
     oltcRange: null,
   };
-  const on = withRange(f, rangeToOltc(f, f.oltcRegulation));
+  const on = withRange(f, rangeToOltc(f, f.linearFrom ? "linear" : f.oltcRegulation, own?.positions));
   const back: FormState = { ...on, input: { ...on.input, dutyKind: "oltc" } };
-  // Dry picked off circuit: the dry on-load types are linear only (#175).
-  const next = back.input.mounting === "dry_type" ? pickRegulation(back, "linear") : back;
+  // Dry picked off circuit: the dry on-load types are linear only (#175). Dry left there: what it was before.
+  const reg = back.input.mounting === "dry_type" ? "linear" : f.oltcRegulation;
+  const next = back.input.regulation === "linear" || reg === "linear" ? pickRegulation(back, reg) : back;
   return swapDutyPicks(from, {
     ...next,
     octcRange: from.tapRange ? { ...from.tapRange, stepPercent: from.stepPercentPct > 0 ? from.stepPercentPct / 100 : null } : null,
@@ -926,7 +933,7 @@ export function pickPm(f: FormState, raw: string): FormState {
   if (!Number.isFinite(n) || n <= 0) return next;
   // Always the brochure mid for this ±N: mid 1 carried from ±4…±7 onto ±8
   // would emit 18171W instead of the commercial 10193W.
-  return { ...next, input: { ...next.input, ...geometryForPm(n, next.input.regulation) } };
+  return { ...next, tapPlus: n, tapMinus: n, input: { ...next.input, ...geometryForPm(n, next.input.regulation) } };
 }
 
 /**
@@ -939,8 +946,8 @@ export function pickPm(f: FormState, raw: string): FormState {
  * - a ±N whose steps were left alone in linear comes back as that ±N, with its
  *   中间位 on the same 调压方式. On the other one the usual rule holds: a ±N
  *   below its list goes up to the first of it (±4 to 粗细调: ±8).
- * - any other range is the user's own, also an even one typed in linear: it
- *   stays as it is, +8/−6 as +8/−6.
+ * - any other range is the user's own, also an even one set in linear, back at
+ *   the first figures or not: it stays as it is, +8/−6 as +8/−6.
  * No way through here ever makes the steps fewer.
  */
 export function pickRegulation(f: FormState, reg: Regulation): FormState {
@@ -953,7 +960,9 @@ export function pickRegulation(f: FormState, reg: Regulation): FormState {
     const plus = n || (live ? live.plus : f.tapPlus > 0 ? f.tapPlus : 4);
     const minus = n || (live ? live.minus : f.tapMinus > 0 ? f.tapMinus : 4);
     const positions = plus + minus + 1;
-    const linearFrom = was === "linear" ? f.linearFrom : n ? { steps: n, regulation: was, mid: f.input.midPositions === 1 ? 1 as const : 3 as const } : undefined;
+    const mid = f.input.midPositions === 1 ? 1 : 3;
+    const linearFrom = was === "linear" ? f.linearFrom
+      : n ? { steps: n, regulation: was, mid: hasMid(n, mid, was) ? mid : preferredMid(n, was) } : undefined;
     return withRange({ ...f, linearFrom }, {
       pm: "",
       tapPlus: plus,

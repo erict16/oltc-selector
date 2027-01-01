@@ -219,6 +219,12 @@ export function midControl(
   return { show: options.length > 0, options };
 }
 
+/** Whether ±N is made with this 中间位; a ±N outside Fig. 3-3 has the usual one only. */
+export function hasMid(n: number, mid: 1 | 3, regulation: Regulation): boolean {
+  const options = midOptionsFor(n, regulation);
+  return options.length ? options.includes(mid) : mid === preferredMid(n, regulation);
+}
+
 /** ± options derived from Fig. 3-3 */
 const PM_STEP_OPTIONS_W = [
   4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,

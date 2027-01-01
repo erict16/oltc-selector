@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { selectOltc } from "./engine";
 import { applyMid, setMounting, setTapSide } from "./formEdits";
 import {
-  commitRange, editStepPct, formSelectInput, INITIAL_FORM, pickOctc, pickOctcSeries, pickPm, pickRegulation, readLine, toOltc, type FormState,
+  editStepPct, formSelectInput, INITIAL_FORM, pickOctc, pickOctcSeries, pickPm, pickRegulation, readLine, toOltc, type FormState,
 } from "./formState";
 import { decodeForm, decodePanelForm, encodeForm } from "./formUrl";
 import type { Regulation } from "./types";
@@ -63,6 +63,12 @@ describe("linear and back", () => {
       expect(range(f)).toEqual(["", plus, minus, r]);
     }
   });
+  it("steps changed and changed back are still the user's: ±4 by hand is not raised to ±8", () => {
+    const four = linear(pickPm(W, "4"));
+    const f = setTapSide(setTapSide(four, "plus", 5), "plus", 4);
+    for (const g of [f, reload(f)]) expect(range(reg(g, "coarse_fine"))).toEqual(["", 4, 4, "coarse_fine"]);
+    expect(setTapSide(four, "plus", 4).linearFrom).toEqual(four.linearFrom);
+  });
   it("a second turn does not bring back a ±N from before the last one", () => {
     const edited = reg(setTapSide(linear(W), "minus", 6), "reversing");
     const again = setTapSide(linear(edited), "minus", 8);
@@ -97,6 +103,18 @@ describe("linear and back, with 无载 and dry in between", () => {
     expect(range(toOltc(pickOctc(reg(twelve, "linear", "reversing"))))).toEqual(["12", 12, 12, "reversing"]);
     expect(range(reg(toOltc(pickOctcSeries(pickOctc(linear(twelve)), "VI")), "reversing"))).toEqual(["12", 12, 12, "reversing"]);
   });
+  it("the ±N and its 中间位 come back whatever is picked off circuit", () => {
+    for (const f of [twelve, pickPm(W, "4"), applyMid(W, "1"), pickPm(reg(W, "coarse_fine"), "10"), readLine(W, "40 MVA 110±20x0.625%/11 kV YNd11")]) {
+      for (const off of [pickOctc(f), pickOctcSeries(pickOctc(f), "VI"), pickOctcSeries(pickOctcSeries(pickOctc(f), "VI"), "IV"), setTapSide(pickOctc(f), "plus", 3)]) {
+        for (const o of [off, reload(off)]) {
+          const on = toOltc(o);
+          expect([on.pm, on.input.regulation, on.input.midPositions, on.input.positions, on.input.pitch]).toEqual(
+            [f.pm, f.input.regulation, f.input.midPositions, f.input.positions, f.input.pitch]);
+          expect(formSelectInput(on)).toMatchObject({ input: { throughCurrentA: (formSelectInput(f) as { input: { throughCurrentA: number } }).input.throughCurrentA } });
+        }
+      }
+    }
+  });
   it("the off-circuit steps never come along", () => {
     const back = reg(toOltc(setTapSide(pickOctc(linear(custom(8, 6))), "plus", 3)), "reversing");
     expect(range(back)).toEqual(["", 8, 6, "reversing"]);
@@ -113,10 +131,19 @@ describe("linear and back, with 无载 and dry in between", () => {
     expect(range(lin)).toEqual(["", 12, 12, "linear"]);
     expect(range(reg(lin, "reversing"))).toEqual(["12", 12, 12, "reversing"]);
   });
-  it("dry: +8/−6 stays, an even range set while dry is taken as a ±N, as before", () => {
-    expect(range(setMounting(setMounting(custom(8, 6), "dry_type"), "in_tank"))).toEqual(["", 8, 6, "reversing"]);
-    const ten = commitRange(setMounting(W, "dry_type"), 10, 10, 1.25);
-    expect(range(setMounting(ten, "in_tank"))).toEqual(["10", 10, 10, "reversing"]);
+  it("dry: a custom range stays one, +8/−6, +4/−4 or one set while dry", () => {
+    for (const [a, b] of [[8, 6], [4, 4]] as const) expect(range(setMounting(setMounting(custom(a, b), "dry_type"), "in_tank"))).toEqual(["", a, b, "reversing"]);
+    const ten = setTapSide(setTapSide(setMounting(W, "dry_type"), "plus", 10), "minus", 10);
+    expect(range(setMounting(ten, "in_tank"))).toEqual(["", 10, 10, "reversing"]);
+  });
+  it("dry, 无载 and back, with dry left on either side", () => {
+    for (const f of [W, twelve, applyMid(W, "1"), pickPm(reg(W, "coarse_fine"), "12")]) {
+      const off = pickOctc(setMounting(f, "dry_type"));
+      expect(setMounting(toOltc(off), "in_tank").input).toMatchObject({ ...f.input, octcSeries: "auto" });
+      expect(toOltc(setMounting(off, "in_tank")).input).toMatchObject({ ...f.input, octcSeries: "auto" });
+      expect(toOltc(setMounting(off, "in_tank")).pm).toBe(f.pm);
+    }
+    expect(range(toOltc(setMounting(pickOctc(setMounting(linear(twelve), "dry_type")), "in_tank")))).toEqual(["", 12, 12, "linear"]);
   });
   it("dry picked off circuit: linear on load, and the ±N with 正反调", () => {
     const on = toOltc(setMounting(pickOctc(twelve), "dry_type"));
@@ -141,5 +168,10 @@ describe("a reload in between", () => {
     const bad = decodeForm(encodeForm(linear(W)).replace("lf=8W3", "lf=x"));
     expect(bad.form.linearFrom).toBeUndefined();
     expect(formSelectInput(bad.form)).toEqual(formSelectInput(linear(W)));
+    // ±4 正反调 is not made with 中间位 3.
+    const four = encodeForm(linear(pickPm(W, "4")));
+    expect(four).toContain("lf=4W1");
+    expect(decodePanelForm(four.replace("lf=4W1", "lf=4W3"))).toBeNull();
+    expect(decodeForm(four.replace("lf=4W1", "lf=4W3")).form.linearFrom).toBeUndefined();
   });
 });

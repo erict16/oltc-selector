@@ -10,7 +10,6 @@ import {
   commitRange,
   geometryForPm,
   isOctc,
-  pickPm,
   pickRegulation,
   type FormState,
 } from "./formState";
@@ -158,7 +157,9 @@ export function applyMid(f: FormState, raw: string): FormState {
 export function setTapSide(f: FormState, side: "plus" | "minus", n: number): FormState {
   const plus = side === "plus" ? n : f.tapPlus;
   const minus = side === "minus" ? n : f.tapMinus;
-  return commitRange({ ...f, tapPlus: plus, tapMinus: minus }, plus, minus, f.stepPercentPct);
+  // Changed on load, the range is the user's own and no longer the ±N it was laid from.
+  const own = !isOctc(f) && (plus !== f.tapPlus || minus !== f.tapMinus);
+  return commitRange({ ...f, tapPlus: plus, tapMinus: minus, ...(own ? { linearFrom: undefined } : {}) }, plus, minus, f.stepPercentPct);
 }
 
 /**
@@ -224,14 +225,12 @@ export function setMounting(from: FormState, mounting: SelectInput["mounting"]):
   let f = from;
   const dry = mounting === "dry_type", wasDry = from.input.mounting === "dry_type";
   // The dry types are linear only (#175): dry starts there, and leaving it
-  // puts back the 调压方式 it had, with its ±N.
+  // puts back the 调压方式 it had, with its ±N or the user's own range.
   if (!isOctc(from) && dry && !wasDry) {
     f = { ...from, oltcRegulation: from.input.regulation };
     if (from.input.regulation !== "linear") f = pickRegulation(f, "linear");
   } else if (!isOctc(from) && wasDry && !dry && from.input.regulation === "linear" && from.oltcRegulation !== "linear") {
     f = pickRegulation(from, from.oltcRegulation);
-    // An even range set while dry is taken as a ±N; one that was a ±N before is back already.
-    if (!f.pm && from.tapPlus === from.tapMinus) f = pickPm(f, String(from.tapPlus));
   }
   return {
     ...f,
