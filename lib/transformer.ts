@@ -285,16 +285,16 @@ const NEUTRAL_400KV_UM = 126;
 
 /**
  * The current the switch is sized on. The factor on the rated basis stands for
- * the rise to the lowest tap, which an overload already covers: the larger of
- * the two counts, never their product. On the lowest-tap basis the factor is
+ * the rise to the lowest tap, which an overload and the order's own maximum
+ * already cover: the larger counts, never the product. On the lowest-tap basis the factor is
  * the user's own margin and multiplies the overload as well.
  */
-function sizingCurrent(basis: CurrentBasis, k: number, a: { rated: number; lowest: number; overload?: number; overloadRaised: boolean }):
+function sizingCurrent(basis: CurrentBasis, k: number, a: { rated: number; lowest: number; order?: number; overload?: number; overloadRaised: boolean }):
   Pick<DutyBasis, "sizedOn" | "dutyA"> {
   const top = a.overload && !a.overloadRaised ? "overload" : "lowest";
   if (basis === "lowest_tap") return { dutyA: (a.overload ?? a.lowest) * k, sizedOn: { current: top, withK: true } };
   const rated = a.rated * k;
-  const least = a.overload ?? 0;
+  const least = a.overload ?? a.order ?? 0;
   return least > rated ? { dutyA: least, sizedOn: { current: top, withK: false } } : { dutyA: rated, sizedOn: { current: "rated", withK: true } };
 }
 
@@ -491,6 +491,12 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     !neutralEnd && !junctionMvDuty && spec.stepFraction != null && spec.stepFraction > 0 && spec.minusSteps > 0 ? spec.stepFraction : null;
   let maxRule: DutyBasis["maxRule"] = "full_range";
   const statedMaxA = spec.statedMaxA ?? 0;
+  const k = spec.safetyK > 0 ? spec.safetyK : 1;
+  const basis: CurrentBasis = spec.currentBasis === "rated" ? "rated" : "lowest_tap";
+  // On the rated basis the order's figure decides only when it is above rated × k.
+  const onRated = basis === "rated" && !(statedMaxA > ratedA * k);
+  const sizedOnZh = onRated ? `选型按额定电流 ×${k}` : "已按订货表选";
+  const sizedOnEn = onRated ? `sized on the rated current × ${k}` : "sized on the specified value";
   if (statedMaxA > 0) {
     // 2026-11-04 audit D1: the maker's Imax is the highest tap current that
     // really occurs (IEC 60214-2, SelMan §1.11). Never below rated.
@@ -501,16 +507,16 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       // 1.2 A), not a maker's cap. Keep the full-range current, not rated.
       maxA = derivedMaxA;
       maxRule = "full_range";
-      cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 比额定电流还小，已按计算值 ${fmtA(derivedMaxA)} A 选，请核对。`);
-      cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is below the rated current; sized on the calculated ${fmtA(derivedMaxA)} A. Verify against the order specification.`);
+      cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 比额定电流还小，${onRated ? sizedOnZh : `已按计算值 ${fmtA(derivedMaxA)} A 选`}，请核对。`);
+      cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is below the rated current; ${onRated ? sizedOnEn : `sized on the calculated ${fmtA(derivedMaxA)} A`}. Verify against the order specification.`);
     } else if (Number.isFinite(derivedMaxA) && statedMaxA < 0.97 * derivedMaxA) {
       const capPct = ((1 - ratedA / statedMaxA) * 100).toFixed(1);
-      cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 低于计算值 ${fmtA(derivedMaxA)} A，当作 −${capPct}% 以下降容量运行，已按订货表选。`);
-      cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is below the calculated ${fmtA(derivedMaxA)} A; treated as current-limited below −${capPct}% and sized on the specified value.`);
+      cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 低于计算值 ${fmtA(derivedMaxA)} A，当作 −${capPct}% 以下降容量运行，${sizedOnZh}。`);
+      cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is below the calculated ${fmtA(derivedMaxA)} A; treated as current-limited below −${capPct}% and ${sizedOnEn}.`);
     } else if (Number.isFinite(derivedMaxA) && statedMaxA > 1.25 * derivedMaxA) {
       // Reference delta row: OS Imax 577 A = 2.0× rated; delta rows give the line current.
-      cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 远高于计算值 ${fmtA(derivedMaxA)} A，已按订货表选，请确认有没有填错。`);
-      cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is far above the calculated ${fmtA(derivedMaxA)} A; sized on the specified value. Verify against the order specification.`);
+      cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 远高于计算值 ${fmtA(derivedMaxA)} A，${sizedOnZh}，请确认有没有填错。`);
+      cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is far above the calculated ${fmtA(derivedMaxA)} A; ${sizedOnEn}. Verify against the order specification.`);
     }
   }
   const derivedStepV = neutralEnd
@@ -569,9 +575,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
 
   // On a furnace maxA is the calculated current, with the step a stated Ust implies.
   const overloadA = (spec.overloadA ?? 0) > 0 ? Math.max(spec.overloadA!, maxA) : undefined;
-  const k = spec.safetyK > 0 ? spec.safetyK : 1;
-  const basis: CurrentBasis = spec.currentBasis === "rated" ? "rated" : "lowest_tap";
-  const sized = sizingCurrent(basis, k, { rated: ratedA, lowest: maxA, overload: overloadA, overloadRaised: !!overloadA && overloadA > spec.overloadA! });
+  const sized = sizingCurrent(basis, k, { rated: ratedA, lowest: maxA, order: maxRule === "stated" ? maxA : undefined, overload: overloadA, overloadRaised: !!overloadA && overloadA > spec.overloadA! });
   if (overloadA) {
     const given = spec.overloadA!;
     const at = auto ? "最不利档" : "最负分接";

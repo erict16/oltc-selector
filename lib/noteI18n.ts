@@ -789,32 +789,32 @@ const RULES: Rule[] = [
   ],
 
   [
-    /^Specified maximum current \(([\d.]+) A\) is below the rated current; sized on the calculated ([\d.]+) A\. Verify against the order specification\.$/,
+    /^Specified maximum current \(([\d.]+) A\) is below the rated current; sized on the (?:calculated ([\d.]+) A|rated current × ([\d.]+))\. Verify against the order specification\.$/,
     (m) => ({
-      vi: `Dòng điện tối đa đã nhập (${m[1]} A) thấp hơn dòng định mức; đã chọn theo giá trị tính toán ${m[2]} A. Vui lòng kiểm tra quy cách đặt hàng.`,
-      es: `La corriente máxima indicada (${m[1]} A) es inferior a la corriente nominal; se dimensionó con los ${m[2]} A calculados. Revise la especificación de pedido.`,
-      tr: `Belirtilen azami akım (${m[1]} A) anma akımının altındadır; hesaplanan ${m[2]} A ile seçim yapıldı. Sipariş şartnamesini kontrol edin.`,
-      id: `Arus maksimum yang diisi (${m[1]} A) di bawah arus pengenal; pemilihan menggunakan nilai hitungan ${m[2]} A. Periksa spesifikasi pesanan.`,
+      vi: `Dòng điện tối đa đã nhập (${m[1]} A) thấp hơn dòng định mức; đã chọn theo ${m[2] ? `giá trị tính toán ${m[2]} A` : `dòng định mức × ${m[3]}`}. Vui lòng kiểm tra quy cách đặt hàng.`,
+      es: `La corriente máxima indicada (${m[1]} A) es inferior a la corriente nominal; se dimensionó con ${m[2] ? `los ${m[2]} A calculados` : `la corriente nominal × ${m[3]}`}. Revise la especificación de pedido.`,
+      tr: `Belirtilen azami akım (${m[1]} A) anma akımının altındadır; ${m[2] ? `hesaplanan ${m[2]} A` : `anma akımı × ${m[3]}`} ile seçim yapıldı. Sipariş şartnamesini kontrol edin.`,
+      id: `Arus maksimum yang diisi (${m[1]} A) di bawah arus pengenal; pemilihan menggunakan ${m[2] ? `nilai hitungan ${m[2]} A` : `arus pengenal × ${m[3]}`}. Periksa spesifikasi pesanan.`,
     }),
   ],
 
   [
-    /^Specified maximum current \(([\d.]+) A\) is below the calculated ([\d.]+) A; treated as current-limited below −([\d.]+)% and sized on the specified value\.$/,
+    /^Specified maximum current \(([\d.]+) A\) is below the calculated ([\d.]+) A; treated as current-limited below −([\d.]+)% and sized on the (?:specified value|rated current × ([\d.]+))\.$/,
     (m) => ({
-      vi: `Dòng điện tối đa đã nhập (${m[1]} A) thấp hơn giá trị tính toán (${m[2]} A); được hiểu là giới hạn dòng dưới −${m[3]}% và chọn theo giá trị đã nhập.`,
-      es: `La corriente máxima indicada (${m[1]} A) es menor que la calculada (${m[2]} A); se asume limitada por debajo de −${m[3]}% y se dimensiona con el valor indicado.`,
-      tr: `Belirtilen azami akım (${m[1]} A) hesaplanan değerin (${m[2]} A) altındadır; −%${m[3]} altında sınırlı kabul edilerek belirtilen değerle seçildi.`,
-      id: `Arus maksimum yang diisi (${m[1]} A) lebih rendah dari hitungan (${m[2]} A); dianggap dibatasi di bawah −${m[3]}% dan dipilih sesuai nilai yang diisi.`,
+      vi: `Dòng điện tối đa đã nhập (${m[1]} A) thấp hơn giá trị tính toán (${m[2]} A); được hiểu là giới hạn dòng dưới −${m[3]}% và chọn theo ${m[4] ? `dòng định mức × ${m[4]}` : "giá trị đã nhập"}.`,
+      es: `La corriente máxima indicada (${m[1]} A) es menor que la calculada (${m[2]} A); se asume limitada por debajo de −${m[3]}% y se dimensiona con ${m[4] ? `la corriente nominal × ${m[4]}` : "el valor indicado"}.`,
+      tr: `Belirtilen azami akım (${m[1]} A) hesaplanan değerin (${m[2]} A) altındadır; −%${m[3]} altında sınırlı kabul edilerek ${m[4] ? `anma akımı × ${m[4]}` : "belirtilen değer"} ile seçildi.`,
+      id: `Arus maksimum yang diisi (${m[1]} A) lebih rendah dari hitungan (${m[2]} A); dianggap dibatasi di bawah −${m[3]}% dan dipilih sesuai ${m[4] ? `arus pengenal × ${m[4]}` : "nilai yang diisi"}.`,
     }),
   ],
 
   [
-    /^Specified maximum current \(([\d.]+) A\) is far above the calculated ([\d.]+) A; sized on the specified value\. Verify against the order specification\.$/,
+    /^Specified maximum current \(([\d.]+) A\) is far above the calculated ([\d.]+) A; sized on the (?:specified value|rated current × ([\d.]+))\. Verify against the order specification\.$/,
     (m) => ({
-      vi: `Dòng điện tối đa đã nhập (${m[1]} A) cao hơn nhiều so với giá trị tính toán (${m[2]} A); đã chọn theo giá trị đã nhập. Vui lòng kiểm tra quy cách đặt hàng.`,
-      es: `La corriente máxima indicada (${m[1]} A) supera ampliamente los ${m[2]} A calculados; se dimensionó con el valor indicado. Verifique la especificación de pedido.`,
-      tr: `Belirtilen azami akım (${m[1]} A) hesaplanan değerden (${m[2]} A) çok yüksektir; belirtilen değerle seçildi. Sipariş şartnamesini kontrol edin.`,
-      id: `Arus maksimum yang diisi (${m[1]} A) jauh di atas nilai hitungan (${m[2]} A); dipilih sesuai nilai yang diisi. Periksa spesifikasi pesanan.`,
+      vi: `Dòng điện tối đa đã nhập (${m[1]} A) cao hơn nhiều so với giá trị tính toán (${m[2]} A); đã chọn theo ${m[3] ? `dòng định mức × ${m[3]}` : "giá trị đã nhập"}. Vui lòng kiểm tra quy cách đặt hàng.`,
+      es: `La corriente máxima indicada (${m[1]} A) supera ampliamente los ${m[2]} A calculados; se dimensionó con ${m[3] ? `la corriente nominal × ${m[3]}` : "el valor indicado"}. Verifique la especificación de pedido.`,
+      tr: `Belirtilen azami akım (${m[1]} A) hesaplanan değerden (${m[2]} A) çok yüksektir; ${m[3] ? `anma akımı × ${m[3]}` : "belirtilen değer"} ile seçildi. Sipariş şartnamesini kontrol edin.`,
+      id: `Arus maksimum yang diisi (${m[1]} A) jauh di atas nilai hitungan (${m[2]} A); dipilih sesuai ${m[3] ? `arus pengenal × ${m[3]}` : "nilai yang diisi"}. Periksa spesifikasi pesanan.`,
     }),
   ],
 
