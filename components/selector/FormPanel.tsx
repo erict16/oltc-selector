@@ -84,16 +84,6 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
   const add = <T extends string>(key: string, label: string, value: T, first: T, options: ReadonlyArray<[T, string]>, onPick: (v: T) => void, shown?: string) => {
     more.push({ key, label, control: pick(key, label, value, first, options.map(([v, l]) => ({ value: v, label: l })), onPick, shown) });
   };
-  if (octc) {
-    add("series", t(lang, "octcSeries"), input.octcSeries ?? "auto", "auto",
-      [["auto", t(lang, "auto")], ...OCTC_SERIES_ROMANS.map((r) => [r, t(lang, `octc${r}`)] as [typeof r, string])],
-      (v) => actions.setOctcSeries(v as SelectInput["octcSeries"]),
-      (input.octcSeries ?? "auto") === "auto" && roman ? `${t(lang, "auto")} · ${roman} ${octcWiring(lang, roman)}` : undefined);
-  } else {
-    add<SelectInput["regulation"]>("regulation", t(lang, "regulation"), input.regulation, init.input.regulation,
-      [["reversing", t(lang, "regW")], ["coarse_fine", t(lang, "regG")], ["linear", t(lang, "regLinear")]], actions.setRegulation);
-  }
-  if (mids.show) add("mid", t(lang, "mid"), String(midNow), "3", mids.options.map((m) => [String(m), String(m)]), actions.applyMid);
   // Taken from the capacity, or the one typed: either way this says which current it is.
   add<CurrentBasis>("basis", t(lang, "currentBasis"), form.currentBasis, init.currentBasis,
     [["lowest_tap", t(lang, "basisLowestMenu")], ["rated", t(lang, "basisRated")]],
@@ -156,6 +146,13 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
           ))}
           {kind === "auto" ? <>{kv("hvKv", t(lang, "hvKv"), actions.setHvKv)}{kv("mvKv", t(lang, "mvKv"), actions.setMvKv)}</>
             : kv("windingRatedKv", t(lang, "umWinding"), actions.setVoltageKv)}
+          {/* Above the steps it decides: picked further down, it changed them out of sight (2027-01-01). */}
+          {octc
+            ? choice<NonNullable<SelectInput["octcSeries"]>>("series", t(lang, "octcSeries"), input.octcSeries ?? "auto", "auto",
+              [{ value: "auto", label: t(lang, "auto") }, ...OCTC_SERIES_ROMANS.map((r) => ({ value: r, label: t(lang, `octc${r}`) }))], actions.setOctcSeries,
+              (input.octcSeries ?? "auto") === "auto" && roman ? `${t(lang, "auto")} · ${roman} ${octcWiring(lang, roman)}` : undefined)
+            : choice<SelectInput["regulation"]>("regulation", t(lang, "regulation"), input.regulation, init.input.regulation,
+              [{ value: "reversing", label: t(lang, "regW") }, { value: "coarse_fine", label: t(lang, "regG") }, { value: "linear", label: t(lang, "regLinear") }], actions.setRegulation)}
           {linear ? null : (
             <Row label={t(lang, "stepsBySize")} pair>
               <ChoiceMenu columns={4} label={t(lang, "pmSteps")} value={pm} set={set("pm", pm !== init.pm)}
@@ -165,7 +162,7 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
               {stepMenu}
             </Row>
           )}
-          {/* Slides open under 自定义位置. Where it takes the other row's place (linear) it stands there at once: the key. */}
+          {/* Slides open under 自定义级数. Where it takes the other row's place (linear) it stands there at once: the key. */}
           <div key={linear ? "linear" : "steps"} className={`row-reveal steps-reveal${linear || !pm ? " is-open" : ""}`}>
             <div>
               <Row label={t(lang, stepsLabel(form))} pair>
@@ -174,6 +171,7 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
             </div>
           </div>
           {linear ? <Row label={stepLabel}>{stepMenu}</Row> : null}
+          {mids.show ? choice("mid", t(lang, "mid"), String(midNow), "3", mids.options.map((m) => ({ value: String(m), label: String(m) })), actions.applyMid) : null}
           {/* Only when kV and step % cannot give the step voltage. */}
           {sel.ustV == null && (sel.sized || sel.emptyKey === "needInput") ? choice("ust", t(lang, "ust"), String(input.stepVoltageV), String(init.input.stepVoltageV),
             STEP_VOLTAGE_MENU.map((m) => ({ value: String(m.value), label: currentLabel(lang, m.labelZh, m.labelEn) })),
