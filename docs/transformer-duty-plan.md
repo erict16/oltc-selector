@@ -1,6 +1,6 @@
 # Transformer application (变压器用途): plan
 
-Status: **P0 is built, as 3.6.7**, and accepted by Codex after five rounds of review and tests; section 4 ends with what came out differently. **P1 is not started**: it gets a pull request of its own once P0 is released. The figures in section 1 were run on 3.6.5 (`72c30c2`), before P0.
+Status: **P0 is built, as 3.6.7**, and accepted by Codex after six rounds of review and tests; section 4 ends with what came out differently. **P1 is not started**: it gets a pull request of its own once P0 is released. The figures in section 1 were run on 3.6.5 (`72c30c2`), before P0.
 
 The page gets one new row, **变压器用途** (Transformer application): 电力变 (power, the default) or 电炉变 (furnace). Picking 电炉变 brings out 最大过载电流 (maximum overload current) and, on two separate windings, the existing 短路阻抗 (impedance) row. Before that row opens, the engine has to stop mixing up two currents:
 
