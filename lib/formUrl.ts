@@ -6,7 +6,7 @@
  * a value it cannot read and a pair that cannot go together are named in
  * `fault`, and the page says so.
  */
-import { formSelectInput, INITIAL_FORM, transformerRows, type DutyPicks, type FormState } from "./formState";
+import { formSelectInput, INITIAL_FORM, transformerRows, type DutyPicks, type FormState, type LinearFrom } from "./formState";
 import { parseTenderLine } from "./nameplate";
 import type { ParsedTapRange } from "./tapCode";
 import { TAP_POINTS_FOR, type DutyBasis } from "./transformer";
@@ -88,6 +88,16 @@ const tapRange: Codec<ParsedTapRange | null> = {
   },
 };
 
+/** "8W3": ±8 正反调, 中间位 3. It only says what the menu goes back to; the duty stands in the keys of its own. */
+const linearFrom: Codec<LinearFrom | undefined> = {
+  enc: (v) => (v ? `${v.steps}${v.regulation === "reversing" ? "W" : "G"}${v.mid}` : ""),
+  dec: (s) => {
+    if (s === "") return undefined;
+    const m = /^([1-9]\d?)([WG])([13])$/.exec(s);
+    return m ? { steps: Number(m[1]), regulation: m[2] === "W" ? "reversing" : "coarse_fine", mid: m[3] === "1" ? 1 : 3 } : BAD;
+  },
+};
+
 const CONTACT_RE = /^\d{1,5}x\d{1,5}[A-E]?$/i;
 const STRUCTURE = oneOf("auto", "combined", "compound", "cage", "drum");
 const SIZE = oneOf("auto", "A", "B", "C", "D", "DE", "E", "");
@@ -142,6 +152,7 @@ const TOP: TopSpec = {
   market: ["mk", text(/^[A-Z]{0,3}$/)],
   stepStated: ["ss", optional(bool)],
   oltcRegulation: ["or", REGULATION],
+  linearFrom: ["lf", linearFrom],
   oltcRange: ["olr", tapRange],
   octcRange: ["ocr", tapRange],
   otherDuty: ["od", dutyPicks],

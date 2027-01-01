@@ -230,7 +230,8 @@ export function setMounting(from: FormState, mounting: SelectInput["mounting"]):
     if (from.input.regulation !== "linear") f = pickRegulation(f, "linear");
   } else if (!isOctc(from) && wasDry && !dry && from.input.regulation === "linear" && from.oltcRegulation !== "linear") {
     f = pickRegulation(from, from.oltcRegulation);
-    if (from.tapPlus === from.tapMinus) f = pickPm(f, String(from.tapPlus));
+    // An even range set while dry is taken as a ±N; one that was a ±N before is back already.
+    if (!f.pm && from.tapPlus === from.tapMinus) f = pickPm(f, String(from.tapPlus));
   }
   return {
     ...f,

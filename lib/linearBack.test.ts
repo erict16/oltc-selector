@@ -1,0 +1,145 @@
+import { describe, expect, it } from "vitest";
+import { selectOltc } from "./engine";
+import { applyMid, setMounting, setTapSide } from "./formEdits";
+import {
+  commitRange, editStepPct, formSelectInput, INITIAL_FORM, pickOctc, pickOctcSeries, pickPm, pickRegulation, readLine, toOltc, type FormState,
+} from "./formState";
+import { decodeForm, decodePanelForm, encodeForm } from "./formUrl";
+import type { Regulation } from "./types";
+
+const W = INITIAL_FORM;
+const reg = (f: FormState, ...to: Regulation[]) => to.reduce(pickRegulation, f);
+const linear = (f: FormState) => reg(f, "linear");
+const custom = (plus: number, minus: number, f = W) => setTapSide(setTapSide(pickPm(f, ""), "plus", plus), "minus", minus);
+const reload = (f: FormState) => decodeForm(encodeForm(f)).form;
+const model = (f: FormState) => {
+  const s = formSelectInput(f);
+  return s.ok ? selectOltc(s.input).results[0]?.model : undefined;
+};
+const range = (f: FormState) => [f.pm, f.tapPlus, f.tapMinus, f.input.regulation];
+
+describe("linear and back", () => {
+  it("an untouched ±8 is the form it was, 中间位 included", () => {
+    expect(reg(W, "linear", "reversing")).toEqual(W);
+    expect(encodeForm(reg(W, "linear", "reversing"))).toBe("");
+  });
+  it("every ±N of both lists comes back with its type", () => {
+    for (const r of ["reversing", "coarse_fine"] as const) for (let n = r === "reversing" ? 4 : 8; n <= 17; n++) {
+      const f = pickPm(reg(W, r), String(n));
+      const back = reg(f, "linear", r);
+      expect(range(back)).toEqual([String(n), n, n, r]);
+      expect([back.input, back.tapRange, back.linearFrom]).toEqual([f.input, null, undefined]);
+      expect(model(back)).toBe(model(f));
+    }
+  });
+  it("中间位 1 picked by hand is still 1 on the same 调压方式, the usual one on the other", () => {
+    const one = applyMid(W, "1");
+    expect(reg(one, "linear", "reversing").input).toEqual(one.input);
+    expect(reg(one, "linear", "coarse_fine").input).toEqual(reg(one, "coarse_fine").input);
+  });
+  it("on the other 调压方式 it is what picking that one straight away gives: ±4 goes up to ±8", () => {
+    for (const n of ["4", "7", "8", "12", "17"]) {
+      const f = pickPm(W, n);
+      expect(range(reg(f, "linear", "coarse_fine"))).toEqual(range(reg(f, "coarse_fine")));
+    }
+    expect(range(reg(pickPm(W, "4"), "linear", "coarse_fine"))).toEqual(["8", 8, 8, "coarse_fine"]);
+    expect(range(reg(pickPm(reg(W, "coarse_fine"), "12"), "linear", "reversing"))).toEqual(["12", 12, 12, "reversing"]);
+  });
+  it("+8/−6 stays +8/−6, both ways", () => {
+    for (const r of ["reversing", "coarse_fine"] as const) {
+      const f = custom(8, 6, reg(W, r));
+      const back = reg(f, "linear", r);
+      expect(range(back)).toEqual(["", 8, 6, r]);
+      expect(back.input).toEqual(f.input);
+      expect(model(back)).toBe(model(f));
+    }
+  });
+  it("an even custom range stays a custom one", () => {
+    expect(range(reg(custom(8, 8), "linear", "reversing"))).toEqual(["", 8, 8, "reversing"]);
+  });
+  it("steps changed in linear are the user's: never the old ±N, never raised to the list", () => {
+    for (const [plus, minus] of [[10, 8], [10, 10], [4, 4], [8, 6], [3, 3]] as const) for (const r of ["reversing", "coarse_fine"] as const) {
+      const f = reg(setTapSide(setTapSide(linear(W), "plus", plus), "minus", minus), r);
+      expect(range(f)).toEqual(["", plus, minus, r]);
+    }
+  });
+  it("a second turn does not bring back a ±N from before the last one", () => {
+    const edited = reg(setTapSide(linear(W), "minus", 6), "reversing");
+    const again = setTapSide(linear(edited), "minus", 8);
+    expect(range(reg(again, "reversing"))).toEqual(["", 8, 8, "reversing"]);
+    expect(linear(linear(W)).linearFrom).toEqual(linear(W).linearFrom);
+  });
+  it("the step % set in linear comes along", () => {
+    const back = reg(editStepPct(linear(W), 2.5), "reversing");
+    expect([back.pm, back.stepPercentPct, back.stepStated]).toEqual(["8", 2.5, true]);
+    expect(formSelectInput(back)).toEqual(formSelectInput(editStepPct(W, 2.5)));
+  });
+  it("another tender line leaves nothing of it", () => {
+    const f = readLine(linear(W), "27 MVA 33±8x2.5%/11 kV Dyn11 linear");
+    expect(f.linearFrom).toBeUndefined();
+    expect(range(reg(f, "reversing"))).toEqual(["", 8, 8, "reversing"]);
+  });
+  it("steps outside the list, from a read line, are never changed for fewer", () => {
+    const f = readLine(W, "40 MVA 110±20x0.625%/11 kV YNd11");
+    expect(f.pm).toBe("20");
+    expect(range(reg(f, "linear", "reversing"))).toEqual(["20", 20, 20, "reversing"]);
+    expect(range(reg(f, "coarse_fine"))).toEqual(["20", 20, 20, "coarse_fine"]);
+    const two = readLine(W, "40 MVA 110±2x2.5%/11 kV YNd11");
+    expect(range(reg(two, "reversing"))).toEqual(range(two));
+    expect(range(reg(two, "linear", "reversing"))).toEqual(["2", 2, 2, "reversing"]);
+  });
+});
+
+describe("linear and back, with 无载 and dry in between", () => {
+  const twelve = pickPm(W, "12");
+  it("无载 and back, before or after linear", () => {
+    expect(range(reg(toOltc(pickOctc(linear(twelve))), "reversing"))).toEqual(["12", 12, 12, "reversing"]);
+    expect(range(toOltc(pickOctc(reg(twelve, "linear", "reversing"))))).toEqual(["12", 12, 12, "reversing"]);
+    expect(range(reg(toOltc(pickOctcSeries(pickOctc(linear(twelve)), "VI")), "reversing"))).toEqual(["12", 12, 12, "reversing"]);
+  });
+  it("the off-circuit steps never come along", () => {
+    const back = reg(toOltc(setTapSide(pickOctc(linear(custom(8, 6))), "plus", 3)), "reversing");
+    expect(range(back)).toEqual(["", 8, 6, "reversing"]);
+  });
+  it("dry and back: the ±N, its 调压方式 and 中间位", () => {
+    for (const f of [W, twelve, applyMid(W, "1"), pickPm(reg(W, "coarse_fine"), "12")]) {
+      expect(setMounting(setMounting(f, "dry_type"), "in_tank").input).toEqual(f.input);
+      expect(setMounting(setMounting(f, "dry_type"), "in_tank").pm).toBe(f.pm);
+    }
+  });
+  it("dry: 正反调 picked there brings the ±N back too; linear from before stays linear", () => {
+    expect(range(reg(setMounting(twelve, "dry_type"), "reversing"))).toEqual(["12", 12, 12, "reversing"]);
+    const lin = setMounting(setMounting(linear(twelve), "dry_type"), "in_tank");
+    expect(range(lin)).toEqual(["", 12, 12, "linear"]);
+    expect(range(reg(lin, "reversing"))).toEqual(["12", 12, 12, "reversing"]);
+  });
+  it("dry: +8/−6 stays, an even range set while dry is taken as a ±N, as before", () => {
+    expect(range(setMounting(setMounting(custom(8, 6), "dry_type"), "in_tank"))).toEqual(["", 8, 6, "reversing"]);
+    const ten = commitRange(setMounting(W, "dry_type"), 10, 10, 1.25);
+    expect(range(setMounting(ten, "in_tank"))).toEqual(["10", 10, 10, "reversing"]);
+  });
+  it("dry picked off circuit: linear on load, and the ±N with 正反调", () => {
+    const on = toOltc(setMounting(pickOctc(twelve), "dry_type"));
+    expect(range(on)).toEqual(["", 12, 12, "linear"]);
+    expect(range(reg(on, "reversing"))).toEqual(["12", 12, 12, "reversing"]);
+    expect(range(setMounting(on, "in_tank"))).toEqual(["12", 12, 12, "reversing"]);
+  });
+});
+
+describe("a reload in between", () => {
+  it("keeps what 正反调 goes back to, and so does the panel's form", () => {
+    for (const f of [W, applyMid(W, "1"), pickPm(reg(W, "coarse_fine"), "12")]) {
+      const lin = linear(f);
+      expect(reload(lin)).toEqual(lin);
+      expect(decodePanelForm(encodeForm(lin))!.form).toEqual(lin);
+      expect(reg(reload(lin), f.input.regulation).input).toEqual(f.input);
+    }
+  });
+  it("a link that says something else than its steps changes nothing", () => {
+    const f = decodeForm(`${encodeForm(setTapSide(linear(W), "plus", 10))}`).form;
+    expect(range(reg(f, "reversing"))).toEqual(["", 10, 8, "reversing"]);
+    const bad = decodeForm(encodeForm(linear(W)).replace("lf=8W3", "lf=x"));
+    expect(bad.form.linearFrom).toBeUndefined();
+    expect(formSelectInput(bad.form)).toEqual(formSelectInput(linear(W)));
+  });
+});
