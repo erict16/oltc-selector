@@ -15,7 +15,6 @@ import { conflictingDuty, conflictNote } from "./transformer";
 import { faultAmps, shortNeed, type FaultAmps } from "./shortCircuit";
 import {
   geometryForRange,
-  lineMinusSteps,
   parseTenderLine,
   tenderLineSettings,
   type LineSettings,
@@ -98,6 +97,8 @@ export interface FormState {
   mvaCustom: boolean;
   /** The current in the form was worked out from the capacity, not typed: it keeps that capacity's short circuit. */
   ampsFromMva?: boolean;
+  /** Shown in MVA, the current waits in its field: it could not be converted, with the voltage missing. */
+  ampsHeld?: boolean;
   safetyK: number;
   /** The factor was picked by hand: it stays when the basis changes, also where it equals the other basis's default. */
   safetyKOwn?: boolean;
@@ -287,15 +288,12 @@ function formStepFraction(f: FormState): number | null {
 }
 
 export function formMinusSteps(f: FormState): number {
-  // Never below the read line's real minus (+4/−12 sized on −8 otherwise).
-  const floor = lineMinusSteps(f.lineRead, isOctc(f));
-  if (rangeLive(f) && f.tapRange && f.tapRange.minus >= 0 && f.tapRange.plus + f.tapRange.minus > 0) {
-    return Math.max(f.tapRange.minus, floor);
-  }
+  // The steps on screen, never those of the line it was read from: ±2 off circuit
+  // was sized on the −12 of a +4/−12 line, 374.9 A for 276.2 (2027-01-01).
+  if (rangeLive(f) && f.tapRange && f.tapRange.minus >= 0 && f.tapRange.plus + f.tapRange.minus > 0) return f.tapRange.minus;
   const n = f.pm && Number(f.pm) > 0 ? Number(f.pm) : f.input.plusMinusSteps;
-  if (n != null && n > 0) return Math.max(n, floor);
   // 2026-11-04: no range at all sizes on −8, as the CLI; 0 sized on rated current.
-  return floor > 0 ? floor : 8;
+  return n != null && n > 0 ? n : 8;
 }
 
 /** Plus steps: an uneven range's own, else the same as minus. */
@@ -303,8 +301,6 @@ export function formPlusSteps(f: FormState): number {
   if (rangeLive(f) && f.tapRange && f.tapRange.plus >= 0 && f.tapRange.minus >= 0 && f.tapRange.plus + f.tapRange.minus > 0) {
     return f.tapRange.plus;
   }
-  const r = f.lineRead ? tenderLineSettings(f.lineRead, { octc: isOctc(f) }) : null;
-  if (r?.ok && r.s.plus != null && r.s.minus != null && r.s.plus !== r.s.minus) return r.s.plus;
   return formMinusSteps(f);
 }
 
@@ -601,7 +597,7 @@ function stepsFromFits(f: FormState): boolean {
 }
 
 /** What a link keeps for a choice that is not in force, and that this form could not have. */
-export function strayKept(f: FormState): Array<"stepsFrom" | "dryOwn" | "otherTap" | "bankPhases"> {
+export function strayKept(f: FormState): Array<"stepsFrom" | "dryOwn" | "otherTap" | "bankPhases" | "ampsHeld"> {
   const other = f.otherTap && (f.kind === "auto" ? "two_winding" : "auto");
   return [
     ...(stepsFromFits(f) ? [] : ["stepsFrom" as const]),
@@ -609,6 +605,7 @@ export function strayKept(f: FormState): Array<"stepsFrom" | "dryOwn" | "otherTa
     ...(other && (!TAP_POINTS_FOR[other].includes(f.otherTap!.tapPoint) ||
       (other === "two_winding" && f.winding === "delta" && f.otherTap!.tapPoint === "neutral")) ? ["otherTap" as const] : []),
     ...(f.bankPhases && !f.singleUnit ? ["bankPhases" as const] : []),
+    ...(f.ampsHeld && (f.currentMode !== "capacity" || !(f.input.throughCurrentA > 0) || f.voltageMode !== "winding") ? ["ampsHeld" as const] : []),
   ];
 }
 
@@ -621,8 +618,8 @@ export function stepsAgree(f: FormState): boolean {
   const preset = !isLinear(f) && !!f.pm;
   if (!preset && plus + minus <= 0) return !r || r.plus + r.minus <= 0;
   if (r && !preset && (r.plus !== plus || r.minus !== minus || Math.abs((r.stepPercent ?? 0) * 100 - f.stepPercentPct) > 1e-6)) return false;
-  // Off circuit without a range the steps are on view only (octcDefaultRange).
-  if (!preset && !r && !octc) return false;
+  // Off circuit without a live range the ±N waiting in `pm` is sized on: ±2 on view for ±8 (octcDefaultRange), else the same.
+  if (!preset && !r && !(octc && plus === minus && f.pm === String(plus === 2 ? 8 : plus))) return false;
   const g = octc ? octcGeometry(plus, minus)
     : preset ? geometryForPm(Number(f.pm), input.regulation, input.midPositions === 1 ? 1 : 3)
     : input.regulation === "linear" ? octcGeometry(plus, minus)
@@ -789,6 +786,7 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean)
     singleUnit: false,
     mvaCustom: false,
     ampsFromMva: undefined,
+    ampsHeld: undefined,
     stepsFrom: undefined,
     dryOwn: undefined,
     otherTap: undefined,

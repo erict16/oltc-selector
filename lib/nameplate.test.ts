@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   defaultRegulationForRange,
   geometryForRange,
-  lineMinusSteps,
   lineNoteEn,
   parseTenderLine,
   parseVectorGroup,
@@ -442,11 +441,6 @@ describe("tenderLineSettings (WC-03, WC-06, UNEVEN-2)", () => {
       parseTenderLine("333 MVA single-phase 500/220 kV, 500 kV ±13x1.25%, regulation at the neutral point")!,
     );
     expect(r.ok && [r.s.mva, r.s.phases]).toEqual([999, "I"]);
-  });
-  it("keeps the line's real minus as the floor for the page", () => {
-    expect(lineMinusSteps(parseTenderLine("10 MVA 33+4-12x1.25%/11 kV YNd11"))).toBe(12);
-    expect(lineMinusSteps(parseTenderLine("25 MVA 110±8x1.25%/11 kV YNd11"))).toBe(0);
-    expect(lineMinusSteps(null)).toBe(0);
   });
   it("defaults an uneven S ≤ 9 to linear, not stated", () => {
     const r = tenderLineSettings(parseTenderLine("30MVA 22+2-6x2.5%/0.4kV Dyn11")!);

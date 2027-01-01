@@ -42,7 +42,8 @@ export function setField<K extends Exclude<keyof FormState, "input">>(
   k: K,
   v: FormState[K],
 ): FormState {
-  return f[k] === v ? f : { ...f, [k]: v };
+  // A capacity entered takes the place of a current that could not be converted to one.
+  return f[k] === v ? f : { ...f, ...(k === "transformerMva" ? { ampsHeld: undefined } : {}), [k]: v };
 }
 
 /** 短路阻抗. A value on view takes the place of a short-circuit current that came with a link and has no row. */
@@ -95,10 +96,13 @@ export function setCurrentEntry(f: FormState, mode: FormState["currentMode"]): F
     // stays in its own field on both entries (#124).
     const a = capacityBasisA(f);
     if (a != null) next = { ...patchInput(next, "throughCurrentA", Math.round(a * 10) / 10), ampsFromMva: true };
-    // Nothing to work it out from: an empty box, not the first form's 400 A, which nobody typed.
-    else if (f.input.throughCurrentA === INITIAL_FORM.input.throughCurrentA) next = patchInput(next, "throughCurrentA", 0);
+    // The one that waited is as it was, worked out from a capacity or typed.
+    else if (f.ampsHeld) next = { ...next, ampsFromMva: f.transformerMva > 0 || undefined };
+    // Nothing to work it out from: an empty box, never a figure from before or the first form's 400 A.
+    // It is still that capacity's: back in MVA the capacity is there, unless a current was entered or emptied.
+    else next = { ...patchInput(next, "throughCurrentA", 0), ampsFromMva: f.transformerMva > 0 || undefined };
   }
-  next = { ...next, currentMode: mode, ampsFromMva: (mode === "current" && next.ampsFromMva) || undefined };
+  next = { ...next, currentMode: mode, ampsHeld: undefined, ampsFromMva: (mode === "current" && next.ampsFromMva) || undefined };
   if (mode === "capacity" && next.voltageMode !== "winding") next = setVoltageEntry(next, "winding");
   return next;
 }
@@ -205,19 +209,20 @@ export function pickRatingEntry(f: FormState, entry: RatingEntry): FormState {
   const carried = !!f.ampsFromMva && a != null && f.input.throughCurrentA === Math.round(a * 10) / 10;
   if (entry === "capacity") {
     const next = setCurrentEntry(f, "capacity");
-    // A current the program worked out does not stay behind: an emptied MVA would bring it back as if it was typed.
-    const done = f.ampsFromMva ? { ...next, input: { ...next.input, throughCurrentA: INITIAL_FORM.input.throughCurrentA } } : next;
-    if (carried) return done; // Keep the original MVA despite rounding the displayed amps.
-    // Turned to A with the voltage missing, there was no current: the capacity is as it was.
-    if (!(f.input.throughCurrentA > 0) && a == null) return next;
+    const amps = f.input.throughCurrentA;
+    // Once it is an MVA the current does not stay behind: an emptied MVA would bring it back.
+    const done: FormState = { ...next, input: { ...next.input, throughCurrentA: INITIAL_FORM.input.throughCurrentA } };
+    // Keep the original MVA despite rounding the displayed amps, and where no amps could be worked out.
+    if (carried || (f.ampsFromMva && !(amps > 0))) return done;
     // The basis current is proportional to MVA, before k. Let the same winding,
     // tap and single-unit rules supply the ratio. A fixed OS current has no inverse; an overload is never in the ratio.
     const fixed = f.currentBasis === "lowest_tap" && f.osImaxA > 0;
     const perMva = !fixed && f.voltageMode === "winding"
       ? capacityBasisA({ ...next, transformerMva: 1 }) : null;
-    const mva = perMva && f.input.throughCurrentA > 0 ? f.input.throughCurrentA / perMva : 0;
     // Use the link's precision without nudging an exact catalogue current above its limit.
-    return { ...(perMva ? done : next), transformerMva: Math.floor(mva * 1e8) / 1e8 };
+    if (perMva) return { ...done, transformerMva: amps > 0 ? Math.floor(amps / perMva * 1e8) / 1e8 : 0 };
+    // No voltage to convert by: the current waits. The capacity it was worked out from still holds, never one beside a typed current.
+    return { ...(amps > 0 ? { ...next, ampsHeld: true } : done), transformerMva: a == null && f.ampsFromMva ? f.transformerMva : 0 };
   }
   const from = carried ? byCapacity : f;
   return setCurrentEntry(setCurrentBasis(from, entry), "current");

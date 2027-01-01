@@ -152,6 +152,7 @@ const TOP: TopSpec = {
   zkPct: ["zk", num()],
   mvaCustom: ["mc", bool],
   ampsFromMva: ["af", optional(bool)],
+  ampsHeld: ["ah", optional(bool)],
   singleUnit: ["su", bool],
   safetyK: ["k", num()],
   safetyKOwn: ["ko", optional(bool)],
@@ -332,7 +333,7 @@ function carriedKeys(f: FormState, p: URLSearchParams): boolean {
 }
 
 /** What another choice goes back to: unreadable, it hides no contradiction in the rest. */
-const KEPT = new Set((["stepsFrom", "dryOwn", "otherTap", "bankPhases"] as const).map((k) => TOP[k][0]));
+const KEPT = new Set((["stepsFrom", "dryOwn", "otherTap", "bankPhases", "ampsHeld"] as const).map((k) => TOP[k][0]));
 /** Every part of the steps: together they say one thing (stepsAgree). */
 const STEP_KEYS = new Set(["pm", "tp", "tm", "tr", "sp", "dk", "rg", "ps", "pms", "mid", "pt"]);
 const LINE_KEY = "ln";

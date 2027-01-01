@@ -1730,12 +1730,3 @@ export function tenderLineSettings(
     },
   };
 }
-
-/** Minus steps of the line's uneven range, 0 when even or none. The page never sizes below it. */
-export function lineMinusSteps(tl: TenderLine | null, octc = false): number {
-  if (!tl) return 0;
-  const r = tenderLineSettings(tl, { octc });
-  if (!r.ok) return 0;
-  const { plus, minus } = r.s;
-  return plus != null && minus != null && plus !== minus ? minus : 0;
-}

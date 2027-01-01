@@ -102,9 +102,36 @@ describe("the other choices", () => {
     const unit = setField(pickRatingEntry(pickSingleUnit(pickRatingEntry(W, "lowest_tap"), true), "capacity"), "transformerMva", 0);
     expect(pickRatingEntry(unit, "lowest_tap").input.throughCurrentA).toBe(0);
   });
+  it("容量 and 电流: an emptied capacity does not bring back an earlier current, whatever it was", () => {
+    for (const a of [400, 600, 145.8]) for (const again of [(f: FormState) => f, reload]) {
+      const mva = again(pickRatingEntry(patchInput(pickRatingEntry(W, "lowest_tap"), "throughCurrentA", a), "capacity"));
+      expect(mva.transformerMva).toBeGreaterThan(0);
+      const back = pickRatingEntry(setField(mva, "transformerMva", 0), "lowest_tap");
+      expect(back.input.throughCurrentA, String(a)).toBe(0);
+    }
+  });
+  it("容量 and 电流: with no voltage to convert by, each keeps its own, 400 A too, and in either order", () => {
+    const noKv = (f: FormState) => setVoltageKv(f, 0);
+    for (const a of [400, 600]) for (const again of [(f: FormState) => f, reload]) {
+      const typed = patchInput(pickRatingEntry(noKv(W), "lowest_tap"), "throughCurrentA", a);
+      const mva = again(pickRatingEntry(typed, "capacity"));
+      expect(mva.transformerMva).toBe(0);
+      expect(pickRatingEntry(mva, "lowest_tap")).toEqual({ ...typed, transformerMva: 0 });
+      // Still there once the voltage is, and gone once a capacity is entered.
+      expect(pickRatingEntry(setVoltageKv(mva, 110), "lowest_tap").input.throughCurrentA).toBe(a);
+      expect(pickRatingEntry(setField(setField(mva, "transformerMva", 40), "transformerMva", 0), "lowest_tap").input.throughCurrentA).toBe(0);
+    }
+    const amps = noKv(pickRatingEntry(W, "lowest_tap")), mva = pickRatingEntry(amps, "capacity");
+    expect(mva.transformerMva).toBe(25);
+    for (const f of [mva, reload(mva)]) expect(pickRatingEntry(f, "lowest_tap")).toEqual(amps);
+    expect(pickRatingEntry(setVoltageKv(mva, 110), "lowest_tap")).toEqual(pickRatingEntry(W, "lowest_tap"));
+  });
   it("容量 and 电流: nothing is lost while the voltage is missing", () => {
     const noKv = setVoltageKv(W, 0);
     expect(pickRatingEntry(pickRatingEntry(noKv, "lowest_tap"), "capacity")).toMatchObject({ transformerMva: 25 });
+    // The voltage entered in between, too; but an emptied current does not bring the capacity back.
+    expect(pickRatingEntry(setVoltageKv(pickRatingEntry(noKv, "lowest_tap"), 110), "capacity")).toEqual(W);
+    expect(pickRatingEntry(setVoltageKv(patchInput(pickRatingEntry(W, "lowest_tap"), "throughCurrentA", 0), 0), "capacity").transformerMva).toBe(0);
     const typed = patchInput(pickRatingEntry(noKv, "lowest_tap"), "throughCurrentA", 600);
     expect(pickRatingEntry(pickRatingEntry(typed, "capacity"), "lowest_tap").input.throughCurrentA).toBe(600);
     expect(pickRatingEntry(pickRatingEntry(W, "lowest_tap"), "capacity")).toEqual(W);
@@ -120,6 +147,14 @@ describe("links", () => {
       expect(decodePanelForm(link)?.form.input).toEqual(f.input);
     }
   });
+  it("steps picked after an uneven line are the ones it is sized on, off circuit too", () => {
+    const read = readLine(W, "SFZ-50000/110 110+4-12x1.25%/38.5 YNd11");
+    const amps = (f: FormState) => { const s = formSelectInput(f); return s.ok ? s.input.throughCurrentA : null; };
+    expect(amps(read)).toBeCloseTo(308.7, 1);
+    for (const f of [pickPm(read, "10"), pickOctc(read), setTapSide(read, "minus", 8)]) expect(amps(f)).toBe(amps({ ...f, lineRead: null }));
+    expect(amps(pickOctc(read))).toBeCloseTo(276.2, 1);
+    expect(amps(toOltc(pickOctc(read)))).toBe(amps(read));
+  });
   it("a furnace on other steps than the uneven line it was read from keeps its own link", () => {
     const line = "SFZ-50000/110 110+4-12x1.25%/38.5 YNd11";
     const f = setMaxOverload(pickApplication(pickPm(readLine(W, line), "10"), true), 150);
@@ -132,7 +167,7 @@ describe("links", () => {
     for (const [f, k, v] of [
       [W, "ps", "1"], [W, "ps", "17"], [W, "pt", "18"], [W, "mid", "1"], [applyMid(W, "1"), "mid", "3"], [pickPm(W, "12"), "ps", "0"],
       [custom, "tm", "3"], [custom, "tr", ""], [custom, "sp", "5"], [custom, "pms", "12"],
-      [off, "tm", "8"], [off, "sp", "17"], [off, "pms", "3"], [pickOctcSeries(off, "VI"), "tp", "0"], [reg(W, "linear"), "tp", "17"],
+      [off, "tm", "8"], [off, "sp", "17"], [off, "pms", "3"], [setTapSide(off, "minus", 0), "tr", ""], [pickOctcSeries(off, "VI"), "tp", "0"], [reg(W, "linear"), "tp", "17"],
     ] as const) {
       const p = new URLSearchParams(encodeForm(f));
       p.set(k, v);
@@ -145,7 +180,7 @@ describe("links", () => {
     expect(formSelectInput(d.form)).toEqual(formSelectInput(dry));
   });
   it("what a hidden choice goes back to has to go with the rest of the link", () => {
-    for (const [f, k, v] of [[W, "ot", "line_end"], [pickKind(W, "auto"), "ot", "auto_mv_line"], [W, "bp", "II"], [W, "ld", "1"]] as const) {
+    for (const [f, k, v] of [[W, "ot", "line_end"], [pickKind(W, "auto"), "ot", "auto_mv_line"], [W, "bp", "II"], [W, "ld", "1"], [pickRatingEntry(W, "lowest_tap"), "ah", "1"]] as const) {
       const p = new URLSearchParams(encodeForm(f));
       p.set(k, v);
       expect(decodePanelForm(String(p)), String(p)).toBeNull();
