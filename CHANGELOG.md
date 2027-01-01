@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.6.7 (2027-01-01)
+
+- **Furnace, short circuit.** With the impedance and the maximum overload current both given (`os_imax`), the fault was worked out from the overload. 40 MVA, 110 kV, 6 %, 583.2 A overload: 9.72 kA and an SHZV 1000 A; it is 3.89 kA, from the 233.3 A of the lowest tap, and a CV2 600 A. The test for a network fault level, 30 times the current, uses the same base, off circuit too. A winding with no minus taps has its rated current as the base.
+- **Furnace, sizing on the rated current.** The overload did not count: the same duty was sized on 251.9 A, rated × 1.2. Now the larger of rated × k and the overload counts, never their product. On the lowest tap k still multiplies the overload, and from 1.5 a caution asks whether the overload is counted twice.
+- An overload below the calculated lowest-tap current is raised to it with a caution; it was held as a conflict. Above 2.5 times it is asked about, above 5 times it is named as a data error. The mark for an overload waives nothing without a furnace any more.
+- The result, 计算过程, the basis line and the JSON (`sizedOn`, `overloadA`) say which current decided. The overload has a step and a name of its own, in six languages. From MVA to A the overload comes along.
+- **A furnace never shows 裕度充足.** Without the overload the badge is 需要更多工况参数, with it 须厂家确认. The plugins' status is `conditional` at best, with the overload, or the wiring diagram and nameplate, as what is missing.
+- Furnace cautions come from one place for picking, checking and the read-back, off circuit too. The operations a day go by the type shown (50, 200, 500; `lib/operations.ts`), the same figures as in the agent's guide. CV2 above 500 A on a furnace goes to the factory.
+- A typed current on a furnace may be the overload itself: the short-circuit check stays, and a caution says that it may be too high and asks for the capacity.
+- **Order's largest current on the rated basis.** 55 MVA, 110 kV, 365 A stated, rated basis: sized on 346.4 A and a 350 A type, while the caution said the order had been followed. It is sized on 365 A and takes 600 A. The caution says what was really used.
+- **Load limit at the lowest tap.** 40 MVA with 215 A stated was checked at 3.58 kA; a load limit does not reduce a fault, so it is 3.89 kA. The running current stays 215 A.
+- An impedance kept from a two-winding form is no longer judged by size on an autotransformer, where it is not used and has no row. Checking an off-circuit type on an ester-filled transformer now asks for the liquid, as picking one did.
+
 ## 3.6.5 (2026-12-31)
 
 - 深海 and 浅海 below 1024 px: frosted glass. The blur goes from 2.5 to 20 px with a little saturation, so an animal behind a card is a soft colour, not characters; the tint is a little clearer than on wide screens (0.46 on black for 0.6, 0.58 on paper for 0.7), so that the colour does show. Muted text keeps 4.5 over the strongest shark. Layout unchanged.

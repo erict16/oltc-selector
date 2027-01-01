@@ -15,6 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
+  "3.6.7": { day: "2027-01-01" },
   "3.6.5": { day: "2026-12-31" },
   "3.6.4": { day: "2026-12-30" },
   "3.6.3": { day: "2026-12-30", image: "/changelog/v3.6.3.webp", size: [1280, 728] },
@@ -73,6 +74,22 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
  */
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
+    {
+      version: "3.6.7",
+      date: "2027-01",
+      title: "电炉变的过载电流和短路电流分开计算",
+      groups: [
+        { kind: "imp", items: [
+          "电炉变不再显示裕度充足：没给最大过载电流时，会请你补充；给出以后，会提醒把接线图和铭牌发给厂家确认型号。",
+          "电炉变注意事项统一：选型和核对已有型号时说法一致，并按型号写明每天操作超过多少次就不能用，或须由工程师核对。",
+        ] },
+        { kind: "fix", items: [
+          "电炉变短路核对：把最大过载电流告诉 AI 选型插件后，短路电流仍按不含过载的最负分接电流计算，不会再因此选出过大的开关。",
+          "按额定电流选型：电炉变给出了最大过载电流，或订货表给出了最大电流时，选型电流不会再低于这个值，之前可能选小。",
+          "最负分接降容量运行：开关仍按订货表的最大电流选，短路电流改按计算的最负分接电流核对，之前算出的短路电流会偏小。",
+        ] },
+      ],
+    },
     {
       version: "3.6.5",
       date: "2026-12",
@@ -747,6 +764,22 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   en: [
+    {
+      version: "3.6.7",
+      date: "2027-01",
+      title: "Furnace transformers: overload and short-circuit current worked out separately",
+      groups: [
+        { kind: "imp", items: [
+          "No ample margin on a furnace — without the maximum overload current you are asked for it; with it, the factory confirms the type from the diagram and nameplate.",
+          "Furnace cautions — picking and checking a type now say the same, with the operations a day above which it cannot be used or an engineer has to verify it.",
+        ] },
+        { kind: "fix", items: [
+          "Furnace short circuit — give the AI plugin the maximum overload current and the fault is still worked out without it, so the switch no longer comes out too large.",
+          "Sizing on the rated current — never below a furnace’s maximum overload current or the largest current in the order; the switch could come out too small.",
+          "Reduced load at the lowest tap — the switch follows the order’s current, while the short circuit uses the calculated lowest-tap current; it came out too low.",
+        ] },
+      ],
+    },
     {
       version: "3.6.5",
       date: "2026-12",
@@ -1426,6 +1459,22 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
+      version: "3.6.7",
+      date: "2027-01",
+      title: "Máy biến áp lò: tính riêng dòng quá tải và dòng ngắn mạch",
+      groups: [
+        { kind: "imp", items: [
+          "Máy biến áp lò không còn báo dư nhiều — chưa có dòng quá tải lớn nhất thì trang đề nghị bổ sung; có rồi thì nhắc gửi sơ đồ và nhãn máy cho nhà máy xác nhận.",
+          "Lưu ý cho máy biến áp lò — chọn mới và kiểm tra loại có sẵn nay ghi giống nhau, kèm số lần chuyển nấc mỗi ngày mà vượt quá thì không dùng được hoặc cần kỹ sư xem.",
+        ] },
+        { kind: "fix", items: [
+          "Ngắn mạch của máy biến áp lò — khi báo plugin AI dòng quá tải lớn nhất, dòng ngắn mạch vẫn tính không kể quá tải, nên không còn chọn bộ quá lớn.",
+          "Chọn theo dòng định mức — không còn thấp hơn dòng quá tải lớn nhất của máy lò hoặc dòng lớn nhất trong đơn hàng; trước đây có thể chọn quá nhỏ.",
+          "Giảm tải ở nấc thấp nhất — vẫn chọn theo dòng trong đơn hàng, còn ngắn mạch kiểm tra theo dòng nấc thấp nhất tính được; trước đây kết quả bị thấp.",
+        ] },
+      ],
+    },
+    {
       version: "3.6.5",
       date: "2026-12",
       title: "SHZV có thêm cấp E; plugin AI kiểm tra ngắn mạch, lưu ý đầy đủ hơn",
@@ -2101,6 +2150,22 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   es: [
+    {
+      version: "3.6.7",
+      date: "2027-01",
+      title: "Transformadores de horno: sobrecarga y cortocircuito se calculan por separado",
+      groups: [
+        { kind: "imp", items: [
+          "Un horno ya no muestra margen amplio — sin la corriente máxima de sobrecarga se le pide; con ella, se recuerda enviar el esquema y la placa a la fábrica.",
+          "Avisos para hornos — elegir y comprobar un tipo dicen ahora lo mismo, con las maniobras diarias a partir de las cuales no sirve o debe verificarlo un ingeniero.",
+        ] },
+        { kind: "fix", items: [
+          "Cortocircuito en hornos — al dar al complemento de IA la corriente máxima de sobrecarga, la falta se calcula sin ella y ya no sale un cambiador demasiado grande.",
+          "Elección con la corriente nominal — nunca por debajo de la sobrecarga máxima del horno ni de la corriente máxima del pedido; antes podía quedar pequeño.",
+          "Carga reducida en la toma más baja — se elige con la corriente del pedido y el cortocircuito usa la calculada en esa toma; antes salía demasiado bajo.",
+        ] },
+      ],
+    },
     {
       version: "3.6.5",
       date: "2026-12",
@@ -2780,6 +2845,22 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
+      version: "3.6.7",
+      date: "2027-01",
+      title: "Ocak trafoları: aşırı yük ve kısa devre akımı ayrı hesaplanıyor",
+      groups: [
+        { kind: "imp", items: [
+          "Ocakta artık bol pay gösterilmez — maksimum aşırı yük akımı yoksa istenir; verilince bağlantı şeması ve etiketin fabrikaya gönderilmesi hatırlatılır.",
+          "Ocak trafosu uyarıları — tip seçerken ve mevcut tipi denetlerken aynı şey yazılır; günde kaç işlemden sonra kullanılamayacağı veya mühendis onayı gerektiği belirtilir.",
+        ] },
+        { kind: "fix", items: [
+          "Ocak trafosunda kısa devre — yapay zekâ eklentisine maksimum aşırı yük akımını verince kısa devre onsuz hesaplanır; artık gereğinden büyük tip çıkmaz.",
+          "Anma akımına göre seçim — ocağın maksimum aşırı yük akımının veya siparişteki en büyük akımın altına inmez; önceden küçük tip çıkabiliyordu.",
+          "En düşük kademede azaltılmış yük — seçim siparişteki akımla yapılır, kısa devre hesaplanan en düşük kademe akımıyla denetlenir; önceden düşük çıkıyordu.",
+        ] },
+      ],
+    },
+    {
       version: "3.6.5",
       date: "2026-12",
       title: "SHZV’ye E sınıfı eklendi; AI eklentisi kısa devreyi denetler, uyarıları güçlendirildi",
@@ -3455,6 +3536,22 @@ export const RELEASES: Record<Lang, Release[]> = {
     },
   ],
   id: [
+    {
+      version: "3.6.7",
+      date: "2027-01",
+      title: "Trafo tungku: arus beban lebih dan hubung singkat dihitung terpisah",
+      groups: [
+        { kind: "imp", items: [
+          "Tungku tanpa tanda margin lega — tanpa arus beban lebih maksimum Anda diminta melengkapinya; setelah ada, kirim diagram dan pelat nama ke pabrik.",
+          "Catatan untuk trafo tungku — memilih dan memeriksa tipe kini menyebut hal yang sama, termasuk batas operasi per hari saat tipe tidak dapat dipakai atau perlu insinyur.",
+        ] },
+        { kind: "fix", items: [
+          "Hubung singkat trafo tungku — saat arus beban lebih maksimum diberikan ke plugin AI, hubung singkat tetap dihitung tanpa itu, jadi sakelar tidak lagi terlalu besar.",
+          "Pemilihan dengan arus pengenal — tidak lagi di bawah arus beban lebih maksimum trafo tungku atau arus terbesar di pesanan; sebelumnya bisa terlalu kecil.",
+          "Beban dikurangi pada tap terendah — sakelar mengikuti arus pesanan, hubung singkat memakai arus hitung tap terendah; sebelumnya hasilnya terlalu rendah.",
+        ] },
+      ],
+    },
     {
       version: "3.6.5",
       date: "2026-12",
