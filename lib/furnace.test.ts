@@ -161,7 +161,7 @@ describe("furnace: what the answer says", () => {
     expect(pending(F)).toContain("最大过载电流");
     expect(pending({ ...F, os_imax: OV })).not.toContain("最大过载电流");
     expect(pending({ ...F, os_imax: OV })).toContain("电炉变工况");
-    expect(run(F).cautions.join()).toMatch(/未填最大过载电流/);
+    expect(run(F).cautions.join()).toMatch(/未提供最大过载电流/);
   });
   it("gives the same lines in the selection, the panel and the check of a type", () => {
     const about = (c: string[]) => c.filter((x) => /电炉变/.test(x)).sort();

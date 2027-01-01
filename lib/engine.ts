@@ -900,7 +900,7 @@ const FURNACE_LIMITS = {
 const FURNACE_OPEN: Record<NonNullable<SelectInput["overload"]>, { en: string; zh: string }> = {
   missing: {
     en: "The maximum overload current is not given, so the type is provisional: send it.",
-    zh: "未填最大过载电流，型号仅为初选，请补充。",
+    zh: "未提供最大过载电流，型号仅为初选，请补充。",
   },
   typed: {
     en: "The current entered must be the real maximum overload current; confirm the type with the factory.",
