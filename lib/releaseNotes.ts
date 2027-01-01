@@ -77,20 +77,19 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "新增变压器用途，可选电力变或电炉变；电炉变的过载和短路分开计算",
+      title: "变压器用途可选电炉变和整流变；过载电流和短路电流分开算；调压方式移到级数前面",
       groups: [
         { kind: "new", items: [
-          "变压器用途：选电炉变后，可以填最大过载电流和短路阻抗，开关按过载电流选，短路按不含过载的电流核对。",
+          "变压器用途：可选电力变、电炉变和整流变。选后两种时，可填最大过载电流和短路阻抗，开关按过载电流选；缺哪项参数会直接写明，型号须经厂家确认。",
         ] },
         { kind: "imp", items: [
-          "电炉变不再显示裕度充足：没给最大过载电流时，会请你补充；给出后，提醒把接线图和铭牌发给厂家确认。选型和核对的注意事项一致，并写明每天操作次数限制。",
-          "先定调压方式再填级数：调压方式或接线方式移到级数前面，中间位跟在级数后面。选好怎么调压，级数该怎么填当场就能看到。",
-          "名称写明含义：结果里的调压绕组耐压写明是首末端之间，不会误读成对地耐压；正负级数不同时选「自定义级数」，原来叫自定义位置。",
+          "调压方式：和无载的接线方式一样，现在排在级数前面，中间位跟在级数后面，先看到怎么调压，再填对应的级数。",
+          "参数名称：结果里调压绕组的耐压写明是首末端之间，不会和对地耐压混淆；正负级数不同时选「自定义级数」，原来叫「自定义位置」。",
         ] },
         { kind: "fix", items: [
-          "换回来还是原来的选择：试过别的调压方式、无载、自耦变或单相，再换回来，没改过的 ±N 级数、中间位、开关位置和开关相数都和原来一样。",
-          "电炉变短路核对：把最大过载电流告诉 AI 选型插件后，短路电流仍按不含过载的最负分接电流计算，不会再因此选出过大的开关。",
-          "电流按实际最大值核对：按额定电流选型时，不低于电炉变的最大过载电流或订货表的最大电流；最负分接降容量时，短路按计算的最负分接电流核对。",
+          "原来的选择：试过别的调压方式、无载、自耦变或单相，再换回来，没改过的 ±N 级数、中间位、开关位置和开关相数都会保留。",
+          "短路核对：电炉变给出最大过载电流，或最负分接降容量运行时，短路都按计算的最负分接电流核对，不会因为过载选出过大的开关。",
+          "最大电流：按额定电流选型时，选型电流不低于订货表的最大电流，也不低于电炉变和整流变的最大过载电流，开关不会选小。",
         ] },
       ],
     },
@@ -771,20 +770,19 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "Choose the transformer application, power or furnace; furnace overload and short circuit are worked out separately",
+      title: "Furnace and rectifier as transformer applications; overload and short circuit worked out separately; regulation placed before the steps",
       groups: [
         { kind: "new", items: [
-          "Transformer application — for a furnace you can now enter the maximum overload current, which sizes the switch, and the impedance, which gives the short circuit.",
+          "Transformer application — power, furnace or rectifier. The last two take a maximum overload current, which sizes the switch, and an impedance; a missing value is named.",
         ] },
         { kind: "imp", items: [
-          "No ample margin on a furnace — you are asked for a missing maximum overload; with it, send the diagram and nameplate to the factory. Cautions give daily limits.",
-          "Regulation before the steps — pick the regulation or wiring first, then the steps and the mid position, and see at once how the steps are to be given.",
-          "Names that say what is meant — withstand across the tap winding can no longer be read as one to earth; for uneven plus and minus steps choose “Custom steps”.",
+          "Regulation — now stands before the steps, as the wiring does off circuit, with the mid position after them, so you see how to regulate before you fill in the steps.",
+          "Parameter names — the withstand across the tap winding says so and is not mistaken for the one to earth; uneven plus and minus steps are now “Custom steps”.",
         ] },
         { kind: "fix", items: [
-          "Back to what you chose — after a look at another regulation, off-circuit, auto or single-phase, the ±N, mid position, tap position and switch phases are as before.",
-          "Furnace short circuit — give the AI plugin the maximum overload current and the fault is still worked out without it, so the switch no longer comes out too large.",
-          "Currents at their maximum — rated-current sizing covers the furnace overload and the order’s largest; at reduced load, the fault uses the calculated current.",
+          "Earlier choices — after a look at another regulation, off-circuit, auto or single-phase, the ±N, mid position, tap position and switch phases are kept as they were.",
+          "Short-circuit check — with a furnace overload, or reduced load at the lowest tap, the fault uses the calculated lowest-tap current, so the switch is not oversized.",
+          "Maximum current — sizing on the rated current now also covers the order’s largest current and the overload of a furnace or rectifier, so the switch is not too small.",
         ] },
       ],
     },
@@ -1469,20 +1467,19 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "Chọn được ứng dụng máy biến áp, điện lực hoặc lò điện; lò điện tính riêng quá tải và ngắn mạch",
+      title: "Ứng dụng máy biến áp có thêm lò điện và chỉnh lưu; quá tải và ngắn mạch tính riêng; kiểu điều áp đặt trước số nấc",
       groups: [
         { kind: "new", items: [
-          "Ứng dụng máy biến áp — với lò điện, có thể nhập dòng quá tải lớn nhất để chọn bộ điều áp và điện áp ngắn mạch để kiểm tra ngắn mạch.",
+          "Ứng dụng máy biến áp — điện lực, lò điện hoặc chỉnh lưu. Hai loại sau nhận dòng quá tải lớn nhất để chọn bộ điều áp và điện áp ngắn mạch; thiếu gì sẽ nêu rõ.",
         ] },
         { kind: "imp", items: [
-          "Lò điện không còn báo dư nhiều — thiếu dòng quá tải lớn nhất thì được hỏi; có rồi thì gửi sơ đồ và nhãn máy cho nhà máy. Lưu ý ghi rõ giới hạn mỗi ngày.",
-          "Chọn điều áp trước số nấc — chọn kiểu điều áp hoặc sơ đồ đấu trước, rồi số nấc và vị trí giữa, và thấy ngay cần nhập số nấc thế nào.",
-          "Tên gọi nói rõ ý nghĩa — độ bền giữa hai đầu cuộn điều chỉnh không còn bị hiểu nhầm là với đất; khi số nấc cộng và trừ khác nhau, chọn “Số nấc tùy chỉnh”.",
+          "Kiểu điều áp — nay đứng trước số nấc, như sơ đồ đấu của loại không điện, vị trí giữa ở sau, nên thấy cách điều áp trước khi nhập số nấc.",
+          "Tên thông số — độ bền của cuộn điều chỉnh ghi rõ là giữa hai đầu, không nhầm với cách điện đất; nấc cộng và trừ khác nhau thì chọn “Số nấc tùy chỉnh”.",
         ] },
         { kind: "fix", items: [
-          "Đổi lại vẫn như cũ — thử điều áp khác, không điện, tự ngẫu hay một pha rồi đổi lại, ±N, vị trí giữa, vị trí bộ điều áp và số pha vẫn như đã chọn.",
-          "Ngắn mạch của máy biến áp lò — khi báo plugin AI dòng quá tải lớn nhất, dòng ngắn mạch vẫn tính không kể quá tải, nên không còn chọn bộ quá lớn.",
-          "Dòng điện theo giá trị lớn nhất — chọn theo định mức không thấp hơn quá tải lò hay dòng lớn nhất của đơn hàng; khi giảm tải, ngắn mạch theo dòng tính được.",
+          "Lựa chọn trước đó — thử điều áp khác, không điện, tự ngẫu hay một pha rồi đổi lại, ±N, vị trí giữa, vị trí bộ điều áp và số pha vẫn được giữ.",
+          "Kiểm tra ngắn mạch — khi lò điện có dòng quá tải, hoặc giảm tải ở nấc thấp nhất, ngắn mạch theo dòng nấc thấp nhất tính được, nên không chọn bộ quá lớn.",
+          "Dòng lớn nhất — chọn theo dòng định mức nay không thấp hơn dòng lớn nhất của đơn hàng hay dòng quá tải của lò điện và chỉnh lưu, nên bộ điều áp không bị nhỏ.",
         ] },
       ],
     },
@@ -2165,20 +2162,19 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "Se puede elegir la aplicación del transformador, potencia u horno; en hornos, sobrecarga y cortocircuito van por separado",
+      title: "Horno y rectificador como aplicación del transformador; sobrecarga y cortocircuito por separado; la regulación va antes de los escalones",
       groups: [
         { kind: "new", items: [
-          "Aplicación del transformador — en un horno ya se puede indicar la sobrecarga máxima, que fija el cambiador, y la impedancia de cortocircuito.",
+          "Aplicación del transformador — potencia, horno o rectificador. Los dos últimos admiten sobrecarga máxima, que fija el cambiador, e impedancia; se nombra lo que falte.",
         ] },
         { kind: "imp", items: [
-          "Un horno ya no muestra margen amplio — se pide la sobrecarga máxima si falta; con ella, envíe esquema y placa a la fábrica. Los avisos dan el límite diario.",
-          "Primero la regulación — elija la regulación o el esquema, después los escalones y la posición media, y verá enseguida cómo indicar los escalones.",
-          "Nombres que dicen qué son — lo que soporta el devanado entre extremos ya no se confunde con tierra; si + y − difieren, elija «Escalones a medida».",
+          "Tipo de regulación — ahora va antes de los escalones, como el esquema sin tensión, y la posición media después: se ve cómo se regula antes de indicar los escalones.",
+          "Nombres de los datos — la tensión soportada del devanado dice que es entre extremos y no se confunde con la de tierra; si + y − difieren, «Escalones a medida».",
         ] },
         { kind: "fix", items: [
-          "Al volver, lo que había — tras probar otra regulación, sin tensión, auto o monofásico, el ±N, la posición media, el lugar y las fases siguen como antes.",
-          "Cortocircuito en hornos — al dar al complemento de IA la corriente máxima de sobrecarga, la falta se calcula sin ella y ya no sale un cambiador demasiado grande.",
-          "Corrientes en su máximo — con la nominal se cubren la sobrecarga del horno y el máximo del pedido; con carga reducida, la falta usa la calculada.",
+          "Selección anterior — tras probar otra regulación, sin tensión, auto o monofásico, se conservan el ±N, la posición media, el lugar del cambiador y sus fases.",
+          "Verificación de cortocircuito — con sobrecarga de horno o carga reducida en la toma más baja, la falta usa la corriente calculada de esa toma, sin sobredimensionar.",
+          "Corriente máxima — al elegir por la corriente nominal también se cubren el máximo del pedido y la sobrecarga de un horno o rectificador; el cambiador no queda corto.",
         ] },
       ],
     },
@@ -2863,20 +2859,19 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "Trafo uygulaması seçilebiliyor, güç veya ocak; ocakta aşırı yük ve kısa devre ayrı hesaplanıyor",
+      title: "Trafo uygulamasında ocak ve redresör seçenekleri; aşırı yük ve kısa devre ayrı hesaplanıyor; regülasyon kademelerden önce geliyor",
       groups: [
         { kind: "new", items: [
-          "Trafo uygulaması — ocakta artık tipi belirleyen maksimum aşırı yük akımı ve kısa devre denetimi için kısa devre empedansı girilebiliyor.",
+          "Trafo uygulaması — güç, ocak veya redresör. Son ikisinde tipi belirleyen maksimum aşırı yük akımı ve kısa devre empedansı girilir; eksik değer adıyla bildirilir.",
         ] },
         { kind: "imp", items: [
-          "Ocakta artık bol pay gösterilmez — eksik aşırı yük akımı istenir; verilince şema ve etiketi fabrikaya gönderin. Uyarılar günlük işlem sınırını belirtir.",
-          "Önce regülasyon, sonra kademe — regülasyonu veya bağlantıyı seçin, ardından kademeleri ve orta konumu girin; kademelerin nasıl verileceği hemen görünür.",
-          "Ne olduğunu söyleyen adlar — ayar sargısı uçları arasındaki dayanım artık toprağa olanla karışmaz; artı ve eksi kademeler farklıysa “Özel kademe sayısı”nı seçin.",
+          "Regülasyon — artık yüksüz tiplerdeki bağlantı gibi kademelerden önce, orta konum ise sonra geliyor; kademeleri girmeden önce nasıl ayar yapıldığı görülüyor.",
+          "Parametre adları — ayar sargısının dayanımı uçlar arası diye yazılır, toprağa dayanımla karışmaz; artı ve eksi kademeler farklıysa “Özel kademe sayısı” seçilir.",
         ] },
         { kind: "fix", items: [
-          "Geri dönünce aynı seçim — başka regülasyon, yüksüz, oto veya tek fazdan dönünce ±N, orta konum, kademe yeri ve anahtar faz sayısı eskisi gibi kalır.",
-          "Ocak trafosunda kısa devre — yapay zekâ eklentisine maksimum aşırı yük akımını verince kısa devre onsuz hesaplanır; artık gereğinden büyük tip çıkmaz.",
-          "Akımlar en büyük değerde — anma akımıyla seçim ocağın aşırı yükünü ve siparişin en büyük akımını karşılar; azaltılmış yükte kısa devre hesaplanan akımladır.",
+          "Önceki seçimler — başka regülasyon, yüksüz, oto veya tek faz denenip geri dönülünce ±N, orta konum, kademe yeri ve anahtar faz sayısı korunur.",
+          "Kısa devre denetimi — ocakta aşırı yük verildiğinde veya en düşük kademede yük azaltıldığında hesaplanan en düşük kademe akımı kullanılır; tip gereksiz büyümez.",
+          "En büyük akım — anma akımıyla seçim artık siparişin en büyük akımını ve ocak ya da redresörün aşırı yük akımını da karşılar; anahtar küçük kalmaz.",
         ] },
       ],
     },
@@ -3559,20 +3554,19 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "Aplikasi trafo kini dapat dipilih, daya atau tungku; beban lebih dan hubung singkat tungku dihitung terpisah",
+      title: "Tungku dan penyearah sebagai aplikasi trafo; beban lebih dan hubung singkat dihitung terpisah; cara pengaturan berada sebelum langkah",
       groups: [
         { kind: "new", items: [
-          "Aplikasi trafo — untuk tungku kini dapat diisi arus beban lebih maksimum yang menentukan sakelar, dan impedansi untuk memeriksa hubung singkat.",
+          "Aplikasi trafo — daya, tungku, atau penyearah. Dua yang terakhir menerima arus beban lebih maksimum yang menentukan sakelar, dan impedansi; data yang kurang disebut.",
         ] },
         { kind: "imp", items: [
-          "Tungku tanpa tanda margin lega — arus beban lebih yang kurang akan diminta; setelah ada, kirim diagram dan pelat nama ke pabrik. Catatan memuat batas harian.",
-          "Cara pengaturan lebih dulu — pilih pengaturan atau hubungannya, lalu langkah dan posisi tengah, dan langsung terlihat cara mengisi langkahnya.",
-          "Nama yang menjelaskan artinya — ketahanan antar ujung belitan tidak lagi terbaca sebagai nilai ke tanah; bila langkah plus dan minus berbeda, pilih “Langkah kustom”.",
+          "Cara pengaturan — kini berada sebelum langkah, seperti hubungan pada tipe tanpa beban, dan posisi tengah sesudahnya, jadi cara pengaturan terlihat lebih dulu.",
+          "Nama parameter — ketahanan belitan pengatur ditulis antar ujung, tidak tertukar dengan nilai ke tanah; bila langkah plus dan minus berbeda, pilih “Langkah kustom”.",
         ] },
         { kind: "fix", items: [
-          "Kembali ke pilihan semula — setelah mencoba pengaturan lain, tanpa beban, auto atau satu fase, ±N, posisi tengah, letak dan fase sakelar tetap seperti semula.",
-          "Hubung singkat trafo tungku — saat arus beban lebih maksimum diberikan ke plugin AI, hubung singkat tetap dihitung tanpa itu, jadi sakelar tidak lagi terlalu besar.",
-          "Arus pada nilai terbesar — arus pengenal mencakup beban lebih tungku dan arus terbesar pesanan; pada beban dikurangi, hubung singkat memakai arus hitung.",
+          "Pilihan sebelumnya — setelah mencoba pengaturan lain, tanpa beban, auto, atau satu fase lalu kembali, ±N, posisi tengah, letak, dan fase sakelar tetap tersimpan.",
+          "Pemeriksaan hubung singkat — saat tungku diberi beban lebih, atau beban dikurangi di tap terendah, dipakai arus tap terendah hasil hitung; sakelar tidak berlebihan.",
+          "Arus terbesar — pemilihan dengan arus pengenal kini juga mencakup arus terbesar pesanan dan beban lebih tungku atau penyearah, jadi sakelar tidak terlalu kecil.",
         ] },
       ],
     },
