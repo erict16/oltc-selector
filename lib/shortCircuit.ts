@@ -86,7 +86,8 @@ export interface FaultAmps {
 }
 
 /**
- * From the capacity the lowest-tap current is worked out. A typed rated current
+ * From the capacity the lowest-tap current is worked out, without a furnace's
+ * overload: the impedance refers to the transformer, not to its load. A typed rated current
  * is raised to it over the range, I / (1 − n·δ): the fault is largest there, and
  * the same transformer must give the same type from its MVA and its current.
  */
@@ -95,6 +96,8 @@ export function faultAmps(d: DutyBasis | null, typed?: { amps: number; rated: bo
   const { amps, rated } = typed;
   if (!rated) return { amps, lowest: amps };
   const steps = d?.calc?.minusSteps ?? 0;
+  // No minus taps at all (+8 / −0): the rated current is the largest there is.
+  if (d?.calc && d.calc.minusSteps === 0) return { amps, lowest: amps };
   const fraction = d?.stepV && d.calc && d.calc.stepBaseV > 0 ? d.stepV / d.calc.stepBaseV : 0;
   if (!steps || !(fraction > 0) || steps * fraction >= 1) return { amps, lowest: null };
   return { amps, lowest: amps / (1 - steps * fraction), raised: { ratedA: amps, steps, fraction } };

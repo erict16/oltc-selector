@@ -1118,7 +1118,7 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     safetyK: args.k != null && args.k > 0 ? args.k : args.basis === "rated" ? 1.2 : 1.0,
     currentBasis: args.basis === "rated" ? "rated" : "lowest_tap",
     ...earthRequirement(args.earthUm || args.um, args.earthLi, args.earthAc, args.octc, args.mount === "reactor"),
-    ...(args.osImax != null && args.osImax > 0 ? { statedMaxA: args.osImax } : {}),
+    ...(args.osImax != null && args.osImax > 0 ? { [isFurnace(args) ? "overloadA" : "statedMaxA"]: args.osImax } : {}),
     // --ust used to replace Ust after deriveDuty: basis.stepV disagreed (D3).
     ...(args.ust != null && args.ust > 0 ? { statedStepV: args.ust } : {}),
   });

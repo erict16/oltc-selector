@@ -283,6 +283,10 @@ export function formPlusSteps(f: FormState): number {
   return formMinusSteps(f);
 }
 
+/** The current beside the capacity is a furnace's overload, not the order's largest tap current. */
+export const formOverload = (f: FormState): boolean =>
+  !!f.input.furnace && f.osImaxA > 0 && (f.kind === "two_winding" || !!f.osOverload);
+
 /** Transformer → duty. The one place current, Ust and Um come from. */
 export function formSpec(f: FormState): TransformerSpec {
   return {
@@ -307,7 +311,7 @@ export function formSpec(f: FormState): TransformerSpec {
     safetyK: f.safetyK,
     currentBasis: f.currentBasis,
     ...earthRequirement(f.earthUm, f.input.bilKv, f.input.pfKv, isOctc(f), f.input.mounting === "reactor"),
-    ...(f.currentMode === "capacity" && f.osImaxA > 0 ? { statedMaxA: f.osImaxA } : {}),
+    ...(f.currentMode === "capacity" && f.osImaxA > 0 ? { [formOverload(f) ? "overloadA" : "statedMaxA"]: f.osImaxA } : {}),
     // The order's step voltage holds whichever way the current is entered.
     ...(f.osUstV > 0 ? { statedStepV: f.osUstV } : {}),
     ...(f.market ? { market: f.market } : {}),
@@ -354,7 +358,7 @@ export function formSelectInput(f: FormState): FormSizing {
   // different winding arrangement: hold the type until it is checked.
   if (d.ok && !isOctc(f) && (spec.statedMaxA || spec.statedStepV)) {
     const base = deriveDuty({ ...spec, statedMaxA: undefined, statedStepV: undefined });
-    if (conflictingDuty(base, spec.statedMaxA, spec.statedStepV, spec.stepFractionStated, f.kind === "auto", f.osOverload) && base.ok) {
+    if (conflictingDuty(base, spec.statedMaxA, spec.statedStepV, spec.stepFractionStated, f.kind === "auto", formOverload(f)) && base.ok) {
       const note = conflictNote(base, spec.statedMaxA, spec.statedStepV);
       return {
         ok: false,

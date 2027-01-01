@@ -124,6 +124,11 @@ export interface TransformerSpec {
    */
   statedMaxA?: number;
   /**
+   * Maximum overload current of a furnace (A). The switch is sized on it, never
+   * below the calculated lowest-tap current; a short circuit has nothing to do with it.
+   */
+  overloadA?: number;
+  /**
    * Step voltage the OS / maker states (V). A floor over the derived Ust:
    * star forms often write the line value (√3 × the phase step), and an
    * autotransformer's extreme tap can sit above nominal (audit D3, D5).
@@ -172,8 +177,10 @@ export interface DutyBasis {
   umAssumed: boolean;
   /** Rated current through the tap changer (A). */
   ratedA: number;
-  /** At the lowest tap. */
+  /** At the lowest tap: calculated, or the OS Imax. Never a furnace's overload. */
   maxA: number;
+  /** Furnace: the overload the switch is sized on, raised to the calculated current if it was below. */
+  overloadA?: number;
   /** full_range: I/(1−n·s) over the whole minus range. stated: OS Imax. */
   maxRule: "full_range" | "stated";
   /** The current the factor multiplies. */
@@ -481,6 +488,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is far above the calculated ${fmtA(derivedMaxA)} A; sized on the specified value. Verify against the order specification.`);
     }
   }
+  const overloadA = (spec.overloadA ?? 0) > 0 ? Math.max(spec.overloadA!, derivedMaxA) : undefined;
   const k = spec.safetyK > 0 ? spec.safetyK : 1;
   const basis: CurrentBasis = spec.currentBasis === "rated" ? "rated" : "lowest_tap";
   const derivedStepV = neutralEnd
@@ -762,10 +770,11 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     umAssumed,
     ratedA,
     maxA,
+    ...(overloadA ? { overloadA } : {}),
     maxRule,
     currentBasis: basis,
     safetyK: k,
-    dutyA: (basis === "rated" ? ratedA : maxA) * k,
+    dutyA: (basis === "rated" ? ratedA : overloadA ?? maxA) * k,
     currentKv,
     currentDivisor,
     ...(neutralEnd && spec.mva > 0 ? { common: neutralEnd.common } : {}),
