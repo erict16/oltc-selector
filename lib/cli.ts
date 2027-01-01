@@ -1741,11 +1741,7 @@ function earthOutOfRange(args: CliArgs): boolean {
  * What special duties need beside the ratings. The type is sized on the figures given; these
  * say what those figures have to be.
  */
-const SPECIAL_DUTY_NOTE: Record<Exclude<SpecialDuty, "ester">, [string, string]> = {
-  furnace: [
-    "Furnace duty: overload may reach 2.5 times the rating. Send the wiring diagram and nameplate to the factory. Above 500 operations a day an engineer has to verify the type; generally only CM or CM2 is used.",
-    "电炉变过载可达额定的 2.5 倍，请把接线图和铭牌发给厂家。每天操作超过 500 次须由工程师核对，一般只用 CM、CM2。",
-  ],
+const SPECIAL_DUTY_NOTE: Record<Exclude<SpecialDuty, "ester" | "furnace">, [string, string]> = {
   rectifier: [
     "Non-sinusoidal current is harder to interrupt. Send the current waveform, the overload and the number of operations a year to the factory.",
     "含谐波的电流更难开断，请把电流波形、过载情况和每年操作次数发给厂家核对。",
@@ -1758,11 +1754,9 @@ const SPECIAL_DUTY_NOTE: Record<Exclude<SpecialDuty, "ester">, [string, string]>
 
 /** The same lines for a type picked, an existing one checked and the panel read back. */
 export function specialDutyNotes(named: SpecialDuty[] | undefined, input: SelectInput, en: boolean): string[] {
-  const duties = new Set(named ?? []);
-  if (input.furnace) duties.add("furnace");
-  return [...duties].flatMap((k) =>
-    // Ester is the engine's to say: it depends on the type. Interrupting, overload and operations a day are on-load matters.
-    k === "ester" || (k === "cold" && input.mounting === "dry_type") || (input.dutyKind === "octc" && k !== "cold")
+  return [...new Set(named ?? [])].flatMap((k) =>
+    // Furnace and ester are the engine's to say (`dutyNotes`): they depend on the type, and on the form in force rather than on the line.
+    k === "ester" || k === "furnace" || (k === "cold" && input.mounting === "dry_type") || (input.dutyKind === "octc" && k !== "cold")
       ? [] : [SPECIAL_DUTY_NOTE[k][en ? 0 : 1]]);
 }
 

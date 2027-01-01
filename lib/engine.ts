@@ -1,5 +1,6 @@
 import { coversShort, kaPair, shortRating, thermalLimitKa, withinKa } from "./shortCircuit";
-import { factoryReviewNote } from "./factoryReview";
+import { CV2_ON_FURNACE, factoryReview, reviewLine } from "./factoryReview";
+import { operationsNote } from "./operations";
 import { drumContactFor, drumDrawn, drumRefusal, drumSeriesFor } from "./drumTypes";
 import { candidateGrade, distancesText, earthExcess, familyEarthCoveringUms, gradeCautions,
   hasInternalStress, statedDistances, type InsulationInput } from "./insulationRules";
@@ -891,14 +892,42 @@ export const ESTER_NEEDS_VACUUM = {
 export const esterRulesOut = (input: SelectInput, s: SeriesDef): boolean =>
   !!input.ester && input.dutyKind !== "octc" && input.mounting !== "dry_type" && !s.vacuum;
 
-/** What a furnace or an ester filling asks of an on-load type beside its ratings. */
+const FURNACE_LIMITS = {
+  en: "Furnace duty: step voltage and step capacity are checked at 80 % of the rating.",
+  zh: "电炉变：级电压和级容量按额定值的 80% 核对；",
+};
+/** What is still open on a furnace. Until the factory has settled the rules, its type is never final. */
+const FURNACE_OPEN: Record<NonNullable<SelectInput["overload"]>, { en: string; zh: string }> = {
+  missing: {
+    en: "The maximum overload current is not given, so the type is provisional: send it.",
+    zh: "未填最大过载电流，型号仅为初选，请补充。",
+  },
+  typed: {
+    en: "The current entered must be the real maximum overload current; confirm the type with the factory.",
+    zh: "填写的电流须是实际最大过载电流，型号须厂家确认。",
+  },
+  stated: {
+    en: "Send the wiring diagram and the nameplate to the factory to confirm the type.",
+    zh: "请把接线图和铭牌发给厂家确认型号。",
+  },
+};
+
+/** What a furnace or an ester filling asks of a type beside its ratings: for a type picked, an existing one checked and the panel read back. */
 export function dutyNotes(input: SelectInput, s: SeriesDef, um: number, current: number): { en: string; zh: string }[] {
   const out: { en: string; zh: string }[] = [];
-  if (input.furnace) out.push({
-    en: "Furnace duty: step voltage and step capacity are held to 80 % of the rated values. The selection current must be the real overload current.",
-    zh: "电炉变：级电压和级容量按额定值的 80% 核对，选型电流须是实际最大过载电流。",
-  });
+  const octc = input.dutyKind === "octc";
+  if (input.furnace) {
+    const open = FURNACE_OPEN[input.overload ?? "missing"];
+    out.push(octc
+      ? { en: `Furnace duty. ${open.en}`, zh: `电炉变：${open.zh}` }
+      : { en: `${FURNACE_LIMITS.en} ${open.en}`, zh: FURNACE_LIMITS.zh + open.zh });
+    if (!octc) out.push(operationsNote(s.id, s.code));
+  }
   if (!input.ester || input.mounting === "dry_type") return out;
+  if (octc) return [...out, {
+    en: "Ester-filled transformer: state the liquid in the order.",
+    zh: "变压器用酯类油，订货时请注明油品。",
+  }];
   if (esterRulesOut(input, s)) return [...out, ESTER_NEEDS_VACUUM];
   if (!ESTER_SERIES.includes(s.id) || um > 252 + 0.1) out.push({
     en: `Ester liquids are confirmed for CV2, CM2, SHZV, SHZVG and HWV up to the 220 kV class only; confirm this type with the factory.`,
@@ -1641,11 +1670,12 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           cautionsEn.push("Series-parallel drums are written 3x2 or 4x2; check the contact against the wiring diagram.");
           cautionsZh.push("串并联鼓式的触头有 3x2 和 4x2 两种写法，请按接线图核对。");
         }
-        const review = factoryReviewNote(
+        const reviewed = factoryReview(
           s,
           { type: finalModel, currentA: current, phases: att.phases, um: att.um, size: selectorSize, tapCode: octc ? contact : tap.tapCode, positions: tap.positions },
           input,
         );
+        const review = reviewLine(reviewed);
         if (review) {
           cautionsEn.push(review.en);
           cautionsZh.push(review.zh);
@@ -1857,19 +1887,16 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           : Math.round(share * maxStepVoltageForSeries(s, tap.pitch, current, stepsOf(tap, input.regulation === "linear")) * 10) / 10;
         const ratedKva = stepCapacityKva(s, current, tap.pitch, input.throughCurrentA);
         const stepCapacity = ratedKva == null ? null : Math.round(share * ratedKva * 10) / 10;
-        if (!octc) {
-          for (const note of dutyNotes(input, s, att.um, current)) {
-            cautionsEn.push(note.en);
-            cautionsZh.push(note.zh);
-          }
-        } else if (input.ester && input.mounting !== "dry_type") {
-          cautionsEn.push("Ester-filled transformer: state the liquid in the order.");
-          cautionsZh.push("变压器用酯类油，订货时请注明油品。");
+        for (const note of dutyNotes(input, s, att.um, current)) {
+          cautionsEn.push(note.en);
+          cautionsZh.push(note.zh);
         }
 
         let confidence = 0.88;
         if (rankUnits(s.id, att.unitCount) > 1) confidence -= 0.08;
-        confidence -= 0.05 * cautionsEn.length;
+        // The score settles ties: what a furnace has to ask the factory must not move a type in the list.
+        const asksOnly = input.furnace ? 1 + (reviewed.length === 1 && reviewed[0] === CV2_ON_FURNACE ? 1 : 0) : 0;
+        confidence -= 0.05 * (cautionsEn.length - asksOnly);
         if (warningsEn.length > 2) confidence -= 0.03;
         confidence = Math.max(0.45, Math.min(0.96, confidence));
 

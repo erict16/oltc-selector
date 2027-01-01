@@ -53,6 +53,8 @@ const phrases = {
     "按变磁通计算，级电压按每级平均匝数和最大磁通估算。",
     "短路持续时间",
     "短路电流峰值",
+    "最大过载电流",
+    "电炉变工况（接线图和铭牌）",
   ],
   en: [
     "Winding diagram and flux regulation",
@@ -67,6 +69,8 @@ const phrases = {
     "Step voltage assumes average turns per step at extreme flux. Verify each tap.",
     "Short-circuit duration",
     "Short-circuit peak current",
+    "Maximum overload current",
+    "Furnace duty (wiring diagram and nameplate)",
   ],
   vi: [
     "Sơ đồ dây và điều chỉnh từ thông",
@@ -81,6 +85,8 @@ const phrases = {
     "Điện áp bước ước tính theo số vòng trung bình và từ thông cực trị. Kiểm tra từng nấc.",
     "Thời gian ngắn mạch",
     "Dòng ngắn mạch đỉnh",
+    "Dòng quá tải lớn nhất",
+    "Điều kiện máy biến áp lò (sơ đồ đấu dây và nhãn máy)",
   ],
   es: [
     "Esquema y regulación de flujo",
@@ -95,6 +101,8 @@ const phrases = {
     "Estimación con espiras medias y flujo extremo. Verifique cada toma.",
     "Duración del cortocircuito",
     "Cresta de la corriente de cortocircuito",
+    "Corriente máxima de sobrecarga",
+    "Servicio de horno (esquema de conexión y placa)",
   ],
   tr: [
     "Sargı şeması ve akı ayarı",
@@ -109,6 +117,8 @@ const phrases = {
     "Ortalama sarım ve uç akı ile hesaplandı. Her kademeyi doğrulayın.",
     "Kısa devre süresi",
     "Kısa devre tepe akımı",
+    "Maksimum aşırı yük akımı",
+    "Ocak trafosu koşulu (bağlantı şeması ve etiket)",
   ],
   id: [
     "Diagram belitan dan pengaturan fluks",
@@ -123,6 +133,8 @@ const phrases = {
     "Estimasi memakai lilitan rata-rata dan fluks ekstrem. Periksa tiap posisi.",
     "Durasi hubung singkat",
     "Arus puncak hubung singkat",
+    "Arus beban lebih maksimum",
+    "Kondisi trafo tungku (diagram belitan dan pelat nama)",
   ],
 };
 
@@ -137,6 +149,8 @@ const purposes: Record<Lang, string[]> = {
     "核对短路耐受",
     "判断要不要电位电阻",
     "确认原订的型号和接线",
+    "定开关的电流",
+    "由厂家确认型号",
   ],
   en: [
     "Shows where the switch sits and its current",
@@ -148,6 +162,8 @@ const purposes: Record<Lang, string[]> = {
     "Checks short-circuit withstand",
     "Determines whether a tie-in resistor is needed",
     "Confirms the type ordered",
+    "Sets the current of the switch",
+    "Lets the factory confirm the type",
   ],
   vi: [
     "Xác định vị trí và dòng qua bộ chuyển",
@@ -159,6 +175,8 @@ const purposes: Record<Lang, string[]> = {
     "Kiểm tra khả năng chịu ngắn mạch",
     "Quyết định có cần điện trở nối",
     "Xác nhận mã đã đặt",
+    "Xác định dòng của bộ chuyển nấc",
+    "Để nhà máy xác nhận loại",
   ],
   es: [
     "Indica dónde va el cambiador y su corriente",
@@ -170,6 +188,8 @@ const purposes: Record<Lang, string[]> = {
     "Verifica el cortocircuito",
     "Decide si hace falta resistencia de polarización",
     "Confirma el modelo pedido",
+    "Fija la corriente del cambiador",
+    "Permite a la fábrica confirmar el tipo",
   ],
   tr: [
     "Anahtarın yerini ve akımını gösterir",
@@ -181,6 +201,8 @@ const purposes: Record<Lang, string[]> = {
     "Kısa devre dayanımını kontrol eder",
     "Direnç gerekip gerekmediğine karar verir",
     "Sipariş edilen modeli doğrular",
+    "Anahtarın akımını belirler",
+    "Fabrikanın tipi doğrulamasını sağlar",
   ],
   id: [
     "Menentukan letak sakelar dan arusnya",
@@ -192,6 +214,8 @@ const purposes: Record<Lang, string[]> = {
     "Memeriksa ketahanan hubung singkat",
     "Menentukan perlu tidaknya resistor pengikat",
     "Memastikan tipe yang dipesan",
+    "Menentukan arus sakelar",
+    "Agar pabrik mengonfirmasi tipe",
   ],
 };
 
@@ -316,6 +340,8 @@ export function reviewDuty(
   const nearLimit =
     i.throughCurrentA > p.currentA * 0.95 && i.throughCurrentA <= p.currentA;
   const missing = new Set<number>();
+  // A furnace stays open until the factory has settled its rules: first the overload, then the duty itself.
+  if (i.furnace) missing.add((i.overload ?? "missing") === "missing" ? 12 : 13);
   if (i.transformerKind === "auto") missing.add(0);
 
   if (unrated) missing.add(1);
@@ -411,7 +437,7 @@ export function reviewDuty(
         es: "Verificar el aislamiento interno",
         tr: "İç yalıtım dayanımını kontrol eder",
         id: "Periksa ketahanan isolasi internal",
-      })[lang] : purposes[lang][n > 9 ? 6 : n],
+      })[lang] : purposes[lang][n === 12 ? 9 : n === 13 ? 10 : n > 9 ? 6 : n],
     })),
     pending: [...ids.map((n) => phrases[lang][n]),
       ...unchecked.map(r => `${r.id} ${r.test} ${r.required} kV`),

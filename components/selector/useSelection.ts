@@ -38,6 +38,7 @@ const NO_DUTY: DutyBasis = {
   maxRule: "full_range",
   currentBasis: "lowest_tap",
   safetyK: 1,
+  sizedOn: { current: "lowest", withK: true },
   dutyA: NaN,
   currentKv: NaN,
   currentDivisor: "sqrt3",
@@ -106,7 +107,7 @@ export interface Selection {
  * disagree. A throw anywhere in the sizing becomes a visible state, not a
  * blank page.
  */
-function selectionFor(
+export function selectionFor(
   form: FormState,
   lang: Lang,
   /** A type picked from 其他可选 while `first` led. It lapses once the
@@ -187,6 +188,8 @@ function selectionFor(
   const unresolved = rows.filter(r => r.state === "unverified" || r.state === "fail");
   // Without a step voltage neither it nor the kVA is checked: no 裕度充足 (#172).
   const noStep = !!primary && !isOctc(form) && !(pickedStepV > 0);
+  // A furnace without its overload is a first choice only, and never has ample margin (2026-12-31).
+  const noOverload = !!primary && !!sized?.furnace && sized.overload === "missing";
   const sanityWarnings = safe(() => checkFormSanity(form, duty), []);
   const dataNotes = (all: typeof sanityWarnings) => notesFor(lang, formatDataWarnings(all, "zh"), formatDataWarnings(all, "en"));
   // Figures that cannot be true: the type rests on them, so it is not shown as having margin.
@@ -196,19 +199,20 @@ function selectionFor(
   const shortOpen = (r: ModelResult) => shortShare(r) === null || (!sized?.shortKa && sanityWarnings.some((w) => w.code === "short_network_level" || w.code === "impedance_unused"));
   const checkPrompt = impossible.length || linkNote ? t(lang, "checkData")
     : review?.status === "outside" ? tx.fail
-    : noStep ? t(lang, "needMore")
+    : noStep || noOverload ? t(lang, "needMore")
     : unresolved.length || review?.ratingUnverified || review?.regulationUnverified || (primary && shortOpen(primary))
       ? [...new Set([...(review?.regulationUnverified ? [t(lang, "regulation")] : []), ...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...(primary && shortOpen(primary) ? [t(lang, "kpiShort")] : []), ...unresolved.map(r => r.id)])].join("/") + " " + tx.unverified
-      : undefined;
+      // Nothing else open: the factory still has to confirm a furnace.
+      : primary && sized?.furnace ? t(lang, "factoryConfirm") : undefined;
   const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => r.id))];
   const loose = !!primary && !checkPrompt && !prompt && hasMargin(primary);
   // An earth class still to confirm holds for every type alike and the card says so: the row keeps its margin.
   const roomy = new Set(alts.filter(r => {
-    if (noStep || impossible.length || linkNote || !hasMargin(r) || shortOpen(r)) return false;
+    if (noStep || sized?.furnace || impossible.length || linkNote || !hasMargin(r) || shortOpen(r)) return false;
     const alt = reviewModel(r);
     return alt && alt.status !== "outside" && !alt.ratingUnverified && !alt.regulationUnverified && !alt.insulation.some(x => x.state === "unverified");
   }).map(r => r.model));
-  const tight = new Set(alts.filter(r => !hasMargin(r)).map(r => r.model));
+  const tight = new Set(sized?.furnace ? [] : alts.filter(r => !hasMargin(r)).map(r => r.model));
   const derivedA =
     form.currentMode === "capacity" && duty.ok && Number.isFinite(duty.dutyA) && duty.dutyA > 0
       ? duty.dutyA

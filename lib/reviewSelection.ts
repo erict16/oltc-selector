@@ -1,6 +1,6 @@
 import { conflictingDuty } from "./transformer";
 import { similarOrders } from "./localCases";
-import { TERTIARY_NOTE, cliDuty, cliTapPoint, cliToSelectInput, isFurnace, parseCliArgs, tertiaryNeedsCurrent, specialDutyNotes, unitMvaClash } from "./cli";
+import { TERTIARY_NOTE, cliDuty, cliTapPoint, cliToSelectInput, orderMaxA, parseCliArgs, tertiaryNeedsCurrent, specialDutyNotes, unitMvaClash } from "./cli";
 import { SERIES } from "./catalog";
 import { dutyNotes } from "./engine";
 import { lookupType, reviewDuty } from "./dutyReview";
@@ -33,7 +33,7 @@ export function reviewSelection(
   const base = cliDuty({ ...a, osImax: undefined, ust: undefined });
   const conflict =
     !a.octc && !!a.mva &&
-    conflictingDuty(base, a.osImax, a.ust, a.given.has("stepPct"), auto, isFurnace(a));
+    conflictingDuty(base, orderMaxA(a), a.ust, a.given.has("stepPct"), auto);
   if (uncertain || conflict || missingCurrent || clash) {
     const taps = auto
       ? a.line?.tapIndex === 1 || a.regulates === "mv"
@@ -134,7 +134,7 @@ export function reviewSelection(
   const read = source === "existing" ? parseTypeString(lookupType(model).original) : null;
   const series = read && SERIES.find((s) => s.code === (read.family === "WDL" ? "WSL" : read.family));
   const special = !read || !series ? [] : [
-    ...(input.dutyKind === "octc" ? [] : dutyNotes(input, series, read.umKv, read.currentA).map((n) => (en ? n.en : n.zh))),
+    ...dutyNotes(input, series, read.umKv, read.currentA).map((n) => (en ? n.en : n.zh)),
     ...specialDutyNotes(a.line?.specialDuty, input, en),
   ];
   const own = [

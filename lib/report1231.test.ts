@@ -122,7 +122,7 @@ describe("a code review of 3.6.5", () => {
   });
   it("an existing type gets the furnace and ester cautions of its own", () => {
     const said = check("CV2III-350Y/72.5-10193W", { furnace: true, ester: true }).cautions.join();
-    for (const x of ["80%", "2.5 倍", "天然酯须全密封"]) expect(said).toContain(x);
+    for (const x of ["80%", "实际最大过载电流", "天然酯须全密封"]) expect(said).toContain(x);
     expect(check("SHZVIII-400Y/300DE-10193W", { um: 300, ester: true }).cautions.join()).toContain("最高 220 kV 级");
   });
   it("a refusal says that its limits are at 80 %, once, and only when they decide", () => {

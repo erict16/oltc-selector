@@ -100,8 +100,8 @@ export const WEAK_SPOTS: { group: string; cases: WeakSpot[] }[] = [
   {
     group: "招标行里容易被漏掉的话",
     cases: [
-      { id: "L1", why: "电炉变过载 2.5 倍，按额定电流选会偏小", args: "--line|电炉变压器 HSSPZ-40000/35 40 MVA 35±8x1.25%/0.8 kV Dd0", want: "CV2III-600D/40.5-10193W", note: /2\.5 倍/ },
-      { id: "L2", why: "给出实际最大电流 1058 A 后应换三台单相", args: "--line|电炉变压器 HSSPZ-40000/35 40 MVA 35±8x1.25%/0.8 kV Dd0|--os-imax|1058", want: "3xCM2I-1200/72.5B-10193W", note: /2\.5 倍/ },
+      { id: "L1", why: "电炉变过载 2.5 倍，按额定电流选会偏小", args: "--line|电炉变压器 HSSPZ-40000/35 40 MVA 35±8x1.25%/0.8 kV Dd0", want: "CV2III-600D/40.5-10193W", note: /最大过载电流|接线图和铭牌/ },
+      { id: "L2", why: "给出实际最大电流 1058 A 后应换三台单相", args: "--line|电炉变压器 HSSPZ-40000/35 40 MVA 35±8x1.25%/0.8 kV Dd0|--os-imax|1058", want: "3xCM2I-1200/72.5B-10193W", note: /最大过载电流|接线图和铭牌/ },
       { id: "L3", why: "多档冷却容量按最大 50 MVA，不按 31.5", args: "--line|31.5/40/50 MVA ONAN/ONAF1/ONAF2 110±8x1.25%/10.5 kV YNd11", want: "CV2III-350Y/72.5-10193W" },
       { id: "L4", why: "整流变含谐波", args: "--line|整流变压器 63 MVA 110±8x1.25%/1.2 kV YNd11", want: "CV2III-600Y/72.5-10193W", note: /谐波/ },
       { id: "L5", why: "环境 −40 ℃ 超出样本 −25 ℃", args: "--line|50MVA 110±8x1.25%/10.5 kV YNd11 环境温度 -40~+40℃", want: "CV2III-350Y/72.5-10193W", note: /−25 ℃/ },
