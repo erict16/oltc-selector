@@ -6,7 +6,7 @@
  * a value it cannot read and a pair that cannot go together are named in
  * `fault`, and the page says so.
  */
-import { formSelectInput, INITIAL_FORM, transformerRows, type DutyPicks, type FormState, type LinearFrom } from "./formState";
+import { formSelectInput, INITIAL_FORM, linearFits, transformerRows, type DutyPicks, type FormState, type LinearFrom } from "./formState";
 import { parseTenderLine } from "./nameplate";
 import { hasMid, type ParsedTapRange } from "./tapCode";
 import { TAP_POINTS_FOR, type DutyBasis } from "./transformer";
@@ -508,12 +508,18 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
       ...(top as Partial<FormState>),
       input: { ...INITIAL_FORM.input, ...(input as Partial<SelectInput>) },
     };
-    const mixed = ["mo", ...Object.values(OWN)].some((k) => p.has(k)) && !unread.length && !carriedKeys(form, p);
+    const mixed = ["mo", ...Object.values(OWN)].some((k) => p.has(k)) && !unread.some((k) => k !== "lf") && !carriedKeys(form, p);
     const written = form.currentMode === "current" ? "a" : "oi";
     // On 电力变 it is the order's maximum against the current it was to be sized on, whatever overload is kept.
     const clash = clashIn(form) ?? (mixed ? (furnace || !p.has(OWN.osImaxA) ? ["mo", written] : [written, "cb"]) : null);
     if (clash) return strict ? null : { ...DEFAULTS, fault: { keys: clash, clash: true, form: INITIAL_FORM } };
     if (listed[0] === "clash") return { ...DEFAULTS, fault: { keys: unread, clash: true, form: INITIAL_FORM } };
+    // It says what linear goes back to, never what the steps are: one that does not go with them is left out.
+    if (!linearFits(form)) {
+      if (strict) return null;
+      form = { ...form, linearFrom: undefined };
+      unread.push("lf");
+    }
     if (strict && form.input.octcContact && form.input.dutyKind !== "octc") return null;
     let line = (p.get(LINE_KEY) ?? "").trim();
     if (line.length > MAX_LINE) line = "";

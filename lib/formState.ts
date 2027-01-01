@@ -572,6 +572,14 @@ function withRange(f: FormState, r: RangeFields): FormState {
   };
 }
 
+/** `linearFrom` belongs to this form: its on-load range is linear and still that ±N. */
+export function linearFits(f: FormState): boolean {
+  const from = f.linearFrom;
+  if (!from) return true;
+  const r = isOctc(f) ? f.oltcRange : f.input.regulation === "linear" ? f.tapRange : null;
+  return !f.pm && r?.plus === from.steps && r.minus === from.steps && r.positions === 2 * from.steps + 1;
+}
+
 /** OCTC contact: plus + minus + 1 positions, no mid (as the CLI --octc). */
 function octcGeometry(plus: number, minus: number): Geometry {
   const positions = plus + minus + 1;
@@ -688,9 +696,8 @@ function rangeToOltc(f: FormState, reg: Regulation, positions?: number): RangeFi
       pitch: defaultPitch(positions, "linear") as Pitch,
     };
   }
-  const r: Regulation = pmStepOptionsFor(reg).includes(n) ? reg : "reversing";
-  const mid = ([1, 3] as const).find((m) => hasMid(n, m, r) && geometryForPm(n, r, m).positions === positions);
-  return { pm: String(n), tapPlus: n, tapMinus: n, tapRange: null, regulation: r, ...geometryForPm(n, r, mid) };
+  const mid = ([1, 3] as const).find((m) => hasMid(n, m, reg) && geometryForPm(n, reg, m).positions === positions);
+  return { pm: String(n), tapPlus: n, tapMinus: n, tapRange: null, regulation: reg, ...geometryForPm(n, reg, mid) };
 }
 
 const lineStep = (s: LineSettings): number => (s.stepPct != null && s.stepPct > 0 ? s.stepPct : 1.25);
@@ -875,6 +882,7 @@ export function toOltc(from: FormState): FormState {
   const next = back.input.regulation === "linear" || reg === "linear" ? pickRegulation(back, reg) : back;
   return swapDutyPicks(from, {
     ...next,
+    oltcRegulation: f.oltcRegulation,
     octcRange: from.tapRange ? { ...from.tapRange, stepPercent: from.stepPercentPct > 0 ? from.stepPercentPct / 100 : null } : null,
   });
 }
@@ -950,9 +958,11 @@ export function pickPm(f: FormState, raw: string): FormState {
  *   the first figures or not: it stays as it is, +8/−6 as +8/−6.
  * No way through here ever makes the steps fewer.
  */
-export function pickRegulation(f: FormState, reg: Regulation): FormState {
+export function pickRegulation(from: FormState, reg: Regulation): FormState {
   // The one in force picked again changes nothing (a read ±2 went up to ±4).
-  if (isOctc(f) || (f.pm && reg === f.input.regulation)) return f;
+  if (isOctc(from) || (from.pm && reg === from.input.regulation)) return from;
+  // Picked while dry, it takes the place of the one dry was to put back (±4 by hand went to ±8 with it).
+  const f = from.input.mounting === "dry_type" && reg !== from.input.regulation ? { ...from, oltcRegulation: reg } : from;
   const live = !f.pm && f.tapRange ? f.tapRange : null;
   const was = f.input.regulation;
   if (reg === "linear") {
@@ -975,8 +985,8 @@ export function pickRegulation(f: FormState, reg: Regulation): FormState {
       pitch: defaultPitch(positions, "linear") as Pitch,
     });
   }
-  const from = was === "linear" ? f.linearFrom : undefined;
-  const preset = from && live?.plus === from.steps && live.minus === from.steps ? from : null;
+  const laid = was === "linear" ? f.linearFrom : undefined;
+  const preset = laid && live?.plus === laid.steps && live.minus === laid.steps ? laid : null;
   // Any other live range, even or uneven, keeps its steps on the Fig. 3-3 row (as commitRange).
   if (live && !preset) {
     const g = geometryForRange(live.plus, live.minus, reg);

@@ -145,6 +145,24 @@ describe("linear and back, with 无载 and dry in between", () => {
     }
     expect(range(toOltc(setMounting(pickOctc(setMounting(linear(twelve), "dry_type")), "in_tank")))).toEqual(["", 12, 12, "linear"]);
   });
+  it("dry: 调压方式 picked there is the user's, also linear, and nothing from before dry undoes it", () => {
+    const picked = linear(pickPm(reg(setMounting(reg(W, "coarse_fine"), "dry_type"), "reversing"), "4"));
+    const leave = (f: FormState) => setMounting(f, "in_tank");
+    for (const f of [leave(picked), leave(reload(picked)), leave(toOltc(pickOctc(picked))), toOltc(leave(reload(pickOctc(picked))))]) {
+      expect(range(f)).toEqual(["", 4, 4, "linear"]);
+      expect(formSelectInput(f)).toMatchObject({ input: { throughCurrentA: expect.closeTo(138.12, 1) } });
+      expect(range(reg(f, "reversing"))).toEqual(["4", 4, 4, "reversing"]);
+    }
+    const g = pickPm(reg(setMounting(W, "dry_type"), "coarse_fine"), "12");
+    for (const f of [leave(g), leave(toOltc(pickOctc(g))), toOltc(leave(pickOctc(g)))]) expect(range(f)).toEqual(["12", 12, 12, "coarse_fine"]);
+  });
+  it("±20, outside the list, keeps its 调压方式 over 无载", () => {
+    const g = reg(readLine(W, "40 MVA 110±20x0.625%/11 kV YNd11"), "coarse_fine");
+    for (const f of [toOltc(pickOctc(g)), toOltc(reload(pickOctc(g)))]) {
+      expect(range(f)).toEqual(["20", 20, 20, "coarse_fine"]);
+      expect(f.input.positions).toBe(g.input.positions);
+    }
+  });
   it("dry picked off circuit: linear on load, and the ±N with 正反调", () => {
     const on = toOltc(setMounting(pickOctc(twelve), "dry_type"));
     expect(range(on)).toEqual(["", 12, 12, "linear"]);
@@ -161,6 +179,20 @@ describe("a reload in between", () => {
       expect(decodePanelForm(encodeForm(lin))!.form).toEqual(lin);
       expect(reg(reload(lin), f.input.regulation).input).toEqual(f.input);
     }
+  });
+  it("what linear goes back to does not count where the on-load steps say otherwise", () => {
+    const one = pickOctc(applyMid(W, "1"));
+    for (const f of [one, W, pickOctc(custom(8, 8)), pickOctc(linear(pickPm(W, "12"))), linear(custom(8, 6)), reg(W, "coarse_fine")]) {
+      const p = new URLSearchParams(encodeForm(f));
+      p.set("lf", "8W3");
+      expect(decodePanelForm(String(p)), String(p)).toBeNull();
+      const d = decodeForm(String(p));
+      expect(d.form).toEqual({ ...f, linearFrom: undefined });
+      expect(d.fault?.keys).toEqual(["lf"]);
+    }
+    expect(toOltc(reload(one)).input).toMatchObject({ midPositions: 1, positions: 17 });
+    // Nor does it hide currents that contradict each other.
+    for (const lf of ["8W3", "x"]) expect(decodeForm(`mva=40&fu=1&mo=600&oi=300&ov=1&lf=${lf}`).fault?.clash).toBe(true);
   });
   it("a link that says something else than its steps changes nothing", () => {
     const f = decodeForm(`${encodeForm(setTapSide(linear(W), "plus", 10))}`).form;
