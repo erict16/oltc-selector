@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.6.7 (2027-01-01)
+## 3.6.6 (2027-01-01)
 
 - **Furnace, short circuit.** With the impedance and the maximum overload current both given (`os_imax`), the fault was worked out from the overload. 40 MVA, 110 kV, 6 %, 583.2 A overload: 9.72 kA and an SHZV 1000 A; it is 3.89 kA, from the 233.3 A of the lowest tap, and a CV2 600 A. The test for a network fault level, 30 times the current, uses the same base, off circuit too. A winding with no minus taps has its rated current as the base, and the plugins read such a range (`+8/-0`). A stated step voltage counts in the base from the first volt: within 3 % of the default step, MVA and amps could disagree at the 30-times limit.
 - **Furnace, sizing on the rated current.** The overload did not count: the same duty was sized on 251.9 A, rated × 1.2. Now the larger of rated × k and the overload counts, never their product. On the lowest tap k still multiplies the overload, and from 1.5 a caution asks whether the overload is counted twice.

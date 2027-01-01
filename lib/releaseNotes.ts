@@ -15,7 +15,7 @@ export type Release = {
  *  commit or tag, where git has one) and a screenshot of how the page looked
  *  in that release. Screenshots in public/changelog/ default to 1600 × 1000. */
 export const RELEASE_META: Record<string, { day?: string; image?: string; size?: [number, number] }> = {
-  "3.6.7": { day: "2027-01-01" },
+  "3.6.6": { day: "2027-01-01" },
   "3.6.5": { day: "2026-12-31" },
   "3.6.4": { day: "2026-12-30" },
   "3.6.3": { day: "2026-12-30", image: "/changelog/v3.6.3.webp", size: [1280, 728] },
@@ -75,7 +75,7 @@ export const RELEASE_META: Record<string, { day?: string; image?: string; size?:
 export const RELEASES: Record<Lang, Release[]> = {
   zh: [
     {
-      version: "3.6.7",
+      version: "3.6.6",
       date: "2027-01",
       title: "电炉变的过载电流和短路电流分开计算",
       groups: [
@@ -765,7 +765,7 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   en: [
     {
-      version: "3.6.7",
+      version: "3.6.6",
       date: "2027-01",
       title: "Furnace transformers: overload and short-circuit current worked out separately",
       groups: [
@@ -1459,7 +1459,7 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   vi: [
     {
-      version: "3.6.7",
+      version: "3.6.6",
       date: "2027-01",
       title: "Máy biến áp lò: tính riêng dòng quá tải và dòng ngắn mạch",
       groups: [
@@ -2151,7 +2151,7 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   es: [
     {
-      version: "3.6.7",
+      version: "3.6.6",
       date: "2027-01",
       title: "Transformadores de horno: sobrecarga y cortocircuito se calculan por separado",
       groups: [
@@ -2845,7 +2845,7 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   tr: [
     {
-      version: "3.6.7",
+      version: "3.6.6",
       date: "2027-01",
       title: "Ocak trafoları: aşırı yük ve kısa devre akımı ayrı hesaplanıyor",
       groups: [
@@ -3537,7 +3537,7 @@ export const RELEASES: Record<Lang, Release[]> = {
   ],
   id: [
     {
-      version: "3.6.7",
+      version: "3.6.6",
       date: "2027-01",
       title: "Trafo tungku: arus beban lebih dan hubung singkat dihitung terpisah",
       groups: [

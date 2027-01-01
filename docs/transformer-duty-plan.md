@@ -1,6 +1,6 @@
 # Transformer application (变压器用途): plan
 
-Status: **P0 is built, as 3.6.7**, and accepted by Codex after six rounds of review and tests; section 4 ends with what came out differently. **P1 is not started**: it gets a pull request of its own once P0 is released. The figures in section 1 were run on 3.6.5 (`72c30c2`), before P0.
+Status: **P0 is built, as 3.6.6**, and accepted by Codex after six rounds of review and tests; section 4 ends with what came out differently. **P1 is not started**: it gets a pull request of its own once P0 is released. The figures in section 1 were run on 3.6.5 (`72c30c2`), before P0.
 
 The page gets one new row, **变压器用途** (Transformer application): 电力变 (power, the default) or 电炉变 (furnace). Picking 电炉变 brings out 最大过载电流 (maximum overload current) and, on two separate windings, the existing 短路阻抗 (impedance) row. Before that row opens, the engine has to stop mixing up two currents:
 
@@ -247,12 +247,12 @@ Both, before each release: `npm test`, `npx tsc --noEmit`, `npm run lint`, `npm 
 
 ## 7. Release
 
-- P0 changes types, so the page, the npm package and the DeepSeek Harness plugin go out as one version: the next patch after the one in review (#201), rebased on it. P1 is a version of its own.
+- P0 changes types, so the page, the npm package and the DeepSeek Harness plugin go out as one version, 3.6.6. #201 was opened under the same number: if it is merged later, it takes another one. P1 is a version of its own.
 - Notes go into `lib/releaseNotes.ts` in six languages with equal counts, and into `CHANGELOG.md`, in the same commit as the change: a short lead for each line, like things in one line, eight at most. The field is written 变压器用途 with a few words on what it is, and no flag names. The Chinese title and lines are approved before any tag.
 - The version moves in every place at once: `package.json`, the lock file, `lib/appVersion.ts`, the three plugin manifests, `RELEASE_META`.
 - `npm run gen:activity`, then the merge, then the tag. `PLUGIN_SINCE` moves only if a file under `plugins/oltc-selector` changes.
 
-The P0 lines are in `lib/releaseNotes.ts` under 3.6.7, for approval before the tag. Draft line, P1: 「变压器用途：可选择电力变或电炉变，选择电炉变后可填写最大过载电流和短路阻抗。」
+The P0 lines are in `lib/releaseNotes.ts` under 3.6.6, for approval before the tag. Draft line, P1: 「变压器用途：可选择电力变或电炉变，选择电炉变后可填写最大过载电流和短路阻抗。」
 
 ## 8. Questions for factory engineering
 
