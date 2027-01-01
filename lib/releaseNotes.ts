@@ -773,16 +773,16 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Furnace and rectifier as transformer applications; overload and short circuit worked out separately; regulation placed before the steps",
       groups: [
         { kind: "new", items: [
-          "Transformer application — power, furnace or rectifier. The last two take a maximum overload current, which sizes the switch, and an impedance; a missing value is named.",
+          "Transformer application — power, furnace or rectifier. The last two are sized on the overload; missing data is named, and the factory confirms.",
         ] },
         { kind: "imp", items: [
-          "Regulation — now stands before the steps, as the wiring does off circuit, with the mid position after them, so you see how to regulate before you fill in the steps.",
-          "Parameter names — the withstand across the tap winding says so and is not mistaken for the one to earth; uneven plus and minus steps are now “Custom steps”.",
+          "Regulation — now stands before the steps, as the wiring does off circuit, and the mid position after them, so the way of regulating comes first.",
+          "Parameter names — the withstand across the tap winding says so, apart from the one to earth; uneven plus and minus steps are now “Custom steps”.",
         ] },
         { kind: "fix", items: [
-          "Earlier choices — after a look at another regulation, off-circuit, auto or single-phase, the ±N, mid position, tap position and switch phases are kept as they were.",
-          "Short-circuit check — with a furnace overload, or reduced load at the lowest tap, the fault uses the calculated lowest-tap current, so the switch is not oversized.",
-          "Maximum current — sizing on the rated current now also covers the order’s largest current and the overload of a furnace or rectifier, so the switch is not too small.",
+          "Earlier choices — after a look at another regulation, off-circuit, auto or single-phase, the ±N, mid position, tap position and phases are kept.",
+          "Short-circuit check — with a furnace overload or reduced load at the lowest tap, the fault uses the calculated lowest-tap current, not the overload.",
+          "Maximum current — sizing on the rated current also covers the order’s largest current and the overload of a furnace or rectifier.",
         ] },
       ],
     },
@@ -1470,16 +1470,16 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Ứng dụng máy biến áp có thêm lò điện và chỉnh lưu; quá tải và ngắn mạch tính riêng; kiểu điều áp đặt trước số nấc",
       groups: [
         { kind: "new", items: [
-          "Ứng dụng máy biến áp — điện lực, lò điện hoặc chỉnh lưu. Hai loại sau nhận dòng quá tải lớn nhất để chọn bộ điều áp và điện áp ngắn mạch; thiếu gì sẽ nêu rõ.",
+          "Ứng dụng máy biến áp — điện lực, lò điện hoặc chỉnh lưu. Hai loại sau chọn theo dòng quá tải; thiếu gì sẽ nêu rõ và kiểu cần nhà máy xác nhận.",
         ] },
         { kind: "imp", items: [
           "Kiểu điều áp — nay đứng trước số nấc, như sơ đồ đấu của loại không điện, vị trí giữa ở sau, nên thấy cách điều áp trước khi nhập số nấc.",
-          "Tên thông số — độ bền của cuộn điều chỉnh ghi rõ là giữa hai đầu, không nhầm với cách điện đất; nấc cộng và trừ khác nhau thì chọn “Số nấc tùy chỉnh”.",
+          "Tên thông số — độ bền cuộn điều chỉnh ghi rõ là giữa hai đầu, không nhầm với cách điện đất; nấc cộng và trừ khác nhau thì chọn “Số nấc tùy chỉnh”.",
         ] },
         { kind: "fix", items: [
           "Lựa chọn trước đó — thử điều áp khác, không điện, tự ngẫu hay một pha rồi đổi lại, ±N, vị trí giữa, vị trí bộ điều áp và số pha vẫn được giữ.",
-          "Kiểm tra ngắn mạch — khi lò điện có dòng quá tải, hoặc giảm tải ở nấc thấp nhất, ngắn mạch theo dòng nấc thấp nhất tính được, nên không chọn bộ quá lớn.",
-          "Dòng lớn nhất — chọn theo dòng định mức nay không thấp hơn dòng lớn nhất của đơn hàng hay dòng quá tải của lò điện và chỉnh lưu, nên bộ điều áp không bị nhỏ.",
+          "Kiểm tra ngắn mạch — khi lò điện có dòng quá tải hoặc giảm tải ở nấc thấp nhất, ngắn mạch tính theo dòng nấc thấp nhất, không theo dòng quá tải.",
+          "Dòng lớn nhất — chọn theo dòng định mức nay cũng tính dòng lớn nhất của đơn hàng và dòng quá tải của lò điện hoặc chỉnh lưu.",
         ] },
       ],
     },
@@ -2165,16 +2165,16 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Horno y rectificador como aplicación del transformador; sobrecarga y cortocircuito por separado; la regulación va antes de los escalones",
       groups: [
         { kind: "new", items: [
-          "Aplicación del transformador — potencia, horno o rectificador. Los dos últimos admiten sobrecarga máxima, que fija el cambiador, e impedancia; se nombra lo que falte.",
+          "Aplicación del transformador — potencia, horno o rectificador. Estos dos se eligen por la sobrecarga; se nombra lo que falte y la fábrica confirma.",
         ] },
         { kind: "imp", items: [
-          "Tipo de regulación — ahora va antes de los escalones, como el esquema sin tensión, y la posición media después: se ve cómo se regula antes de indicar los escalones.",
-          "Nombres de los datos — la tensión soportada del devanado dice que es entre extremos y no se confunde con la de tierra; si + y − difieren, «Escalones a medida».",
+          "Tipo de regulación — ahora va antes de los escalones, como el esquema sin tensión, y la posición media después: primero se ve cómo se regula.",
+          "Nombres de los datos — la tensión soportada del devanado indica «entre extremos», no a tierra; si + y − difieren, se elige «Escalones a medida».",
         ] },
         { kind: "fix", items: [
-          "Selección anterior — tras probar otra regulación, sin tensión, auto o monofásico, se conservan el ±N, la posición media, el lugar del cambiador y sus fases.",
-          "Verificación de cortocircuito — con sobrecarga de horno o carga reducida en la toma más baja, la falta usa la corriente calculada de esa toma, sin sobredimensionar.",
-          "Corriente máxima — al elegir por la corriente nominal también se cubren el máximo del pedido y la sobrecarga de un horno o rectificador; el cambiador no queda corto.",
+          "Selección anterior — tras probar otra regulación, sin tensión, auto o monofásico, se conservan el ±N, la posición media, el lugar y las fases.",
+          "Verificación de cortocircuito — con sobrecarga de horno o carga reducida en la toma más baja, se usa la corriente calculada de esa toma.",
+          "Corriente máxima — al elegir por la corriente nominal también cuentan el máximo del pedido y la sobrecarga de un horno o rectificador.",
         ] },
       ],
     },
@@ -2862,16 +2862,16 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Trafo uygulamasında ocak ve redresör seçenekleri; aşırı yük ve kısa devre ayrı hesaplanıyor; regülasyon kademelerden önce geliyor",
       groups: [
         { kind: "new", items: [
-          "Trafo uygulaması — güç, ocak veya redresör. Son ikisinde tipi belirleyen maksimum aşırı yük akımı ve kısa devre empedansı girilir; eksik değer adıyla bildirilir.",
+          "Trafo uygulaması — güç, ocak veya redresör. Son ikisi aşırı yük akımına göre seçilir; eksik değer adıyla bildirilir, tipi fabrika doğrular.",
         ] },
         { kind: "imp", items: [
-          "Regülasyon — artık yüksüz tiplerdeki bağlantı gibi kademelerden önce, orta konum ise sonra geliyor; kademeleri girmeden önce nasıl ayar yapıldığı görülüyor.",
-          "Parametre adları — ayar sargısının dayanımı uçlar arası diye yazılır, toprağa dayanımla karışmaz; artı ve eksi kademeler farklıysa “Özel kademe sayısı” seçilir.",
+          "Regülasyon — artık yüksüz tiplerdeki bağlantı gibi kademelerden önce, orta konum ise sonra geliyor; önce nasıl ayar yapıldığı görülüyor.",
+          "Parametre adları — ayar sargısının dayanımı uçlar arası diye yazılır, toprağa değil; artı ve eksi kademeler farklıysa “Özel kademe sayısı” seçilir.",
         ] },
         { kind: "fix", items: [
           "Önceki seçimler — başka regülasyon, yüksüz, oto veya tek faz denenip geri dönülünce ±N, orta konum, kademe yeri ve anahtar faz sayısı korunur.",
-          "Kısa devre denetimi — ocakta aşırı yük verildiğinde veya en düşük kademede yük azaltıldığında hesaplanan en düşük kademe akımı kullanılır; tip gereksiz büyümez.",
-          "En büyük akım — anma akımıyla seçim artık siparişin en büyük akımını ve ocak ya da redresörün aşırı yük akımını da karşılar; anahtar küçük kalmaz.",
+          "Kısa devre denetimi — ocak aşırı yükünde veya en düşük kademede azaltılmış yükte, hesaplanan en düşük kademe akımı kullanılır.",
+          "En büyük akım — anma akımıyla seçim artık siparişin en büyük akımını ve ocak ya da redresörün aşırı yük akımını da karşılar.",
         ] },
       ],
     },
@@ -3557,16 +3557,16 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Tungku dan penyearah sebagai aplikasi trafo; beban lebih dan hubung singkat dihitung terpisah; cara pengaturan berada sebelum langkah",
       groups: [
         { kind: "new", items: [
-          "Aplikasi trafo — daya, tungku, atau penyearah. Dua yang terakhir menerima arus beban lebih maksimum yang menentukan sakelar, dan impedansi; data yang kurang disebut.",
+          "Aplikasi trafo — daya, tungku, atau penyearah. Dua yang terakhir dipilih menurut beban lebih; data yang kurang disebut dan pabrik mengonfirmasi.",
         ] },
         { kind: "imp", items: [
-          "Cara pengaturan — kini berada sebelum langkah, seperti hubungan pada tipe tanpa beban, dan posisi tengah sesudahnya, jadi cara pengaturan terlihat lebih dulu.",
-          "Nama parameter — ketahanan belitan pengatur ditulis antar ujung, tidak tertukar dengan nilai ke tanah; bila langkah plus dan minus berbeda, pilih “Langkah kustom”.",
+          "Cara pengaturan — kini berada sebelum langkah, seperti hubungan pada tipe tanpa beban, dan posisi tengah sesudahnya.",
+          "Nama parameter — ketahanan belitan pengatur ditulis antar ujung, bukan ke tanah; bila langkah plus dan minus berbeda, pilih “Langkah kustom”.",
         ] },
         { kind: "fix", items: [
-          "Pilihan sebelumnya — setelah mencoba pengaturan lain, tanpa beban, auto, atau satu fase lalu kembali, ±N, posisi tengah, letak, dan fase sakelar tetap tersimpan.",
-          "Pemeriksaan hubung singkat — saat tungku diberi beban lebih, atau beban dikurangi di tap terendah, dipakai arus tap terendah hasil hitung; sakelar tidak berlebihan.",
-          "Arus terbesar — pemilihan dengan arus pengenal kini juga mencakup arus terbesar pesanan dan beban lebih tungku atau penyearah, jadi sakelar tidak terlalu kecil.",
+          "Pilihan sebelumnya — setelah mencoba pengaturan lain, tanpa beban, auto, atau satu fase lalu kembali, ±N, posisi tengah, letak, dan fase tetap.",
+          "Pemeriksaan hubung singkat — saat tungku diberi beban lebih atau beban dikurangi di tap terendah, dipakai arus tap terendah hasil hitung.",
+          "Arus terbesar — pemilihan dengan arus pengenal kini juga mencakup arus terbesar pesanan dan beban lebih tungku atau penyearah.",
         ] },
       ],
     },
