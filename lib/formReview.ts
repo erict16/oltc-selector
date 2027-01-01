@@ -1,5 +1,5 @@
 import { reviewDuty } from "./dutyReview";
-import { formFaultAmps, formMinusSteps, formPlusSteps, liveInput, type FormState } from "./formState";
+import { formFaultAmps, formMinusSteps, formOverload, formPlusSteps, liveInput, type FormState } from "./formState";
 import { withstandFields, type WithstandArgs } from "./insulationReview";
 import { checkInputSanity } from "./inputSanity";
 import type { DutyBasis } from "./transformer";
@@ -26,7 +26,8 @@ export function checkFormSanity(form: FormState, duty: DutyBasis) {
     mv: form.kind === "auto" ? form.mvKv : undefined,
     kv: form.kind === "two_winding" ? form.windingRatedKv : undefined,
     iu: form.currentMode === "current" ? form.input.throughCurrentA : undefined,
-    osImax: form.osImaxA > 0 ? form.osImaxA : undefined,
+    ...(form.osImaxA > 0 ? { [formOverload(form) ? "overload" : "osImax"]: form.osImaxA } : {}),
+    furnaceAmps: !!live.furnace && form.currentMode === "current" && form.currentBasis !== "rated",
     ust: form.osUstV > 0 ? form.osUstV : undefined,
     pm: form.input.plusMinusSteps,
     // The range in force: tapPlus / tapMinus keep the last typed one while a ±N is picked.

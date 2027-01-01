@@ -16,7 +16,9 @@ export type FormulaStepId =
   | "lowest_held"
   | "lowest_held_mv"
   | "lowest"
+  | "overload"
   | "duty_rated"
+  | "duty_larger"
   | "duty_lowest"
   | "step_stated"
   | "step_jm"
@@ -115,8 +117,14 @@ export function formulaSteps(
           ["I_N", "n", "\\delta"],
         );
     }
-    if (d.currentBasis === "rated") eq("duty_rated", "选型电流", "Selection current", "I", ["k\\,I_N", `${d.safetyK} \\times ${u(d.ratedA, "A")}`, u(d.dutyA, "A")], ["k", "I_N"]);
-    else if (d.safetyK !== 1) eq("duty_lowest", "选型电流", "Selection current", "I", ["k\\,I_{max}", `${d.safetyK} \\times ${u(d.maxA, "A")}`, u(d.dutyA, "A")], ["k", "I_{max}"]);
+    // A furnace's overload is its own step, never called the lowest-tap current.
+    const by = d.sizedOn.current;
+    if (d.overloadA && by === "overload") eq("overload", "最大过载电流", "Maximum overload current", "I_{ov}", [u(d.overloadA, "A")]);
+    const top = by === "overload" ? "I_{ov}" : "I_{max}";
+    if (d.currentBasis === "rated" && !d.sizedOn.withK)
+      eq("duty_larger", "选型电流（取大值）", "Selection current (the larger)", "I", [`\\max(k\\,I_N,\\ ${top})`, `\\max(${d.safetyK} \\times ${u(d.ratedA, "A")},\\ ${u(d.dutyA, "A")})`, u(d.dutyA, "A")], ["k", "I_N", top]);
+    else if (d.currentBasis === "rated") eq("duty_rated", "选型电流", "Selection current", "I", ["k\\,I_N", `${d.safetyK} \\times ${u(d.ratedA, "A")}`, u(d.dutyA, "A")], ["k", "I_N"]);
+    else if (d.safetyK !== 1) eq("duty_lowest", "选型电流", "Selection current", "I", [`k\\,${top}`, `${d.safetyK} \\times ${u(d.dutyA / d.safetyK, "A")}`, u(d.dutyA, "A")], ["k", top]);
   }
   // Off circuit nothing rates the step voltage or the step capacity.
   const octc = input.dutyKind === "octc";

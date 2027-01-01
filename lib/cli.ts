@@ -1308,7 +1308,7 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     ...statedWithstands(args),
     ...shortNeed({ shortKa: args.scKa, shortS: args.scS, shortPeakKa: args.scPeak, zkPct: args.zk }, fault),
     preferStructure: args.structure,
-    ...(isFurnace(args) ? { furnace: true } : {}),
+    ...(isFurnace(args) ? { furnace: true, overload: args.osImax ? "stated" as const : args.mva == null && args.basis !== "rated" ? "typed" as const : "missing" as const } : {}),
     ...(isEster(args) ? { ester: true } : {}),
     mdu: "none",
   };
@@ -1666,12 +1666,13 @@ function basisLineEn(d: DutyBasis): string {
           : `${d.umSystemKv} kV system Um ${d.actualUmKv} → class ${d.umKv}`;
   const ust = d.stepV == null ? "" : ` · Ust ${round1(d.stepV)} V`;
   const max = d.maxRule === "stated" ? "OS Imax" : "lowest tap";
+  const by = d.sizedOn.current === "overload" ? "the maximum overload" : max;
   const sized =
-    d.currentBasis === "rated"
+    d.sizedOn.current === "rated"
       ? `, sized on rated ×${d.safetyK} = ${round1(d.dutyA)} A`
-      : d.safetyK !== 1
-        ? `, ×${d.safetyK} = ${round1(d.dutyA)} A`
-        : "";
+      : d.sizedOn.withK && d.safetyK !== 1
+        ? `, ${d.overloadA ? `sized on ${by} ` : ""}×${d.safetyK} = ${round1(d.dutyA)} A`
+        : d.overloadA || !d.sizedOn.withK ? `, sized on ${by} = ${round1(d.dutyA)} A` : "";
   // --iu with --kv: the current is typed, only the voltage basis is derived.
   if (!(d.ratedA > 0)) return `Imax as given · ${um}`;
   if (d.common) {
@@ -1695,12 +1696,13 @@ function basisLineZh(d: DutyBasis): string {
           : `${d.umSystemKv} kV 系统 Um ${d.actualUmKv} → ${d.umKv} 级`;
   const ust = d.stepV == null ? "" : ` · Ust ${round1(d.stepV)} V`;
   const max = d.maxRule === "stated" ? "OS Imax" : "最低档";
+  const by = d.sizedOn.current === "overload" ? "最大过载" : max;
   const sized =
-    d.currentBasis === "rated"
+    d.sizedOn.current === "rated"
       ? `，选型按额定 ×${d.safetyK} = ${round1(d.dutyA)} A`
-      : d.safetyK !== 1
-        ? `，×${d.safetyK} = ${round1(d.dutyA)} A`
-        : "";
+      : d.sizedOn.withK && d.safetyK !== 1
+        ? `，${d.overloadA ? `选型按${by} ` : ""}×${d.safetyK} = ${round1(d.dutyA)} A`
+        : d.overloadA || !d.sizedOn.withK ? `，选型按${by} = ${round1(d.dutyA)} A` : "";
   if (!(d.ratedA > 0)) return `Imax 按给定值 · ${um}`;
   if (d.common) {
     const c = d.common;
@@ -1853,6 +1855,8 @@ const WINDING_OF_UM: Record<number, number> = { 252: 220, 300: 275, 363: 330 };
 
 /** An arc furnace: its largest current is well above the rated one, and the step voltage counts at 80 %. */
 export const isFurnace = (args: CliArgs): boolean => !!args.furnace || !!args.line?.specialDuty?.includes("furnace");
+/** The order's largest tap current. On a furnace the same flag is its overload, which no tap table holds. */
+export const orderMaxA = (args: CliArgs): number | undefined => (isFurnace(args) ? undefined : args.osImax);
 /** Filled with natural or synthetic ester. */
 export const isEster = (args: CliArgs): boolean => !!args.ester || !!args.line?.specialDuty?.includes("ester");
 
@@ -1862,8 +1866,8 @@ function selectUnlessHeld(input: SelectInput, args?: CliArgs): SelectOutput & { 
   if (why) return { ok: false, held: true, results: [], errorsEn: [why.en], errorsZh: [why.zh] };
   if (args && !args.octc && args.mva && (args.osImax || args.ust)) {
     const base = cliDuty({ ...args, osImax: undefined, ust: undefined });
-    if (base?.ok && conflictingDuty(base, args.osImax, args.ust, args.given.has("stepPct"), args.kind === "auto", isFurnace(args))) {
-      const note = conflictNote(base, args.osImax, args.ust);
+    if (base?.ok && conflictingDuty(base, orderMaxA(args), args.ust, args.given.has("stepPct"), args.kind === "auto")) {
+      const note = conflictNote(base, orderMaxA(args), args.ust);
       return { ok: false, held: true, results: [], errorsEn: [note.en], errorsZh: [note.zh] };
     }
   }
@@ -1992,7 +1996,9 @@ function cliDataWarnings(args: CliArgs): string[] {
     mv: own(args.mv, "--mv"),
     kv: own(args.kv, "--kv"),
     iu: args.iu,
-    osImax: args.osImax,
+    osImax: orderMaxA(args),
+    overload: isFurnace(args) ? args.osImax : undefined,
+    furnaceAmps: isFurnace(args) && args.mva == null && args.basis !== "rated",
     ust: own(args.ust, "--ust"),
     pm: own(args.pm, "--pm"),
     plus: own(args.range?.plus, "--range"),
@@ -2091,6 +2097,8 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
             ratedA: d.ratedA > 0 ? round1(d.ratedA) : null,
             maxA: d.maxA > 0 ? round1(d.maxA) : null,
             maxRule: d.maxRule,
+            ...(d.overloadA ? { overloadA: round1(d.overloadA) } : {}),
+            sizedOn: d.sizedOn.current,
             currentBasis: d.currentBasis,
             safetyK: d.safetyK,
             dutyA: d.dutyA > 0 ? round1(d.dutyA) : null,

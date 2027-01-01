@@ -86,7 +86,7 @@ function capacityBasisA(f: FormState): number | null {
   try {
     const d = deriveDuty(formSpec(f));
     if (!d.ok) return null;
-    const a = d.currentBasis === "rated" ? d.ratedA : d.maxA;
+    const a = d.currentBasis === "rated" ? d.ratedA : d.overloadA ?? d.maxA;
     return Number.isFinite(a) && a > 0 ? a : null;
   } catch {
     return null;

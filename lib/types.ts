@@ -133,6 +133,11 @@ export interface SelectInput {
   };
   /** Arc-furnace transformer: the step voltage and the step capacity count at 80 % (stepShare). */
   furnace?: boolean;
+  /**
+   * What is known of a furnace's maximum overload current: given as such, a
+   * typed current that should be it, or nothing (also when left out here).
+   */
+  overload?: "stated" | "typed" | "missing";
   /** Filled with natural or synthetic ester: vacuum types only on load. */
   ester?: boolean;
   switchesPerDay?: number;

@@ -109,7 +109,7 @@ export interface FormState {
   autoRegLine: RegulatedSide;
   earthUm: number;
   osImaxA: number;
-  /** The stated current is a known overload (furnace), not a contradiction. */
+  /** The stated current is a furnace's overload, not the order's largest tap current. Without a furnace it says nothing. */
   osOverload?: boolean;
   osUstV: number;
   /** Short-circuit impedance on the nameplate, %; 0 when not given. */
@@ -358,7 +358,7 @@ export function formSelectInput(f: FormState): FormSizing {
   // different winding arrangement: hold the type until it is checked.
   if (d.ok && !isOctc(f) && (spec.statedMaxA || spec.statedStepV)) {
     const base = deriveDuty({ ...spec, statedMaxA: undefined, statedStepV: undefined });
-    if (conflictingDuty(base, spec.statedMaxA, spec.statedStepV, spec.stepFractionStated, f.kind === "auto", formOverload(f)) && base.ok) {
+    if (conflictingDuty(base, spec.statedMaxA, spec.statedStepV, spec.stepFractionStated, f.kind === "auto") && base.ok) {
       const note = conflictNote(base, spec.statedMaxA, spec.statedStepV);
       return {
         ok: false,
@@ -385,6 +385,7 @@ export function formSelectInput(f: FormState): FormSizing {
     // and 填耐压值 (2026-12-11 had dropped the hand pick, #109). A grade below
     // the Um default is kept with a caution, as the CLI's --grade.
     connection: d.connection,
+    ...(input.furnace ? { overload: d.overloadA ? "stated" as const : f.currentMode === "current" && f.currentBasis !== "rated" ? "typed" as const : "missing" as const } : {}),
     transformerKind: f.kind,
     combinedOnly: d.combinedOnly,
     ...(f.kind !== "auto" || f.tapPoint === "neutral" ? { tapWindingKv: d.umSystemKv } : {}),
