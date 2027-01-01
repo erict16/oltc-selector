@@ -58,7 +58,7 @@ export const SELECT_SHAPE = {
   mva: num("Transformer capacity (MVA). With kv: Imax from the rated current at the lowest tap.").optional(),
   kv: num("Rated voltage of the tapped winding (kV). Also pass it beside iu when the OS gives it: 330 kV and up raises the selector grade.").optional(),
   iu: num("Typed current (A): the lowest-tap current, or the rated current with basis rated; k multiplies it. Use instead of mva.").optional(),
-  os_imax: num("Capacity path: the Imax the OS or maker states at the lowest tap (A).").optional(),
+  os_imax: num("Capacity path: the Imax the OS or maker states at the lowest tap (A). On a furnace: its maximum overload current; the short circuit is then still worked out without it.").optional(),
   sc_ka: num("Short-circuit current THROUGH the tap changer (rms kA): what the transformer lets through, In / Zk at the same tap. Never the network or busbar fault level (31.5, 40, 50, 63 kA): with only that, leave it out and ask for the impedance.").optional(),
   sc_s: num("Duration of sc_ka (s). Default 3.").optional(),
   sc_peak: num("Peak of the same current through the tap changer (kA).").optional(),
@@ -96,7 +96,7 @@ export const SELECT_SHAPE = {
       "Phases to cover (II: two-phase, e.g. V/v traction). One three-phase transformer is III, also when three single-phase switches cover it (3x…). Single-phase transformers, also three in a bank, take one single-phase switch each: leave this out and write \"single-phase\" in line with the line-to-line kV, e.g. \"75MVA 230/√3±8x1.25%/13.8kV single-phase\".",
     ).optional(),
   tertiary_loaded: z.boolean().describe("Set true for a loaded tertiary on a neutral-end autotransformer. Supply maker worst-tap current as os_imax.").optional(),
-  furnace: z.boolean().describe("Set true for an arc or ladle furnace transformer (电炉变), also when the line names it: step voltage and step capacity are then held to 80 % of the rating. The current given must be the real overload current.").optional(),
+  furnace: z.boolean().describe("Set true for an arc or ladle furnace transformer (电炉变), also when the line names it: step voltage and step capacity are then held to 80 % of the rating. Give the capacity and the maximum overload current as os_imax; an iu must be the real overload current.").optional(),
   ester: z.boolean().describe("Set true for a transformer filled with natural or synthetic ester (酯类油, FR3, Midel), also when the line names it: only vacuum types then come up on load.").optional(),
   octc: z.boolean().describe("Off-circuit (de-energized) tap changer instead of on-load.").optional(),
   structure: z
