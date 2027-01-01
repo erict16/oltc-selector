@@ -87,3 +87,15 @@ it("the order's maximum still counts after the capacity is turned into a rated c
   // A figure typed in its place is another transformer's.
   expect(at({ ...f, input: { ...f.input, throughCurrentA: 200 } }).input.throughCurrentA).toBeCloseTo(240, 6);
 });
+
+it("the order's maximum and the calculated current keep their own symbols on rated amps too", () => {
+  for (const k of ["k=1&ko=1", "k=1.2"]) for (const pm of ["", "&pm=10&ps=23&pms=10&pt=12"]) for (const entry of ["capacity", "rated"] as const) {
+    const r = formSelectInput(pickRatingEntry(decodeForm(`mva=40&oi=215&cb=rated&zk=6&${k}${pm}`).form, entry));
+    if (!r.ok) throw new Error("held");
+    const steps = formulaSteps(r.duty, r.input, null);
+    const of = (s: string) => steps.filter((x) => x.lhs === s).length;
+    expect(of("I_{max}"), `${k} ${pm} ${entry}`).toBeLessThanOrEqual(1);
+    expect(of("I_{cal}")).toBe(1);
+    expect(steps.find((x) => x.id === "short")!.syms).toContain("I_{cal}");
+  }
+});
