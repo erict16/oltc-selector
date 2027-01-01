@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { selectOltc } from "./engine";
-import { checkFormSanity } from "./formReview";
+import { checkFormSanity, reviewFormModel } from "./formReview";
 import { decodeForm } from "./formUrl";
 import { INITIAL_FORM, formSelectInput, type FormState } from "./formState";
 import { explainType, readSelectorPanel, runSelect, type SelectArgs } from "./mcp";
@@ -129,7 +129,7 @@ describe("furnace: the overload sizes the switch", () => {
   it("says nothing up to 2.5 times, asks above, and stops trusting it above 5", () => {
     const said = (os_imax: number) => { const o = run({ ...F, os_imax }); return [...o.cautions].join(); };
     expect(said(OV)).not.toMatch(/倍，|有没有填错/);
-    expect(said(620)).toMatch(/最大过载电流 620\.0 A 是最负分接电流 233\.3 A 的 2\.7 倍/);
+    expect(said(620)).toMatch(/最大过载电流 620\.0 A 是最负分接电流 233\.3 A 的 2\.66 倍/);
     expect(run({ ...F, os_imax: 620 }).ok).toBe(true);
     const wild = checkFormSanity(form("mva=40&fu=1&oi=5832&ov=1"), sized("mva=40&fu=1&oi=5832&ov=1").duty);
     expect(wild.map((w) => w.code)).toEqual(["overload_magnitude"]);
@@ -232,13 +232,8 @@ describe("furnace: what the page shows", () => {
     expect(steps(`${BASE}&oi=${OV}&cb=rated&k=3`)).toContain("duty_rated");
     expect(sized(`${BASE}&oi=${OV}&cb=rated&k=3`).duty.sizedOn).toEqual({ current: "rated", withK: true });
   });
-  it("keeps the overload when the entry goes from MVA to amps", () => {
-    const f = pickRatingEntry(form(`${BASE}&oi=${OV}`), "lowest_tap");
-    expect([f.currentMode, f.input.throughCurrentA]).toEqual(["current", OV]);
-    const back = pickRatingEntry(f, "capacity");
-    expect([back.currentMode, back.transformerMva, back.osImaxA]).toEqual(["capacity", 40, OV]);
-    // A rated current is the one asked for: it has no overload in it, and the result says so.
-    const r = pickRatingEntry(form(`${BASE}&oi=${OV}`), "rated");
+  it("a typed rated current with no overload asks for it", () => {
+    const r = pickRatingEntry(form(BASE), "rated");
     expect(r.input.throughCurrentA).toBeCloseTo(209.9, 1);
     expect(selectionFor(r, "zh").checkPrompt).toBe("需要更多工况参数");
   });
@@ -260,4 +255,78 @@ it("every furnace line reads in the other languages", () => {
     expect(y, `${lang}: ${x}`).not.toBe(x);
     expect(y).not.toMatch(/undefined|furnace|overload/i);
   }
+});
+
+describe("furnace: from the acceptance review", () => {
+  it("a stated step voltage sets the fault base even within 3 %, as the percent it stands for would", () => {
+    // 800 V × √3 / 110 kV = 1.2597 %: 233.47 A, 30 times 7.004 kA, so 7 kA is the maker's and counts.
+    const { step_pct: _, ...noStep } = F;
+    const a: SelectArgs = { ...noStep, os_imax: 300, ust: 800, sc_ka: 7, zk: 6 };
+    const o = run(a), same = run({ ...a, step_pct: (800 * Math.sqrt(3)) / 1100 });
+    expect([kA(o), o.modelExport]).toEqual([7, "CV2III-600Y/72.5-10193W"]);
+    expect([kA(same), same.modelExport]).toEqual([7, o.modelExport]);
+  });
+  it("an overload never stands in for the maker's current of a loaded tertiary, nor for the tap table", () => {
+    const A: SelectArgs = { kind: "auto", mva: 120, hv: 220, mv: 110, tap: "neutral", regulates: "hv", pm: 8, step_pct: 1.25, furnace: true, tertiary_loaded: true };
+    for (const os_imax of [200, 700]) {
+      const o = run({ ...A, os_imax });
+      expect([o.ok, o.status, o.modelExport]).toEqual([false, "unresolved", null]);
+      expect(o.errors.join()).toMatch(/过载电流不能代替/);
+      expect((explainType("SHZVIII-1000Y/72.5B-10193W", "zh", { ...A, os_imax }).review as { status: string }).status).toBe("unresolved");
+    }
+    expect(run({ ...A, furnace: undefined, os_imax: 400 }).ok).toBe(true);
+    const J = "mva=100&kd=auto&tap=auto_junction&hv=220&mv=110&tp=8&tm=8&ss=1&fu=1&oi=700&ov=1";
+    const taps = (h: string) => { const s = sized(h); return JSON.stringify(reviewFormModel(form(h), s.input, s.duty, s.model!, "zh")!.pending); };
+    expect(taps(`${J}&ou=1588`)).toContain("分接表");
+  });
+  it("a known overload survives the change from MVA to amps, and stays out of the short circuit", () => {
+    const f = form("mva=40&kv=110&tp=8&tm=8&ss=1&fu=1&oi=583.2&zk=6&ska=16");
+    for (const [entry, amps] of [["lowest_tap", 233.3], ["rated", 209.9]] as const) {
+      const g = pickRatingEntry(f, entry), r = sizedForm(g);
+      expect(g.input.throughCurrentA).toBeCloseTo(amps, 1);
+      expect(r.input.throughCurrentA).toBeCloseTo(OV, 1);
+      expect(r.input.shortKa).toBeCloseTo(3.888, 2);
+      expect([r.model, r.input.overload, r.duty.sizedOn.current]).toEqual(["CV2III-600Y/72.5-10193W", "stated", "overload"]);
+      const back = pickRatingEntry(g, "capacity");
+      expect([back.transformerMva, back.osImaxA]).toEqual([40, OV]);
+    }
+    // Another current typed beside it: the larger sizes the switch, and the capacity can be worked back.
+    const typed = { ...pickRatingEntry(f, "lowest_tap") };
+    const more = { ...typed, input: { ...typed.input, throughCurrentA: 700 } };
+    expect(sizedForm(more).input.throughCurrentA).toBe(700);
+    expect(pickRatingEntry(more, "capacity").transformerMva).toBeCloseTo(120.03, 1);
+    expect(checkFormSanity(more, sizedForm(more).duty).map((w) => w.code)).not.toContain("fault_on_typed_current");
+    expect(selectionFor(more, "zh").cautions.join()).toMatch(/低于.*最负分接电流.*700/);
+  });
+  it("a range with no minus taps goes through the plugin too", () => {
+    const a: SelectArgs = { iu: 200, basis: "rated", kv: 110, range: "+8/-0", furnace: true, zk: 5 };
+    expect(kA(run(a))).toBeCloseTo(4, 6);
+    expect(kA(run({ ...a, ust: 794 }))).toBeCloseTo(4, 6);
+    expect(run({ ...a, range: "+0/-0" }).ok).toBe(false);
+  });
+  it("the assumptions say what the rated basis is weighed against", () => {
+    const said = (a: SelectArgs) => JSON.stringify(runSelect(a).assumptions);
+    expect(said({ ...F, os_imax: OV, basis: "rated" })).toMatch(/额定电流 ×k 和最大过载电流中取大/);
+    expect(said({ ...T, mva: 55, os_imax: 365, basis: "rated" })).toMatch(/额定电流 ×k 和订货表最大电流中取大/);
+    expect(said({ ...T, basis: "rated" })).toMatch(/选型电流按额定/);
+  });
+  it("the factor is not said to multiply an overload that was replaced", () => {
+    expect(run({ ...F, os_imax: 215, k: 1.5 }).cautions.join()).not.toMatch(/算了两次/);
+  });
+  it("the factory badge wins over an item still to check, which is then named below", () => {
+    const s = selectionFor(form("mva=40&kv=110&tp=8&tm=8&ss=1&fu=1&oi=583.2&ska=16"), "zh");
+    expect(s.checkPrompt).toBe("须厂家确认");
+    expect(s.cautions.join()).toMatch(/短路电流 待核/);
+  });
+  it("says so when the line makes it a furnace against furnace: false", () => {
+    const a: SelectArgs = { line: "电炉变 40MVA 110±8x1.25%/10kV YNd11", furnace: false };
+    expect(run(a).cautions.join()).toMatch(/招标行写明是电炉变，已按电炉变/);
+    expect((explainType("CV2III-350Y/72.5-10193W", "zh", a) as unknown as Out).cautions.join()).toMatch(/招标行写明是电炉变/);
+    expect(run({ line: a.line }).cautions.join()).not.toMatch(/招标行写明/);
+  });
+  it("the multiple shown is never the threshold it is above", () => {
+    expect(run({ ...F, os_imax: 589.1 }).cautions.join()).toMatch(/2\.53 倍/);
+    expect(run({ ...F, os_imax: 1200 }).dataWarnings!.join()).toMatch(/5\.15 倍/);
+    expect(run({ ...F, os_imax: 5832 }).dataWarnings!.join()).toMatch(/25 倍/);
+  });
 });

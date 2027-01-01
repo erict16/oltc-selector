@@ -160,14 +160,14 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^The maximum overload current \(([\d.]+) A\) is below the calculated (lowest|worst)-tap current; ([\d.]+) A was used instead\. Verify the overload\.$/,
+    /^The maximum overload current \(([\d.]+) A\) is below the (lowest|worst)-tap current; ([\d.]+) A was used instead\. Verify the overload\.$/,
     (m) => {
       const low = m[2] === "lowest";
       return {
-        vi: `Dòng quá tải lớn nhất ${m[1]} A thấp hơn dòng ${low ? "nấc thấp nhất" : "nấc bất lợi nhất"} tính được; đã dùng ${m[3]} A. Hãy kiểm tra.`,
-        es: `La corriente máxima de sobrecarga (${m[1]} A) es menor que la calculada en la toma ${low ? "más baja" : "más desfavorable"}; se usó ${m[3]} A. Verifíquela.`,
-        tr: `Maksimum aşırı yük akımı ${m[1]} A, hesaplanan ${low ? "en düşük" : "en elverişsiz"} kademe akımının altında; bunun yerine ${m[3]} A kullanıldı. Kontrol edin.`,
-        id: `Arus beban lebih maksimum ${m[1]} A lebih rendah dari arus hitung pada tap ${low ? "terendah" : "terburuk"}; dipakai ${m[3]} A. Mohon periksa.`,
+        vi: `Dòng quá tải lớn nhất ${m[1]} A thấp hơn dòng ${low ? "nấc thấp nhất" : "nấc bất lợi nhất"}; đã dùng ${m[3]} A. Hãy kiểm tra.`,
+        es: `La corriente máxima de sobrecarga (${m[1]} A) es menor que la de la toma ${low ? "más baja" : "más desfavorable"}; se usó ${m[3]} A. Verifíquela.`,
+        tr: `Maksimum aşırı yük akımı ${m[1]} A, ${low ? "en düşük" : "en elverişsiz"} kademe akımının altında; bunun yerine ${m[3]} A kullanıldı. Kontrol edin.`,
+        id: `Arus beban lebih maksimum ${m[1]} A lebih rendah dari arus tap ${low ? "terendah" : "terburuk"}; dipakai ${m[3]} A. Mohon periksa.`,
       };
     },
   ],
@@ -193,7 +193,7 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Possible customer data error: a maximum overload current of ([\d.]+) A is (\d+) times the calculated (\d+) A\./,
+    /^Possible customer data error: a maximum overload current of ([\d.]+) A is ([\d.]+) times the calculated (\d+) A\./,
     (m) => ({
       vi: `Dòng quá tải lớn nhất ${m[1]} A gấp ${m[2]} lần dòng tính được ${m[3]} A. Hãy kiểm tra dấu thập phân và đơn vị.`,
       es: `La corriente máxima de sobrecarga de ${m[1]} A es ${m[2]} veces la calculada de ${m[3]} A. Compruebe la coma decimal y la unidad.`,

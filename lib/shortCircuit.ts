@@ -100,7 +100,8 @@ export function faultAmps(d: DutyBasis | null, typed?: { amps: number; rated: bo
     const n = d.calc?.minusSteps ?? 0;
     return {
       amps: d.calcMaxA, lowest: d.calcMaxA,
-      ...(n ? { raised: { ratedA: d.ratedA, steps: n, fraction: (1 - d.ratedA / d.calcMaxA) / n, beside: true as const } } : {}),
+      // Within rounding it reads as the same current: no step of its own.
+      ...(n && d.calcMaxA - d.maxA >= 0.05 ? { raised: { ratedA: d.ratedA, steps: n, fraction: (1 - d.ratedA / d.calcMaxA) / n, beside: true as const } } : {}),
     };
   }
   const { amps, rated } = typed;

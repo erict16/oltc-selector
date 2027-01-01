@@ -1,6 +1,6 @@
 import { conflictingDuty } from "./transformer";
 import { similarOrders } from "./localCases";
-import { TERTIARY_NOTE, cliDuty, cliTapPoint, cliToSelectInput, orderMaxA, parseCliArgs, tertiaryNeedsCurrent, specialDutyNotes, unitMvaClash } from "./cli";
+import { cliDuty, cliTapPoint, cliToSelectInput, orderMaxA, parseCliArgs, tertiaryNeedsCurrent, tertiaryNote, specialDutyNotes, unitMvaClash } from "./cli";
 import { SERIES } from "./catalog";
 import { dutyNotes } from "./engine";
 import { lookupType, reviewDuty } from "./dutyReview";
@@ -68,7 +68,7 @@ export function reviewSelection(
       ];
     });
     const errors = [
-      ...(missingCurrent ? [en ? TERTIARY_NOTE.en : TERTIARY_NOTE.zh] : []),
+      ...(missingCurrent ? [tertiaryNote(a)[en ? "en" : "zh"]] : []),
       ...(clash ? [en ? clash.en : clash.zh] : []),
       ...(uncertain
         ? [
@@ -118,7 +118,7 @@ export function reviewSelection(
     en ? "en" : "zh",
     !!d?.umAssumed,
     !!d?.common || !!d?.junctionMv,
-    { systemFloorKv: d?.systemFloorKv, statedTapTable: a.osImax != null && a.osImax > 0 && a.ust != null && a.ust > 0 },
+    { systemFloorKv: d?.systemFloorKv, statedTapTable: (orderMaxA(a) ?? 0) > 0 && a.ust != null && a.ust > 0 },
   );
   const history = review && !a.octc
     ? similarOrders(

@@ -32,6 +32,7 @@ import {
 } from "./tapCode";
 import {
   deriveDuty,
+  weighOverload,
   type DutyBasis,
   type RegulatedSide,
   type TapPoint,
@@ -39,7 +40,7 @@ import {
   type TransformerSpec,
   type WindingConnection,
 } from "./transformer";
-import { typedDutyA } from "./safetyK";
+import { BASIS_DEFAULT_K, typedDutyA } from "./safetyK";
 import type { CurrentBasis } from "./transformer";
 import type { Regulation, SelectInput } from "./types";
 
@@ -404,6 +405,16 @@ export function formSelectInput(f: FormState): FormSizing {
   if (f.currentMode === "capacity") {
     if (!(d.dutyA > 0)) return { ok: false, msgKey: "needMva" };
     return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: d.dutyA, ...short }), duty: d };
+  }
+  // A known overload stays one beside a typed current: it sizes the switch, and the short circuit stands on the typed one.
+  if (formOverload(f)) {
+    const amps = f.input.throughCurrentA;
+    const lowest = formFaultAmps(f, d).lowest ?? amps;
+    const o = weighOverload(f.osImaxA, f.currentBasis, f.safetyK > 0 ? f.safetyK : BASIS_DEFAULT_K[f.currentBasis], { rated: amps, lowest }, f.kind === "auto");
+    return {
+      ok: true, input: withOctcSeries({ ...sized, overload: "stated", throughCurrentA: o.sized.dutyA, ...short }),
+      duty: { ...d, overloadA: o.overloadA, sizedOn: o.sized.sizedOn, cautionsZh: [...d.cautionsZh, ...o.cautionsZh], cautionsEn: [...d.cautionsEn, ...o.cautionsEn] },
+    };
   }
   // A typed current is rated or lowest-tap, times the factor (#124).
   const a = typedDutyA(f.input.throughCurrentA, f.currentBasis, f.safetyK);

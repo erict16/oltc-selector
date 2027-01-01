@@ -7,6 +7,7 @@
 import { DEFAULT_WINDING_RATED_KV } from "./deriveUm";
 import {
   commitRange,
+  formOverload,
   formSpec,
   geometryForPm,
   isOctc,
@@ -81,12 +82,12 @@ export function setVoltageEntry(f: FormState, mode: FormState["voltageMode"]): F
   };
 }
 
-/** The rated or lowest-tap current the capacity gives, without the factor. */
+/** The rated or lowest-tap current the capacity gives, without the factor or a furnace's overload, which stays in its own field. */
 function capacityBasisA(f: FormState): number | null {
   try {
     const d = deriveDuty(formSpec(f));
     if (!d.ok) return null;
-    const a = d.currentBasis === "rated" ? d.ratedA : d.overloadA ?? d.maxA;
+    const a = d.currentBasis === "rated" ? d.ratedA : d.maxA;
     return Number.isFinite(a) && a > 0 ? a : null;
   } catch {
     return null;
@@ -208,7 +209,7 @@ export function pickRatingEntry(f: FormState, entry: RatingEntry): FormState {
     if (carried) return next; // Keep the original MVA despite rounding the displayed amps.
     // The basis current is proportional to MVA, before k. Let the same winding,
     // tap and single-unit rules supply the ratio. A fixed OS current has no inverse.
-    const fixed = f.currentBasis === "lowest_tap" && f.osImaxA > 0;
+    const fixed = f.currentBasis === "lowest_tap" && f.osImaxA > 0 && !formOverload(f);
     const perMva = !fixed && f.voltageMode === "winding"
       ? capacityBasisA({ ...next, transformerMva: 1 }) : null;
     const mva = perMva && f.input.throughCurrentA > 0 ? f.input.throughCurrentA / perMva : 0;

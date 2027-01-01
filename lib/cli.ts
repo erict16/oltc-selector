@@ -1426,7 +1426,7 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
   }
   // 容量路径上 k 和 step-pct 也会静默生效，必须喊出来
   if (args.mva != null) {
-    if (args.basis === "rated") items.push("选型电流按额定");
+    if (args.basis === "rated") items.push(!args.osImax ? "选型电流按额定" : isFurnace(args) ? "选型电流在额定电流 ×k 和最大过载电流中取大" : "选型电流在额定电流 ×k 和订货表最大电流中取大");
     items.push(
       args.given.has("k") ? `k=${args.k}` : args.basis === "rated" ? "k=1.2（默认）" : "k=1.0（默认）",
     );
@@ -1584,6 +1584,8 @@ const ASSUMPTION_EN: Array<[RegExp | string, string]> = [
   [/^最低档按 −(\d+)（未指定）$/, "lowest tap at −$1 (not stated)"],
   ["型号按国内", "domestic type names"],
   ["选型电流按额定", "sized on rated current"],
+  ["选型电流在额定电流 ×k 和最大过载电流中取大", "sized on the larger of rated current × k and the maximum overload current"],
+  ["选型电流在额定电流 ×k 和订货表最大电流中取大", "sized on the larger of rated current × k and the order's maximum current"],
   ["型号按出口", "export type names"],
   ["（默认，招标行未写全）", " (default; the line does not give it all)"],
   ["（默认）", " (default)"],
@@ -1820,13 +1822,18 @@ function noTypeHint(args: CliArgs | undefined, en: boolean): string | null {
  * the maker's own maximum sizes it. Every entry asks here (#174).
  */
 export function tertiaryNeedsCurrent(args: CliArgs): boolean {
-  return !!args.tertiaryLoaded && args.kind === "auto" && !!args.mva && cliTapPoint(args) === "neutral" && !(args.osImax && args.osImax > 0);
+  return !!args.tertiaryLoaded && args.kind === "auto" && !!args.mva && cliTapPoint(args) === "neutral" && !(orderMaxA(args)! > 0);
 }
 
-export const TERTIARY_NOTE = {
+const TERTIARY_NOTE = {
   zh: "第三绕组带载，请提供厂家确认的各档最大通过电流后再选型。",
   en: "The tertiary carries load. Obtain the manufacturer's maximum through-current over all taps before selecting.",
 };
+const TERTIARY_FURNACE = {
+  zh: "第三绕组带载，最大过载电流不能代替厂家确认的各档最大通过电流，请先提供后者。",
+  en: "The tertiary carries load, and the maximum overload current cannot stand in for the manufacturer's maximum through-current over all taps. Obtain that first.",
+};
+export const tertiaryNote = (args: CliArgs) => (isFurnace(args) && args.osImax ? TERTIARY_FURNACE : TERTIARY_NOTE);
 
 /**
  * A line that gives one single-phase unit's MVA beside a typed total that is
@@ -1856,7 +1863,7 @@ export const isEster = (args: CliArgs): boolean => !!args.ester || !!args.line?.
 
 /** A stated current or step voltage far off the calculated one holds the type, as on the page (#169). */
 function selectUnlessHeld(input: SelectInput, args?: CliArgs): SelectOutput & { held?: true } {
-  const why = args && (tertiaryNeedsCurrent(args) ? TERTIARY_NOTE : unitMvaClash(args));
+  const why = args && (tertiaryNeedsCurrent(args) ? tertiaryNote(args) : unitMvaClash(args));
   if (why) return { ok: false, held: true, results: [], errorsEn: [why.en], errorsZh: [why.zh] };
   if (args && !args.octc && args.mva && (args.osImax || args.ust)) {
     const base = cliDuty({ ...args, osImax: undefined, ust: undefined });
@@ -1966,9 +1973,9 @@ export function altCautions(
 
 const ka4 = (n?: number) => (n ? Number(n.toFixed(4)) : null);
 
-/** As the page's: a typed rated current rises over the range only where the step voltage was given with it. */
+/** As the page's: a typed rated current rises over the range only where the step voltage was given with it, or where there is nothing to rise over. */
 const cliFaultAmps = (args: CliArgs, duty: DutyBasis | null) =>
-  faultAmps(duty?.ok && (args.mva != null || (args.ust ?? 0) > 0) ? duty : null,
+  faultAmps(duty?.ok && (args.mva != null || (args.ust ?? 0) > 0 || args.minus === 0) ? duty : null,
     args.mva != null ? undefined : { amps: args.iu ?? 0, rated: args.basis === "rated" });
 
 /** What looks wrong in the customer's own figures: the same check the page runs, on the flags as typed. */

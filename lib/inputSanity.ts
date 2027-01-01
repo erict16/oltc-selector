@@ -1,5 +1,5 @@
 import { isNetworkLevel, type FaultAmps } from "./shortCircuit";
-import { OVERLOAD_WILD } from "./transformer";
+import { OVERLOAD_WILD, timesOver } from "./transformer";
 import { earthInsulationFor } from "./catalog";
 import type { WithstandArgs } from "./insulationReview";
 import type { Lang } from "./types";
@@ -123,8 +123,8 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
   });
   if (inp.overload && inp.calcMaxA && inp.overload > OVERLOAD_WILD * inp.calcMaxA) out.push({
     code: "overload_magnitude",
-    zh: `客户数据疑误：最大过载电流 ${inp.overload} A 是计算电流 ${Math.round(inp.calcMaxA)} A 的 ${(inp.overload / inp.calcMaxA).toFixed(0)} 倍，请核对小数点和单位。`,
-    en: `Possible customer data error: a maximum overload current of ${inp.overload} A is ${(inp.overload / inp.calcMaxA).toFixed(0)} times the calculated ${Math.round(inp.calcMaxA)} A. Check the decimal point and the unit.`,
+    zh: `客户数据疑误：最大过载电流 ${inp.overload} A 是计算电流 ${Math.round(inp.calcMaxA)} A 的 ${timesOver(inp.overload / inp.calcMaxA)} 倍，请核对小数点和单位。`,
+    en: `Possible customer data error: a maximum overload current of ${inp.overload} A is ${timesOver(inp.overload / inp.calcMaxA)} times the calculated ${Math.round(inp.calcMaxA)} A. Check the decimal point and the unit.`,
   });
 
   const amps = inp.iu ?? inp.calcRatedA;

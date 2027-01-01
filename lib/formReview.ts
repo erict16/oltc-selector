@@ -9,7 +9,7 @@ import type { Lang, SelectInput } from "./types";
 export function reviewFormModel(form: FormState, sized: SelectInput, duty: DutyBasis, model: string, lang: Lang) {
   return reviewDuty(sized, model, lang, duty.umAssumed, !!duty.common || !!duty.junctionMv, {
     systemFloorKv: duty.systemFloorKv,
-    statedTapTable: form.osImaxA > 0 && form.osUstV > 0,
+    statedTapTable: form.osImaxA > 0 && form.osUstV > 0 && !formOverload(form),
     statedInput: form.input,
   });
 }
@@ -27,7 +27,7 @@ export function checkFormSanity(form: FormState, duty: DutyBasis) {
     kv: form.kind === "two_winding" ? form.windingRatedKv : undefined,
     iu: form.currentMode === "current" ? form.input.throughCurrentA : undefined,
     ...(form.osImaxA > 0 ? { [formOverload(form) ? "overload" : "osImax"]: form.osImaxA } : {}),
-    furnaceAmps: !!live.furnace && form.currentMode === "current" && form.currentBasis !== "rated",
+    furnaceAmps: !!live.furnace && form.currentMode === "current" && form.currentBasis !== "rated" && !formOverload(form),
     ust: form.osUstV > 0 ? form.osUstV : undefined,
     pm: form.input.plusMinusSteps,
     // The range in force: tapPlus / tapMinus keep the last typed one while a ±N is picked.
@@ -38,7 +38,7 @@ export function checkFormSanity(form: FormState, duty: DutyBasis) {
     ...tests,
     octc: form.input.dutyKind === "octc",
     calcRatedA: duty.ok && Number.isFinite(duty.ratedA) ? duty.ratedA : undefined,
-    calcMaxA: duty.ok && Number.isFinite(duty.maxA) ? duty.maxA : undefined,
+    calcMaxA: duty.ok && Number.isFinite(duty.maxA) ? duty.maxA : formOverload(form) ? formFaultAmps(form, duty).lowest ?? undefined : undefined,
     calcStepV: duty.ok ? duty.stepV : undefined,
     scKa: live.shortKa,
     scPeak: live.shortPeakKa,

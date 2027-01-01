@@ -65,3 +65,10 @@ describe("reduced load at the lowest tap does not reduce the fault", () => {
     expect(r.input.throughCurrentA).toBe(215);
   });
 });
+
+it("the caution compares the order's maximum with the current its step voltage implies", () => {
+  const { step_pct: _, ...noStep } = T;
+  const said = run({ ...noStep, mva: 40, ust: 1588, os_imax: 215, zk: 6 }).cautions.join();
+  expect(said).toMatch(/1588 V 相当于每级 2\.5%/);
+  expect(said).toMatch(/215\.0 A 低于计算值 262\.4 A/);
+});
