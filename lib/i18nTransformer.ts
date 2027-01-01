@@ -407,7 +407,7 @@ const es: Dict = {
   colRating: "Nominal",
   colUse: "Uso",
   checkData: "Revise los datos del pedido",
-  needOverload: "Falta la corriente máx. de sobrecarga",
+  needOverload: "Falta la corriente de sobrecarga",
   needUst: "Falta la tensión de escalón",
   factoryConfirm: "Confirmar con la fábrica",
   maxOverload: "Corriente máx. de sobrecarga",

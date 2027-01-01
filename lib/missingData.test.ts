@@ -75,7 +75,8 @@ it("reads in six languages, each missing value in words of its own", () => {
   }
   for (const lang of LANGS) for (const [need, field] of [["needOverload", "maxOverload"], ["needUst", "ust"]] as const) {
     const plain = (k: string) => t(lang, k).toLowerCase().replace(/\.$/, "");
-    expect(plain(need), lang).toContain(plain(field));
+    // The Spanish badge leaves out "máx.": with it the badge breaks into two lines on a 320 px phone.
+    expect(plain(need), lang).toContain(plain(field).replace(lang === "es" ? "máx. " : "\0", ""));
   }
 });
 
