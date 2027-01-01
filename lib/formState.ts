@@ -618,8 +618,8 @@ export function stepsAgree(f: FormState): boolean {
   const preset = !isLinear(f) && !!f.pm;
   if (!preset && plus + minus <= 0) return !r || r.plus + r.minus <= 0;
   if (r && !preset && (r.plus !== plus || r.minus !== minus || Math.abs((r.stepPercent ?? 0) * 100 - f.stepPercentPct) > 1e-6)) return false;
-  // Off circuit without a live range the ±N waiting in `pm` is sized on: ±2 on view for ±8 (octcDefaultRange), else the same.
-  if (!preset && !r && !(octc && plus === minus && f.pm === String(plus === 2 ? 8 : plus))) return false;
+  // Off circuit without a live range the ±N waiting in `pm` is sized on: the one on view, or ±8 under ±2 (octcDefaultRange).
+  if (!preset && !r && !(octc && plus === minus && (f.pm === String(plus) || (plus === 2 && f.pm === "8")))) return false;
   const g = octc ? octcGeometry(plus, minus)
     : preset ? geometryForPm(Number(f.pm), input.regulation, input.midPositions === 1 ? 1 : 3)
     : input.regulation === "linear" ? octcGeometry(plus, minus)

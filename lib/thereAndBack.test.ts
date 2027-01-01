@@ -4,6 +4,7 @@ import {
   formSelectInput, INITIAL_FORM as W, pickApplication, pickKind, pickOctc, pickOctcSeries, pickPhases, pickPm, pickRegulation, pickSingleUnit, readLine, setMaxOverload, toOltc, type FormState,
 } from "./formState";
 import { decodeForm, decodePanelForm, encodeForm } from "./formUrl";
+import { defaultPitch } from "./tapCode";
 import type { Regulation } from "./types";
 
 // A look at another choice and back changes nothing the user picked (2027-01-01, from a random walk over the form).
@@ -173,6 +174,15 @@ describe("links", () => {
       p.set(k, v);
       expect(decodeForm(String(p)).fault?.clash, String(p)).toBe(true);
       expect(decodePanelForm(String(p)), String(p)).toBeNull();
+    }
+  });
+  it("a link of 3.6.5 off circuit with its ±N and no live range is read", () => {
+    for (const [pm, n] of [["8", 2], ["2", 2], ["1", 1], ["4", 4]] as const) {
+      const f: FormState = { ...pickOctc(W), pm, tapPlus: n, tapMinus: n, tapRange: null };
+      f.input = { ...f.input, positions: 2 * n + 1, pitch: defaultPitch(2 * n + 1, "linear") as never };
+      const d = decodeForm(encodeForm(f));
+      expect(d.fault, pm).toBeUndefined();
+      expect(formSelectInput(d.form)).toEqual(formSelectInput(f));
     }
   });
   it("dry is dry, whatever liquid a link has", () => {
