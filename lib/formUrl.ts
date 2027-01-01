@@ -329,15 +329,12 @@ const SHORTS = new Map<string, (f: FormState) => unknown>([
 ]);
 
 /**
- * The order's maximum has no row, so a current typed by hand takes its place and
- * settles a fault in it, for good: the page keeps what this returns. Turning
- * MVA to A or back types nothing and settles nothing.
+ * The order's maximum has no row, so a current the user enters takes its place
+ * and settles a fault in it, for good. For the one control that enters a current:
+ * it cannot be told from the form, where turning MVA to A puts in a figure too.
  */
-export function settleOrder(fault: LinkFault | null, form: FormState): LinkFault | null {
-  if (!fault || fault.clash || fault.long || !fault.keys.includes("oi")) return fault;
-  const a = form.input.throughCurrentA, was = fault.form;
-  const typed = form.currentMode === "current" && !form.ampsFromMva && a > 0 && !(was.currentMode === "current" && a === was.input.throughCurrentA);
-  if (!typed) return fault;
+export function settleOrder(fault: LinkFault | null, amps: number): LinkFault | null {
+  if (!fault || fault.clash || fault.long || !fault.keys.includes("oi") || !(amps > 0)) return fault;
   const keys = fault.keys.filter((k) => k !== "oi");
   return keys.length ? { ...fault, keys } : null;
 }

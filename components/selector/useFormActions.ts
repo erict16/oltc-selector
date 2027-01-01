@@ -32,6 +32,7 @@ import {
   toOltc,
   type FormState,
 } from "@/lib/formState";
+import { settleOrder, type LinkFault } from "@/lib/formUrl";
 import type { RegulatedSide, TapPoint, TransformerKind, WindingConnection } from "@/lib/transformer";
 import type { SelectInput } from "@/lib/types";
 
@@ -40,7 +41,7 @@ import type { SelectInput } from "@/lib/types";
  * pure transition from lib/formState or lib/formEdits, so no handler reads a
  * value from an older render.
  */
-export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
+export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>, setFault: Dispatch<SetStateAction<LinkFault | null>>) {
   return useMemo(() => {
     const run = (step: (f: FormState) => FormState) => setForm(step);
     return {
@@ -59,6 +60,11 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       setEarthUm: (um: number) => run((f) => setField(f, "earthUm", um)),
       patch: <K extends keyof SelectInput>(k: K, v: SelectInput[K]) =>
         run((f) => patchInput(f, k, v)),
+      /** The current, typed or picked by the user. */
+      enterCurrent: (n: number) => {
+        run((f) => patchInput(f, "throughCurrentA", n));
+        setFault((fault) => settleOrder(fault, n));
+      },
       setImpedance: (n: number) => run((f) => setImpedance(f, n)),
       setTransformerMva: (n: number) => run((f) => setField(f, "transformerMva", n)),
       setMvaCustom: (on: boolean) => run((f) => setField(f, "mvaCustom", on)),
@@ -86,7 +92,7 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       commitSafetyK: (n: number) => run((f) => commitSafetyK(f, n)),
       setCurrentBasis: (b: CurrentBasis) => run((f) => setCurrentBasis(f, b)),
     };
-  }, [setForm]);
+  }, [setForm, setFault]);
 }
 
 export type FormActions = ReturnType<typeof useFormActions>;

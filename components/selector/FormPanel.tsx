@@ -145,7 +145,7 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
               value={byCapacity ? form.transformerMva : input.throughCurrentA} options={byCapacity ? MVA : AMPS}
               set={!byCapacity || set("mva", form.transformerMva !== init.transformerMva)}
               groupedError={byCapacity ? undefined : t(lang, "groupedNumber")}
-              onValue={(n) => (byCapacity ? did("mva", () => actions.setTransformerMva(n)) : actions.patch("throughCurrentA", n))} />
+              onValue={(n) => (byCapacity ? did("mva", () => actions.setTransformerMva(n)) : actions.enterCurrent(n))} />
           </Row>
           {/* Never filled in by the program. Both rows open below the control in hand, so it does not move. */}
           {reveal(rows.overload.shown, (
