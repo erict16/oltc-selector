@@ -12,7 +12,7 @@ import { earthRequirement } from "./insulationRules";
  */
 import { DEFAULT_WINDING_RATED_KV } from "./deriveUm";
 import { conflictingDuty, conflictNote } from "./transformer";
-import { faultAmps, shortNeed } from "./shortCircuit";
+import { faultAmps, shortNeed, type FaultAmps } from "./shortCircuit";
 import {
   geometryForRange,
   lineMinusSteps,
@@ -31,6 +31,7 @@ import {
   type ParsedTapRange,
 } from "./tapCode";
 import {
+  RATED_SHORT,
   deriveDuty,
   weighOverload,
   type DutyBasis,
@@ -407,23 +408,70 @@ export function formSelectInput(f: FormState): FormSizing {
     return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: d.dutyA, ...short }), duty: d };
   }
   // A known overload stays one beside a typed current: it sizes the switch, and the short circuit stands on the typed one.
-  if (formOverload(f)) {
+  // Nothing typed yet is asked for below, never covered up by the overload.
+  if (formOverload(f) && f.input.throughCurrentA > 0) {
     const amps = f.input.throughCurrentA;
-    const lowest = formFaultAmps(f, d).lowest ?? amps;
+    // The rise over the range is a two-winding one; an autotransformer has its worst tap only from its capacity.
+    const lowest = carriedDuty(f)?.maxA ?? (f.kind === "two_winding" ? formFaultAmps(f, d).lowest : null) ?? amps;
     const o = weighOverload(f.osImaxA, f.currentBasis, f.safetyK > 0 ? f.safetyK : BASIS_DEFAULT_K[f.currentBasis], { rated: amps, lowest }, f.kind === "auto");
     return {
       ok: true, input: withOctcSeries({ ...sized, overload: "stated", throughCurrentA: o.sized.dutyA, ...short }),
-      duty: { ...d, overloadA: o.overloadA, sizedOn: o.sized.sizedOn, cautionsZh: [...d.cautionsZh, ...o.cautionsZh], cautionsEn: [...d.cautionsEn, ...o.cautionsEn] },
+      duty: {
+        ...d, typedA: amps, overloadA: o.overloadA, ...o.sized,
+        // deriveDuty has not seen the typed current: with the overload the lowest tap is covered.
+        cautionsZh: [...d.cautionsZh.filter((c) => c !== RATED_SHORT.zh), ...o.cautionsZh],
+        cautionsEn: [...d.cautionsEn.filter((c) => c !== RATED_SHORT.en), ...o.cautionsEn],
+      },
     };
   }
+  // Turned from a capacity whose order gives a larger maximum: that still counts.
+  const from = carriedDuty(f);
+  if (from && !from.sizedOn.withK) return {
+    ok: true, input: withOctcSeries({ ...sized, throughCurrentA: from.dutyA, ...short }),
+    duty: { ...d, sizedOn: from.sizedOn, cautionsZh: d.cautionsZh.filter((c) => c !== RATED_SHORT.zh), cautionsEn: d.cautionsEn.filter((c) => c !== RATED_SHORT.en) },
+  };
   // A typed current is rated or lowest-tap, times the factor (#124).
   const a = typedDutyA(f.input.throughCurrentA, f.currentBasis, f.safetyK);
   return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: a, ...short }), duty: d };
 }
 
-/** What the form's short circuit is judged on: the same current for the type and for the data check. */
-export const formFaultAmps = (f: FormState, d: DutyBasis) =>
-  faultAmps(d, f.currentMode === "capacity" ? undefined : { amps: f.input.throughCurrentA, rated: f.currentBasis === "rated" });
+const basisA = (d: DutyBasis) => (d.currentBasis === "rated" ? d.ratedA : d.maxA);
+
+/** The rated or lowest-tap current the capacity gives, without the factor or a furnace's overload, which stays in its own field. */
+export function capacityBasisA(f: FormState): number | null {
+  try {
+    const d = deriveDuty(formSpec(f));
+    const a = basisA(d);
+    return d.ok && Number.isFinite(a) && a > 0 ? a : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The capacity a typed current was turned from, while nobody has changed the figure. */
+function carriedDuty(f: FormState): DutyBasis | null {
+  if (f.currentMode === "capacity" || f.voltageMode !== "winding" || !(f.transformerMva > 0)) return null;
+  const d = deriveDuty(formSpec({ ...f, currentMode: "capacity" }));
+  return d.ok && Math.round(basisA(d) * 10) / 10 === f.input.throughCurrentA ? d : null;
+}
+
+/**
+ * What the form's short circuit is judged on: the same current for the type and
+ * for the data check. Turning MVA into amps changes no transformer, so the
+ * current it gave keeps the base of its capacity: unrounded, on the step the
+ * order's Ust implies, without the order's load limit.
+ */
+export function formFaultAmps(f: FormState, d: DutyBasis): FaultAmps {
+  if (f.currentMode === "capacity") return faultAmps(d);
+  const rated = f.currentBasis === "rated";
+  const from = carriedDuty(f);
+  if (!from) return faultAmps(d, { amps: f.input.throughCurrentA, rated });
+  const at = faultAmps(from);
+  const n = from.calc?.minusSteps ?? 0;
+  // Beside a typed rated current the working shows the rise to the lowest tap.
+  return rated && f.kind === "two_winding" && n && at.amps > from.ratedA
+    ? { amps: at.amps, lowest: at.amps, raised: { ratedA: from.ratedA, steps: n, fraction: (1 - from.ratedA / at.amps) / n } } : at;
+}
 
 /**
  * What the card says when the page sends nothing. 工况未填全 only while a value

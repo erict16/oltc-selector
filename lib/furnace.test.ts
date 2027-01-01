@@ -330,3 +330,40 @@ describe("furnace: from the acceptance review", () => {
     expect(run({ ...F, os_imax: 5832 }).dataWarnings!.join()).toMatch(/25 倍/);
   });
 });
+
+describe("furnace: from the second acceptance round", () => {
+  const all = (h: string) => (["capacity", "lowest_tap", "rated"] as const).map((e) => { const r = sizedForm(pickRatingEntry(form(h), e)); return { kA: r.input.shortKa, model: r.model, I: r.input.throughCurrentA, duty: r.duty }; });
+  it("turning MVA into amps changes no short circuit: 7 kA within 30 times 233.47 A stays the maker's", () => {
+    for (const h of ["mva=40&kv=110&tp=8&tm=8&fu=1&oi=300&ou=800&ska=7&zk=6", "mva=40&kv=110&tp=8&tm=8&ou=800&ska=7&zk=6"])
+      for (const r of all(h)) expect([r.kA, r.model]).toEqual([7, "CV2III-600Y/72.5-10193W"]);
+  });
+  it("nor does a load limit of the order come into it that way", () => {
+    for (const r of all("mva=40&kv=110&tp=8&tm=8&ss=1&oi=215&zk=6")) expect(r.kA).toBeCloseTo(3.8879, 3);
+  });
+  it("a typed current of zero is asked for, whatever the overload", () => {
+    const f = form("cm=current&a=0&fu=1&oi=300&ov=1&ska=7");
+    expect(sizedForm(f).model).toBeNull();
+    expect(selectionFor(f, "zh").primary).toBeNull();
+  });
+  it("an autotransformer keeps its own worst tap on every entry", () => {
+    const h = "mva=160&kd=auto&tap=neutral&hv=220&mv=110&tp=8&tm=8&ss=1&fu=1&oi=440&ov=1&k=1&ko=1&ska=15";
+    const [cap, ...typed] = all(h);
+    expect(cap!.duty.overloadA).toBeCloseTo(458.06, 1);
+    for (const r of typed) { expect(r.model).toBe(cap!.model); expect(r.kA).toBe(cap!.kA); expect(r.duty.overloadA).toBeCloseTo(458.06, 1); }
+    // Typed by hand: nothing gives its worst tap, and the two-winding formula does not hold.
+    const g = pickRatingEntry(form(h), "rated");
+    expect(sizedForm({ ...g, input: { ...g.input, throughCurrentA: 430 } }).duty.overloadA).toBe(440);
+  });
+  it("no voltage is needed where there are no minus taps", () => {
+    for (const range of ["+8/-0", "+1/-0"]) expect(kA(run({ iu: 200, basis: "rated", um: 72.5, range, zk: 5 }))).toBeCloseTo(4, 6);
+    expect(kA(run({ iu: 200, basis: "rated", um: 72.5, octc: true, range: "+4/-0", zk: 5 }))).toBeCloseTo(4, 6);
+  });
+  it("typed amps show the overload in the working, and no caution that it was not covered", () => {
+    const s = sized("mva=40&kv=110&tp=8&tm=8&ss=1&fu=1&oi=583.2&zk=6&cm=current&a=209.9&cb=rated&k=1");
+    expect(s.duty.cautionsZh.join()).not.toMatch(/低于最负分接时的电流/);
+    const steps = formulaSteps(s.duty, s.input, null);
+    expect(steps.map((x) => x.id)).toEqual(expect.arrayContaining(["overload", "duty_larger", "lowest", "short"]));
+    expect(steps.find((x) => x.id === "duty_larger")?.rhs?.join()).toMatch(/209\.9.*583\.2/);
+    expect(new Set(steps.map((x) => x.id)).size).toBe(steps.length);
+  });
+});

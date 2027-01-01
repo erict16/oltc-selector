@@ -183,6 +183,8 @@ export interface DutyBasis {
   calcMaxA: number;
   /** Furnace: the overload the switch is sized on, raised to the calculated current if it was below. */
   overloadA?: number;
+  /** A typed current with a furnace's overload beside it: what the working starts from. */
+  typedA?: number;
   /** full_range: I/(1−n·s) over the whole minus range. stated: OS Imax. */
   maxRule: "full_range" | "stated";
   /** The current the factor multiplies. */
@@ -300,6 +302,11 @@ function sizingCurrent(basis: CurrentBasis, k: number, a: { rated: number; lowes
   const least = a.overload ?? a.order ?? 0;
   return least > rated ? { dutyA: least, sizedOn: { current: top, withK: false } } : { dutyA: rated, sizedOn: { current: "rated", withK: true } };
 }
+
+export const RATED_SHORT = {
+  zh: "按额定电流选，低于最负分接时的电流；最负分接也要满容量运行时，请改按最负分接电流选。",
+  en: "Sized on the rated current, below the lowest-tap current; for full capacity at the lowest tap, size on that current.",
+};
 
 /** Two decimals, upwards: the multiple never reads like the threshold it is above. */
 export const timesOver = (x: number): string => String(x < 10 ? Math.ceil(x * 100 - 1e-6) / 100 : Math.round(x));
@@ -820,8 +827,8 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     ? (sized.dutyA < maxA ? maxA / ratedA : 0)
     : !auto && maxStepFraction != null ? 1 / (1 - spec.minusSteps * maxStepFraction) : 1;
   if (basis === "rated" && lowestRise > k + 1e-6) {
-    cautionsZh.push("按额定电流选，低于最负分接时的电流；最负分接也要满容量运行时，请改按最负分接电流选。");
-    cautionsEn.push("Sized on the rated current, below the lowest-tap current; for full capacity at the lowest tap, size on that current.");
+    cautionsZh.push(RATED_SHORT.zh);
+    cautionsEn.push(RATED_SHORT.en);
   }
 
     const iec = iecUmFromRatedKv(umSystemKv);

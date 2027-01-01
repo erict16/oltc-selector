@@ -6,9 +6,9 @@
  */
 import { DEFAULT_WINDING_RATED_KV } from "./deriveUm";
 import {
+  capacityBasisA,
   commitRange,
   formOverload,
-  formSpec,
   geometryForPm,
   isOctc,
   pickPm,
@@ -19,7 +19,6 @@ import { BASIS_DEFAULT_K } from "./safetyK";
 import { lookupByPositions } from "./tapCode";
 import {
   TAP_POINTS_FOR,
-  deriveDuty,
   tapAfterWinding,
   type TapPoint,
   type WindingConnection,
@@ -80,18 +79,6 @@ export function setVoltageEntry(f: FormState, mode: FormState["voltageMode"]): F
     currentMode: f.currentMode === "capacity" ? "current" : f.currentMode,
     input: { ...f.input, umKv: 0 },
   };
-}
-
-/** The rated or lowest-tap current the capacity gives, without the factor or a furnace's overload, which stays in its own field. */
-function capacityBasisA(f: FormState): number | null {
-  try {
-    const d = deriveDuty(formSpec(f));
-    if (!d.ok) return null;
-    const a = d.currentBasis === "rated" ? d.ratedA : d.maxA;
-    return Number.isFinite(a) && a > 0 ? a : null;
-  } catch {
-    return null;
-  }
 }
 
 export function setCurrentEntry(f: FormState, mode: FormState["currentMode"]): FormState {

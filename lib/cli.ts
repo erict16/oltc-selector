@@ -1975,8 +1975,8 @@ const ka4 = (n?: number) => (n ? Number(n.toFixed(4)) : null);
 
 /** As the page's: a typed rated current rises over the range only where the step voltage was given with it, or where there is nothing to rise over. */
 const cliFaultAmps = (args: CliArgs, duty: DutyBasis | null) =>
-  faultAmps(duty?.ok && (args.mva != null || (args.ust ?? 0) > 0 || args.minus === 0) ? duty : null,
-    args.mva != null ? undefined : { amps: args.iu ?? 0, rated: args.basis === "rated" });
+  faultAmps(duty?.ok && (args.mva != null || (args.ust ?? 0) > 0) ? duty : null,
+    args.mva != null ? undefined : { amps: args.iu ?? 0, rated: args.basis === "rated" && args.minus !== 0 });
 
 /** What looks wrong in the customer's own figures: the same check the page runs, on the flags as typed. */
 function cliDataWarnings(args: CliArgs): string[] {

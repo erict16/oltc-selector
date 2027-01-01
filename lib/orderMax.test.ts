@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { runSelect, type SelectArgs } from "./mcp";
+import { pickRatingEntry } from "./formEdits";
 import { formSelectInput } from "./formState";
 import { decodeForm } from "./formUrl";
 import { localizeNote } from "./noteI18n";
@@ -71,4 +72,13 @@ it("the caution compares the order's maximum with the current its step voltage i
   const said = run({ ...noStep, mva: 40, ust: 1588, os_imax: 215, zk: 6 }).cautions.join();
   expect(said).toMatch(/1588 V 相当于每级 2\.5%/);
   expect(said).toMatch(/215\.0 A 低于计算值 262\.4 A/);
+});
+
+it("the order's maximum still counts after the capacity is turned into a rated current", () => {
+  const f = pickRatingEntry(decodeForm("mva=55&kv=110&tp=8&tm=8&ss=1&oi=365&cb=rated&k=1.2").form, "rated");
+  const at = (g: typeof f) => { const r = formSelectInput(g); if (!r.ok) throw new Error("held"); return r; };
+  expect(f.input.throughCurrentA).toBeCloseTo(288.7, 1);
+  expect([at(f).input.throughCurrentA, at(f).duty.sizedOn.current]).toEqual([365, "lowest"]);
+  // A figure typed in its place is another transformer's.
+  expect(at({ ...f, input: { ...f.input, throughCurrentA: 200 } }).input.throughCurrentA).toBeCloseTo(240, 6);
 });
