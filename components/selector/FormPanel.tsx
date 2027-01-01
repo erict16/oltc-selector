@@ -172,8 +172,8 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
           </div>
           {linear ? <Row label={stepLabel}>{stepMenu}</Row> : null}
           {mids.show ? choice("mid", t(lang, "mid"), String(midNow), "3", mids.options.map((m) => ({ value: String(m), label: String(m) })), actions.applyMid) : null}
-          {/* Only when kV and step % cannot give the step voltage. */}
-          {sel.ustV == null && (sel.sized || sel.emptyKey === "needInput") ? choice("ust", t(lang, "ust"), String(input.stepVoltageV), String(init.input.stepVoltageV),
+          {/* Only when kV and step % cannot give the step voltage; off circuit nothing rates it. */}
+          {!octc && sel.ustV == null && (sel.sized || sel.emptyKey === "needInput") ? choice("ust", t(lang, "ust"), String(input.stepVoltageV), String(init.input.stepVoltageV),
             STEP_VOLTAGE_MENU.map((m) => ({ value: String(m.value), label: currentLabel(lang, m.labelZh, m.labelEn) })),
             (v) => actions.patch("stepVoltageV", Number(v)), input.stepVoltageV > 0 ? `${input.stepVoltageV} V` : "—") : null}
           {kind === "two_winding" ? choice<WindingConnection>("winding", t(lang, "winding"), winding, init.winding,

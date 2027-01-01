@@ -89,7 +89,7 @@ describe("what the user stated stays in force", () => {
     }
     const zero = setTapSide(setTapSide(off, "plus", 0), "minus", 0);
     expect(readSelectorPanel({ web: encodeForm(zero) }, { includeUpdateCheck: false })).toMatchObject({
-      ok: false, model: null, errors: ["请填写调压级数（+ / −）。"],
+      ok: false, model: null, errors: ["请填写调压级数。"],
     });
   });
 

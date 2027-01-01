@@ -89,7 +89,20 @@ it("the catch-all wording is gone from the program", () => {
 
 it("the panel read-back names what is empty too", () => {
   const read = (f: FormState) => (readSelectorPanel({ web: encodeForm(f) }, { includeUpdateCheck: false }) as unknown as { errors: string[] }).errors.join();
-  expect(read(setField(T, "transformerMva", 0))).toBe("请填写变压器容量（MVA）。");
-  expect(read(patchInput(pickRatingEntry(T, "lowest_tap"), "throughCurrentA", 0))).toBe("请填写电流（A）。");
-  expect(read(setTapSide(setTapSide(pickRegulation(T, "linear"), "plus", 0), "minus", 0))).toBe("请填写调压级数（+ / −）。");
+  expect(read(setField(T, "transformerMva", 0))).toBe("请填写变压器容量。");
+  expect(read(patchInput(pickRatingEntry(T, "lowest_tap"), "throughCurrentA", 0))).toBe("请填写最负分接电流。");
+  expect(read(patchInput(pickRatingEntry(T, "rated"), "throughCurrentA", 0))).toBe("请填写额定电流。");
+  // Several empty rows: every one, as the page lists them, never the first alone.
+  for (const f of [T, pickRatingEntry(T, "rated")].map((x) => setField(setField(patchInput(x, "throughCurrentA", 0), "transformerMva", 0), "windingRatedKv", 0))) {
+    expect(read(f)).toBe(`请填写${at(f).emptyRows.join("、")}。`);
+    expect(at(f).emptyRows).toHaveLength(2);
+  }
+  expect(read(setTapSide(setTapSide(pickRegulation(T, "linear"), "plus", 0), "minus", 0))).toBe("请填写调压级数。");
+});
+
+it("off circuit no step voltage is asked for, shown or read back", () => {
+  const read = (f: FormState) => readSelectorPanel({ web: encodeForm(f) }, { includeUpdateCheck: false }) as unknown as { ok: boolean; stepVoltageV: number | null };
+  for (const f of [pickOctc(T), pickApplication(pickOctc(T), "rectifier")]) expect([read(f).ok, read(f).stepVoltageV]).toEqual([true, null]);
+  expect(read(T).stepVoltageV).toBeCloseTo(793.857, 2);
+  expect(readFileSync("components/selector/FormPanel.tsx", "utf8")).toContain("{!octc && sel.ustV == null &&");
 });

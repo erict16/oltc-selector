@@ -4,6 +4,7 @@ import { checkFormSanity, reviewFormModel } from "@/lib/formReview";
 import { nearbyTypes, type Nearby } from "@/lib/nearby";
 import { autoFilledNotes, dutyReminder, replacedNotes } from "./autoFilled";
 import { earthPrompt, insulationText } from "./insulationText";
+import { emptyNames } from "@/lib/waitRows";
 import { useMemo } from "react";
 import { formatUmKv } from "@/lib/deriveUm";
 import { displayModel, displayNote, type Naming } from "@/lib/domesticModel";
@@ -17,7 +18,7 @@ import {
   primaryIsInsurance,
   selectOltc,
 } from "@/lib/engine";
-import { applicationOf, formSelectInput, formSpec, isOctc, liveInput, noSteps, refusalKey, stepsLabel, supportsSelectorGrade, type FormState } from "@/lib/formState";
+import { applicationOf, formSelectInput, formSpec, isOctc, liveInput, refusalKey, supportsSelectorGrade, type FormState } from "@/lib/formState";
 import { formatDataWarnings, IMPOSSIBLE } from "@/lib/inputSanity";
 import { t, type Lang } from "@/lib/i18n";
 import { localizeNote, notesFor } from "@/lib/noteI18n";
@@ -103,26 +104,6 @@ export interface Selection {
   nearby: Nearby[];
   /** What a screen reader hears once typing settles. */
   liveText: string;
-}
-
-/** The rows a type needs, with what is in them: null for the ones still to fill in. */
-export function waitRows(lang: Lang, form: FormState): { label: string; value: string | null }[] {
-  const kv = (n: number) => (n > 0 ? `${n} kV` : null);
-  const voltage =
-    form.kind === "auto"
-      ? [
-          { label: t(lang, "hvKv"), value: kv(form.hvKv) },
-          { label: t(lang, "mvKv"), value: kv(form.mvKv) },
-        ]
-      : [{ label: t(lang, "umWinding"), value: kv(form.windingRatedKv) }];
-  const duty =
-    form.currentMode === "capacity"
-      ? { label: t(lang, form.singleUnit ? "transformerMvaUnit" : form.input.phases === "I" ? "transformerMvaBank" : "transformerMva"), value: form.transformerMva > 0 ? `${form.transformerMva} MVA` : null }
-      : {
-          label: t(lang, form.currentBasis === "rated" ? "basisRated" : "basisLowest"),
-          value: form.input.throughCurrentA > 0 ? `${form.input.throughCurrentA} A` : null,
-        };
-  return [...voltage, duty, ...(noSteps(form) ? [{ label: t(lang, stepsLabel(form)), value: null }] : [])];
 }
 
 /**
@@ -303,7 +284,7 @@ export function selectionFor(
     : [...(linkNote ? [linkNote] : []), ...(emptyKey === "noMatch" ? dataNotes(sanityWarnings) : []), ...notesFor(lang, result.errorsZh, result.errorsEn)]
         .filter(Boolean)
         .map((e) => displayNote(e, naming));
-  const emptyRows = emptyKey === "needInput" ? waitRows(lang, form).filter((r) => r.value == null).map((r) => r.label) : [];
+  const emptyRows = emptyKey === "needInput" ? emptyNames(lang, form) : [];
   const nearby = emptyKey === "noMatch" && !primary ? nearbyTypes(form, lang) : [];
   // With no type the reader hears why, never the type that was there before.
   const stop = lang === "zh" ? "。" : ". ";

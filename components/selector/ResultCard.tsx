@@ -24,7 +24,8 @@ import { CopyButton } from "./CopyButton";
 import { cx } from "./fields";
 import { BasisTable, ModelSpec, TypeSegments, modelNodes, pageSettled, typeTokenSpans } from "./resultParts";
 import { getLatestFormHash } from "./useFormUrl";
-import { waitRows, type Selection } from "./useSelection";
+import type { Selection } from "./useSelection";
+import { waitRows } from "@/lib/waitRows";
 import { webFormulaSteps } from "@/lib/working";
 import { Working } from "./Working";
 

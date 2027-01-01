@@ -17,8 +17,9 @@ import { z } from "zod";
 import { bothNames, displayModel, displayNote, isNaming, toExport, type Naming } from "./domesticModel";
 import { webHashFromArgv } from "./cliToForm";
 import { selectOltc } from "./engine";
-import { formSelectInput, noSteps } from "./formState";
+import { formSelectInput, isOctc, refusalKey } from "./formState";
 import { decodePanelForm } from "./formUrl";
+import { emptyNames } from "./waitRows";
 import { updateField } from "./mcpUpdate";
 import { APP_VERSION } from "./appVersion";
 import { needsCageDrawing } from "./listIndex";
@@ -564,19 +565,16 @@ export function readSelectorPanel(
   const { form } = decoded;
   const sized = formSelectInput(form);
   if (!sized.ok) {
-    const why =
-      "msgKey" in sized
+    // Every empty field by the name its row has, as on the page.
+    const empty = refusalKey(form, sized) === "needInput" ? emptyNames(lang, form) : [];
+    const why = empty.length
+      ? lang === "en" ? `Fill in: ${empty.join(", ")}.` : `请填写${empty.join("、")}。`
+      : "msgKey" in sized
         ? sized.msgKey === "kBelowOne"
           ? lang === "en"
             ? "Current safety factor must be at least 1."
             : "电流安全系数须不小于 1。"
-          : sized.msgKey === "needInput"
-            ? noSteps(form)
-              ? lang === "en" ? "Enter the tapping steps (+ / −)." : "请填写调压级数（+ / −）。"
-              : lang === "en" ? "Enter the current (A)." : "请填写电流（A）。"
-          : lang === "en"
-            ? "Enter transformer power (MVA)."
-            : "请填写变压器容量（MVA）。"
+          : ""
         : lang === "en"
           ? (sized.duty.errorEn ?? "")
           : (sized.duty.errorZh ?? sized.duty.errorEn ?? "");
@@ -631,7 +629,8 @@ export function readSelectorPanel(
     ...(best && first && best !== first ? { switchedFrom: name(first.model) } : {}),
     throughCurrentA: sized.input.throughCurrentA,
     umKv: sized.input.umKv,
-    stepVoltageV: sized.input.stepVoltageV ?? null,
+    // Off circuit nothing rates a step voltage, so none is given.
+    stepVoltageV: isOctc(form) ? null : (sized.input.stepVoltageV ?? null),
     why: best ? (lang === "en" ? best.reasonsEn : best.reasonsZh).map(note) : [],
     ...reviewNotices(review, lang, warnings, cautions),
     errors: (lang === "en" ? out.errorsEn : out.errorsZh).map(note),
