@@ -1,6 +1,6 @@
 # Transformer application (变压器用途): plan
 
-Status: plan only, no engine or page code yet. Figures were run on 3.6.5 (`72c30c2`). Revised after independent review by Codex.
+Status: **P0 is built, as 3.6.7**, and accepted by Codex after four rounds of review and tests; section 4 ends with what came out differently. **P1 is not started**: it gets a pull request of its own once P0 is released. The figures in section 1 were run on 3.6.5 (`72c30c2`), before P0.
 
 The page gets one new row, **变压器用途** (Transformer application): 电力变 (power, the default) or 电炉变 (furnace). Picking 电炉变 brings out 最大过载电流 (maximum overload current) and, on two separate windings, the existing 短路阻抗 (impedance) row. Before that row opens, the engine has to stop mixing up two currents:
 
@@ -9,7 +9,7 @@ The page gets one new row, **变压器用途** (Transformer application): 电力
 
 So the work comes in two steps, **P0** (the engine) and then **P1** (the page). P1 does not ship before P0.
 
-## 1. What is wrong today
+## 1. What was wrong in 3.6.5
 
 One duty throughout: 40 MVA, 110 kV star, neutral tap, ±8 × 1.25 %, furnace, overload 2.5 times the lowest-tap current. Rated 209.9 A, lowest tap 233.3 A, overload 583.2 A.
 
@@ -39,7 +39,7 @@ One duty throughout: 40 MVA, 110 kV star, neutral tap, ±8 × 1.25 %, furnace, o
 | 2.0 × | 84 | 11 / 64 | 0 / 54 | 0 / 43 | 0 / 11 |
 | 2.5 × | 82 | 0 / 68 | 0 / 58 | 0 / 48 | 0 / 12 |
 
-A change is another type or no type at all: of the 48 at 2.5 × and 6 %, 6 end with no type. The right base was put in by hand for this table, so the grid runs again through the real code once P0 is in. It is a test grid, not a count of real jobs. It says two things: the base has to be fixed first, and at a modest overload a low impedance really does decide the type, so a furnace user should be able to give it.
+A change is another type or no type at all: of the 48 at 2.5 × and 6 %, 6 end with no type. The right base was put in by hand for this table, so the grid was run again through the real code once P0 was in: the same counts in every cell. It is a test grid, not a count of real jobs. It says two things: the base has to be fixed first, and at a modest overload a low impedance really does decide the type, so a furnace user should be able to give it.
 
 **Around it**
 
@@ -151,6 +151,19 @@ Rows 11 and 12 change ordinary duties. They are related to the furnace (one curr
 
 **First step:** the tests of row 1 written from the hand-worked figures in section 1, failing, and then row 1.
 
+**Built differently, or more than planned** (from the acceptance review)
+
+- A stated step voltage counts in the fault base from the first volt. Within 3 % of the default step it used to be ignored there, and MVA and amps could disagree at the 30-times limit.
+- Row 3: the overload does not stand in for the maker's current of a neutral-end autotransformer with a loaded tertiary, nor for its tap table. Such a duty stays held, and the answer says why.
+- From MVA to A: the calculated current goes into the box and the overload stays apart. This was planned for P1, but the panel can already be turned to A on a link that carries an overload. The form marks a current it worked out itself (`ampsFromMva`, `af` in a link). Only such a current keeps the base of its capacity; a typed one is judged on its own figure.
+- The plugins read a range with no minus taps (`+8/-0`).
+
+**Left as in 3.6.5**, found in the review and not made worse:
+
+- A current worked out from MVA is shown, and sized on, to 0.1 A. Times `k`, it can fall just on the other side of a rating: 53.35 MVA, rated basis, `k` 1.25 is 350.02 A from MVA and 350.00 A from the 280.0 A shown.
+- A rated current typed by hand on an autotransformer is raised over the range for the 30-times test by the two-winding formula, as nothing gives its worst tap.
+- A one-sided range without a stated regulation is read as linear by the plugin, but the page's form is not, so the plugin offers no panel for it instead of a wrong one.
+
 ## 5. P1: the page
 
 | Change | Files |
@@ -200,25 +213,26 @@ Links carry no format number, and a key a copy does not know is skipped without 
 
 ## 6. Tests
 
-P0, in `lib/shortCircuit.test.ts`, `lib/weakSpots.cases.ts` (worked out by hand first) and one new file:
+P0, in `lib/furnace.test.ts`, `lib/orderMax.test.ts` and `lib/weakSpots.cases.ts` (worked out by hand first):
 
-- [ ] `k` 2.5 and `os_imax` 583.2 give the same current within 0.1 A (583.18 and 583.20), 3.89 kA and the same type.
-- [ ] `basis` rated with `os_imax` 583.2 is sized on 583.2 A, with `k` left out and with 1.2 typed; no line calls it the rated current.
-- [ ] `k` 2.5 with `os_imax` 583.2 on the lowest tap is sized on 1458 A, with the caution.
-- [ ] 16 kA is a network level with and without the overload; with `zk` 6 beside it the impedance is used. Just under and just over 30 times; peak only; duration only.
-- [ ] `iu` 209.9, `basis` rated, `zk` 4 keeps 5.83 kA and the 600 A switch. `iu` 583.2 with `zk` 6 keeps 9.72 kA and says it may be too high.
-- [ ] Off circuit: 3.68 kA with and without the overload, and a furnace note. +1 / −0 has a base.
-- [ ] An overload of 200 A and of 215 A: a type on 233.3 A and a caution, on the rated basis with `k` 1 too; typed 400 A with an overload of 300 A is sized on 400 A. A wrong step voltage is still held. 583.2 A (2.50008 times) gets no remark.
-- [ ] The grid of section 1 through the real code: the result changes only where the right base asks for it.
-- [ ] Autotransformer: overload counts, impedance does not, its size is not judged, and a loaded tertiary without the maker's current is still held. Maker 600 A, overload 500 A, calculated 400 A: sized on 600 A (P1, once both can be given).
-- [ ] `osOverload` without a furnace waives nothing.
-- [ ] A furnace never reads 裕度充足 or 接近额定上限, in any entry; other duties keep both badges.
-- [ ] CV2 at 499.9 / 500 / 500.1 A: the review line, and the order of the list unchanged.
-- [ ] Without a furnace, every existing case keeps its type, apart from rows 11 and 12.
-- [ ] Page, adapter, MCP answer, panel read-back and the check of an existing type give the same notes and status.
+- [x] `k` 2.5 and `os_imax` 583.2 give the same current within 0.1 A (583.18 and 583.20), 3.89 kA and the same type.
+- [x] `basis` rated with `os_imax` 583.2 is sized on 583.2 A, with `k` left out and with 1.2 typed; no line calls it the rated current.
+- [x] `k` 2.5 with `os_imax` 583.2 on the lowest tap is sized on 1458 A, with the caution.
+- [x] 16 kA is a network level with and without the overload; with `zk` 6 beside it the impedance is used. Just under and just over 30 times; peak only; duration only.
+- [x] `iu` 209.9, `basis` rated, `zk` 4 keeps 5.83 kA and the 600 A switch. `iu` 583.2 with `zk` 6 keeps 9.72 kA and says it may be too high.
+- [x] Off circuit: 3.68 kA with and without the overload, and a furnace note. +1 / −0 has a base.
+- [x] An overload of 200 A and of 215 A: a type on 233.3 A and a caution, on the rated basis with `k` 1 too; typed 400 A with an overload of 300 A is sized on 400 A. A wrong step voltage is still held. 583.2 A (2.50008 times) gets no remark.
+- [x] The grid of section 1 through the real code: the result changes only where the right base asks for it.
+- [x] Autotransformer: overload counts, impedance does not, its size is not judged, and a loaded tertiary without the maker's current is still held.
+- [x] `osOverload` without a furnace waives nothing.
+- [x] A furnace never reads 裕度充足 or 接近额定上限, in any entry; other duties keep both badges.
+- [x] CV2 at 499.9 / 500 / 500.1 A: the review line, and the order of the list unchanged.
+- [x] Without a furnace, every existing case keeps its type, apart from rows 11 and 12.
+- [x] Page, adapter, MCP answer, panel read-back and the check of an existing type give the same notes and status.
 
 P1:
 
+- [ ] Autotransformer: maker 600 A, overload 500 A, calculated 400 A is sized on 600 A.
 - [ ] Every line of the matrix in section 3, and there and back: 电力变 ↔ 电炉变, two-winding ↔ auto, on load ↔ off circuit, reset, another tender line.
 - [ ] 40 MVA with 583.2 A turned to A shows 233.3 A, or 209.9 A on rated, and keeps 583.2 A apart; back to MVA gives 40.
 - [ ] A bank of single-phase units: the overload is not multiplied by 3, and 40 MVA a unit equals 120 MVA a bank.
@@ -238,7 +252,7 @@ Both, before each release: `npm test`, `npx tsc --noEmit`, `npm run lint`, `npm 
 - The version moves in every place at once: `package.json`, the lock file, `lib/appVersion.ts`, the three plugin manifests, `RELEASE_META`.
 - `npm run gen:activity`, then the merge, then the tag. `PLUGIN_SINCE` moves only if a file under `plugins/oltc-selector` changes.
 
-Draft lines, P0: 「电炉变短路核对：按最大过载电流选开关时，短路电流改用不含过载的最负分接电流计算。」 「按额定电流选型：选型电流不再低于订货表给出的最大电流。」 P1: 「变压器用途：可选择电力变或电炉变，选择电炉变后可填写最大过载电流和短路阻抗。」
+The P0 lines are in `lib/releaseNotes.ts` under 3.6.7, for approval before the tag. Draft line, P1: 「变压器用途：可选择电力变或电炉变，选择电炉变后可填写最大过载电流和短路阻抗。」
 
 ## 8. Questions for factory engineering
 
