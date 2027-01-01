@@ -80,7 +80,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "新增变压器用途，可选电力变或电炉变；电炉变的过载和短路分开计算",
       groups: [
         { kind: "new", items: [
-          "变压器用途：可以选电力变或电炉变。选电炉变后可填最大过载电流和短路阻抗，开关按过载电流选，短路按不含过载的电流核对。",
+          "变压器用途：选电炉变后，可以填最大过载电流和短路阻抗，开关按过载电流选，短路按不含过载的电流核对。",
         ] },
         { kind: "imp", items: [
           "电炉变不再显示裕度充足：没给最大过载电流时，会请你补充；给出以后，会提醒把接线图和铭牌发给厂家确认型号。",
@@ -773,7 +773,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Choose the transformer application, power or furnace; furnace overload and short circuit are worked out separately",
       groups: [
         { kind: "new", items: [
-          "Transformer application — choose power or furnace. For a furnace, enter the maximum overload current, which sizes the switch, and the impedance for the short circuit.",
+          "Transformer application — for a furnace you can now enter the maximum overload current, which sizes the switch, and the impedance, which gives the short circuit.",
         ] },
         { kind: "imp", items: [
           "No ample margin on a furnace — without the maximum overload current you are asked for it; with it, the factory confirms the type from the diagram and nameplate.",
@@ -1470,7 +1470,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Chọn được ứng dụng máy biến áp, điện lực hoặc lò điện; lò điện tính riêng quá tải và ngắn mạch",
       groups: [
         { kind: "new", items: [
-          "Ứng dụng máy biến áp — chọn điện lực hoặc lò điện. Với lò điện, nhập dòng quá tải lớn nhất để chọn bộ điều áp và điện áp ngắn mạch để kiểm tra ngắn mạch.",
+          "Ứng dụng máy biến áp — với lò điện, có thể nhập dòng quá tải lớn nhất để chọn bộ điều áp và điện áp ngắn mạch để kiểm tra ngắn mạch.",
         ] },
         { kind: "imp", items: [
           "Máy biến áp lò không còn báo dư nhiều — chưa có dòng quá tải lớn nhất thì trang đề nghị bổ sung; có rồi thì nhắc gửi sơ đồ và nhãn máy cho nhà máy xác nhận.",
@@ -2165,7 +2165,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Se puede elegir la aplicación del transformador, potencia u horno; en hornos, sobrecarga y cortocircuito van por separado",
       groups: [
         { kind: "new", items: [
-          "Aplicación del transformador — elija potencia u horno. En un horno, indique la sobrecarga máxima, que fija el cambiador, y la impedancia de cortocircuito.",
+          "Aplicación del transformador — en un horno ya se puede indicar la sobrecarga máxima, que fija el cambiador, y la impedancia de cortocircuito.",
         ] },
         { kind: "imp", items: [
           "Un horno ya no muestra margen amplio — sin la corriente máxima de sobrecarga se le pide; con ella, se recuerda enviar el esquema y la placa a la fábrica.",
@@ -2862,7 +2862,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Trafo uygulaması seçilebiliyor, güç veya ocak; ocakta aşırı yük ve kısa devre ayrı hesaplanıyor",
       groups: [
         { kind: "new", items: [
-          "Trafo uygulaması — güç veya ocak seçin. Ocakta, tipi belirleyen maksimum aşırı yük akımını ve kısa devre denetimi için kısa devre empedansını girin.",
+          "Trafo uygulaması — ocakta artık tipi belirleyen maksimum aşırı yük akımı ve kısa devre denetimi için kısa devre empedansı girilebiliyor.",
         ] },
         { kind: "imp", items: [
           "Ocakta artık bol pay gösterilmez — maksimum aşırı yük akımı yoksa istenir; verilince bağlantı şeması ve etiketin fabrikaya gönderilmesi hatırlatılır.",
@@ -3557,7 +3557,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Aplikasi trafo kini dapat dipilih, daya atau tungku; beban lebih dan hubung singkat tungku dihitung terpisah",
       groups: [
         { kind: "new", items: [
-          "Aplikasi trafo — pilih daya atau tungku. Untuk tungku, isi arus beban lebih maksimum yang menentukan sakelar, dan impedansi untuk memeriksa hubung singkat.",
+          "Aplikasi trafo — untuk tungku kini dapat diisi arus beban lebih maksimum yang menentukan sakelar, dan impedansi untuk memeriksa hubung singkat.",
         ] },
         { kind: "imp", items: [
           "Tungku tanpa tanda margin lega — tanpa arus beban lebih maksimum Anda diminta melengkapinya; setelah ada, kirim diagram dan pelat nama ke pabrik.",
