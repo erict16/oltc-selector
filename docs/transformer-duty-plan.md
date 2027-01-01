@@ -1,6 +1,6 @@
 # Transformer application (变压器用途): plan
 
-Status: **P0 is built, as 3.6.7**, and accepted by Codex after four rounds of review and tests; section 4 ends with what came out differently. **P1 is not started**: it gets a pull request of its own once P0 is released. The figures in section 1 were run on 3.6.5 (`72c30c2`), before P0.
+Status: **P0 is built, as 3.6.7**, and accepted by Codex after five rounds of review and tests; section 4 ends with what came out differently. **P1 is not started**: it gets a pull request of its own once P0 is released. The figures in section 1 were run on 3.6.5 (`72c30c2`), before P0.
 
 The page gets one new row, **变压器用途** (Transformer application): 电力变 (power, the default) or 电炉变 (furnace). Picking 电炉变 brings out 最大过载电流 (maximum overload current) and, on two separate windings, the existing 短路阻抗 (impedance) row. Before that row opens, the engine has to stop mixing up two currents:
 
@@ -162,7 +162,7 @@ Rows 11 and 12 change ordinary duties. They are related to the furnace (one curr
 
 - A current worked out from MVA is shown, and sized on, to 0.1 A. Times `k`, it can fall just on the other side of a rating: 53.35 MVA, rated basis, `k` 1.25 is 350.02 A from MVA and 350.00 A from the 280.0 A shown.
 - A rated current typed by hand on an autotransformer is raised over the range for the 30-times test by the two-winding formula, as nothing gives its worst tap.
-- A one-sided range without a stated regulation is read as linear by the plugin, but the page's form is not, so the plugin offers no panel for it instead of a wrong one.
+- A short uneven range (`+8/-0`, `+2/-6`) without a stated regulation is read as linear by the plugin, but the page's form is not, so the plugin offers no panel for it instead of a wrong one.
 
 ## 5. P1: the page
 
@@ -227,7 +227,7 @@ P0, in `lib/furnace.test.ts`, `lib/orderMax.test.ts` and `lib/weakSpots.cases.ts
 - [x] `osOverload` without a furnace waives nothing.
 - [x] A furnace never reads 裕度充足 or 接近额定上限, in any entry; other duties keep both badges.
 - [x] CV2 at 499.9 / 500 / 500.1 A: the review line, and the order of the list unchanged.
-- [x] Without a furnace, every existing case keeps its type, apart from rows 11 and 12.
+- [x] Without a furnace, every existing case keeps its type, apart from rows 11 and 12 and the wider fault base of row 1 (a step voltage that implies another step, no minus taps).
 - [x] Page, adapter, MCP answer, panel read-back and the check of an existing type give the same notes and status.
 
 P1:

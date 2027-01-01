@@ -473,8 +473,8 @@ export function formFaultAmps(f: FormState, d: DutyBasis): FaultAmps {
   const from = carriedDuty(f);
   if (!from) return faultAmps(d, { amps: f.input.throughCurrentA, rated });
   const at = faultAmps(from);
-  // Beside the order's own maximum the calculated current already has its step and its own name.
-  if (at.raised) return at;
+  // Beside the order's own maximum the calculated current already has its step and its own name, or reads the same.
+  if (at.raised || (from.maxRule === "stated" && !from.sizedOn.withK)) return at;
   const n = from.calc?.minusSteps ?? 0;
   // Beside a typed rated current the working shows the rise to the lowest tap. The order's own maximum is no such rise.
   return rated && f.kind === "two_winding" && n && at.amps > from.ratedA && at.amps <= from.calcMaxA * (1 + 1e-9)

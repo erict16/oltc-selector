@@ -98,4 +98,12 @@ it("the order's maximum and the calculated current keep their own symbols on rat
     expect(of("I_{cal}")).toBe(1);
     expect(steps.find((x) => x.id === "short")!.syms).toContain("I_{cal}");
   }
+  // 233.27 A calculated: 233.24 reads as another figure (233.2), 233.26 as the same one.
+  for (const [oi, cal] of [[233.24, 1], [233.26, 0], [260, 0]] as const) for (const entry of ["capacity", "rated"] as const) {
+    const r = formSelectInput(pickRatingEntry(decodeForm(`mva=40&oi=${oi}&cb=rated&zk=6&k=1&ko=1`).form, entry));
+    if (!r.ok) throw new Error("held");
+    const lhs = formulaSteps(r.duty, r.input, null).map((x) => x.lhs);
+    expect([lhs.filter((x) => x === "I_{max}").length, lhs.filter((x) => x === "I_{cal}").length], `${oi} ${entry}`).toEqual([1, cal]);
+    expect(r.input.shortKa).toBeCloseTo(Math.max(oi, 233.272836) / 60, 6);
+  }
 });
