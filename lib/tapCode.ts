@@ -64,7 +64,8 @@ export function parseTapRange(raw: string): ParsedTapRange | null {
     if (!m) continue;
     const plus = Number(m[1]);
     const minus = m[2] === "" ? plus : Number(m[2]);
-    if (!(plus > 0) || !(minus > 0) || plus > 30 || minus > 30) return null;
+    // +8/−0 is a range with its rated voltage at one end.
+    if (!(plus + minus > 0) || plus > 30 || minus > 30) return null;
     return { plus, minus, positions: plus + minus + 1, stepPercent };
   }
   return null;

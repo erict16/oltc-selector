@@ -114,12 +114,10 @@ export function BasisTable({
   }> = [
     {
       key: "i",
-      // The current the switch is sized on; ×k only when k is not 1 (#124).
+      // The current that really decided, ×k only where k is in it and not 1 (#124).
       label:
-        (ok && duty.currentBasis === "rated"
-          ? t(lang, "basisRated")
-          : t(lang, "kpiImax")) +
-        (ok && duty.safetyK !== 1 ? ` ×${duty.safetyK}` : ""),
+        t(lang, ok ? SIZED_ON[duty.sizedOn.current] : "kpiImax") +
+        (ok && duty.sizedOn.withK && duty.safetyK !== 1 ? ` ×${duty.safetyK}` : ""),
       need: a != null ? round1(a) : "—",
       unit: "A",
       rating: model ? `${model.currentA}` : top(limits?.current),
@@ -206,6 +204,8 @@ export function BasisTable({
     </dl>
   );
 }
+
+const SIZED_ON = { rated: "basisRated", lowest: "kpiImax", overload: "maxOverload" } as const;
 
 const top = (n: number | undefined) => (n == null ? null : `${n}`);
 

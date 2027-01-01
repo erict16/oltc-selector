@@ -1,4 +1,5 @@
 import { isNetworkLevel, type FaultAmps } from "./shortCircuit";
+import { OVERLOAD_WILD, timesOver } from "./transformer";
 import { earthInsulationFor } from "./catalog";
 import type { WithstandArgs } from "./insulationReview";
 import type { Lang } from "./types";
@@ -12,6 +13,12 @@ export type SanityCheckInput = WithstandArgs & {
   kv?: number;
   iu?: number;
   osImax?: number;
+  /** A furnace's maximum overload current. */
+  overload?: number;
+  /** On a furnace the maker's own current (`osImax`) may hold the overload: above the calculated one it is no slip. */
+  furnace?: boolean;
+  /** A furnace's lowest-tap current typed in: nothing says whether the overload is in it. */
+  furnaceAmps?: boolean;
   ust?: number;
   pm?: number;
   plus?: number;
@@ -45,13 +52,15 @@ export type DataWarning = {
     | "auto_ratio_unusual"
     | "short_network_level"
     | "impedance_magnitude"
-    | "impedance_unused";
+    | "impedance_unused"
+    | "overload_magnitude"
+    | "fault_on_typed_current";
   zh: string;
   en: string;
 };
 
 /** What cannot be true of any transformer: no type is right on it, and none is shown as having margin. */
-export const IMPOSSIBLE: ReadonlySet<DataWarning["code"]> = new Set(["current_magnitude", "impedance_magnitude", "li_below_ac", "a1_above_a"]);
+export const IMPOSSIBLE: ReadonlySet<DataWarning["code"]> = new Set(["current_magnitude", "overload_magnitude", "impedance_magnitude", "li_below_ac", "a1_above_a"]);
 
 /** Below this no power transformer carries a tap changer: 1 MVA at 110 kV is 5.2 A. */
 const LEAST_A = 5;
@@ -80,7 +89,8 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
   }
 
   // IEC 60076-5 starts at 4 %. Under 2 or over 50 the figure is a ratio (0.105) or ohms.
-  if (inp.zk && (inp.zk < 2 || inp.zk > 50)) {
+  // Not asked on an autotransformer: its impedance is not used, and the page has no row for it.
+  if (inp.zk && !auto && (inp.zk < 2 || inp.zk > 50)) {
     out.push({
       code: "impedance_magnitude",
       zh: `客户数据疑误：短路阻抗 ${inp.zk}% 不合常理，请按铭牌上的百分数填写，例如 10.5。`,
@@ -101,6 +111,23 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
           : null;
     if (unused) out.push({ code: "impedance_unused", ...unused });
   }
+
+  // The check stands, because dropping it would let a smaller switch through; only its base is open.
+  if (inp.furnaceAmps && byZk && (!inp.scKa || network)) out.push({
+    code: "fault_on_typed_current",
+    zh: "短路电流按填写的电流算出；如果它是过载电流，结果会偏大，请补充变压器容量。",
+    en: "The short-circuit current was worked out from the current entered. If that is the overload, the result is too high: give the transformer capacity.",
+  });
+  if (inp.furnaceAmps && !network && isNetworkLevel(faultA / 2.5, inp.scKa, inp.scPeak)) out.push({
+    code: "fault_on_typed_current",
+    zh: `短路电流 ${inp.scKa ? "" : "峰值 "}${inp.scKa || inp.scPeak} kA 可能是系统短路水平，只凭填写的电流分不清，请补充变压器容量。`,
+    en: `A short-circuit current of ${inp.scKa || inp.scPeak} kA${inp.scKa ? "" : " peak"} may be the network fault level; the current entered alone cannot tell. Give the transformer capacity.`,
+  });
+  if (inp.overload && inp.calcMaxA && inp.overload > OVERLOAD_WILD * inp.calcMaxA) out.push({
+    code: "overload_magnitude",
+    zh: `客户数据疑误：最大过载电流 ${inp.overload} A 是计算电流 ${Math.round(inp.calcMaxA)} A 的 ${timesOver(inp.overload / inp.calcMaxA)} 倍，请核对小数点和单位。`,
+    en: `Possible customer data error: a maximum overload current of ${inp.overload} A is ${timesOver(inp.overload / inp.calcMaxA)} times the calculated ${Math.round(inp.calcMaxA)} A. Check the decimal point and the unit.`,
+  });
 
   const amps = inp.iu ?? inp.calcRatedA;
   if (amps && amps > 0 && amps < LEAST_A) {
@@ -156,7 +183,7 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
   }
 
   // 4. Single-phase vs 3-phase bank MVA / line-vs-phase voltage confusion (3× or √3× ratio).
-  if (inp.osImax && inp.osImax > 0 && inp.calcMaxA && inp.calcMaxA > 0) {
+  if (inp.osImax && inp.osImax > 0 && inp.calcMaxA && inp.calcMaxA > 0 && !(inp.furnace && inp.osImax > inp.calcMaxA)) {
     const ratio = inp.osImax / inp.calcMaxA;
     const near = (x: number, target: number) => Math.abs(x - target) / target <= 0.12;
     if (near(ratio, 3) || near(ratio, 1 / 3)) {

@@ -28,12 +28,12 @@ export function SelectorApp() {
   const { look } = useTheme();
   // First paint is lib/formState INITIAL_FORM, so the tests start where the page does.
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
-  const actions = useFormActions(setForm);
   /** A type picked from 其他可选; it lapses when the inputs give another first type. */
   const [choice, setChoice] = useState<Choice | null>(null);
   const earthRef = useRef<() => void>(null);
   /** What the link this form came from got wrong, until it is filled in again. */
   const [linkFault, setLinkFault] = useState<LinkFault | null>(null);
+  const actions = useFormActions(setForm, setLinkFault);
   const fault = useMemo(() => openFault(linkFault, form), [linkFault, form]);
   const sel = useSelection(form, lang, choice, fault);
   const pickModel = (model: string) => {

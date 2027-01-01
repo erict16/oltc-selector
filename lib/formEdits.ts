@@ -6,8 +6,8 @@
  */
 import { DEFAULT_WINDING_RATED_KV } from "./deriveUm";
 import {
+  capacityBasisA,
   commitRange,
-  formSpec,
   geometryForPm,
   isOctc,
   pickPm,
@@ -18,7 +18,6 @@ import { BASIS_DEFAULT_K } from "./safetyK";
 import { lookupByPositions } from "./tapCode";
 import {
   TAP_POINTS_FOR,
-  deriveDuty,
   tapAfterWinding,
   type TapPoint,
   type WindingConnection,
@@ -46,6 +45,11 @@ export function setField<K extends Exclude<keyof FormState, "input">>(
   return f[k] === v ? f : { ...f, [k]: v };
 }
 
+/** 短路阻抗. A value on view takes the place of a short-circuit current that came with a link and has no row. */
+export function setImpedance(f: FormState, pct: number): FormState {
+  return { ...f, zkPct: pct, input: { ...f.input, shortKa: undefined, shortS: undefined, shortPeakKa: undefined } };
+}
+
 /** One engine-input field. A new connection drops a typed Um in rated-voltage mode. */
 export function patchInput<K extends keyof SelectInput>(
   f: FormState,
@@ -53,13 +57,15 @@ export function patchInput<K extends keyof SelectInput>(
   v: SelectInput[K],
 ): FormState {
   const input = { ...f.input, [k]: v };
+  // A current typed over the one the capacity gave stands on its own.
+  const typed = k === "throughCurrentA" && f.ampsFromMva && v !== f.input.throughCurrentA;
   if (k === "connection" && f.voltageMode === "winding") input.umKv = 0;
   if ((k === "preferStructure" || k === "octcSeries") && f.input[k] !== v) {
     Object.assign(input, contactAfter(f.input, input));
   }
   // The size picked here replaces the letter a stated contact came with (12x11D).
   if (k === "selectorSize" && input.octcContact) input.octcContact = input.octcContact.replace(/[a-e]$/i, "");
-  return { ...f, input };
+  return { ...f, ...(typed ? { ampsFromMva: undefined } : {}), input };
 }
 
 export function setVoltageEntry(f: FormState, mode: FormState["voltageMode"]): FormState {
@@ -81,18 +87,6 @@ export function setVoltageEntry(f: FormState, mode: FormState["voltageMode"]): F
   };
 }
 
-/** The rated or lowest-tap current the capacity gives, without the factor. */
-function capacityBasisA(f: FormState): number | null {
-  try {
-    const d = deriveDuty(formSpec(f));
-    if (!d.ok) return null;
-    const a = d.currentBasis === "rated" ? d.ratedA : d.maxA;
-    return Number.isFinite(a) && a > 0 ? a : null;
-  } catch {
-    return null;
-  }
-}
-
 export function setCurrentEntry(f: FormState, mode: FormState["currentMode"]): FormState {
   if (mode === f.currentMode) return f;
   let next = f;
@@ -100,9 +94,9 @@ export function setCurrentEntry(f: FormState, mode: FormState["currentMode"]): F
     // Carry the current the capacity gave, before the factor: the factor
     // stays in its own field on both entries (#124).
     const a = capacityBasisA(f);
-    if (a != null) next = patchInput(next, "throughCurrentA", Math.round(a * 10) / 10);
+    if (a != null) next = { ...patchInput(next, "throughCurrentA", Math.round(a * 10) / 10), ampsFromMva: true };
   }
-  next = { ...next, currentMode: mode };
+  next = { ...next, currentMode: mode, ampsFromMva: (mode === "current" && next.ampsFromMva) || undefined };
   if (mode === "capacity" && next.voltageMode !== "winding") next = setVoltageEntry(next, "winding");
   return next;
 }
@@ -202,12 +196,12 @@ export function pickRatingEntry(f: FormState, entry: RatingEntry): FormState {
   if (entry === "capacity" && f.currentMode === "capacity") return f;
   const byCapacity: FormState = { ...f, currentMode: "capacity" };
   const a = f.voltageMode === "winding" ? capacityBasisA(byCapacity) : null;
-  const carried = a != null && f.input.throughCurrentA === Math.round(a * 10) / 10;
+  const carried = !!f.ampsFromMva && a != null && f.input.throughCurrentA === Math.round(a * 10) / 10;
   if (entry === "capacity") {
     const next = setCurrentEntry(f, "capacity");
     if (carried) return next; // Keep the original MVA despite rounding the displayed amps.
     // The basis current is proportional to MVA, before k. Let the same winding,
-    // tap and single-unit rules supply the ratio. A fixed OS current has no inverse.
+    // tap and single-unit rules supply the ratio. A fixed OS current has no inverse; an overload is never in the ratio.
     const fixed = f.currentBasis === "lowest_tap" && f.osImaxA > 0;
     const perMva = !fixed && f.voltageMode === "winding"
       ? capacityBasisA({ ...next, transformerMva: 1 }) : null;

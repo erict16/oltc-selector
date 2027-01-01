@@ -1,5 +1,5 @@
 import { reviewDuty } from "./dutyReview";
-import { formFaultAmps, formMinusSteps, formPlusSteps, liveInput, type FormState } from "./formState";
+import { formFaultAmps, formMinusSteps, formPlusSteps, liveInput, transformerRows, type FormState } from "./formState";
 import { withstandFields, type WithstandArgs } from "./insulationReview";
 import { checkInputSanity } from "./inputSanity";
 import type { DutyBasis } from "./transformer";
@@ -17,6 +17,7 @@ export function reviewFormModel(form: FormState, sized: SelectInput, duty: DutyB
 export function checkFormSanity(form: FormState, duty: DutyBasis) {
   const tests: WithstandArgs = {};
   const live = liveInput(form);
+  const overload = transformerRows(form).overload.value;
   for (const { field, arg } of withstandFields) tests[arg] = live[field];
   return checkInputSanity({
     kind: form.kind,
@@ -27,6 +28,9 @@ export function checkFormSanity(form: FormState, duty: DutyBasis) {
     kv: form.kind === "two_winding" ? form.windingRatedKv : undefined,
     iu: form.currentMode === "current" ? form.input.throughCurrentA : undefined,
     osImax: form.osImaxA > 0 ? form.osImaxA : undefined,
+    overload: overload > 0 ? overload : undefined,
+    furnace: live.furnace,
+    furnaceAmps: !!live.furnace && form.currentMode === "current" && form.currentBasis !== "rated" && !overload,
     ust: form.osUstV > 0 ? form.osUstV : undefined,
     pm: form.input.plusMinusSteps,
     // The range in force: tapPlus / tapMinus keep the last typed one while a ±N is picked.
@@ -37,11 +41,12 @@ export function checkFormSanity(form: FormState, duty: DutyBasis) {
     ...tests,
     octc: form.input.dutyKind === "octc",
     calcRatedA: duty.ok && Number.isFinite(duty.ratedA) ? duty.ratedA : undefined,
-    calcMaxA: duty.ok && Number.isFinite(duty.maxA) ? duty.maxA : undefined,
+    calcMaxA: duty.ok && Number.isFinite(duty.maxA) ? (duty.furnace ? duty.calcMaxA : duty.maxA) : overload ? formFaultAmps(form, duty).lowest ?? undefined : undefined,
     calcStepV: duty.ok ? duty.stepV : undefined,
     scKa: live.shortKa,
     scPeak: live.shortPeakKa,
     fault: formFaultAmps(form, duty),
+    // Also where its row does not apply: a value that was given and did not count is named.
     zk: form.zkPct > 0 ? form.zkPct : undefined,
   });
 }

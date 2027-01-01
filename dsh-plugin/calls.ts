@@ -28,4 +28,6 @@ export const DUTIES: Record<string, unknown>[] = [
   { mva: 100, kv: 110, sc_ka: 9, sc_s: 3 },
   { mva: 25, kv: 110, sc_ka: 40 },
   { mva: 40, kv: 110, furnace: true, ester: true, grade: "E" },
+  { mva: 40, kv: 110, furnace: true, max_overload: 583.2, zk: 6 },
+  { kind: "auto", tap: "neutral", regulates: "hv", mva: 125, hv: 225, mv: 115, furnace: true, os_imax: 600, max_overload: 500 },
 ];

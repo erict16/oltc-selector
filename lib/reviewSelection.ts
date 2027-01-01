@@ -1,6 +1,6 @@
 import { conflictingDuty } from "./transformer";
 import { similarOrders } from "./localCases";
-import { TERTIARY_NOTE, cliDuty, cliTapPoint, cliToSelectInput, isFurnace, parseCliArgs, tertiaryNeedsCurrent, specialDutyNotes, unitMvaClash } from "./cli";
+import { cliDuty, cliTapPoint, cliToSelectInput, orderMaxA, parseCliArgs, tertiaryNeedsCurrent, tertiaryNote, specialDutyNotes, unitMvaClash } from "./cli";
 import { SERIES } from "./catalog";
 import { dutyNotes } from "./engine";
 import { lookupType, reviewDuty } from "./dutyReview";
@@ -33,7 +33,7 @@ export function reviewSelection(
   const base = cliDuty({ ...a, osImax: undefined, ust: undefined });
   const conflict =
     !a.octc && !!a.mva &&
-    conflictingDuty(base, a.osImax, a.ust, a.given.has("stepPct"), auto, isFurnace(a));
+    conflictingDuty(base, orderMaxA(a), a.ust, a.given.has("stepPct"), auto);
   if (uncertain || conflict || missingCurrent || clash) {
     const taps = auto
       ? a.line?.tapIndex === 1 || a.regulates === "mv"
@@ -68,7 +68,7 @@ export function reviewSelection(
       ];
     });
     const errors = [
-      ...(missingCurrent ? [en ? TERTIARY_NOTE.en : TERTIARY_NOTE.zh] : []),
+      ...(missingCurrent ? [tertiaryNote(a)[en ? "en" : "zh"]] : []),
       ...(clash ? [en ? clash.en : clash.zh] : []),
       ...(uncertain
         ? [
@@ -102,7 +102,7 @@ export function reviewSelection(
       errors,
       cautions: errors,
       scenarios: missingCurrent || clash ? [] : scenarios,
-      stated: { currentA: a.osImax, stepV: a.ust },
+      stated: { currentA: orderMaxA(a) ?? a.osImax, stepV: a.ust },
       request: en
         ? "Please provide the winding connection diagram, flux regulation method, current and step voltage at each tap, and earth and internal insulation requirements (AC and LI)."
         : "请提供绕组接线图、调压方式、各分接电流和级电压，以及对地和纵绝缘耐压要求（工频与雷电冲击）。",
@@ -118,7 +118,7 @@ export function reviewSelection(
     en ? "en" : "zh",
     !!d?.umAssumed,
     !!d?.common || !!d?.junctionMv,
-    { systemFloorKv: d?.systemFloorKv, statedTapTable: a.osImax != null && a.osImax > 0 && a.ust != null && a.ust > 0 },
+    { systemFloorKv: d?.systemFloorKv, statedTapTable: (orderMaxA(a) ?? 0) > 0 && a.ust != null && a.ust > 0 },
   );
   const history = review && !a.octc
     ? similarOrders(
@@ -134,7 +134,7 @@ export function reviewSelection(
   const read = source === "existing" ? parseTypeString(lookupType(model).original) : null;
   const series = read && SERIES.find((s) => s.code === (read.family === "WDL" ? "WSL" : read.family));
   const special = !read || !series ? [] : [
-    ...(input.dutyKind === "octc" ? [] : dutyNotes(input, series, read.umKv, read.currentA).map((n) => (en ? n.en : n.zh))),
+    ...dutyNotes(input, series, read.umKv, read.currentA).map((n) => (en ? n.en : n.zh)),
     ...specialDutyNotes(a.line?.specialDuty, input, en),
   ];
   const own = [
