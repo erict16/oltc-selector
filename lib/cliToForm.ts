@@ -220,7 +220,7 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   f = { ...f, input: { ...f.input, ...statedWithstands(args) } };
   if (args.grade && !args.octc) f = patchInput(f, "selectorSize", args.grade);
   // A job given as linear was never a ±N on the page.
-  return f.linearFrom ? { ...f, linearFrom: undefined } : f;
+  return { ...f, stepsFrom: undefined, dryOwn: undefined, otherTap: undefined };
 }
 
 /** The page's hash (no "#") for a CLI argv. Empty when the argv does not parse. */

@@ -28,7 +28,7 @@ describe("linear and back", () => {
       const f = pickPm(reg(W, r), String(n));
       const back = reg(f, "linear", r);
       expect(range(back)).toEqual([String(n), n, n, r]);
-      expect([back.input, back.tapRange, back.linearFrom]).toEqual([f.input, null, undefined]);
+      expect([back.input, back.tapRange, back.stepsFrom]).toEqual([f.input, null, undefined]);
       expect(model(back)).toBe(model(f));
     }
   });
@@ -67,13 +67,13 @@ describe("linear and back", () => {
     const four = linear(pickPm(W, "4"));
     const f = setTapSide(setTapSide(four, "plus", 5), "plus", 4);
     for (const g of [f, reload(f)]) expect(range(reg(g, "coarse_fine"))).toEqual(["", 4, 4, "coarse_fine"]);
-    expect(setTapSide(four, "plus", 4).linearFrom).toEqual(four.linearFrom);
+    expect(setTapSide(four, "plus", 4).stepsFrom).toEqual(four.stepsFrom);
   });
   it("a second turn does not bring back a ±N from before the last one", () => {
     const edited = reg(setTapSide(linear(W), "minus", 6), "reversing");
     const again = setTapSide(linear(edited), "minus", 8);
     expect(range(reg(again, "reversing"))).toEqual(["", 8, 8, "reversing"]);
-    expect(linear(linear(W)).linearFrom).toEqual(linear(W).linearFrom);
+    expect(linear(linear(W)).stepsFrom).toEqual(linear(W).stepsFrom);
   });
   it("the step % set in linear comes along", () => {
     const back = reg(editStepPct(linear(W), 2.5), "reversing");
@@ -82,7 +82,7 @@ describe("linear and back", () => {
   });
   it("another tender line leaves nothing of it", () => {
     const f = readLine(linear(W), "27 MVA 33±8x2.5%/11 kV Dyn11 linear");
-    expect(f.linearFrom).toBeUndefined();
+    expect(f.stepsFrom).toBeUndefined();
     expect(range(reg(f, "reversing"))).toEqual(["", 8, 8, "reversing"]);
   });
   it("steps outside the list, from a read line, are never changed for fewer", () => {
@@ -182,28 +182,28 @@ describe("a reload in between", () => {
   });
   it("what linear goes back to does not count where the on-load steps say otherwise", () => {
     const one = pickOctc(applyMid(W, "1"));
-    for (const f of [one, W, pickOctc(custom(8, 8)), pickOctc(linear(pickPm(W, "12"))), linear(custom(8, 6)), reg(W, "coarse_fine")]) {
+    for (const f of [one, W, pickOctc(custom(8, 8)), pickOctc(linear(pickPm(W, "12"))), linear(custom(8, 6)), pickPm(reg(W, "coarse_fine"), "9")]) {
       const p = new URLSearchParams(encodeForm(f));
-      p.set("lf", "8W3");
+      p.set("sf", "8W3");
       expect(decodePanelForm(String(p)), String(p)).toBeNull();
       const d = decodeForm(String(p));
-      expect(d.form).toEqual({ ...f, linearFrom: undefined });
-      expect(d.fault?.keys).toEqual(["lf"]);
+      expect(d.form).toEqual({ ...f, stepsFrom: undefined });
+      expect(d.fault?.keys).toEqual(["sf"]);
     }
     expect(toOltc(reload(one)).input).toMatchObject({ midPositions: 1, positions: 17 });
     // Nor does it hide currents that contradict each other.
-    for (const lf of ["8W3", "x"]) expect(decodeForm(`mva=40&fu=1&mo=600&oi=300&ov=1&lf=${lf}`).fault?.clash).toBe(true);
+    for (const sf of ["8W3", "x"]) expect(decodeForm(`mva=40&fu=1&mo=600&oi=300&ov=1&sf=${sf}`).fault?.clash).toBe(true);
   });
   it("a link that says something else than its steps changes nothing", () => {
     const f = decodeForm(`${encodeForm(setTapSide(linear(W), "plus", 10))}`).form;
     expect(range(reg(f, "reversing"))).toEqual(["", 10, 8, "reversing"]);
-    const bad = decodeForm(encodeForm(linear(W)).replace("lf=8W3", "lf=x"));
-    expect(bad.form.linearFrom).toBeUndefined();
+    const bad = decodeForm(encodeForm(linear(W)).replace("sf=8W3", "sf=x"));
+    expect(bad.form.stepsFrom).toBeUndefined();
     expect(formSelectInput(bad.form)).toEqual(formSelectInput(linear(W)));
     // ±4 正反调 is not made with 中间位 3.
     const four = encodeForm(linear(pickPm(W, "4")));
-    expect(four).toContain("lf=4W1");
-    expect(decodePanelForm(four.replace("lf=4W1", "lf=4W3"))).toBeNull();
-    expect(decodeForm(four.replace("lf=4W1", "lf=4W3")).form.linearFrom).toBeUndefined();
+    expect(four).toContain("sf=4W1");
+    expect(decodePanelForm(four.replace("sf=4W1", "sf=4W3"))).toBeNull();
+    expect(decodeForm(four.replace("sf=4W1", "sf=4W3")).form.stepsFrom).toBeUndefined();
   });
 });

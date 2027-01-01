@@ -9,6 +9,7 @@ import {
   capacityBasisA,
   commitRange,
   geometryForPm,
+  INITIAL_FORM,
   isOctc,
   pickRegulation,
   type FormState,
@@ -94,6 +95,8 @@ export function setCurrentEntry(f: FormState, mode: FormState["currentMode"]): F
     // stays in its own field on both entries (#124).
     const a = capacityBasisA(f);
     if (a != null) next = { ...patchInput(next, "throughCurrentA", Math.round(a * 10) / 10), ampsFromMva: true };
+    // Nothing to work it out from: an empty box, not the first form's 400 A, which nobody typed.
+    else if (f.input.throughCurrentA === INITIAL_FORM.input.throughCurrentA) next = patchInput(next, "throughCurrentA", 0);
   }
   next = { ...next, currentMode: mode, ampsFromMva: (mode === "current" && next.ampsFromMva) || undefined };
   if (mode === "capacity" && next.voltageMode !== "winding") next = setVoltageEntry(next, "winding");
@@ -132,7 +135,8 @@ export function pickWinding(f: FormState, w: WindingConnection): FormState {
   };
 }
 
-export function applyMid(f: FormState, raw: string): FormState {
+export function applyMid(was: FormState, raw: string): FormState {
+  const f: FormState = was.stepsFrom ? { ...was, stepsFrom: undefined } : was;
   const mid = (Number(raw) === 1 ? 1 : 3) as 1 | 3;
   const s = f.input;
   const n = s.plusMinusSteps;
@@ -159,7 +163,7 @@ export function setTapSide(f: FormState, side: "plus" | "minus", n: number): For
   const minus = side === "minus" ? n : f.tapMinus;
   // Changed on load, the range is the user's own and no longer the ±N it was laid from.
   const own = !isOctc(f) && (plus !== f.tapPlus || minus !== f.tapMinus);
-  return commitRange({ ...f, tapPlus: plus, tapMinus: minus, ...(own ? { linearFrom: undefined } : {}) }, plus, minus, f.stepPercentPct);
+  return commitRange({ ...f, tapPlus: plus, tapMinus: minus, ...(own ? { stepsFrom: undefined } : {}) }, plus, minus, f.stepPercentPct);
 }
 
 /**
@@ -200,7 +204,11 @@ export function pickRatingEntry(f: FormState, entry: RatingEntry): FormState {
   const carried = !!f.ampsFromMva && a != null && f.input.throughCurrentA === Math.round(a * 10) / 10;
   if (entry === "capacity") {
     const next = setCurrentEntry(f, "capacity");
-    if (carried) return next; // Keep the original MVA despite rounding the displayed amps.
+    // A current the program worked out does not stay behind: an emptied MVA would bring it back as if it was typed.
+    const done = f.ampsFromMva ? { ...next, input: { ...next.input, throughCurrentA: INITIAL_FORM.input.throughCurrentA } } : next;
+    if (carried) return done; // Keep the original MVA despite rounding the displayed amps.
+    // Turned to A with the voltage missing, there was no current: the capacity is as it was.
+    if (!(f.input.throughCurrentA > 0) && a == null) return next;
     // The basis current is proportional to MVA, before k. Let the same winding,
     // tap and single-unit rules supply the ratio. A fixed OS current has no inverse; an overload is never in the ratio.
     const fixed = f.currentBasis === "lowest_tap" && f.osImaxA > 0;
@@ -208,7 +216,7 @@ export function pickRatingEntry(f: FormState, entry: RatingEntry): FormState {
       ? capacityBasisA({ ...next, transformerMva: 1 }) : null;
     const mva = perMva && f.input.throughCurrentA > 0 ? f.input.throughCurrentA / perMva : 0;
     // Use the link's precision without nudging an exact catalogue current above its limit.
-    return { ...next, transformerMva: Math.floor(mva * 1e8) / 1e8 };
+    return { ...(perMva ? done : next), transformerMva: Math.floor(mva * 1e8) / 1e8 };
   }
   const from = carried ? byCapacity : f;
   return setCurrentEntry(setCurrentBasis(from, entry), "current");
@@ -234,6 +242,7 @@ export function setMounting(from: FormState, mounting: SelectInput["mounting"]):
   }
   return {
     ...f,
+    dryOwn: dry ? f.dryOwn : undefined,
     input: {
       ...f.input,
       mounting,

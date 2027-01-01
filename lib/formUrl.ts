@@ -6,7 +6,7 @@
  * a value it cannot read and a pair that cannot go together are named in
  * `fault`, and the page says so.
  */
-import { formSelectInput, INITIAL_FORM, linearFits, transformerRows, type DutyPicks, type FormState, type LinearFrom } from "./formState";
+import { formSelectInput, INITIAL_FORM, stepsAgree, strayKept, transformerRows, type DutyPicks, type FormState, type OtherTap, type StepsFrom } from "./formState";
 import { parseTenderLine } from "./nameplate";
 import { hasMid, type ParsedTapRange } from "./tapCode";
 import { TAP_POINTS_FOR, type DutyBasis } from "./transformer";
@@ -64,6 +64,11 @@ const text = (re: RegExp): Codec<string> => ({
   dec: (s) => (re.test(s) ? s : BAD),
 });
 
+const evenPitch: Codec<number> = {
+  enc: String,
+  dec: (s) => (/^\d{1,2}$/.test(s) && Number(s) >= 4 && Number(s) % 2 === 0 ? Number(s) : BAD),
+};
+
 /** An unset field is written as an empty value. */
 const optional = <T>(c: Codec<T>): Codec<T | undefined> => ({
   enc: (v) => (v === undefined ? "" : c.enc(v)),
@@ -88,8 +93,8 @@ const tapRange: Codec<ParsedTapRange | null> = {
   },
 };
 
-/** "8W3": ±8 正反调, 中间位 3. It only says what the menu goes back to; the duty stands in the keys of its own. */
-const linearFrom: Codec<LinearFrom | undefined> = {
+/** "8W3": ±8 正反调, 中间位 3. It only says what 调压方式 goes back to; the duty stands in the keys of its own. */
+const stepsFrom: Codec<StepsFrom | undefined> = {
   enc: (v) => (v ? `${v.steps}${v.regulation === "reversing" ? "W" : "G"}${v.mid}` : ""),
   dec: (s) => {
     if (s === "") return undefined;
@@ -97,6 +102,18 @@ const linearFrom: Codec<LinearFrom | undefined> = {
     if (!m) return BAD;
     const steps = Number(m[1]), regulation = m[2] === "W" ? "reversing" : "coarse_fine", mid = m[3] === "1" ? 1 : 3;
     return hasMid(steps, mid, regulation) ? { steps, regulation, mid } : BAD;
+  },
+};
+
+const TAP_POINT = oneOf("neutral", "line_end", "winding_mid", "auto_junction", "auto_mv_line");
+
+/** "line_end", with "_f" where a delta winding put it there. */
+const otherTap: Codec<OtherTap | undefined> = {
+  enc: (v) => (v ? `${v.tapPoint}${v.tapForced ? "_f" : ""}` : ""),
+  dec: (s) => {
+    if (s === "") return undefined;
+    const tapPoint = TAP_POINT.dec(s.replace(/_f$/, ""));
+    return tapPoint === BAD ? BAD : { tapPoint, tapForced: s.endsWith("_f") };
   },
 };
 
@@ -140,7 +157,7 @@ const TOP: TopSpec = {
   safetyKOwn: ["ko", optional(bool)],
   currentBasis: ["cb", oneOf("lowest_tap", "rated")],
   kind: ["kd", oneOf("two_winding", "auto")],
-  tapPoint: ["tap", oneOf("neutral", "line_end", "winding_mid", "auto_junction", "auto_mv_line")],
+  tapPoint: ["tap", TAP_POINT],
   winding: ["w", oneOf("star", "delta")],
   tapForced: ["tf", bool],
   hvKv: ["hv", num()],
@@ -154,10 +171,13 @@ const TOP: TopSpec = {
   market: ["mk", text(/^[A-Z]{0,3}$/)],
   stepStated: ["ss", optional(bool)],
   oltcRegulation: ["or", REGULATION],
-  linearFrom: ["lf", linearFrom],
+  stepsFrom: ["sf", stepsFrom],
   oltcRange: ["olr", tapRange],
   octcRange: ["ocr", tapRange],
   otherDuty: ["od", dutyPicks],
+  dryOwn: ["ld", optional(bool)],
+  otherTap: ["ot", otherTap],
+  bankPhases: ["bp", optional(oneOf("I", "II"))],
 };
 
 /** Input fields the page can change. The engine-side ones are derived on every render. */
@@ -223,8 +243,8 @@ const INPUT: InputSpec = {
   midPositions: ["mid", optional(oneOfNum(0, 1, 3))],
   octcContact: ["oc", optional(text(CONTACT_RE))],
   octcSeries: ["os", optional(oneOf("auto", "II", "IV", "V", "VI", "VII", "VIII"))],
-  // A read line with ±1…±3 holds pitch 4, 6 or 8, outside the brochure's type.
-  pitch: ["pt", optional(oneOfNum(4, 6, 8, 10, 12, 14, 16, 18)) as Codec<SelectInput["pitch"]>],
+  // A read line with ±1…±3 or ±20 holds a pitch outside the brochure's list. It has to go with the steps (stepsAgree).
+  pitch: ["pt", optional(evenPitch) as Codec<SelectInput["pitch"]>],
   selectorSize: ["sz", optional(SIZE)],
   preferStructure: ["st", optional(STRUCTURE)],
   bilKv: ["eli", optional(num())],
@@ -311,6 +331,10 @@ function carriedKeys(f: FormState, p: URLSearchParams): boolean {
   });
 }
 
+/** What another choice goes back to: unreadable, it hides no contradiction in the rest. */
+const KEPT = new Set((["stepsFrom", "dryOwn", "otherTap", "bankPhases"] as const).map((k) => TOP[k][0]));
+/** Every part of the steps: together they say one thing (stepsAgree). */
+const STEP_KEYS = new Set(["pm", "tp", "tm", "tr", "sp", "dk", "rg", "ps", "pms", "mid", "pt"]);
 const LINE_KEY = "ln";
 /** The type picked from 其他可选: `first|picked`. */
 const PICK_KEY = "pk";
@@ -508,26 +532,27 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
       ...(top as Partial<FormState>),
       input: { ...INITIAL_FORM.input, ...(input as Partial<SelectInput>) },
     };
-    const mixed = ["mo", ...Object.values(OWN)].some((k) => p.has(k)) && !unread.some((k) => k !== "lf") && !carriedKeys(form, p);
-    const written = form.currentMode === "current" ? "a" : "oi";
-    // On 电力变 it is the order's maximum against the current it was to be sized on, whatever overload is kept.
-    const clash = clashIn(form) ?? (mixed ? (furnace || !p.has(OWN.osImaxA) ? ["mo", written] : [written, "cb"]) : null);
-    if (clash) return strict ? null : { ...DEFAULTS, fault: { keys: clash, clash: true, form: INITIAL_FORM } };
-    if (listed[0] === "clash") return { ...DEFAULTS, fault: { keys: unread, clash: true, form: INITIAL_FORM } };
-    // It says what linear goes back to, never what the steps are: one that does not go with them is left out.
-    if (!linearFits(form)) {
-      if (strict) return null;
-      form = { ...form, linearFrom: undefined };
-      unread.push("lf");
-    }
-    if (strict && form.input.octcContact && form.input.dutyKind !== "octc") return null;
     let line = (p.get(LINE_KEY) ?? "").trim();
     if (line.length > MAX_LINE) line = "";
-    if (line) {
-      const read = parseTenderLine(line);
-      if (read) form = { ...form, lineRead: read };
-      else line = "";
+    // Before the currents are compared: its real minus steps are in them.
+    const read = line ? parseTenderLine(line) : null;
+    if (read) form = { ...form, lineRead: read };
+    else line = "";
+    const mixed = ["mo", ...Object.values(OWN)].some((k) => p.has(k)) && !unread.some((k) => !KEPT.has(k)) && !carriedKeys(form, p);
+    const written = form.currentMode === "current" ? "a" : "oi";
+    // On 电力变 it is the order's maximum against the current it was to be sized on, whatever overload is kept.
+    // One of them unreadable is named as such.
+    const steps = !unread.some((k) => STEP_KEYS.has(k)) && !stepsAgree(form);
+    const clash = clashIn(form) ?? (steps ? ["tr", "sp"] : null) ?? (mixed ? (furnace || !p.has(OWN.osImaxA) ? ["mo", written] : [written, "cb"]) : null);
+    if (clash) return strict ? null : { ...DEFAULTS, fault: { keys: clash, clash: true, form: INITIAL_FORM } };
+    if (listed[0] === "clash") return { ...DEFAULTS, fault: { keys: unread, clash: true, form: INITIAL_FORM } };
+    // They say what a choice goes back to, never what is in force: one that does not go with the rest is left out.
+    for (const k of strayKept(form)) {
+      if (strict) return null;
+      form = { ...form, [k]: undefined };
+      unread.push(TOP[k][0]);
     }
+    if (strict && form.input.octcContact && form.input.dutyKind !== "octc") return null;
     const keys = [...new Set(unread)];
     return { form, line, pick, fault: keys.length ? { keys, clash: false, form } : null };
   } catch {
