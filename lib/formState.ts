@@ -318,7 +318,23 @@ export function transformerRows(f: FormState, editing = false): { overload: Form
 
 /** 变压器用途. What was picked by hand holds over the line the form was read from, both ways; the overload is never filled in. */
 export function pickApplication(f: FormState, furnace: boolean): FormState {
-  return f.input.furnace === furnace ? f : { ...f, input: { ...f.input, furnace } };
+  return f.input.furnace === furnace ? f : withCapacityAmps(f, { ...f, input: { ...f.input, furnace } });
+}
+
+/** 最大过载电流. */
+export function setMaxOverload(f: FormState, amps: number): FormState {
+  return f.maxOverloadA === amps ? f : withCapacityAmps(f, { ...f, maxOverloadA: amps });
+}
+
+/**
+ * Beside an overload the order's maximum below the calculated current is left
+ * out, so the current a capacity gives can change with either. One that was
+ * turned from the capacity, and not touched since, is taken again: it kept the
+ * old figure, lost its capacity and was sized a step too small (2027-01-01).
+ */
+function withCapacityAmps(was: FormState, next: FormState): FormState {
+  const a = carriedDuty(was) ? capacityBasisA({ ...next, currentMode: "capacity" }) : null;
+  return a == null ? next : { ...next, input: { ...next.input, throughCurrentA: Math.round(a * 10) / 10 } };
 }
 
 /** Transformer → duty. The one place current, Ust and Um come from. */

@@ -7,7 +7,7 @@ import { selectOltc } from "./engine";
 import { commitSafetyK, patchInput, pickRatingEntry, setCurrentBasis, setField, setImpedance } from "./formEdits";
 import { checkFormSanity } from "./formReview";
 import {
-  formSelectInput, formSpec, INITIAL_FORM, pickApplication, pickKind, pickOctc, pickSingleUnit, readLine, toOltc, transformerRows, type FormState,
+  formSelectInput, formSpec, INITIAL_FORM, pickApplication, pickKind, pickOctc, pickSingleUnit, readLine, setMaxOverload, toOltc, transformerRows, type FormState,
 } from "./formState";
 import { decodeForm, decodePanelForm, encodeForm, openFault } from "./formUrl";
 import { t, type Lang } from "./i18n";
@@ -37,6 +37,9 @@ const shown = (f: FormState) => { const r = transformerRows(f); return [r.overlo
 const engine = (f: FormState) => JSON.parse(JSON.stringify(formSelectInput(f))) as { input: { octcSeries?: string } };
 const auto = (f: FormState): FormState => ({ ...pickKind(f, "auto"), hvKv: 220, mvKv: 110, transformerMva: 120 });
 const through = (f: FormState) => decodeForm(encodeForm(f)).form;
+
+const user = (f: FormState) => [f.input.furnace, f.maxOverloadA, f.osImaxA, f.zkPct, f.currentMode, f.currentBasis, f.safetyK, f.transformerMva,
+  f.currentMode === "current" ? f.input.throughCurrentA : null, f.ampsFromMva];
 
 describe("what shows and what counts", () => {
   it("a new form is 电力变, with neither row", () => {
@@ -169,6 +172,19 @@ describe("which current sizes the switch", () => {
     const typed = patchInput(pickRatingEntry(f, "lowest_tap"), "throughCurrentA", 466.54);
     expect(pickRatingEntry(typed, "capacity").transformerMva).toBeCloseTo(80, 1);
   });
+  it("MVA to A first or 电炉变 first: the same current, and nothing left of it on 电力变", () => {
+    // 63 MVA: 330.66 A rated, 367.40 A at the lowest tap. The order says 340 A, which beside an overload is left out.
+    const O: FormState = { ...T, transformerMva: 63, osImaxA: 340 };
+    const turned = (f: FormState) => pickRatingEntry(f, "lowest_tap"), heated = (f: FormState) => setMaxOverload(pickApplication(f, true), 345);
+    const a = turned(heated(O)), b = heated(turned(O));
+    expect(encodeForm(b)).toBe(encodeForm(a));
+    expect([b.input.throughCurrentA, sized(b).model, sized(heated(O)).model]).toEqual([367.4, sized(a).model, sized(a).model]);
+    expect(amps(b)).toBeCloseTo(367.4, 1);
+    const plain = { ...turned(O), maxOverloadA: 345 };
+    for (const f of [a, b]) expect([user(pickApplication(f, false)), amps(pickApplication(f, false))]).toEqual([[false, ...user(plain).slice(1)], amps(turned(O))]);
+    // A current typed by hand is nobody's to change.
+    expect(heated(patchInput(turned(O), "throughCurrentA", 300)).input.throughCurrentA).toBe(300);
+  });
   it("one unit of a bank: the capacity counts three times, the overload once", () => {
     const unit = pickSingleUnit(furnace(T, 800), true), bank = furnace({ ...T, transformerMva: 120 }, 800);
     expect([amps(unit), amps(bank)]).toEqual([800, 800]);
@@ -214,11 +230,10 @@ describe("max_overload in the plugin", () => {
 describe("links", () => {
   const entries = (f: FormState) => [f, setCurrentBasis(f, "rated"), commitSafetyK(f, 1.5), commitSafetyK(setCurrentBasis(f, "rated"), 3), pickRatingEntry(f, "rated"), pickRatingEntry(f, "lowest_tap"),
     patchInput(pickRatingEntry(f, "lowest_tap"), "throughCurrentA", 700), commitSafetyK(pickRatingEntry(f, "rated"), 1.5)];
-  const cases = [furnace(T, OV, 6), furnace(T, 200), furnace(pickOctc(T), OV), furnace(auto(T), 500), { ...furnace(auto(T), 500), osImaxA: 600 }, { ...furnace(auto(T)), osImaxA: 600 },
+  // 电力变 whose order gives more than rated × k: 3.6.5 left that out on the rated basis.
+  const order: FormState = { ...T, transformerMva: 55, osImaxA: 365 };
+  const cases = [order, { ...order, maxOverloadA: OV }, furnace(T, OV, 6), furnace(T, 200), furnace(pickOctc(T), OV), furnace(auto(T), 500), { ...furnace(auto(T), 500), osImaxA: 600 }, { ...furnace(auto(T)), osImaxA: 600 },
     furnace(pickSingleUnit(T, true), 800), { ...furnace(T, OV), osUstV: 800 }, { ...furnace(T, OV), osUstV: 400, stepStated: true }].flatMap(entries);
-  const user = (f: FormState) => [f.input.furnace, f.maxOverloadA, f.osImaxA, f.zkPct, f.currentMode, f.currentBasis, f.safetyK, f.transformerMva,
-    f.currentMode === "current" ? f.input.throughCurrentA : null, f.ampsFromMva];
-
   it("bring back everything that was entered, and the same duty", () => {
     for (const f of cases) {
       const d = decodePanelForm(encodeForm(f));
@@ -260,6 +275,19 @@ describe("links", () => {
       expect(old!).toBeCloseTo(now.ok ? now.input.throughCurrentA : 0, 5);
     }
   });
+  it("the order's maximum on the rated basis is carried on 电力变 too, and only there", () => {
+    const keys = (f: FormState) => { const p = new URLSearchParams(encodeForm(f)); return ["oi", "om", "ob", "cb", "ov"].map((k) => p.get(k)); };
+    expect(keys(order)).toEqual(["365", null, null, null, null]);
+    expect(keys(setCurrentBasis(order, "rated"))).toEqual(["365", "365", "rated", null, null]);
+    expect(sizedBy365("mva=55&oi=365&cb=rated&k=1.2")).toBeCloseTo(346.41, 1);
+    expect(keys(setCurrentBasis({ ...order, osImaxA: 320 }, "rated"))).toEqual(["320", null, null, "rated", null]);
+    // 31.5 MVA, 35 kV off circuit: 519.6 A rated, 1500 V a step makes it 610.2 A; 3.6.5 took the order's 365 A for a slip and then left the step out.
+    const slip: FormState = { ...pickOctc(T), transformerMva: 31.5, windingRatedKv: 35, osImaxA: 365, osUstV: 1500 };
+    expect(Number(keys(slip)[0])).toBeCloseTo(610.21, 1);
+    expect(user(through(slip))).toEqual(user(slip));
+    // A link of 3.6.5 itself reads as before.
+    expect(user(decodeForm("mva=55&oi=365&cb=rated&k=1.2").form)).toEqual(user(setCurrentBasis(order, "rated")));
+  });
   it.each([
     ["fu=1", 0, 0], ["fu=1&oi=583.2&ov=1", OV, 0], ["fu=1&oi=583.2", OV, 0], ["oi=250", 0, 250], ["oi=250&ov=1", 0, 250], ["mo=583.2", OV, 0],
     ["fu=1&kd=auto&tap=auto_junction&oi=500", 0, 500], ["fu=1&kd=auto&tap=auto_junction&oi=500&ov=1", 500, 0],
@@ -282,8 +310,10 @@ describe("links", () => {
   });
   it("one that cannot be read is named by its row, and settled once filled in", () => {
     const good = encodeForm(furnace(T, OV));
-    for (const h of [good.replace("mo=583.2", "mo=abc"), `${good}&mo=600`, good.replace("oi=583.2", "oi=x"), "mva=40&fu=1&oi=x"]) {
+    for (const h of [good.replace("mo=583.2", "mo=abc"), `${good}&mo=600`, `${good}&mo=583.2`, good.replace("oi=583.2", "oi=x"), good.replace("ov=1", "ov=x"), "mva=40&fu=1&oi=x", "mva=40&fu=1&oi=583.2&ov=x"]) {
       const d = decodeForm(h);
+      // What is said to be left out is left out.
+      expect([d.form.maxOverloadA, d.form.osImaxA, amps(d.form)], h).toEqual([0, 0, amps(T)]);
       expect(d.fault?.keys, h).toEqual(["mo"]);
       expect(linkFaultNote("zh", d.fault)).toBe("链接里的最大过载电流无法确定，没有采用，请重新填写。");
       expect(openFault(d.fault, setField(d.form, "maxOverloadA", 600))).toBeNull();
@@ -292,7 +322,15 @@ describe("links", () => {
     }
     for (const k of ["ob=x", "ok=-1", "oa=x", "om=x"]) expect(decodePanelForm(`${good}&${k}`)).toBeNull();
     expect(decodeForm(`${good}&ok=-1`).fault?.keys).toEqual(["k"]);
+    expect(decodeForm(`${good}&ok=1&ok=1`).fault?.keys).toEqual(["k"]);
+    expect(decodeForm("mva=40&oi=x&mo=x").fault?.keys).toEqual(["oi", "mo"]);
     expect(decodePanelForm(`mo=${"9".repeat(6100)}`)).toBeNull();
+  });
+  it("an unreadable overload under 电力变 is named once 电炉变 is picked", () => {
+    const d = decodeForm("mva=40&mo=x"), on = pickApplication(d.form, true);
+    expect(linkFaultNote("zh", d.fault)).toBeNull();
+    expect(linkFaultNote("zh", openFault(d.fault, on), true)).toContain("最大过载电流");
+    expect(openFault(d.fault, setMaxOverload(on, 600))).toBeNull();
   });
   it("an unreadable 变压器用途 is said, in every language, and settled by either choice", () => {
     const d = decodeForm(encodeForm(furnace(T, OV)).replace("fu=1", "fu=2"));

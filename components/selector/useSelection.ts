@@ -195,7 +195,7 @@ export function selectionFor(
   const dataNotes = (all: typeof sanityWarnings) => notesFor(lang, formatDataWarnings(all, "zh"), formatDataWarnings(all, "en"));
   // Figures that cannot be true: the type rests on them, so it is not shown as having margin.
   const impossible = sanityWarnings.filter((w) => IMPOSSIBLE.has(w.code));
-  const linkNote = linkFaultNote(lang, fault);
+  const linkNote = linkFaultNote(lang, fault, !!form.input.furnace);
   // Stated, and not checked: a network level, or a current the brochure gives no figure for.
   const shortOpen = (r: ModelResult) => shortShare(r) === null || (!sized?.shortKa && sanityWarnings.some((w) => w.code === "short_network_level" || w.code === "impedance_unused"));
   // A furnace's own badge comes before these, so the card names them in the cautions instead.

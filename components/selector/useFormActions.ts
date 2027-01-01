@@ -28,6 +28,7 @@ import {
   pickRegulation,
   pickOctc,
   pickOctcSeries,
+  setMaxOverload,
   toOltc,
   type FormState,
 } from "@/lib/formState";
@@ -47,7 +48,7 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       replace: (next: FormState) => setForm(next),
       pickKind: (k: TransformerKind) => run((f) => pickKind(f, k)),
       pickApplication: (furnace: boolean) => run((f) => pickApplication(f, furnace)),
-      setMaxOverload: (n: number) => run((f) => setField(f, "maxOverloadA", n)),
+      setMaxOverload: (n: number) => run((f) => setMaxOverload(f, n)),
       pickTap: (p: TapPoint) => run((f) => pickTap(f, p)),
       pickWinding: (w: WindingConnection) => run((f) => pickWinding(f, w)),
       setHvKv: (kv: number) => run((f) => setField(f, "hvKv", kv)),

@@ -44,11 +44,11 @@ const SPECIAL: Record<Lang, Record<"fu" | "est" | "both", string>> = {
   id: { fu: "Aplikasi trafo di tautan tidak terbaca; dianggap Daya. Mohon periksa.", est: "Tautan tidak jelas menyebut cairan ester; dianggap minyak mineral.", both: "Aplikasi trafo dan cairannya di tautan tidak terbaca; dianggap Daya dan minyak mineral. Mohon periksa." },
 };
 
-/** One line on what a link got wrong; null when nothing of it matters to the form. */
-export function linkFaultNote(lang: Lang, fault: LinkFault | null): string | null {
+/** One line on what a link got wrong; null when nothing of it matters to the form. `furnace`: the 变压器用途 in force now. */
+export function linkFaultNote(lang: Lang, fault: LinkFault | null, furnace = !!fault?.form.input.furnace): string | null {
   if (!fault) return null;
-  // The overload has its row only on a furnace; on 电力变 it counts nowhere and comes up empty when asked for.
-  const rows = [...new Set(fault.keys.filter((k) => k !== "mo" || fault.clash || fault.form.input.furnace || fault.keys.includes("fu")).map((k) => rowName(lang, k)).filter(Boolean))];
+  // The overload has its row only on a furnace: on 电力变 it counts nowhere, and is named once its row is there.
+  const rows = [...new Set(fault.keys.filter((k) => k !== "mo" || fault.clash || furnace || fault.keys.includes("fu")).map((k) => rowName(lang, k)).filter(Boolean))];
   const tx = TEXT[lang];
   if (fault.long) return tx.long;
   // The type was sized as something all the same: say as what.

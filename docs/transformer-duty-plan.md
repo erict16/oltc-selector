@@ -1,6 +1,6 @@
 # Transformer application (变压器用途): plan
 
-Status: **P0 and P1 are both built, as 3.6.6, in one pull request (#202)**. P0 was accepted by Codex after six rounds of review and tests; sections 4 and 5 end with what came out differently. The figures in section 1 were run on 3.6.5 (`72c30c2`), before P0.
+Status: **P0 and P1 are both built, as 3.6.6, in one pull request (#202)**. P0 was accepted by Codex after six rounds of review and tests, P1 was reviewed the same way; sections 4 and 5 end with what came out differently. The figures in section 1 were run on 3.6.5 (`72c30c2`), before P0.
 
 The page gets one new row, **变压器用途** (Transformer application): 电力变 (power, the default) or 电炉变 (furnace). Picking 电炉变 brings out 最大过载电流 (maximum overload current) and, on two separate windings, the existing 短路阻抗 (impedance) row. Before that row opens, the engine has to stop mixing up two currents:
 
@@ -221,7 +221,11 @@ Links carry no format number, and a key a copy does not know is skipped without 
 - `om` or `mo` marks a link written in the new way. An old link that is hand-edited into two readings is refused, and so is `mo` alone beside `fu`.
 - Reading another tender line clears a linked short-circuit current as well, which had no row to empty.
 - Picking 电力变 by hand writes `fu=0`, so the choice outlives the line after a reload.
-- Checked against the released 3.6.5 itself, outside the repository: 161,818 random links with a duty were sized on the same current there, none on less. In 25 of the types compared its rating was the lower one, 1200 A for 1500 A, still above the current: it sees the higher fault and takes three single-phase switches that withstand more.
+- 电力变 links carry the final current as well where 3.6.5 would size on less: the order's maximum above rated × k on the rated basis (55 MVA, 365 A: 346.4 A there), and a maximum below the rated current beside a stated step voltage. All other 电力变 links are written as before.
+- A current turned from MVA is taken again when 变压器用途 or the overload changes, because the order's maximum below the calculated current is left out beside an overload. MVA to A first or 电炉变 first gives the same type, and 电力变 gives the old figure back (63 MVA, 340 A from the order, 345 A overload: 367.4 A both ways; 340 A without the furnace).
+- What a link is said to have wrong is left out of the sizing too: an unreadable `ov` clears the overload. `mo` or one of the new keys written twice is named even with the same value; the old keys keep their rule that the same value twice contradicts nothing.
+- Checked against the released 3.6.5 itself, outside the repository: random links, 39,587 of furnaces and 40,604 of power transformers, were never sized on less current there. Its type can differ by its own short-circuit rules: with the higher fault of a furnace it takes three single-phase 1200 A switches for one of 1500 A, and on a power transformer it still checks the lower fault that P0 corrected, which no link can change.
+- Checked against the code before P1: 6,064 random power-transformer duties through the plugin and as many links, every answer and every sizing the same.
 
 **Page check** (the built site in a browser, 2027-01-01): 320 / 360 / 390 / 430 / 1024 / 1280 px, the four themes, six languages, 144 combinations with all three rows open. No sideways scroll, one left and one right edge for all rows, one row height per width (60 px on a phone, 52 px above), closed rows take no room, no value of the new rows cut and no label of theirs over two lines. The control in hand moves by 0 px while the rows open, and keeps the focus. At 320 px some older rows are cut or take three lines (类型 and 选型电流 in English, Spanish and Vietnamese, the safety factor in Spanish); they were so before.
 
