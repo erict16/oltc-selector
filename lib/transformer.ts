@@ -179,6 +179,8 @@ export interface DutyBasis {
   ratedA: number;
   /** At the lowest tap: calculated, or the OS Imax. Never a furnace's overload. */
   maxA: number;
+  /** The lowest-tap (auto: worst-tap) current worked out from the capacity, whatever the order's maximum says: a fault does not know a load limit. */
+  calcMaxA: number;
   /** Furnace: the overload the switch is sized on, raised to the calculated current if it was below. */
   overloadA?: number;
   /** full_range: I/(1−n·s) over the whole minus range. stated: OS Imax. */
@@ -254,6 +256,7 @@ const fail = (zh: string, en: string, outside?: true): DutyBasis => ({
   umAssumed: false,
   ratedA: NaN,
   maxA: NaN,
+  calcMaxA: NaN,
   maxRule: "full_range",
   currentBasis: "lowest_tap",
   safetyK: 1,
@@ -487,6 +490,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     cautionsEn.push(`Negative tapping range (${pct}%) is unusually wide, giving a lowest-tap current of ${fmtA(derivedMaxA)} A; verify against the order specification.`);
   }
   let maxA = derivedMaxA;
+  let calcMaxA = derivedMaxA;
   let maxStepFraction: number | null =
     !neutralEnd && !junctionMvDuty && spec.stepFraction != null && spec.stepFraction > 0 && spec.minusSteps > 0 ? spec.stepFraction : null;
   let maxRule: DutyBasis["maxRule"] = "full_range";
@@ -510,7 +514,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 比额定电流还小，${onRated ? sizedOnZh : `已按计算值 ${fmtA(derivedMaxA)} A 选`}，请核对。`);
       cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is below the rated current; ${onRated ? sizedOnEn : `sized on the calculated ${fmtA(derivedMaxA)} A`}. Verify against the order specification.`);
     } else if (Number.isFinite(derivedMaxA) && statedMaxA < 0.97 * derivedMaxA) {
-      const capPct = ((1 - ratedA / statedMaxA) * 100).toFixed(1);
+      const capPct = (Math.max(0, 1 - ratedA / statedMaxA) * 100).toFixed(1);
       cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 低于计算值 ${fmtA(derivedMaxA)} A，当作 −${capPct}% 以下降容量运行，${sizedOnZh}。`);
       cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is below the calculated ${fmtA(derivedMaxA)} A; treated as current-limited below −${capPct}% and ${sizedOnEn}.`);
     } else if (Number.isFinite(derivedMaxA) && statedMaxA > 1.25 * derivedMaxA) {
@@ -533,8 +537,15 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     // job used to size at 300 V while the basis still printed 498.
     stepV = derivedStepV != null ? Math.max(derivedStepV, statedStepV) : statedStepV;
     const ratio = derivedStepV != null && derivedStepV > 0 ? statedStepV / derivedStepV : 0;
+    const implied = statedStepV / stepBaseV;
     // Some OS forms write a star winding's Ust as √3 × the phase step.
-    if ((auto || spec.winding === "star") && ratio >= 1.7 && ratio <= 1.76) {
+    const lineStep = (auto || spec.winding === "star") && ratio >= 1.7 && ratio <= 1.76;
+    // Neutral-end taps: the step voltage is not step % × one voltage.
+    const largerStep = derivedStepV != null && !lineStep && ratio > 1.03 && Number.isFinite(ratedA) && !autoNeutral && !junctionMv;
+    // With or without a stated Imax: the fault stands on the step the order's Ust implies.
+    if (largerStep && !spec.stepFractionStated && spec.minusSteps * implied < 1)
+      calcMaxA = Math.max(calcMaxA, maxThroughCurrent(ratedA, spec.minusSteps, implied));
+    if (lineStep) {
       cautionsZh.push(`订货表的级电压 ${Math.round(statedStepV)} V 像是线电压，按相电压算是 ${Math.round(derivedStepV!)} V；已按订货表选，请核对。`);
       cautionsEn.push(`Specified step voltage (${Math.round(statedStepV)} V) appears to be a line-to-line value (calculated phase step: ${Math.round(derivedStepV!)} V); sized on the specified value. Verify against the order specification.`);
     } else if (derivedStepV != null && statedStepV < derivedStepV * 0.97) {
@@ -546,22 +557,15 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       // 2.5 % per step, but the lowest tap was sized on the 1.25 % default
       // (333.3 A on a 350 A switch; 375 A at 2.5 %). A stated Imax decides
       // the current itself; an auto's extreme tap sits above nominal (D5).
-      derivedStepV != null &&
+      largerStep &&
       statedMaxA <= 0 &&
-      ratio > 1.03 &&
-      Number.isFinite(ratedA) &&
-      !(auto && spec.stepFractionStated) &&
-      // Neutral-end taps: the step voltage is not step % × one voltage.
-      !autoNeutral &&
-      !junctionMv
+      !(auto && spec.stepFractionStated)
     ) {
-      const implied = statedStepV / stepBaseV;
       const pct = (x: number) => String(Math.round(x * 1e4) / 100);
       const ust = Math.round(statedStepV);
       if (!spec.stepFractionStated && spec.minusSteps * implied < 1) {
-        const impliedMaxA = maxThroughCurrent(ratedA, spec.minusSteps, implied);
-        if (impliedMaxA > maxA) {
-          maxA = impliedMaxA;
+        if (calcMaxA > maxA) {
+          maxA = calcMaxA;
           maxStepFraction = implied;
         }
         cautionsZh.push(`订货表的级电压 ${ust} V 相当于每级 ${pct(implied)}%，最负分接电流已按 ${pct(implied)}% 算。`);
@@ -819,6 +823,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     umAssumed,
     ratedA,
     maxA,
+    calcMaxA,
     ...(overloadA ? { overloadA } : {}),
     maxRule,
     currentBasis: basis,

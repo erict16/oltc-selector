@@ -17,6 +17,7 @@ export type FormulaStepId =
   | "lowest_held_mv"
   | "lowest"
   | "overload"
+  | "lowest_fault"
   | "duty_rated"
   | "duty_larger"
   | "duty_lowest"
@@ -193,12 +194,14 @@ export function formulaSteps(
   const [dynamic, dynamicTop] = kaPair(peak ?? 0, own ? own.peakKa : null);
   if (kA && input.shortFrom) {
     const { zkPct, amps, raised, peakStated } = input.shortFrom;
+    // Beside the order's own maximum the calculated one needs a name of its own.
+    const at = raised?.beside ? "I_{cal}" : "I_{max}";
     if (raised)
-      eq("lowest", "最负分接电流", "Lowest-tap current", "I_{max}",
+      eq(raised.beside ? "lowest_fault" : "lowest", raised.beside ? "计算的最负分接电流（核对短路用）" : "最负分接电流", raised.beside ? "Calculated lowest-tap current (for the short circuit)" : "Lowest-tap current", at,
         ["\\frac{I_N}{1 - n\\,\\delta}", `\\frac{${u(raised.ratedA, "A")}}{1 - ${raised.steps} \\times ${pct(raised.fraction)}}`, u(amps, "A")],
         ["I_N", "n", "\\delta"]);
     const s = String(input.shortS ?? 3);
-    eq("short", `短路电流（持续 ${s} 秒）`, `Short-circuit current (for ${s} s)`, "I_k", ["\\frac{I_{max}}{u_k}", `\\frac{${u(amps, "A")}}{${zkPct}\\,\\%}`, inKa(thermal)], ["I_{max}", "u_k"], { s });
+    eq("short", `短路电流（持续 ${s} 秒）`, `Short-circuit current (for ${s} s)`, "I_k", [`\\frac{${at}}{u_k}`, `\\frac{${u(amps, "A")}}{${zkPct}\\,\\%}`, inKa(thermal)], [at, "u_k"], { s });
     if (peak && !peakStated) eq("short_peak", "短路电流峰值", "Short-circuit peak", "i_p", ["2.5\\,I_k", `2.5 \\times ${inKa(thermal)}`, inKa(dynamic)], ["I_k"]);
   }
   if (r) {

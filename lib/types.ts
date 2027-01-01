@@ -126,7 +126,7 @@ export interface SelectInput {
     /** Lowest-tap current, never times the safety factor (A). */
     amps: number;
     /** A typed rated current: how it was raised to the lowest tap. */
-    raised?: { ratedA: number; steps: number; fraction: number };
+    raised?: { ratedA: number; steps: number; fraction: number; beside?: true };
     /** The time and the peak are the maker's, not the 2 s and 2.5 times of the standard. */
     timeStated?: boolean;
     peakStated?: boolean;

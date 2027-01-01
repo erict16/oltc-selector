@@ -35,6 +35,7 @@ const NO_DUTY: DutyBasis = {
   umAssumed: false,
   ratedA: NaN,
   maxA: NaN,
+  calcMaxA: NaN,
   maxRule: "full_range",
   currentBasis: "lowest_tap",
   safetyK: 1,

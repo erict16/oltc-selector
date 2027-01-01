@@ -82,17 +82,27 @@ export function coversShort(seriesId: string, currentA: number, need: Need): boo
 export interface FaultAmps {
   amps: number;
   lowest: number | null;
-  raised?: { ratedA: number; steps: number; fraction: number };
+  /** `beside`: another current, the order's own maximum, is the one the switch runs on. */
+  raised?: { ratedA: number; steps: number; fraction: number; beside?: true };
 }
 
 /**
  * From the capacity the lowest-tap current is worked out, without a furnace's
- * overload: the impedance refers to the transformer, not to its load. A typed rated current
+ * overload: the impedance refers to the transformer, not to its load. So a maximum the
+ * order keeps below it changes nothing here, while a higher one counts. A typed rated current
  * is raised to it over the range, I / (1 − n·δ): the fault is largest there, and
  * the same transformer must give the same type from its MVA and its current.
  */
 export function faultAmps(d: DutyBasis | null, typed?: { amps: number; rated: boolean }): FaultAmps {
-  if (!typed) return { amps: d?.maxA ?? 0, lowest: d && d.maxA > 0 ? d.maxA : null };
+  if (!typed) {
+    if (!d || !(d.maxA > 0)) return { amps: d?.maxA ?? 0, lowest: null };
+    if (!(d.calcMaxA > d.maxA * (1 + 1e-9))) return { amps: d.maxA, lowest: d.maxA };
+    const n = d.calc?.minusSteps ?? 0;
+    return {
+      amps: d.calcMaxA, lowest: d.calcMaxA,
+      ...(n ? { raised: { ratedA: d.ratedA, steps: n, fraction: (1 - d.ratedA / d.calcMaxA) / n, beside: true as const } } : {}),
+    };
+  }
   const { amps, rated } = typed;
   if (!rated) return { amps, lowest: amps };
   const steps = d?.calc?.minusSteps ?? 0;
