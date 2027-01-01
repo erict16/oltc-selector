@@ -94,6 +94,8 @@ export interface FormState {
   /** A single-phase transformer: the capacity is one unit's, and the switch is single-phase. */
   singleUnit: boolean;
   mvaCustom: boolean;
+  /** The current in the form was worked out from the capacity, not typed: it keeps that capacity's short circuit. */
+  ampsFromMva?: boolean;
   safetyK: number;
   /** The factor was picked by hand: it stays when the basis changes, also where it equals the other basis's default. */
   safetyKOwn?: boolean;
@@ -428,7 +430,7 @@ export function formSelectInput(f: FormState): FormSizing {
   const from = carriedDuty(f);
   if (from && !from.sizedOn.withK) return {
     ok: true, input: withOctcSeries({ ...sized, throughCurrentA: from.dutyA, ...short }),
-    duty: { ...d, sizedOn: from.sizedOn, cautionsZh: d.cautionsZh.filter((c) => c !== RATED_SHORT.zh), cautionsEn: d.cautionsEn.filter((c) => c !== RATED_SHORT.en) },
+    duty: { ...d, typedA: f.input.throughCurrentA, maxRule: "stated", dutyA: from.dutyA, sizedOn: from.sizedOn, cautionsZh: d.cautionsZh.filter((c) => c !== RATED_SHORT.zh), cautionsEn: d.cautionsEn.filter((c) => c !== RATED_SHORT.en) },
   };
   // A typed current is rated or lowest-tap, times the factor (#124).
   const a = typedDutyA(f.input.throughCurrentA, f.currentBasis, f.safetyK);
@@ -448,9 +450,13 @@ export function capacityBasisA(f: FormState): number | null {
   }
 }
 
-/** The capacity a typed current was turned from, while nobody has changed the figure. */
+/**
+ * The capacity the current was turned from, while nobody has changed the figure.
+ * Never told from the figure alone: a typed 243 A is also what the 25 MVA of an
+ * untouched form gives at 66 kV.
+ */
 function carriedDuty(f: FormState): DutyBasis | null {
-  if (f.currentMode === "capacity" || f.voltageMode !== "winding" || !(f.transformerMva > 0)) return null;
+  if (!f.ampsFromMva || f.currentMode === "capacity" || f.voltageMode !== "winding" || !(f.transformerMva > 0)) return null;
   const d = deriveDuty(formSpec({ ...f, currentMode: "capacity" }));
   return d.ok && Math.round(basisA(d) * 10) / 10 === f.input.throughCurrentA ? d : null;
 }
@@ -468,8 +474,8 @@ export function formFaultAmps(f: FormState, d: DutyBasis): FaultAmps {
   if (!from) return faultAmps(d, { amps: f.input.throughCurrentA, rated });
   const at = faultAmps(from);
   const n = from.calc?.minusSteps ?? 0;
-  // Beside a typed rated current the working shows the rise to the lowest tap.
-  return rated && f.kind === "two_winding" && n && at.amps > from.ratedA
+  // Beside a typed rated current the working shows the rise to the lowest tap. The order's own maximum is no such rise.
+  return rated && f.kind === "two_winding" && n && at.amps > from.ratedA && at.amps <= from.calcMaxA * (1 + 1e-9)
     ? { amps: at.amps, lowest: at.amps, raised: { ratedA: from.ratedA, steps: n, fraction: (1 - from.ratedA / at.amps) / n } } : at;
 }
 
@@ -656,6 +662,7 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean)
     transformerMva: s.mva,
     singleUnit: false,
     mvaCustom: false,
+    ampsFromMva: undefined,
     kind: s.kind,
     ...(s.kind === "auto"
       ? {

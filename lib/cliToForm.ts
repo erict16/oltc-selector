@@ -91,7 +91,8 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     // The page has no bare Um entry: a typed Um becomes the usual rated
     // voltage of that class, with the Um itself as the insulation to earth.
     f = setCurrentEntry(f, "current");
-    f = patchInput(f, "throughCurrentA", args.iu);
+    // Typed, also where it is the very figure the untouched capacity gives (145.8 A).
+    f = { ...patchInput(f, "throughCurrentA", args.iu), ampsFromMva: undefined };
     const kv =
       args.kv ??
       (args.um != null ? (RATED_FOR_UM[args.um] ?? Math.max(1, Math.round(args.um / 1.15))) : undefined);

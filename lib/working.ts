@@ -126,6 +126,8 @@ export function formulaSteps(
     const by = d.sizedOn.current;
     if (d.overloadA && by === "overload") eq("overload", "最大过载电流", "Maximum overload current", "I_{ov}", [u(d.overloadA, "A")]);
     const top = by === "overload" ? "I_{ov}" : "I_{max}";
+    // Turned from a capacity into rated amps: the order's own maximum is still the larger one.
+    if (d.typedA && d.maxRule === "stated" && !d.sizedOn.withK) eq("lowest_stated", "最负分接电流", "Lowest-tap current", "I_{max}", ["I_{OS}", u(d.dutyA, "A")], ["I_{OS}"]);
     if (d.currentBasis === "rated" && !d.sizedOn.withK)
       eq("duty_larger", "选型电流（取大值）", "Selection current (the larger)", "I", [`\\max(k\\,I_N,\\ ${top})`, `\\max(${d.safetyK} \\times ${u(fromA, "A")},\\ ${u(d.dutyA, "A")})`, u(d.dutyA, "A")], ["k", "I_N", top]);
     else if (d.currentBasis === "rated") eq("duty_rated", "选型电流", "Selection current", "I", ["k\\,I_N", `${d.safetyK} \\times ${u(fromA, "A")}`, u(d.dutyA, "A")], ["k", "I_N"]);

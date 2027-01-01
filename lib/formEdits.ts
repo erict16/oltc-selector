@@ -53,13 +53,15 @@ export function patchInput<K extends keyof SelectInput>(
   v: SelectInput[K],
 ): FormState {
   const input = { ...f.input, [k]: v };
+  // A current typed over the one the capacity gave stands on its own.
+  const typed = k === "throughCurrentA" && f.ampsFromMva && v !== f.input.throughCurrentA;
   if (k === "connection" && f.voltageMode === "winding") input.umKv = 0;
   if ((k === "preferStructure" || k === "octcSeries") && f.input[k] !== v) {
     Object.assign(input, contactAfter(f.input, input));
   }
   // The size picked here replaces the letter a stated contact came with (12x11D).
   if (k === "selectorSize" && input.octcContact) input.octcContact = input.octcContact.replace(/[a-e]$/i, "");
-  return { ...f, input };
+  return { ...f, ...(typed ? { ampsFromMva: undefined } : {}), input };
 }
 
 export function setVoltageEntry(f: FormState, mode: FormState["voltageMode"]): FormState {
@@ -88,9 +90,9 @@ export function setCurrentEntry(f: FormState, mode: FormState["currentMode"]): F
     // Carry the current the capacity gave, before the factor: the factor
     // stays in its own field on both entries (#124).
     const a = capacityBasisA(f);
-    if (a != null) next = patchInput(next, "throughCurrentA", Math.round(a * 10) / 10);
+    if (a != null) next = { ...patchInput(next, "throughCurrentA", Math.round(a * 10) / 10), ampsFromMva: true };
   }
-  next = { ...next, currentMode: mode };
+  next = { ...next, currentMode: mode, ampsFromMva: (mode === "current" && next.ampsFromMva) || undefined };
   if (mode === "capacity" && next.voltageMode !== "winding") next = setVoltageEntry(next, "winding");
   return next;
 }
@@ -190,7 +192,7 @@ export function pickRatingEntry(f: FormState, entry: RatingEntry): FormState {
   if (entry === "capacity" && f.currentMode === "capacity") return f;
   const byCapacity: FormState = { ...f, currentMode: "capacity" };
   const a = f.voltageMode === "winding" ? capacityBasisA(byCapacity) : null;
-  const carried = a != null && f.input.throughCurrentA === Math.round(a * 10) / 10;
+  const carried = !!f.ampsFromMva && a != null && f.input.throughCurrentA === Math.round(a * 10) / 10;
   if (entry === "capacity") {
     const next = setCurrentEntry(f, "capacity");
     if (carried) return next; // Keep the original MVA despite rounding the displayed amps.

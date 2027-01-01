@@ -122,6 +122,7 @@ const TOP: TopSpec = {
   transformerMva: ["mva", num()],
   zkPct: ["zk", num()],
   mvaCustom: ["mc", bool],
+  ampsFromMva: ["af", optional(bool)],
   singleUnit: ["su", bool],
   safetyK: ["k", num()],
   safetyKOwn: ["ko", optional(bool)],

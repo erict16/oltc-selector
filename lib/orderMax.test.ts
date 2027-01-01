@@ -75,10 +75,15 @@ it("the caution compares the order's maximum with the current its step voltage i
 });
 
 it("the order's maximum still counts after the capacity is turned into a rated current", () => {
-  const f = pickRatingEntry(decodeForm("mva=55&kv=110&tp=8&tm=8&ss=1&oi=365&cb=rated&k=1.2").form, "rated");
+  const f = pickRatingEntry(decodeForm("mva=55&kv=110&tp=8&tm=8&ss=1&oi=365&zk=6&cb=rated&k=1.2").form, "rated");
   const at = (g: typeof f) => { const r = formSelectInput(g); if (!r.ok) throw new Error("held"); return r; };
   expect(f.input.throughCurrentA).toBeCloseTo(288.7, 1);
   expect([at(f).input.throughCurrentA, at(f).duty.sizedOn.current]).toEqual([365, "lowest"]);
+  // The working shows that maximum as the order's, never as a rise over a step % nobody gave.
+  const steps = formulaSteps(at(f).duty, at(f).input, null);
+  expect(steps.map((s) => s.id)).toEqual(expect.arrayContaining(["lowest_stated", "duty_larger", "short"]));
+  expect(steps.map((s) => s.id)).not.toContain("lowest");
+  expect(new Set(steps.map((s) => s.id)).size).toBe(steps.length);
   // A figure typed in its place is another transformer's.
   expect(at({ ...f, input: { ...f.input, throughCurrentA: 200 } }).input.throughCurrentA).toBeCloseTo(240, 6);
 });

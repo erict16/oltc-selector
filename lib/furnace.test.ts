@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { selectOltc } from "./engine";
 import { checkFormSanity, reviewFormModel } from "./formReview";
-import { decodeForm } from "./formUrl";
+import { decodeForm, encodeForm } from "./formUrl";
 import { INITIAL_FORM, formSelectInput, type FormState } from "./formState";
 import { explainType, readSelectorPanel, runSelect, type SelectArgs } from "./mcp";
 import { webHashFromArgv } from "./cliToForm";
-import { pickRatingEntry } from "./formEdits";
+import { patchInput, pickRatingEntry } from "./formEdits";
 import { t, type Lang } from "./i18n";
 import { localizeNote } from "./noteI18n";
 import { formulaSteps } from "./working";
@@ -365,5 +365,35 @@ describe("furnace: from the second acceptance round", () => {
     expect(steps.map((x) => x.id)).toEqual(expect.arrayContaining(["overload", "duty_larger", "lowest", "short"]));
     expect(steps.find((x) => x.id === "duty_larger")?.rhs?.join()).toMatch(/209\.9.*583\.2/);
     expect(new Set(steps.map((x) => x.id)).size).toBe(steps.length);
+  });
+});
+
+describe("from the third acceptance round: a typed current is never taken for a capacity's", () => {
+  // 25 MVA at 66 kV, +/-8 x 1.25 %, is 242.99 A: an untouched capacity behind a typed 243 A.
+  const MODEL = "CV2III-600Y/72.5-10193W";
+  it("the hidden capacity decides nothing beside a typed 243 A", () => {
+    for (const h of ["", "&mva=24", "&fu=1&oi=300&ov=1", "&fu=1&oi=300&ov=1&mva=24"]) {
+      const s = sizedForm(form(`cm=current&kv=66&a=243&ska=7.29&zk=6${h}`));
+      expect([s.input.shortKa, s.model], h).toEqual([7.29, MODEL]);
+    }
+  });
+  it("the plugin's own answer and its panel agree on it", () => {
+    const h = webHashFromArgv(["--iu", "243", "--kv", "66", "--ust", "476.31", "--pm", "8", "--sc-ka", "7.29", "--zk", "6"])!;
+    expect(new URLSearchParams(h).has("af")).toBe(false);
+    expect(new URLSearchParams(webHashFromArgv(["--iu", "145.8", "--kv", "110"])!).has("af")).toBe(false);
+    const s = sizedForm(form(h));
+    expect([s.input.shortKa, s.model]).toEqual([7.29, MODEL]);
+  });
+  it("a figure the capacity gave is marked, keeps its link, and loses the mark once another is typed", () => {
+    const cap = form("kv=66&zk=6");
+    const f = pickRatingEntry(cap, "lowest_tap");
+    expect([f.input.throughCurrentA, f.ampsFromMva]).toEqual([243, true]);
+    expect(form(encodeForm(f)).ampsFromMva).toBe(true);
+    const typed = patchInput(patchInput(f, "throughCurrentA", 244), "throughCurrentA", 243);
+    expect(typed.ampsFromMva).toBeUndefined();
+    const back = pickRatingEntry(f, "capacity");
+    expect([back.transformerMva, back.ampsFromMva]).toEqual([25, undefined]);
+    // Typed over, the other basis keeps the figure as typed.
+    expect(pickRatingEntry(typed, "rated").input.throughCurrentA).toBe(243);
   });
 });
