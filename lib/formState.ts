@@ -43,7 +43,7 @@ import {
   type TransformerSpec,
   type WindingConnection,
 } from "./transformer";
-import { BASIS_DEFAULT_K, typedDutyA } from "./safetyK";
+import { BASIS_DEFAULT_K, overloadAmps, typedDutyA } from "./safetyK";
 import type { CurrentBasis } from "./transformer";
 import type { Regulation, SelectInput } from "./types";
 
@@ -118,8 +118,11 @@ export interface FormState {
   earthUm: number;
   /** The greatest current through the switch the order or the transformer maker gives. Never a furnace's overload. */
   osImaxA: number;
-  /** 最大过载电流 of a furnace or a rectifier, as entered; 0 when not given. It counts only on those (`transformerRows`). */
-  maxOverloadA: number;
+  /**
+   * 过载倍数 of a furnace or a rectifier; 0 while nobody has given it. There it is the one factor on the current of 选型电流,
+   * in the place of 电流安全系数, which keeps its value but does not count (`liveK`). The amps follow from it and are never typed beside it.
+   */
+  overloadTimes: number;
   osUstV: number;
   /** Short-circuit impedance on the nameplate, %; 0 when not given. */
   zkPct: number;
@@ -225,7 +228,7 @@ export const INITIAL_FORM: FormState = {
   autoRegLine: "mv",
   earthUm: 0,
   osImaxA: 0,
-  maxOverloadA: 0,
+  overloadTimes: 0,
   osUstV: 0,
   zkPct: 0,
   market: "",
@@ -326,7 +329,7 @@ export function formPlusSteps(f: FormState): number {
 export interface FormRow {
   /** On the page. */
   shown: boolean;
-  /** What counts: the value of a row that applies, else 0. The form keeps the other. */
+  /** What counts: the value of a row that applies, else 0, for the overload the amps it comes to. The form keeps the other. */
   value: number;
 }
 
@@ -342,12 +345,12 @@ export const statedZk = (f: FormState): number => (f.zkOwn && applicationOf(f.in
  * `editing`: its box is open, or a link failed on it.
  */
 export function transformerRows(f: FormState, editing = false): { overload: FormRow; impedance: FormRow } {
-  const special = !!f.input.furnace || !!f.input.rectifier;
+  const special = isSpecial(f);
   // I / z needs two separate windings; an autotransformer needs the maker's current.
   const two = f.kind === "two_winding";
   const zk = statedZk(f);
   return {
-    overload: { shown: special, value: special ? f.maxOverloadA : 0 },
+    overload: { shown: special, value: special && f.overloadTimes > 0 ? overloadAmps(f.overloadTimes, overloadBaseA(f) ?? 0) : 0 },
     impedance: {
       shown: two && (special || zk > 0 || !!f.input.shortKa || !!f.input.shortPeakKa || editing),
       value: two ? zk : 0,
@@ -372,9 +375,38 @@ export function withApplication(f: FormState, furnace: boolean, rectifier: boole
     : withCapacityAmps(f, { ...f, input: { ...f.input, furnace, rectifier } });
 }
 
-/** 最大过载电流. */
-export function setMaxOverload(f: FormState, amps: number): FormState {
-  return f.maxOverloadA === amps ? f : withCapacityAmps(f, { ...f, maxOverloadA: amps });
+const isSpecial = (f: FormState): boolean => !!f.input.furnace || !!f.input.rectifier;
+
+/** The factor that counts. 过载倍数 takes its place on a furnace or a rectifier: two factors on one current count the overload twice. */
+export const liveK = (f: FormState): number =>
+  isSpecial(f) ? (f.overloadTimes > 0 ? 1 : BASIS_DEFAULT_K[f.currentBasis]) : f.safetyK;
+
+/** The current 过载倍数 multiplies: the one 选型电流 names, as 电流安全系数 does on any other transformer. Null while it is not known. */
+export function overloadBaseA(f: FormState): number | null {
+  const g: FormState = { ...f, overloadTimes: 0 };
+  const rated = g.currentBasis === "rated", amps = g.input.throughCurrentA;
+  if (g.currentMode === "capacity" ? !(g.transformerMva > 0) || lacksStep(g) : !(amps > 0)) return null;
+  const d = g.currentMode === "capacity" ? deriveDuty(formSpec(g)) : rated ? null : carriedDuty(g);
+  // An order's maximum below the calculated current is left out beside an overload.
+  const a = !d ? amps : rated ? d.ratedA : Math.max(d.maxA, d.calcMaxA);
+  return Number.isFinite(a) && a > 0 ? a : null;
+}
+
+/** 过载倍数. */
+export function setOverloadTimes(f: FormState, n: number): FormState {
+  // As many decimals as a link keeps.
+  const overloadTimes = Math.round(n * 1e8) / 1e8;
+  return f.overloadTimes === overloadTimes ? f : withCapacityAmps(f, { ...f, overloadTimes });
+}
+
+/**
+ * A furnace from before 过载倍数: what 电流安全系数 and the overload in amps (0 when there is none) came to together, as the one factor.
+ * A factor no larger than the page's own default says nothing of an overload.
+ */
+export function joinFactors(f: FormState, k: number, amps: number): FormState {
+  const base = overloadBaseA(f), first = BASIS_DEFAULT_K[f.currentBasis];
+  const times = !(amps > 0) ? (k > first ? k : 0) : !base ? 0 : f.currentBasis === "rated" ? Math.max(k, amps / base) : (amps * (k > 0 ? k : 1)) / base;
+  return setOverloadTimes({ ...f, safetyK: first, safetyKOwn: undefined }, times);
 }
 
 /**
@@ -410,13 +442,13 @@ export function formSpec(f: FormState): TransformerSpec {
         : {}),
     stepFraction: formStepFraction(f),
     stepFractionStated: f.stepStated === true,
-    safetyK: f.safetyK,
+    safetyK: liveK(f),
     currentBasis: f.currentBasis,
     ...earthRequirement(f.earthUm, f.input.bilKv, f.input.pfKv, isOctc(f), f.input.mounting === "reactor"),
     ...(f.currentMode === "capacity" && f.osImaxA > 0 ? { statedMaxA: f.osImaxA } : {}),
     ...(f.input.furnace ? { furnace: true } : {}),
     ...(f.input.rectifier ? { rectifier: true } : {}),
-    ...(f.currentMode === "capacity" && overload > 0 ? { overloadA: overload } : {}),
+    ...(f.currentMode === "capacity" && overload > 0 ? { overloadA: overload, overloadTimes: f.overloadTimes } : {}),
     // The order's step voltage holds whichever way the current is entered.
     ...(f.osUstV > 0 ? { statedStepV: f.osUstV } : {}),
     ...(f.market ? { market: f.market } : {}),
@@ -455,7 +487,8 @@ export const stepsLabel = (f: FormState): "tapSteps" | "tapStepsCustom" =>
 
 /** What the page sends to the engine, or why it sends nothing. */
 export function formSelectInput(f: FormState): FormSizing {
-  if (f.safetyK > 0 && f.safetyK < 1) return { ok: false, msgKey: "kBelowOne" };
+  const k = liveK(f);
+  if (k > 0 && k < 1) return { ok: false, msgKey: "kBelowOne" };
   if (f.currentMode === "capacity" && !(f.transformerMva > 0)) return { ok: false, msgKey: "needMva" };
   // An emptied current read as a duty no type fits (2027-01-01).
   if (noSteps(f) || lacksStep(f) || (f.currentMode === "current" && !(f.input.throughCurrentA > 0))) return { ok: false, msgKey: "needInput" };
@@ -496,7 +529,7 @@ export function formSelectInput(f: FormState): FormSizing {
     // and 填耐压值 (2026-12-11 had dropped the hand pick, #109). A grade below
     // the Um default is kept with a caution, as the CLI's --grade.
     connection: d.connection,
-    ...(input.furnace || input.rectifier ? { overload: d.overloadA ? "stated" as const : f.currentMode === "current" && f.currentBasis !== "rated" ? "typed" as const : "missing" as const } : {}),
+    ...(input.furnace || input.rectifier ? { overload: d.overloadA ? "stated" as const : f.currentMode === "current" && f.currentBasis !== "rated" && !carriedDuty(f) ? "typed" as const : "missing" as const } : {}),
     transformerKind: f.kind,
     combinedOnly: d.combinedOnly,
     ...(f.kind !== "auto" || f.tapPoint === "neutral" ? { tapWindingKv: d.umSystemKv } : {}),
@@ -522,10 +555,10 @@ export function formSelectInput(f: FormState): FormSizing {
     // The rise over the range is a two-winding one; an autotransformer has its worst tap only from its capacity.
     const from = carriedDuty(f);
     const duty = withTypedOverload(d, {
-      given: rows.overload.value, amps,
+      given: rows.overload.value, times: f.overloadTimes, amps,
       lowest: from?.maxA ?? (f.kind === "two_winding" ? formFaultAmps(f, d).lowest : null) ?? amps,
       calc: from?.maxRule === "stated" ? from.calcMaxA : undefined,
-      basis: f.currentBasis, k: f.safetyK > 0 ? f.safetyK : BASIS_DEFAULT_K[f.currentBasis], auto: f.kind === "auto",
+      basis: f.currentBasis, k: k > 0 ? k : BASIS_DEFAULT_K[f.currentBasis], auto: f.kind === "auto",
       noUsual: !input.furnace,
     });
     return { ok: true, input: withOctcSeries({ ...sized, overload: "stated", throughCurrentA: duty.dutyA, ...short }), duty };
@@ -537,7 +570,7 @@ export function formSelectInput(f: FormState): FormSizing {
     duty: { ...d, typedA: f.input.throughCurrentA, maxRule: "stated", dutyA: from.dutyA, sizedOn: from.sizedOn, cautionsZh: d.cautionsZh.filter((c) => c !== RATED_SHORT.zh), cautionsEn: d.cautionsEn.filter((c) => c !== RATED_SHORT.en) },
   };
   // A typed current is rated or lowest-tap, times the factor (#124).
-  const a = typedDutyA(f.input.throughCurrentA, f.currentBasis, f.safetyK);
+  const a = typedDutyA(f.input.throughCurrentA, f.currentBasis, k);
   return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: a, ...short }), duty: d };
 }
 
@@ -854,7 +887,7 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean)
     autoRegLine: s.tapPoint === "auto_mv_line" ? (s.regulates ?? INITIAL_FORM.autoRegLine) : INITIAL_FORM.autoRegLine,
     earthUm: s.earthUm ?? 0,
     osImaxA: 0,
-    maxOverloadA: 0,
+    overloadTimes: 0,
     osUstV: 0,
     zkPct: 0,
     zkOwn: undefined,

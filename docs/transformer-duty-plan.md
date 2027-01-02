@@ -2,7 +2,9 @@
 
 Status: **P0 and P1 are both built, as 3.6.6, in one pull request (#202)**. P0 was accepted by Codex after six rounds of review and tests, P1 after five; sections 4 and 5 end with what came out differently. The figures in section 1 were run on 3.6.5 (`72c30c2`), before P0.
 
-The page gets one new row, **变压器用途** (Transformer application): 电力变 (power, the default) or 电炉变 (furnace). Picking 电炉变 brings out 最大过载电流 (maximum overload current) and, on two separate windings, the existing 短路阻抗 (impedance) row. Before that row opens, the engine has to stop mixing up two currents:
+> **Settled on 2027-01-02: one factor, no amps.** The row is 过载倍数 (overload factor), not 最大过载电流. The capacity and the multiple already give the largest current, so a second box in amps could only repeat or contradict it. The selecting manual states a furnace's overload as a multiple, up to 2.5. It stands on the current 选型电流 names and takes the place of 电流安全系数, which is kept and does not count. Amps an order gives come in through `max_overload` or an older link and are turned into the multiple; who knows only amps enters them as 最负分接电流. On the page sizing is `multiple × current`, never below the lowest-tap current; the two formulas of section 3 stay for amps in the plugins. Where the sections below speak of the overload in amps on the page, this note holds.
+
+The page gets one new row, **变压器用途** (Transformer application): 电力变 (power, the default) or 电炉变 (furnace). Picking 电炉变 brings out 过载倍数 (overload factor) and, on two separate windings, the existing 短路阻抗 (impedance) row. Before that row opens, the engine has to stop mixing up two currents:
 
 - the **overload current**, which the switch carries and is sized on;
 - the **calculated lowest-tap current**, without overload or safety factor, which the impedance refers to.
@@ -57,24 +59,24 @@ The field is always 变压器用途 in full, in the form, cautions, release note
 
 | | Field | Power (default) | Furnace | Overload row |
 |---|---|---|---|---|
-| zh | 变压器用途 | 电力变 | 电炉变 | 最大过载电流 |
-| en | Transformer application | Power | Furnace | Max. overload current |
-| vi | Ứng dụng máy biến áp | Điện lực | Lò điện | Dòng quá tải lớn nhất |
-| es | Aplicación del transformador | Potencia | Horno | Corriente máx. de sobrecarga |
-| tr | Trafo uygulaması | Güç | Ocak | Maks. aşırı yük akımı |
-| id | Aplikasi trafo | Daya | Tungku | Arus beban lebih maks. |
+| zh | 变压器用途 | 电力变 | 电炉变 | 过载倍数 |
+| en | Transformer application | Power | Furnace | Overload factor |
+| vi | Ứng dụng máy biến áp | Điện lực | Lò điện | Hệ số quá tải |
+| es | Aplicación del transformador | Potencia | Horno | Factor de sobrecarga |
+| tr | Trafo uygulaması | Güç | Ocak | Aşırı yük katsayısı |
+| id | Aplikasi trafo | Daya | Tungku | Faktor beban lebih |
 
-The furnace words use the same terms as `lib/noteI18n.ts`. The page speaks six languages, the tools Chinese and English, as today. In code: `input.furnace` stays; i18n keys `application`, `appPower`, `appFurnace`, `maxOverload`; form field `maxOverloadA`.
+The furnace words use the same terms as `lib/noteI18n.ts`. The page speaks six languages, the tools Chinese and English, as today. In code: `input.furnace` stays; i18n keys `application`, `appPower`, `appFurnace`, `overloadTimes`; form field `overloadTimes`.
 
 Two options only. Arc, ladle and submerged-arc furnaces are worked out alike, so three names would promise a difference that is not there. Rectifier duty has a note but no rule; ester is a liquid and cold is a site condition, so neither belongs in this menu.
 
-**Width.** A pre-check with the existing row and the new words, on the built page in headless Edge: 变压器用途 takes 70 px and 最大过载电流 84 px of 97 / 114 / 147 px at 320 / 360 / 390 px, one line each. The other languages wrap to two lines at most, as their neighbours do today, and no value is cut. No new column rule is expected; P1 measures the real controls.
+**Width.** A pre-check with the existing row and the new words, on the built page in headless Edge: 变压器用途 takes 70 px and the widest name tried for the overload 84 px of 97 / 114 / 147 px at 320 / 360 / 390 px, one line each. The other languages wrap to two lines at most, as their neighbours do today, and no value is cut. No new column rule is expected; P1 measures the real controls.
 
 ## 3. What shows and what counts
 
 Shown and counted are two questions. A hidden value never counts; it stays in the form and comes back with its row. One set of helpers in `lib/formState.ts` answers both for the form, the engine input, the data check and the panel read-back.
 
-| Case | 变压器用途 | 最大过载电流 | 短路阻抗 | Calculation |
+| Case | 变压器用途 | 过载倍数 | 短路阻抗 | Calculation |
 |---|---|---|---|---|
 | New form | 电力变, muted | hidden | hidden | as today |
 | 电炉变, two-winding, on load | 电炉变 | shown, empty | shown last in 变压器, empty | 80 % of step voltage and step capacity; sized on the overload; impedance on the calculated lowest-tap current |
@@ -87,12 +89,12 @@ Shown and counted are two questions. A hidden value never counts; it stays in th
 | Another tender line | as the line says | emptied | emptied unless the line gives it | nothing of the last transformer is left |
 | Reset | 电力变 | empty | empty | clean form |
 
-**How sure the result is.** Neither row is ever filled in by the program, neither with 2.5 times nor with a typical impedance. Until the first four questions in section 8 are answered, a furnace never shows 裕度充足:
+**How sure the result is.** Neither row is ever filled in by the program, neither with 2.5 times nor with a typical impedance. Without the overload there is no word on the margin. With it the margin reads like any transformer's, and what goes to the factory stands in the cautions (settled 2027-01-02):
 
 | Given | Badge, for the first type and the alternatives |
 |---|---|
-| No overload | 需要最大过载电流, and one caution that says what to send |
-| Overload | to be confirmed with the factory (a badge of its own, not 接近额定上限, which would be untrue) |
+| No overload | 需要过载倍数, and one caution that says what to send |
+| Overload | 裕度充足 or 接近额定上限 as on any transformer; what goes to the factory is a caution |
 | A catalogue limit is exceeded | as today |
 | Figures that contradict each other | 订货数据要核对, as today |
 
@@ -136,7 +138,7 @@ No change to the form's rows. All of it applies to the page, the MCP server and 
 | 2 | Sizing as in section 3; the caution for a large `k` beside an overload | `lib/transformer.ts`, `lib/cli.ts`, `lib/formState.ts`, `lib/safetyK.ts` |
 | 3 | A furnace overload below the calculated current is no conflict and no reduced load. The waiver counts only with a furnace. The overload no longer reads as a slip | `lib/transformer.ts` (`deriveDuty`, `conflictingDuty`), `lib/reviewSelection.ts` |
 | 4 | The result keeps which current really decided the size; the sizing row, the basis lines and the rated-current caution read it, and 计算过程 shows the overload as a step of its own. The new symbol is named in six languages | `components/selector/resultParts.tsx`, `lib/cli.ts`, `lib/working.ts`, `lib/i18nWorking.ts`, `lib/formEdits.ts` |
-| 5 | No 裕度充足 on a furnace; the two badges above, the same status in the plugin | `components/selector/useSelection.ts`, `lib/dutyReview.ts`, `lib/reviewSelection.ts`, `lib/mcp.ts` |
+| 5 | No 裕度充足 on a furnace without its overload; the badges above, `conditional` in the plugin | `components/selector/useSelection.ts`, `lib/dutyReview.ts`, `lib/reviewSelection.ts`, `lib/mcp.ts` |
 | 6 | One source of furnace notes for page, adapter, panel and an existing type; a note off circuit; the panel takes the furnace from the form, and the range still from the line | `lib/engine.ts`, `lib/cli.ts`, `lib/noteI18n.ts`, `lib/reviewSelection.ts`, `lib/mcp.ts` |
 | 7 | Operations a day, on load only: the limit that applies to the type shown, from the three the guide already holds (50, 200, 500) | `lib/selectionGuide.ts`, `lib/engine.ts` |
 | 8 | CV2 sized above 500 A on a furnace goes into the factory review line: the 10-contact curve in the CV2 brochure carries a mark at 500 A for industrial transformers. The mark says neither that it is a limit nor that less is approved. The line must not lower the confidence score, which settles ties in the ranking | `lib/factoryReview.ts`, `lib/engine.ts` |
@@ -168,9 +170,9 @@ Rows 11 and 12 change ordinary duties. They are related to the furnace (one curr
 
 | Change | Files |
 |---|---|
-| `maxOverloadA` and the helpers for shown and counted | `lib/formState.ts`, `lib/formEdits.ts`, `lib/formReview.ts` |
-| 变压器用途 after 类型; 最大过载电流 right under the capacity or current; 短路阻抗 stays last | `components/selector/FormPanel.tsx`, `components/selector/useFormActions.ts` |
-| 需要最大过载电流 opens the overload row, as the earth reminder does | `components/selector/ResultCard.tsx`, `components/SelectorApp.tsx` |
+| `overloadTimes` and the helpers for shown and counted | `lib/formState.ts`, `lib/formEdits.ts`, `lib/formReview.ts` |
+| 变压器用途 after 类型; 过载倍数 right under the capacity or current; 短路阻抗 stays last | `components/selector/FormPanel.tsx`, `components/selector/useFormActions.ts` |
+| 需要过载倍数 opens the overload row, as the earth reminder does | `components/selector/ResultCard.tsx`, `components/SelectorApp.tsx` |
 | Links, below | `lib/formUrl.ts`, `lib/linkFault.ts`, `lib/cliToForm.ts` |
 | `--max-overload` / `max_overload`, with `mva` or with `iu` | `lib/cli.ts`, `lib/mcp.ts` (`SELECT_SHAPE`), `lib/selectionGuide.ts` |
 | Labels | `lib/i18n.ts`, `lib/i18nTransformer.ts` |
@@ -181,7 +183,7 @@ Rows 11 and 12 change ordinary duties. They are related to the furnace (one curr
 
 **Links**
 
-Links carry no format number, and a key a copy does not know is skipped without a word: 3.6.5 sizes `mva=40&fu=1&mo=583.2` on 233.3 A and gives a 350 A switch. Installed panels are offline copies, so releasing in order does not help them. A new link therefore also carries the duty in the old keys, in the one form an old copy cannot read too small: **the final sizing current, on the lowest-tap basis, with `k` 1**. Copying the overload alone is not enough: on the rated basis 3.6.5 ignores `oi` and sizes on 251.9 A.
+Links carry no format number, and a key a copy does not know is skipped without a word: 3.6.5 sizes `mva=40&fu=1&mo=2.5` on 233.3 A and gives a 350 A switch. Installed panels are offline copies, so releasing in order does not help them. A new link therefore also carries the duty in the old keys, in the one form an old copy cannot read too small: **the final sizing current, on the lowest-tap basis, with `k` 1**. Copying the overload alone is not enough: on the rated basis 3.6.5 ignores `oi` and sizes on 251.9 A.
 
 - Capacity: the sizing current goes into `oi` + `ov`. Current: into `a`.
 - What the user entered goes into new keys, which are read first: `mo`, the basis and `k`, the typed current, and on an autotransformer the maker's own current.
@@ -212,8 +214,8 @@ Links carry no format number, and a key a copy does not know is skipped without 
 **Built differently, or more than planned**
 
 - P1 is in the same pull request and version as P0, 3.6.6, not in one of its own.
-- 需要最大过载电流 stays a badge and is no button, as `AGENTS.md` asks. The overload's row opens right under the capacity, and the caution says what to send.
-- The form had one field for two currents (`osImaxA` with a mark, `osOverload`). The mark is gone: `osImaxA` is the order's or the maker's own current, `maxOverloadA` the overload.
+- 需要过载倍数 stays a badge and is no button, as `AGENTS.md` asks. The overload's row opens right under the capacity, and the caution says what to send.
+- The form had one field for two currents (`osImaxA` with a mark, `osOverload`). The mark is gone: `osImaxA` is the order's or the maker's own current, `overloadTimes` the overload.
 - `os_imax` on an autotransformer furnace is now the maker's current only. P0, never released, had taken it for the overload.
 - A furnace with an order's maximum but no overload asks for the overload, and the fault stands on the calculated current there too.
 - On a furnace, the maker's current is no conflict for being well above the calculated one, as it may hold the overload; below the rated current it still is one.
@@ -235,12 +237,13 @@ Links carry no format number, and a key a copy does not know is skipped without 
 
 | | 电炉变 | 整流变 |
 |---|---|---|
-| 最大过载电流, 短路阻抗 (two windings) | shown, count; typed by hand they count on these two only | the same |
+| 过载倍数, 短路阻抗 (two windings) | shown, count; typed by hand they count on these two only | the same |
 | Step voltage and step capacity | 80 % on load | full ratings |
 | Overload asked about | above 2.5 times, a data error above 5 | a data error from ten times, the moved decimal point; no multiple is in the manual |
 | Operations a day | 50 / 200 / 500 | not given by the manual; the factory gets the operations a year |
 | `os_imax` alone, two windings | stands for the overload | the order's own maximum, as on 电力变 |
-| Badge | 需要最大过载电流, then none; the cautions say what goes to the factory | the same |
+| Badge | 需要过载倍数, then 裕度充足 or 接近额定上限 as on any transformer; the cautions say what goes to the factory | the same |
+| A type with arcing in oil | 电炉变用油灭弧开关时，建议配滤油机。 | 整流变用油灭弧开关时，建议配滤油机。 |
 | In a link | `fu` | `rf`, which 3.6.5 skips |
 
 The selecting manual asks for the current waveform of a rectifier and recommends an oil filter beside arcing in oil, and the curve of CV2 carries a mark for industrial transformers at 500 A. Nothing else is said of rectifiers, so nothing else is a rule here.
@@ -263,7 +266,8 @@ P0, in `lib/furnace.test.ts`, `lib/orderMax.test.ts` and `lib/weakSpots.cases.ts
 - [x] The grid of section 1 through the real code: the result changes only where the right base asks for it.
 - [x] Autotransformer: overload counts, impedance does not, its size is not judged, and a loaded tertiary without the maker's current is still held.
 - [x] `osOverload` without a furnace waives nothing.
-- [x] A furnace never reads 裕度充足 or 接近额定上限, in any entry; other duties keep both badges.
+- [x] A furnace without its overload reads neither 裕度充足 nor 接近额定上限; with it both go by the same rule as on other duties (300 A on a 350 A type ample, 336 A close, 700 A on a 1000 A type ample).
+- [x] An emptied 每级调压 gives no type on the page or in the panel read-back, on load and off circuit, and is asked for by name; a step voltage in its place gives the range exactly (793.9 V: 233.3 A, as 1.25 %). 3.6.5 sized 40 MVA, 110 kV, ±8 on the rated 209.9 A. With 每级调压 filled in nothing changes: 6,362 duties, page and plugin, compared with the commit before.
 - [x] CV2 at 499.9 / 500 / 500.1 A: the review line, and the order of the list unchanged.
 - [x] Without a furnace, every existing case keeps its type, apart from rows 11 and 12 and the wider fault base of row 1 (a step voltage that implies another step, no minus taps).
 - [x] Page, adapter, MCP answer, panel read-back and the check of an existing type give the same notes and status.
@@ -298,7 +302,7 @@ None of these blocks P0 or P1. A furnace stays "to be confirmed" until the first
 
 1. Which connections are usual on furnace transformers, and what has to be given when the switch is not on the tapped winding itself?
 2. The 80 %: at rated or at overload current, and for the step capacity as well?
-3. The overload: times what (rated or lowest-tap current), for how long, how often? In the example 2.5 times the rated current is 524.8 A and 2.5 times the lowest-tap current 583.2 A.
+3. The overload: times what (rated or lowest-tap current), for how long, how often? The page follows 选型电流 and starts on the lowest-tap current, the larger of the two. In the example 2.5 times the rated current is 524.8 A and 2.5 times the lowest-tap current 583.2 A.
 4. CV2 on a furnace: is 500 A a limit, is it the rated or the overload current, and does it hold for other contact counts?
 5. Operations a day per series, and oil filtering for the types that arc in oil. Above 200 a day the guide names CM2, SHZV and SHZVG, above 500 generally CM or CM2: which holds for CM?
 6. The impedance: at which tap, and with or without a series reactor that can be taken out?

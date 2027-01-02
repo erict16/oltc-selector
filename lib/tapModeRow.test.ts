@@ -31,7 +31,7 @@ const linear = (f: FormState) => pickRegulation(f, "linear");
 describe("调压方式 stands right above the steps it decides", () => {
   it("on load: after the voltage, then the steps, then 中间位", () => {
     expect(plate(W)).toEqual([
-      "有载 / 无载", "类型", "变压器用途", "变压器相数", "变压器容量", "(最大过载电流)",
+      "有载 / 无载", "类型", "变压器用途", "变压器相数", "变压器容量", "(过载倍数)",
       "调压侧额定电压", "调压方式", "级数 × 每级调压", "(自定义调压级数)", "中间位",
       "调压绕组接法", "开关位置", "(短路阻抗)",
     ]);

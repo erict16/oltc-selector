@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode, type Ref } from "react";
 import { STEP_VOLTAGE_MENU } from "@/lib/catalog";
 import { WINDING_RATED_KV } from "@/lib/deriveUm";
-import { applicationOf, INITIAL_FORM, OCTC_PRESET, isOctc as formIsOctc, stepFromVolts, stepsLabel, transformerRows, type Application, type FormState } from "@/lib/formState";
+import { applicationOf, INITIAL_FORM, OCTC_PRESET, isOctc as formIsOctc, stepFromVolts, stepsLabel, overloadBaseA, transformerRows, type Application, type FormState } from "@/lib/formState";
 import type { LinkFault } from "@/lib/formUrl";
 import { currentLabel, octcWiring, t, type Lang } from "@/lib/i18n";
 import { parseTypeString } from "@/lib/parseType";
@@ -20,6 +20,8 @@ import type { Selection } from "./useSelection";
 const MVA = [10, 16, 20, 25, 31.5, 40, 50, 63, 80, 100, 120, 150, 180, 200, 240, 250, 360, 500, 750];
 const AMPS = [100, 200, 300, 350, 400, 500, 600, 800, 1000, 1200, 1500, 1600, 2000, 2400, 3000];
 const SAFETY = [1, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6, 1.7, 1.8];
+/** 2.5 is the most the selecting manual names for a furnace. */
+const OVERLOADS = [1.2, 1.5, 2, 2.5];
 const STEPS = [0.625, 1, 1.25, 1.5, 1.78, 2, 2.5, 5];
 const SHORT_KEYS = ["zk", "ska", "sks", "skp"];
 const IMPEDANCE = [6.5, 7.5, 8, 9.5, 10.5, 12, 12.5, 14, 16, 18];
@@ -46,6 +48,7 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
   // Emptied to type another, the row stays until its box closes.
   const [zkOpen, setZkOpen] = useState(false);
   const rows = transformerRows(form, zkOpen || !!fault?.keys.some((k) => SHORT_KEYS.includes(k)));
+  const overloadOn = rows.overload.shown ? overloadBaseA(form) : null;
   const byCapacity = form.currentMode === "capacity";
   const kv = (key: "hvKv" | "mvKv" | "windingRatedKv", label: string, onKv: (n: number) => void) => (
     <Row label={label}>
@@ -90,7 +93,8 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
   add<CurrentBasis>("basis", t(lang, "currentBasis"), form.currentBasis, init.currentBasis,
     [["lowest_tap", t(lang, "basisLowestMenu")], ["rated", t(lang, "basisRated")]],
     byCapacity ? actions.setCurrentBasis : actions.pickRatingEntry);
-  more.push({
+  // 过载倍数 is this factor on a furnace or a rectifier, and has its row under the capacity.
+  if (!rows.overload.shown) more.push({
     key: "k", label: t(lang, "safetyK"),
     control: <NumberMenu label={t(lang, "safetyK")} value={form.safetyK} options={SAFETY} unit="" prefix="×" set={set("k", form.safetyK !== BASIS_DEFAULT_K[form.currentBasis])}
       onValue={(n) => did("k", () => actions.commitSafetyK(n))} />,
@@ -137,9 +141,9 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
           </Row>
           {/* Never filled in by the program. Both rows open below the control in hand, so it does not move. */}
           {reveal(rows.overload.shown, (
-            <Row label={t(lang, "maxOverload")}>
-              <NumberMenu label={t(lang, "maxOverload")} value={form.maxOverloadA} options={AMPS} unit="A" set={form.maxOverloadA > 0}
-                groupedError={t(lang, "groupedNumber")} onValue={(n) => actions.setMaxOverload(n)} />
+            <Row label={t(lang, "overloadTimes")}>
+              <NumberMenu label={t(lang, "overloadTimes")} value={form.overloadTimes} options={OVERLOADS} unit="" prefix="×" set={form.overloadTimes > 0}
+                aside={overloadOn ? (n) => `${+(n * overloadOn).toFixed(1)} A` : undefined} onValue={(n) => actions.setOverloadTimes(n)} />
             </Row>
           ))}
           {kind === "auto" ? <>{kv("hvKv", t(lang, "hvKv"), actions.setHvKv)}{kv("mvKv", t(lang, "mvKv"), actions.setMvKv)}</>

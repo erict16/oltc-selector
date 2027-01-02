@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { applyMid, patchInput, pickRatingEntry, pickTap, pickWinding, setField, setMounting, setTapSide, setVoltageKv } from "./formEdits";
 import {
-  formSelectInput, INITIAL_FORM as W, pickApplication, pickKind, pickOctc, pickOctcSeries, pickPhases, pickPm, pickRegulation, pickSingleUnit, readLine, setMaxOverload, toOltc, type FormState,
+  formSelectInput, INITIAL_FORM as W, pickApplication, pickKind, pickOctc, pickOctcSeries, pickPhases, pickPm, pickRegulation, pickSingleUnit, readLine, toOltc, type FormState,
 } from "./formState";
 import { decodeForm, decodePanelForm, encodeForm } from "./formUrl";
 import { defaultPitch } from "./tapCode";
 import type { Regulation } from "./types";
+import { withOverloadA } from "./testOverload";
 
 // A look at another choice and back changes nothing the user picked (2027-01-01, from a random walk over the form).
 const reg = (f: FormState, ...to: Regulation[]) => to.reduce(pickRegulation, f);
@@ -158,7 +159,7 @@ describe("links", () => {
   });
   it("a furnace on other steps than the uneven line it was read from keeps its own link", () => {
     const line = "SFZ-50000/110 110+4-12x1.25%/38.5 YNd11";
-    const f = setMaxOverload(pickApplication(pickPm(readLine(W, line), "10"), "furnace"), 150);
+    const f = withOverloadA(pickApplication(pickPm(readLine(W, line), "10"), "furnace"), 450);
     const link = encodeForm(f, line);
     expect(decodeForm(link).fault).toBeNull();
     expect(decodePanelForm(link)?.form).toEqual(f);

@@ -7,6 +7,7 @@ import { editStepPct, INITIAL_FORM, pickApplication, pickKind, pickOctc, pickReg
 import { decodeForm, encodeForm } from "./formUrl";
 import { t, type Lang } from "./i18n";
 import { readSelectorPanel } from "./mcp";
+import { withOverloadA } from "./testOverload";
 
 /** What is missing is named by its field, one badge each, never as "more data" (2027-01-01 Eric). */
 const T: FormState = { ...INITIAL_FORM, transformerMva: 40 };
@@ -14,7 +15,7 @@ const LANGS = ["zh", "en", "vi", "es", "tr", "id"] as const;
 const furnace = (f: FormState) => pickApplication(f, "furnace");
 const noStep = (f: FormState) => editStepPct(f, 0, true);
 const at = (f: FormState, lang: Lang = "zh") => selectionFor(f, lang);
-const OVERLOAD = "需要最大过载电流", STEP = "需要级电压", PCT = "每级调压";
+const OVERLOAD = "需要过载倍数", STEP = "需要级电压", PCT = "每级调压";
 
 describe("beside a type", () => {
   it.each<[string, FormState, string[]]>([
@@ -30,11 +31,11 @@ describe("beside a type", () => {
     expect([s.checkPrompts, s.loose]).toEqual([want, false]);
     for (const w of want) expect(s.liveText).toContain(w);
     if (want.includes(STEP)) expect(s.cautions.join()).toMatch(/未给级电压，级电压和级容量没有校验/);
-    if (want.includes(OVERLOAD)) expect(s.cautions.join()).toMatch(/未提供最大过载电流/);
+    if (want.includes(OVERLOAD)) expect(s.cautions.join()).toMatch(/未提供过载倍数/);
   });
   it("each goes once its field is filled in", () => {
     const f = noStep(furnace(pickRatingEntry(T, "rated")));
-    expect(at(setField(f, "maxOverloadA", 583.2)).checkPrompts).toEqual([STEP]);
+    expect(at(withOverloadA(f, 583.2)).checkPrompts).toEqual([STEP]);
     for (const g of [patchInput(f, "stepVoltageV", 800), editStepPct(f, 1.25, true)]) expect(at(g).checkPrompts).toEqual([OVERLOAD]);
     expect(at(T).checkPrompts).toEqual([]);
   });
@@ -58,7 +59,7 @@ describe("without a type", () => {
     ["emptied off circuit", noStep(pickOctc(T)), [PCT]],
     ["emptied off circuit beside a typed rated current", noStep(pickRatingEntry(pickOctc(T), "rated")), [PCT]],
     ["emptied on an autotransformer", noStep({ ...auto, hvKv: 220, mvKv: 110, transformerMva: 120 }), [PCT]],
-    ["emptied on a furnace with its overload", noStep(setField(furnace(T), "maxOverloadA", 300)), [PCT]],
+    ["emptied on a furnace with its overload", noStep(withOverloadA(furnace(T), 300)), [PCT]],
     ["a link without either", decodeForm("mva=40&sp=0&sv=0").form, [PCT]],
     ["no capacity and no 每级调压", noStep(setField(T, "transformerMva", 0)), ["变压器容量", PCT]],
     ["no capacity and no voltage", setField(setField(T, "transformerMva", 0), "windingRatedKv", 0), [t("zh", "umWinding"), "变压器容量"]],
@@ -77,10 +78,9 @@ it("reads in six languages, each missing value in words of its own", () => {
     const words = [...at(noStep(furnace(pickRatingEntry(T, "rated"))), lang).checkPrompts, t(lang, "checkData"), t(lang, "needInput")];
     expect(new Set(words).size, lang).toBe(4);
   }
-  for (const lang of LANGS) for (const [need, field] of [["needOverload", "maxOverload"], ["needUst", "ust"]] as const) {
+  for (const lang of LANGS) for (const [need, field] of [["needOverload", "overloadTimes"], ["needUst", "ust"]] as const) {
     const plain = (k: string) => t(lang, k).toLowerCase().replace(/\.$/, "");
-    // The Spanish badge leaves out "máx.": with it the badge breaks into two lines on a 320 px phone.
-    expect(plain(need), lang).toContain(plain(field).replace(lang === "es" ? "máx. " : "\0", ""));
+    expect(plain(need), lang).toContain(plain(field));
   }
 });
 

@@ -83,7 +83,7 @@ const ROWS: Array<[RegExp, string | ((m: RegExpMatchArray) => string)]> = [
   [/^Give --iu or --mva\/--kv, not both /, "--iu 和 --mva/--kv 只能给一种（--mva 旁边的订货规范 Imax 用 --os-imax）"],
   [/^--sc-s is the duration of --sc-ka/, "短路持续时间（--sc-s）须和短路电流（--sc-ka）一起给"],
   [/^--os-imax needs --mva\/--kv; /, "--os-imax 需要 --mva/--kv；--iu 路径上电流直接用 --iu"],
-  [/^--max-overload is the overload of a furnace or rectifier transformer/, "--max-overload 是电炉变或整流变的最大过载电流：请加 --furnace 或 --rectifier。其他变压器，订货规范的最大电流用 --os-imax"],
+  [/^--max-overload is the overload of a furnace or rectifier transformer/, "--max-overload 是电炉变或整流变以安培给出的最大过载电流（倍数用 --k）：请加 --furnace 或 --rectifier。其他变压器，订货规范的最大电流用 --os-imax"],
   [/^--basis applies only on the --mva path /, "--basis 只用于 --mva 容量路径（--iu 本身就是电流）"],
   [/^--basis must be lowest or rated$/, "--basis 只能是 lowest（最负分接）或 rated（额定）"],
   [/^--k applies only on the --mva path /, "--k 只用于 --mva 路径（--iu 不乘安全系数）"],

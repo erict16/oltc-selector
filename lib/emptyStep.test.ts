@@ -10,6 +10,7 @@ import {
 import { decodeForm, encodeForm } from "./formUrl";
 import { readSelectorPanel, runSelect, type SelectArgs } from "./mcp";
 import { deriveDuty } from "./transformer";
+import { withOverloadA } from "./testOverload";
 
 /**
  * 每级调压 emptied. 40 MVA, 110 kV star: 40000 / (√3 × 110) = 209.95 A rated, / (1 − 8 × 1.25 %) = 233.27 A at the
@@ -40,7 +41,7 @@ describe("emptied with nothing in its place", () => {
   it.each<[string, FormState]>([
     ["on load", T], ["on the rated basis", setCurrentBasis(T, "rated")], ["线性调", pickRegulation(T, "linear")],
     ["off circuit", pickOctc(T)], ["off circuit, 串并联 apart", pickOctcSeries(pickOctc(T), "II")], ["off circuit, a typed rated current", pickRatingEntry(pickOctc(T), "rated")],
-    ["an autotransformer", auto], ["电炉变 with its overload", setField(pickApplication(T, "furnace"), "maxOverloadA", 300)], ["整流变 off circuit", setField(pickApplication(pickOctc(T), "rectifier"), "maxOverloadA", 300)],
+    ["an autotransformer", auto], ["电炉变 with its overload", withOverloadA(pickApplication(T, "furnace"), 300)], ["整流变 off circuit", withOverloadA(pickApplication(pickOctc(T), "rectifier"), 300)],
   ])("%s: no type and no word on the margin, 每级调压 by name, on the page, after a reload and in the panel read-back", (_, f) => {
     expect(page(f).primary).not.toBeNull();
     const e = empty(f);
@@ -108,7 +109,7 @@ describe("a step voltage in its place gives the range exactly", () => {
     expect(page(volts(empty(T), 9000)).primary).toBeNull();
   });
   it("the overload, the factor and the short circuit stand on that current", () => {
-    const f = setField(setField(pickApplication(volts(empty(T), 800), "furnace"), "maxOverloadA", 300), "zkPct", 6);
+    const f = setField(withOverloadA(pickApplication(volts(empty(T), 800), "furnace"), 300), "zkPct", 6);
     expect(sized(f).input).toMatchObject({ throughCurrentA: 300, shortKa: expect.closeTo(0.23347 / 0.06, 3) });
     expect(checkFormSanity(f, sized(f).duty)).toEqual([]);
   });

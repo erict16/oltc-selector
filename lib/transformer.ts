@@ -133,6 +133,8 @@ export interface TransformerSpec {
    * a short circuit has nothing to do with it.
    */
   overloadA?: number;
+  /** Where the overload was given as a multiple of the sizing current: for the words and the working only. */
+  overloadTimes?: number;
   /**
    * Step voltage the OS / maker states (V). A floor over the derived Ust:
    * star forms often write the line value (√3 × the phase step), and an
@@ -189,6 +191,8 @@ export interface DutyBasis {
   furnace?: true;
   /** Furnace, rectifier: the overload the switch is sized on, raised to the calculated or the maker's current if it was below. */
   overloadA?: number;
+  /** Where the overload was given as a multiple of the sizing current: for the words and the working only. */
+  overloadTimes?: number;
   /** A typed current with an overload beside it: what the working starts from. */
   typedA?: number;
   /** full_range: I/(1−n·s) over the whole minus range. stated: OS Imax. */
@@ -383,6 +387,8 @@ export function weighOverload(
  */
 export interface TypedOverload {
   given: number;
+  /** The multiple `given` comes from. */
+  times?: number;
   amps: number;
   lowest: number;
   calc?: number;
@@ -398,7 +404,7 @@ export const weighTyped = (t: TypedOverload) =>
 export function withTypedOverload(d: DutyBasis, t: TypedOverload): DutyBasis {
   const o = weighTyped(t);
   return {
-    ...d, typedA: t.amps, overloadA: o.overloadA, ...o.sized, ...(t.calc ? { maxRule: "stated" as const } : {}),
+    ...d, typedA: t.amps, overloadA: o.overloadA, ...(t.times ? { overloadTimes: t.times } : {}), ...o.sized, ...(t.calc ? { maxRule: "stated" as const } : {}),
     cautionsZh: [...d.cautionsZh.filter((c) => c !== RATED_SHORT.zh), ...o.cautionsZh],
     cautionsEn: [...d.cautionsEn.filter((c) => c !== RATED_SHORT.en), ...o.cautionsEn],
   };
@@ -927,7 +933,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     maxA,
     calcMaxA,
     ...(spec.furnace ? { furnace: true as const } : {}),
-    ...(overloadA ? { overloadA } : {}),
+    ...(overloadA ? { overloadA, ...(spec.overloadTimes ? { overloadTimes: spec.overloadTimes } : {}) } : {}),
     maxRule,
     currentBasis: basis,
     safetyK: k,

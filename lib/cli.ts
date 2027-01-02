@@ -5,7 +5,7 @@ import { earthRequirement } from "./insulationRules";
 import { cliErrorLines } from "./cliErrorsZh";
 import { APP_VERSION } from "./appVersion";
 import { parseDecimal } from "./decimal";
-import { typedDutyA } from "./safetyK";
+import { BASIS_DEFAULT_K, overloadAmps, typedDutyA } from "./safetyK";
 import { formulaLines } from "./working";
 import { octcRoman, optionsWithInsurance, selectOltc } from "./engine";
 import {
@@ -880,8 +880,8 @@ Flags:
   --os-imax A        Capacity path: the OS / maker Imax at the lowest tap.
                      Replaces the full-range current, floored at rated I.
                      On a two-winding furnace without --max-overload it is the overload.
-  --max-overload A   Furnace or rectifier (--furnace, --rectifier): its maximum overload current,
-                     beside --mva or --iu. The switch is sized on it; the short
+  --max-overload A   Furnace or rectifier (--furnace, --rectifier): its maximum overload current
+                     where it is given in amps; a multiple goes into --k. Beside --mva or --iu. The switch is sized on it; the short
                      circuit is still worked out without it.
   --zk %                  Transformer impedance: the short-circuit current is worked out and checked
   --sc-ka kA --sc-s s --sc-peak kA
@@ -1101,8 +1101,8 @@ function typedOverload(args: CliArgs, duty: DutyBasis | null): TypedOverload | n
   if (!given || args.mva != null || !(args.iu! > 0)) return null;
   const rated = args.basis === "rated", auto = args.kind === "auto";
   return {
-    given, amps: args.iu!, lowest: (auto ? null : cliFaultAmps(args, duty).lowest) ?? args.iu!,
-    basis: rated ? "rated" : "lowest_tap", k: args.k ?? (rated ? 1.2 : 1), auto, noUsual: !isFurnace(args),
+    given, times: overloadTimes(args), amps: args.iu!, lowest: (auto ? null : cliFaultAmps(args, duty).lowest) ?? args.iu!,
+    basis: rated ? "rated" : "lowest_tap", k: kOf(args) ?? (rated ? 1.2 : 1), auto, noUsual: !isFurnace(args),
   };
 }
 
@@ -1145,13 +1145,13 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     stepFractionStated: args.given.has("stepPct"),
     // 与网页版首屏一致：容量路径默认不额外加安全系数
     // 2026-12-11 Eric: rated × factor starts at 1.2, the lowest tap at 1.0.
-    safetyK: args.k != null && args.k > 0 ? args.k : args.basis === "rated" ? 1.2 : 1.0,
+    safetyK: kOf(args)! > 0 ? kOf(args)! : args.basis === "rated" ? 1.2 : 1.0,
     currentBasis: args.basis === "rated" ? "rated" : "lowest_tap",
     ...earthRequirement(args.earthUm || args.um, args.earthLi, args.earthAc, args.octc, args.mount === "reactor"),
     ...(isFurnace(args) ? { furnace: true } : {}),
     ...(isRectifier(args) ? { rectifier: true } : {}),
     ...(args.mva != null && orderMaxA(args)! > 0 ? { statedMaxA: orderMaxA(args) } : {}),
-    ...(args.mva != null && overloadA(args)! > 0 ? { overloadA: overloadA(args) } : {}),
+    ...(args.mva != null && overloadA(args)! > 0 ? { overloadA: overloadA(args), overloadTimes: overloadTimes(args) } : {}),
     // --ust used to replace Ust after deriveDuty: basis.stepV disagreed (D3).
     ...(args.ust != null && args.ust > 0 ? { statedStepV: args.ust } : {}),
   });
@@ -1459,14 +1459,14 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
   }
   // --iu 路径：只在给了 --basis / --k 时说一声
   if (args.mva == null && (args.basis != null || args.given.has("k"))) {
-    if (args.basis === "rated") items.push(overloadA(args) ? "选型电流在额定电流 ×k 和最大过载电流中取大" : "选型电流按额定");
+    if (args.basis === "rated") items.push(overloadA(args) && !overloadTimes(args) ? "选型电流在额定电流 ×k 和最大过载电流中取大" : "选型电流按额定");
     if (args.given.has("k") || args.basis === "rated") {
       items.push(args.given.has("k") ? `k=${args.k}` : "k=1.2（默认）");
     }
   }
   // 容量路径上 k 和 step-pct 也会静默生效，必须喊出来
   if (args.mva != null) {
-    if (args.basis === "rated") items.push(!args.osImax && !args.maxOverload ? "选型电流按额定" : overloadA(args) ? "选型电流在额定电流 ×k 和最大过载电流中取大" : "选型电流在额定电流 ×k 和订货表最大电流中取大");
+    if (args.basis === "rated") items.push((!args.osImax && !args.maxOverload) || overloadTimes(args) ? "选型电流按额定" : overloadA(args) ? "选型电流在额定电流 ×k 和最大过载电流中取大" : "选型电流在额定电流 ×k 和订货表最大电流中取大");
     items.push(
       args.given.has("k") ? `k=${args.k}` : args.basis === "rated" ? "k=1.2（默认）" : "k=1.0（默认）",
     );
@@ -1709,7 +1709,8 @@ function basisLineEn(d: DutyBasis): string {
   const ust = d.stepV == null ? "" : ` · Ust ${round1(d.stepV)} V`;
   const max = d.maxRule === "stated" ? "OS Imax" : "lowest tap";
   const by = d.sizedOn.current === "overload" ? "the maximum overload" : max;
-  const sized =
+  const sized = d.overloadTimes && d.sizedOn.current === "overload"
+    ? `, overload ×${d.overloadTimes} on ${d.currentBasis === "rated" ? "the rated current" : d.ratedA > 0 ? max : "it"} = ${round1(d.dutyA)} A` :
     d.sizedOn.current === "rated"
       ? `, sized on rated ×${d.safetyK} = ${round1(d.dutyA)} A`
       : d.sizedOn.withK && d.safetyK !== 1
@@ -1739,7 +1740,8 @@ function basisLineZh(d: DutyBasis): string {
   const ust = d.stepV == null ? "" : ` · Ust ${round1(d.stepV)} V`;
   const max = d.maxRule === "stated" ? "OS Imax" : "最低档";
   const by = d.sizedOn.current === "overload" ? "最大过载" : max;
-  const sized =
+  const sized = d.overloadTimes && d.sizedOn.current === "overload"
+    ? `，选型按${d.currentBasis === "rated" ? "额定" : d.ratedA > 0 ? max : "该电流"} × 过载倍数 ${d.overloadTimes} = ${round1(d.dutyA)} A` :
     d.sizedOn.current === "rated"
       ? `，选型按额定 ×${d.safetyK} = ${round1(d.dutyA)} A`
       : d.sizedOn.withK && d.safetyK !== 1
@@ -1901,8 +1903,29 @@ export const isRectifier = (args: CliArgs): boolean => !!args.rectifier || !!arg
  * The maximum overload current of a furnace or a rectifier. On a furnace with two windings --os-imax still stands for
  * it where --max-overload is not given: agents learned it so.
  */
-export const overloadA = (args: CliArgs): number | undefined =>
+export const overloadA = (args: CliArgs): number | undefined => {
+  const times = overloadTimes(args);
+  return times ? overloadAmps(times, overloadBaseA(args)) : statedOverloadA(args);
+};
+const statedOverloadA = (args: CliArgs): number | undefined =>
   isFurnace(args) ? (args.maxOverload ?? (args.kind === "auto" ? undefined : args.osImax)) : isRectifier(args) ? args.maxOverload : undefined;
+/**
+ * 过载倍数. On a furnace or a rectifier `k` is the overload itself, as on the page, unless the overload is given in amps.
+ * One no larger than the default of its basis says nothing of an overload: agents pass that unasked.
+ */
+export const overloadTimes = (args: CliArgs): number | undefined =>
+  (isFurnace(args) || isRectifier(args)) && statedOverloadA(args) == null && args.k! > BASIS_DEFAULT_K[args.basis === "rated" ? "rated" : "lowest_tap"] ? args.k : undefined;
+/** The safety factor that counts beside the overload. */
+const kOf = (args: CliArgs): number | undefined => (overloadTimes(args) ? 1 : args.k);
+const baseCache = new WeakMap<CliArgs, number>();
+/** What the multiple stands on, as on the page (`overloadBaseA` in lib/formState.ts). */
+function overloadBaseA(args: CliArgs): number {
+  if (!baseCache.has(args)) {
+    const d = args.mva != null ? computeCliDuty({ ...args, k: undefined }) : null;
+    baseCache.set(args, !d ? args.iu ?? 0 : args.basis === "rated" ? d.ratedA : Math.max(d.maxA, d.calcMaxA));
+  }
+  return baseCache.get(args)!;
+}
 /** The largest tap current the order or the transformer maker gives. An overload is none: no tap table holds it. */
 export const orderMaxA = (args: CliArgs): number | undefined =>
   isFurnace(args) && args.kind !== "auto" && args.maxOverload == null ? undefined : args.osImax;
@@ -2151,6 +2174,7 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
             maxA: d.maxA > 0 ? round1(d.maxA) : null,
             maxRule: d.maxRule,
             ...(d.overloadA ? { overloadA: round1(d.overloadA) } : {}),
+            ...(d.overloadTimes ? { overloadTimes: d.overloadTimes } : {}),
             sizedOn: d.sizedOn.current,
             currentBasis: d.currentBasis,
             safetyK: d.safetyK,

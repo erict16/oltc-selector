@@ -8,7 +8,7 @@ const ROW: Record<string, string> = {
   mva: "transformerMva", kv: "umWinding", hv: "hvKv", mv: "mvKv", a: "kpiImax", cm: "transformerMva", zk: "impedance",
   sp: "stepPercent", tr: "tapSteps", tp: "tapSteps", tm: "tapSteps", pm: "tapSteps", ps: "tapSteps", pms: "tapSteps", mid: "mid", pt: "tapSteps",
   kd: "kindLabel", su: "transformerPhases", tap: "tapPoint", w: "winding", ar: "autoReg", arl: "autoReg", cn: "winding",
-  k: "safetyK", cb: "currentBasis", um: "switchUm", eu: "switchUm", oi: "kpiImax", mo: "maxOverload", ou: "ust", sv: "ust",
+  k: "safetyK", cb: "currentBasis", um: "switchUm", eu: "switchUm", oi: "kpiImax", mo: "overloadTimes", ou: "ust", sv: "ust",
   dk: "dutyKind", rg: "regulation", ph: "phases", mt: "mounting", md: "arcMode", pv: "arcMode",
   st: "specStructure", sz: "selectorGradeShort", os: "octcSeries", oc: "octcContact", ska: "kpiShort", sks: "kpiShort", skp: "kpiShortPeak",
 };

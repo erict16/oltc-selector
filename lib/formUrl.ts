@@ -6,7 +6,7 @@
  * a value it cannot read and a pair that cannot go together are named in
  * `fault`, and the page says so.
  */
-import { formSelectInput, INITIAL_FORM, stepsAgree, strayKept, transformerRows, type DutyPicks, type FormState, type OtherTap, type StepsFrom } from "./formState";
+import { formSelectInput, INITIAL_FORM, joinFactors, stepsAgree, strayKept, transformerRows, type DutyPicks, type FormState, type OtherTap, type StepsFrom } from "./formState";
 import { parseTenderLine } from "./nameplate";
 import { hasMid, type ParsedTapRange } from "./tapCode";
 import { TAP_POINTS_FOR, type DutyBasis } from "./transformer";
@@ -168,7 +168,7 @@ const TOP: TopSpec = {
   autoRegLine: ["arl", oneOf("hv", "mv")],
   earthUm: ["um", num()],
   osImaxA: ["oi", num()],
-  maxOverloadA: ["mo", num()],
+  overloadTimes: ["mo", num()],
   osUstV: ["ou", num()],
   market: ["mk", text(/^[A-Z]{0,3}$/)],
   stepStated: ["ss", optional(bool)],
@@ -415,6 +415,11 @@ export function encodeForm(f: FormState, line = "", pick: Choice | null = null, 
     const v = codec.enc(f.input[k]);
     if (v !== codec.enc(INITIAL_FORM.input[k])) p.set(short, v);
   }
+  // 过载倍数 stands in its place there: kept under its own key, an old copy does not count it and a new one knows it for the hidden one.
+  if ((f.input.furnace || f.input.rectifier) && p.has("k")) {
+    p.set(OWN.safetyK, p.get("k")!);
+    p.delete("k");
+  }
   carryCurrents(f, p);
   const text = line.trim();
   if (f.lineRead && text && text.length <= MAX_LINE) p.set(LINE_KEY, text);
@@ -509,7 +514,7 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
       unread.push("mo");
       if (oldOverload) top.osImaxA = 0;
     }
-    if (unread.includes("mo")) top.maxOverloadA = 0;
+    if (unread.includes("mo")) top.overloadTimes = 0;
     // Whose impedance it is decides whether it counts on 电力变: unread, the impedance is asked for.
     if (unread.includes("zo") && p.has("zk")) {
       top.zkPct = 0;
@@ -526,15 +531,19 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
       if (v !== BAD && !unread.includes(OLD_KEY[k])) own[k] = v;
       else if (k === "throughCurrentA") own[k] = 0;
     }
+    let oldAmps = 0;
     if (split) {
       top.osImaxA = own.osImaxA ?? 0;
       top.currentBasis = own.currentBasis ?? INITIAL_FORM.currentBasis;
       top.safetyK = own.safetyK ?? INITIAL_FORM.safetyK;
       if (top.currentMode === "current") input.throughCurrentA = own.throughCurrentA ?? input.throughCurrentA;
-    } else if (input.furnace === true && Number(top.osImaxA) > 0 && oldOverload) {
-      // Before 3.6.6 a furnace's overload stood in the place of the order's maximum.
-      top.maxOverloadA = top.osImaxA;
-      top.osImaxA = 0;
+    } else {
+      if (own.safetyK != null) top.safetyK = own.safetyK;
+      if (oldOverload && Number(top.osImaxA) > 0) {
+        // Before 3.6.6 a furnace's overload stood in the place of the order's maximum.
+        oldAmps = Number(top.osImaxA);
+        top.osImaxA = 0;
+      }
     }
     const picked = p.get(PICK_KEY);
     const m = picked == null ? null : PICK_RE.exec(picked);
@@ -555,6 +564,8 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
     else line = "";
     // Before 3.6.6 the line alone said that it is a rectifier. Since then the choice made is always written beside it.
     if (read?.specialDuty?.includes("rectifier") && !p.has("rf") && input.furnace !== false) form = { ...form, input: { ...form.input, rectifier: true } };
+    // Before 3.6.6 电流安全系数 counted on a furnace too, and carried its overload where nothing else did.
+    if (!split && !p.has(OWN.safetyK) && (form.input.furnace || form.input.rectifier)) form = joinFactors(form, form.safetyK, oldAmps);
     const mixed = ["mo", ...Object.values(OWN)].some((k) => p.has(k)) && !unread.some((k) => !KEPT.has(k)) && !carriedKeys(form, p);
     const written = form.currentMode === "current" ? "a" : "oi";
     // On 电力变 it is the order's maximum against the current it was to be sized on, whatever overload is kept.

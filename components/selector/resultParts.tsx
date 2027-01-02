@@ -93,6 +93,7 @@ export function BasisTable({
   limits?: SelectOutput["limits"];
 }) {
   const ok = duty.ok;
+  const times = ok && duty.sizedOn.current === "overload" ? duty.overloadTimes : undefined;
   const a = dutyA != null && dutyA > 0 ? dutyA : null;
   const u = ok && stepV > 0 ? stepV : null;
   const kva = a != null && u != null ? (a * u) / 1000 : null;
@@ -116,8 +117,8 @@ export function BasisTable({
       key: "i",
       // The current that really decided, ×k only where k is in it and not 1 (#124).
       label:
-        t(lang, ok ? SIZED_ON[duty.sizedOn.current] : "kpiImax") +
-        (ok && duty.sizedOn.withK && duty.safetyK !== 1 ? ` ×${duty.safetyK}` : ""),
+        t(lang, !ok || duty.sizedOn.current === "lowest" || (times && duty.currentBasis !== "rated") ? "kpiImax" : "basisRated") +
+        (times ? ` ×${+times.toFixed(3)}` : ok && duty.sizedOn.withK && duty.safetyK !== 1 ? ` ×${duty.safetyK}` : ""),
       need: a != null ? round1(a) : "—",
       unit: "A",
       rating: model ? `${model.currentA}` : top(limits?.current),
@@ -204,8 +205,6 @@ export function BasisTable({
     </dl>
   );
 }
-
-const SIZED_ON = { rated: "basisRated", lowest: "kpiImax", overload: "maxOverload" } as const;
 
 const top = (n: number | undefined) => (n == null ? null : `${n}`);
 

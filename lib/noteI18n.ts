@@ -67,11 +67,11 @@ const FURNACE_LEAD: Record<string, Tr> = {
 };
 const FURNACE_TAIL: Record<string, Tr> = {
   "": { vi: "", es: "", tr: "", id: "" },
-  " The maximum overload current is not given, so the type is provisional: send it.": {
-    vi: " Chưa có dòng quá tải lớn nhất nên loại này chỉ là chọn sơ bộ; hãy bổ sung.",
-    es: " Falta la corriente máxima de sobrecarga, así que el tipo es provisional: indíquela.",
-    tr: " Maksimum aşırı yük akımı verilmedi; tip ön seçimdir, lütfen bildirin.",
-    id: " Arus beban lebih maksimum belum diisi, jadi tipe ini masih sementara; mohon lengkapi.",
+  " The overload factor is not given, so the type is provisional: send it.": {
+    vi: " Chưa có hệ số quá tải nên loại này chỉ là chọn sơ bộ; hãy bổ sung.",
+    es: " Falta el factor de sobrecarga, así que el tipo es provisional: indíquelo.",
+    tr: " Aşırı yük katsayısı verilmedi; tip ön seçimdir, lütfen bildirin.",
+    id: " Faktor beban lebih belum diisi, jadi tipe ini masih sementara; mohon lengkapi.",
   },
   " The current entered must be the real maximum overload current; confirm the type with the factory.": {
     vi: " Dòng đã nhập phải là dòng quá tải lớn nhất thực tế; cần nhà máy xác nhận loại này.",

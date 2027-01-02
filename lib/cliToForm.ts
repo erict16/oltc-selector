@@ -4,9 +4,10 @@
  * through the page's own edit functions, the way a person would fill it.
  * `lib/cliToForm.test.ts` holds the CLI and the page to the same type.
  */
-import { cliTapPoint, cliToSelectInput, isEster, isFurnace, isRectifier, orderMaxA, overloadA, parseCliArgs, type CliArgs } from "./cli";
+import { cliTapPoint, cliToSelectInput, isEster, isFurnace, isRectifier, orderMaxA, overloadA, overloadTimes, parseCliArgs, type CliArgs } from "./cli";
 import {
   applyMid,
+  BASIS_DEFAULT_K,
   commitSafetyK,
   setCurrentBasis,
   patchInput,
@@ -36,7 +37,7 @@ import {
   pickRegulation,
   readLine,
   toOctc,
-  type FormState,
+  type FormState, joinFactors, setOverloadTimes,
 } from "./formState";
 import { statedWithstands } from "./insulationReview";
 import { encodeForm } from "./formUrl";
@@ -182,8 +183,7 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     f = editStepPct(f, 0, true);
   }
   if (isFurnace(args) || isRectifier(args)) f = withApplication(f, isFurnace(args), isRectifier(args));
-  const over = overloadA(args), maker = orderMaxA(args);
-  if (over != null) f = setField(f, "maxOverloadA", over);
+  const maker = orderMaxA(args);
   if (maker != null) f = setField(f, "osImaxA", maker);
   if (isEster(args)) f = patchInput(f, "ester", true);
   // As stated: the page leaves a network fault level out itself, and says so.
@@ -192,7 +192,8 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   }
   if (args.zk != null) f = setField(f, "zkPct", args.zk);
   if (args.basis === "rated") f = setCurrentBasis(f, "rated");
-  if (args.k != null) f = commitSafetyK(f, args.k);
+  const special = isFurnace(args) || isRectifier(args);
+  if (args.k != null && !special) f = commitSafetyK(f, args.k);
   if (args.earthUm != null) f = setField(f, "earthUm", args.earthUm);
   if (given("phases")) f = pickPhases(f, args.phases);
   if (given("mount")) f = setMounting(f, args.mount);
@@ -219,6 +220,8 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   }
   f = { ...f, input: { ...f.input, ...statedWithstands(args) } };
   if (args.grade && !args.octc) f = patchInput(f, "selectorSize", args.grade);
+  // Last, because amps are written as the multiple they are of the current in force.
+  if (special) f = overloadTimes(args) ? setOverloadTimes(f, overloadTimes(args)!) : joinFactors(f, args.k ?? BASIS_DEFAULT_K[f.currentBasis], overloadA(args) ?? 0);
   // A job given as linear was never a ±N on the page.
   return { ...f, stepsFrom: undefined, dryOwn: undefined, otherTap: undefined };
 }

@@ -96,7 +96,7 @@ export function ChoiceMenu<T extends string>({ label, value, options, set, shown
 }
 
 /** A number: typed at the top of its menu, or picked from the usual values under it. */
-export function NumberMenu({ label, value, options, unit, prefix = "", set, onValue, groupedError, units, onUnit, onToggle }: {
+export function NumberMenu({ label, value, options, unit, prefix = "", set, onValue, groupedError, units, onUnit, onToggle, aside }: {
   label: string; value: number; options: readonly number[]; unit: string; prefix?: string; set: boolean;
   /** fromList: picked, not typed. */
   onValue: (n: number, fromList: boolean) => void;
@@ -104,10 +104,12 @@ export function NumberMenu({ label, value, options, unit, prefix = "", set, onVa
   /** Units the number may be given in: the others stand beside it in the box, one click away. */
   units?: readonly string[]; onUnit?: (unit: string) => void;
   onToggle?: (open: boolean) => void;
+  /** What a value of the list comes to, small at the right of its line. */
+  aside?: (n: number) => string;
 }) {
   // An MVA worked out from a current keeps eight decimals; three are enough to read.
   const text = (n: number) => `${prefix}${+n.toFixed(3)}${unit ? ` ${unit}` : ""}`;
-  const items: DropdownMenuItem[] = options.map((n) => ({ label: text(n), checked: n === value, onSelect: () => onValue(n, true) }));
+  const items: DropdownMenuItem[] = options.map((n) => ({ label: text(n), shortcut: aside?.(n), checked: n === value, onSelect: () => onValue(n, true) }));
   const box = (root: Element | null) => root?.querySelector<HTMLInputElement>(".form-type input") ?? null;
   // Another unit: its number and its list come in from the side the key went to,
   // and the converted number is ready to be typed over.

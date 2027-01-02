@@ -17,7 +17,7 @@ export function reviewFormModel(form: FormState, sized: SelectInput, duty: DutyB
 export function checkFormSanity(form: FormState, duty: DutyBasis) {
   const tests: WithstandArgs = {};
   const live = liveInput(form);
-  const overload = transformerRows(form).overload.value;
+  const overload = Math.round(transformerRows(form).overload.value * 10) / 10;
   for (const { field, arg } of withstandFields) tests[arg] = live[field];
   return checkInputSanity({
     kind: form.kind,

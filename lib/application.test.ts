@@ -7,7 +7,7 @@ import { selectOltc } from "./engine";
 import { commitSafetyK, patchInput, pickRatingEntry, setCurrentBasis, setField, setImpedance } from "./formEdits";
 import { checkFormSanity } from "./formReview";
 import {
-  formSelectInput, formSpec, INITIAL_FORM, pickApplication, pickKind, pickOctc, pickSingleUnit, readLine, setMaxOverload, toOltc, transformerRows, type FormState,
+  formSelectInput, formSpec, INITIAL_FORM, pickApplication, pickKind, pickOctc, pickSingleUnit, readLine, setOverloadTimes, toOltc, transformerRows, type FormState,
 } from "./formState";
 import { decodeForm, decodePanelForm, encodeForm, openFault, settleOrder } from "./formUrl";
 import { t, type Lang } from "./i18n";
@@ -16,6 +16,7 @@ import { readSelectorPanel, runSelect, selectArgv, SELECT_SHAPE, type SelectArgs
 import { nearbyTypes } from "./nearby";
 import { typedDutyA } from "./safetyK";
 import { deriveDuty } from "./transformer";
+import { overloadOf, withOverloadA } from "./testOverload";
 
 /**
  * 变压器用途 and the two rows it brings, on one transformer worked out by hand:
@@ -24,10 +25,12 @@ import { deriveDuty } from "./transformer";
  */
 const T: FormState = { ...INITIAL_FORM, transformerMva: 40 };
 const OV = 583.2;
+/** 583.2 A in a link: the multiple it is of 233.27 A. */
+const MO = "mo=2.50007678";
 const LANGS = ["zh", "en", "vi", "es", "tr", "id"] as const;
 /** Filled in by hand, as on the page. */
 const entered = (to: "furnace" | "rectifier") => (f: FormState, overload = 0, zk = 0) => {
-  const g = setField(pickApplication(f, to), "maxOverloadA", overload);
+  const g = withOverloadA(pickApplication(f, to), overload);
   return zk ? setImpedance(g, zk) : g;
 };
 const furnace = entered("furnace");
@@ -43,7 +46,7 @@ const engine = (f: FormState) => JSON.parse(JSON.stringify(formSelectInput(f))) 
 const auto = (f: FormState): FormState => ({ ...pickKind(f, "auto"), hvKv: 220, mvKv: 110, transformerMva: 120 });
 const through = (f: FormState) => decodeForm(encodeForm(f)).form;
 
-const user = (f: FormState) => [f.input.furnace, f.maxOverloadA, f.osImaxA, f.zkPct, f.currentMode, f.currentBasis, f.safetyK, f.transformerMva,
+const user = (f: FormState) => [f.input.furnace, overloadOf(f), f.osImaxA, f.zkPct, f.currentMode, f.currentBasis, f.safetyK, f.transformerMva,
   f.currentMode === "current" ? f.input.throughCurrentA : null, f.ampsFromMva];
 
 describe("what shows and what counts", () => {
@@ -52,10 +55,10 @@ describe("what shows and what counts", () => {
   });
   it("电炉变 on two windings shows both rows, empty", () => {
     const f = pickApplication(T, "furnace");
-    expect([shown(f), f.maxOverloadA, f.zkPct]).toEqual([[true, true], 0, 0]);
+    expect([shown(f), overloadOf(f), f.zkPct]).toEqual([[true, true], 0, 0]);
     expect(amps(f)).toBeCloseTo(233.27, 2);
     expect(sized(f).input).toMatchObject({ furnace: true, overload: "missing" });
-    expect(selectionFor(f, "zh").checkPrompts).toEqual(["需要最大过载电流"]);
+    expect(selectionFor(f, "zh").checkPrompts).toEqual(["需要过载倍数"]);
   });
   it("an impedance typed over a linked short circuit takes its place: current, peak and duration", () => {
     const linked = { ...furnace(T, OV), input: { ...furnace(T, OV).input, shortKa: 5, shortS: 3, shortPeakKa: 12.5 } };
@@ -66,7 +69,7 @@ describe("what shows and what counts", () => {
   });
   it("never fills the overload in from the order's own maximum", () => {
     const f = pickApplication(setField(T, "osImaxA", 250), "furnace");
-    expect([f.maxOverloadA, sized(f).input.overload, selectionFor(f, "zh").checkPrompts]).toEqual([0, "missing", ["需要最大过载电流"]]);
+    expect([overloadOf(f), sized(f).input.overload, selectionFor(f, "zh").checkPrompts]).toEqual([0, "missing", ["需要过载倍数"]]);
   });
   it("sizes on the overload, and the impedance stands on the calculated current", () => {
     const f = furnace(T, OV, 6);
@@ -77,7 +80,7 @@ describe("what shows and what counts", () => {
     expect(selectionFor(f, "zh")).toMatchObject({ checkPrompts: [], loose: false });
   });
   it("an autotransformer shows the overload, hides the impedance, and names a kept one as unused", () => {
-    const f = auto(furnace(T, 700, 6));
+    const f = withOverloadA(auto(furnace(T, 700, 6)), 700);
     expect(shown(f)).toEqual([true, false]);
     expect([amps(f), kA(f), f.zkPct]).toEqual([700, undefined, 6]);
     expect(checkFormSanity(f, sized(f).duty).map((w) => w.code)).toEqual(["impedance_unused"]);
@@ -104,7 +107,7 @@ describe("there and back", () => {
     for (const from of [T, pickOctc(T), auto(T), pickSingleUnit(T, true), setField(T, "osImaxA", 250), pickRatingEntry(T, "rated"), pickRatingEntry(T, "lowest_tap")]) {
       const back = pickApplication(furnace(from, OV), "power");
       expect(engine(back)).toEqual(engine(from));
-      expect(back.maxOverloadA).toBe(OV);
+      expect(overloadOf(back)).toBe(OV);
       const said = (f: FormState) => { const s = selectionFor(f, "zh"); return [s.primary?.model, s.cautions, s.checkPrompts, s.loose]; };
       expect(said(back)).toEqual(said(from));
       expect(said(through(back))).toEqual(said(from));
@@ -171,7 +174,7 @@ describe("there and back", () => {
   });
   it("two windings to an autotransformer and back keeps both values", () => {
     const f = furnace(T, OV, 6), back = pickKind(pickKind(f, "auto"), "two_winding");
-    expect([back.maxOverloadA, back.zkPct, shown(back), engine(back)]).toEqual([OV, 6, [true, true], engine(f)]);
+    expect([overloadOf(back), back.zkPct, shown(back), engine(back)]).toEqual([OV, 6, [true, true], engine(f)]);
   });
   it("on load to off circuit and back too", () => {
     const f = furnace(T, OV, 6);
@@ -186,16 +189,16 @@ describe("there and back", () => {
     const line = "63MVA 110±8x1.25%/10.5kV YNd11";
     const next = readLine(f, line), fresh = readLine(INITIAL_FORM, line);
     expect(next.input.furnace).toBeUndefined();
-    expect([next.maxOverloadA, next.osImaxA, next.zkPct, next.input.shortKa, next.input.shortS, next.input.shortPeakKa]).toEqual([0, 0, 0, undefined, undefined, undefined]);
+    expect([overloadOf(next), next.osImaxA, next.zkPct, next.input.shortKa, next.input.shortS, next.input.shortPeakKa]).toEqual([0, 0, 0, undefined, undefined, undefined]);
     expect(engine(next)).toEqual(engine(fresh));
     expect(readLine(f, `电炉变 ${line}`).input.furnace).toBe(true);
-    expect(readLine(f, `电炉变 ${line}`).maxOverloadA).toBe(0);
+    expect(overloadOf(readLine(f, `电炉变 ${line}`))).toBe(0);
   });
   it("a value whose row is hidden never reaches the engine", () => {
     const forms = [T, pickOctc(T), auto(T), pickSingleUnit(T, true), setCurrentBasis(T, "rated"), pickRatingEntry(T, "rated"),
       setField(T, "osUstV", 800), setField(T, "osImaxA", 250), furnace(T), auto(furnace(T)), auto(pickRatingEntry(furnace(T), "lowest_tap"))];
     for (const f of forms) for (const overload of [0, 1, 200, 600, 99999]) for (const zk of [0, 0.105, 6, 60]) {
-      const filled = { ...f, maxOverloadA: f.input.furnace ? f.maxOverloadA : overload, zkPct: f.kind === "auto" ? zk : f.zkPct };
+      const filled = { ...(f.input.furnace ? f : withOverloadA(f, overload)), zkPct: f.kind === "auto" ? zk : f.zkPct };
       expect(engine(filled)).toEqual(engine(f));
     }
   });
@@ -205,8 +208,8 @@ describe("which current sizes the switch", () => {
   const A: SelectArgs = { kind: "auto", tap: "junction", mva: 120, hv: 220, mv: 110, pm: 8, step_pct: 1.25, furnace: true };
   const plugin = (a: SelectArgs) => (runSelect(a) as { resolved: { throughCurrentA: number } | null }).resolved?.throughCurrentA;
   it("600 A from the maker, 500 A overload, 350 A calculated: 600 A", () => {
-    const f = { ...furnace(auto(T), 500), osImaxA: 600 };
-    expect(deriveDuty(formSpec({ ...f, osImaxA: 0, maxOverloadA: 0 })).maxA).toBeLessThan(400);
+    const f = withOverloadA({ ...furnace(auto(T)), osImaxA: 600 }, 500);
+    expect(deriveDuty(formSpec({ ...f, osImaxA: 0, overloadTimes: 0 })).maxA).toBeLessThan(400);
     for (const g of [f, setCurrentBasis(f, "rated"), through(f), through(setCurrentBasis(f, "rated"))]) expect(amps(g)).toBe(600);
     expect(sized(f).duty.cautionsZh.join()).toMatch(/最大过载电流 500\.0 A 低于订货表的最大电流，已改用 600\.0 A/);
     expect(plugin({ ...A, os_imax: 600, max_overload: 500 })).toBe(600);
@@ -214,16 +217,17 @@ describe("which current sizes the switch", () => {
     expect(plugin({ ...A, os_imax: 600, max_overload: 500, basis: "rated" })).toBe(600);
   });
   it("the maker's own current is not taken for the overload", () => {
-    expect(selectionFor({ ...furnace(auto(T)), osImaxA: 600 }, "zh").checkPrompts).toEqual(["需要最大过载电流"]);
-    expect((runSelect({ ...A, os_imax: 600 }) as { cautions: string[] }).cautions.join()).toMatch(/未提供最大过载电流/);
+    expect(selectionFor({ ...furnace(auto(T)), osImaxA: 600 }, "zh").checkPrompts).toEqual(["需要过载倍数"]);
+    expect((runSelect({ ...A, os_imax: 600 }) as { cautions: string[] }).cautions.join()).toMatch(/未提供过载倍数/);
   });
-  it("turned to A, the calculated current goes into the box and the overload stays apart", () => {
+  it("turned to A, the calculated current goes into the box and the multiple stays, on the current 选型电流 names", () => {
     const f = furnace(T, OV);
-    for (const [entry, a] of [["lowest_tap", 233.3], ["rated", 209.9]] as const) {
+    for (const [entry, a, all] of [["lowest_tap", 233.3, 583.2], ["rated", 209.9, 524.8]] as const) {
       const g = pickRatingEntry(f, entry);
-      expect([g.input.throughCurrentA, g.maxOverloadA, amps(g)]).toEqual([a, OV, OV]);
+      expect([g.input.throughCurrentA, g.overloadTimes, overloadOf(g)]).toEqual([a, f.overloadTimes, all]);
+      expect(amps(g)).toBeCloseTo(all, 1);
       const back = pickRatingEntry(g, "capacity");
-      expect([back.transformerMva, back.maxOverloadA]).toEqual([40, OV]);
+      expect([back.transformerMva, back.overloadTimes, amps(back)]).toEqual([40, f.overloadTimes, amps(setCurrentBasis(f, g.currentBasis))]);
     }
     // The capacity is worked back from the current typed, never from the overload.
     const typed = patchInput(pickRatingEntry(f, "lowest_tap"), "throughCurrentA", 466.54);
@@ -232,19 +236,19 @@ describe("which current sizes the switch", () => {
   it("MVA to A first or 电炉变 first: the same current, and nothing left of it on 电力变", () => {
     // 63 MVA: 330.66 A rated, 367.40 A at the lowest tap. The order says 340 A, which beside an overload is left out.
     const O: FormState = { ...T, transformerMva: 63, osImaxA: 340 };
-    const turned = (f: FormState) => pickRatingEntry(f, "lowest_tap"), heated = (f: FormState) => setMaxOverload(pickApplication(f, "furnace"), 345);
+    const turned = (f: FormState) => pickRatingEntry(f, "lowest_tap"), heated = (f: FormState) => withOverloadA(pickApplication(f, "furnace"), 345);
     const a = turned(heated(O)), b = heated(turned(O));
     expect(encodeForm(b)).toBe(encodeForm(a));
     expect([b.input.throughCurrentA, sized(b).model, sized(heated(O)).model]).toEqual([367.4, sized(a).model, sized(a).model]);
     expect(amps(b)).toBeCloseTo(367.4, 1);
-    const plain = { ...turned(O), maxOverloadA: 345 };
+    const plain = withOverloadA(turned(O), 345);
     for (const f of [a, b]) expect([user(pickApplication(f, "power")), amps(pickApplication(f, "power"))]).toEqual([[false, ...user(plain).slice(1)], amps(turned(O))]);
     // A current typed by hand is nobody's to change.
     expect(heated(patchInput(turned(O), "throughCurrentA", 300)).input.throughCurrentA).toBe(300);
   });
-  it("one unit of a bank: the capacity counts three times, the overload once", () => {
-    const unit = pickSingleUnit(furnace(T, 800), true), bank = furnace({ ...T, transformerMva: 120 }, 800);
-    expect([amps(unit), amps(bank)]).toEqual([800, 800]);
+  it("one unit of a bank: the capacity counts three times, and the multiple stands on that", () => {
+    const unit = pickSingleUnit(setOverloadTimes(furnace(T), 1.5), true), bank = setOverloadTimes(furnace({ ...T, transformerMva: 120 }), 1.5);
+    expect([amps(unit), amps(bank)]).toEqual([expect.closeTo(1049.73, 1), amps(unit)]);
     expect(sized(unit).duty.calcMaxA).toBeCloseTo(sized(bank).duty.calcMaxA, 9);
   });
   it("a typed current with an overload, in the plugin as on the page", () => {
@@ -254,7 +258,7 @@ describe("which current sizes the switch", () => {
     expect(o.resolved.shortCircuit.kA).toBeCloseTo(3.887, 2);
     expect(o.dataWarnings ?? []).toEqual([]);
     const page = decodeForm(webHashFromArgv(selectArgv(I))).form;
-    expect([page.maxOverloadA, page.osImaxA, amps(page), sized(page).model]).toEqual([OV, 0, OV, o.modelExport]);
+    expect([overloadOf(page), page.osImaxA, amps(page), sized(page).model]).toEqual([OV, 0, OV, o.modelExport]);
     // With an insulation class alone there is no winding to work from, and the line on the overload is still said.
     const bare = runSelect({ iu: 400, um: 72.5, conn: "Y", pm: 8, furnace: true, max_overload: 300 }) as typeof o;
     expect(bare.resolved.throughCurrentA).toBe(400);
@@ -289,7 +293,7 @@ describe("links", () => {
     patchInput(pickRatingEntry(f, "lowest_tap"), "throughCurrentA", 700), commitSafetyK(pickRatingEntry(f, "rated"), 1.5)];
   // 电力变 whose order gives more than rated × k: 3.6.5 left that out on the rated basis.
   const order: FormState = { ...T, transformerMva: 55, osImaxA: 365 };
-  const cases = [order, { ...order, maxOverloadA: OV }, furnace(T, OV, 6), furnace(T, 200), furnace(pickOctc(T), OV), furnace(auto(T), 500), { ...furnace(auto(T), 500), osImaxA: 600 }, { ...furnace(auto(T)), osImaxA: 600 },
+  const cases = [order, withOverloadA(order, OV), furnace(T, OV, 6), furnace(T, 200), furnace(pickOctc(T), OV), furnace(auto(T), 500), { ...furnace(auto(T), 500), osImaxA: 600 }, { ...furnace(auto(T)), osImaxA: 600 },
     furnace(pickSingleUnit(T, true), 800), { ...furnace(T, OV), osUstV: 800 }, { ...furnace(T, OV), osUstV: 400, stepStated: true }].flatMap(entries);
   it("bring back everything that was entered, and the same duty", () => {
     for (const f of cases) {
@@ -303,7 +307,7 @@ describe("links", () => {
   it("keep a hidden overload, and write the old keys as they stand", () => {
     const f = pickApplication(setCurrentBasis(furnace({ ...T, osImaxA: 250 }, OV), "rated"), "power");
     const p = new URLSearchParams(encodeForm(f));
-    expect([p.get("mo"), p.get("oi"), p.get("cb"), p.get("k"), p.has("ov"), p.has("om"), p.has("ob")]).toEqual(["583.2", "250", "rated", "1.2", false, false, false]);
+    expect([p.get("mo"), p.get("oi"), p.get("cb"), p.get("k"), p.has("ov"), p.has("om"), p.has("ob")]).toEqual(["2.3328", "250", "rated", "1.2", false, false, false]);
     expect(user(through(f))).toEqual(user(f));
   });
   /**
@@ -346,21 +350,23 @@ describe("links", () => {
     expect(user(decodeForm("mva=55&oi=365&cb=rated&k=1.2").form)).toEqual(user(setCurrentBasis(order, "rated")));
   });
   it.each([
-    ["fu=1", 0, 0], ["fu=1&oi=583.2&ov=1", OV, 0], ["fu=1&oi=583.2", OV, 0], ["oi=250", 0, 250], ["oi=250&ov=1", 0, 250], ["mo=583.2", OV, 0],
+    ["fu=1", 0, 0], ["fu=1&oi=583.2&ov=1", OV, 0], ["fu=1&oi=583.2", OV, 0], ["oi=250", 0, 250], ["oi=250&ov=1", 0, 250], ["mo=2.5", OV, 0],
+    // Until 3.6.6 电流安全系数 carried the overload of a furnace, alone or on top of it; 1.2 on the rated current says nothing of one.
+    ["fu=1&k=2.5", OV, 0], ["fu=1&oi=300&ov=1&k=1.5", 450, 0], ["fu=1&cb=rated&k=1.2", 0, 0], ["fu=1&cb=rated&k=2.5", 524.9, 0], ["fu=1&cb=rated&k=1.2&oi=583.2&ov=1", OV, 0],
     ["fu=1&kd=auto&tap=auto_junction&oi=500", 0, 500], ["fu=1&kd=auto&tap=auto_junction&oi=500&ov=1", 500, 0],
   ])("a link of 3.6.5 or with one key alone: %s", (h, overload, order) => {
     const d = decodeForm(`mva=40&${h}`);
-    expect([d.form.maxOverloadA, d.form.osImaxA, d.fault, !!d.form.input.furnace]).toEqual([overload, order, null, h.includes("fu=1")]);
+    expect([overloadOf(d.form), d.form.osImaxA, d.fault, !!d.form.input.furnace]).toEqual([overload, order, null, h.includes("fu=1")]);
   });
   it("the mark of an overload waives nothing without a furnace", () => {
     for (const h of ["mva=40&oi=583.2", "mva=40&oi=583.2&ov=1"]) expect(formSelectInput(decodeForm(h).form)).toMatchObject({ ok: false, held: true });
   });
   it("one that says two things is named on the page and refused by the plugin", () => {
     const good = encodeForm(furnace(T, OV));
-    for (const h of [good.replace("oi=583.2", "oi=300"), good.replace("mo=583.2", "mo=300"), good.replace("&ov=1", ""), good.replace("fu=1", "fu=0"), `${good}&cb=rated`, "mva=40&fu=1&mo=583.2"]) {
+    for (const h of [good.replace("oi=583.2", "oi=300"), good.replace(MO, "mo=1.2"), good.replace("&ov=1", ""), good.replace("fu=1", "fu=0"), `${good}&cb=rated`, "mva=40&fu=1&mo=2.5"]) {
       const d = decodeForm(h);
       expect(d.fault, h).toMatchObject({ clash: true, keys: ["mo", "oi"] });
-      expect(linkFaultNote("zh", d.fault)).toContain("最大过载电流");
+      expect(linkFaultNote("zh", d.fault)).toContain("过载倍数");
       expect(decodePanelForm(h)).toBeNull();
     }
     expect(decodeForm(encodeForm(pickRatingEntry(furnace(T, OV), "rated")).replace("oa=209.9", "oa=900")).fault).toMatchObject({ clash: true, keys: ["mo", "a"] });
@@ -369,14 +375,14 @@ describe("links", () => {
     // 63 MVA is 330.66 A rated, the order says 230 A: one of them is wrong, whatever the overload.
     const f = { ...furnace({ ...T, transformerMva: 63 }, 345), osImaxA: 230 }, p = new URLSearchParams(encodeForm(f));
     expect(formSelectInput(f)).toMatchObject({ ok: false, held: true });
-    expect([p.get("oi"), p.has("ov"), p.get("om"), p.get("mo")]).toEqual(["230", false, "230", "345"]);
+    expect([p.get("oi"), p.has("ov"), p.get("om"), p.get("mo")]).toEqual(["230", false, "230", String(Math.round(f.overloadTimes * 1e8) / 1e8)]);
     expect(sizedBy365(encodeForm(f))).toBeNull();
     expect(user(through(f))).toEqual(user(f));
   });
   it("on 电力变 what is wrong with the order's maximum names no overload, and a typed current settles it", () => {
     const good = encodeForm(commitSafetyK(setCurrentBasis({ ...T, transformerMva: 60, osImaxA: 360 }, "rated"), 1));
     // Also with an overload kept from a look at 电炉变.
-    for (const h of [good, good.replace("&ob=", "&mo=583.2&fu=0&ob=")]) expect(decodeForm(h.replace("oi=360", "oi=320")).fault, h).toMatchObject({ clash: true, keys: ["oi", "cb"] });
+    for (const h of [good, good.replace("&ob=", "&mo=2.5&fu=0&ob=")]) expect(decodeForm(h.replace("oi=360", "oi=320")).fault, h).toMatchObject({ clash: true, keys: ["oi", "cb"] });
     const two = decodeForm(good.replace("oi=360", "oi=320"));
     expect(linkFaultNote("zh", two.fault)).toBe("链接里的最负分接电流、选型电流互相矛盾，整张表都没有采用，请重新填写。");
     for (const h of [`${good}&om=360`, "mva=60&oi=x"]) {
@@ -397,13 +403,13 @@ describe("links", () => {
   });
   it("one that cannot be read is named by its row, and settled once filled in", () => {
     const good = encodeForm(furnace(T, OV));
-    for (const h of [good.replace("mo=583.2", "mo=abc"), `${good}&mo=600`, `${good}&mo=583.2`, good.replace("oi=583.2", "oi=x"), good.replace("ov=1", "ov=x"), "mva=40&fu=1&oi=x", "mva=40&fu=1&oi=583.2&ov=x"]) {
+    for (const h of [good.replace(MO, "mo=abc"), `${good}&mo=2.6`, `${good}&${MO}`, good.replace("oi=583.2", "oi=x"), good.replace("ov=1", "ov=x"), "mva=40&fu=1&oi=x", "mva=40&fu=1&oi=583.2&ov=x"]) {
       const d = decodeForm(h);
       // What is said to be left out is left out.
-      expect([d.form.maxOverloadA, d.form.osImaxA, amps(d.form)], h).toEqual([0, 0, amps(T)]);
+      expect([overloadOf(d.form), d.form.osImaxA, amps(d.form)], h).toEqual([0, 0, amps(T)]);
       expect(d.fault?.keys, h).toEqual(["mo"]);
-      expect(linkFaultNote("zh", d.fault)).toBe("链接里的最大过载电流无法确定，没有采用，请重新填写。");
-      expect(openFault(d.fault, setField(d.form, "maxOverloadA", 600))).toBeNull();
+      expect(linkFaultNote("zh", d.fault)).toBe("链接里的过载倍数无法确定，没有采用，请重新填写。");
+      expect(openFault(d.fault, withOverloadA(d.form, 600))).toBeNull();
       expect(decodePanelForm(h)).toBeNull();
       expect(decodeForm(encodeForm(d.form, "", null, d.fault)).fault?.keys).toEqual(["mo"]);
     }
@@ -416,12 +422,12 @@ describe("links", () => {
   it("an unreadable overload under 电力变 is named once 电炉变 is picked", () => {
     const d = decodeForm("mva=40&mo=x"), on = pickApplication(d.form, "furnace");
     expect(linkFaultNote("zh", d.fault)).toBeNull();
-    expect(linkFaultNote("zh", openFault(d.fault, on), true)).toContain("最大过载电流");
-    expect(openFault(d.fault, setMaxOverload(on, 600))).toBeNull();
+    expect(linkFaultNote("zh", openFault(d.fault, on), true)).toContain("过载倍数");
+    expect(openFault(d.fault, withOverloadA(on, 600))).toBeNull();
   });
   it("an unreadable 变压器用途 is said, in every language, and settled by either choice", () => {
     const d = decodeForm(encodeForm(furnace(T, OV)).replace("fu=1", "fu=2"));
-    expect([d.form.input.furnace, d.form.maxOverloadA, d.form.osImaxA, d.fault?.keys]).toEqual([undefined, OV, 0, ["fu"]]);
+    expect([d.form.input.furnace, overloadOf(d.form), d.form.osImaxA, d.fault?.keys]).toEqual([undefined, OV, 0, ["fu"]]);
     expect(linkFaultNote("zh", d.fault)).toContain("变压器用途");
     for (const lang of LANGS) expect(linkFaultNote(lang, d.fault)).toBeTruthy();
     expect(openFault(d.fault, pickApplication(d.form, "power"))).toBeNull();
@@ -456,19 +462,19 @@ it("改一项就能选 never offers another transformer", () => {
   const f = { ...furnace(T, 5000), input: { ...furnace(T, 5000).input, preferStructure: "compound" as const } };
   for (const n of nearbyTypes(f, "zh")) {
     expect(n.label).not.toBe("application");
-    expect([n.form.input.furnace, n.form.maxOverloadA]).toEqual([true, 5000]);
+    expect([n.form.input.furnace, overloadOf(n.form)]).toEqual([true, 5000]);
   }
 });
 
 it("has the agreed names in six languages, never 用途 alone", () => {
-  const names = LANGS.map((l) => ["application", "appPower", "appFurnace", "maxOverload"].map((k) => t(l as Lang, k)));
+  const names = LANGS.map((l) => ["application", "appPower", "appFurnace", "overloadTimes"].map((k) => t(l as Lang, k)));
   expect(names).toEqual([
-    ["变压器用途", "电力变", "电炉变", "最大过载电流"],
-    ["Transformer application", "Power", "Furnace", "Max. overload current"],
-    ["Ứng dụng máy biến áp", "Điện lực", "Lò điện", "Dòng quá tải lớn nhất"],
-    ["Aplicación del transformador", "Potencia", "Horno", "Corriente máx. de sobrecarga"],
-    ["Trafo uygulaması", "Güç", "Ocak", "Maks. aşırı yük akımı"],
-    ["Aplikasi trafo", "Daya", "Tungku", "Arus beban lebih maks."],
+    ["变压器用途", "电力变", "电炉变", "过载倍数"],
+    ["Transformer application", "Power", "Furnace", "Overload factor"],
+    ["Ứng dụng máy biến áp", "Điện lực", "Lò điện", "Hệ số quá tải"],
+    ["Aplicación del transformador", "Potencia", "Horno", "Factor de sobrecarga"],
+    ["Trafo uygulaması", "Güç", "Ocak", "Aşırı yük katsayısı"],
+    ["Aplikasi trafo", "Daya", "Tungku", "Faktor beban lebih"],
   ]);
   for (const file of ["lib/linkFault.ts", "lib/i18nTransformer.ts", "lib/transformer.ts", "lib/engine.ts", "lib/mcp.ts", "components/selector/FormPanel.tsx"]) {
     expect(readFileSync(file, "utf8").replaceAll("变压器用途", ""), file).not.toMatch(/用途/);
