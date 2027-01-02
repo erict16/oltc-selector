@@ -68,7 +68,7 @@ describe("what shows and what counts", () => {
     expect(amps(f)).toBe(OV);
     expect(kA(f)).toBeCloseTo(3.888, 3);
     expect(sized(f).model).toBe("CV2III-600Y/72.5-10193W");
-    expect(selectionFor(f, "zh")).toMatchObject({ checkPrompts: ["须厂家确认"], loose: false });
+    expect(selectionFor(f, "zh")).toMatchObject({ checkPrompts: [], loose: false, unjudged: true });
   });
   it("an autotransformer shows the overload, hides the impedance, and names a kept one as unused", () => {
     const f = auto(furnace(T, 700, 6));

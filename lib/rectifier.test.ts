@@ -78,7 +78,7 @@ describe("整流变: no furnace multiple", () => {
     const f = rect(T, Math.round(233.27 * x));
     expect(codes(f)).toEqual([]);
     expect(page(f).cautions.join()).not.toMatch(/倍/);
-    if (page(f).primary) expect(page(f).checkPrompts).toEqual(["须厂家确认"]);
+    if (page(f).primary) expect(page(f)).toMatchObject({ checkPrompts: [], loose: false, unjudged: true });
     const o = run({ ...A, max_overload: Math.round(233.27 * x) });
     expect([o.dataWarnings ?? [], /倍/.test(o.cautions.join())]).toEqual([[], false]);
   });
@@ -93,13 +93,14 @@ describe("整流变: no furnace multiple", () => {
 });
 
 describe("整流变: what is said", () => {
-  it("asks for the overload by name, then for the factory, never 裕度充足", () => {
+  it("asks for the overload by name, then leaves the factory to the cautions, never 裕度充足", () => {
     const wide: FormState = { ...T, input: { ...T.input, bilKv: 325, pfKv: 140 } };
     expect(page(wide).loose).toBe(true);
     for (const f of [rect(T), rect(wide), rect(pickOctc(T))]) expect(page(f)).toMatchObject({ checkPrompts: ["需要最大过载电流"], loose: false });
     for (const f of [rect(T, 300), rect(wide, 300), rect(pickOctc(T), 300)]) {
       const s = page(f);
-      expect([s.checkPrompts, s.loose, s.roomy.size, s.tight.size]).toEqual([["须厂家确认"], false, 0, 0]);
+      expect([s.checkPrompts, s.loose, s.unjudged, s.roomy.size, s.tight.size]).toEqual([[], false, true, 0, 0]);
+      expect(s.cautions.join()).toMatch(/发给厂家核对。/);
     }
   });
   it("one source for the page, the plugin, the check of a type and the panel, and each line once", () => {

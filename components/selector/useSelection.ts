@@ -73,6 +73,8 @@ export interface Selection {
   firstModel: string | null;
   /** The type on the card has margin on every load (安全选项). */
   loose: boolean;
+  /** A furnace or a rectifier: no word on its margin, neither ample nor close to the rating. */
+  unjudged: boolean;
   /** The other types offered; after a swap the engine's first is among them. */
   alts: ModelResult[];
   /** The alternative offered as the one with margin. */
@@ -203,7 +205,6 @@ export function selectionFor(
   const linkNote = linkFaultNote(lang, fault, applicationOf(form.input) !== "power");
   // Stated, and not checked: a network level, or a current the brochure gives no figure for.
   const shortOpen = (r: ModelResult) => shortShare(r) === null || (!sized?.shortKa && sanityWarnings.some((w) => w.code === "short_network_level" || w.code === "impedance_unused"));
-  // The badge of a furnace or a rectifier comes before these, so the card names them in the cautions instead.
   const open = unresolved.length || review?.ratingUnverified || review?.regulationUnverified || (primary && shortOpen(primary))
     ? [...new Set([...(review?.regulationUnverified ? [t(lang, "regulation")] : []), ...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...(primary && shortOpen(primary) ? [t(lang, "kpiShort")] : []), ...unresolved.map(r => r.id)])].join("/") + " " + tx.unverified
     : undefined;
@@ -211,11 +212,11 @@ export function selectionFor(
   const missing = [...(noOverload ? [t(lang, "needOverload")] : []), ...(noStep ? [t(lang, "needUst")] : [])];
   const checkPrompts = impossible.length || linkNote ? [t(lang, "checkData")]
     : review?.status === "outside" ? [tx.fail]
-    : missing.length ? missing
-    // The factory confirms every furnace, until its rules are settled, and every rectifier, for its waveform.
-    : primary && special ? [t(lang, "factoryConfirm")] : open ? [open] : [];
+    : missing.length ? missing : open ? [open] : [];
   const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => r.id))];
-  const loose = !!primary && !checkPrompts.length && !prompt && hasMargin(primary);
+  // The factory confirms every furnace and rectifier. The cautions say so, and no word on the margin stands above them (2027-01-02 Eric).
+  const unjudged = !!primary && special;
+  const loose = !!primary && !special && !checkPrompts.length && !prompt && hasMargin(primary);
   // An earth class still to confirm holds for every type alike and the card says so: the row keeps its margin.
   const roomy = new Set(alts.filter(r => {
     if (noStep || special || impossible.length || linkNote || !hasMargin(r) || shortOpen(r)) return false;
@@ -243,7 +244,8 @@ export function selectionFor(
       ? [
           ...(linkNote ? [linkNote] : []),
           ...dataNotes(sanityWarnings),
-          ...(special && open ? [open] : []),
+          // Behind a missing overload it has no badge: named here.
+          ...(special && open && !checkPrompts.includes(open) ? [open] : []),
           ...(ignored.length ? [ignored.join(" / ") + " · " + tx.excluded] : []),
           ...replacedNotes(lang, form, primary, ungraded),
           ...autoFilledNotes(lang, form, primary, rows, duty),
@@ -305,6 +307,7 @@ export function selectionFor(
     primary,
     firstModel: first?.model ?? null,
     loose,
+    unjudged,
     alts,
     insuranceId,
     roomy,

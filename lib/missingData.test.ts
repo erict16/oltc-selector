@@ -70,8 +70,8 @@ describe("without a type", () => {
 
 it("reads in six languages, each missing value in words of its own", () => {
   for (const lang of LANGS) {
-    const words = [...at(noStep(furnace(T)), lang).checkPrompts, t(lang, "factoryConfirm"), t(lang, "checkData"), t(lang, "needInput")];
-    expect(new Set(words).size, lang).toBe(5);
+    const words = [...at(noStep(furnace(T)), lang).checkPrompts, t(lang, "checkData"), t(lang, "needInput")];
+    expect(new Set(words).size, lang).toBe(4);
   }
   for (const lang of LANGS) for (const [need, field] of [["needOverload", "maxOverload"], ["needUst", "ust"]] as const) {
     const plain = (k: string) => t(lang, k).toLowerCase().replace(/\.$/, "");

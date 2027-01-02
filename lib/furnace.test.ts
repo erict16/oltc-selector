@@ -205,16 +205,20 @@ describe("furnace: what the answer says", () => {
 describe("furnace: what the page shows", () => {
   const page = (hash: string, lang: Lang = "zh") => selectionFor(form(hash), lang);
   const BASE = "mva=40&kv=110&tp=8&tm=8&fu=1";
-  it("asks for the overload, then for the factory, and never shows ample margin", () => {
+  it("asks for the overload, then leaves the factory to the cautions, and never shows a word on the margin", () => {
     const wide = `${BASE}&bil=200&pf=50&bli=200&bac=50&eli=325&eac=140&a1li=100&a1ac=20`;
     for (const h of [BASE, wide]) expect(page(h)).toMatchObject({ checkPrompts: ["需要最大过载电流"], loose: false });
     const given = page(`${wide}&oi=${OV}`);
-    expect(given.checkPrompts).toEqual(["须厂家确认"]);
-    for (const h of [BASE, `${BASE}&oi=${OV}`]) {
+    expect([given.checkPrompts, given.earthPrompt]).toEqual([[], undefined]);
+    expect(given.cautions.join()).toMatch(/请把接线图和铭牌发给厂家确认型号。/);
+    for (const h of [BASE, wide, `${BASE}&oi=${OV}`, `${wide}&oi=${OV}`]) {
       const s = page(h);
-      expect([s.loose, s.roomy.size, s.tight.size]).toEqual([false, 0, 0]);
+      expect([s.loose, s.unjudged, s.roomy.size, s.tight.size]).toEqual([false, true, 0, 0]);
     }
-    expect(page("mva=40&kv=110&tp=8&tm=8").checkPrompts).not.toContain("须厂家确认");
+    // A duty with ample margin on 电力变 has none of it on a furnace, its badges empty as they are.
+    const ample = "mva=40&kv=110&tp=8&tm=8&eli=325&eac=140";
+    expect(page(ample)).toMatchObject({ checkPrompts: [], loose: true, unjudged: false });
+    expect(page(`${ample}&fu=1&oi=300`)).toMatchObject({ checkPrompts: [], loose: false, unjudged: true });
   });
   it("an impedance kept from a two-winding form is not judged on an autotransformer, only named as unused", () => {
     const s = form("mva=100&kd=auto&tap=auto_junction&hv=220&mv=110&tp=8&tm=8&zk=0.105&fu=1");
@@ -317,10 +321,13 @@ describe("furnace: from the acceptance review", () => {
   it("the factor is not said to multiply an overload that was replaced", () => {
     expect(run({ ...F, os_imax: 215, k: 1.5 }).cautions.join()).not.toMatch(/算了两次/);
   });
-  it("the factory badge wins over an item still to check, which is then named below", () => {
+  it("an item still to check has its badge, once; behind a missing overload it is named below", () => {
     const s = selectionFor(form("mva=40&kv=110&tp=8&tm=8&ss=1&fu=1&oi=583.2&ska=16"), "zh");
-    expect(s.checkPrompts).toEqual(["须厂家确认"]);
-    expect(s.cautions.join()).toMatch(/短路电流 待核/);
+    expect(s.checkPrompts).toEqual(["短路电流 待核"]);
+    expect(s.cautions.join()).not.toMatch(/短路电流 待核/);
+    const without = selectionFor(form("mva=40&kv=110&tp=8&tm=8&ss=1&fu=1&ska=16"), "zh");
+    expect(without.checkPrompts).toEqual(["需要最大过载电流"]);
+    expect(without.cautions.join()).toMatch(/短路电流 待核/);
   });
   it("says so when the line makes it a furnace against furnace: false", () => {
     const a: SelectArgs = { line: "电炉变 40MVA 110±8x1.25%/10kV YNd11", furnace: false };

@@ -143,10 +143,10 @@ export function ResultDock({
       <button type="button" onClick={onJump} className="dock-fit">
         {primary ? (
           <>
-            <span className={cx("dock-tag", warning ? "dock-warning" : !minimum && "is-roomy")}>
+            {warning || !sel.unjudged ? <span className={cx("dock-tag", warning ? "dock-warning" : !minimum && "is-roomy")}>
               {minimum ? null : <ShieldCheckIcon strokeWidth={2} aria-hidden />}
               {warning || t(lang, minimum ? "recommended" : "allRound")}
-            </span>
+            </span> : null}
             <span
               translate="no"
               style={{ "--chars": displayModel(primary.model, naming).length } as CSSProperties}

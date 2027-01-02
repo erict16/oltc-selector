@@ -180,7 +180,7 @@ export function ResultCard({
             <>
               <div className={cx("result-status", needsData && "result-status-pair")}>
                 <div className="result-badges">
-                  {!needsData && <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
+                  {!needsData && !sel.unjudged && <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
                     {loose && <ShieldCheckIcon width={15} height={15} aria-hidden />}
                     {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
                   </span>}
