@@ -111,8 +111,15 @@ describe("a typed current with one voltage, or none (--iu)", () => {
       expect(r.review?.status, v).toBe("outside");
     }
   });
+  it("the grade is the same in both, at the neutral and where the other voltage is a guess", () => {
+    for (const v of ["neutral --hv 220", "neutral --hv 330", "neutral --mv 220", "junction --hv 110", "junction --hv 500", "mv-line --hv 500"]) for (const um of ["--earth-um 40.5", "--um 72.5", "--um 126", "--um 252"]) {
+      const [plugin, page] = both(`${C} --tap ${v} ${um}`);
+      expect(page, `${v} ${um}`).toBe(plugin);
+    }
+    expect(both(`${C} --tap neutral --hv 220 --um 72.5`)[0]).toMatch(/72\.5B/);
+  });
   it("a low voltage, or the class alone, keeps it, and the link gives the same type", () => {
-    for (const um of ["--um 40.5", "--earth-um 40.5"]) for (const v of ["--tap junction", "--tap junction --hv 35", "--tap junction --hv 66", "--tap junction --mv 35", "--tap mv-line --mv 35", "--tap mv-line --hv 220"]) {
+    for (const um of ["--um 40.5", "--earth-um 40.5"]) for (const v of ["--tap junction", "--tap junction --hv 35", "--tap junction --hv 66", "--tap junction --mv 35", "--tap junction --mv 66", "--tap mv-line --mv 35", "--tap mv-line --hv 220"]) {
       const [plugin, page] = both(`${C} ${v} ${um}`);
       expect(plugin, `${v} ${um}`).toMatch(/^CV2III-350D\/40\.5/);
       expect(page, `${v} ${um}`).toBe(plugin);

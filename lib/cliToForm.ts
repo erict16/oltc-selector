@@ -4,7 +4,8 @@
  * through the page's own edit functions, the way a person would fill it.
  * `lib/cliToForm.test.ts` holds the CLI and the page to the same type.
  */
-import { cliTapPoint, cliToSelectInput, isEster, isFurnace, isRectifier, orderMaxA, overloadA, overloadTimes, parseCliArgs, type CliArgs } from "./cli";
+import { cliTapPoint, cliToSelectInput, isEster, isFurnace, isRectifier, loneAutoKv, orderMaxA, overloadA, overloadTimes, parseCliArgs, type CliArgs } from "./cli";
+import { usualKvOfUm } from "./deriveUm";
 import {
   applyMid,
   BASIS_DEFAULT_K,
@@ -42,12 +43,6 @@ import {
 import { statedWithstands } from "./insulationReview";
 import { encodeForm } from "./formUrl";
 import { cageCoverage, normOctcContact, octcContactPositions, requiredCage } from "./octcRules";
-
-/** Usual rated voltage (kV) of each Um class, for a CLI call that gave only Um. */
-const RATED_FOR_UM: Record<number, number> = {
-  12: 10, 17.5: 15, 24: 20, 36: 33, 40.5: 35, 52: 45, 72.5: 66,
-  123: 110, 126: 110, 145: 132, 170: 150, 245: 220, 252: 220, 300: 275, 363: 330, 420: 400,
-};
 
 /** The value after a flag, as typed (`--line x` or `--line=x`). */
 function rawValue(argv: readonly string[], ...flags: string[]): string | undefined {
@@ -96,7 +91,7 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     // Typed, also where it is the very figure the untouched capacity gives (145.8 A).
     f = { ...patchInput(f, "throughCurrentA", args.iu), ampsFromMva: undefined };
     const um = args.um ?? args.earthUm;
-    const kv = args.kv ?? (um != null ? (RATED_FOR_UM[um] ?? Math.max(1, Math.round(um / 1.15))) : undefined);
+    const kv = args.kv ?? (um != null ? usualKvOfUm(um) : undefined);
     if (kv != null) f = setVoltageKv(setVoltageEntry(f, "winding"), kv);
     if (args.um != null && own("--um") && given("um")) f = setField(f, "earthUm", args.um);
     if (args.kind === "auto") {
@@ -105,11 +100,8 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
       if (kv != null && args.hv == null && args.mv == null && um != null && um < 126) {
         f = setField(setField(f, "hvKv", kv), "mvKv", kv / 2);
       }
-      // One of the two given: the other at 2:1 too, or the MV of the stated class where the taps sit there.
-      if (args.hv == null && args.mv != null) f = setField(f, "hvKv", args.mv * 2);
-      if (args.mv == null && args.hv != null) {
-        f = setField(f, "mvKv", kv != null && kv < args.hv && cliTapPoint(args) === "auto_mv_line" ? kv : args.hv / 2);
-      }
+      const pair = loneAutoKv(args);
+      if (pair) f = setField(setField(f, "hvKv", pair.hv), "mvKv", pair.mv);
       if (given("tap")) f = pickTap(f, cliTapPoint(args));
     } else {
       const winding = args.winding ?? (args.conn === "D" ? "delta" : "star");

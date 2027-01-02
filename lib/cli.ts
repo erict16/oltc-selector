@@ -39,7 +39,7 @@ import {
 } from "./nameplate";
 import { commercialTypeExists } from "./typeExists";
 import { minFamilyEarthUm } from "./catalog";
-import { catalogueClassOfUm, catalogueUmFromRatedKv } from "./deriveUm";
+import { catalogueClassOfUm, catalogueUmFromRatedKv, usualKvOfUm } from "./deriveUm";
 import { bothNames, displayModel, displayNote, type Naming } from "./domesticModel";
 import type {
   Connection,
@@ -1072,6 +1072,26 @@ function cliLinearPositions(args: CliArgs): number | undefined {
   return undefined;
 }
 
+/**
+ * An autotransformer's typed current with one of its two voltages: the other
+ * at 2:1, for the pick and for the page link alike. The one filled in never
+ * rules a compound type out by itself, as nobody gave it; where the taps sit
+ * in the MV line and only the HV is known, the MV is that of the stated class.
+ */
+export function loneAutoKv(args: CliArgs): { hv: number; mv: number } | null {
+  const { hv, mv } = args, um = args.um ?? args.earthUm;
+  if (args.kind !== "auto" || args.mva != null || args.iu == null) return null;
+  if (hv != null && hv > 0 && !(mv != null && mv > 0)) {
+    const own = um != null && cliTapPoint(args) === "auto_mv_line" ? usualKvOfUm(um) : hv;
+    return { hv, mv: own < hv ? own : hv / 2 };
+  }
+  if (mv != null && mv > 0 && !(hv != null && hv > 0)) {
+    if (holdsCompound(mv) && !holdsCompound(2 * mv)) return { hv: mv < 66 ? 66 : mv < 69 ? 69 : 72.5, mv };
+    return { hv: mv < 500 ? Math.min(2 * mv, 500) : 2 * mv, mv };
+  }
+  return null;
+}
+
 /** True when the --iu path names the winding voltage (--kv, or --hv/--mv on an auto). */
 function iuHasVoltage(args: CliArgs): boolean {
   if (args.mva != null) return false;
@@ -1327,10 +1347,10 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     throw new CliError("--zk needs the lowest-tap current: give that as --iu, or --kv and --ust beside the rated current");
   }
 
-  // One of the two voltages beside a typed current gives no duty, yet it says
-  // what the tap winding regulates: HV is above an MV given alone.
-  const loneKv = duty || args.kind !== "auto" || args.octc ? undefined : cliTapPoint(args) === "auto_mv_line" ? args.mv : args.hv ?? args.mv;
-  const loneHigh = loneKv != null && loneKv > 0 && !holdsCompound(loneKv);
+  // One voltage beside a typed current gives no duty, yet it says what the
+  // tap winding regulates, as on the page its link opens.
+  const lone = duty || args.octc ? null : loneAutoKv(args);
+  const lonePlace = cliTapPoint(args);
 
   const input: SelectInput = {
     mounting: args.mount,
@@ -1340,7 +1360,7 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     phases: args.phases,
     connection: conn,
     ...(args.kind === "auto" ? { transformerKind: "auto" as const } : {}),
-    ...(duty?.combinedOnly || loneHigh ? { combinedOnly: true } : {}),
+    ...(duty?.combinedOnly || (lone && !holdsCompound(lonePlace === "auto_mv_line" ? lone.mv : lone.hv)) ? { combinedOnly: true } : {}),
     // An autotransformer's neutral sits in the HV winding: its class counts
     // for the 330 kV grade step (2026-12-21: auto neutrals on
     // 330–500 kV take C or D). Junction and MV-line taps have no such winding.
@@ -1349,7 +1369,8 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     // one of 220 kV or above. The page fills that in, so both pick the same type.
     ...(!duty && args.kind !== "auto" && !args.octc && WINDING_OF_UM[um] ? { tapWindingKv: WINDING_OF_UM[um] } : {}),
     ...(duty?.ok && args.kind === "auto" ? { autoHvKv: duty.umSystemKv } : {}),
-    ...(duty?.ok && duty.systemFloorKv ? { systemUmKv: duty.systemFloorKv } : loneHigh ? { systemUmKv: catalogueUmFromRatedKv(loneKv!) } : {}),
+    ...(duty?.ok && duty.systemFloorKv ? { systemUmKv: duty.systemFloorKv } : {}),
+    ...(lone ? { autoHvKv: lone.hv, ...(lonePlace === "neutral" ? { tapWindingKv: lone.hv } : { systemUmKv: catalogueUmFromRatedKv(lone.mv) }) } : {}),
     // 2026-11-04 r3 ORDERS-11: country practice on the grade (TR 72.5C neutrals).
     throughCurrentA: iu,
     umKv: um,
