@@ -150,6 +150,7 @@ const TOP: TopSpec = {
   windingRatedKv: ["kv", num()],
   transformerMva: ["mva", num()],
   zkPct: ["zk", num()],
+  zkOwn: ["zo", optional(bool)],
   mvaCustom: ["mc", bool],
   ampsFromMva: ["af", optional(bool)],
   ampsHeld: ["ah", optional(bool)],
@@ -507,6 +508,11 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
       if (oldOverload) top.osImaxA = 0;
     }
     if (unread.includes("mo")) top.maxOverloadA = 0;
+    // Whose impedance it is decides whether it counts on 电力变: unread, the impedance is asked for.
+    if (unread.includes("zo") && p.has("zk")) {
+      top.zkPct = 0;
+      unread[unread.indexOf("zo")] = "zk";
+    }
     const own: Partial<Record<OwnKey, unknown>> = {};
     for (const k of Object.keys(OWN) as OwnKey[]) {
       const all = p.getAll(OWN[k]);

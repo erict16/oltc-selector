@@ -6,6 +6,7 @@
  */
 import { DEFAULT_WINDING_RATED_KV } from "./deriveUm";
 import {
+  applicationOf,
   capacityBasisA,
   commitRange,
   geometryForPm,
@@ -46,9 +47,13 @@ export function setField<K extends Exclude<keyof FormState, "input">>(
   return f[k] === v ? f : { ...f, ...(k === "transformerMva" ? { ampsHeld: undefined } : {}), [k]: v };
 }
 
-/** 短路阻抗. A value on view takes the place of a short-circuit current that came with a link and has no row. */
+/**
+ * 短路阻抗, entered by hand. It takes the place of a short-circuit current that came with a link and has no row.
+ * Entered on 电炉变 or 整流变 it belongs to those; on 电力变 it corrects the one a link gave.
+ */
 export function setImpedance(f: FormState, pct: number): FormState {
-  return { ...f, zkPct: pct, input: { ...f.input, shortKa: undefined, shortS: undefined, shortPeakKa: undefined } };
+  const zkOwn = (pct > 0 && applicationOf(f.input) !== "power") || undefined;
+  return { ...f, zkPct: pct, zkOwn, input: { ...f.input, shortKa: undefined, shortS: undefined, shortPeakKa: undefined } };
 }
 
 /** One engine-input field. A new connection drops a typed Um in rated-voltage mode. */

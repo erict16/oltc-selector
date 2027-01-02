@@ -43,7 +43,9 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
   const stepsSet = set("pm", octc ? form.tapPlus !== OCTC_PRESET.steps || form.tapMinus !== OCTC_PRESET.steps : form.pm !== init.pm);
   const did = (key: string, act: () => void) => { setTouched((s) => new Set(s).add(key)); act(); };
 
-  const rows = transformerRows(form, touched.has("zk") || !!fault?.keys.some((k) => SHORT_KEYS.includes(k)));
+  // Emptied to type another, the row stays until its box closes.
+  const [zkOpen, setZkOpen] = useState(false);
+  const rows = transformerRows(form, zkOpen || !!fault?.keys.some((k) => SHORT_KEYS.includes(k)));
   const byCapacity = form.currentMode === "capacity";
   const kv = (key: "hvKv" | "mvKv" | "windingRatedKv", label: string, onKv: (n: number) => void) => (
     <Row label={label}>
@@ -120,11 +122,7 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
           {choice<TransformerKind>("kind", t(lang, "kindLabel"), kind, init.kind,
             [{ value: "two_winding", label: t(lang, "kindTwo") }, { value: "auto", label: t(lang, "kindAuto") }], actions.pickKind)}
           {choice<Application>("application", t(lang, "application"), applicationOf(input), "power",
-            [{ value: "power", label: t(lang, "appPower") }, { value: "furnace", label: t(lang, "appFurnace") }, { value: "rectifier", label: t(lang, "appRectifier") }], (v) => {
-              actions.pickApplication(v);
-              // An impedance row left empty goes with the furnace or the rectifier.
-              if (v === "power" && !(form.zkPct > 0)) setTouched((s) => new Set([...s].filter((k) => k !== "zk")));
-            })}
+            [{ value: "power", label: t(lang, "appPower") }, { value: "furnace", label: t(lang, "appFurnace") }, { value: "rectifier", label: t(lang, "appRectifier") }], actions.pickApplication)}
           {/* Of the transformer, not the switch: single-phase means one unit's MVA. */}
           {choice("unit", t(lang, "transformerPhases"), form.singleUnit ? "1" : "3", "3",
             [{ value: "3", label: t(lang, "unitThree") }, { value: "1", label: t(lang, "unitSingle") }], (v) => actions.pickSingleUnit(v === "1"))}
@@ -184,10 +182,10 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
           {kind === "auto" && (tapPoint === "neutral" || tapPoint === "auto_junction" || onLine)
             ? choice<RegulatedSide>("autoReg", t(lang, "autoReg"), onLine ? form.autoRegLine : form.autoReg, onLine ? init.autoRegLine : init.autoReg,
               [{ value: "hv", label: t(lang, "autoRegHv") }, { value: "mv", label: t(lang, "autoRegMv") }], onLine ? actions.setAutoRegLine : actions.setAutoReg) : null}
-          {/* Rarely what decides on 电力变, so there only where a link brought a short circuit: to read, correct or fill in. */}
+          {/* Asked for on 电炉变 and 整流变 only (2027-01-02 Eric). On 电力变 it is there where a link brought a short circuit: to read, correct or empty. */}
           {reveal(rows.impedance.shown, (
             <Row label={t(lang, "impedance")}>
-              <NumberMenu label={t(lang, "impedance")} value={form.zkPct} options={IMPEDANCE} unit="%" set={form.zkPct > 0} onValue={(n) => did("zk", () => actions.setImpedance(n))} />
+              <NumberMenu label={t(lang, "impedance")} value={form.zkPct} options={IMPEDANCE} unit="%" set={form.zkPct > 0} onValue={(n) => actions.setImpedance(n)} onToggle={setZkOpen} />
             </Row>
           ))}
         </div>

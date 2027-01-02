@@ -122,6 +122,8 @@ export interface FormState {
   osUstV: number;
   /** Short-circuit impedance on the nameplate, %; 0 when not given. */
   zkPct: number;
+  /** The impedance was typed for a furnace or a rectifier: on 电力变 it neither shows nor counts (2027-01-02 Eric). One a link gave does. */
+  zkOwn?: boolean;
   market: string;
   lineRead: TenderLine | null;
   /** The step % was typed, picked or read, not the 1.25 % default (ENGINE-12). */
@@ -312,21 +314,27 @@ export interface FormRow {
   value: number;
 }
 
+/** The impedance given for the 变压器用途 in force; 0 on 电力变 for one typed for a furnace or a rectifier. */
+export const statedZk = (f: FormState): number => (f.zkOwn && applicationOf(f.input) === "power" ? 0 : f.zkPct);
+
 /**
  * The two rows that come and go with 变压器用途 and 类型, in one place for the
  * page, the engine input, the data check and the panel read-back. A value whose
  * row does not apply stays in the form, counts nowhere, and is back with its row.
- * `editing`: the impedance was just emptied by hand, or a link failed on it.
+ * On 电力变 the impedance is there only where a link or the AI plugin gave one,
+ * or a short-circuit current; emptied, its row goes too.
+ * `editing`: its box is open, or a link failed on it.
  */
 export function transformerRows(f: FormState, editing = false): { overload: FormRow; impedance: FormRow } {
   const special = !!f.input.furnace || !!f.input.rectifier;
   // I / z needs two separate windings; an autotransformer needs the maker's current.
   const two = f.kind === "two_winding";
+  const zk = statedZk(f);
   return {
     overload: { shown: special, value: special ? f.maxOverloadA : 0 },
     impedance: {
-      shown: two && (special || f.zkPct > 0 || !!f.input.shortKa || !!f.input.shortPeakKa || editing),
-      value: two ? f.zkPct : 0,
+      shown: two && (special || zk > 0 || !!f.input.shortKa || !!f.input.shortPeakKa || editing),
+      value: two ? zk : 0,
     },
   };
 }
@@ -830,6 +838,7 @@ function applyLine(f: FormState, tl: TenderLine, s: LineSettings, octc: boolean)
     maxOverloadA: 0,
     osUstV: 0,
     zkPct: 0,
+    zkOwn: undefined,
     market: INITIAL_FORM.market,
     safetyK: INITIAL_FORM.safetyK,
     safetyKOwn: undefined,

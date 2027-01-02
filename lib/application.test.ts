@@ -25,7 +25,12 @@ import { deriveDuty } from "./transformer";
 const T: FormState = { ...INITIAL_FORM, transformerMva: 40 };
 const OV = 583.2;
 const LANGS = ["zh", "en", "vi", "es", "tr", "id"] as const;
-const furnace = (f: FormState, overload = 0, zk = 0) => setField(setField(pickApplication(f, "furnace"), "maxOverloadA", overload), "zkPct", zk);
+/** Filled in by hand, as on the page. */
+const entered = (to: "furnace" | "rectifier") => (f: FormState, overload = 0, zk = 0) => {
+  const g = setField(pickApplication(f, to), "maxOverloadA", overload);
+  return zk ? setImpedance(g, zk) : g;
+};
+const furnace = entered("furnace");
 const sized = (f: FormState) => {
   const r = formSelectInput(f);
   if (!r.ok) throw new Error(`no duty: ${JSON.stringify(r)}`);
@@ -87,7 +92,8 @@ describe("what shows and what counts", () => {
   it("电力变 shows the impedance only where there is one, or a short circuit from a link", () => {
     expect(shown(setField(T, "zkPct", 10.5))).toEqual([false, true]);
     expect(shown(patchInput(T, "shortKa", 3))).toEqual([false, true]);
-    expect(transformerRows(T, true).impedance.shown).toBe(true);
+    // While its box is open, emptied to type another.
+    expect(transformerRows(T, true).impedance).toEqual({ shown: true, value: 0 });
     expect(transformerRows(auto(T), true).impedance.shown).toBe(false);
   });
 });
@@ -103,11 +109,52 @@ describe("there and back", () => {
       expect(said(through(back))).toEqual(said(from));
     }
   });
-  it("an empty impedance goes with the furnace, a typed one stays and counts", () => {
+  const said = (f: FormState) => { const s = selectionFor(f, "zh"); return [s.primary?.model, s.cautions, s.checkPrompts, s.loose]; };
+  it("an impedance typed for a furnace or a rectifier goes with it, and is back with it, also after a reload", () => {
+    for (const to of ["furnace", "rectifier"] as const) for (const from of [T, pickOctc(T), { ...T, transformerMva: 100 }]) {
+      // At 100 MVA 6 % asks for a larger type, and 0.105 is a figure to check: neither leaves a trace.
+      for (const zk of [6, 8, 0.105]) {
+        const f = entered(to)(from, OV, zk), back = pickApplication(f, "power");
+        for (const g of [back, through(back)]) {
+          expect(transformerRows(g).impedance).toEqual({ shown: false, value: 0 });
+          expect(engine(g)).toEqual(engine(from));
+          expect(said(g)).toEqual(said(from));
+          const again = pickApplication(g, to);
+          expect(transformerRows(again).impedance).toEqual({ shown: true, value: zk });
+          expect(engine(again)).toEqual(engine(f));
+        }
+      }
+    }
     expect(shown(pickApplication(furnace(T, OV), "power"))).toEqual([false, false]);
-    const kept = pickApplication(furnace(T, OV, 6), "power");
-    expect(shown(kept)).toEqual([false, true]);
-    expect(kA(kept)).toBeCloseTo(3.888, 3);
+  });
+  it("an impedance a link gave 电力变 shows and counts there, until it is emptied", () => {
+    const hash = webHashFromArgv(["--mva", "100", "--kv", "110", "--tap", "neutral", "--zk", "6"]);
+    const linked = decodeForm(hash).form;
+    expect(transformerRows(linked).impedance).toEqual({ shown: true, value: 6 });
+    expect(kA(linked)).toBeCloseTo(9.72, 2);
+    // A look at a furnace changes nothing of it, nor does a reload.
+    for (const g of [pickApplication(pickApplication(linked, "furnace"), "power"), through(linked)]) expect(engine(g)).toEqual(engine(linked));
+    // Corrected on 电力变 it still counts.
+    expect(transformerRows(through(setImpedance(linked, 8))).impedance).toEqual({ shown: true, value: 8 });
+    for (const g of [setImpedance(linked, 0), through(setImpedance(linked, 0))]) {
+      expect(transformerRows(g).impedance).toEqual({ shown: false, value: 0 });
+      expect(kA(g)).toBeUndefined();
+      expect(engine(g)).toEqual(engine(decodeForm(webHashFromArgv(["--mva", "100", "--kv", "110", "--tap", "neutral"])).form));
+    }
+    // The short-circuit current of a link has the same row, and goes with it.
+    const fault = patchInput(T, "shortKa", 3);
+    expect([kA(fault), shown(setImpedance(fault, 0)), kA(setImpedance(fault, 0))]).toEqual([3, [false, false], undefined]);
+  });
+  it("one typed for a furnace says nothing on an autotransformer on 电力变 either", () => {
+    const f = pickApplication(auto(furnace(T, OV, 6)), "power");
+    expect(shown(f)).toEqual([false, false]);
+    expect(checkFormSanity(f, sized(f).duty)).toEqual([]);
+    expect(engine(f)).toEqual(engine(auto(T)));
+  });
+  it("where a link does not say whose impedance it is, it is asked for and not counted", () => {
+    const d = decodeForm("mva=40&zk=6&zo=x");
+    expect([d.form.zkPct, d.fault!.keys]).toEqual([0, ["zk"]]);
+    expect(decodePanelForm("mva=40&zk=6&zo=x")).toBeNull();
   });
   it("电炉变 again brings the overload back", () => {
     expect(amps(pickApplication(pickApplication(furnace(T, OV), "power"), "furnace"))).toBe(OV);

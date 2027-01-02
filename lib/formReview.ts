@@ -1,5 +1,5 @@
 import { reviewDuty } from "./dutyReview";
-import { formFaultAmps, formMinusSteps, formPlusSteps, liveInput, transformerRows, type FormState } from "./formState";
+import { formFaultAmps, formMinusSteps, formPlusSteps, liveInput, statedZk, transformerRows, type FormState } from "./formState";
 import { withstandFields, type WithstandArgs } from "./insulationReview";
 import { checkInputSanity } from "./inputSanity";
 import type { DutyBasis } from "./transformer";
@@ -49,6 +49,6 @@ export function checkFormSanity(form: FormState, duty: DutyBasis) {
     scPeak: live.shortPeakKa,
     fault: formFaultAmps(form, duty),
     // Also where its row does not apply: a value that was given and did not count is named.
-    zk: form.zkPct > 0 ? form.zkPct : undefined,
+    zk: statedZk(form) || undefined,
   });
 }
