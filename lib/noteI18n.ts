@@ -1087,7 +1087,7 @@ const RULES: Rule[] = [
   ],
 
   [
-    /^(The stated earth withstand only reaches|The chosen) Um ([\d.]+) kV is below the system class \(Um ([\d.]+) kV\): the switch sits on the ([\d.]+) kV side\. Check it\.$/,
+    /^(The stated earth withstand, good for|The chosen) Um ([\d.]+) kV,? is below the system class \(Um ([\d.]+) kV\): the switch sits on the ([\d.]+) kV side\. Check it\.$/,
     (m) => {
       const tests = m[1].startsWith("The stated");
       return {

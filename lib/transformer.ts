@@ -789,7 +789,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       const side = auto ? spec.mvKv : spec.tapKv;
       const tests = spec.earthFromTests === "derived";
       cautionsZh.push(`${tests ? `填写的对地耐压只够 ${spec.earthUmKv} kV 级` : `所选的开关设备电压 ${spec.earthUmKv} kV 太低`}：开关装在 ${side} kV 侧，要用 ${floor} kV 级，请核对。`);
-      cautionsEn.push(`${tests ? `The stated earth withstand only reaches Um ${spec.earthUmKv} kV` : `The chosen Um ${spec.earthUmKv} kV`} is below the system class (Um ${floor} kV): the switch sits on the ${side} kV side. Check it.`);
+      cautionsEn.push(`${tests ? `The stated earth withstand, good for Um ${spec.earthUmKv} kV,` : `The chosen Um ${spec.earthUmKv} kV`} is below the system class (Um ${floor} kV): the switch sits on the ${side} kV side. Check it.`);
     }
     // 2026-12-18 auto bench: an autotransformer tap at the junction or in the
     // MV line sits at MV potential, so a stated Um is checked against the MV
