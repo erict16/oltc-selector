@@ -222,7 +222,7 @@ describe("which current sizes the switch", () => {
   });
   it("turned to A, the calculated current goes into the box and the multiple stays, on the current 选型电流 names", () => {
     const f = furnace(T, OV);
-    for (const [entry, a, all] of [["lowest_tap", 233.3, 583.2], ["rated", 209.9, 524.8]] as const) {
+    for (const [entry, a, all] of [["lowest_tap", 233.3, 583.2], ["rated", 209.9, 524.9]] as const) {
       const g = pickRatingEntry(f, entry);
       expect([g.input.throughCurrentA, g.overloadTimes, overloadOf(g)]).toEqual([a, f.overloadTimes, all]);
       expect(amps(g)).toBeCloseTo(all, 1);

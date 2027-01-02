@@ -43,7 +43,7 @@ import {
   type TransformerSpec,
   type WindingConnection,
 } from "./transformer";
-import { BASIS_DEFAULT_K, overloadAmps, typedDutyA } from "./safetyK";
+import { BASIS_DEFAULT_K, overloadAmps, saysOverload, typedDutyA } from "./safetyK";
 import type { CurrentBasis } from "./transformer";
 import type { Regulation, SelectInput } from "./types";
 
@@ -297,8 +297,9 @@ function formStepFraction(f: FormState): number | null {
 /** The step voltage somebody gave: the order's, or the one picked on load where 每级调压 is empty. */
 const givenVolts = (f: FormState): number => (f.osUstV > 0 ? f.osUstV : !isOctc(f) && f.input.stepVoltageV > 0 ? f.input.stepVoltageV : 0);
 
-/** 每级调压 is empty and a step voltage picked in its place: the range follows from that. */
-export const stepFromVolts = (f: FormState): boolean => f.currentMode === "capacity" && formStepFraction(f) == null && givenVolts(f) > 0;
+/** 每级调压 is empty and a step voltage picked in its place: the range follows from that, beside a typed rated current too. */
+export const stepFromVolts = (f: FormState): boolean =>
+  formStepFraction(f) == null && givenVolts(f) > 0 && (f.currentMode === "capacity" || (f.currentBasis === "rated" && f.kind === "two_winding"));
 
 /**
  * 每级调压 is empty and no step voltage says it either, where the range decides the current. From the capacity the
@@ -386,7 +387,7 @@ export function overloadBaseA(f: FormState): number | null {
   const g: FormState = { ...f, overloadTimes: 0 };
   const rated = g.currentBasis === "rated", amps = g.input.throughCurrentA;
   if (g.currentMode === "capacity" ? !(g.transformerMva > 0) || lacksStep(g) : !(amps > 0)) return null;
-  const d = g.currentMode === "capacity" ? deriveDuty(formSpec(g)) : rated ? null : carriedDuty(g);
+  const d = g.currentMode === "capacity" ? deriveDuty(formSpec(g)) : carriedDuty(g);
   // An order's maximum below the calculated current is left out beside an overload.
   const a = !d ? amps : rated ? d.ratedA : Math.max(d.maxA, d.calcMaxA);
   return Number.isFinite(a) && a > 0 ? a : null;
@@ -401,11 +402,12 @@ export function setOverloadTimes(f: FormState, n: number): FormState {
 
 /**
  * A furnace from before 过载倍数: what 电流安全系数 and the overload in amps (0 when there is none) came to together, as the one factor.
- * A factor no larger than the page's own default says nothing of an overload.
+ * The amps count from the lowest-tap current up, as the sizing takes them, before a factor beside them does.
  */
 export function joinFactors(f: FormState, k: number, amps: number): FormState {
   const base = overloadBaseA(f), first = BASIS_DEFAULT_K[f.currentBasis];
-  const times = !(amps > 0) ? (k > first ? k : 0) : !base ? 0 : f.currentBasis === "rated" ? Math.max(k, amps / base) : (amps * (k > 0 ? k : 1)) / base;
+  const times = !(amps > 0) ? (saysOverload(k, f.currentBasis) ? k : 0) : !base ? 0
+    : f.currentBasis === "rated" ? Math.max(k, amps / base) : k > 1 ? (Math.max(amps, base) * k) / base : amps / base;
   return setOverloadTimes({ ...f, safetyK: first, safetyKOwn: undefined }, times);
 }
 
@@ -529,7 +531,7 @@ export function formSelectInput(f: FormState): FormSizing {
     // and 填耐压值 (2026-12-11 had dropped the hand pick, #109). A grade below
     // the Um default is kept with a caution, as the CLI's --grade.
     connection: d.connection,
-    ...(input.furnace || input.rectifier ? { overload: d.overloadA ? "stated" as const : f.currentMode === "current" && f.currentBasis !== "rated" && !carriedDuty(f) ? "typed" as const : "missing" as const } : {}),
+    ...(input.furnace || input.rectifier ? { overload: d.overloadA ? "stated" as const : f.currentMode === "current" && f.currentBasis !== "rated" && !f.ampsFromMva ? "typed" as const : "missing" as const } : {}),
     transformerKind: f.kind,
     combinedOnly: d.combinedOnly,
     ...(f.kind !== "auto" || f.tapPoint === "neutral" ? { tapWindingKv: d.umSystemKv } : {}),

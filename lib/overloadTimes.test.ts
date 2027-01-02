@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { selectionFor } from "../components/selector/useSelection";
 import { webHashFromArgv } from "./cliToForm";
-import { commitSafetyK, pickRatingEntry, pickTap, setCurrentBasis, setField } from "./formEdits";
+import { commitSafetyK, patchInput, pickRatingEntry, pickTap, setCurrentBasis, setField } from "./formEdits";
 import { formSelectInput, INITIAL_FORM, editStepPct, liveK, overloadBaseA, pickApplication, pickKind, pickOctc, setOverloadTimes, type Application, type FormState } from "./formState";
 import { decodeForm, decodePanelForm, encodeForm } from "./formUrl";
 import { readSelectorPanel, runSelect, selectArgv, type SelectArgs } from "./mcp";
@@ -100,6 +100,66 @@ describe("the plugin", () => {
       const args = { ...A, furnace: true, ...a } as SelectArgs, f = decodeForm(webHashFromArgv(selectArgv(args))).form;
       expect(amps(f), JSON.stringify(a)).toBe(run(args).resolved.throughCurrentA);
       expect(selectionFor(f, "en").primary!.model).toBe(run(args).modelExport);
+    }
+  });
+});
+
+/** From the review of 2027-01-02: each of these came out a size small, or lost its question. */
+describe("the same current by every way in", () => {
+  const model = (f: FormState) => selectionFor(f, "en").primary?.model;
+  const emptied = (f: FormState, volts: number) => patchInput(editStepPct(f, 0, true), "stepVoltageV", volts);
+  it("a typed rated current takes its range from the step voltage: 315 A, 1500 V a step is 388.4 A at the lowest tap", () => {
+    const f = on(setField(patchInput(pickRatingEntry(T, "rated"), "throughCurrentA", 315), "zkPct", 6), 1.1);
+    const g = emptied(f, 1500), same = editStepPct(f, 2.361887, true);
+    for (const x of [g, same, decodeForm(encodeForm(g)).form]) {
+      expect(amps(x)).toBeCloseTo(388.39, 1);
+      expect(sized(x).input.shortKa).toBeCloseTo(6.473, 2);
+      expect(model(x)).toBe("CV2III-600Y/72.5-10193W");
+    }
+  });
+  it("turned to A on the rated basis the multiple still stands on the exact current", () => {
+    const f = on(setCurrentBasis({ ...T, transformerMva: 26.68 }, "rated"), 2.5), g = pickRatingEntry(f, "rated");
+    expect([g.input.throughCurrentA, amps(g), model(g)]).toEqual([140, amps(f), model(f)]);
+    expect(amps(f)).toBeCloseTo(350.084, 3);
+  });
+  it("a current worked out from the capacity is no overload, whatever is changed after it", () => {
+    const a = pickRatingEntry(on(T, 0), "lowest_tap");
+    for (const f of [a, pickOctc(a), pickKind(a, "auto"), patchInput(a, "preferVacuum", false)]) expect(selectionFor(f, "zh").checkPrompts).toContain("需要过载倍数");
+    expect(selectionFor(patchInput(a, "throughCurrentA", 300), "zh").checkPrompts).toEqual([]);
+  });
+  const A: SelectArgs = { mva: 45, kv: 110, tap: "neutral", pm: 8, step_pct: 1.25 };
+  it.each([
+    ["amps below the lowest-tap current, and a factor", { max_overload: 200, k: 1.5 }, 393.65],
+    ["a multiple under the default of the rated basis", { mva: 60, basis: "rated", k: 1.1 }, 349.91],
+    ["1 on the rated basis says nothing", { mva: 60, basis: "rated", k: 1 }, 377.9],
+  ] as [string, SelectArgs, number][])("%s: the plugin and its page", (_, a, want) => {
+    for (const app of ["furnace", "rectifier"] as const) {
+      const args = { ...A, [app]: true, ...a }, r = runSelect(args) as unknown as { modelExport: string; resolved: { throughCurrentA: number } };
+      const f = decodeForm(webHashFromArgv(selectArgv(args))).form;
+      expect([r.resolved.throughCurrentA, amps(f)]).toEqual([expect.closeTo(want, 1), expect.closeTo(want, 1)]);
+      expect(model(f)).toBe(r.modelExport);
+    }
+  });
+  it("a link says to a 3.6.5 copy no less than the page sizes on", () => {
+    const keys = (f: FormState) => { const p = new URLSearchParams(encodeForm(f)); return ["oi", "cb", "k", "ok", "om"].map((k) => p.get(k)); };
+    const rated = setCurrentBasis({ ...T, transformerMva: 60 }, "rated");
+    for (const app of ["furnace", "rectifier"] as const) {
+      const f = on(rated, 0, app), one = on(commitSafetyK(rated, 1), 0, app);
+      expect([keys(f), keys(one)]).toEqual([[null, "rated", "1.2", "1.2", null], [null, "rated", "1.2", "1", null]]);
+      for (const x of [f, one]) {
+        const back = decodeForm(encodeForm(x));
+        expect([back.fault, back.form.safetyK, back.form.overloadTimes, amps(back.form)]).toEqual([null, x.safetyK, 0, expect.closeTo(377.9, 1)]);
+      }
+    }
+    const f = emptied({ ...T, transformerMva: 63 }, 800), back = decodeForm(encodeForm(f));
+    expect([Number(keys(f)[0]), keys(f)[4]]).toEqual([expect.closeTo(367.72, 2), "0"]);
+    expect([back.fault, back.form.osImaxA, amps(back.form)]).toEqual([null, 0, amps(f)]);
+    expect(decodeForm(encodeForm(f).replace(/oi=[\d.]+/, "oi=300")).fault).toMatchObject({ clash: true });
+  });
+  it("a form still to be filled in comes back from its own link, multiple, basis and the order's maximum too", () => {
+    for (const app of ["furnace", "rectifier"] as const) for (const om of [0, 400]) for (const mva of [0, 40]) {
+      const f = editStepPct(on(setField(setCurrentBasis({ ...T, transformerMva: mva }, "rated"), "osImaxA", om), 1.5, app), 0, true), back = decodeForm(encodeForm(f));
+      expect([back.fault, back.form.overloadTimes, back.form.currentBasis, back.form.osImaxA]).toEqual([null, 1.5, "rated", om]);
     }
   });
 });

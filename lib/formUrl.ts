@@ -6,7 +6,7 @@
  * a value it cannot read and a pair that cannot go together are named in
  * `fault`, and the page says so.
  */
-import { formSelectInput, INITIAL_FORM, joinFactors, stepsAgree, strayKept, transformerRows, type DutyPicks, type FormState, type OtherTap, type StepsFrom } from "./formState";
+import { formSelectInput, INITIAL_FORM, joinFactors, liveK, stepFromVolts, stepsAgree, strayKept, transformerRows, type DutyPicks, type FormState, type OtherTap, type StepsFrom } from "./formState";
 import { parseTenderLine } from "./nameplate";
 import { hasMid, type ParsedTapRange } from "./tapCode";
 import { TAP_POINTS_FOR, type DutyBasis } from "./transformer";
@@ -298,13 +298,17 @@ function sizing(f: FormState): { amps: number; duty: DutyBasis } | null {
 /** Puts the final current into the old keys and the entries into the new ones, where an older copy would leave one out. */
 function carryCurrents(f: FormState, p: URLSearchParams): void {
   const overload = transformerRows(f).overload.value;
-  if (!(overload > 0 || f.osImaxA > 0)) return;
+  // Its current may not be known yet, without 每级调压 for one: what was entered still goes into its own keys, where a link with `mo` is read.
+  const times = f.overloadTimes > 0 && !!(f.input.furnace || f.input.rectifier);
+  // An older copy knows no range from a step voltage: it took the rated current for the lowest-tap one.
+  const implied = f.currentMode === "capacity" && stepFromVolts(f);
+  if (!(times || f.osImaxA > 0 || implied)) return;
   const final = sizing(f);
   // A rectifier's overload counts as a furnace's does. Without one its order is read as on 电力变.
-  const special = !!f.input.furnace || (!!f.input.rectifier && overload > 0);
+  const special = !!f.input.furnace || (!!f.input.rectifier && times);
   // On 电力变 an older copy goes wrong in two places: the order's maximum above rated × k, the one figure
   // decided without the factor, and one below the rated current beside a stated step voltage.
-  if (!special && !(final && (!final.duty.sizedOn.withK || (f.currentMode === "capacity" && f.osUstV > 0 && final.duty.maxRule !== "stated")))) return;
+  if (!special && !implied && !(final && (!final.duty.sizedOn.withK || (f.currentMode === "capacity" && f.osUstV > 0 && final.duty.maxRule !== "stated")))) return;
   const own: Record<OwnKey, unknown> = {
     currentBasis: f.currentBasis, safetyK: f.safetyK, throughCurrentA: f.input.throughCurrentA, osImaxA: f.osImaxA,
   };
@@ -313,6 +317,8 @@ function carryCurrents(f: FormState, p: URLSearchParams): void {
     const first = k === "throughCurrentA" ? null : INITIAL_FORM[k];
     if (k === "throughCurrentA" ? current : own[k] !== first) p.set(OWN[k], ownCodec(k).enc(own[k]));
   }
+  // The mark that these are the old keys of a newer link: nothing else in it may say so.
+  if (implied) p.set(OWN.osImaxA, ownCodec("osImaxA").enc(f.osImaxA));
   const amps = final?.amps;
   p.delete("cb");
   // No type yet: the factor stays, so that an old copy asks for the same thing.
@@ -323,8 +329,9 @@ function carryCurrents(f: FormState, p: URLSearchParams): void {
   } else {
     // Held on the order's own maximum: an older copy has to see that figure, or it picks a type on the rest.
     const held = amps == null && f.osImaxA > 0;
-    p.set("oi", tidy(amps ?? (f.osImaxA || overload)));
-    if (special && !held) p.set(OVERLOAD_KEY, "1");
+    const last = amps ?? (f.osImaxA || overload);
+    if (last > 0) p.set("oi", tidy(last));
+    if (special && !held && last > 0) p.set(OVERLOAD_KEY, "1");
   }
 }
 
@@ -416,9 +423,12 @@ export function encodeForm(f: FormState, line = "", pick: Choice | null = null, 
     if (v !== codec.enc(INITIAL_FORM.input[k])) p.set(short, v);
   }
   // 过载倍数 stands in its place there: kept under its own key, an old copy does not count it and a new one knows it for the hidden one.
-  if ((f.input.furnace || f.input.rectifier) && p.has("k")) {
-    p.set(OWN.safetyK, p.get("k")!);
-    p.delete("k");
+  // What an old copy does count is the factor in force, or it sizes 1.2 × the rated current on 1.
+  if (f.input.furnace || f.input.rectifier) {
+    const k = TOP.safetyK[1] as Codec<number>, live = k.enc(liveK(f)), first = k.enc(INITIAL_FORM.safetyK);
+    if (k.enc(f.safetyK) !== first || live !== first) p.set(OWN.safetyK, k.enc(f.safetyK));
+    if (live !== first) p.set("k", live);
+    else p.delete("k");
   }
   carryCurrents(f, p);
   const text = line.trim();

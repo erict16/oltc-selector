@@ -5,7 +5,7 @@ import { earthRequirement } from "./insulationRules";
 import { cliErrorLines } from "./cliErrorsZh";
 import { APP_VERSION } from "./appVersion";
 import { parseDecimal } from "./decimal";
-import { BASIS_DEFAULT_K, overloadAmps, typedDutyA } from "./safetyK";
+import { overloadAmps, saysOverload, typedDutyA } from "./safetyK";
 import { formulaLines } from "./working";
 import { octcRoman, optionsWithInsurance, selectOltc } from "./engine";
 import {
@@ -1310,7 +1310,7 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
   // safety factor works on it as on the capacity path (same as the page).
   const over = typedOverload(args, duty);
   if (over) iu = weighTyped(over).sized.dutyA;
-  else if (args.mva == null) iu = typedDutyA(iu, args.basis === "rated" ? "rated" : "lowest_tap", args.k);
+  else if (args.mva == null) iu = typedDutyA(iu, args.basis === "rated" ? "rated" : "lowest_tap", kOf(args));
   if (um == null || !(um > 0)) {
     throw new CliError("Need --um, or --mva/--kv so Um can be derived");
   }
@@ -1911,12 +1911,13 @@ const statedOverloadA = (args: CliArgs): number | undefined =>
   isFurnace(args) ? (args.maxOverload ?? (args.kind === "auto" ? undefined : args.osImax)) : isRectifier(args) ? args.maxOverload : undefined;
 /**
  * 过载倍数. On a furnace or a rectifier `k` is the overload itself, as on the page, unless the overload is given in amps.
- * One no larger than the default of its basis says nothing of an overload: agents pass that unasked.
+ * 1 and the default of its basis say nothing of an overload: agents pass them unasked.
  */
 export const overloadTimes = (args: CliArgs): number | undefined =>
-  (isFurnace(args) || isRectifier(args)) && statedOverloadA(args) == null && args.k! > BASIS_DEFAULT_K[args.basis === "rated" ? "rated" : "lowest_tap"] ? args.k : undefined;
-/** The safety factor that counts beside the overload. */
-const kOf = (args: CliArgs): number | undefined => (overloadTimes(args) ? 1 : args.k);
+  (isFurnace(args) || isRectifier(args)) && statedOverloadA(args) == null && saysOverload(args.k, args.basis === "rated" ? "rated" : "lowest_tap") ? args.k : undefined;
+/** The safety factor that counts. On a furnace or a rectifier the overload stands in its place; without one it is the default, as on the page. */
+const kOf = (args: CliArgs): number | undefined =>
+  overloadTimes(args) ? 1 : (isFurnace(args) || isRectifier(args)) && statedOverloadA(args) == null ? undefined : args.k;
 const baseCache = new WeakMap<CliArgs, number>();
 /** What the multiple stands on, as on the page (`overloadBaseA` in lib/formState.ts). */
 function overloadBaseA(args: CliArgs): number {

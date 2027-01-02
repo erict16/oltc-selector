@@ -225,7 +225,7 @@ describe("furnace: what the page shows", () => {
     const turned = pickRatingEntry(form(BASE), "lowest_tap");
     // Only turned from the capacity it is a calculated current, and nobody has said a word of the overload.
     expect(selectionFor(turned, "zh")).toMatchObject({ checkPrompts: ["需要过载倍数"], loose: false });
-    const s = selectionFor({ ...turned, input: { ...turned.input, throughCurrentA: 300 } }, "zh");
+    const s = selectionFor(patchInput(turned, "throughCurrentA", 300), "zh");
     expect([s.checkPrompts, s.loose]).toEqual([[], true]);
     expect(s.cautions.join()).toMatch(/填写的电流须是实际最大过载电流，型号须厂家确认。/);
   });
@@ -326,7 +326,7 @@ describe("furnace: from the acceptance review", () => {
   });
   it("a known overload survives the change from MVA to amps, and stays out of the short circuit", () => {
     const f = form("mva=40&kv=110&tp=8&tm=8&ss=1&fu=1&oi=583.2&zk=6&ska=16");
-    for (const [entry, amps, all] of [["lowest_tap", 233.3, 583.2], ["rated", 209.9, 524.8]] as const) {
+    for (const [entry, amps, all] of [["lowest_tap", 233.3, 583.2], ["rated", 209.9, 524.9]] as const) {
       const g = pickRatingEntry(f, entry), r = sizedForm(g);
       expect(g.input.throughCurrentA).toBeCloseTo(amps, 1);
       expect(r.input.throughCurrentA).toBeCloseTo(all, 1);
