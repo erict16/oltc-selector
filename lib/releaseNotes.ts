@@ -80,7 +80,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "变压器用途可选电炉变和整流变；过载电流和短路电流分开算；调压方式移到级数前面",
       groups: [
         { kind: "new", items: [
-          "变压器用途：可选电力变、电炉变和整流变。选后两种时，可填最大过载电流和短路阻抗，开关按过载电流选；缺哪项参数会直接写明，型号须经厂家确认。",
+          "变压器用途：选电炉变或整流变时，开关按最大过载电流选，没填会提醒补上，短路阻抗也只在这时填；要请厂家核对的内容，写在结果的注意事项里。",
         ] },
         { kind: "imp", items: [
           "调压方式：和无载的接线方式一样，现在排在级数前面，中间位跟在级数后面，先看到怎么调压，再填对应的级数。",
@@ -773,7 +773,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Furnace and rectifier as transformer applications; overload and short circuit worked out separately; regulation placed before the steps",
       groups: [
         { kind: "new", items: [
-          "Transformer application — power, furnace or rectifier. The last two are sized on the overload; missing data is named, and the factory confirms.",
+          "Transformer application — only furnace and rectifier ask for overload and impedance, and are sized on the overload; cautions say what the factory checks.",
         ] },
         { kind: "imp", items: [
           "Regulation — now stands before the steps, as the wiring does off circuit, and the mid position after them, so the way of regulating comes first.",
@@ -1470,7 +1470,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Ứng dụng máy biến áp có thêm lò điện và chỉnh lưu; quá tải và ngắn mạch tính riêng; kiểu điều áp đặt trước số nấc",
       groups: [
         { kind: "new", items: [
-          "Ứng dụng máy biến áp — điện lực, lò điện hoặc chỉnh lưu. Hai loại sau chọn theo dòng quá tải; thiếu gì sẽ nêu rõ và kiểu cần nhà máy xác nhận.",
+          "Ứng dụng máy biến áp — chỉ lò điện và chỉnh lưu cần dòng quá tải, điện áp ngắn mạch và chọn theo quá tải; lưu ý ghi rõ việc nhà máy cần kiểm tra.",
         ] },
         { kind: "imp", items: [
           "Kiểu điều áp — nay đứng trước số nấc, như sơ đồ đấu của loại không điện, vị trí giữa ở sau, nên thấy cách điều áp trước khi nhập số nấc.",
@@ -2165,7 +2165,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Horno y rectificador como aplicación del transformador; sobrecarga y cortocircuito por separado; la regulación va antes de los escalones",
       groups: [
         { kind: "new", items: [
-          "Aplicación del transformador — potencia, horno o rectificador. Estos dos se eligen por la sobrecarga; se nombra lo que falte y la fábrica confirma.",
+          "Aplicación del transformador — solo horno y rectificador piden sobrecarga e impedancia, y se eligen por la sobrecarga; los avisos dicen qué ve la fábrica.",
         ] },
         { kind: "imp", items: [
           "Tipo de regulación — ahora va antes de los escalones, como el esquema sin tensión, y la posición media después: primero se ve cómo se regula.",
@@ -2862,7 +2862,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Trafo uygulamasında ocak ve redresör seçenekleri; aşırı yük ve kısa devre ayrı hesaplanıyor; regülasyon kademelerden önce geliyor",
       groups: [
         { kind: "new", items: [
-          "Trafo uygulaması — güç, ocak veya redresör. Son ikisi aşırı yük akımına göre seçilir; eksik değer adıyla bildirilir, tipi fabrika doğrular.",
+          "Trafo uygulaması — aşırı yük ve empedans yalnız ocak ve redresörde istenir, seçim aşırı yüke göredir; fabrikanın bakacağı konular uyarılarda yazar.",
         ] },
         { kind: "imp", items: [
           "Regülasyon — artık yüksüz tiplerdeki bağlantı gibi kademelerden önce, orta konum ise sonra geliyor; önce nasıl ayar yapıldığı görülüyor.",
@@ -3557,7 +3557,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Tungku dan penyearah sebagai aplikasi trafo; beban lebih dan hubung singkat dihitung terpisah; cara pengaturan berada sebelum langkah",
       groups: [
         { kind: "new", items: [
-          "Aplikasi trafo — daya, tungku, atau penyearah. Dua yang terakhir dipilih menurut beban lebih; data yang kurang disebut dan pabrik mengonfirmasi.",
+          "Aplikasi trafo — hanya tungku dan penyearah yang meminta beban lebih dan impedansi, dipilih menurut beban lebih; catatan memuat hal untuk pabrik.",
         ] },
         { kind: "imp", items: [
           "Cara pengaturan — kini berada sebelum langkah, seperti hubungan pada tipe tanpa beban, dan posisi tengah sesudahnya.",

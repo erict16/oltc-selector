@@ -235,12 +235,12 @@ Links carry no format number, and a key a copy does not know is skipped without 
 
 | | 电炉变 | 整流变 |
 |---|---|---|
-| 最大过载电流, 短路阻抗 (two windings) | shown, count | the same |
+| 最大过载电流, 短路阻抗 (two windings) | shown, count; typed by hand they count on these two only | the same |
 | Step voltage and step capacity | 80 % on load | full ratings |
 | Overload asked about | above 2.5 times, a data error above 5 | a data error from ten times, the moved decimal point; no multiple is in the manual |
 | Operations a day | 50 / 200 / 500 | not given by the manual; the factory gets the operations a year |
 | `os_imax` alone, two windings | stands for the overload | the order's own maximum, as on 电力变 |
-| Badge | 需要最大过载电流, then 须厂家确认 | the same |
+| Badge | 需要最大过载电流, then none; the cautions say what goes to the factory | the same |
 | In a link | `fu` | `rf`, which 3.6.5 skips |
 
 The selecting manual asks for the current waveform of a rectifier and recommends an oil filter beside arcing in oil, and the curve of CV2 carries a mark for industrial transformers at 500 A. Nothing else is said of rectifiers, so nothing else is a rule here.
