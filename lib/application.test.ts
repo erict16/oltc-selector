@@ -151,6 +151,15 @@ describe("there and back", () => {
     expect(checkFormSanity(f, sized(f).duty)).toEqual([]);
     expect(engine(f)).toEqual(engine(auto(T)));
   });
+  it("a short-circuit current the maker gives for an autotransformer still counts: only the impedance does not", () => {
+    const f = decodeForm("mva=105&kd=auto&tap=auto_junction&cn=D&ska=9&zk=6").form;
+    expect([shown(f), kA(f), sized(f).model]).toEqual([[false, false], 9, "3xCM2I-800/170C-10193W"]);
+  });
+  it("close to the rating a furnace has no badge, and the caution on its overload stays", () => {
+    const s = selectionFor(furnace({ ...T, transformerMva: 48 }, 336), "zh");
+    expect([s.checkPrompts, s.loose, s.unjudged, s.tight.size]).toEqual([[], false, true, 0]);
+    expect(s.cautions).toContain("选型电流接近额定上限，请核对过载电流和持续时间。");
+  });
   it("where a link does not say whose impedance it is, it is asked for and not counted", () => {
     const d = decodeForm("mva=40&zk=6&zo=x");
     expect([d.form.zkPct, d.fault!.keys]).toEqual([0, ["zk"]]);
