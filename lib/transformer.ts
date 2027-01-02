@@ -783,8 +783,10 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     if (floor > 0) systemFloorKv = floor;
     // An IEC Um is its catalogue class: 123 is the 126 class, not below it.
     if (spec.earthFromTests !== "partial" && catalogueClassOfUm(spec.earthUmKv) < floor - 0.01) {
-      cautionsZh.push(`填写的开关设备电压 ${spec.earthUmKv} kV 低于该处系统等级 ${floor} kV，请核对订货规范。`);
-      cautionsEn.push(`Specified insulation to earth (Um ${spec.earthUmKv} kV) is below the system class (Um ${floor} kV) at this tap position; verify against the order specification.`);
+      const side = auto ? spec.mvKv : spec.tapKv;
+      const tests = spec.earthFromTests === "derived";
+      cautionsZh.push(`${tests ? `填写的对地耐压只够 ${spec.earthUmKv} kV 级` : `所选的开关设备电压 ${spec.earthUmKv} kV 太低`}：开关装在 ${side} kV 侧，要用 ${floor} kV 级，请核对。`);
+      cautionsEn.push(`${tests ? `The stated earth withstand only reaches Um ${spec.earthUmKv} kV` : `The chosen Um ${spec.earthUmKv} kV`} is below the system class (Um ${floor} kV): the switch sits on the ${side} kV side. Check it.`);
     }
     // 2026-12-18 auto bench: an autotransformer tap at the junction or in the
     // MV line sits at MV potential, so a stated Um is checked against the MV
@@ -952,8 +954,13 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       stepRule: statedStepV > 0 && derivedStepV != null && statedStepV > derivedStepV ? "stated" : statedStepV > 0 && derivedStepV == null ? "stated" : "derived",
     },
     // 2026-12-18 auto bench: compound stays open on autotransformers up to
-    // Um 40.5 kV (a 20 kV YNa0 regulator takes CVIII-350D/40.5).
-    combinedOnly: (auto && umKv > 40.5 + 0.01) || highWinding,
+    // Um 40.5 kV (a 20 kV YNa0 regulator takes CVIII-350D/40.5). What limits it
+    // is the impulse across the tap winding, which follows the voltage that
+    // winding regulates and not the switch's own insulation to earth: a low
+    // stated earth withstand let it back in on 220/110 kV (2027-01-02). At ±10 %
+    // five times the range of 550 kV is 275 kV, over the 200 kV of a compound
+    // type; of the 325 to 350 kV of the 72.5 class it is 175, which it holds.
+    combinedOnly: (auto && (umKv > 40.5 + 0.01 || !(catalogueUmFromRatedKv(spec.tapPoint === "auto_mv_line" ? spec.mvKv : spec.hvKv) <= 72.5 + 0.01))) || highWinding,
     autoStepEstimate,
     cautionsZh,
     cautionsEn,

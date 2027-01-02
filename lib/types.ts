@@ -94,6 +94,10 @@ export interface SelectInput {
   tapWindingKv?: number;
   /** Autotransformer HV rated kV, for the tie-in resistor note at any tap point. */
   autoHvKv?: number;
+  /** Um class of the system the switch sits on, where its stated class is checked against one. */
+  systemUmKv?: number;
+  /** An impedance or a short-circuit current was given, whether or not it could be used. */
+  shortStated?: boolean;
   /** Country (ISO code), as `--market`. Drives country-practice grades (TR). */
   market?: string;
   /** Optional transformer BIL (kV) to earth */

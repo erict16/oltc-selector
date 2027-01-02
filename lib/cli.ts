@@ -1343,6 +1343,7 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     // one of 220 kV or above. The page fills that in, so both pick the same type.
     ...(!duty && args.kind !== "auto" && !args.octc && WINDING_OF_UM[um] ? { tapWindingKv: WINDING_OF_UM[um] } : {}),
     ...(duty?.ok && args.kind === "auto" ? { autoHvKv: duty.umSystemKv } : {}),
+    ...(duty?.ok && duty.systemFloorKv ? { systemUmKv: duty.systemFloorKv } : {}),
     // 2026-11-04 r3 ORDERS-11: country practice on the grade (TR 72.5C neutrals).
     throughCurrentA: iu,
     umKv: um,
@@ -1351,6 +1352,7 @@ export function cliToSelectInput(args: CliArgs): SelectInput {
     selectorSize: args.grade ?? "auto",
     ...statedWithstands(args),
     ...shortNeed({ shortKa: args.scKa, shortS: args.scS, shortPeakKa: args.scPeak, zkPct: args.zk }, fault),
+    ...(args.scKa || args.scPeak || args.zk ? { shortStated: true } : {}),
     preferStructure: args.structure,
     ...(isFurnace(args) ? { furnace: true } : {}),
     ...(isRectifier(args) ? { rectifier: true } : {}),
@@ -1512,7 +1514,7 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
       args.mount !== "on_tank" &&
       args.structure !== "compound";
     const half = hasGrade && li.includes("未指定") !== ac.includes("未指定");
-    items.push(`调压绕组间 ${li} / ${ac} kV${half ? "（只给一项：等级不低于 Um 默认）" : ""}`);
+    items.push(`调压绕组首末端 ${li} / ${ac} kV${half ? "（只给一项：等级不低于 Um 默认）" : ""}`);
   }
   const unused = unusedDistances(args);
   for (const [name, li, ac] of [
@@ -1660,7 +1662,7 @@ const ASSUMPTION_EN: Array<[RegExp | string, string]> = [
   [/^每级 /, "step "],
   ["星形绕组", "star winding"],
   ["角形绕组", "delta winding"],
-  [/^调压绕组间 /, "across tap winding "],
+  [/^调压绕组首末端 /, "across tap winding "],
   [/^调压绕组 /, "tapped winding "],
   [/^调压范围 /, "range "],
   ["对地 Um", "Um to earth"],

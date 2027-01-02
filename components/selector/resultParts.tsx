@@ -3,9 +3,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import {
   SERIES,
-  fixedInternalInsulation,
-  internalInsulation,
-  octcInternalWithstand,
 } from "@/lib/catalog";
 import { CAGE_MM } from "@/lib/insulationPick";
 import { kaPair, shortRating, thermalLimitKa } from "@/lib/shortCircuit";
@@ -439,38 +436,14 @@ export function ModelSpec({
   const offCircuit =
     series?.structure === "cage" || series?.structure === "drum";
   const parsed = parseTypeString(r.model);
-  const pitch = parsed ? Number(parsed.tapCode.slice(0, 2)) : 0;
   const cage = series?.structure === "cage";
   const size = parsed?.selectorSize as SelectorSize | undefined;
-  const conn = r.connection === "D" ? "D" : "Y";
-  const across = ((): { li: number; pf: number } | null => {
-    if (!parsed) return null;
-    if (offCircuit) {
-      return octcInternalWithstand({
-        cage, size, contact: parsed.tapCode, um: r.umKv, conn, currentA: parsed.currentA, roman: parsed.phases,
-      })?.a ?? null;
-    }
-    const table = size ? internalInsulation(r.seriesId, size) : fixedInternalInsulation(r.seriesId, r.umKv, conn, pitch);
-    return table && table.a_li > 0 && table.a_pf > 0 ? { li: table.a_li, pf: table.a_pf } : null;
-  })();
   const items: Array<{ key: string; value: string }> = [];
   if (!hideRatings && r.maxStepVoltageV != null) {
     items.push({ key: "specUst", value: `${r.maxStepVoltageV}${nb}V` });
   }
   if (!hideRatings && r.stepCapacityKva != null) {
     items.push({ key: "specPsin", value: `${r.stepCapacityKva}${nb}kVA` });
-  }
-  if (r.earthPfKv != null && r.earthBilKv != null) {
-    items.push(
-      { key: "specEarthLi", value: `${r.earthBilKv}${nb}kV` },
-      { key: "specEarthPf", value: `${r.earthPfKv}${nb}kV` },
-    );
-  }
-  if (across) {
-    items.push(
-      { key: "specAcrossLi", value: `${across.li}${nb}kV` },
-      { key: "specAcrossPf", value: `${across.pf}${nb}kV` },
-    );
   }
   // Interrupter and construction are under the type already; a cage adds its diameter.
   const mm = cage && size ? CAGE_MM[size] : undefined;

@@ -28,7 +28,7 @@ describe("across-tap above every grade", () => {
     expect(run({ umKv: 252, throughCurrentA: 600, stepVoltageV: 2500, acrossTapBilKv: 650 }).results[0]?.model).toBe("SHZVIII-600Y/252E-10193W");
     const out = run({ umKv: 252, throughCurrentA: 600, stepVoltageV: 2500, acrossTapBilKv: 671 });
     expect(out.ok).toBe(false);
-    expect(out.errorsZh[0]).toContain("调压绕组间绝缘");
+    expect(out.errorsZh[0]).toContain("调压绕组首末端绝缘");
   });
 
   it("PF 181 @126 has no type (E is 180)", () => {

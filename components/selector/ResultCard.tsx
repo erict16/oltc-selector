@@ -184,7 +184,7 @@ export function ResultCard({
                     {loose && <ShieldCheckIcon width={15} height={15} aria-hidden />}
                     {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
                   </span>}
-                  {sel.checkPrompts.map((p) => <span key={p} className="plate-badge result-data-note">
+                  {sel.checkPrompts.map((p) => <span key={p} className={cx("plate-badge", sel.failed ? "is-none" : "result-data-note")}>
                     <CircleAlertIcon width={15} height={15} aria-hidden />{p}
                   </span>)}
                   {sel.earthPrompt && <button type="button" onClick={onEarth} className="plate-badge result-data-note">
@@ -263,7 +263,7 @@ export function ResultCard({
         </div>
 
         {primary && sized && sel.review && <InsulationTable lang={lang} rows={sel.review.insulation}
-          model={primary} input={sized} earthUm={form.earthUm} />}
+          model={primary} input={sized} systemUm={sel.systemUm} />}
 
         {alerts.length > 0 ? (
           <ul className="caution-list">

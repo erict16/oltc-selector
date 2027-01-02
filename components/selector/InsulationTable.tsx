@@ -1,65 +1,64 @@
-import { ChevronDownIcon } from "@/components/icons";
 import { internalInsulation, SIZE_ORDER } from "@/lib/catalog";
 import { t, type Lang } from "@/lib/i18n";
 import { distances, type InsulationRows } from "@/lib/insulationReview";
 import type { ModelResult, SelectInput } from "@/lib/types";
-import { insulationText } from "./insulationText";
+import { distanceName, insulationText } from "./insulationText";
 
 type Row = InsulationRows[number];
 /** What a row reports when its two tests differ: the one the user must act on. */
 const WORST: Row["state"][] = ["fail", "unverified", "missing", "inapplicable", "pass"];
 
-/** Required against rated, one row per distance as the form has them. Only distances the user filled in. */
-export function InsulationTable({ lang, rows, model, input, earthUm }: {
-  lang: Lang; rows: InsulationRows; model: ModelResult; input: SelectInput; earthUm: number;
+/**
+ * What is asked for against what the switch holds, in one place (2027-01-02
+ * Eric): to earth and across the tap winding always, the others once a value
+ * is typed. `systemUm` is the class the switch's place asks for when its own
+ * is lower; the row then says so and never 满足.
+ */
+export function InsulationTable({ lang, rows, model, input, systemUm }: {
+  lang: Lang; rows: InsulationRows; model: ModelResult; input: SelectInput; systemUm?: number;
 }) {
   const tx = insulationText(lang);
-  const pairs = distances.flatMap(({ id, label }) => {
+  const shown = distances.flatMap(({ id }) => {
     const tests = rows.filter(r => r.id === id);
-    return tests.some(r => r.required) ? [{ id, label, tests }] : [];
+    const always = (id === "earth" || id === "a") && tests.some(r => r.limit);
+    return always || tests.some(r => r.required) ? [{ id, tests }] : [];
   });
-  if (!pairs.length) return null;
+  if (!shown.length) return null;
 
   const name = (test: Row["test"]) => t(lang, test === "LI" ? "insulLi" : "insulAc");
-  const verdict = (tests: Row[]) => {
+  const verdict = (id: string, tests: Row[]) => {
+    if (id === "earth" && systemUm) return { state: "fail", text: tx.needs.replace("{um}", String(systemUm)) };
+    // Nothing asked for: the switch's own figures stand alone.
+    if (!tests.some(r => r.required)) return { state: "missing", text: "" };
     const worst = [...tests].sort((a, b) => WORST.indexOf(a.state) - WORST.indexOf(b.state))[0]!;
     const same = tests.every(r => r.state === worst.state);
-    return { state: worst.state, text: same ? tx[worst.state] : name(worst.test) + (lang === "zh" ? "" : " · ") + tx[worst.state] };
+    return { state: worst.state, text: same ? tx[worst.state] : name(worst.test) + (lang === "zh" ? "" : " ") + tx[worst.state] };
   };
 
   const grade = model.selectorSize;
   const previous = input.dutyKind !== "octc" && SIZE_ORDER[SIZE_ORDER.indexOf(grade) - 1];
   const lower = previous && internalInsulation(model.seriesId, previous);
   // The distances the next grade down would not cover.
-  const raising = lower ? pairs.filter(({ id, tests }) => id !== "earth" && id !== "a1" && tests.some(r => {
+  const raising = lower ? shown.filter(({ id, tests }) => id !== "earth" && id !== "a1" && tests.some(r => {
     const limit = lower[`${id}_${r.test === "LI" ? "li" : "pf"}`];
     return r.required && r.state === "pass" && limit && r.required > limit;
-  })).map(p => p.id) : [];
-  const manual = input.selectorSize && input.selectorSize !== "auto" ? input.selectorSize : null;
-  const notes = [
-    earthUm > 0 && `${t(lang, "switchUm")} · ${tx.manual} ≥ ${earthUm} kV`,
-    grade && input.dutyKind !== "octc" && manual && `${t(lang, "selectorGradeShort")} · ${tx.manual} ≥ ${manual}`,
-    raising.length > 0 && (lang === "zh"
-      ? `${raising.join("、")} 要求超过 ${previous} 级耐压，选用 ${grade} 级。`
-      : `${raising.join(", ")} · ${tx.required} > ${previous} → ${t(lang, "selectorGradeShort")} ${grade}`),
-  ].filter(Boolean);
+  })).map(p => distanceName(lang, p.id)) : [];
 
-  return <details className="insulation-table">
-    <summary>{tx.title} (kV)<ChevronDownIcon aria-hidden width={16} height={16} /></summary>
-    <div>
-      {notes.map(line => <p key={String(line)}>{line}</p>)}
-      <table>
-        <thead><tr><th scope="col">{tx.required} / {tx.rating}</th>
-          <th scope="col">{name("LI")}</th><th scope="col">{name("AC")}</th><th scope="col">{tx.result}</th></tr></thead>
-        <tbody>{pairs.map(({ id, label, tests }) => {
-          const { state, text } = verdict(tests);
-          return <tr key={id} data-state={state}>
-            <th scope="row">{t(lang, label)}</th>
-            {tests.map(r => <td key={r.test} data-state={r.state}><b>{r.required ?? "—"}</b> / {r.limit ?? "—"}</td>)}
-            <td>{text}</td>
-          </tr>;
-        })}</tbody>
-      </table>
-    </div>
-  </details>;
+  return <div className="insulation-table">
+    <table>
+      <thead><tr><th scope="col">{tx.title}</th>
+        <th scope="col">{name("LI")}</th><th scope="col">{name("AC")}</th><td /></tr></thead>
+      <tbody>{shown.map(({ id, tests }) => {
+        const { state, text } = verdict(id, tests);
+        return <tr key={id} data-row={id} data-state={state}>
+          <th scope="row">{distanceName(lang, id)}{id === "earth" ? null : <> <i>{id}</i></>}</th>
+          {tests.map(r => <td key={r.test} data-state={r.state}><b>{r.required ?? "—"}</b> / {r.limit ?? "—"}</td>)}
+          <td>{text}</td>
+        </tr>;
+      })}</tbody>
+    </table>
+    {raising.length > 0 && <p>{lang === "zh"
+      ? `${raising.join("、")}的要求高于 ${previous} 级，所以用 ${grade} 级。`
+      : `${raising.join(", ")} · ${tx.required} > ${previous} → ${t(lang, "selectorGradeShort")} ${grade}`}</p>}
+  </div>;
 }

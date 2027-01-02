@@ -939,7 +939,11 @@ function filterNotes(input: SelectInput, s: SeriesDef): { en: string; zh: string
 }
 
 /** What a furnace, a rectifier or an ester filling asks of a type beside its ratings: for a type picked, an existing one checked and the panel read back. */
-export function dutyNotes(input: SelectInput, s: SeriesDef, um: number, current: number): { en: string; zh: string }[] {
+const IMPEDANCE_OPEN = "Impedance not stated: the short-circuit current was not checked.";
+const ACROSS_OPEN = "Withstand across the tap winding not stated";
+
+/** `grade`: the selector grade the program picked itself. */
+export function dutyNotes(input: SelectInput, s: SeriesDef, um: number, current: number, grade?: string): { en: string; zh: string }[] {
   const out: { en: string; zh: string }[] = [];
   const octc = input.dutyKind === "octc";
   if (input.furnace) {
@@ -950,6 +954,18 @@ export function dutyNotes(input: SelectInput, s: SeriesDef, um: number, current:
     if (!octc) out.push(operationsNote(s.id, s.code));
   }
   out.push(...rectifierNotes(input), ...filterNotes(input, s));
+  // Two windings only: on an autotransformer the impedance alone does not give the current.
+  // A power transformer needs neither, so nothing is said there.
+  if ((input.furnace || input.rectifier) && input.transformerKind !== "auto" && !input.shortKa && !input.shortPeakKa && !input.shortStated) {
+    out.push({ en: IMPEDANCE_OPEN, zh: "未填短路阻抗，短路电流没有核对。" });
+  }
+  // The impulse across an autotransformer's tap winding runs high, and only its maker can work it out.
+  if (!octc && input.transformerKind === "auto" && !input.acrossTapBilKv && !input.acrossTapPfKv) {
+    out.push({
+      en: `${ACROSS_OPEN}${grade ? `; selector grade ${grade} selected automatically` : " and not checked"}. Ask the transformer maker for its LI and AC.`,
+      zh: `未填调压绕组首末端耐压，${grade ? `已自动按 ${grade} 级选` : "没有核对"}；请向变压器厂要雷电和工频两个数。`,
+    });
+  }
   if (!input.ester || input.mounting === "dry_type") return out;
   if (octc) return [...out, {
     en: "Ester-filled transformer: state the liquid in the order.",
@@ -1207,7 +1223,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
   // 2026-12-18 auto bench: a 20 kV autotransformer regulator (YNa0, 7.5 MVA)
   // takes CVIII-350D/40.5, so compound types stay open up to Um 40.5 kV.
   // Above that the 200 kV limit across the tap winding still rules them out.
-  const autoKind = input.transformerKind === "auto" && input.umKv > 40.5 + 0.01;
+  const autoKind = input.transformerKind === "auto" && (input.umKv > 40.5 + 0.01 || !!input.combinedOnly);
   if ((autoKind || input.combinedOnly) && !wantOctc) {
     if (wantStruct === "compound") {
       return {
@@ -1762,7 +1778,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
             `Catalogue across-tap withstand data is not available for ${s.code}; across-tap insulation was not checked and requires engineering confirmation.`,
           );
           cautionsZh.push(
-            `${s.code} 缺少调压绕组间耐受数据，这项绝缘没有校验，请工程师确认。`,
+            `${s.code} 样本没有调压绕组首末端的耐压，这一项没有核对，请工程师确认。`,
           );
         }
 
@@ -1777,8 +1793,8 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           }
         }
         if (!octc && !a1Lim && (a1LiNeed > 0 || a1PfNeed > 0)) {
-          cautionsEn.push(`Adjacent-tap (a1) withstand is unverified for ${s.code}-${current}; the entered a1 value was not checked and requires engineering confirmation.`);
-          cautionsZh.push(`${s.code} ${current} A 的调压级间（a1）耐压待核，给定的 a1 没有校验，请工程师确认。`);
+          cautionsEn.push(`Selector-contact (a1) withstand is unverified for ${s.code}-${current}; the entered a1 value was not checked and requires engineering confirmation.`);
+          cautionsZh.push(`${s.code} ${current} A 的样本没有选择器触头之间（a1）的耐压，您填的数没有核对，请工程师确认。`);
         }
         if (!octc && !s.usesSelectorSize && !fixedTable && Object.keys(moreNeed).length > 0) {
           const names = Object.keys(moreNeed).join(" / ");
@@ -1820,7 +1836,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           reasonsZh.push(
             `分接选择器等级 ${selectorSize}（满足 Um` +
               (input.acrossTapBilKv
-                ? ` 与调压绕组间 BIL ${input.acrossTapBilKv} kV`
+                ? ` 与调压绕组首末端 BIL ${input.acrossTapBilKv} kV`
                 : "") +
               (moreZh ? ` 与 ${moreZh} kV` : "") +
               " 的最小规格）。",
@@ -1914,7 +1930,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           : Math.round(share * maxStepVoltageForSeries(s, tap.pitch, current, stepsOf(tap, input.regulation === "linear")) * 10) / 10;
         const ratedKva = stepCapacityKva(s, current, tap.pitch, input.throughCurrentA);
         const stepCapacity = ratedKva == null ? null : Math.round(share * ratedKva * 10) / 10;
-        for (const note of dutyNotes(input, s, att.um, current)) {
+        for (const note of dutyNotes(input, s, att.um, current, (input.selectorSize ?? "auto") === "auto" ? selectorSize : undefined)) {
           cautionsEn.push(note.en);
           cautionsZh.push(note.zh);
         }
@@ -1923,6 +1939,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
         if (rankUnits(s.id, att.unitCount) > 1) confidence -= 0.08;
         // The score settles ties: what a furnace or a rectifier has to ask the factory must not move a type in the list.
         const asksOnly = (input.furnace ? 1 : 0) + rectifierNotes(input).length + filterNotes(input, s).length +
+          cautionsEn.filter((c) => c === IMPEDANCE_OPEN || c.startsWith(ACROSS_OPEN)).length +
           (reviewed.length === 1 && (reviewed[0] === CV2_ON_FURNACE || reviewed[0] === CV2_ON_RECTIFIER) ? 1 : 0);
         confidence -= 0.05 * (cautionsEn.length - asksOnly);
         if (warningsEn.length > 2) confidence -= 0.03;
@@ -2171,9 +2188,9 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           : acrossTapShort && moreStated
           ? "给定的绝缘要求（a / b / c1 / c2）超出满足此工况的所有分接选择器等级。请联系工程。"
           : acrossTapShort
-          ? "调压绕组间绝缘超出满足此工况的所有分接选择器等级。请联系工程。"
+          ? "调压绕组首末端绝缘超出满足此工况的所有分接选择器等级。请联系工程。"
           : a1Short
-          ? `给定的调压级间（a1）耐压 雷电 ${a1LiNeed || "–"} / 工频 ${a1PfNeed || "–"} kV 超出满足此工况的开关样本值。请联系工程。`
+          ? `选择器触头之间（a1）的耐压要求 雷电 ${a1LiNeed || "–"} / 工频 ${a1PfNeed || "–"} kV 超出满足此工况的开关样本值。请联系工程。`
           : "参数超出目录范围（电流、Um、级电压或档位数）。",
       ],
     };

@@ -101,6 +101,11 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     if (kv != null) f = setVoltageKv(setVoltageEntry(f, "winding"), kv);
     if (args.um != null && own("--um") && given("um")) f = setField(f, "earthUm", args.um);
     if (args.kind === "auto") {
+      // No voltages given: the page's own 220/110 would contradict a class under 126,
+      // flag it and rule the compound types out. The class's usual voltage at the same 2:1.
+      if (kv != null && args.hv == null && args.mv == null && args.um != null && args.um < 126) {
+        f = setField(setField(f, "hvKv", kv), "mvKv", kv / 2);
+      }
       if (given("tap")) f = pickTap(f, cliTapPoint(args));
     } else {
       const winding = args.winding ?? (args.conn === "D" ? "delta" : "star");

@@ -536,6 +536,7 @@ export function formSelectInput(f: FormState): FormSizing {
     combinedOnly: d.combinedOnly,
     ...(f.kind !== "auto" || f.tapPoint === "neutral" ? { tapWindingKv: d.umSystemKv } : {}),
     ...(f.kind === "auto" ? { autoHvKv: d.umSystemKv } : {}),
+    ...(d.systemFloorKv ? { systemUmKv: d.systemFloorKv } : {}),
     // 2026-11-04 r3 ORDERS-11: country practice on the grade, as the CLI.
     ...(f.market ? { market: f.market } : {}),
     umKv: d.umKv,
@@ -545,6 +546,7 @@ export function formSelectInput(f: FormState): FormSizing {
   const short = {
     shortKa: undefined, shortS: undefined, shortPeakKa: undefined,
     ...shortNeed({ shortKa, shortS, shortPeakKa, zkPct: rows.impedance.value }, formFaultAmps(f, d)),
+    ...(shortKa || shortPeakKa || rows.impedance.value ? { shortStated: true } : {}),
   };
   if (f.currentMode === "capacity") {
     if (!(d.dutyA > 0)) return { ok: false, msgKey: "needMva" };

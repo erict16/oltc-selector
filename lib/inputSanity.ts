@@ -147,8 +147,8 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
   // 1. LI vs AC swapped (AC >= LI is physically impossible on any insulation distance).
   const pairs: Array<[string, string, number | undefined, number | undefined]> = [
     ["对地绝缘", "earth insulation", inp.earthLi, inp.earthAc],
-    ["调压绕组首末端间 a", "across-tap (a)", inp.acrossLi, inp.acrossAc],
-    ["调压级间 a1", "adjacent-step (a1)", inp.a1Li, inp.a1Ac],
+    ["调压绕组首末端 a", "across-tap (a)", inp.acrossLi, inp.acrossAc],
+    ["选择器触头之间 a1", "between selector contacts (a1)", inp.a1Li, inp.a1Ac],
     ["相间 b", "phase-to-phase (b)", inp.bLi, inp.bAc],
     ["粗细调同相 c1", "coarse-fine same-phase (c1)", inp.c1Li, inp.c1Ac],
     ["粗细调相间 c2", "coarse-fine phase-to-phase (c2)", inp.c2Li, inp.c2Ac],
@@ -163,15 +163,15 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
     }
   }
 
-  // 2. a1 (adjacent step) > a (entire tap winding) is physically impossible.
+  // 2. a1 (between selector contacts) > a (entire tap winding) is physically impossible.
   if (
     (inp.a1Li && inp.acrossLi && inp.a1Li > inp.acrossLi) ||
     (inp.a1Ac && inp.acrossAc && inp.a1Ac > inp.acrossAc)
   ) {
     out.push({
       code: "a1_above_a",
-      zh: "客户数据疑误：调压级间耐压 a1 高于整个调压绕组首末端间耐压 a，疑似 a 与 a1 填反或填错，请向客户核实。",
-      en: "Possible customer data error: adjacent-step withstand (a1) exceeds across-tap withstand (a). Verify the order sheet.",
+      zh: "客户数据疑误：选择器触头之间的耐压（a1）高于调压绕组首末端（a），可能填反了，请向客户核实。",
+      en: "Possible customer data error: withstand between selector contacts (a1) exceeds across-tap withstand (a). Verify the order sheet.",
     });
   }
 
@@ -182,7 +182,7 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
   ) {
     out.push({
       code: "a_above_earth",
-      zh: "客户数据疑误：调压绕组纵绝缘 a 高于对地绝缘耐压，常规电力变罕见，请向客户核实是否填串列。",
+      zh: "客户数据疑误：调压绕组首末端耐压（a）比对地耐压还高，很少见，可能填串了，请向客户核实。",
       en: "Possible customer data error: across-tap withstand (a) exceeds earth withstand. Verify the order sheet columns.",
     });
   }

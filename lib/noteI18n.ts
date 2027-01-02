@@ -48,7 +48,7 @@ const REVIEW_ITEM: Record<keyof Tr, Array<[string, string]>> = {
 const DIST: Record<string, Tr> = {
   "earth insulation": { vi: "cách điện với đất", es: "aislamiento a tierra", tr: "toprağa yalıtım", id: "isolasi ke tanah" },
   "across-tap (a)": { vi: "hai đầu cuộn điều chỉnh (a)", es: "entre extremos del devanado de regulación (a)", tr: "ayar sargısının uçları arası (a)", id: "antar ujung belitan pengatur (a)" },
-  "adjacent-step (a1)": { vi: "giữa hai nấc liền kề (a1)", es: "entre tomas adyacentes (a1)", tr: "komşu kademeler arası (a1)", id: "antar tap berdekatan (a1)" },
+  "between selector contacts (a1)": { vi: "giữa các tiếp điểm bộ chọn (a1)", es: "entre contactos del selector (a1)", tr: "seçici kontakları arası (a1)", id: "antar-kontak selektor (a1)" },
   "phase-to-phase (b)": { vi: "giữa các pha (b)", es: "entre fases (b)", tr: "fazlar arası (b)", id: "antar fasa (b)" },
   "coarse-fine same-phase (c1)": { vi: "thô-tinh cùng pha (c1)", es: "gruesa-fina, misma fase (c1)", tr: "kaba-ince, aynı faz (c1)", id: "kasar-halus sefasa (c1)" },
   "coarse-fine phase-to-phase (c2)": { vi: "thô-tinh giữa các pha (c2)", es: "gruesa-fina, entre fases (c2)", tr: "kaba-ince, fazlar arası (c2)", id: "kasar-halus antar fasa (c2)" },
@@ -437,12 +437,12 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Possible customer data error: adjacent-step withstand \(a1\) exceeds across-tap withstand \(a\)\./,
+    /^Possible customer data error: withstand between selector contacts \(a1\) exceeds across-tap withstand \(a\)\./,
     () => ({
-      vi: "Mức chịu giữa hai nấc liền kề (a1) cao hơn hai đầu cuộn điều chỉnh (a). Có thể a và a1 bị nhập ngược; hãy hỏi lại khách hàng.",
-      es: "La tensión soportada entre tomas adyacentes (a1) supera la de todo el devanado de regulación (a). a y a1 pueden estar invertidos; consulte al cliente.",
-      tr: "Komşu kademeler arası dayanım (a1), tüm ayar sargısının dayanımından (a) yüksek. a ve a1 yer değiştirmiş olabilir; müşteriye sorun.",
-      id: "Ketahanan antar tap berdekatan (a1) lebih tinggi dari seluruh belitan pengatur (a). a dan a1 mungkin tertukar; tanyakan ke pelanggan.",
+      vi: "Mức chịu giữa các tiếp điểm bộ chọn (a1) cao hơn hai đầu cuộn điều chỉnh (a). Có thể a và a1 bị nhập ngược; hãy hỏi lại khách hàng.",
+      es: "La tensión soportada entre contactos del selector (a1) supera la de todo el devanado de regulación (a). a y a1 pueden estar invertidos; consulte al cliente.",
+      tr: "Seçici kontakları arası dayanım (a1), tüm ayar sargısının dayanımından (a) yüksek. a ve a1 yer değiştirmiş olabilir; müşteriye sorun.",
+      id: "Ketahanan antar-kontak selektor (a1) lebih tinggi dari seluruh belitan pengatur (a). a dan a1 mungkin tertukar; tanyakan ke pelanggan.",
     }),
   ],
   [
@@ -630,12 +630,12 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^(?:Adjacent-tap \(a1\) withstand is unverified for|Catalogue data does not specify adjacent-tap \(a1\) withstand for) (\S+); the entered a1 value was not checked and requires engineering confirmation\.$/,
+    /^(?:Selector-contact \(a1\) withstand is unverified for|Catalogue data does not specify adjacent-tap \(a1\) withstand for) (\S+); the entered a1 value was not checked and requires engineering confirmation\.$/,
     (m) => ({
-      vi: `Chưa xác minh điện áp chịu đựng giữa các nấc kề nhau (a1) cho ${m[1]}; giá trị a1 đã nhập chưa được kiểm tra, cần kỹ thuật xác nhận.`,
-      es: `No se ha verificado la rigidez entre tomas adyacentes (a1) para ${m[1]}; el valor a1 indicado no se comprobó y requiere confirmación de ingeniería.`,
-      tr: `Katalogda ${m[1]} için komşu kademeler arası (a1) dayanım doğrulanmamıştır; girilen a1 değeri kontrol edilmedi ve mühendislik onayı gerekir.`,
-      id: `Belum terverifikasi ketahanan antar-tap berdekatan (a1) untuk ${m[1]}; nilai a1 yang diisi tidak diperiksa dan perlu konfirmasi teknis.`,
+      vi: `Chưa xác minh điện áp chịu đựng giữa các tiếp điểm bộ chọn (a1) cho ${m[1]}; giá trị a1 đã nhập chưa được kiểm tra, cần kỹ thuật xác nhận.`,
+      es: `No se ha verificado la rigidez entre contactos del selector (a1) para ${m[1]}; el valor a1 indicado no se comprobó y requiere confirmación de ingeniería.`,
+      tr: `Katalogda ${m[1]} için seçici kontakları arası (a1) dayanım doğrulanmamıştır; girilen a1 değeri kontrol edilmedi ve mühendislik onayı gerekir.`,
+      id: `Belum terverifikasi ketahanan antar-kontak selektor (a1) untuk ${m[1]}; nilai a1 yang diisi tidak diperiksa dan perlu konfirmasi teknis.`,
     }),
   ],
   // 2026-11-04 r2 engine track (ENGINE-1/2/3, ORDERS-1/9)
@@ -1087,12 +1087,33 @@ const RULES: Rule[] = [
   ],
 
   [
-    /^Specified insulation to earth \(Um ([\d.]+) kV\) is below the system class \(Um ([\d.]+) kV\) at this tap position; verify against the order specification\.$/,
+    /^(The stated earth withstand only reaches|The chosen) Um ([\d.]+) kV is below the system class \(Um ([\d.]+) kV\): the switch sits on the ([\d.]+) kV side\. Check it\.$/,
+    (m) => {
+      const tests = m[1].startsWith("The stated");
+      return {
+        vi: `${tests ? `Mức chịu điện áp với đất đã nhập chỉ đạt Um ${m[2]} kV` : `Um ${m[2]} kV đã chọn là quá thấp`}: bộ điều áp nằm ở phía ${m[4]} kV, cần Um ${m[3]} kV. Hãy kiểm tra lại.`,
+        es: `${tests ? `El aislamiento a tierra indicado solo alcanza Um ${m[2]} kV` : `La Um ${m[2]} kV elegida es demasiado baja`}: el cambiador está en el lado de ${m[4]} kV y necesita Um ${m[3]} kV. Compruébelo.`,
+        tr: `${tests ? `Girilen toprağa dayanım yalnızca Um ${m[2]} kV sınıfına yeter` : `Seçilen Um ${m[2]} kV çok düşük`}: şalter ${m[4]} kV tarafında, Um ${m[3]} kV gerekir. Kontrol edin.`,
+        id: `${tests ? `Ketahanan ke tanah yang diisi hanya mencapai Um ${m[2]} kV` : `Um ${m[2]} kV yang dipilih terlalu rendah`}: sakelar berada di sisi ${m[4]} kV dan perlu Um ${m[3]} kV. Periksa kembali.`,
+      };
+    },
+  ],
+  [
+    /^Withstand across the tap winding not stated(?:; selector grade (\S+) selected automatically| and not checked)\. Ask the transformer maker for its LI and AC\.$/,
     (m) => ({
-      vi: `Cách điện với đất đã nhập (Um ${m[1]} kV) thấp hơn cấp điện áp hệ thống (Um ${m[2]} kV) tại vị trí này; vui lòng kiểm tra quy cách đặt hàng.`,
-      es: `El aislamiento a tierra indicado (Um ${m[1]} kV) es inferior a la clase del sistema (Um ${m[2]} kV) en esta posición; verifique la especificación de pedido.`,
-      tr: `Belirtilen toprağa yalıtım (Um ${m[1]} kV) bu noktadaki sistem sınıfının (Um ${m[2]} kV) altındadır; sipariş şartnamesini kontrol edin.`,
-      id: `Isolasi ke tanah yang diisi (Um ${m[1]} kV) di bawah kelas sistem (Um ${m[2]} kV) pada posisi ini; periksa spesifikasi pesanan.`,
+      vi: `Chưa nhập mức chịu điện áp hai đầu cuộn điều chỉnh, ${m[1] ? `đã tự động chọn cấp ${m[1]}` : "chưa kiểm tra"}. Hãy hỏi nhà chế tạo máy biến áp trị số LI và AC.`,
+      es: `Aislamiento entre extremos del devanado de regulación no indicado${m[1] ? `; clase ${m[1]} seleccionada automáticamente` : " ni comprobado"}. Pida al fabricante del transformador los valores LI y AC.`,
+      tr: `Ayar sargısının uçları arası dayanım girilmedi${m[1] ? `; ${m[1]} sınıfı otomatik seçildi` : ", kontrol edilmedi"}. LI ve AC değerlerini trafo üreticisinden isteyin.`,
+      id: `Ketahanan antar-ujung belitan pengatur tidak diisi${m[1] ? `; kelas ${m[1]} dipilih otomatis` : " dan tidak diperiksa"}. Minta nilai LI dan AC dari pabrik trafo.`,
+    }),
+  ],
+  [
+    /^Impedance not stated: the short-circuit current was not checked\.$/,
+    () => ({
+      vi: "Chưa nhập tổng trở ngắn mạch, dòng ngắn mạch chưa được kiểm tra.",
+      es: "Impedancia no indicada: no se comprobó la corriente de cortocircuito.",
+      tr: "Kısa devre empedansı girilmedi; kısa devre akımı kontrol edilmedi.",
+      id: "Impedansi tidak diisi; arus hubung singkat tidak diperiksa.",
     }),
   ],
 

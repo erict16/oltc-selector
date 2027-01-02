@@ -3,9 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { FormPanel } from "../components/selector/FormPanel";
 import type { FormActions } from "../components/selector/useFormActions";
+import { distanceName } from "../components/selector/insulationText";
 import { selectionFor } from "../components/selector/useSelection";
 import { editStepPct, INITIAL_FORM, pickKind, pickOctc, pickPm, pickRegulation, pickSingleUnit, type FormState } from "./formState";
 import { LANG_OPTIONS, t, type Lang } from "./i18n";
+import { distances } from "./insulationReview";
 
 /** The form as the page draws it: each card's rows, top to bottom. A row that is there but closed has its name in brackets. */
 function cards(form: FormState, lang: Lang = "zh"): Record<string, string[]> {
@@ -78,12 +80,12 @@ describe("names (2027-01-01)", () => {
       expect(t(id, "customPosPlaceholder"), "gone").toBe("customPosPlaceholder");
     }
   });
-  it("the two withstands of the tap winding say where, apart from those to earth", () => {
-    expect([t("zh", "specAcrossLi"), t("zh", "specAcrossPf")]).toEqual(["调压绕组首末端冲击", "调压绕组首末端工频"]);
-    expect([t("en", "specAcrossLi"), t("en", "specAcrossPf")]).toEqual(["Across-winding LI", "Across-winding AC"]);
+  it("each distance has one name of its own, a1 that of the contacts it is between (2027-01-02)", () => {
+    expect([distanceName("zh", "a"), distanceName("zh", "a1"), distanceName("zh", "earth")]).toEqual(["调压绕组首末端", "选择器触头之间", "对地"]);
     for (const { id } of LANG_OPTIONS) {
-      const names = ["specAcrossLi", "specAcrossPf", "specEarthLi", "specEarthPf"].map((k) => t(id, k));
-      expect(new Set(names).size).toBe(4);
+      const names = distances.map((d) => distanceName(id, d.id));
+      expect(new Set(names).size, id).toBe(distances.length);
+      expect(names.join(), id).not.toMatch(/(^|,)[abc]\d? /);
     }
   });
 });

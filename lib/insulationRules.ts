@@ -127,6 +127,11 @@ export function candidateGrade(input: SelectInput, s: SeriesDef, att: { um: numb
     coversAcrossTap(umDefault, input.acrossTapBilKv ?? 0, input.acrossTapPfKv ?? 0, s.id, moreNeed)
       ? SIZE_ORDER[SIZE_ORDER.indexOf(umDefault) + 1]
       : undefined;
+  // An autotransformer's switch stated at 72.5 on a 110 kV side is flagged, and
+  // must not bring grade B with it: the impulse across that tap winding, 275 kV
+  // in the selecting manual's second example, is over B's 265.
+  const systemBump = !octc && s.usesSelectorSize && !completeA && input.transformerKind === "auto" && umDefault === "B" && (input.systemUmKv ?? 0) > 72.5 + 0.1
+    ? "C" as const : undefined;
   const gradePick =
     !octc && s.usesSelectorSize
       ? resolveSelectorSize(
@@ -138,7 +143,7 @@ export function candidateGrade(input: SelectInput, s: SeriesDef, att: { um: numb
           // The stated a may lower the grade where no phase-to-phase gap
           // matters (2026-11-04 GRADE-2). Stated b / c1 / c2 only raise it.
           att.phases === "I" || (att.phases === "III" && input.connection === "Y"),
-          classBump ?? trBump,
+          classBump ?? trBump ?? systemBump,
           moreNeed,
         )
       : null;
@@ -184,7 +189,7 @@ export function gradeCautions(input: SelectInput, um: number,
     cautionsEn.push(
       `Selector grade ${selectorSize} selected from the specified across-tap withstand (${en} kV; 330 kV class alone gives ${classBump}).`,
     );
-    cautionsZh.push(`选择器按给定的调压绕组间耐压定为 ${selectorSize} 级，330 kV 级已上调为 ${classBump} 级。`);
+    cautionsZh.push(`选择器按给定的调压绕组首末端耐压定为 ${selectorSize} 级，330 kV 级已上调为 ${classBump} 级。`);
   }
   const trRaise = gradeAuto && trBump != null && selectorSize === trBump;
   if (trRaise) {
@@ -201,7 +206,7 @@ export function gradeCautions(input: SelectInput, um: number,
       `Selector grade ${selectorSize} selected from the specified across-tap insulation, below the standard grade ${gradePick.loweredFrom} for Um ${um} kV.`,
     );
     cautionsZh.push(
-      `选择器按调压绕组间绝缘取 ${selectorSize} 级，低于开关设备电压 ${um} kV 默认的 ${gradePick.loweredFrom} 级。`,
+      `选择器按调压绕组首末端绝缘取 ${selectorSize} 级，低于开关设备电压 ${um} kV 默认的 ${gradePick.loweredFrom} 级。`,
     );
   }
   // #109: a grade picked by hand below the Um default is kept, but said.

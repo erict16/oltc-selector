@@ -3,7 +3,7 @@
 import { checkFormSanity, reviewFormModel } from "@/lib/formReview";
 import { nearbyTypes, type Nearby } from "@/lib/nearby";
 import { autoFilledNotes, dutyReminder, replacedNotes } from "./autoFilled";
-import { earthPrompt, insulationText } from "./insulationText";
+import { distanceName, earthPrompt, insulationText, shortfalls } from "./insulationText";
 import { emptyNames } from "@/lib/waitRows";
 import { useMemo } from "react";
 import { formatUmKv } from "@/lib/deriveUm";
@@ -86,6 +86,10 @@ export interface Selection {
   earthPrompt?: string;
   /** The badges: what is open, one thing each, a missing value by the name of its field. */
   checkPrompts: string[];
+  /** They name ratings of the switch that are too low. */
+  failed: boolean;
+  /** The class the switch's place asks for, where the switch on the card is below it. */
+  systemUm?: number;
   /** Through-current the capacity gives; null in current entry. */
   derivedA: number | null;
   /** Step voltage the tap % and rated kV give; null when they cannot. */
@@ -105,6 +109,9 @@ export interface Selection {
   /** What a screen reader hears once typing settles. */
   liveText: string;
 }
+
+/** The line of `deriveDuty` on a class under the system's. */
+const TOO_LOW = /^The (?:stated earth withstand|chosen Um)/;
 
 /**
  * The engine is synchronous and cheap, so the answer follows the form on
@@ -205,14 +212,16 @@ export function selectionFor(
   // Stated, and not checked: a network level, or a current the brochure gives no figure for.
   const shortOpen = (r: ModelResult) => shortShare(r) === null || (!sized?.shortKa && sanityWarnings.some((w) => w.code === "short_network_level" || w.code === "impedance_unused"));
   const open = unresolved.length || review?.ratingUnverified || review?.regulationUnverified || (primary && shortOpen(primary))
-    ? [...new Set([...(review?.regulationUnverified ? [t(lang, "regulation")] : []), ...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...(primary && shortOpen(primary) ? [t(lang, "kpiShort")] : []), ...unresolved.map(r => r.id)])].join("/") + " " + tx.unverified
+    ? [...new Set([...(review?.regulationUnverified ? [t(lang, "regulation")] : []), ...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...(primary && shortOpen(primary) ? [t(lang, "kpiShort")] : []), ...unresolved.map(r => distanceName(lang, r.id))])].join(lang === "zh" ? "、" : " / ") + " " + tx.unverified
     : undefined;
   // What is missing is named by its field, each on its own (2027-01-01 Eric), in the order of the form.
   const missing = [...(noOverload ? [t(lang, "needOverload")] : []), ...(noStep ? [t(lang, "needUst")] : [])];
   const checkPrompts = impossible.length || linkNote ? [t(lang, "checkData")]
-    : review?.status === "outside" ? [tx.fail]
+    : review?.status === "outside" ? shortfalls(lang, review.checks)
     : missing.length ? missing : open ? [open] : [];
-  const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => r.id))];
+  const failed = review?.status === "outside" && !impossible.length && !linkNote;
+  const systemUm = review?.checks.find((c) => c.key === "systemUm" && !c.pass)?.required;
+  const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => distanceName(lang, r.id)))];
   const loose = !!primary && !checkPrompts.length && !prompt && hasMargin(primary);
   // An earth class still to confirm holds for every type alike and the card says so: the row keeps its margin.
   const roomy = new Set(alts.filter(r => {
@@ -241,10 +250,12 @@ export function selectionFor(
     primary
       ? [
           ...(linkNote ? [linkNote] : []),
+          // What the red badge stands for comes before what is only to be confirmed.
+          ...(systemUm && duty.ok ? ((c) => notesFor(lang, c.zh.filter((_, i) => TOO_LOW.test(c.en[i]!)), c.en.filter((x) => TOO_LOW.test(x))))(dutyCautions(duty, primary.umKv)) : []),
           ...dataNotes(sanityWarnings),
           // Behind a missing overload it has no badge: named here.
           ...(special && open && !checkPrompts.includes(open) ? [open] : []),
-          ...(ignored.length ? [ignored.join(" / ") + " · " + tx.excluded] : []),
+          ...(ignored.length ? [lang === "zh" ? `${ignored.join("、")}耐压：${tx.excluded}` : `${ignored.join(" / ")} · ${tx.excluded}`] : []),
           ...replacedNotes(lang, form, primary, ungraded),
           ...autoFilledNotes(lang, form, primary, rows, duty),
           ...(overload ? [overload] : []),
@@ -312,6 +323,8 @@ export function selectionFor(
     review,
     earthPrompt: prompt,
     checkPrompts,
+    failed,
+    systemUm,
     duty,
     derivedA,
     ustV,
