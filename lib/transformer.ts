@@ -410,6 +410,9 @@ export function withTypedOverload(d: DutyBasis, t: TypedOverload): DutyBasis {
   };
 }
 
+/** An autotransformer whose tap winding regulates this voltage may take a compound type (200 kV across the winding). */
+export const holdsCompound = (regulatedKv: number): boolean => catalogueUmFromRatedKv(regulatedKv) <= 72.5 + 0.01;
+
 export function deriveDuty(spec: TransformerSpec): DutyBasis {
   const cautionsZh: string[] = [];
   let autoStepEstimate = false;
@@ -960,7 +963,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     // stated earth withstand let it back in on 220/110 kV (2027-01-02). At ±10 %
     // five times the range of 550 kV is 275 kV, over the 200 kV of a compound
     // type; of the 325 to 350 kV of the 72.5 class it is 175, which it holds.
-    combinedOnly: (auto && (umKv > 40.5 + 0.01 || !(catalogueUmFromRatedKv(spec.tapPoint === "auto_mv_line" ? spec.mvKv : spec.hvKv) <= 72.5 + 0.01))) || highWinding,
+    combinedOnly: (auto && (umKv > 40.5 + 0.01 || !holdsCompound(spec.tapPoint === "auto_mv_line" ? spec.mvKv : spec.hvKv))) || highWinding,
     autoStepEstimate,
     cautionsZh,
     cautionsEn,

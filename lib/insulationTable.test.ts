@@ -4,11 +4,13 @@ import { describe, expect, it } from "vitest";
 import { InsulationTable } from "@/components/selector/InsulationTable";
 import { shortfalls } from "@/components/selector/insulationText";
 import { selectionFor } from "@/components/selector/useSelection";
-import { runCli } from "./cli";
+import { parseCliArgs, runCli } from "./cli";
+import { formFromArgs } from "./cliToForm";
 import { patchInput, pickTap, setField } from "./formEdits";
 import { INITIAL_FORM, pickApplication, pickKind, pickOctc, type FormState } from "./formState";
 import { LANG_OPTIONS, type Lang } from "./i18n";
 import { localizeNote } from "./noteI18n";
+import { reviewSelection } from "./reviewSelection";
 
 const on = (f: FormState, v: Record<string, number>) => Object.entries(v).reduce((x, [k, n]) => patchInput(x, k as "bilKv", n), f);
 const T = INITIAL_FORM;
@@ -88,6 +90,33 @@ describe("compound types on an autotransformer go by its voltage, not by the sta
   it("two windings are not touched by either rule", () => {
     expect(cli("--mva 50 --kv 110 --tap line --pm 8 --step-pct 1.25 --earth-um 72.5").model).toMatch(/^CV2III-350D\/72\.5/);
     expect(cli("--mva 50 --kv 220 --tap line --pm 8 --step-pct 1.25 --earth-um 72.5").model).toMatch(/72\.5B/);
+  });
+});
+
+describe("a typed current with one voltage, or none (--iu)", () => {
+  const C = "--iu 150 --ust 900 --kind auto --pm 8";
+  /** The plugin's type, and the one its link gives on the page. */
+  const both = (line: string) => {
+    const argv = line.split(" ");
+    return [cli(line).model, selectionFor(formFromArgs(parseCliArgs(argv), argv), "en").primary!.model];
+  };
+  it("the regulated voltage alone keeps a compound type out, in picking and in checking", () => {
+    for (const um of ["--um 40.5", "--earth-um 40.5", "--um 72.5", "--earth-um 72.5"]) for (const v of ["--tap junction --hv 220", "--tap junction --mv 110", "--tap mv-line --mv 110"]) {
+      const [plugin, page] = both(`${C} ${v} ${um}`);
+      expect(plugin, `${v} ${um}`).toMatch(/^3xCM2I-500\/72\.5C/);
+      expect(page, `${v} ${um}`).toBe(plugin);
+    }
+    for (const v of ["--tap junction --hv 220", "--tap mv-line --mv 110"]) {
+      const r = reviewSelection(`${C} ${v} --um 40.5`.split(" "), "CV2III-350D/40.5-10193W", true, "existing") as { review?: { status: string } };
+      expect(r.review?.status, v).toBe("outside");
+    }
+  });
+  it("a low voltage, or the class alone, keeps it, and the link gives the same type", () => {
+    for (const um of ["--um 40.5", "--earth-um 40.5"]) for (const v of ["--tap junction", "--tap junction --hv 35", "--tap junction --hv 66", "--tap junction --mv 35", "--tap mv-line --mv 35", "--tap mv-line --hv 220"]) {
+      const [plugin, page] = both(`${C} ${v} ${um}`);
+      expect(plugin, `${v} ${um}`).toMatch(/^CV2III-350D\/40\.5/);
+      expect(page, `${v} ${um}`).toBe(plugin);
+    }
   });
 });
 

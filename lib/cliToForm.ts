@@ -95,16 +95,20 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     f = setCurrentEntry(f, "current");
     // Typed, also where it is the very figure the untouched capacity gives (145.8 A).
     f = { ...patchInput(f, "throughCurrentA", args.iu), ampsFromMva: undefined };
-    const kv =
-      args.kv ??
-      (args.um != null ? (RATED_FOR_UM[args.um] ?? Math.max(1, Math.round(args.um / 1.15))) : undefined);
+    const um = args.um ?? args.earthUm;
+    const kv = args.kv ?? (um != null ? (RATED_FOR_UM[um] ?? Math.max(1, Math.round(um / 1.15))) : undefined);
     if (kv != null) f = setVoltageKv(setVoltageEntry(f, "winding"), kv);
     if (args.um != null && own("--um") && given("um")) f = setField(f, "earthUm", args.um);
     if (args.kind === "auto") {
       // No voltages given: the page's own 220/110 would contradict a class under 126,
       // flag it and rule the compound types out. The class's usual voltage at the same 2:1.
-      if (kv != null && args.hv == null && args.mv == null && args.um != null && args.um < 126) {
+      if (kv != null && args.hv == null && args.mv == null && um != null && um < 126) {
         f = setField(setField(f, "hvKv", kv), "mvKv", kv / 2);
+      }
+      // One of the two given: the other at 2:1 too, or the MV of the stated class where the taps sit there.
+      if (args.hv == null && args.mv != null) f = setField(f, "hvKv", args.mv * 2);
+      if (args.mv == null && args.hv != null) {
+        f = setField(f, "mvKv", kv != null && kv < args.hv && cliTapPoint(args) === "auto_mv_line" ? kv : args.hv / 2);
       }
       if (given("tap")) f = pickTap(f, cliTapPoint(args));
     } else {
