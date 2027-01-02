@@ -80,15 +80,15 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "修正数字和单位的识别；无载开关新增调压绕组耐压核对",
       groups: [
         { kind: "imp", items: [
-          "不合理的数据会提示核对：额定电压、每级调压、安全系数或电流明显不对时，会写明要核对哪一项，也不再显示裕度充足。",
-          "选不出时说明原因：结构、相数或安装方式不合适时，会直接写明是哪一项。",
-          "自耦变先确认开关位置：没有写明开关装在哪里时，AI 选型插件会说明这次按哪个位置选，并提醒你先核对。",
+          "不合理的数据：额定电压、每级调压、安全系数或电流明显不对时，会写明要核对哪一项，也不再显示裕度充足。",
+          "选不出的原因：结构、相数或安装方式不合适时，会直接写明是哪一项。",
+          "自耦变开关位置：订货数据没有写明开关装在哪里时，AI 选型插件会说明这次按哪个位置选，并提醒你先核对。",
         ] },
         { kind: "fix", items: [
-          "数字和单位按原意读取：中文句号当小数点、全角数字都能读对，粘贴 63000 kVA 会换算成 63 MVA；AI 选型插件也认得兆伏安和万千伏安。",
-          "单相变压器组按总容量算：告诉 AI 选型插件「单相变压器组 120 MVA」，会按三台合计、每台 40 MVA 来选，并提醒你核对。",
-          "无载开关核对首末端耐压：没填工频耐压时，按调压范围运行电压的 2 倍来选，500 kV 级可能要用更大的笼径；都不够时，会请你填写要求值。",
-          "750 kV 无载可选：±2 × 2.5% 这类级电压较高的工况，现在能给出型号。",
+          "数字和单位：中文句号当小数点、全角数字都能读对，粘贴 63,000 kVA 会换算成 63 MVA；AI 选型插件也认得兆伏安和万千伏安。",
+          "单相变压器组：告诉 AI 选型插件「单相变压器组 120 MVA」，会按三台合计、每台 40 MVA 来选，并提醒你核对。",
+          "无载开关首末端耐压：没填工频耐压时，按调压绕组两端运行电压的 2 倍来选，220 kV 及以上可能要用更大的规格；都不够时，会请你填写要求值。",
+          "750 kV 无载开关：±2 × 2.5% 这类级电压较高的工况，现在能给出型号。",
         ] },
       ],
     },
@@ -772,14 +772,14 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Numbers and units read as written; off-circuit types checked across the tap winding",
       groups: [
         { kind: "imp", items: [
-          "Implausible data named — when the rated voltage, step, safety factor or current is clearly wrong, you are told which one to check, and no ample margin is shown.",
-          "The reason when nothing fits — construction, phases or mounting is named.",
+          "Implausible data — when the rated voltage, step, safety factor or current is clearly wrong, you are told which one to check, and no ample margin is shown.",
+          "Reason when nothing fits — construction, phases or mounting is named.",
           "Autotransformer switch position — if the data do not say where the switch sits, the AI plugin states the position it used and asks you to check it first.",
         ] },
         { kind: "fix", items: [
-          "Numbers and units as written — a Chinese full stop counts as the decimal point, and 63000 kVA pasted becomes 63 MVA. The AI plugin also reads Chinese units.",
-          "Single-phase banks by total rating — tell the AI plugin a single-phase bank of 120 MVA and it sizes three units of 40 MVA, then asks you to check.",
-          "Off-circuit withstand checked — with no AC figure across the tap winding, twice its service voltage is used; 500 kV units may need a larger cage, or your figure.",
+          "Numbers and units — a Chinese full stop counts as the decimal point, and 63,000 kVA pasted becomes 63 MVA. The AI plugin also reads Chinese units.",
+          "Single-phase banks — tell the AI plugin a single-phase bank of 120 MVA and it sizes three units of 40 MVA, then asks you to check.",
+          "Off-circuit withstand — with no AC figure across the tap winding, twice its service voltage is used; from 220 kV up a larger size or your figure may be needed.",
           "Off-circuit types at 750 kV — ±2 × 2.5 % and similar large steps now work.",
         ] },
       ],
@@ -1468,14 +1468,14 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Đọc đúng số và đơn vị; kiểm tra cách điện cuộn điều chỉnh cho bộ chuyển nấc không điện",
       groups: [
         { kind: "imp", items: [
-          "Chỉ rõ dữ liệu không hợp lý — khi điện áp định mức, mỗi nấc, hệ số an toàn hoặc dòng điện sai rõ rệt, trang nêu mục cần kiểm tra và không báo dư nhiều.",
-          "Nêu lý do khi không chọn được — do kết cấu, số pha hoặc kiểu lắp đặt.",
+          "Dữ liệu không hợp lý — khi điện áp định mức, mỗi nấc, hệ số an toàn hoặc dòng điện sai rõ rệt, trang nêu mục cần kiểm tra và không báo dư nhiều.",
+          "Lý do không chọn được — do kết cấu, số pha hoặc kiểu lắp đặt.",
           "Vị trí bộ chuyển nấc ở máy tự ngẫu — nếu chưa nêu vị trí lắp, plugin AI cho biết đã tính theo vị trí nào và nhắc bạn kiểm tra trước.",
         ] },
         { kind: "fix", items: [
-          "Đọc đúng số và đơn vị — dấu chấm câu tiếng Trung được hiểu là dấu thập phân, dán 63000 kVA sẽ thành 63 MVA; plugin AI cũng đọc được đơn vị tiếng Trung.",
-          "Tổ máy một pha theo tổng công suất — báo plugin AI tổ máy một pha 120 MVA, nó chọn theo ba máy, mỗi máy 40 MVA, và nhắc bạn kiểm tra.",
-          "Kiểm tra cách điện không điện — khi chưa có trị số AC trên cuộn điều chỉnh, lấy gấp đôi điện áp vận hành; máy 500 kV có thể cần lồng lớn hơn hoặc trị số của bạn.",
+          "Số và đơn vị — dấu chấm câu tiếng Trung được hiểu là dấu thập phân, dán 63.000 kVA sẽ thành 63 MVA; plugin AI cũng đọc được đơn vị tiếng Trung.",
+          "Tổ máy một pha — báo plugin AI tổ máy một pha 120 MVA, nó chọn theo ba máy, mỗi máy 40 MVA, và nhắc bạn kiểm tra.",
+          "Cách điện không điện — khi chưa có trị số AC trên cuộn điều chỉnh, lấy gấp đôi điện áp vận hành; từ 220 kV có thể cần cỡ lớn hơn hoặc trị số của bạn.",
           "Không điện ở 750 kV — nay chọn được cả khi điện áp cấp lớn, như ±2 × 2,5 %.",
         ] },
       ],
@@ -2162,14 +2162,14 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Números y unidades leídos como se escriben; los tipos sin tensión se verifican entre extremos",
       groups: [
         { kind: "imp", items: [
-          "Datos inverosímiles señalados — si la tensión nominal, el escalón, el factor o la corriente son claramente erróneos, se indica cuál revisar y no se da margen amplio.",
-          "El motivo si nada sirve — se nombra la construcción, las fases o el montaje.",
+          "Datos inverosímiles — si la tensión nominal, el escalón, el factor o la corriente son claramente erróneos, se indica cuál revisar y no se da margen amplio.",
+          "Motivo si nada sirve — se nombra la construcción, las fases o el montaje.",
           "Posición en autotransformadores — si no se dice dónde va el cambiador, el complemento de IA indica la posición usada y le pide comprobarla primero.",
         ] },
         { kind: "fix", items: [
-          "Números y unidades — el punto chino vale como decimal y 63000 kVA pegado pasa a 63 MVA; el complemento de IA también lee las unidades en chino.",
-          "Bancos monofásicos por potencia total — indique al complemento de IA un banco monofásico de 120 MVA: calcula tres unidades de 40 MVA y le pide comprobarlo.",
-          "Aislamiento sin tensión verificado — sin el valor AC del devanado de regulación se usa el doble de su tensión de servicio; a 500 kV puede exigir una jaula mayor.",
+          "Números y unidades — el punto chino vale como decimal y 63.000 kVA pegado pasa a 63 MVA; el complemento de IA también lee las unidades en chino.",
+          "Bancos monofásicos — indique al complemento de IA un banco monofásico de 120 MVA: calcula tres unidades de 40 MVA y le pide comprobarlo.",
+          "Aislamiento sin tensión — sin el valor AC del devanado de regulación se usa el doble de su tensión de servicio; desde 220 kV puede exigir un tamaño mayor.",
           "Sin tensión a 750 kV — ya hay tipo con escalones grandes, como ±2 × 2,5 %.",
         ] },
       ],
@@ -2858,14 +2858,14 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Sayılar ve birimler yazıldığı gibi okunur; yüksüz tiplerde ayar sargısı yalıtımı denetlenir",
       groups: [
         { kind: "imp", items: [
-          "Makul olmayan veri belirtilir — anma gerilimi, kademe, emniyet katsayısı veya akım açıkça yanlışsa hangisine bakılacağı yazılır ve bol pay gösterilmez.",
-          "Tip bulunamazsa nedeni yazılır — yapı, faz sayısı ya da montaj belirtilir.",
+          "Makul olmayan veri — anma gerilimi, kademe, emniyet katsayısı veya akım açıkça yanlışsa hangisine bakılacağı yazılır ve bol pay gösterilmez.",
+          "Tip bulunamama nedeni — yapı, faz sayısı ya da montaj belirtilir.",
           "Ototrafoda değiştirici yeri — yeri verilmemişse AI eklentisi hangi konuma göre seçtiğini söyler ve önce bunu doğrulamanızı ister.",
         ] },
         { kind: "fix", items: [
-          "Sayılar ve birimler — Çince nokta ondalık ayırıcı sayılır, yapıştırılan 63000 kVA 63 MVA olur; AI eklentisi Çince birimleri de okur.",
+          "Sayılar ve birimler — Çince nokta ondalık ayırıcı sayılır, yapıştırılan 63.000 kVA 63 MVA olur; AI eklentisi Çince birimleri de okur.",
           "Tek fazlı grupta toplam güç — AI eklentisine 120 MVA tek fazlı grup dediğinizde her biri 40 MVA üç üniteye göre seçer ve doğrulamanızı ister.",
-          "Yüksüz tipte yalıtım denetimi — ayar sargısı için AC değeri yoksa işletme geriliminin iki katı alınır; 500 kV’ta daha büyük kafes ya da sizin değeriniz gerekebilir.",
+          "Yüksüz tipte yalıtım denetimi — ayar sargısı için AC değeri yoksa işletme geriliminin iki katı alınır; 220 kV ve üstünde daha büyük boyut ya da sizin değeriniz gerekebilir.",
           "750 kV’ta yüksüz tipler — ±2 × % 2,5 gibi büyük kademelerde de tip verilir.",
         ] },
       ],
@@ -3552,14 +3552,14 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Angka dan satuan dibaca sesuai tulisan; tipe tanpa beban diperiksa pada belitan pengatur",
       groups: [
         { kind: "imp", items: [
-          "Data tak wajar ditunjukkan — bila tegangan pengenal, langkah, faktor keamanan atau arus jelas keliru, disebutkan mana yang perlu dicek, tanpa tanda margin longgar.",
-          "Alasan bila tidak ada tipe — konstruksi, jumlah fase atau pemasangan disebut.",
+          "Data tak wajar — bila tegangan pengenal, langkah, faktor keamanan atau arus jelas keliru, disebutkan mana yang perlu dicek, tanpa tanda margin longgar.",
+          "Alasan tanpa tipe — konstruksi, jumlah fase atau pemasangan disebut.",
           "Posisi sakelar autotransformator — bila letaknya tidak disebut, plugin AI menyatakan posisi yang dipakai dan meminta Anda memeriksanya dahulu.",
         ] },
         { kind: "fix", items: [
-          "Angka dan satuan sesuai tulisan — titik Tionghoa dibaca sebagai desimal dan 63000 kVA yang ditempel menjadi 63 MVA; plugin AI juga membaca satuan Tionghoa.",
-          "Bank satu fase menurut daya total — sebut bank satu fase 120 MVA kepada plugin AI: dihitung tiga unit masing-masing 40 MVA, lalu Anda diminta memeriksa.",
-          "Isolasi tanpa beban diperiksa — tanpa nilai AC pada belitan pengatur, dipakai dua kali tegangan operasinya; unit 500 kV mungkin perlu sangkar lebih besar.",
+          "Angka dan satuan — titik Tionghoa dibaca sebagai desimal dan 63.000 kVA yang ditempel menjadi 63 MVA; plugin AI juga membaca satuan Tionghoa.",
+          "Bank satu fase — sebut bank satu fase 120 MVA kepada plugin AI: dihitung tiga unit masing-masing 40 MVA, lalu Anda diminta memeriksa.",
+          "Isolasi tanpa beban — tanpa nilai AC pada belitan pengatur, dipakai dua kali tegangan operasinya; mulai 220 kV mungkin perlu ukuran lebih besar.",
           "Tanpa beban di 750 kV — kini ada tipe untuk step besar seperti ±2 × 2,5 %.",
         ] },
       ],
