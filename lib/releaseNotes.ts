@@ -77,20 +77,20 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "变压器用途可选电炉变和整流变；过载电流和短路电流分开算；调压方式移到级数前面",
+      title: "电炉变和整流变可以单独选；耐压哪一项不够直接写明；自耦变选型修正",
       groups: [
         { kind: "new", items: [
-          "变压器用途：选电炉变或整流变时，填过载倍数就会算出选型电流，不用再填最大电流；短路阻抗也在这时填，厂家核对和滤油机建议见注意事项。",
+          "变压器用途：可以选电炉变或整流变，填过载倍数就能算出选型电流，不用再填最大电流；短路阻抗照铭牌填，没填会提醒。",
         ] },
         { kind: "imp", items: [
-          "调压方式：和无载的接线方式一样，现在排在级数前面，中间位跟在级数后面，先看到怎么调压，再填对应的级数。",
-          "参数名称：结果里调压绕组的耐压写明是首末端之间，不会和对地耐压混淆；正负级数不同时选「自定义级数」，原来叫「自定义位置」。",
+          "耐压核对：对地和调压绕组首末端的耐压，现在和开关能承受的数值放在一起对比；不够时直接写明是哪一项，比如「开关电压等级不够」。",
+          "调压方式：现在排在级数前面，和无载的接线方式一样；先选怎么调压，再填级数，中间位跟在级数后面。",
         ] },
         { kind: "fix", items: [
-          "原来的选择：试过别的调压方式、无载、自耦变或单相，再换回来，没改过的 ±N 级数、中间位、开关位置和开关相数都会保留。",
-          "短路核对：电炉变过载，或最负分接降容量运行时，短路都按计算的最负分接电流核对，不会因为过载倍数选出过大的开关。",
-          "最大电流：按额定电流选型时，选型电流不低于订货表的最大电流，也会计入电炉变和整流变的过载倍数，开关不会选小。",
-          "每级调压：清空后会提醒补上，有载填了级电压就按它推算调压范围；以前这时按额定电流算，±8×1.25% 时选型电流会少一成。",
+          "自耦变选型：对地耐压填低时，不会再选出调压绕组首末端耐压不够的 VCV；首末端耐压没填，会提醒向变压器厂要数据。",
+          "原来的选择：试过别的调压方式、无载、自耦变或单相，再换回来，之前填的级数、中间位和开关位置都还在，不用重新填。",
+          "短路核对：电炉变的短路电流按最负分接电流算，不再把过载倍数乘进去，开关不会因此选得过大，和铭牌阻抗对得上。",
+          "选型电流：订货表的最大电流和过载倍数都会算进去；每级调压没填时会提醒补上，不再按额定电流算，开关不会选小。",
         ] },
       ],
     },
@@ -771,20 +771,20 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "Furnace and rectifier as transformer applications; overload and short circuit worked out separately; regulation placed before the steps",
+      title: "Furnace and rectifier transformers as their own choice; the withstand that falls short is named; autotransformer selection corrected",
       groups: [
         { kind: "new", items: [
-          "Transformer application — furnace and rectifier take one overload factor, no maximum current beside it; cautions cover factory checks and oil filters.",
+          "Transformer application — pick furnace or rectifier and enter the overload factor; no maximum current is needed. A missing impedance is pointed out.",
         ] },
         { kind: "imp", items: [
-          "Regulation — now stands before the steps, as the wiring does off circuit, and the mid position after them, so the way of regulating comes first.",
-          "Parameter names — the withstand across the tap winding says so, apart from the one to earth; uneven plus and minus steps are now “Custom steps”.",
+          "Withstand check — what you ask for to earth and across the tap winding now stands beside what the switch holds, and the one that is too low is named.",
+          "Regulation — now comes before the steps, as the wiring does off circuit: first how the voltage is regulated, then the steps, then the mid position.",
         ] },
         { kind: "fix", items: [
-          "Earlier choices — after a look at another regulation, off-circuit, auto or single-phase, the ±N, mid position, tap position and phases are kept.",
-          "Short-circuit check — with a furnace overload or reduced load at the lowest tap, the fault uses the calculated lowest-tap current, not the overload.",
-          "Maximum current — sizing on the rated current also covers the order’s largest current and the overload of a furnace or rectifier.",
-          "Step size — left empty it is asked for, or worked out from the step voltage on load; it used to fall back on the rated current, a tenth low at ±8×1.25%.",
+          "Autotransformers — a low earth withstand no longer leads to a CV2 that is too weak across the tap winding; a missing figure there is asked for.",
+          "Earlier choices — after a look at another regulation, off-circuit, auto or single-phase, your steps, mid position and tap position are still there.",
+          "Short-circuit check — a furnace’s fault current is worked out from the lowest-tap current without the overload, so the switch is not oversized.",
+          "Selection current — the order’s largest current and the overload both count; an empty step size is asked for, so the switch is not undersized.",
         ] },
       ],
     },
@@ -1469,20 +1469,20 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "Ứng dụng máy biến áp có thêm lò điện và chỉnh lưu; quá tải và ngắn mạch tính riêng; kiểu điều áp đặt trước số nấc",
+      title: "Chọn riêng máy biến áp lò điện và chỉnh lưu; nêu rõ mức cách điện nào không đủ; sửa phần chọn cho máy tự ngẫu",
       groups: [
         { kind: "new", items: [
-          "Ứng dụng máy biến áp — lò điện và chỉnh lưu chỉ cần một hệ số quá tải, không cần nhập dòng lớn nhất; lưu ý nêu việc nhà máy kiểm tra và bộ lọc dầu.",
+          "Ứng dụng máy biến áp — chọn lò điện hoặc chỉnh lưu rồi nhập hệ số quá tải, không cần dòng lớn nhất; thiếu tổng trở ngắn mạch sẽ được nhắc.",
         ] },
         { kind: "imp", items: [
-          "Kiểu điều áp — nay đứng trước số nấc, như sơ đồ đấu của loại không điện, vị trí giữa ở sau, nên thấy cách điều áp trước khi nhập số nấc.",
-          "Tên thông số — độ bền cuộn điều chỉnh ghi rõ là giữa hai đầu, không nhầm với cách điện đất; nấc cộng và trừ khác nhau thì chọn “Số nấc tùy chỉnh”.",
+          "Kiểm tra cách điện — yêu cầu với đất và giữa hai đầu cuộn điều chỉnh nay đặt cạnh mức chịu của thiết bị; mục nào không đủ sẽ được nêu rõ.",
+          "Kiểu điều áp — nay đứng trước số nấc, như sơ đồ đấu của loại không điện: chọn cách điều áp trước, rồi số nấc, sau đó là vị trí giữa.",
         ] },
         { kind: "fix", items: [
-          "Lựa chọn trước đó — thử điều áp khác, không điện, tự ngẫu hay một pha rồi đổi lại, ±N, vị trí giữa, vị trí bộ điều áp và số pha vẫn được giữ.",
-          "Kiểm tra ngắn mạch — khi lò điện có dòng quá tải hoặc giảm tải ở nấc thấp nhất, ngắn mạch tính theo dòng nấc thấp nhất, không theo dòng quá tải.",
-          "Dòng lớn nhất — chọn theo dòng định mức nay cũng tính dòng lớn nhất của đơn hàng và dòng quá tải của lò điện hoặc chỉnh lưu.",
-          "Bước % — để trống sẽ được nhắc nhập, hoặc tính từ điện áp nấc khi có tải; trước đây lấy dòng định mức, thấp hơn một phần mười ở ±8×1,25%.",
+          "Máy tự ngẫu — nhập cách điện đất thấp không còn dẫn đến CV2 yếu ở hai đầu cuộn điều chỉnh; nếu chưa nhập mức này sẽ được nhắc hỏi nhà máy.",
+          "Lựa chọn trước đó — thử kiểu điều áp khác, không điện, tự ngẫu hay một pha rồi đổi lại, số nấc, vị trí giữa và vị trí bộ điều áp vẫn còn.",
+          "Kiểm tra ngắn mạch — dòng ngắn mạch của máy lò tính theo dòng nấc thấp nhất, không nhân hệ số quá tải, nên không chọn thiết bị quá lớn.",
+          "Dòng chọn — tính cả dòng lớn nhất của đơn hàng và hệ số quá tải; bước % để trống sẽ được nhắc nhập, nên không chọn thiết bị quá nhỏ.",
         ] },
       ],
     },
@@ -2165,20 +2165,20 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "Horno y rectificador como aplicación del transformador; sobrecarga y cortocircuito por separado; la regulación va antes de los escalones",
+      title: "Horno y rectificador se eligen aparte; se indica qué aislamiento no alcanza; corregida la selección de autotransformadores",
       groups: [
         { kind: "new", items: [
-          "Aplicación del transformador — horno y rectificador piden un solo factor de sobrecarga, sin corriente máxima; los avisos citan fábrica y filtro de aceite.",
+          "Aplicación del transformador — elija horno o rectificador e indique el factor de sobrecarga, sin corriente máxima; si falta la impedancia, se avisa.",
         ] },
         { kind: "imp", items: [
-          "Tipo de regulación — ahora va antes de los escalones, como el esquema sin tensión, y la posición media después: primero se ve cómo se regula.",
-          "Nombres de los datos — la tensión soportada del devanado indica «entre extremos», no a tierra; si + y − difieren, se elige «Escalones a medida».",
+          "Verificación del aislamiento — lo requerido a tierra y entre extremos del devanado se ve junto a lo que soporta el equipo; se nombra lo que no alcanza.",
+          "Tipo de regulación — ahora va antes de los escalones, como el esquema sin tensión: primero cómo se regula, luego los escalones y la posición media.",
         ] },
         { kind: "fix", items: [
-          "Selección anterior — tras probar otra regulación, sin tensión, auto o monofásico, se conservan el ±N, la posición media, el lugar y las fases.",
-          "Verificación de cortocircuito — con sobrecarga de horno o carga reducida en la toma más baja, se usa la corriente calculada de esa toma.",
-          "Corriente máxima — al elegir por la corriente nominal también cuentan el máximo del pedido y la sobrecarga de un horno o rectificador.",
-          "Paso — si queda vacío, se pide o, en carga, se calcula con la tensión de escalón; antes se usaba la corriente nominal, un 10 % menor con ±8×1,25 %.",
+          "Autotransformadores — un aislamiento a tierra bajo ya no lleva a un CV2 insuficiente entre extremos del devanado; si falta ese dato, se pide.",
+          "Selección anterior — tras probar otra regulación, sin tensión, auto o monofásico, se conservan los escalones, la posición media y el lugar.",
+          "Verificación de cortocircuito — en un horno se calcula con la corriente de la toma más baja, sin la sobrecarga, y el equipo no sale demasiado grande.",
+          "Corriente de selección — cuentan el máximo del pedido y la sobrecarga; si falta el paso, se pide, y el equipo no sale demasiado pequeño.",
         ] },
       ],
     },
@@ -2863,20 +2863,20 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "Trafo uygulamasında ocak ve redresör seçenekleri; aşırı yük ve kısa devre ayrı hesaplanıyor; regülasyon kademelerden önce geliyor",
+      title: "Ocak ve redresör trafoları ayrı seçilir; yetersiz kalan dayanım adıyla yazılır; ototrafo seçimi düzeltildi",
       groups: [
         { kind: "new", items: [
-          "Trafo uygulaması — ocak ve redresörde tek bir aşırı yük katsayısı girilir, ayrıca en büyük akım istenmez; fabrika denetimi ve yağ filtresi uyarılarda yazar.",
+          "Trafo uygulaması — ocak veya redresör seçip aşırı yük katsayısını girin, en büyük akım gerekmez; kısa devre empedansı eksikse hatırlatılır.",
         ] },
         { kind: "imp", items: [
-          "Regülasyon — artık yüksüz tiplerdeki bağlantı gibi kademelerden önce, orta konum ise sonra geliyor; önce nasıl ayar yapıldığı görülüyor.",
-          "Parametre adları — ayar sargısının dayanımı uçlar arası diye yazılır, toprağa değil; artı ve eksi kademeler farklıysa “Özel kademe sayısı” seçilir.",
+          "Yalıtım kontrolü — toprağa ve ayar sargısının uçları arasında istenen değer, şalterin dayanımıyla yan yana durur; yetersiz olan adıyla yazılır.",
+          "Regülasyon — artık yüksüz tiplerdeki bağlantı gibi kademelerden önce gelir: önce ayar biçimi, sonra kademeler, ardından orta konum.",
         ] },
         { kind: "fix", items: [
-          "Önceki seçimler — başka regülasyon, yüksüz, oto veya tek faz denenip geri dönülünce ±N, orta konum, kademe yeri ve anahtar faz sayısı korunur.",
-          "Kısa devre denetimi — ocak aşırı yükünde veya en düşük kademede azaltılmış yükte, hesaplanan en düşük kademe akımı kullanılır.",
-          "En büyük akım — anma akımıyla seçim artık siparişin en büyük akımını ve ocak ya da redresörün aşırı yük akımını da karşılar.",
-          "Adım — boş kalırsa istenir ya da yük altında kademe geriliminden hesaplanır; önceden anma akımı alınıyordu, ±8×%1,25 için onda bir düşüktü.",
+          "Ototrafolar — toprak dayanımı düşük girilince artık sargı uçları arasında zayıf kalan CV2 seçilmez; bu değer girilmemişse istenmesi hatırlatılır.",
+          "Önceki seçimler — başka regülasyon, yüksüz, oto veya tek faz denenip geri dönülünce kademeler, orta konum ve şalter yeri olduğu gibi kalır.",
+          "Kısa devre kontrolü — ocak trafosunda en düşük kademe akımıyla hesaplanır, aşırı yük çarpılmaz; böylece gereğinden büyük şalter seçilmez.",
+          "Seçim akımı — siparişin en büyük akımı ve aşırı yük birlikte hesaba katılır; kademe adımı boşsa istenir, böylece küçük şalter seçilmez.",
         ] },
       ],
     },
@@ -3559,20 +3559,20 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "Tungku dan penyearah sebagai aplikasi trafo; beban lebih dan hubung singkat dihitung terpisah; cara pengaturan berada sebelum langkah",
+      title: "Trafo tungku dan penyearah dipilih tersendiri; ketahanan yang kurang disebut namanya; pemilihan autotrafo diperbaiki",
       groups: [
         { kind: "new", items: [
-          "Aplikasi trafo — tungku dan penyearah cukup diisi satu faktor beban lebih, tanpa arus terbesar; catatan memuat cek pabrik dan filter minyak.",
+          "Aplikasi trafo — pilih tungku atau penyearah lalu isi faktor beban lebih, tanpa arus terbesar; bila impedansi belum diisi, akan diingatkan.",
         ] },
         { kind: "imp", items: [
-          "Cara pengaturan — kini berada sebelum langkah, seperti hubungan pada tipe tanpa beban, dan posisi tengah sesudahnya.",
-          "Nama parameter — ketahanan belitan pengatur ditulis antar ujung, bukan ke tanah; bila langkah plus dan minus berbeda, pilih “Langkah kustom”.",
+          "Pemeriksaan isolasi — syarat ke tanah dan antar ujung belitan pengatur kini berdampingan dengan kemampuan sakelar; yang kurang disebut namanya.",
+          "Cara pengaturan — kini berada sebelum langkah, seperti hubungan pada tipe tanpa beban: pilih cara mengatur dulu, lalu langkah dan posisi tengah.",
         ] },
         { kind: "fix", items: [
-          "Pilihan sebelumnya — setelah mencoba pengaturan lain, tanpa beban, auto, atau satu fase lalu kembali, ±N, posisi tengah, letak, dan fase tetap.",
-          "Pemeriksaan hubung singkat — saat tungku diberi beban lebih atau beban dikurangi di tap terendah, dipakai arus tap terendah hasil hitung.",
-          "Arus terbesar — pemilihan dengan arus pengenal kini juga mencakup arus terbesar pesanan dan beban lebih tungku atau penyearah.",
-          "Persen per tap — bila kosong akan diminta, atau dihitung dari tegangan per tap saat berbeban; dulu dipakai arus pengenal, sepersepuluh terlalu kecil.",
+          "Autotrafo — ketahanan ke tanah yang diisi rendah tidak lagi menghasilkan CV2 yang lemah antar ujung belitan; bila belum diisi, nilainya diminta.",
+          "Pilihan sebelumnya — setelah mencoba pengaturan lain, tanpa beban, auto, atau satu fase lalu kembali, langkah, posisi tengah, dan letak tetap ada.",
+          "Pemeriksaan hubung singkat — pada tungku dihitung dari arus tap terendah tanpa beban lebih, sehingga sakelar tidak terpilih terlalu besar.",
+          "Arus pemilihan — arus terbesar pesanan dan beban lebih ikut dihitung; persen per tap yang kosong akan diminta, sehingga sakelar tidak terlalu kecil.",
         ] },
       ],
     },

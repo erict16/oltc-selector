@@ -98,7 +98,7 @@ Shown and counted are two questions. A hidden value never counts; it stays in th
 | A catalogue limit is exceeded | as today |
 | Figures that contradict each other | 订货数据要核对, as today |
 
-The panel read-back and the check of an existing type say the same. With neither an impedance nor a short-circuit current that counts, the short circuit is not checked; no type is held back for it.
+The panel read-back and the check of an existing type say the same. With neither an impedance nor a short-circuit current that counts, the short circuit is not checked; no type is held back for it. On a furnace or a rectifier with two windings a caution says so since 2027-01-02 (未填短路阻抗，短路电流没有核对。); on 电力变 nothing is said, because at the least impedance of IEC 60076-5 none of 212 ordinary duties changes type.
 
 **Which current sizes the switch**
 
