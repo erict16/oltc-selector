@@ -108,6 +108,27 @@ export function octcPositionsAsked(input: SelectInput): number | undefined {
 }
 
 /**
+ * kV between the ends of the tap winding in service, over the whole range.
+ * Reversing (II) has half of it on the winding. 0 where it cannot be told: no
+ * step voltage, or a two-position switch (VI, VIII), whose a is no range.
+ */
+export function octcRangeKv(input: SelectInput, roman: string): number {
+  if (input.dutyKind !== "octc" || !(input.stepVoltageV > 0) || isTwoPosition(roman)) return 0;
+  const steps = Math.max(0, (octcPositionsAsked(input) ?? 5) - 1);
+  return (input.stepVoltageV * steps * (roman === "II" ? 0.5 : 1)) / 1000;
+}
+
+/**
+ * The AC withstand of a that an off-circuit type has to hold: the stated one,
+ * else twice the voltage of the range in service. The factor is borrowed from the
+ * induced test and not quoted from a clause: say 2 倍, never IEC. Unstated, 500 kV at ±4 × 1.25 % took a cage of 50 kV with
+ * 28.9 kV across it in service (2026-12-31).
+ */
+export function octcAcrossAc(input: SelectInput, roman: string): number {
+  return input.acrossTapPfKv || 2 * octcRangeKv(input, roman);
+}
+
+/**
  * DETC contact from service positions (or ±N → 2N+1).
  * type list also has 8x7 / 9x8 / 10x9 / 16x15 — map those when P needs them.
  * A known OS contact (`input.octcContact`) wins.

@@ -5,6 +5,7 @@ import { SERIES } from "./catalog";
 import { dutyNotes } from "./engine";
 import { lookupType, reviewDuty } from "./dutyReview";
 import { parseTypeString } from "./parseType";
+import { octcRangeKv } from "./octcRules";
 import { typeReviewNote } from "./factoryReview";
 
 // Keep the OS pair and the unmodified calculation separate. In particular
@@ -137,7 +138,13 @@ export function reviewSelection(
     ...dutyNotes(input, series, read.umKv, read.currentA).map((n) => (en ? n.en : n.zh)),
     ...specialDutyNotes(a.line?.specialDuty, input, en),
   ];
+  // a was not stated: its figure in the check is the program's own, so say where it comes from.
+  const across = read && input.dutyKind === "octc" && !input.acrossTapPfKv ? review?.checks.find((c) => c.key === "a_AC" && !c.pass) : undefined;
+  const range = across && read ? Math.round(octcRangeKv(input, read.phases) * 10) / 10 : 0;
   const own = [
+    ...(across ? [en
+      ? `AC withstand across the tap winding is too low: this type holds ${across.limit} kV, and twice the ${range} kV across it in service is ${across.required} kV. None was stated: ask the customer for it.`
+      : `调压绕组首末端工频耐压不够：此型号 ${across.limit} kV，按两端运行电压 ${range} kV 的 2 倍要 ${across.required} kV。客户没有给这个值，请核实。`] : []),
     ...((en ? d?.cautionsEn : d?.cautionsZh) ?? []),
     ...(factory ? [en ? factory.en : factory.zh] : []),
     ...special,

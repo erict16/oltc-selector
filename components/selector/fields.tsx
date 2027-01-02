@@ -18,17 +18,23 @@ export function DecimalInput({
   className,
   placeholder,
   groupedError,
+  onGrouped,
   label,
+  unit,
   onKeyDown,
 }: {
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
   label: string;
+  /** The unit of the box: a pasted "63000 kVA" is converted to it. */
+  unit?: string;
   value: number;
   onValue: (n: number) => void;
   className: string;
   placeholder?: string;
-  /** A and V fields: "1.200" / "1,200" is a thousands mark, refused with this text. */
+  /** A and kV-withstand fields: "1.200" / "1,200" is a thousands mark, refused with this text. */
   groupedError?: string;
+  /** A half-width box has no room for that text: it says so here, and its form shows it. */
+  onGrouped?: (refused: boolean) => void;
 }) {
   const errorId = useId();
   const [draft, setDraft] = useState(value > 0 ? String(value) : "");
@@ -40,6 +46,13 @@ export function DecimalInput({
     // Runs only when the outside value changes; the draft is read, not watched.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
+  useEffect(() => {
+    if (!grouped || !onGrouped) return;
+    onGrouped(true);
+    return () => onGrouped(false);
+    // Runs when the text turns into a refused one and back.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [grouped]);
   // A minus sign, a letter: the box keeps what it had and says it took nothing.
   const [refused, setRefused] = useState(false);
   useEffect(() => {
@@ -62,7 +75,7 @@ export function DecimalInput({
         aria-label={label}
         aria-invalid={grouped || refused || undefined}
         data-refused={refused || undefined}
-        aria-describedby={grouped ? errorId : undefined}
+        aria-describedby={grouped && !onGrouped ? errorId : undefined}
         placeholder={placeholder}
         value={draft}
         onChange={(e) => {
@@ -74,13 +87,13 @@ export function DecimalInput({
         onBlur={() => { if (!(value > 0) && !grouped) setDraft(""); }}
         // A pasted "25 MVA" keeps its number; typing a letter is still refused.
         onPaste={(e) => {
-          const d = pastedDecimal(e.clipboardData.getData("text"));
+          const d = pastedDecimal(e.clipboardData.getData("text"), unit);
           e.preventDefault();
           if (!d) return setRefused(true);
           take(d.draft, d.value);
         }}
       />
-      {grouped ? (
+      {grouped && !onGrouped ? (
         <span id={errorId} role="alert" className="block w-full pb-2 pl-2 text-[0.75rem] leading-snug text-[var(--color-danger)]">
           {groupedError}
         </span>

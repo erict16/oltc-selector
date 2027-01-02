@@ -1,5 +1,5 @@
 import { reviewDuty } from "./dutyReview";
-import { formFaultAmps, formMinusSteps, formPlusSteps, liveInput, statedZk, transformerRows, type FormState } from "./formState";
+import { formFaultAmps, formMinusSteps, formPlusSteps, liveInput, liveK, statedZk, transformerRows, type FormState } from "./formState";
 import { withstandFields, type WithstandArgs } from "./insulationReview";
 import { checkInputSanity } from "./inputSanity";
 import type { DutyBasis } from "./transformer";
@@ -39,6 +39,7 @@ export function checkFormSanity(form: FormState, duty: DutyBasis) {
     plus: formPlusSteps(form),
     minus: formMinusSteps(form),
     stepPct: form.stepPercentPct > 0 ? form.stepPercentPct : undefined,
+    k: liveK(form),
     earthUm: form.earthUm > 0 ? form.earthUm : undefined,
     ...tests,
     octc: form.input.dutyKind === "octc",

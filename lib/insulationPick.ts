@@ -1,7 +1,7 @@
 import { GRADE_E_SERIES, cageHoldsRing, coversAcrossTap, internalInsulation, minFamilyEarthUm, selectorSizesForUm, wslAcrossTapWithstand, wslOperatingPositions } from "./catalog";
-import { CAGE_SIZES, isOctc, supportsCageSize, supportsSelectorGrade, type FormState } from "./formState";
+import { CAGE_SIZES, formSelectInput, isOctc, supportsCageSize, supportsSelectorGrade, type FormState } from "./formState";
 import { statedDistances } from "./insulationRules";
-import { octcContactCode, octcRoman } from "./octcRules";
+import { octcAcrossAc, octcContactCode, octcRoman } from "./octcRules";
 import type { ModelResult, SelectorSize } from "./types";
 
 /**
@@ -35,9 +35,11 @@ function cagePick(f: FormState, model: ModelResult | null) {
     const e = at(g);
     return e ? { li: e.li, ac: e.pf } : null;
   };
+  const sized = formSelectInput(f);
+  const ac = sized.ok ? octcAcrossAc(sized.input, roman) : (input.acrossTapPfKv ?? 0);
   const holds = (g: SelectorSize) => {
     const e = at(g);
-    return !!e && e.li >= (input.acrossTapBilKv ?? 0) && e.pf >= (input.acrossTapPfKv ?? 0);
+    return !!e && e.li >= (input.acrossTapBilKv ?? 0) && e.pf >= ac;
   };
   const sizes: SelectorSize[] = CAGE_SIZES.filter((g) => at(g));
   // Phase to phase can ask for a larger cage than the one picked: the row then follows the type.

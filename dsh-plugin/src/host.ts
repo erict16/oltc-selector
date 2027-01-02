@@ -3,13 +3,13 @@
  * into the plugin's index.js, engine included, so it runs offline with no
  * dependencies. Exports only what the Harness reads: inject and apply.
  */
-import { explainTool, holdPages, panelTool, selectTool, serveWeb, WEB_PATH, type HostContext } from "./tools";
+import { explainTool, guideTool, holdPages, panelTool, selectTool, serveWeb, WEB_PATH, type HostContext } from "./tools";
 
 export const inject = ["tools"];
 
 export function apply(ctx: HostContext): void {
   void holdPages();
-  for (const tool of [selectTool, explainTool, panelTool]) {
+  for (const tool of [guideTool, selectTool, explainTool, panelTool]) {
     ctx.effect(() => ctx.tools.register(tool), `oltc-selector: ${tool.name}`);
   }
   // The Web app serves this over http; Desktop forwards its dsh-app://app/

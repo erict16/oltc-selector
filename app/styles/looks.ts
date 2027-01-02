@@ -158,7 +158,7 @@ ${frost("wide", CARDS)}
 html[data-look] :is(.form-field, .form-box) { border-radius: 10px; background: var(--well); box-shadow: inset 0 0 0 1px var(--well-line); }
 html[data-look] :is(.form-field, .form-box):hover { box-shadow: inset 0 0 0 1px var(--well-hover); }
 html[data-look] :is(.form-field[data-open], .insul-row .form-kv .form-box:focus) { background: var(--well-open); box-shadow: inset 0 0 0 1px var(--color-accent), var(--well-glow); }
-html[data-look] .insul-row .form-kv .form-box[data-refused] { box-shadow: inset 0 0 0 1.5px var(--color-danger); }
+html[data-look] .insul-row .form-kv .form-box:is([data-refused], [aria-invalid]) { box-shadow: inset 0 0 0 1.5px var(--color-danger); }
 html[data-look] :is(.copy-btn, .alt-use) { border-radius: 999px; background: var(--pill); box-shadow: inset 0 0 0 1px var(--well-line); }
 html[data-look] :is(.copy-btn, .alt-use):hover { background: var(--pill-hover); box-shadow: inset 0 0 0 1px var(--well-hover); }
 /* The swap arrows in the water's own blue, a little heavier than on paper; they glow with the button. */

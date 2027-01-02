@@ -419,6 +419,42 @@ const RULES: Rule[] = [
     }),
   ],
   [
+    /^Possible customer data error: the current is as high as ([\d.]+) A\. Check the capacity unit/,
+    (m) => ({
+      vi: `Dòng điện lên tới ${m[1]} A. Kiểm tra đơn vị công suất (MVA hay kVA), điện áp và dòng điện.`,
+      es: `La corriente llega a ${m[1]} A. Compruebe la unidad de potencia (MVA o kVA), la tensión y la corriente.`,
+      tr: `Akım ${m[1]} A gibi yüksek bir değerde. Güç birimini (MVA mı kVA mı), gerilimi ve akımı kontrol edin.`,
+      id: `Arusnya mencapai ${m[1]} A. Periksa satuan daya (MVA atau kVA), tegangan, dan arus.`,
+    }),
+  ],
+  [
+    /^Possible customer data error: a rated voltage of ([\d.]+) kV is not plausible\./,
+    (m) => ({
+      vi: `Điện áp định mức ${m[1]} kV không hợp lý. Nhập theo kV, ví dụ 110.`,
+      es: `Una tensión nominal de ${m[1]} kV no es verosímil. Indíquela en kV, por ejemplo 110.`,
+      tr: `${m[1]} kV anma gerilimi makul değil. Değeri kV olarak girin, örneğin 110.`,
+      id: `Tegangan pengenal ${m[1]} kV tidak wajar. Isi dalam kV, misalnya 110.`,
+    }),
+  ],
+  [
+    /^Possible customer data error: a step of ([\d.]+) % is not plausible\./,
+    (m) => ({
+      vi: `Mỗi nấc ${m[1]} % không hợp lý. Nhập theo phần trăm, ví dụ 1.25.`,
+      es: `Un escalón del ${m[1]} % no es verosímil. Indíquelo en porcentaje, por ejemplo 1.25.`,
+      tr: `Kademe başına % ${m[1]} makul değil. Değeri yüzde olarak girin, örneğin 1.25.`,
+      id: `Langkah ${m[1]} % tidak wajar. Isi dalam persen, misalnya 1.25.`,
+    }),
+  ],
+  [
+    /^Possible customer data error: a current safety factor of ([\d.]+) is not plausible\./,
+    (m) => ({
+      vi: `Hệ số an toàn dòng điện ${m[1]} không hợp lý. Kiểm tra dấu thập phân, ví dụ 1.2.`,
+      es: `Un factor de seguridad de corriente de ${m[1]} no es verosímil. Compruebe el punto decimal, por ejemplo 1.2.`,
+      tr: `${m[1]} akım emniyet katsayısı makul değil. Ondalık noktayı kontrol edin, örneğin 1.2.`,
+      id: `Faktor keamanan arus ${m[1]} tidak wajar. Periksa tanda desimal, misalnya 1.2.`,
+    }),
+  ],
+  [
     /^Possible customer data error: the current is only ([\d.]+) A\. Check the capacity unit/,
     (m) => ({
       vi: `Dòng điện chỉ có ${m[1]} A. Kiểm tra đơn vị công suất (MVA hay kVA), điện áp và dòng điện.`,
@@ -1160,6 +1196,87 @@ const RULES: Rule[] = [
       es: "Parámetros fuera del catálogo (corriente, Um, tensión de escalón o posiciones).",
       tr: "Parametreler katalog aralığı dışında (akım, Um, kademe gerilimi veya kademe sayısı).",
       id: "Parameter di luar rentang katalog (arus, Um, tegangan tap, atau jumlah posisi).",
+    }),
+  ],
+  [
+    /^Off-circuit switches are made for mounting in the tank only\.$/,
+    () => ({
+      vi: "Bộ chuyển nấc không tải chỉ có kiểu lắp trong thùng.",
+      es: "Los cambiadores sin tensión solo se fabrican para montaje dentro de la cuba.",
+      tr: "Yüksüz (OCTC) kademe değiştiriciler yalnızca kazan içi montaj için üretilir.",
+      id: "Pengubah tap tanpa beban hanya dibuat untuk pemasangan di dalam tangki.",
+    }),
+  ],
+  [
+    /^Dry-type switches are of compound construction only\. Set the construction to Auto\.$/,
+    () => ({
+      vi: "Bộ chuyển nấc kiểu khô chỉ có kết cấu hỗn hợp. Hãy đặt kết cấu về Tự động.",
+      es: "Los cambiadores secos solo son de construcción compuesta. Ponga la construcción en Automático.",
+      tr: "Kuru tip kademe değiştiriciler yalnızca bileşik yapıdadır. Yapıyı Otomatik olarak ayarlayın.",
+      id: "Pengubah tap tipe kering hanya berkonstruksi kompaun. Atur konstruksi ke Otomatis.",
+    }),
+  ],
+  [
+    /^(On-tank|Reactor) switches are of combined construction only\. Set the construction to Auto\.$/,
+    (m) => ({
+      vi: `Bộ chuyển nấc ${m[1] === "Reactor" ? "dùng cho cuộn kháng" : "lắp ngoài thùng"} chỉ có kết cấu kết hợp. Hãy đặt kết cấu về Tự động.`,
+      es: `Los cambiadores ${m[1] === "Reactor" ? "para reactancias" : "fuera de la cuba"} solo son de construcción combinada. Ponga la construcción en Automático.`,
+      tr: `${m[1] === "Reactor" ? "Reaktör tipi" : "Kazan dışı"} kademe değiştiriciler yalnızca birleşik yapıdadır. Yapıyı Otomatik olarak ayarlayın.`,
+      id: `Pengubah tap ${m[1] === "Reactor" ? "untuk reaktor" : "luar tangki"} hanya berkonstruksi gabungan. Atur konstruksi ke Otomatis.`,
+    }),
+  ],
+  [
+    /^Dry-type switches are of compound construction only, not for (an autotransformer above Um 40\.5 kV|a tapped winding of 220 kV class and above)\.$/,
+    (m) => ({
+      vi: `Bộ chuyển nấc kiểu khô chỉ có kết cấu hỗn hợp, không dùng cho ${m[1].startsWith("an auto") ? "máy biến áp tự ngẫu có Um trên 40.5 kV" : "cuộn điều chỉnh cấp 220 kV trở lên"}.`,
+      es: `Los cambiadores secos solo son de construcción compuesta y no sirven para ${m[1].startsWith("an auto") ? "un autotransformador con Um superior a 40.5 kV" : "un devanado de regulación de clase 220 kV o superior"}.`,
+      tr: `Kuru tip kademe değiştiriciler yalnızca bileşik yapıdadır; ${m[1].startsWith("an auto") ? "Um 40.5 kV üzerindeki ototransformatörlerde" : "220 kV sınıfı ve üzerindeki kademe sargılarında"} kullanılamaz.`,
+      id: `Pengubah tap tipe kering hanya berkonstruksi kompaun, tidak untuk ${m[1].startsWith("an auto") ? "autotransformator dengan Um di atas 40.5 kV" : "belitan tap kelas 220 kV ke atas"}.`,
+    }),
+  ],
+  [
+    new RegExp(`^There is no two-phase (${SCOPE_RE}) switch: these are made three-phase and single-phase\\.$`),
+    (m) => ({
+      vi: `Không có bộ chuyển nấc hai pha loại ${sc(m[1]).vi}: chỉ có ba pha và một pha.`,
+      es: `No hay cambiador bifásico ${sc(m[1]).es}: solo se fabrican trifásicos y monofásicos.`,
+      tr: `İki fazlı ${sc(m[1]).tr} kademe değiştirici yoktur: yalnızca üç fazlı ve tek fazlı üretilir.`,
+      id: `Tidak ada pengubah tap dua fase ${sc(m[1]).id}: hanya dibuat tiga fase dan satu fase.`,
+    }),
+  ],
+  [
+    /^No two-phase off-circuit type suits this connection and wiring\. Confirm with the factory\.$/,
+    () => ({
+      vi: "Không có kiểu không tải hai pha phù hợp với cách đấu này. Cần nhà máy xác nhận.",
+      es: "Ningún tipo bifásico sin tensión sirve para esta conexión y este esquema. Confírmelo con la fábrica.",
+      tr: "Bu bağlantı ve şemaya uyan iki fazlı yüksüz (OCTC) tip yok. Fabrikaya doğrulatın.",
+      id: "Tidak ada tipe dua fase tanpa beban yang cocok dengan hubungan ini. Konfirmasikan ke pabrik.",
+    }),
+  ],
+  [
+    /^The voltage across the tap winding in service is ([\d.]+) kV, and no off-circuit type for this duty holds twice that\. Give the AC withstand across the tap winding\.$/,
+    (m) => ({
+      vi: `Khi vận hành, điện áp giữa hai đầu cuộn điều chỉnh là ${m[1]} kV; không có kiểu không tải nào chịu được gấp đôi. Hãy nhập độ bền AC giữa hai đầu cuộn điều chỉnh.`,
+      es: `La tensión en servicio entre los extremos del devanado de regulación es de ${m[1]} kV y ningún tipo sin tensión para este caso soporta el doble. Indique el nivel AC entre los extremos del devanado.`,
+      tr: `Ayar sargısının uçları arasında işletme gerilimi ${m[1]} kV ve bu göreve uygun hiçbir yüksüz (OCTC) tip bunun iki katına dayanmaz. Sargı uçları arası AC dayanımını girin.`,
+      id: `Tegangan kerja antara ujung belitan pengatur ${m[1]} kV dan tidak ada tipe tanpa beban untuk tugas ini yang tahan dua kalinya. Isi ketahanan AC antara ujung belitan pengatur.`,
+    }),
+  ],
+  [
+    /^Parameters out of catalogue range \(current, Um or positions\)\.$/,
+    () => ({
+      vi: "Thông số vượt phạm vi catalogue (dòng điện, Um hoặc số nấc).",
+      es: "Parámetros fuera del catálogo (corriente, Um o posiciones).",
+      tr: "Parametreler katalog aralığı dışında (akım, Um veya kademe sayısı).",
+      id: "Parameter di luar rentang katalog (arus, Um, atau jumlah posisi).",
+    }),
+  ],
+  [
+    /^AC withstand across the tap winding not stated; size (\w+) selected automatically for twice the ([\d.]+) kV across it in service\.$/,
+    (m) => ({
+      vi: `Chưa nhập độ bền AC giữa hai đầu cuộn điều chỉnh; đã tự động chọn cỡ ${m[1]} theo hai lần điện áp vận hành ${m[2]} kV giữa hai đầu.`,
+      es: `No se indicó el nivel AC entre los extremos del devanado de regulación; se eligió automáticamente el tamaño ${m[1]} para el doble de los ${m[2]} kV en servicio.`,
+      tr: `Ayar sargısı uçları arası AC dayanımı girilmedi; uçlar arasındaki ${m[2]} kV işletme geriliminin iki katı için ${m[1]} boyutu otomatik seçildi.`,
+      id: `Ketahanan AC antara ujung belitan pengatur belum diisi; ukuran ${m[1]} dipilih otomatis untuk dua kali tegangan kerja ${m[2]} kV di antaranya.`,
     }),
   ],
   // Off circuit, no type (engine octcGap)

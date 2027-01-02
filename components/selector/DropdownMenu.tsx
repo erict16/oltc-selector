@@ -226,6 +226,8 @@ export function DropdownMenu({
 
   // ↓ or ↑ on the closed trigger opens it, like Enter and Space do
   const onKeyDown = (e: ReactKeyboardEvent<HTMLSpanElement>) => {
+    // Escape on what stands above the list (the unit key) closes the menu too; the list has its own
+    if (open && e.key === "Escape") { e.preventDefault(); close(true); return; }
     if (open || (e.key !== "ArrowDown" && e.key !== "ArrowUp") || panel.current?.contains(e.target as Node)) return;
     e.preventDefault();
     start.current = e.key === "ArrowUp" ? "last" : "first";

@@ -44,6 +44,23 @@
 - **Order's largest current on the rated basis.** 55 MVA, 110 kV, 365 A stated, rated basis: sized on 346.4 A and a 350 A type, while the caution said the order had been followed. It is sized on 365 A and takes 600 A. The caution says what was really used.
 - **Load limit at the lowest tap.** 40 MVA with 215 A stated was checked at 3.58 kA; a load limit does not reduce a fault, so it is 3.89 kA. The running current stays 215 A.
 - An impedance kept from a two-winding form is no longer judged by size on an autotransformer, where it is not used and has no row. Checking an off-circuit type on an ester-filled transformer now asks for the liquid, as picking one did.
+- Wrong input, typed on the page on purpose:
+  - A Chinese full stop is a decimal point and full-width digits are digits. `31。5` came out as 315.
+  - A pasted unit is converted to that of the box (`63000 kVA` is 63 MVA, `110000 V` is 110 kV). The unit of another quantity is refused. Both used to keep the bare number.
+  - A withstand typed as `1,050` is refused, with the reason under the boxes. It was read as 1.05 kV and the requirement was lost.
+  - Figures of the wrong size give 订货数据要核对 and no margin badge: a rated voltage above 1200 kV, a step below 0.2 %, a safety factor above 5, a current above 10,000 A. The factor on a power transformer only: the overload of a furnace or a rectifier has its own check.
+- Order lines in the plugins, from a test of the DeepSeek Harness plugin:
+  - A Chinese full stop between digits is a decimal point here too. `63。5MVA` was read as 5 MVA and took a 350 A type for 370 A.
+  - 兆伏安, 千伏安, 千伏 and 万 (`24万kVA` is 240 MVA) are read. Such a line was refused.
+  - A refusal in Chinese names types as the page does (CHVT, not SHZVG).
+  - 单相变压器组 120MVA, 三相组总容量 120MVA and 三台单相组成 120MVA are the bank's total, as "120 MVA bank" was already. They were sized as one unit, on three times the current. Unless the line says 单台 or 3 × 40 MVA, a caution names both figures to check.
+  - An autotransformer whose line does not say where the switch sits gets a caution that the position was taken as the MV end of the series winding.
+  - The DeepSeek Harness plugin has `selection_guide`, as the MCP has.
+  - The model is told to call once more for the type it recommends after trying other cases. The panel shows the last call, and stood on VCMI-1200 beside an answer of VCMI-500.
+- Escape closes a menu from the MVA / A key as well.
+- Off circuit, a step voltage above 10,000 V found no type (750 kV at ±2 × 2.5 %), although nothing rates it there. That limit is gone.
+- Off circuit with no AC withstand of a stated, the type has to hold twice the voltage across the tap winding in service, in picking and in checking a type. 500 kV at ±4 × 1.25 % took a cage D of 50 kV with 28.9 kV across it; it takes E now, and the card says why. So do ±3 × 2.5 % from 330 kV up. Where nothing holds it the page asks for the figure. A stated one wins. A type that is checked and does not hold it reads 首末端耐压不够, in red with both figures, and the caution says how the requirement was worked out. Usual duties up to 132 kV keep their type; at 110 kV delta and 220 kV star, 17 positions (±8 × 1.25 %) are no longer picked without a.
+- Refusals give the true reason: off circuit outside the tank, a dry or on-tank or reactor switch of the wrong construction, two phases where only three and one are made, a dry switch for an autotransformer above Um 40.5 kV. An earth withstand is no longer blamed when the Um itself is above every type.
 
 ## 3.6.5 (2026-12-31)
 

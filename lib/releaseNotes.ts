@@ -77,20 +77,21 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "电炉变和整流变可以单独选；耐压哪一项不够直接写明；自耦变选型修正",
+      title: "电炉变和整流变可以单独选；耐压不够直接写明哪一项；自耦变和无载开关选型修正",
       groups: [
         { kind: "new", items: [
           "变压器用途：可以选电炉变或整流变，填过载倍数就能算出选型电流，不用再填最大电流；短路阻抗照铭牌填，没填会提醒。",
         ] },
         { kind: "imp", items: [
           "耐压核对：对地和调压绕组首末端，每项都写明开关能承受多少、你要求多少；不够时直接点名是哪一项，比如「开关电压等级不够」。",
-          "调压方式：现在排在级数前面，和无载的接线方式一样；先选怎么调压，再填级数，中间位跟在级数后面。",
+          "调压方式：现在排在级数前面，先选怎么调压，再填级数；试过别的方式、无载或自耦变再换回来，原来填的级数和中间位都还在。",
         ] },
         { kind: "fix", items: [
           "自耦变选型：对地耐压填低时，不会再选出调压绕组首末端耐压不够的 VCV；首末端耐压没填，会提醒向变压器厂要数据。",
-          "原来的选择：试过别的调压方式、无载、自耦变或单相，再换回来，之前填的级数、中间位和开关位置都还在，不用重新填。",
-          "短路核对：电炉变的短路电流按最负分接电流算，不再把过载倍数乘进去，开关不会因此选得过大，和铭牌阻抗对得上。",
-          "选型电流：订货表的最大电流和过载倍数都会算进去；每级调压没填时会提醒补上，不再按额定电流算，开关不会选小。",
+          "无载开关选型：没填首末端工频耐压时，按运行电压的 2 倍选，330 kV 及以上可能换成更大的笼径，都不够就请你填写；750 kV 也能选了。",
+          "电流和短路核对：订货表的最大电流和过载倍数都会算进去；电炉变的短路电流按最负分接电流算，不再把过载倍数乘进去。",
+          "数字和单位：中文句号当小数点、全角数字都能读对，粘贴 63000 kVA 会换算成 63 MVA；电压或电流明显不合理时，会写明核对哪一项。",
+          "AI 选型插件：认得兆伏安和万千伏安；单相变压器组按总容量算；自耦变没说明开关装在哪里时，会写明按哪个位置选，请你核对。",
         ] },
       ],
     },
@@ -771,20 +772,21 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "Furnace and rectifier transformers as their own choice; the withstand that falls short is named; autotransformer selection corrected",
+      title: "Furnace and rectifier transformers as their own choice; a low withstand is named; autotransformer and off-circuit selection corrected",
       groups: [
         { kind: "new", items: [
           "Transformer application — pick furnace or rectifier and enter the overload factor; no maximum current is needed. A missing impedance is pointed out.",
         ] },
         { kind: "imp", items: [
           "Withstand check — what you ask for to earth and across the tap winding now stands beside what the switch holds, and the one that is too low is named.",
-          "Regulation — now comes before the steps, as the wiring does off circuit: first how the voltage is regulated, then the steps, then the mid position.",
+          "Regulation — now comes before the steps: first how the voltage is regulated, then the steps. After a look at another choice, your figures are still there.",
         ] },
         { kind: "fix", items: [
           "Autotransformers — a low earth withstand no longer leads to a CV2 that is too weak across the tap winding; a missing figure there is asked for.",
-          "Earlier choices — after a look at another regulation, off-circuit, auto or single-phase, your steps, mid position and tap position are still there.",
-          "Short-circuit check — a furnace’s fault current is worked out from the lowest-tap current without the overload, so the switch is not oversized.",
-          "Selection current — the order’s largest current and the overload both count; an empty step size is asked for, so the switch is not undersized.",
+          "Off-circuit types — with no AC figure across the tap winding, twice its service voltage is used: from 330 kV up the cage may be larger. 750 kV now gets a type.",
+          "Current and short circuit — the order’s largest current and the overload both count; a furnace’s fault current no longer has the overload in it.",
+          "Numbers and units — a Chinese full stop counts as the decimal point and 63000 kVA pasted becomes 63 MVA; a voltage or current that cannot be right is named.",
+          "AI plugin — reads Chinese units and takes a single-phase bank by its total rating; on an autotransformer it says which switch position it assumed.",
         ] },
       ],
     },
@@ -1469,20 +1471,21 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "Chọn riêng máy biến áp lò điện và chỉnh lưu; nêu rõ mức cách điện nào không đủ; sửa phần chọn cho máy tự ngẫu",
+      title: "Chọn riêng máy lò điện và chỉnh lưu; nêu rõ mức cách điện không đủ; sửa phần chọn cho máy tự ngẫu và loại không điện",
       groups: [
         { kind: "new", items: [
           "Ứng dụng máy biến áp — chọn lò điện hoặc chỉnh lưu rồi nhập hệ số quá tải, không cần dòng lớn nhất; thiếu tổng trở ngắn mạch sẽ được nhắc.",
         ] },
         { kind: "imp", items: [
           "Kiểm tra cách điện — yêu cầu với đất và giữa hai đầu cuộn điều chỉnh nay đặt cạnh mức chịu của thiết bị; mục nào không đủ sẽ được nêu rõ.",
-          "Kiểu điều áp — nay đứng trước số nấc, như sơ đồ đấu của loại không điện: chọn cách điều áp trước, rồi số nấc, sau đó là vị trí giữa.",
+          "Kiểu điều áp — nay đứng trước số nấc: chọn cách điều áp trước, rồi số nấc; thử lựa chọn khác rồi đổi lại, số nấc và vị trí giữa vẫn còn.",
         ] },
         { kind: "fix", items: [
           "Máy tự ngẫu — nhập cách điện đất thấp không còn dẫn đến CV2 yếu ở hai đầu cuộn điều chỉnh; nếu chưa nhập mức này sẽ được nhắc hỏi nhà máy.",
-          "Lựa chọn trước đó — thử kiểu điều áp khác, không điện, tự ngẫu hay một pha rồi đổi lại, số nấc, vị trí giữa và vị trí bộ điều áp vẫn còn.",
-          "Kiểm tra ngắn mạch — dòng ngắn mạch của máy lò tính theo dòng nấc thấp nhất, không nhân hệ số quá tải, nên không chọn thiết bị quá lớn.",
-          "Dòng chọn — tính cả dòng lớn nhất của đơn hàng và hệ số quá tải; bước % để trống sẽ được nhắc nhập, nên không chọn thiết bị quá nhỏ.",
+          "Loại không điện — chưa có trị số AC giữa hai đầu cuộn thì lấy gấp đôi điện áp vận hành: từ 330 kV có thể cần lồng lớn hơn; 750 kV nay cũng chọn được.",
+          "Dòng điện và ngắn mạch — tính cả dòng lớn nhất của đơn hàng và hệ số quá tải; dòng ngắn mạch của máy lò không còn nhân hệ số quá tải.",
+          "Số và đơn vị — dấu chấm câu tiếng Trung là dấu thập phân, dán 63000 kVA sẽ thành 63 MVA; điện áp hoặc dòng điện không hợp lý sẽ được nêu rõ.",
+          "Plugin AI — đọc được đơn vị tiếng Trung, tính tổ máy một pha theo tổng công suất; với máy tự ngẫu, nói rõ đã tính theo vị trí lắp nào.",
         ] },
       ],
     },
@@ -2165,20 +2168,21 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "Horno y rectificador se eligen aparte; se indica qué aislamiento no alcanza; corregida la selección de autotransformadores",
+      title: "Horno y rectificador se eligen aparte; se nombra el aislamiento que no alcanza; corregidos autotransformadores y tipos sin tensión",
       groups: [
         { kind: "new", items: [
           "Aplicación del transformador — elija horno o rectificador e indique el factor de sobrecarga, sin corriente máxima; si falta la impedancia, se avisa.",
         ] },
         { kind: "imp", items: [
           "Verificación del aislamiento — lo requerido a tierra y entre extremos del devanado se ve junto a lo que soporta el equipo; se nombra lo que no alcanza.",
-          "Tipo de regulación — ahora va antes de los escalones, como el esquema sin tensión: primero cómo se regula, luego los escalones y la posición media.",
+          "Tipo de regulación — ahora va antes de los escalones: primero cómo se regula y luego cuántos; tras probar otra opción, sus valores se conservan.",
         ] },
         { kind: "fix", items: [
           "Autotransformadores — un aislamiento a tierra bajo ya no lleva a un CV2 insuficiente entre extremos del devanado; si falta ese dato, se pide.",
-          "Selección anterior — tras probar otra regulación, sin tensión, auto o monofásico, se conservan los escalones, la posición media y el lugar.",
-          "Verificación de cortocircuito — en un horno se calcula con la corriente de la toma más baja, sin la sobrecarga, y el equipo no sale demasiado grande.",
-          "Corriente de selección — cuentan el máximo del pedido y la sobrecarga; si falta el paso, se pide, y el equipo no sale demasiado pequeño.",
+          "Tipos sin tensión — sin valor AC entre extremos del devanado se usa el doble de su tensión de servicio: desde 330 kV la jaula puede crecer; 750 kV ya tiene tipo.",
+          "Corriente y cortocircuito — cuentan el máximo del pedido y la sobrecarga; la corriente de cortocircuito de un horno ya no incluye la sobrecarga.",
+          "Números y unidades — el punto chino vale como decimal y 63000 kVA pegado pasa a 63 MVA; se nombra la tensión o la corriente inverosímil.",
+          "Complemento de IA — lee unidades en chino y toma un banco monofásico por su potencia total; en autotransformadores indica qué posición supuso.",
         ] },
       ],
     },
@@ -2863,20 +2867,21 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "Ocak ve redresör trafoları ayrı seçilir; yetersiz kalan dayanım adıyla yazılır; ototrafo seçimi düzeltildi",
+      title: "Ocak ve redresör trafoları ayrı seçilir; yetersiz dayanım adıyla yazılır; ototrafo ve yüksüz tip seçimi düzeltildi",
       groups: [
         { kind: "new", items: [
           "Trafo uygulaması — ocak veya redresör seçip aşırı yük katsayısını girin, en büyük akım gerekmez; kısa devre empedansı eksikse hatırlatılır.",
         ] },
         { kind: "imp", items: [
           "Yalıtım kontrolü — toprağa ve ayar sargısının uçları arasında istenen değer, şalterin dayanımıyla yan yana durur; yetersiz olan adıyla yazılır.",
-          "Regülasyon — artık yüksüz tiplerdeki bağlantı gibi kademelerden önce gelir: önce ayar biçimi, sonra kademeler, ardından orta konum.",
+          "Regülasyon — artık kademelerden önce gelir: önce ayar biçimi, sonra kademeler; başka seçim denenip geri dönülünce değerler olduğu gibi kalır.",
         ] },
         { kind: "fix", items: [
           "Ototrafolar — toprak dayanımı düşük girilince artık sargı uçları arasında zayıf kalan CV2 seçilmez; bu değer girilmemişse istenmesi hatırlatılır.",
-          "Önceki seçimler — başka regülasyon, yüksüz, oto veya tek faz denenip geri dönülünce kademeler, orta konum ve şalter yeri olduğu gibi kalır.",
-          "Kısa devre kontrolü — ocak trafosunda en düşük kademe akımıyla hesaplanır, aşırı yük çarpılmaz; böylece gereğinden büyük şalter seçilmez.",
-          "Seçim akımı — siparişin en büyük akımı ve aşırı yük birlikte hesaba katılır; kademe adımı boşsa istenir, böylece küçük şalter seçilmez.",
+          "Yüksüz tipler — sargı uçları arası AC değeri yoksa işletme geriliminin iki katı alınır: 330 kV ve üzerinde kafes büyüyebilir; 750 kV için de tip verilir.",
+          "Akım ve kısa devre — siparişin en büyük akımı ve aşırı yük birlikte hesaba katılır; ocak trafosunun kısa devre akımına aşırı yük artık girmez.",
+          "Sayılar ve birimler — Çince nokta ondalık ayırıcı sayılır, yapıştırılan 63000 kVA 63 MVA olur; makul olmayan gerilim veya akım adıyla yazılır.",
+          "AI eklentisi — Çince birimleri okur, tek fazlı grubu toplam gücüyle alır; ototrafoda şalterin hangi yerde olduğunu varsaydığını yazar.",
         ] },
       ],
     },
@@ -3559,20 +3564,21 @@ export const RELEASES: Record<Lang, Release[]> = {
     {
       version: "3.6.6",
       date: "2027-01",
-      title: "Trafo tungku dan penyearah dipilih tersendiri; ketahanan yang kurang disebut namanya; pemilihan autotrafo diperbaiki",
+      title: "Trafo tungku dan penyearah dipilih tersendiri; ketahanan yang kurang disebut; pemilihan autotrafo dan tipe tanpa beban diperbaiki",
       groups: [
         { kind: "new", items: [
           "Aplikasi trafo — pilih tungku atau penyearah lalu isi faktor beban lebih, tanpa arus terbesar; bila impedansi belum diisi, akan diingatkan.",
         ] },
         { kind: "imp", items: [
           "Pemeriksaan isolasi — syarat ke tanah dan antar ujung belitan pengatur kini berdampingan dengan kemampuan sakelar; yang kurang disebut namanya.",
-          "Cara pengaturan — kini berada sebelum langkah, seperti hubungan pada tipe tanpa beban: pilih cara mengatur dulu, lalu langkah dan posisi tengah.",
+          "Cara pengaturan — kini sebelum langkah: pilih cara mengatur dulu, lalu jumlah langkah; setelah mencoba pilihan lain lalu kembali, isian Anda tetap ada.",
         ] },
         { kind: "fix", items: [
           "Autotrafo — ketahanan ke tanah yang diisi rendah tidak lagi menghasilkan CV2 yang lemah antar ujung belitan; bila belum diisi, nilainya diminta.",
-          "Pilihan sebelumnya — setelah mencoba pengaturan lain, tanpa beban, auto, atau satu fase lalu kembali, langkah, posisi tengah, dan letak tetap ada.",
-          "Pemeriksaan hubung singkat — pada tungku dihitung dari arus tap terendah tanpa beban lebih, sehingga sakelar tidak terpilih terlalu besar.",
-          "Arus pemilihan — arus terbesar pesanan dan beban lebih ikut dihitung; persen per tap yang kosong akan diminta, sehingga sakelar tidak terlalu kecil.",
+          "Tipe tanpa beban — tanpa nilai AC antar ujung belitan, dipakai dua kali tegangan kerjanya: mulai 330 kV sangkar bisa lebih besar; 750 kV kini ada tipe.",
+          "Arus dan hubung singkat — arus terbesar pesanan dan beban lebih ikut dihitung; arus hubung singkat tungku tidak lagi dikalikan beban lebih.",
+          "Angka dan satuan — titik Tionghoa dibaca sebagai desimal dan 63000 kVA yang ditempel menjadi 63 MVA; tegangan atau arus yang tak wajar disebut.",
+          "Plugin AI — membaca satuan Tionghoa dan menghitung bank satu fase menurut daya total; pada autotrafo, letak sakelar yang dianggap disebutkan.",
         ] },
       ],
     },
