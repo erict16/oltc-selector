@@ -23,6 +23,14 @@
 
 ## 3.6.5 (2026-12-31)
 
+- 深海 and 浅海 below 1024 px: frosted glass. The blur goes from 2.5 to 20 px with a little saturation, so an animal behind a card is a soft colour, not characters; the tint is a little clearer than on wide screens (0.46 on black for 0.6, 0.58 on paper for 0.7), so that the colour does show. Muted text keeps 4.5 over the strongest shark. Layout unchanged.
+- The blur is written out in each rule instead of a custom property: Safari up to 18 can drop `-webkit-backdrop-filter` with a `var()`, which leaves the glass with no blur at all, on wide screens too.
+- Insulation sketch: turned from landscape to portrait, Safari could keep the wide drawing in a phone's rows, too broad and too short for them. A script chose the drawing; now all are in the page and the sheet shows the one that goes with the rows, right from the first paint.
+- The sketch is drawn at its own size at every width. It was scaled down to 78 % at 320, 91 % at 360 and 90 % from 1024 to 1150 px with c1 and c2 showing, and no longer stood beside its rows. Under 320 px the boxes give way instead.
+- Every turn of the winding is a half circle. On a phone they were half ellipses, 8.5 by 13 and, under 390 px, 6.5 by 13, and looked pulled out in height.
+- Each letter on the sketch is level with the boxes of its distance. The layout starts from the rows now; the letters used to follow the drawing and stood up to a row away.
+- With coarse-fine regulation the distances are listed as they lie on the winding: c2, c1, a, a1, b, earth. c1 and c2 came last, though they are measured at the coarse winding on top. Typed values, links and the AI plugins are not affected.
+
 - **SHZV selector grade E**, from the SHZV data book of 2025-06 (Table 4-3): a and b 670 / 180 kV, c1 820 / 250, c2 820 / 280 (LI / AC), Um 72.5 to 363 kV. It is taken when a stated distance is above DE, and can be picked on the page, with `--grade E` and in the plugins. A type with E exists on SHZV only; picking E moves another type to SHZV and says why. In oil, outside the tank or on a compound type it is refused with the reason, never turned into DE. SHZVG grade E stays named and not offered (#177): where three SHZV units would do the work of one SHZVG, a caution says to ask the factory.
 - SHZV grade C, b: 365 kV LI, as in the same table (350 until the 2024 edition). SDZV keeps 350.
 - **Furnace** (`--furnace`, `furnace`, or named in the line): step voltage and step capacity are held to 80 % of the rating when a type is picked, checked, refused and shown. It was only a sentence. The page has no row for it: a link carries it and the card says so.
