@@ -80,7 +80,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "变压器用途可选电炉变和整流变；过载电流和短路电流分开算；调压方式移到级数前面",
       groups: [
         { kind: "new", items: [
-          "变压器用途：选电炉变或整流变时，开关按最大过载电流选，没填会提醒补上，短路阻抗也只在这时填；要请厂家核对的内容，写在结果的注意事项里。",
+          "变压器用途：选电炉变或整流变时，填过载倍数就会算出选型电流，不用再填最大电流；短路阻抗也在这时填，厂家核对和滤油机建议见注意事项。",
         ] },
         { kind: "imp", items: [
           "调压方式：和无载的接线方式一样，现在排在级数前面，中间位跟在级数后面，先看到怎么调压，再填对应的级数。",
@@ -88,8 +88,9 @@ export const RELEASES: Record<Lang, Release[]> = {
         ] },
         { kind: "fix", items: [
           "原来的选择：试过别的调压方式、无载、自耦变或单相，再换回来，没改过的 ±N 级数、中间位、开关位置和开关相数都会保留。",
-          "短路核对：电炉变给出最大过载电流，或最负分接降容量运行时，短路都按计算的最负分接电流核对，不会因为过载选出过大的开关。",
-          "最大电流：按额定电流选型时，选型电流不低于订货表的最大电流，也不低于电炉变和整流变的最大过载电流，开关不会选小。",
+          "短路核对：电炉变过载，或最负分接降容量运行时，短路都按计算的最负分接电流核对，不会因为过载倍数选出过大的开关。",
+          "最大电流：按额定电流选型时，选型电流不低于订货表的最大电流，也会计入电炉变和整流变的过载倍数，开关不会选小。",
+          "每级调压：清空后会提醒补上，有载填了级电压就按它推算调压范围；以前这时按额定电流算，±8×1.25% 时选型电流会少一成。",
         ] },
       ],
     },
@@ -773,7 +774,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Furnace and rectifier as transformer applications; overload and short circuit worked out separately; regulation placed before the steps",
       groups: [
         { kind: "new", items: [
-          "Transformer application — only furnace and rectifier ask for overload and impedance, and are sized on the overload; cautions say what the factory checks.",
+          "Transformer application — furnace and rectifier take one overload factor, no maximum current beside it; cautions cover factory checks and oil filters.",
         ] },
         { kind: "imp", items: [
           "Regulation — now stands before the steps, as the wiring does off circuit, and the mid position after them, so the way of regulating comes first.",
@@ -783,6 +784,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Earlier choices — after a look at another regulation, off-circuit, auto or single-phase, the ±N, mid position, tap position and phases are kept.",
           "Short-circuit check — with a furnace overload or reduced load at the lowest tap, the fault uses the calculated lowest-tap current, not the overload.",
           "Maximum current — sizing on the rated current also covers the order’s largest current and the overload of a furnace or rectifier.",
+          "Step size — left empty it is asked for, or worked out from the step voltage on load; it used to fall back on the rated current, a tenth low at ±8×1.25%.",
         ] },
       ],
     },
@@ -1470,7 +1472,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Ứng dụng máy biến áp có thêm lò điện và chỉnh lưu; quá tải và ngắn mạch tính riêng; kiểu điều áp đặt trước số nấc",
       groups: [
         { kind: "new", items: [
-          "Ứng dụng máy biến áp — chỉ lò điện và chỉnh lưu cần dòng quá tải, điện áp ngắn mạch và chọn theo quá tải; lưu ý ghi rõ việc nhà máy cần kiểm tra.",
+          "Ứng dụng máy biến áp — lò điện và chỉnh lưu chỉ cần một hệ số quá tải, không cần nhập dòng lớn nhất; lưu ý nêu việc nhà máy kiểm tra và bộ lọc dầu.",
         ] },
         { kind: "imp", items: [
           "Kiểu điều áp — nay đứng trước số nấc, như sơ đồ đấu của loại không điện, vị trí giữa ở sau, nên thấy cách điều áp trước khi nhập số nấc.",
@@ -1480,6 +1482,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Lựa chọn trước đó — thử điều áp khác, không điện, tự ngẫu hay một pha rồi đổi lại, ±N, vị trí giữa, vị trí bộ điều áp và số pha vẫn được giữ.",
           "Kiểm tra ngắn mạch — khi lò điện có dòng quá tải hoặc giảm tải ở nấc thấp nhất, ngắn mạch tính theo dòng nấc thấp nhất, không theo dòng quá tải.",
           "Dòng lớn nhất — chọn theo dòng định mức nay cũng tính dòng lớn nhất của đơn hàng và dòng quá tải của lò điện hoặc chỉnh lưu.",
+          "Bước % — để trống sẽ được nhắc nhập, hoặc tính từ điện áp nấc khi có tải; trước đây lấy dòng định mức, thấp hơn một phần mười ở ±8×1,25%.",
         ] },
       ],
     },
@@ -2165,7 +2168,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Horno y rectificador como aplicación del transformador; sobrecarga y cortocircuito por separado; la regulación va antes de los escalones",
       groups: [
         { kind: "new", items: [
-          "Aplicación del transformador — solo horno y rectificador piden sobrecarga e impedancia, y se eligen por la sobrecarga; los avisos dicen qué ve la fábrica.",
+          "Aplicación del transformador — horno y rectificador piden un solo factor de sobrecarga, sin corriente máxima; los avisos citan fábrica y filtro de aceite.",
         ] },
         { kind: "imp", items: [
           "Tipo de regulación — ahora va antes de los escalones, como el esquema sin tensión, y la posición media después: primero se ve cómo se regula.",
@@ -2175,6 +2178,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Selección anterior — tras probar otra regulación, sin tensión, auto o monofásico, se conservan el ±N, la posición media, el lugar y las fases.",
           "Verificación de cortocircuito — con sobrecarga de horno o carga reducida en la toma más baja, se usa la corriente calculada de esa toma.",
           "Corriente máxima — al elegir por la corriente nominal también cuentan el máximo del pedido y la sobrecarga de un horno o rectificador.",
+          "Paso — si queda vacío, se pide o, en carga, se calcula con la tensión de escalón; antes se usaba la corriente nominal, un 10 % menor con ±8×1,25 %.",
         ] },
       ],
     },
@@ -2862,7 +2866,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Trafo uygulamasında ocak ve redresör seçenekleri; aşırı yük ve kısa devre ayrı hesaplanıyor; regülasyon kademelerden önce geliyor",
       groups: [
         { kind: "new", items: [
-          "Trafo uygulaması — aşırı yük ve empedans yalnız ocak ve redresörde istenir, seçim aşırı yüke göredir; fabrikanın bakacağı konular uyarılarda yazar.",
+          "Trafo uygulaması — ocak ve redresörde tek bir aşırı yük katsayısı girilir, ayrıca en büyük akım istenmez; fabrika denetimi ve yağ filtresi uyarılarda yazar.",
         ] },
         { kind: "imp", items: [
           "Regülasyon — artık yüksüz tiplerdeki bağlantı gibi kademelerden önce, orta konum ise sonra geliyor; önce nasıl ayar yapıldığı görülüyor.",
@@ -2872,6 +2876,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Önceki seçimler — başka regülasyon, yüksüz, oto veya tek faz denenip geri dönülünce ±N, orta konum, kademe yeri ve anahtar faz sayısı korunur.",
           "Kısa devre denetimi — ocak aşırı yükünde veya en düşük kademede azaltılmış yükte, hesaplanan en düşük kademe akımı kullanılır.",
           "En büyük akım — anma akımıyla seçim artık siparişin en büyük akımını ve ocak ya da redresörün aşırı yük akımını da karşılar.",
+          "Adım — boş kalırsa istenir ya da yük altında kademe geriliminden hesaplanır; önceden anma akımı alınıyordu, ±8×%1,25 için onda bir düşüktü.",
         ] },
       ],
     },
@@ -3557,7 +3562,7 @@ export const RELEASES: Record<Lang, Release[]> = {
       title: "Tungku dan penyearah sebagai aplikasi trafo; beban lebih dan hubung singkat dihitung terpisah; cara pengaturan berada sebelum langkah",
       groups: [
         { kind: "new", items: [
-          "Aplikasi trafo — hanya tungku dan penyearah yang meminta beban lebih dan impedansi, dipilih menurut beban lebih; catatan memuat hal untuk pabrik.",
+          "Aplikasi trafo — tungku dan penyearah cukup diisi satu faktor beban lebih, tanpa arus terbesar; catatan memuat cek pabrik dan filter minyak.",
         ] },
         { kind: "imp", items: [
           "Cara pengaturan — kini berada sebelum langkah, seperti hubungan pada tipe tanpa beban, dan posisi tengah sesudahnya.",
@@ -3567,6 +3572,7 @@ export const RELEASES: Record<Lang, Release[]> = {
           "Pilihan sebelumnya — setelah mencoba pengaturan lain, tanpa beban, auto, atau satu fase lalu kembali, ±N, posisi tengah, letak, dan fase tetap.",
           "Pemeriksaan hubung singkat — saat tungku diberi beban lebih atau beban dikurangi di tap terendah, dipakai arus tap terendah hasil hitung.",
           "Arus terbesar — pemilihan dengan arus pengenal kini juga mencakup arus terbesar pesanan dan beban lebih tungku atau penyearah.",
+          "Persen per tap — bila kosong akan diminta, atau dihitung dari tegangan per tap saat berbeban; dulu dipakai arus pengenal, sepersepuluh terlalu kecil.",
         ] },
       ],
     },
