@@ -57,7 +57,7 @@ export interface FormulaStep {
   };
 }
 
-type Sized = Pick<SelectInput, "throughCurrentA" | "stepVoltageV"> & Partial<Pick<SelectInput, "dutyKind" | "shortKa" | "shortS" | "shortPeakKa" | "shortFrom" | "furnace">>;
+type Sized = Pick<SelectInput, "throughCurrentA" | "stepVoltageV"> & Partial<Pick<SelectInput, "dutyKind" | "shortKa" | "shortS" | "shortPeakKa" | "shortFrom" | "furnace" | "rectifier">>;
 type Rated = Pick<ModelResult, "currentA" | "maxStepVoltageV" | "stepCapacityKva" | "umKv"> & Partial<Pick<ModelResult, "seriesId">>;
 
 /**
@@ -131,10 +131,12 @@ export function formulaSteps(
     const top = by === "overload" ? "I_{ov}" : "I_{max}";
     // Turned from a capacity into rated amps: the order's own maximum is still the larger one.
     if (d.typedA && d.maxRule === "stated" && !d.sizedOn.withK) eq("lowest_stated", "最负分接电流", "Lowest-tap current", "I_{max}", ["I_{OS}", u(d.dutyA, "A")], ["I_{OS}"]);
+    // Waiting for its 过载倍数 a furnace or a rectifier has no safety factor either: its 1.2 stands for the rise to the lowest tap, and goes by no name the page has no row for.
+    const named = !(input.furnace || input.rectifier) || !!d.overloadA, k = named ? "k" : `${d.safetyK}`, kName = named ? ["k"] : [];
     if (times) { /* said above */ }
     else if (d.currentBasis === "rated" && !d.sizedOn.withK)
-      eq("duty_larger", "选型电流（取大值）", "Selection current (the larger)", "I", [`\\max(k\\,I_N,\\ ${top})`, `\\max(${d.safetyK} \\times ${u(fromA, "A")},\\ ${u(d.dutyA, "A")})`, u(d.dutyA, "A")], ["k", "I_N", top]);
-    else if (d.currentBasis === "rated") eq("duty_rated", "选型电流", "Selection current", "I", ["k\\,I_N", `${d.safetyK} \\times ${u(fromA, "A")}`, u(d.dutyA, "A")], ["k", "I_N"]);
+      eq("duty_larger", "选型电流（取大值）", "Selection current (the larger)", "I", [`\\max(${k}\\,I_N,\\ ${top})`, `\\max(${d.safetyK} \\times ${u(fromA, "A")},\\ ${u(d.dutyA, "A")})`, u(d.dutyA, "A")], [...kName, "I_N", top]);
+    else if (d.currentBasis === "rated") eq("duty_rated", "选型电流", "Selection current", "I", [`${k}\\,I_N`, `${d.safetyK} \\times ${u(fromA, "A")}`, u(d.dutyA, "A")], [...kName, "I_N"]);
     else if (d.safetyK !== 1) eq("duty_lowest", "选型电流", "Selection current", "I", [`k\\,${top}`, `${d.safetyK} \\times ${u(d.dutyA / d.safetyK, "A")}`, u(d.dutyA, "A")], ["k", top]);
   }
   // Off circuit nothing rates the step voltage or the step capacity.

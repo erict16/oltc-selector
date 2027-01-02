@@ -5,6 +5,7 @@ import { commitSafetyK, patchInput, pickRatingEntry, pickTap, setCurrentBasis, s
 import { formSelectInput, INITIAL_FORM, editStepPct, liveK, overloadBaseA, pickApplication, pickKind, pickOctc, setOverloadTimes, type Application, type FormState } from "./formState";
 import { decodeForm, decodePanelForm, encodeForm } from "./formUrl";
 import { readSelectorPanel, runSelect, selectArgv, type SelectArgs } from "./mcp";
+import { formulaLines, formulaSteps } from "./working";
 
 /**
  * 过载倍数 is the one factor on a furnace or a rectifier (2027-01-02 Eric: 我有倍数了到底电炉变还要不要填那个最大电流).
@@ -67,6 +68,21 @@ describe("the page", () => {
     expect(said(2.5).cautions.join("")).not.toContain("倍，请与厂家确认");
     expect(said(3).cautions.join("")).toContain("3 倍，请与厂家确认");
     for (const app of ["furnace", "rectifier"] as const) expect(selectionFor(on(T, 10, app), "zh").checkPrompts).toContain("订货数据要核对");
+  });
+});
+
+describe("one factor, one name (2027-01-02 Eric: 是不是一个东西)", () => {
+  const names = (f: FormState) => { const r = sized(f); return [formulaSteps(r.duty, r.input, null).some((x) => x.syms?.includes("k")), /安全系数/.test(formulaLines(r.duty, r.input, null, false).join("") + selectionFor(f, "zh").cautions.join(""))]; };
+  const rated = setCurrentBasis(T, "rated");
+  it("nothing on a furnace or a rectifier says 安全系数, also while its multiple is empty", () => {
+    for (const f of [rated, pickRatingEntry(T, "rated"), pickOctc(rated), setField(rated, "osImaxA", 260), T]) for (const app of ["furnace", "rectifier"] as const) for (const n of [0, 2])
+      expect(names(on(f, n, app)), `${app} ${n}`).toEqual([false, false]);
+    expect(names(rated)[0]).toBe(true);
+  });
+  it("neither value stands in for the other on a change of use: 1.2 is no overload, and 2.5 leaves no trace on 电力变", () => {
+    const f = pickApplication(rated, "furnace");
+    expect([f.overloadTimes, selectionFor(f, "zh").checkPrompts]).toEqual([0, ["需要过载倍数"]]);
+    expect(amps(pickApplication(on(T, 2.5), "power"))).toBe(amps(T));
   });
 });
 
