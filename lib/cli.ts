@@ -13,11 +13,13 @@ import {
   conflictNote,
   deriveDuty,
   dutyCautions,
+  stepFractionFor,
   umChoices,
   type DutyBasis,
   type RegulatedSide,
   type TapPoint,
   type TransformerKind,
+  type TransformerSpec,
   type WindingConnection,
   autoStepNote,
   weighTyped,
@@ -1122,7 +1124,7 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     args.winding ?? (tap === "neutral" || args.conn === "Y" ? "star" : "delta");
   const pct =
     args.stepPct != null && args.stepPct > 0 ? args.stepPct / 100 : 0.0125;
-  return deriveDuty({
+  const spec: TransformerSpec = {
     kind: args.kind,
     tapPoint: tap,
     winding,
@@ -1154,7 +1156,11 @@ function computeCliDuty(args: CliArgs): DutyBasis | null {
     ...(args.mva != null && overloadA(args)! > 0 ? { overloadA: overloadA(args), overloadTimes: overloadTimes(args) } : {}),
     // --ust used to replace Ust after deriveDuty: basis.stepV disagreed (D3).
     ...(args.ust != null && args.ust > 0 ? { statedStepV: args.ust } : {}),
-  });
+  };
+  // Beside a typed rated current the step voltage is all that says how far the range goes, as on the page:
+  // on the default 1.25 % 316 A with 750 V a step came to 351.1 A at the lowest tap for 349.0.
+  const implied = args.mva == null && !auto && args.basis === "rated" && args.ust! > 0 && !args.given.has("stepPct") ? stepFractionFor(spec, args.ust!) : null;
+  return deriveDuty(implied ? { ...spec, stepFraction: implied } : spec);
 }
 
 /**
@@ -1461,14 +1467,14 @@ function assumptionsCore(args: CliArgs, family?: string): string[] {
   if (args.mva == null && (args.basis != null || args.given.has("k"))) {
     if (args.basis === "rated") items.push(overloadA(args) && !overloadTimes(args) ? "选型电流在额定电流 ×k 和最大过载电流中取大" : "选型电流按额定");
     if (args.given.has("k") || args.basis === "rated") {
-      items.push(args.given.has("k") ? `k=${args.k}` : "k=1.2（默认）");
+      items.push(kSaid(args));
     }
   }
   // 容量路径上 k 和 step-pct 也会静默生效，必须喊出来
   if (args.mva != null) {
     if (args.basis === "rated") items.push((!args.osImax && !args.maxOverload) || overloadTimes(args) ? "选型电流按额定" : overloadA(args) ? "选型电流在额定电流 ×k 和最大过载电流中取大" : "选型电流在额定电流 ×k 和订货表最大电流中取大");
     items.push(
-      args.given.has("k") ? `k=${args.k}` : args.basis === "rated" ? "k=1.2（默认）" : "k=1.0（默认）",
+      kSaid(args),
     );
     items.push(
       args.given.has("stepPct") ? `每级 ${args.stepPct}%` : "每级 1.25%（默认）",
@@ -1918,6 +1924,9 @@ export const overloadTimes = (args: CliArgs): number | undefined =>
 /** The safety factor that counts. On a furnace or a rectifier the overload stands in its place; without one it is the default, as on the page. */
 const kOf = (args: CliArgs): number | undefined =>
   overloadTimes(args) ? 1 : (isFurnace(args) || isRectifier(args)) && statedOverloadA(args) == null ? undefined : args.k;
+/** The factor an answer names is the one it counted, never one that was sent and did not. */
+const kSaid = (args: CliArgs): string =>
+  args.given.has("k") && kOf(args) != null ? `k=${args.k}` : args.basis === "rated" ? "k=1.2（默认）" : "k=1.0（默认）";
 const baseCache = new WeakMap<CliArgs, number>();
 /** What the multiple stands on, as on the page (`overloadBaseA` in lib/formState.ts). */
 function overloadBaseA(args: CliArgs): number {

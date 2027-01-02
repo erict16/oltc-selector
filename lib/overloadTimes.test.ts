@@ -162,4 +162,18 @@ describe("the same current by every way in", () => {
       expect([back.fault, back.form.overloadTimes, back.form.currentBasis, back.form.osImaxA]).toEqual([null, 1.5, "rated", om]);
     }
   });
+  it("typed rated amps with a step voltage: the plugin takes the range from it as the page does, 316 A and 750 V is 349.0 A", () => {
+    for (const app of ["furnace", "rectifier"] as const) {
+      const args: SelectArgs = { kv: 110, tap: "neutral", pm: 8, iu: 316, basis: "rated", ust: 750, k: 1.1, [app]: true };
+      const r = runSelect(args) as unknown as { modelExport: string; resolved: { throughCurrentA: number } }, f = decodeForm(webHashFromArgv(selectArgv(args))).form;
+      expect([r.resolved.throughCurrentA, amps(f), r.modelExport, model(f)]).toEqual([expect.closeTo(348.97, 1), expect.closeTo(348.97, 1), "CV2III-350Y/72.5-10193W", "CV2III-350Y/72.5-10193W"]);
+    }
+  });
+  it("the plugin names the factor it counted, not one that was sent and says nothing", () => {
+    for (const [a, said] of [[{ mva: 60, k: 1 }, "k=1.2"], [{ iu: 300, mva: undefined, step_pct: undefined, k: 1 }, "k=1.2"], [{ mva: 60, k: 1.1 }, "k=1.1"]] as [SelectArgs, string][]) {
+      const r = JSON.stringify((runSelect({ ...A, basis: "rated", furnace: true, ...a }) as unknown as { assumptions: unknown }).assumptions);
+      expect(r).toContain(said);
+      if (said === "k=1.2") expect(r).not.toMatch(/k=1(?![.\d])/);
+    }
+  });
 });
