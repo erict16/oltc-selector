@@ -152,6 +152,15 @@ const RULES: Rule[] = [
     }),
   ],
   [
+    /^On a furnace transformer, a type with arcing in oil should have an oil filter\.$/,
+    () => ({
+      vi: "Với máy biến áp lò, loại dập hồ quang trong dầu nên có bộ lọc dầu.",
+      es: "En un transformador de horno, un tipo con arco en aceite debería llevar filtro de aceite.",
+      tr: "Ocak trafosunda, yağda ark söndüren tipte yağ filtresi önerilir.",
+      id: "Pada transformator tungku, tipe dengan busur dalam minyak sebaiknya memakai filter minyak.",
+    }),
+  ],
+  [
     /^On a rectifier transformer, a type with arcing in oil should have an oil filter\.$/,
     () => ({
       vi: "Với máy biến áp chỉnh lưu, loại dập hồ quang trong dầu nên có bộ lọc dầu.",
