@@ -104,7 +104,7 @@ html[data-theme="dark"] .unit-switch { --unit-key: rgb(var(--ink-rgb) / 0.16); }
 .insul-row .form-kv .form-box:focus { box-shadow: 0 0 0 1.5px var(--color-accent), var(--drop); }
 .form-box::placeholder { color: var(--color-muted); }
 /* A character the box does not take: its edge says so for a moment. */
-.insul-row .form-kv .form-box[data-refused] { box-shadow: 0 0 0 1.5px var(--color-danger); }
+.insul-row .form-kv .form-box:is([data-refused], [aria-invalid]) { box-shadow: 0 0 0 1.5px var(--color-danger); }
 .form-type:has([data-refused]) { box-shadow: inset 0 0 0 1.5px var(--color-danger); }
 .form-kv:has(.form-unit) .form-box { padding-right: 38px; }
 .form-unit { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; color: var(--color-muted); pointer-events: none; }
@@ -117,6 +117,9 @@ html[data-theme="dark"] .unit-switch { --unit-key: rgb(var(--ink-rgb) / 0.16); }
 .insul-name { height: 16px; margin-top: auto; font-size: 0.75rem; line-height: 16px; text-wrap: balance; color: var(--color-muted); }
 .insul-name[data-hot] { color: var(--color-ink); }
 .insul-name i { font-style: normal; color: var(--color-muted); }
+/* Under the boxes, all of them: no row moves for it. */
+.insul-set:has(.insul-error) { padding-bottom: 0; }
+.insul-error { grid-column: 1 / -1; align-self: start; padding-top: 6px; text-align: end; font-size: 0.75rem; line-height: 1.4; color: var(--color-danger); }
 /* The winding leads, its dimensions stand back, the letters read first. */
 .insul-sketch { --wire: color-mix(in srgb, var(--color-muted) 88%, var(--surface)); position: relative; display: none; flex: none; max-width: none; overflow: visible; }
 /* Each at its own size, chosen by the widths that set the rows. Never scaled, not even to fit, or its letters leave their rows: under 320 px the boxes give way (77 px, with the 1rem margin, is the slim drawing). */

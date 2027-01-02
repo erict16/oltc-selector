@@ -14,7 +14,7 @@ import {
   stepShare,
   ratingCoversDuty,
 } from "./catalog";
-import { requiredCage, octcUnitPhases, fixedCageFor, normOctcContact, octcContactPositions, octcPositionsAsked } from "./octcRules";
+import { requiredCage, octcUnitPhases, fixedCageFor, normOctcContact, octcAcrossAc, octcContactPositions, octcPositionsAsked } from "./octcRules";
 import { esterRulesOut } from "./engine";
 import { normalizeType, parseTypeString } from "./parseType";
 import { commercialTypeExists, openConnection } from "./typeExists";
@@ -197,6 +197,8 @@ const purposes: Record<Lang, string[]> = {
 
 /** For reading; the pass beside it is taken on the exact figures. */
 const ka4 = (n: number) => Math.round(n * 1e4) / 1e4;
+/** One decimal, more where rounding would hide that the limit is missed. */
+const rangeKvShown = (n: number, limit: number) => (Math.round(n * 10) / 10 > limit ? Math.round(n * 10) / 10 : ka4(n));
 
 export function reviewDuty(
   i: SelectInput,
@@ -294,7 +296,11 @@ export function reviewDuty(
     }));
   }
 
-  const insulation = compareInsulation(i, multi, limits, opts.statedInput);
+  // a not stated off circuit: the same twice-the-range rule as picking a type. The row and the check say the same.
+  const rangeAc = octc && !i.acrossTapPfKv && limits.a ? octcAcrossAc(i, p.phases) : 0;
+  const rangeShort = rangeAc > (limits.a?.pf ?? 0);
+  const insulation = compareInsulation(i, multi, limits, opts.statedInput).map((r) =>
+    rangeShort && r.id === "a" && r.test === "AC" ? { ...r, required: rangeKvShown(rangeAc, limits.a!.pf), state: "fail" as const } : r);
   const unchecked = insulation.filter(r => r.required && (r.state === "unverified" || r.state === "inapplicable"));
   for (const row of insulation) {
     if (row.state !== "pass" && row.state !== "fail") continue;

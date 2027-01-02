@@ -23,6 +23,8 @@ export type SanityCheckInput = WithstandArgs & {
   calcRatedA?: number;
   calcMaxA?: number;
   calcStepV?: number | null;
+  /** The current safety factor as typed. */
+  k?: number;
   /** Short-circuit rms / peak as stated (kA), and the current it is judged on: no safety factor in it. */
   scKa?: number;
   scPeak?: number;
@@ -34,6 +36,9 @@ export type SanityCheckInput = WithstandArgs & {
 export type DataWarning = {
   code:
     | "current_magnitude"
+    | "voltage_magnitude"
+    | "step_magnitude"
+    | "factor_magnitude"
     | "li_below_ac"
     | "a1_above_a"
     | "a_above_earth"
@@ -51,10 +56,18 @@ export type DataWarning = {
 };
 
 /** What cannot be true of any transformer: no type is right on it, and none is shown as having margin. */
-export const IMPOSSIBLE: ReadonlySet<DataWarning["code"]> = new Set(["current_magnitude", "impedance_magnitude", "li_below_ac", "a1_above_a"]);
+export const IMPOSSIBLE: ReadonlySet<DataWarning["code"]> = new Set(["current_magnitude", "voltage_magnitude", "step_magnitude", "factor_magnitude", "impedance_magnitude", "li_below_ac", "a1_above_a"]);
 
 /** Below this no power transformer carries a tap changer: 1 MVA at 110 kV is 5.2 A. */
 const LEAST_A = 5;
+/** Above this a winding has no tap changer (the largest off-circuit series ends at 6000 A): kVA typed as MVA, or the low-voltage side. */
+const MOST_A = 10_000;
+/** The highest system voltage in service is 1100 kV, Um 1200. */
+const MOST_KV = 1200;
+/** Real steps start at about 0.5 %. Below this it is a fraction: 0.0125 for 1.25 %. */
+const LEAST_STEP_PCT = 0.2;
+/** From 10 on the decimal point is missing: 12 for 1.2. Below it stays quiet: for a furnace `k` carries the overload. */
+const LOST_POINT_K = 10;
 
 /**
  * High-precision physics & engineering sanity checks on customer-supplied RFQ / OS
@@ -102,8 +115,40 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
     if (unused) out.push({ code: "impedance_unused", ...unused });
   }
 
+  const volts = [inp.hv, inp.mv, inp.kv].find((v) => v != null && v > MOST_KV);
+  if (volts) {
+    out.push({
+      code: "voltage_magnitude",
+      zh: `客户数据疑误：额定电压 ${volts} kV 不合常理，请按 kV 填写，例如 110。`,
+      en: `Possible customer data error: a rated voltage of ${volts} kV is not plausible. Give it in kV, 110 for example.`,
+    });
+  }
+  if (inp.stepPct && inp.stepPct > 0 && inp.stepPct < LEAST_STEP_PCT) {
+    out.push({
+      code: "step_magnitude",
+      zh: `客户数据疑误：每级调压 ${inp.stepPct}% 不合常理，请按百分数填写，例如 1.25。`,
+      en: `Possible customer data error: a step of ${inp.stepPct} % is not plausible. Give it as a percentage, 1.25 for example.`,
+    });
+  }
+  if (inp.k && inp.k >= LOST_POINT_K) {
+    out.push({
+      code: "factor_magnitude",
+      zh: `客户数据疑误：电流安全系数 ${inp.k} 不合常理，请核对小数点，例如 1.2。`,
+      en: `Possible customer data error: a current safety factor of ${inp.k} is not plausible. Check the decimal point, 1.2 for example.`,
+    });
+  }
+
   const amps = inp.iu ?? inp.calcRatedA;
-  if (amps && amps > 0 && amps < LEAST_A) {
+  if (amps && amps > MOST_A && !volts) {
+    const a = Math.round(amps);
+    out.push({
+      code: "current_magnitude",
+      zh: `客户数据疑误：电流高达 ${a} A，请核对容量单位（MVA 还是 kVA）、电压和电流。`,
+      en: `Possible customer data error: the current is as high as ${a} A. Check the capacity unit (MVA or kVA), the voltage and the current.`,
+    });
+  }
+  // A voltage in volts makes the current small: that one is named already.
+  if (amps && amps > 0 && amps < LEAST_A && !volts) {
     const a = Number(amps.toPrecision(2));
     out.push({
       code: "current_magnitude",

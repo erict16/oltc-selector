@@ -400,6 +400,8 @@ export function formSelectInput(f: FormState): FormSizing {
     if (!(d.dutyA > 0)) return { ok: false, msgKey: "needMva" };
     return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: d.dutyA, ...short }), duty: d };
   }
+  // A cleared current is a value still to fill in, not a duty no type fits (2026-12-31).
+  if (!(f.input.throughCurrentA > 0)) return { ok: false, msgKey: "needInput" };
   // A typed current is rated or lowest-tap, times the factor (#124).
   const a = typedDutyA(f.input.throughCurrentA, f.currentBasis, f.safetyK);
   return { ok: true, input: withOctcSeries({ ...sized, throughCurrentA: a, ...short }), duty: d };

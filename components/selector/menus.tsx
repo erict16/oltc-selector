@@ -139,7 +139,7 @@ export function NumberMenu({ label, value, options, unit, prefix = "", set, onVa
         header={(close) => (
           <div className="form-type">
             {prefix ? <span>{prefix}</span> : null}
-            <DecimalInput key={unit} className="form-type-in" label={`${label} ${unit}`.trim()} value={value} groupedError={groupedError}
+            <DecimalInput key={unit} className="form-type-in" label={`${label} ${unit}`.trim()} unit={unit} value={value} groupedError={groupedError}
               onValue={(n) => onValue(n, false)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); close(); }

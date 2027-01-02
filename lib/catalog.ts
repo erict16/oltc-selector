@@ -1555,6 +1555,8 @@ export function resolveWslCageSize(
   needAPf = 0,
   roman?: string,
   connection?: string,
+  /** AC on a worked out from the range (octcAcrossAc) where none is stated: compared, but no proof is asked for. */
+  rangeAc = 0,
 ): { size: SelectorSize | null; raisedFrom?: SelectorSize } {
   const pos = wslOperatingPositions(contact);
   const typed: SelectorSize | null =
@@ -1588,7 +1590,7 @@ export function resolveWslCageSize(
     }
     if (!w || !cageHoldsRing(cand, contact)) continue;
     if (needALi > 0 && w.li < needALi) continue;
-    if (needAPf > 0 && w.pf < needAPf) continue;
+    if (Math.max(needAPf, rangeAc) > w.pf) continue;
     if (typed && cand !== typed) return { size: cand, raisedFrom: typed };
     return { size: cand };
   }

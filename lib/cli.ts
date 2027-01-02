@@ -1785,6 +1785,21 @@ function cliNotes(
       ? "Each single-phase transformer takes its own switch; a bank of three needs three."
       : "单相变压器每台配一只开关，三台一组共需 3 只。");
   }
+  // 2026-12-31 plugin test: an autotransformer whose line does not say where the switch sits
+  // got a type for the series winding, and only the list of assumptions, never shown, said so.
+  if (args.kind === "auto" && args.mva && !args.given.has("tap")) {
+    notes.push(en
+      ? "The switch position is not given; sized at the MV end of the series winding. At the neutral the current, step voltage and type all change: confirm the position first."
+      : "没有给出开关位置，按串联绕组中压端计算。如在中性点，电流、级电压和型号都会变，请先确认位置。");
+  }
+  // One unit's MVA or the bank's: three times the current apart. Quiet where the line leaves no doubt.
+  const unit = args.line?.phases === "I" && !args.line.unitMvaStated && !args.typed?.has("--mva") ? args.line.mva : null;
+  if (unit) {
+    const bank = +(3 * unit).toFixed(1);
+    notes.push(en
+      ? `Sized for ${+unit.toFixed(2)} MVA per single-phase unit, ${bank} MVA for the bank of three: confirm which of the two the stated capacity is.`
+      : `按单台 ${+unit.toFixed(2)} MVA、三台一组共 ${bank} MVA 计算，请核对给出的容量是单台还是总容量。`);
+  }
   const duty = cliDuty(args);
   if (duty?.ok && duty.ruleUmKv != null && catalogueClassOfUm(duty.umKv) < duty.ruleUmKv - 0.01) {
     const already = duty.cautionsEn.some((c) => c.startsWith("Specified insulation to earth"));
@@ -1998,6 +2013,7 @@ function cliDataWarnings(args: CliArgs): string[] {
     plus: own(args.range?.plus, "--range"),
     minus: own(args.minus, "--minus") ?? own(args.range?.minus, "--range"),
     stepPct: own(args.stepPct, "--step-pct"),
+    k: own(args.k, "--k"),
     earthUm: own(args.earthUm, "--earth-um") ?? own(args.um, "--um"),
     ...tests,
     octc: args.octc,
@@ -2121,7 +2137,8 @@ export function formatCliJson(input: SelectInput, args?: CliArgs): string {
       ? assumptionsFromArgs(args, primary?.seriesCode).map((a) => (en ? assumptionEn(a) : a))
       : [],
     // Same lines as the text output: Chinese then English, or English alone.
-    errors: [...(en ? out.errorsEn : [...out.errorsZh, ...out.errorsEn]), ...(hint ? [hint] : [])],
+    // The names follow the answer's, as on the page: a Chinese refusal said SHZVG.
+    errors: [...(en ? out.errorsEn : [...out.errorsZh, ...out.errorsEn]), ...(hint ? [hint] : [])].map(nn),
   };
   return JSON.stringify(payload, null, 2) + "\n";
 }

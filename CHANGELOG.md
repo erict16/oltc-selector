@@ -1,5 +1,26 @@
 # Changelog
 
+## 3.6.6 (2026-12-31)
+
+- Wrong input, typed on the page on purpose:
+  - A Chinese full stop is a decimal point and full-width digits are digits. `31。5` came out as 315.
+  - A pasted unit is converted to that of the box (`63000 kVA` is 63 MVA, `110000 V` is 110 kV), also with its thousands written out (`63,000 kVA`, `110.000 V`) or in full width. The unit of another quantity is refused. Both used to keep the bare number.
+  - A withstand typed as `1,050` is refused, with the reason under the boxes. It was read as 1.05 kV and the requirement was lost.
+  - A cleared or refused current asks for the current. It read as "no type fits".
+  - Figures of the wrong size give 订货数据要核对 and no margin badge: a rated voltage above 1200 kV, a step below 0.2 %, a safety factor of 10 or more, a current above 10,000 A.
+- Order lines in the plugins, from a test of the DeepSeek Harness plugin:
+  - A Chinese full stop between digits is a decimal point here too. `63。5MVA` was read as 5 MVA and took a 350 A type for 370 A.
+  - 兆伏安, 千伏安, 千伏 and 万 (`24万kVA` is 240 MVA, `6,3万kVA` is 63 MVA) are read. Such a line was refused.
+  - A refusal in Chinese names types as the page does (CHVT, not SHZVG).
+  - 单相变压器组 120MVA, 三相组总容量 120MVA and 三台单相组成 120MVA are the bank's total, as "120 MVA bank" was already. They were sized as one unit, on three times the current. Unless the line says 单台 or 3 × 40 MVA, a caution names both figures to check. A number of units (`40MVA 共3台`) or 三台组成一组 after the figure is no total: one unit has 40 MVA.
+  - An autotransformer whose line does not say where the switch sits gets a caution that the position was taken as the MV end of the series winding.
+  - The DeepSeek Harness plugin has `selection_guide`, as the MCP has.
+  - The model is told to call once more for the type it recommends after trying other cases. The panel shows the last call, and stood on VCMI-1200 beside an answer of VCMI-500.
+- Escape closes a menu from the MVA / A key as well.
+- Off circuit, a step voltage above 10,000 V found no type (750 kV at ±2 × 2.5 %), although nothing rates it there. That limit is gone.
+- Off circuit with no AC withstand stated across the tap winding, the type has to hold twice the voltage across it in service, in picking and in checking a type, and the check and its table give the same figure. 500 kV at ±4 × 1.25 % took a cage D of 50 kV with 28.9 kV across it; it takes E now, and the card says why. Where nothing holds it the page asks for the value. A stated one wins. ±2 × 2.5 % keeps its cage at every voltage up to 500 kV. A wide range may come out a size larger, D to E on a cage from 220 kV (±4 × 2.5 %), A to B on a drum at 500 kV. 17 positions (±8 × 1.25 %) at 110 kV delta and from 220 kV star are no longer picked without it.
+- Refusals give the true reason: off circuit outside the tank, a dry or on-tank or reactor switch of the wrong construction, two phases where only three and one are made, a dry switch for an autotransformer above Um 40.5 kV. An earth withstand is no longer blamed when the Um itself is above every type.
+
 ## 3.6.5 (2026-12-31)
 
 - 深海 and 浅海 below 1024 px: frosted glass. The blur goes from 2.5 to 20 px with a little saturation, so an animal behind a card is a soft colour, not characters; the tint is a little clearer than on wide screens (0.46 on black for 0.6, 0.58 on paper for 0.7), so that the colour does show. Muted text keeps 4.5 over the strongest shark. Layout unchanged.

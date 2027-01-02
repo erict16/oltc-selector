@@ -3,6 +3,7 @@
  *
  *  - select_tap_changer and explain_type: the MCP server's two tools, same
  *    texts and results, plus the web form (`web`) the panel opens.
+ *  - selection_guide: the MCP server's rules for reading the data and judging a result.
  *  - read_selector_panel: the type for a form the user changed in the panel.
  *  - /oltc-selector/: the web page itself, from the plugin's web/ folder.
  */
@@ -24,6 +25,7 @@ import {
   selectionPanelHash,
   type SelectArgs,
 } from "../../lib/mcp";
+import { SELECTION_GUIDE } from "../../lib/selectionGuide";
 
 /* Only what this plugin uses of the Harness. */
 type Json = Record<string, unknown>;
@@ -60,7 +62,9 @@ const WEB_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "web");
 const NAMING_LINE =
   "Give the type with both names, domestic first and the export name in brackets (modelDomestic, modelExport); never ask whether the job is domestic or export. " +
   "Set lang to the language the user writes in (zh or en): the panel opens in it. " +
-  "The user sees the result in the OLTC selector panel, with every parameter and the wiring sketch, and can change it there.";
+  "The user sees the result in the OLTC selector panel, with every parameter and the wiring sketch, and can change it there. " +
+  // 2026-12-31: a second call for "if it is per unit instead" left the panel on VCMI-1200 beside an answer of VCMI-500.
+  "The panel shows your last select_tap_changer call: after trying other cases, call it once more for the type you recommend.";
 
 function jsonSchema(shape: z.ZodRawShape): Json {
   const s = z.toJSONSchema(z.object(shape)) as Json;
@@ -91,9 +95,20 @@ function forModel(value: Json): Json {
   return rest;
 }
 
+/** 2026-12-31: missing here until 3.6.6, so a model in the Harness never saw the rules on banks, furnaces or switch positions. */
+export const guideTool = defineTool({
+  name: "selection_guide",
+  description: "Read this once per chat, before the first select_tap_changer or explain_type: how to read the customer's data, judge the result and explain it. 选型前先读一次。",
+  parameters: jsonSchema({}),
+  output: { schema: { type: "object" }, render: (_args, value) => [{ type: "text", text: String(value.guide) }] },
+  timeoutMs: 10_000,
+  isConcurrencySafe: () => true,
+  execute: async () => ({ guide: SELECTION_GUIDE }),
+});
+
 export const selectTool = defineTool({
   name: "select_tap_changer",
-  description: `${SELECT_DESCRIPTION} ${ANSWER_RULES} ${NAMING_LINE}`,
+  description: `${SELECT_DESCRIPTION} Call selection_guide once per chat before the first selection, and never guess where the switch sits. ${ANSWER_RULES} ${NAMING_LINE}`,
   parameters: jsonSchema(SELECT_SHAPE),
   output: {
     schema: { type: "object" },
