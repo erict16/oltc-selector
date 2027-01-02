@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode, type Ref } from "react";
 import { STEP_VOLTAGE_MENU } from "@/lib/catalog";
 import { WINDING_RATED_KV } from "@/lib/deriveUm";
-import { applicationOf, INITIAL_FORM, OCTC_PRESET, isOctc as formIsOctc, stepsLabel, transformerRows, type Application, type FormState } from "@/lib/formState";
+import { applicationOf, INITIAL_FORM, OCTC_PRESET, isOctc as formIsOctc, stepFromVolts, stepsLabel, transformerRows, type Application, type FormState } from "@/lib/formState";
 import type { LinkFault } from "@/lib/formUrl";
 import { currentLabel, octcWiring, t, type Lang } from "@/lib/i18n";
 import { parseTypeString } from "@/lib/parseType";
@@ -171,7 +171,7 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
           {linear ? <Row label={stepLabel}>{stepMenu}</Row> : null}
           {mids.show ? choice("mid", t(lang, "mid"), String(midNow), "3", mids.options.map((m) => ({ value: String(m), label: String(m) })), actions.applyMid) : null}
           {/* Only when kV and step % cannot give the step voltage; off circuit nothing rates it. */}
-          {!octc && sel.ustV == null && (sel.sized || sel.emptyKey === "needInput") ? choice("ust", t(lang, "ust"), String(input.stepVoltageV), String(init.input.stepVoltageV),
+          {!octc && sel.ustV == null && (sel.sized || sel.emptyKey === "needInput" || stepFromVolts(form)) ? choice("ust", t(lang, "ust"), String(input.stepVoltageV), String(init.input.stepVoltageV),
             STEP_VOLTAGE_MENU.map((m) => ({ value: String(m.value), label: currentLabel(lang, m.labelZh, m.labelEn) })),
             (v) => actions.patch("stepVoltageV", Number(v)), input.stepVoltageV > 0 ? `${input.stepVoltageV} V` : "—") : null}
           {kind === "two_winding" ? choice<WindingConnection>("winding", t(lang, "winding"), winding, init.winding,

@@ -9,6 +9,7 @@ import { cliToSelectInput, parseCliArgs } from "./cli";
 import { selectOltc } from "./engine";
 import {
   INITIAL_FORM,
+  editStepPct,
   formSelectInput,
   pickPm,
   readLine,
@@ -74,10 +75,10 @@ describe("UI-6: 自定义 in ± 级数 keeps the step %", () => {
     expect(web(g)).toEqual(web(f));
   });
 
-  it("an empty step falls back to 1.25 %, not a null step", () => {
-    const g = pickPm({ ...INITIAL_FORM, stepPercentPct: 0 }, "");
-    expect(g.stepPercentPct).toBe(1.25);
-    expect(g.tapRange?.stepPercent).toBeCloseTo(0.0125, 9);
+  it("an empty step stays empty and is asked for, never filled in with 1.25 % unseen", () => {
+    const g = pickPm(editStepPct(INITIAL_FORM, 0, true), "");
+    expect(g.stepPercentPct).toBe(0);
+    expect(formSelectInput(g)).toMatchObject({ ok: false, msgKey: "needInput" });
   });
 
   it("a ±N pick snaps to the brochure mid and drops the live range", () => {

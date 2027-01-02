@@ -14,7 +14,7 @@ const LANGS = ["zh", "en", "vi", "es", "tr", "id"] as const;
 const furnace = (f: FormState) => pickApplication(f, "furnace");
 const noStep = (f: FormState) => editStepPct(f, 0, true);
 const at = (f: FormState, lang: Lang = "zh") => selectionFor(f, lang);
-const OVERLOAD = "需要最大过载电流", STEP = "需要级电压";
+const OVERLOAD = "需要最大过载电流", STEP = "需要级电压", PCT = "每级调压";
 
 describe("beside a type", () => {
   it.each<[string, FormState, string[]]>([
@@ -22,11 +22,8 @@ describe("beside a type", () => {
     ["off circuit", furnace(pickOctc(T)), [OVERLOAD]],
     ["an autotransformer", furnace({ ...pickKind(T, "auto"), hvKv: 220, mvKv: 110, transformerMva: 120 }), [OVERLOAD]],
     ["a typed rated current", furnace(pickRatingEntry(T, "rated")), [OVERLOAD]],
-    ["每级调压 emptied", noStep(T), [STEP]],
-    ["emptied in 线性调", noStep(pickRegulation(T, "linear")), [STEP]],
-    ["a typed current with neither", noStep(pickRatingEntry(T, "lowest_tap")), [STEP]],
-    ["a link without either", decodeForm("mva=40&sp=0&sv=0").form, [STEP]],
-    ["both missing", noStep(furnace(T)), [OVERLOAD, STEP]],
+    ["a typed current without 每级调压", noStep(pickRatingEntry(T, "lowest_tap")), [STEP]],
+    ["both missing", noStep(furnace(pickRatingEntry(T, "rated"))), [OVERLOAD, STEP]],
   ])("%s", (_, f, want) => {
     const s = at(f);
     expect(s.primary).not.toBeNull();
@@ -36,12 +33,10 @@ describe("beside a type", () => {
     if (want.includes(OVERLOAD)) expect(s.cautions.join()).toMatch(/未提供最大过载电流/);
   });
   it("each goes once its field is filled in", () => {
-    const f = noStep(furnace(T));
+    const f = noStep(furnace(pickRatingEntry(T, "rated")));
     expect(at(setField(f, "maxOverloadA", 583.2)).checkPrompts).toEqual([STEP]);
     for (const g of [patchInput(f, "stepVoltageV", 800), editStepPct(f, 1.25, true)]) expect(at(g).checkPrompts).toEqual([OVERLOAD]);
     expect(at(T).checkPrompts).toEqual([]);
-    // Off circuit no step voltage is rated, so none is asked for.
-    expect(at(noStep(pickOctc(T))).checkPrompts).toEqual([]);
   });
   it("figures that cannot be true come before what is missing", () => {
     expect(at(setField(furnace(T), "zkPct", 0.105)).checkPrompts).toEqual(["订货数据要核对"]);
@@ -57,6 +52,15 @@ describe("without a type", () => {
     ["no voltage", setField(T, "windingRatedKv", 0), [t("zh", "umWinding")]],
     ["an autotransformer without either voltage", { ...auto, hvKv: 0, mvKv: 0 }, [t("zh", "hvKv"), t("zh", "mvKv")]],
     ["no steps", { ...pickRegulation(T, "linear"), tapPlus: 0, tapMinus: 0, tapRange: null }, [t("zh", "tapSteps")]],
+    ["每级调压 emptied", noStep(T), [PCT]],
+    ["emptied in 线性调", noStep(pickRegulation(T, "linear")), [PCT]],
+    ["emptied on the rated basis", noStep(setCurrentBasis(T, "rated")), [PCT]],
+    ["emptied off circuit", noStep(pickOctc(T)), [PCT]],
+    ["emptied off circuit beside a typed rated current", noStep(pickRatingEntry(pickOctc(T), "rated")), [PCT]],
+    ["emptied on an autotransformer", noStep({ ...auto, hvKv: 220, mvKv: 110, transformerMva: 120 }), [PCT]],
+    ["emptied on a furnace with its overload", noStep(setField(furnace(T), "maxOverloadA", 300)), [PCT]],
+    ["a link without either", decodeForm("mva=40&sp=0&sv=0").form, [PCT]],
+    ["no capacity and no 每级调压", noStep(setField(T, "transformerMva", 0)), ["变压器容量", PCT]],
     ["no capacity and no voltage", setField(setField(T, "transformerMva", 0), "windingRatedKv", 0), [t("zh", "umWinding"), "变压器容量"]],
   ])("%s", (_, f, want) => {
     const s = at(f);
@@ -70,7 +74,7 @@ describe("without a type", () => {
 
 it("reads in six languages, each missing value in words of its own", () => {
   for (const lang of LANGS) {
-    const words = [...at(noStep(furnace(T)), lang).checkPrompts, t(lang, "checkData"), t(lang, "needInput")];
+    const words = [...at(noStep(furnace(pickRatingEntry(T, "rated"))), lang).checkPrompts, t(lang, "checkData"), t(lang, "needInput")];
     expect(new Set(words).size, lang).toBe(4);
   }
   for (const lang of LANGS) for (const [need, field] of [["needOverload", "maxOverload"], ["needUst", "ust"]] as const) {
@@ -97,6 +101,7 @@ it("the panel read-back names what is empty too", () => {
     expect(read(f)).toBe(`请填写${at(f).emptyRows.join("、")}。`);
     expect(at(f).emptyRows).toHaveLength(2);
   }
+  for (const f of [T, pickOctc(T)]) expect(read(noStep(f))).toBe("请填写每级调压。");
   expect(read(setTapSide(setTapSide(pickRegulation(T, "linear"), "plus", 0), "minus", 0))).toBe("请填写调压级数。");
 });
 

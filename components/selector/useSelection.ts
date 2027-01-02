@@ -18,7 +18,7 @@ import {
   primaryIsInsurance,
   selectOltc,
 } from "@/lib/engine";
-import { applicationOf, formSelectInput, formSpec, isOctc, liveInput, refusalKey, supportsSelectorGrade, type FormState } from "@/lib/formState";
+import { applicationOf, formSelectInput, formSpec, isOctc, lacksStep, liveInput, refusalKey, stepFromVolts, supportsSelectorGrade, type FormState } from "@/lib/formState";
 import { formatDataWarnings, IMPOSSIBLE } from "@/lib/inputSanity";
 import { t, type Lang } from "@/lib/i18n";
 import { localizeNote, notesFor } from "@/lib/noteI18n";
@@ -73,8 +73,6 @@ export interface Selection {
   firstModel: string | null;
   /** The type on the card has margin on every load (安全选项). */
   loose: boolean;
-  /** A furnace or a rectifier: no word on its margin, neither ample nor close to the rating. */
-  unjudged: boolean;
   /** The other types offered; after a swap the engine's first is among them. */
   alts: ModelResult[];
   /** The alternative offered as the one with margin. */
@@ -195,7 +193,8 @@ export function selectionFor(
   const unresolved = rows.filter(r => r.state === "unverified" || r.state === "fail");
   // Without a step voltage neither it nor the kVA is checked: no 裕度充足 (#172).
   const noStep = !!primary && !isOctc(form) && !(pickedStepV > 0);
-  // A furnace or a rectifier without its overload is a first choice only, and never has ample margin (2026-12-31, 2027-01-01).
+  // A furnace or a rectifier without its overload is a first choice only: no word on its margin until it is there.
+  // With it the margin reads as on any transformer, and the cautions say what goes to the factory (2027-01-02 Eric).
   const special = !!sized?.furnace || !!sized?.rectifier;
   const noOverload = !!primary && special && sized?.overload === "missing";
   const sanityWarnings = safe(() => checkFormSanity(form, duty), []);
@@ -214,21 +213,20 @@ export function selectionFor(
     : review?.status === "outside" ? [tx.fail]
     : missing.length ? missing : open ? [open] : [];
   const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => r.id))];
-  // The factory confirms every furnace and rectifier. The cautions say so, and no word on the margin stands above them (2027-01-02 Eric).
-  const unjudged = !!primary && special;
-  const loose = !!primary && !special && !checkPrompts.length && !prompt && hasMargin(primary);
+  const loose = !!primary && !checkPrompts.length && !prompt && hasMargin(primary);
   // An earth class still to confirm holds for every type alike and the card says so: the row keeps its margin.
   const roomy = new Set(alts.filter(r => {
-    if (noStep || special || impossible.length || linkNote || !hasMargin(r) || shortOpen(r)) return false;
+    if (noStep || noOverload || impossible.length || linkNote || !hasMargin(r) || shortOpen(r)) return false;
     const alt = reviewModel(r);
     return alt && alt.status !== "outside" && !alt.ratingUnverified && !alt.regulationUnverified && !alt.insulation.some(x => x.state === "unverified");
   }).map(r => r.model));
-  const tight = new Set(special ? [] : alts.filter(r => !hasMargin(r)).map(r => r.model));
+  const tight = new Set(noOverload ? [] : alts.filter(r => !hasMargin(r)).map(r => r.model));
   const derivedA =
-    form.currentMode === "capacity" && duty.ok && Number.isFinite(duty.dutyA) && duty.dutyA > 0
+    form.currentMode === "capacity" && !lacksStep(form) && duty.ok && Number.isFinite(duty.dutyA) && duty.dutyA > 0
       ? duty.dutyA
       : null;
-  const ustV = duty.ok && duty.stepV != null && duty.stepV > 0 ? duty.stepV : null;
+  // Picked because 每级调压 is empty, it keeps its row: to change, or to pick another.
+  const ustV = !stepFromVolts(form) && duty.ok && duty.stepV != null && duty.stepV > 0 ? duty.stepV : null;
   const ruleDuty = form.earthUm > 0 ? safe(() => deriveDuty({ ...formSpec(form), earthUmKv: undefined }), NO_DUTY) : duty;
 
   // Picking a grade drops the compound types: compare with the type Auto gives.
@@ -307,7 +305,6 @@ export function selectionFor(
     primary,
     firstModel: first?.model ?? null,
     loose,
-    unjudged,
     alts,
     insuranceId,
     roomy,

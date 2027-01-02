@@ -17,7 +17,7 @@ import { z } from "zod";
 import { bothNames, displayModel, displayNote, isNaming, toExport, type Naming } from "./domesticModel";
 import { webHashFromArgv } from "./cliToForm";
 import { selectOltc } from "./engine";
-import { formSelectInput, isOctc, refusalKey } from "./formState";
+import { formSelectInput, isOctc, refusalKey, stepFromVolts } from "./formState";
 import { decodePanelForm } from "./formUrl";
 import { emptyNames } from "./waitRows";
 import { updateField } from "./mcpUpdate";
@@ -603,7 +603,7 @@ export function readSelectorPanel(
   const stepNote =
     form.kind === "auto" &&
     (form.tapPoint === "neutral" || form.tapPoint === "auto_junction" || form.tapPoint === "auto_mv_line") &&
-    !form.stepStated
+    !form.stepStated && !stepFromVolts(form)
       ? lang === "en"
         ? "Step size defaulted to 1.25%."
         : "未填单次调节比例，已自动按 1.25% 计算。"

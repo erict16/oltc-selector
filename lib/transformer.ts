@@ -278,6 +278,29 @@ const fail = (zh: string, en: string, outside?: true): DutyBasis => ({
   cautionsEn: [],
 });
 
+/**
+ * The step, as a fraction, that gives this step voltage: what 每级调压 would read. Null while the voltages are missing.
+ * Where the step voltage is not step × one voltage (neutral-end taps, the MV held or on the range) it is searched for;
+ * a step voltage no range can give comes out at the widest one, which `deriveDuty` then refuses in its own words.
+ */
+export function stepFractionFor(spec: TransformerSpec, volts: number): number | null {
+  const at = (x: number) => {
+    const d = deriveDuty({ ...spec, stepFraction: x, statedStepV: undefined, statedMaxA: undefined, overloadA: undefined });
+    return d.ok ? d.stepV : null;
+  };
+  const probe = at(1e-5);
+  if (!(volts > 0) || !probe) return null;
+  const curved = spec.kind === "auto" && (spec.tapPoint === "neutral" || (spec.tapPoint === "auto_junction" && spec.regulates === "mv") || (spec.tapPoint === "auto_mv_line" && spec.regulates === "hv"));
+  if (!curved) return (volts / probe) * 1e-5;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2, v = at(mid);
+    if (v != null && v < volts) lo = mid;
+    else hi = mid;
+  }
+  return hi;
+}
+
 /** How far a furnace is usually overloaded, on its largest tap current: above it the figure is asked about. */
 const OVERLOAD_USUAL = 2.5;
 /** Above this a furnace's overload is a misplaced decimal point, not a duty (`overload_magnitude`). */

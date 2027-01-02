@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { selectOltc } from "./engine";
 import { checkFormSanity, reviewFormModel } from "./formReview";
 import { decodeForm, encodeForm } from "./formUrl";
-import { INITIAL_FORM, formSelectInput, type FormState } from "./formState";
+import { INITIAL_FORM, formSelectInput, pickApplication, setMaxOverload, type FormState } from "./formState";
 import { explainType, readSelectorPanel, runSelect, type SelectArgs } from "./mcp";
 import { webHashFromArgv } from "./cliToForm";
-import { patchInput, pickRatingEntry } from "./formEdits";
+import { patchInput, pickRatingEntry, setArc } from "./formEdits";
 import { t, type Lang } from "./i18n";
 import { localizeNote } from "./noteI18n";
 import { formulaSteps } from "./working";
@@ -205,25 +205,55 @@ describe("furnace: what the answer says", () => {
 describe("furnace: what the page shows", () => {
   const page = (hash: string, lang: Lang = "zh") => selectionFor(form(hash), lang);
   const BASE = "mva=40&kv=110&tp=8&tm=8&fu=1";
-  it("asks for the overload, then leaves the factory to the cautions, and never shows a word on the margin", () => {
+  it("asks for the overload, then reads its margin like any transformer, and leaves the factory to the cautions (2027-01-02 Eric)", () => {
     const wide = `${BASE}&bil=200&pf=50&bli=200&bac=50&eli=325&eac=140&a1li=100&a1ac=20`;
     for (const h of [BASE, wide]) expect(page(h)).toMatchObject({ checkPrompts: ["需要最大过载电流"], loose: false });
     const given = page(`${wide}&oi=${OV}`);
     expect([given.checkPrompts, given.earthPrompt]).toEqual([[], undefined]);
     expect(given.cautions.join()).toMatch(/请把接线图和铭牌发给厂家确认型号。/);
-    for (const h of [BASE, wide, `${BASE}&oi=${OV}`, `${wide}&oi=${OV}`]) {
-      const s = page(h);
-      expect([s.loose, s.unjudged, s.roomy.size, s.tight.size]).toEqual([false, true, 0, 0]);
+    for (const h of [BASE, wide]) expect([page(h).roomy.size, page(h).tight.size]).toEqual([0, 0]);
+    for (const mark of ["furnace", "rectifier"] as const) for (const [oi, model, loose] of [[300, "CV2III-350Y/72.5-10193W", true], [336, "CV2III-350Y/72.5-10193W", false], [OV, "CV2III-600Y/72.5-10193W", false], [700, "SHZVIII-1000Y/72.5B-10193W", true]] as const) {
+      const s = selectionFor(setMaxOverload(pickApplication(form("mva=40&kv=110&tp=8&tm=8"), mark), oi), "zh");
+      expect([s.primary!.model, s.checkPrompts, s.loose], `${mark} ${oi}`).toEqual([model, [], loose]);
+      expect([...s.roomy, ...s.tight].sort()).toEqual(s.alts.map((r) => r.model).sort());
+      expect(s.cautions.join()).toMatch(mark === "furnace" ? /按额定值的 80% 核对；请把接线图和铭牌发给厂家确认型号。/ : /请把电流波形、过载情况和每年操作次数发给厂家核对。/);
     }
-    // A duty with ample margin on 电力变 has none of it on a furnace, its badges empty as they are.
-    const ample = "mva=40&kv=110&tp=8&tm=8&eli=325&eac=140";
-    expect(page(ample)).toMatchObject({ checkPrompts: [], loose: true, unjudged: false });
-    expect(page(`${ample}&fu=1&oi=300`)).toMatchObject({ checkPrompts: [], loose: false, unjudged: true });
+  });
+  it("a typed lowest-tap current stands for the overload: the margin counts, and the caution asks that it be the real one", () => {
+    const s = selectionFor(pickRatingEntry(form(BASE), "lowest_tap"), "zh");
+    expect([s.checkPrompts, s.loose]).toEqual([[], true]);
+    expect(s.cautions.join()).toMatch(/填写的电流须是实际最大过载电流，型号须厂家确认。/);
+  });
+  it("no factory badge in any language, and no word in the program that a furnace has no margin", () => {
+    for (const lang of ["zh", "en", "vi", "es", "tr", "id"] as const) expect(t(lang, "factoryConfirm")).toBe("factoryConfirm");
   });
   it("an impedance kept from a two-winding form is not judged on an autotransformer, only named as unused", () => {
     const s = form("mva=100&kd=auto&tap=auto_junction&hv=220&mv=110&tp=8&tm=8&zk=0.105&fu=1");
     expect(checkFormSanity(s, sizedForm(s).duty).map((w) => w.code)).toEqual(["impedance_unused"]);
     expect(selectionFor(s, "zh").checkPrompts).not.toContain(t("zh", "checkData"));
+  });
+  const FILTER = "电炉变用油灭弧开关时，建议配滤油机。", OIL = "CMIII-500Y/72.5B-10193W";
+  const filters = (all: string[]) => all.filter((c) => /滤油机|oil filter/.test(c));
+  it("beside a type that arcs in oil an oil filter, once, on the page, the plugin, the check of a type and the panel", () => {
+    for (const ov of [0, 300]) {
+      const oil = setMaxOverload(form(BASE), ov), args = { ...F, medium: "oil", ...(ov ? { max_overload: ov } : {}) } as SelectArgs;
+      const held = setArc(oil, false);
+      expect(filters(selectionFor(held, "zh").cautions)).toEqual([FILTER]);
+      expect(filters(selectionFor(setArc(held, true), "zh").cautions)).toEqual([]);
+      const read = readSelectorPanel({ web: encodeForm(held) }, { includeUpdateCheck: false }) as unknown as Out;
+      for (const o of [run(args), read, explainType(OIL, "zh", { ...F, ...(ov ? { max_overload: ov } : {}) }) as unknown as Out]) expect(filters(o.cautions)).toEqual([FILTER]);
+      expect(filters(run({ ...args, lang: "en" } as SelectArgs).cautions)).toEqual(["On a furnace transformer, a type with arcing in oil should have an oil filter."]);
+    }
+  });
+  it("goes by the type and not by what was asked for: none beside vacuum, off circuit or on 电力变", () => {
+    for (const o of [run(F), run({ ...F, octc: true, pm: 2, step_pct: 2.5 }), run({ ...T, medium: "oil" } as SelectArgs), explainType("CV2III-350Y/72.5-10193W", "zh", { ...F, medium: "oil" } as SelectArgs) as unknown as Out,
+      explainType(OIL, "zh", T) as unknown as Out]) expect(filters(o.cautions)).toEqual([]);
+    for (const r of selectOltc(sized(BASE).input).results) expect(filters(r.cautionsZh), r.model).toEqual([]);
+  });
+  it("a duty marked as both gives one line, the furnace's", () => {
+    const both = run({ ...F, rectifier: true, medium: "oil", max_overload: 300 } as SelectArgs);
+    expect(filters(both.cautions)).toEqual([FILTER]);
+    expect(filters(run({ ...T, rectifier: true, medium: "oil", max_overload: 300 } as SelectArgs).cautions)).toEqual(["整流变用油灭弧开关时，建议配滤油机。"]);
   });
   it("figures that cannot be true still come first", () => {
     expect(page(`${BASE}&oi=5832`).checkPrompts).toEqual([t("zh", "checkData")]);

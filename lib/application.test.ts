@@ -73,7 +73,8 @@ describe("what shows and what counts", () => {
     expect(amps(f)).toBe(OV);
     expect(kA(f)).toBeCloseTo(3.888, 3);
     expect(sized(f).model).toBe("CV2III-600Y/72.5-10193W");
-    expect(selectionFor(f, "zh")).toMatchObject({ checkPrompts: [], loose: false, unjudged: true });
+    // 583.2 of 600 A: 接近额定上限 by the same rule as on any transformer.
+    expect(selectionFor(f, "zh")).toMatchObject({ checkPrompts: [], loose: false });
   });
   it("an autotransformer shows the overload, hides the impedance, and names a kept one as unused", () => {
     const f = auto(furnace(T, 700, 6));
@@ -155,9 +156,9 @@ describe("there and back", () => {
     const f = decodeForm("mva=105&kd=auto&tap=auto_junction&cn=D&ska=9&zk=6").form;
     expect([shown(f), kA(f), sized(f).model]).toEqual([[false, false], 9, "3xCM2I-800/170C-10193W"]);
   });
-  it("close to the rating a furnace has no badge, and the caution on its overload stays", () => {
+  it("close to the rating a furnace reads 接近额定上限 like any transformer, and the caution on its overload stays", () => {
     const s = selectionFor(furnace({ ...T, transformerMva: 48 }, 336), "zh");
-    expect([s.checkPrompts, s.loose, s.unjudged, s.tight.size]).toEqual([[], false, true, 0]);
+    expect([s.primary!.model, s.checkPrompts, s.loose, [...s.roomy]]).toEqual(["CV2III-350Y/72.5-10193W", [], false, s.alts.map((r) => r.model)]);
     expect(s.cautions).toContain("选型电流接近额定上限，请核对过载电流和持续时间。");
   });
   it("where a link does not say whose impedance it is, it is asked for and not counted", () => {

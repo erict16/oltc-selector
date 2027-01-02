@@ -34,6 +34,7 @@ import {
   RATED_SHORT,
   TAP_POINTS_FOR,
   deriveDuty,
+  stepFractionFor,
   withTypedOverload,
   type DutyBasis,
   type RegulatedSide,
@@ -290,6 +291,21 @@ function formStepFraction(f: FormState): number | null {
   return null;
 }
 
+/** The step voltage somebody gave: the order's, or the one picked on load where 每级调压 is empty. */
+const givenVolts = (f: FormState): number => (f.osUstV > 0 ? f.osUstV : !isOctc(f) && f.input.stepVoltageV > 0 ? f.input.stepVoltageV : 0);
+
+/** 每级调压 is empty and a step voltage picked in its place: the range follows from that. */
+export const stepFromVolts = (f: FormState): boolean => f.currentMode === "capacity" && formStepFraction(f) == null && givenVolts(f) > 0;
+
+/**
+ * 每级调压 is empty and no step voltage says it either, where the range decides the current. From the capacity the
+ * lowest tap then read like the rated one, a tenth too small at ±8 × 1.25 % (2027-01-02). Off circuit no step voltage
+ * is asked for, so a typed rated current needs it too. A winding with no minus taps carries its rated current at most.
+ */
+export const lacksStep = (f: FormState): boolean =>
+  formStepFraction(f) == null && !(givenVolts(f) > 0) && (f.kind === "auto" || formMinusSteps(f) > 0) &&
+  (f.currentMode === "capacity" || (isOctc(f) && f.currentBasis === "rated"));
+
 export function formMinusSteps(f: FormState): number {
   // The steps on screen, never those of the line it was read from: ±2 off circuit
   // was sized on the −12 of a +4/−12 line, 374.9 A for 276.2 (2027-01-01).
@@ -375,7 +391,7 @@ function withCapacityAmps(was: FormState, next: FormState): FormState {
 /** Transformer → duty. The one place current, Ust and Um come from. */
 export function formSpec(f: FormState): TransformerSpec {
   const overload = transformerRows(f).overload.value;
-  return {
+  const spec: TransformerSpec = {
     kind: f.kind,
     tapPoint: f.tapPoint,
     winding: f.winding,
@@ -405,6 +421,7 @@ export function formSpec(f: FormState): TransformerSpec {
     ...(f.osUstV > 0 ? { statedStepV: f.osUstV } : {}),
     ...(f.market ? { market: f.market } : {}),
   };
+  return stepFromVolts(f) ? { ...spec, stepFraction: stepFractionFor(spec, givenVolts(f)) } : spec;
 }
 
 function withOctcSeries(duty: SelectInput): SelectInput {
@@ -441,7 +458,7 @@ export function formSelectInput(f: FormState): FormSizing {
   if (f.safetyK > 0 && f.safetyK < 1) return { ok: false, msgKey: "kBelowOne" };
   if (f.currentMode === "capacity" && !(f.transformerMva > 0)) return { ok: false, msgKey: "needMva" };
   // An emptied current read as a duty no type fits (2027-01-01).
-  if (noSteps(f) || (f.currentMode === "current" && !(f.input.throughCurrentA > 0))) return { ok: false, msgKey: "needInput" };
+  if (noSteps(f) || lacksStep(f) || (f.currentMode === "current" && !(f.input.throughCurrentA > 0))) return { ok: false, msgKey: "needInput" };
   const spec = formSpec(f);
   const d = deriveDuty(spec);
   const rows = transformerRows(f);
@@ -528,6 +545,8 @@ const basisA = (d: DutyBasis) => (d.currentBasis === "rated" ? d.ratedA : d.maxA
 
 /** The rated or lowest-tap current the capacity gives, without the factor or an overload, which stays in its own field. */
 export function capacityBasisA(f: FormState): number | null {
+  // Without the range only the rated current is known.
+  if (f.currentBasis !== "rated" && lacksStep({ ...f, currentMode: "capacity" })) return null;
   try {
     const d = deriveDuty(formSpec(f));
     const a = basisA(d);
@@ -543,7 +562,7 @@ export function capacityBasisA(f: FormState): number | null {
  * untouched form gives at 66 kV.
  */
 function carriedDuty(f: FormState): DutyBasis | null {
-  if (!f.ampsFromMva || f.currentMode === "capacity" || f.voltageMode !== "winding" || !(f.transformerMva > 0)) return null;
+  if (!f.ampsFromMva || f.currentMode === "capacity" || f.voltageMode !== "winding" || !(f.transformerMva > 0) || lacksStep({ ...f, currentMode: "capacity" })) return null;
   const d = deriveDuty(formSpec({ ...f, currentMode: "capacity" }));
   return d.ok && Math.round(basisA(d) * 10) / 10 === f.input.throughCurrentA ? d : null;
 }
@@ -577,7 +596,7 @@ export function refusalKey(f: FormState, r: Extract<FormSizing, { ok: false }>):
   if ("held" in r && r.held) return "checkData";
   const voltage = f.kind === "auto" ? f.hvKv > 0 && f.mvKv > 0 : f.windingRatedKv > 0;
   const load = f.currentMode === "capacity" ? f.transformerMva > 0 : f.input.throughCurrentA > 0;
-  if (!voltage || !load || noSteps(f)) return "needInput";
+  if (!voltage || !load || noSteps(f) || lacksStep(f)) return "needInput";
   return "duty" in r && r.duty.outside ? "noMatch" : "checkData";
 }
 
@@ -1020,16 +1039,14 @@ export function pickPm(was: FormState, raw: string): FormState {
   const f: FormState = was.stepsFrom && !isOctc(was) ? { ...was, stepsFrom: undefined } : was;
   if (!raw) {
     const n = Number(f.pm) > 0 ? Number(f.pm) : 8;
-    // An empty step would give no step fraction at all.
-    const pct = f.stepPercentPct > 0 ? f.stepPercentPct : 1.25;
-    return commitRange({ ...f, pm: "", tapPlus: n, tapMinus: n, stepPercentPct: pct }, n, n, pct);
+    // An empty 每级调压 stays empty and is asked for, as everywhere else.
+    return commitRange({ ...f, pm: "", tapPlus: n, tapMinus: n }, n, n, f.stepPercentPct);
   }
   const n = Number(raw);
   // Off-circuit and linear have no mid positions: ±2 is five positions, not
   // the on-load table's seven (panel showed 6x5A with 工作位置数 7, 2026-12-12).
   if (isLinear(f) && Number.isFinite(n) && n > 0) {
-    const pct = f.stepPercentPct > 0 ? f.stepPercentPct : isOctc(f) ? 2.5 : 1.25;
-    return commitRange({ ...f, pm: "" }, n, n, pct);
+    return commitRange({ ...f, pm: "" }, n, n, f.stepPercentPct);
   }
   const next: FormState = { ...f, pm: raw, tapRange: null };
   if (!Number.isFinite(n) || n <= 0) return next;

@@ -1,4 +1,4 @@
-import { noSteps, stepsLabel, type FormState } from "./formState";
+import { lacksStep, noSteps, stepsLabel, type FormState } from "./formState";
 import { t, type Lang } from "./i18n";
 
 /** The rows a type needs, with what is in them: null for the ones still to fill in. */
@@ -18,7 +18,8 @@ export function waitRows(lang: Lang, form: FormState): { label: string; value: s
           label: t(lang, form.currentBasis === "rated" ? "basisRated" : "basisLowest"),
           value: form.input.throughCurrentA > 0 ? `${form.input.throughCurrentA} A` : null,
         };
-  return [...voltage, duty, ...(noSteps(form) ? [{ label: t(lang, stepsLabel(form)), value: null }] : [])];
+  return [...voltage, duty, ...(noSteps(form) ? [{ label: t(lang, stepsLabel(form)), value: null }] : []),
+    ...(lacksStep(form) ? [{ label: t(lang, "stepPercent"), value: null }] : [])];
 }
 
 /** The names of the empty ones: the card, the bottom bar, the screen reader and the panel read-back all give these. */

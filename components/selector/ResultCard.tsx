@@ -180,7 +180,7 @@ export function ResultCard({
             <>
               <div className={cx("result-status", needsData && "result-status-pair")}>
                 <div className="result-badges">
-                  {!needsData && !sel.unjudged && <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
+                  {!needsData && <span className={cx("plate-badge", !showsMinimumLabel(loose) && "is-roomy")}>
                     {loose && <ShieldCheckIcon width={15} height={15} aria-hidden />}
                     {t(lang, showsMinimumLabel(loose) ? "recommended" : "allRound")}
                   </span>}
@@ -370,10 +370,13 @@ export function ResultCard({
 
 /** Takes the person to a row of the form by its label and opens it. */
 function goToRow(label: string) {
-  const row = [...document.querySelectorAll<HTMLElement>(".form-row")].find(
+  const named = [...document.querySelectorAll<HTMLElement>(".form-row")].find(
     (r) => r.querySelector(".form-label")?.textContent === label,
   );
-  const control = row?.querySelector<HTMLElement>("input, button, select");
+  // 每级调压 shares its row with 级数: there the field itself carries the name.
+  const control = named?.querySelector<HTMLElement>("input, button, select")
+    ?? [...document.querySelectorAll<HTMLElement>(".form-field")].find((f) => f.getAttribute("aria-label")?.startsWith(`${label}: `));
+  const row = control?.closest<HTMLElement>(".form-row");
   if (!row || !control) return;
   row.scrollIntoView({ block: "center", behavior: "smooth" });
   control.focus({ preventScroll: true });

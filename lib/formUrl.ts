@@ -488,6 +488,8 @@ function parseHash(hash: string, strict: boolean): DecodedForm | null {
           unread.push(short);
           if (k in NEEDED) values[k] = 0;
           if (k === "throughCurrentA") values[k] = 0;
+          // An emptied 每级调压 stands on the step voltage picked in its place; here nobody picked one.
+          if (k === "stepPercentPct" && !p.has("sv")) input.stepVoltageV = 0;
           continue;
         }
         values[k] = v;
