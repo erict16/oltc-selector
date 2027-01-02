@@ -1,5 +1,6 @@
 import { coversShort, kaPair, shortRating, thermalLimitKa, withinKa } from "./shortCircuit";
-import { factoryReviewNote } from "./factoryReview";
+import { CV2_ON_FURNACE, CV2_ON_RECTIFIER, factoryReview, reviewLine } from "./factoryReview";
+import { operationsNote } from "./operations";
 import { drumContactFor, drumDrawn, drumRefusal, drumSeriesFor } from "./drumTypes";
 import { candidateGrade, distancesText, earthExcess, familyEarthCoveringUms, gradeCautions,
   hasInternalStress, statedDistances, type InsulationInput } from "./insulationRules";
@@ -53,6 +54,8 @@ import {
   standardCageContacts,
   wsgMaxPositions,
   octcPositionsAsked,
+  octcAcrossAc,
+  octcRangeKv,
   octcRoman,
   octcSizeLetter,
 } from "./octcRules";
@@ -523,6 +526,31 @@ function limitScope(input: SelectInput): { en: string; zh: string } {
   };
 }
 
+/**
+ * No family at all for this mounting and construction: say which of the two is
+ * not made. It read "no family matches this mounting / medium" (2026-12-31).
+ */
+function notMade(input: SelectInput): { en: string; zh: string } | null {
+  const { mounting, preferStructure } = input;
+  if (mounting === "in_tank") return null;
+  if (input.dutyKind === "octc") return {
+    en: "Off-circuit switches are made for mounting in the tank only.",
+    zh: "无载开关只有箱内安装的型号。",
+  };
+  if (mounting === "dry_type" && preferStructure === "combined") return {
+    en: "Dry-type switches are of compound construction only. Set the construction to Auto.",
+    zh: "干式开关只有复合式，没有组合式。请把开关结构改回自动。",
+  };
+  if (mounting !== "dry_type" && preferStructure === "compound" && input.medium !== "oil") {
+    const reactor = mounting === "reactor";
+    return {
+      en: `${reactor ? "Reactor" : "On-tank"} switches are of combined construction only. Set the construction to Auto.`,
+      zh: `${reactor ? "电抗式" : "箱外"}开关只有组合式，没有复合式。请把开关结构改回自动。`,
+    };
+  }
+  return null;
+}
+
 /** Every limit this family misses for the duty. Null when no type of it exists for the phase / connection. */
 function familyMiss(s: SeriesDef, input: SelectInput, tap: TapFields): FamilyMiss | null {
   const octc = isOctcSeries(s);
@@ -814,7 +842,8 @@ const octcRatings = [...new Set(octcFamilies.flatMap(s => Object.values(s.curren
 const octcVoltages = [...new Set(octcFamilies.flatMap(s => s.umKv))].sort((a, b) => b - a);
 
 function octcGap(input: SelectInput): { en: string; zh: string; limits?: SelectOutput["limits"] } | null {
-  const fits = (x: Partial<SelectInput>) => selectOltc({ ...input, ...x }).ok;
+  // The range is its own reason, given first: here it would hide the class or the positions.
+  const fits = (x: Partial<SelectInput>) => selectOltc({ ...input, stepVoltageV: 0, ...x }).ok;
   const um = formatUmKv(input.umKv);
   // Y-D and series-parallel switches have two positions (#178), the others start at five.
   const least = isTwoPosition(input.octcSeries) ? 2 : 5;
@@ -891,14 +920,85 @@ export const ESTER_NEEDS_VACUUM = {
 export const esterRulesOut = (input: SelectInput, s: SeriesDef): boolean =>
   !!input.ester && input.dutyKind !== "octc" && input.mounting !== "dry_type" && !s.vacuum;
 
-/** What a furnace or an ester filling asks of an on-load type beside its ratings. */
-export function dutyNotes(input: SelectInput, s: SeriesDef, um: number, current: number): { en: string; zh: string }[] {
+const FURNACE_LIMITS = {
+  en: "Furnace duty: step voltage and step capacity are checked at 80 % of the rating.",
+  zh: "电炉变：级电压和级容量按额定值的 80% 核对；",
+};
+/** What is still open on a furnace (the first two on a rectifier too). Until the factory has settled the rules, its type is never final. */
+const FURNACE_OPEN: Record<NonNullable<SelectInput["overload"]>, { en: string; zh: string }> = {
+  missing: {
+    en: "The overload factor is not given, so the type is provisional: send it.",
+    zh: "未提供过载倍数，型号仅为初选，请补充。",
+  },
+  typed: {
+    en: "The current entered must be the real maximum overload current; confirm the type with the factory.",
+    zh: "填写的电流须是实际最大过载电流，型号须厂家确认。",
+  },
+  stated: {
+    en: "Send the wiring diagram and the nameplate to the factory to confirm the type.",
+    zh: "请把接线图和铭牌发给厂家确认型号。",
+  },
+};
+
+/**
+ * What a rectifier transformer asks: one source for the page, the plugins and the panel read-back. The selecting
+ * manual asks for the current waveform, and for an oil filter beside a type with arcing in oil (`filterNotes`); it gives no reduced
+ * step voltage and no multiple of the current, so neither is made up here.
+ */
+function rectifierNotes(input: SelectInput): { en: string; zh: string }[] {
+  if (!input.rectifier) return [];
+  const octc = input.dutyKind === "octc", open = input.overload ?? "missing";
+  return [
+    // On a furnace its own line says it.
+    ...(input.furnace || open === "stated" ? [] : [{ en: `Rectifier duty. ${FURNACE_OPEN[open].en}`, zh: `整流变：${FURNACE_OPEN[open].zh}` }]),
+    octc
+      ? { en: "The current holds harmonics. Send the current waveform and the overload to the factory.", zh: "电流含谐波，请把电流波形和过载情况发给厂家核对。" }
+      : { en: "Non-sinusoidal current is harder to interrupt. Send the current waveform, the overload and the number of operations a year to the factory.",
+          zh: "含谐波的电流更难开断，请把电流波形、过载情况和每年操作次数发给厂家核对。" },
+  ];
+}
+
+/** An oil filter beside a type that arcs in oil, by the type itself and not by what was asked for. Said once: a duty that is both reads as the furnace, as its name does. */
+function filterNotes(input: SelectInput, s: SeriesDef): { en: string; zh: string }[] {
+  if (!(input.furnace || input.rectifier) || input.dutyKind === "octc" || s.medium !== "oil") return [];
+  return [input.furnace
+    ? { en: "On a furnace transformer, a type with arcing in oil should have an oil filter.", zh: "电炉变用油灭弧开关时，建议配滤油机。" }
+    : { en: "On a rectifier transformer, a type with arcing in oil should have an oil filter.", zh: "整流变用油灭弧开关时，建议配滤油机。" }];
+}
+
+/** What a furnace, a rectifier or an ester filling asks of a type beside its ratings: for a type picked, an existing one checked and the panel read back. */
+const IMPEDANCE_OPEN = "Impedance not stated: the short-circuit current was not checked.";
+const ACROSS_OPEN = "Withstand across the tap winding not stated";
+
+/** `grade`: the selector grade the program picked itself. */
+export function dutyNotes(input: SelectInput, s: SeriesDef, um: number, current: number, grade?: string): { en: string; zh: string }[] {
   const out: { en: string; zh: string }[] = [];
-  if (input.furnace) out.push({
-    en: "Furnace duty: step voltage and step capacity are held to 80 % of the rated values. The selection current must be the real overload current.",
-    zh: "电炉变：级电压和级容量按额定值的 80% 核对，选型电流须是实际最大过载电流。",
-  });
+  const octc = input.dutyKind === "octc";
+  if (input.furnace) {
+    const open = FURNACE_OPEN[input.overload ?? "missing"];
+    out.push(octc
+      ? { en: `Furnace duty. ${open.en}`, zh: `电炉变：${open.zh}` }
+      : { en: `${FURNACE_LIMITS.en} ${open.en}`, zh: FURNACE_LIMITS.zh + open.zh });
+    if (!octc) out.push(operationsNote(s.id, s.code));
+  }
+  out.push(...rectifierNotes(input), ...filterNotes(input, s));
+  // Two windings only: on an autotransformer the impedance alone does not give the current.
+  // A power transformer needs neither, so nothing is said there.
+  if ((input.furnace || input.rectifier) && input.transformerKind !== "auto" && !input.shortKa && !input.shortPeakKa && !input.shortStated) {
+    out.push({ en: IMPEDANCE_OPEN, zh: "未填短路阻抗，短路电流没有核对。" });
+  }
+  // The impulse across an autotransformer's tap winding runs high, and only its maker can work it out.
+  if (!octc && input.transformerKind === "auto" && !input.acrossTapBilKv && !input.acrossTapPfKv) {
+    out.push({
+      en: `${ACROSS_OPEN}${grade ? `; selector grade ${grade} selected automatically` : " and not checked"}. Ask the transformer maker for its LI and AC.`,
+      zh: `未填调压绕组首末端耐压，${grade ? `已自动按 ${grade} 级选` : "没有核对"}；请向变压器厂要雷电和工频两个数。`,
+    });
+  }
   if (!input.ester || input.mounting === "dry_type") return out;
+  if (octc) return [...out, {
+    en: "Ester-filled transformer: state the liquid in the order.",
+    zh: "变压器用酯类油，订货时请注明油品。",
+  }];
   if (esterRulesOut(input, s)) return [...out, ESTER_NEEDS_VACUUM];
   if (!ESTER_SERIES.includes(s.id) || um > 252 + 0.1) out.push({
     en: `Ester liquids are confirmed for CV2, CM2, SHZV, SHZVG and HWV up to the 220 kV class only; confirm this type with the factory.`,
@@ -969,7 +1069,7 @@ export function selectOltc(input: SelectInput, explain = false): SelectOutput {
     // Auto never takes a drum off the brochure alone: it says that there is one.
     if (!explain || (input.preferStructure ?? "auto") !== "auto" || input.octcContact ||
         !selectOltc({ ...input, preferStructure: "drum" }).ok) return out;
-    const vague = (e: string) => !/^Parameters out of catalogue range|^参数超出目录范围/.test(e);
+    const vague = (e: string) => !/^Parameters out of catalogue range|^No two-phase off-circuit type|^参数超出目录范围|^两相无载开关没有/.test(e);
     return { ...out,
       errorsEn: [...out.errorsEn.filter(vague), "A drum type covers this duty; set the construction to drum."],
       errorsZh: [...out.errorsZh.filter(vague), "鼓式有适合此工况的型号，请把开关结构改为鼓式。"] };
@@ -1074,6 +1174,8 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
   // insulation was stated (20 kV outside the tank in oil was told its earth
   // withstand was above every catalogue Um).
   const nothingMade = (): SelectOutput => {
+    const missing = notMade(input);
+    if (missing) return { ok: false, results: [], errorsEn: [missing.en], errorsZh: [missing.zh] };
     const oilOutside = !wantOctc && input.medium === "oil" && (input.mounting === "on_tank" || input.mounting === "external_compartment");
     return {
       ok: false,
@@ -1116,8 +1218,11 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
     if (excess.length) return {
       ok: false, results: [], errorsEn: excess.map(e => e.en), errorsZh: excess.map(e => e.zh),
     };
-    const anyEarth = candidates.some((s) => familyEarthCoveringUms(s, input).length > 0);
-    if (!anyEarth) {
+    // A class above every family here is its own reason: LI 50 beside Um 363 on a
+    // reactor switch read "LI 50 is above every catalogue Um" (2026-12-31).
+    const anyEarth = scope.some((s) => familyEarthCoveringUms(s, input).length > 0);
+    const umTooHigh = scope.length > 0 && scope.every((s) => s.umKv.every((u) => u < input.umKv));
+    if (scope.length && !anyEarth && !umTooHigh) {
       return {
         ok: false,
         results: [],
@@ -1151,7 +1256,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
   // 2026-12-18 auto bench: a 20 kV autotransformer regulator (YNa0, 7.5 MVA)
   // takes CVIII-350D/40.5, so compound types stay open up to Um 40.5 kV.
   // Above that the 200 kV limit across the tap winding still rules them out.
-  const autoKind = input.transformerKind === "auto" && input.umKv > 40.5 + 0.01;
+  const autoKind = input.transformerKind === "auto" && (input.umKv > 40.5 + 0.01 || !!input.combinedOnly);
   if ((autoKind || input.combinedOnly) && !wantOctc) {
     if (wantStruct === "compound") {
       return {
@@ -1170,6 +1275,13 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
       };
     }
     candidates = candidates.filter((s) => s.structure !== "compound");
+    // CVT and CZ are both compound, so a dry one has nothing left here.
+    if (!candidates.length && input.mounting === "dry_type") return {
+      ok: false,
+      results: [],
+      errorsEn: [`Dry-type switches are of compound construction only, not for ${autoKind ? "an autotransformer above Um 40.5 kV" : "a tapped winding of 220 kV class and above"}.`],
+      errorsZh: [`干式开关只有复合式，不能用于${autoKind ? "开关设备电压 40.5 kV 以上的自耦变" : " 220 kV 级及以上的调压绕组"}。`],
+    };
   }
   if (wantStruct && wantStruct !== "auto") {
     candidates = candidates.filter((s) => s.structure === wantStruct);
@@ -1210,6 +1322,8 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
   const seen = new Set<string>();
   /** A family fit on current/Um/Ust but no grade covered the across-tap stress. */
   let acrossTapShort = false;
+  /** Off circuit, a not stated: twice the voltage of the range is above what was found, kV in service. */
+  let rangeShort = 0;
   /** What a drum withstands where the stated a / b is higher. */
   let drumLimit: { code: string; um: number; a: { pf: number; li: number }; b: { pf: number; li: number } } | null = null;
   /** A family fit on current/Um/Ust but its brochure a1 is below the stated a1. */
@@ -1285,6 +1399,8 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
             ? (input.throughCurrentA * input.stepVoltageV) / 1000
             : 0;
         const capacityOk = (c: number) => {
+          // No brochure rates a step voltage off circuit: 750 kV at ±2 × 2.5 % found no type.
+          if (isOctcSeries(s)) return true;
           const psin = stepCapacityKva(s, c, tap.pitch, input.throughCurrentA);
           const share = stepShare(input);
           if (psin != null && !ratingCoversDuty(need, psin * share)) return false;
@@ -1383,9 +1499,13 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           }
         }
         let octcPhaseBNote: { yPf: number; yLi: number; dPf: number; dLi: number } | null = null;
+        let rangeNote: { kv: number; size: SelectorSize } | null = null;
         if (octc) {
           const needALi = input.acrossTapBilKv ?? 0;
           const needAPf = input.acrossTapPfKv ?? 0;
+          const aRoman = octcRoman(conn, contact, input.octcSeries, s.code);
+          const rangeKv = needAPf ? 0 : octcRangeKv(input, aRoman);
+          const rangeAc = needAPf ? 0 : octcAcrossAc(input, aRoman);
           const multiPhase = att.phases === "III" || att.phases === "II";
           const needBLi = multiPhase ? (input.insulBBilKv ?? 0) : 0;
           const needBPf = multiPhase ? (input.insulBPfKv ?? 0) : 0;
@@ -1400,13 +1520,19 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
               needAPf,
               roman,
               conn,
+              rangeAc,
             );
+            // Where the range alone moved the size, or left none.
+            const plain = rangeAc
+              ? resolveWslCageSize(att.um, current, contact, fixedCage ?? input.selectorSize ?? "auto", needALi, needAPf, roman, conn).size
+              : wslPick.size;
             if (!wslPick.size) {
-              if (needALi > 0 || needAPf > 0) acrossTapShort = true;
+              if (plain) rangeShort = rangeKv;
+              else if (needALi > 0 || needAPf > 0) acrossTapShort = true;
               continue;
-            } else {
-              selectorSize = wslPick.size;
             }
+            selectorSize = wslPick.size;
+            if (plain !== wslPick.size) rangeNote = { kv: rangeKv, size: wslPick.size };
             if (s.id === "wsl" && (needBLi > 0 || needBPf > 0)) {
               const curB = wslPhaseBWithstand(att.um, conn === "D" ? "D" : "Y", roman, selectorSize);
               const covers = (w: { pf: number; li: number } | null) =>
@@ -1426,6 +1552,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
                     needAPf,
                     roman,
                     conn,
+                    rangeAc,
                   );
                   if (candPick.size !== candSize) continue;
                   const candB = wslPhaseBWithstand(att.um, conn === "D" ? "D" : "Y", roman, candSize);
@@ -1438,7 +1565,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
                 if (!upgraded) {
                   if (conn === "Y") {
                     const dB = wslPhaseBWithstand(att.um, "D", roman, selectorSize);
-                    const delta = resolveWslCageSize(att.um, current, contact, selectorSize, needALi, needAPf, roman, "D");
+                    const delta = resolveWslCageSize(att.um, current, contact, selectorSize, needALi, needAPf, roman, "D", rangeAc);
                     if (covers(dB) && delta.size === selectorSize) {
                       conn = "D";
                       if (curB && dB) octcPhaseBNote = { yPf: curB.pf, yLi: curB.li, dPf: dB.pf, dLi: dB.li };
@@ -1462,6 +1589,10 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
             }
             if (needAPf > 0 && (!w || w.a.pf < needAPf)) {
               acrossTapShort = true;
+              continue;
+            }
+            if (w && w.a.pf < rangeAc) {
+              rangeShort = rangeKv;
               continue;
             }
             // Table 3: WSG A and WLG A both have b. Only WSG C has a lower Y limit.
@@ -1616,6 +1747,11 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           cautionsEn.push("A three-phase HWDK type carries Y or D; confirm the connection.");
           cautionsZh.push("三相 HWDK 型号须写明 Y 或 D，请确认接法。");
         }
+        if (rangeNote) {
+          const kv = Math.round(rangeNote.kv * 10) / 10;
+          cautionsZh.push(`未填调压绕组首末端工频耐压，已自动按两端运行电压 ${kv} kV 的 2 倍选 ${rangeNote.size} 型。`);
+          cautionsEn.push(`AC withstand across the tap winding not stated; size ${rangeNote.size} selected automatically for twice the ${kv} kV across it in service.`);
+        }
         if (octc && needsCageDrawing(finalModel)) {
           cautionsZh.push("此规格的外形尺寸须按厂家图纸确认。");
           cautionsEn.push("Confirm the dimensions against the manufacturer's drawing.");
@@ -1641,11 +1777,12 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           cautionsEn.push("Series-parallel drums are written 3x2 or 4x2; check the contact against the wiring diagram.");
           cautionsZh.push("串并联鼓式的触头有 3x2 和 4x2 两种写法，请按接线图核对。");
         }
-        const review = factoryReviewNote(
+        const reviewed = factoryReview(
           s,
           { type: finalModel, currentA: current, phases: att.phases, um: att.um, size: selectorSize, tapCode: octc ? contact : tap.tapCode, positions: tap.positions },
           input,
         );
+        const review = reviewLine(reviewed);
         if (review) {
           cautionsEn.push(review.en);
           cautionsZh.push(review.zh);
@@ -1705,7 +1842,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
             `Catalogue across-tap withstand data is not available for ${s.code}; across-tap insulation was not checked and requires engineering confirmation.`,
           );
           cautionsZh.push(
-            `${s.code} 缺少调压绕组间耐受数据，这项绝缘没有校验，请工程师确认。`,
+            `${s.code} 样本没有调压绕组首末端的耐压，这一项没有核对，请工程师确认。`,
           );
         }
 
@@ -1720,8 +1857,8 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           }
         }
         if (!octc && !a1Lim && (a1LiNeed > 0 || a1PfNeed > 0)) {
-          cautionsEn.push(`Adjacent-tap (a1) withstand is unverified for ${s.code}-${current}; the entered a1 value was not checked and requires engineering confirmation.`);
-          cautionsZh.push(`${s.code} ${current} A 的调压级间（a1）耐压待核，给定的 a1 没有校验，请工程师确认。`);
+          cautionsEn.push(`Selector-contact (a1) withstand is unverified for ${s.code}-${current}; the entered a1 value was not checked and requires engineering confirmation.`);
+          cautionsZh.push(`${s.code} ${current} A 的样本没有选择器触头之间（a1）的耐压，您填的数没有核对，请工程师确认。`);
         }
         if (!octc && !s.usesSelectorSize && !fixedTable && Object.keys(moreNeed).length > 0) {
           const names = Object.keys(moreNeed).join(" / ");
@@ -1763,7 +1900,7 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           reasonsZh.push(
             `分接选择器等级 ${selectorSize}（满足 Um` +
               (input.acrossTapBilKv
-                ? ` 与调压绕组间 BIL ${input.acrossTapBilKv} kV`
+                ? ` 与调压绕组首末端 BIL ${input.acrossTapBilKv} kV`
                 : "") +
               (moreZh ? ` 与 ${moreZh} kV` : "") +
               " 的最小规格）。",
@@ -1857,19 +1994,18 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           : Math.round(share * maxStepVoltageForSeries(s, tap.pitch, current, stepsOf(tap, input.regulation === "linear")) * 10) / 10;
         const ratedKva = stepCapacityKva(s, current, tap.pitch, input.throughCurrentA);
         const stepCapacity = ratedKva == null ? null : Math.round(share * ratedKva * 10) / 10;
-        if (!octc) {
-          for (const note of dutyNotes(input, s, att.um, current)) {
-            cautionsEn.push(note.en);
-            cautionsZh.push(note.zh);
-          }
-        } else if (input.ester && input.mounting !== "dry_type") {
-          cautionsEn.push("Ester-filled transformer: state the liquid in the order.");
-          cautionsZh.push("变压器用酯类油，订货时请注明油品。");
+        for (const note of dutyNotes(input, s, att.um, current, (input.selectorSize ?? "auto") === "auto" ? selectorSize : undefined)) {
+          cautionsEn.push(note.en);
+          cautionsZh.push(note.zh);
         }
 
         let confidence = 0.88;
         if (rankUnits(s.id, att.unitCount) > 1) confidence -= 0.08;
-        confidence -= 0.05 * cautionsEn.length;
+        // The score settles ties: what a furnace or a rectifier has to ask the factory must not move a type in the list.
+        const asksOnly = (input.furnace ? 1 : 0) + rectifierNotes(input).length + filterNotes(input, s).length +
+          cautionsEn.filter((c) => c === IMPEDANCE_OPEN || c.startsWith(ACROSS_OPEN)).length +
+          (reviewed.length === 1 && (reviewed[0] === CV2_ON_FURNACE || reviewed[0] === CV2_ON_RECTIFIER) ? 1 : 0);
+        confidence -= 0.05 * (cautionsEn.length - asksOnly);
         if (warningsEn.length > 2) confidence -= 0.03;
         confidence = Math.max(0.45, Math.min(0.96, confidence));
 
@@ -2085,8 +2221,24 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
     if (why) {
       return { ok: false, results: [], errorsEn: why.en, errorsZh: why.zh, limits: why.limits };
     }
+    // CV2, the on-tank and the reactor switches are made for three phases and for one.
+    if (!wantOctc && input.phases === "II" && locked.length && locked.every((s) => !s.currents.II?.length)) {
+      const scope = limitScope(input);
+      return { ok: false, results: [],
+        errorsEn: [`There is no two-phase ${scope.en} switch: these are made three-phase and single-phase.`],
+        errorsZh: [`${scope.zh}没有两相开关，只有三相和单相。`] };
+    }
+    if (explain && rangeShort && !acrossTapShort && selectOltc({ ...input, stepVoltageV: 0 }).ok) {
+      const kv = Math.round(rangeShort * 10) / 10;
+      return { ok: false, results: [],
+        errorsEn: [`The voltage across the tap winding in service is ${kv} kV, and no off-circuit type for this duty holds twice that. Give the AC withstand across the tap winding.`],
+        errorsZh: [`调压绕组两端的运行电压是 ${kv} kV，没有工频耐压够 2 倍的无载开关。请填写调压绕组首末端的工频耐压。`] };
+    }
     const gap = explain && wantOctc && !acrossTapShort && !a1Short ? octcGap(input) : null;
     if (gap) return { ok: false, results: [], errorsEn: [gap.en], errorsZh: [gap.zh], limits: gap.limits };
+    if (wantOctc && input.phases === "II" && !acrossTapShort && !a1Short) return { ok: false, results: [],
+      errorsEn: ["No two-phase off-circuit type suits this connection and wiring. Confirm with the factory."],
+      errorsZh: ["两相无载开关没有适合此接法和接线方式的型号，须厂家确认。"] };
     const noGradeOnly = !wantOctc && candidates.every((s) => !s.usesSelectorSize);
     const beyondDe = explain && acrossTapShort && !wantOctc ? aboveDe(input) : null;
     if (beyondDe) return { ok: false, results: [], errorsEn: [beyondDe.en], errorsZh: [beyondDe.zh] };
@@ -2106,6 +2258,8 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           ? "Across-tap insulation is above every selector grade that fits this duty. Contact engineering."
           : a1Short
           ? `Stated a1 (between selected and preselected taps, LI ${a1LiNeed || "–"} / AC ${a1PfNeed || "–"} kV) is above every type that fits this duty. Contact engineering.`
+          : wantOctc
+          ? "Parameters out of catalogue range (current, Um or positions)."
           : "Parameters out of catalogue range (current, Um, step voltage, or positions).",
       ],
       errorsZh: [
@@ -2116,9 +2270,11 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
           : acrossTapShort && moreStated
           ? "给定的绝缘要求（a / b / c1 / c2）超出满足此工况的所有分接选择器等级。请联系工程。"
           : acrossTapShort
-          ? "调压绕组间绝缘超出满足此工况的所有分接选择器等级。请联系工程。"
+          ? "调压绕组首末端绝缘超出满足此工况的所有分接选择器等级。请联系工程。"
           : a1Short
-          ? `给定的调压级间（a1）耐压 雷电 ${a1LiNeed || "–"} / 工频 ${a1PfNeed || "–"} kV 超出满足此工况的开关样本值。请联系工程。`
+          ? `选择器触头之间（a1）的耐压要求 雷电 ${a1LiNeed || "–"} / 工频 ${a1PfNeed || "–"} kV 超出满足此工况的开关样本值。请联系工程。`
+          : wantOctc
+          ? "参数超出目录范围（电流、开关设备电压或档位数）。"
           : "参数超出目录范围（电流、Um、级电压或档位数）。",
       ],
     };

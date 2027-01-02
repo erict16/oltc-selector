@@ -17,8 +17,9 @@ import { z } from "zod";
 import { bothNames, displayModel, displayNote, isNaming, toExport, type Naming } from "./domesticModel";
 import { webHashFromArgv } from "./cliToForm";
 import { selectOltc } from "./engine";
-import { formSelectInput } from "./formState";
+import { formSelectInput, isOctc, refusalKey, stepFromVolts } from "./formState";
 import { decodePanelForm } from "./formUrl";
+import { emptyNames } from "./waitRows";
 import { updateField } from "./mcpUpdate";
 import { APP_VERSION } from "./appVersion";
 import { needsCageDrawing } from "./listIndex";
@@ -33,7 +34,7 @@ import { autoStepNote, dutyCautions } from "./transformer";
 import { reviewSelection } from "./reviewSelection";
 import { SELECTION_GUIDE } from "./selectionGuide";
 import { recoveryLimitKv, shortRating } from "./shortCircuit";
-import { altCautions, classChangeNote, runCli, specialDutyNotes } from "./cli";
+import { altCautions, classChangeNote, isFurnace, isRectifier, parseCliArgs, runCli, specialDutyNotes } from "./cli";
 import { normalizeType, parseTypeString } from "./parseType";
 import { transformerTapsFromCode } from "./tapCode";
 import { commercialTypeExists, openConnection, wslBrochureTypeExists } from "./typeExists";
@@ -58,13 +59,14 @@ export const SELECT_SHAPE = {
   mva: num("Transformer capacity (MVA). With kv: Imax from the rated current at the lowest tap.").optional(),
   kv: num("Rated voltage of the tapped winding (kV). Also pass it beside iu when the OS gives it: 330 kV and up raises the selector grade.").optional(),
   iu: num("Typed current (A): the lowest-tap current, or the rated current with basis rated; k multiplies it. Use instead of mva.").optional(),
-  os_imax: num("Capacity path: the Imax the OS or maker states at the lowest tap (A).").optional(),
+  os_imax: num("Capacity path: the Imax the OS or maker states at the lowest tap (A). On a furnace give the overload as max_overload; on a two-winding furnace without it this figure is taken as the overload.").optional(),
+  max_overload: num("Furnace or rectifier transformer only (furnace, rectifier, or a line that names one): its maximum overload current, only where the customer gives it in amps; a multiple goes into k. Beside mva or iu. The switch is sized on it, never below the calculated tap current; the short circuit is still worked out without it. It never stands in for the maker's current (os_imax) of a loaded tertiary.").optional(),
   sc_ka: num("Short-circuit current THROUGH the tap changer (rms kA): what the transformer lets through, In / Zk at the same tap. Never the network or busbar fault level (31.5, 40, 50, 63 kA): with only that, leave it out and ask for the impedance.").optional(),
   sc_s: num("Duration of sc_ka (s). Default 3.").optional(),
   sc_peak: num("Peak of the same current through the tap changer (kA).").optional(),
   zk: num("Short-circuit impedance on the nameplate, percent (10.5 for 10.5 %). The engine works out the short-circuit current through the switch and checks it. Two separate windings only, not an autotransformer. Never assume a value.").optional(),
   basis: z.enum(["lowest", "rated"]).describe("Current the safety factor multiplies: lowest (lowest-tap current, default) or rated (rated current; k then defaults to 1.2). With iu: what iu is. Use rated when the user says 按额定 / on rated current.").optional(),
-  k: num("Safety factor >= 1, on mva or iu. Default 1.0; 1.2 with basis rated.").optional(),
+  k: num("Factor >= 1 on the current of basis, from mva or iu. Safety factor by default 1.0; 1.2 with basis rated. On a furnace or a rectifier it is the overload factor the customer gives (过载倍数, 2.5 for 2.5 times); never assume one, and leave it out beside max_overload.").optional(),
   kind: z.enum(["two", "auto"]).describe("Transformer kind: two-winding or autotransformer.").optional(),
   tap: z
     .enum(["neutral", "line", "mid", "junction", "mv-line"])
@@ -95,8 +97,9 @@ export const SELECT_SHAPE = {
   phases: z.enum(["I", "II", "III"]).describe(
       "Phases to cover (II: two-phase, e.g. V/v traction). One three-phase transformer is III, also when three single-phase switches cover it (3x…). Single-phase transformers, also three in a bank, take one single-phase switch each: leave this out and write \"single-phase\" in line with the line-to-line kV, e.g. \"75MVA 230/√3±8x1.25%/13.8kV single-phase\".",
     ).optional(),
-  tertiary_loaded: z.boolean().describe("Set true for a loaded tertiary on a neutral-end autotransformer. Supply maker worst-tap current as os_imax.").optional(),
-  furnace: z.boolean().describe("Set true for an arc or ladle furnace transformer (电炉变), also when the line names it: step voltage and step capacity are then held to 80 % of the rating. The current given must be the real overload current.").optional(),
+  tertiary_loaded: z.boolean().describe("Set true for a loaded tertiary on a neutral-end autotransformer. Supply maker worst-tap current as os_imax, also on a furnace; its overload goes into max_overload.").optional(),
+  furnace: z.boolean().describe("Set true for an arc or ladle furnace transformer (电炉变), also when the line names it: step voltage and step capacity are then held to 80 % of the rating on load. Give the capacity and the overload factor as k (or the overload in amps as max_overload). An iu on the lowest-tap basis with neither must be the real overload current; with basis rated it is the rated current and the overload stays open. A line that names a furnace counts even with false here.").optional(),
+  rectifier: z.boolean().describe("Set true for a rectifier transformer (整流变: electrolysis, phase-shifting, converter), also when the line names it. The full ratings hold, not the 80 % of a furnace. Give the capacity and the overload factor as k (or the overload in amps as max_overload); the harmonics are for the factory to check. A line that names a rectifier counts even with false here.").optional(),
   ester: z.boolean().describe("Set true for a transformer filled with natural or synthetic ester (酯类油, FR3, Midel), also when the line names it: only vacuum types then come up on load.").optional(),
   octc: z.boolean().describe("Off-circuit (de-energized) tap changer instead of on-load.").optional(),
   structure: z
@@ -121,8 +124,8 @@ export const SELECT_SHAPE = {
   across_ac: num("Stated AC withstand across the tap winding, distance a (kV, 调压绕组首末端间工频).").optional(),
   b_li: num("Stated phase-to-phase LI withstand between tap windings of different phases, distance b (kV, 相间雷电). Applies to multi-phase (II/III) OLTC and OCTC (use b_li, NOT c1_li, for 相间耐压).").optional(),
   b_ac: num("Stated phase-to-phase AC withstand, distance b (kV, 相间工频). Applies to multi-phase (II/III) OLTC and OCTC.").optional(),
-  a1_li: num("Stated LI withstand between the selected and preselected taps of the tap selector, distance a1 (kV, 调压级间雷电). On-load only.").optional(),
-  a1_ac: num("Stated AC withstand, distance a1 (kV, 调压级间工频). On-load only.").optional(),
+  a1_li: num("Stated LI withstand between the selected and preselected taps of the tap selector, distance a1 (kV, 选择器触头之间雷电). On-load only.").optional(),
+  a1_ac: num("Stated AC withstand, distance a1 (kV, 选择器触头之间工频). On-load only.").optional(),
   c1_li: num("Stated LI withstand, change-over selector to take-off terminal, distance c1 (kV). On-load coarse/fine (G) only (never OCTC).").optional(),
   c1_ac: num("Stated AC withstand, distance c1 (kV). On-load coarse/fine (G) only (never OCTC).").optional(),
   c2_li: num("Stated LI withstand between change-over selectors of different phases, distance c2 (kV). On-load multi-phase (II/III) coarse/fine (G) only (never OCTC).").optional(),
@@ -147,6 +150,7 @@ const VALUE_FLAGS: [keyof SelectArgs, string][] = [
   ["kv", "--kv"],
   ["iu", "--iu"],
   ["os_imax", "--os-imax"],
+  ["max_overload", "--max-overload"],
   ["sc_ka", "--sc-ka"],
   ["sc_s", "--sc-s"],
   ["sc_peak", "--sc-peak"],
@@ -189,6 +193,7 @@ export function selectArgv(a: SelectArgs): string[] {
   }
   if (a.tertiary_loaded) argv.push("--tertiary-loaded");
   if (a.furnace) argv.push("--furnace");
+  if (a.rectifier) argv.push("--rectifier");
   if (a.ester) argv.push("--ester");
   if (a.octc) argv.push("--octc");
   if (a.medium === "vacuum") argv.push("--vacuum");
@@ -235,6 +240,19 @@ function reviewNotices(review: ReturnType<typeof reviewDuty> | undefined, lang: 
   };
 }
 
+/** An agent sends false as a mere default: the line still counts, and the answer says so. */
+const LINE_FURNACE = { zh: "招标行写明是电炉变，已按电炉变选型和核对。", en: "The line names a furnace transformer, so the furnace rules were applied." };
+const LINE_RECTIFIER = { zh: "招标行写明是整流变，已按整流变选型和核对。", en: "The line names a rectifier transformer, so it was treated as one." };
+const lineApplication = (a: SelectArgs, argv: string[], lang: Lang): string[] => {
+  if ((a.furnace !== false && a.rectifier !== false) || !a.line) return [];
+  try {
+    const args = parseCliArgs(argv), l = lang === "en" ? "en" : "zh";
+    return [...(a.furnace === false && isFurnace(args) ? [LINE_FURNACE[l]] : []), ...(a.rectifier === false && isRectifier(args) ? [LINE_RECTIFIER[l]] : [])];
+  } catch {
+    return [];
+  }
+};
+
 export function runSelect(a: SelectArgs): Record<string, unknown> {
   const { obj, argv, lang, warnings } = selectionContext(a);
   const extra = obj.resolved ? reviewSelection(argv, obj.modelExport as string | null, lang === "en") : {};
@@ -247,7 +265,7 @@ export function runSelect(a: SelectArgs): Record<string, unknown> {
     // Retain the stated-class reference for engineering, never a successful
     // recommendation or a panel link when a hard check failed.
     ...(outside ? outsideDuty(lang) : {}),
-    ...(warnings.length || review ? reviewNotices(review, lang, warnings, extra.cautions ?? baseCautions) : {}),
+    ...(warnings.length || review ? reviewNotices(review, lang, warnings, [...(extra.cautions ?? baseCautions), ...lineApplication(a, argv, lang)]) : {}),
     disclaimer: DISCLAIMER[lang],
     ...updateField(APP_VERSION),
   };
@@ -439,7 +457,7 @@ function checkExistingType(raw: string, duty: SelectArgs, lang: Lang) {
   return {
     review: review ?? { status: "unverified" },
     assumptions: obj.assumptions,
-    ...reviewNotices(review, lang, warnings, details.cautions?.map((c) => displayNote(c, naming))),
+    ...reviewNotices(review, lang, warnings, [...(details.cautions ?? []).map((c) => displayNote(c, naming)), ...lineApplication(duty, argv, lang)]),
   };
 }
 
@@ -547,17 +565,16 @@ export function readSelectorPanel(
   const { form } = decoded;
   const sized = formSelectInput(form);
   if (!sized.ok) {
-    const why =
-      "msgKey" in sized
+    // Every empty field by the name its row has, as on the page.
+    const empty = refusalKey(form, sized) === "needInput" ? emptyNames(lang, form) : [];
+    const why = empty.length
+      ? lang === "en" ? `Fill in: ${empty.join(", ")}.` : `请填写${empty.join("、")}。`
+      : "msgKey" in sized
         ? sized.msgKey === "kBelowOne"
           ? lang === "en"
             ? "Current safety factor must be at least 1."
             : "电流安全系数须不小于 1。"
-          : sized.msgKey === "needInput"
-            ? lang === "en" ? "Enter the tapping steps (+ / −)." : "请填写调压级数（+ / −）。"
-          : lang === "en"
-            ? "Enter transformer power (MVA)."
-            : "请填写变压器容量（MVA）。"
+          : ""
         : lang === "en"
           ? (sized.duty.errorEn ?? "")
           : (sized.duty.errorZh ?? sized.duty.errorEn ?? "");
@@ -586,7 +603,7 @@ export function readSelectorPanel(
   const stepNote =
     form.kind === "auto" &&
     (form.tapPoint === "neutral" || form.tapPoint === "auto_junction" || form.tapPoint === "auto_mv_line") &&
-    !form.stepStated
+    !form.stepStated && !stepFromVolts(form)
       ? lang === "en"
         ? "Step size defaulted to 1.25%."
         : "未填单次调节比例，已自动按 1.25% 计算。"
@@ -612,7 +629,8 @@ export function readSelectorPanel(
     ...(best && first && best !== first ? { switchedFrom: name(first.model) } : {}),
     throughCurrentA: sized.input.throughCurrentA,
     umKv: sized.input.umKv,
-    stepVoltageV: sized.input.stepVoltageV ?? null,
+    // Off circuit nothing rates a step voltage, so none is given.
+    stepVoltageV: isOctc(form) ? null : (sized.input.stepVoltageV ?? null),
     why: best ? (lang === "en" ? best.reasonsEn : best.reasonsZh).map(note) : [],
     ...reviewNotices(review, lang, warnings, cautions),
     errors: (lang === "en" ? out.errorsEn : out.errorsZh).map(note),

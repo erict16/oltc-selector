@@ -19,3 +19,13 @@ export function typedDutyA(a: number, basis: CurrentBasis, k?: number | null): n
   const f = k != null && k > 0 ? k : BASIS_DEFAULT_K[basis];
   return a * f;
 }
+
+/** Whether a factor given to a furnace or a rectifier is its overload: 1 and the default of the basis come unasked and say nothing of one. */
+export const saysOverload = (k: number | null | undefined, basis: CurrentBasis): boolean => k != null && k > 1 && k !== BASIS_DEFAULT_K[basis];
+
+/**
+ * 过载倍数 × its current. To 0.1 mA: an order's 600 A, kept in a link as a multiple of eight decimals,
+ * has to come back as 600 A and not as the next size. 1 is the current itself.
+ */
+export const overloadAmps = (times: number, base: number): number =>
+  times >= 1 ? Math.max(base, Math.round(times * base * 1e4) / 1e4) : Math.round(times * base * 1e4) / 1e4;

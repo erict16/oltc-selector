@@ -26,13 +26,14 @@ function showChosen(root: Element | null) {
 }
 
 /** A field that opens an affectUI menu. `set`: chosen by the user, not the program's default. */
-export function PickMenu({ label, shown, set, items, columns, header, onOpen }: {
+export function PickMenu({ label, shown, set, items, columns, header, onOpen, onToggle }: {
   label: string; shown: string; set: boolean; items: DropdownMenuItem[];
   /** Short values side by side, this many in a line. */
   columns?: number;
   header?: (close: () => void) => ReactNode;
   /** Runs once the menu is open and has taken the focus. */
   onOpen?: (root: HTMLElement) => void;
+  onToggle?: (open: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [align, setAlign] = useState<"start" | "end">("start");
@@ -58,6 +59,9 @@ export function PickMenu({ label, shown, set, items, columns, header, onOpen }: 
   const opened = useRef(onOpen);
   opened.current = onOpen;
   useEffect(() => { if (open && root.current) opened.current?.(root.current); }, [open]);
+  const toggled = useRef(onToggle);
+  toggled.current = onToggle;
+  useEffect(() => toggled.current?.(open), [open]);
   const close = () => {
     setOpen(false);
     root.current?.querySelector<HTMLElement>(".form-field")?.focus({ preventScroll: true });
@@ -92,17 +96,20 @@ export function ChoiceMenu<T extends string>({ label, value, options, set, shown
 }
 
 /** A number: typed at the top of its menu, or picked from the usual values under it. */
-export function NumberMenu({ label, value, options, unit, prefix = "", set, onValue, groupedError, units, onUnit }: {
+export function NumberMenu({ label, value, options, unit, prefix = "", set, onValue, groupedError, units, onUnit, onToggle, aside }: {
   label: string; value: number; options: readonly number[]; unit: string; prefix?: string; set: boolean;
   /** fromList: picked, not typed. */
   onValue: (n: number, fromList: boolean) => void;
   groupedError?: string;
   /** Units the number may be given in: the others stand beside it in the box, one click away. */
   units?: readonly string[]; onUnit?: (unit: string) => void;
+  onToggle?: (open: boolean) => void;
+  /** What a value of the list comes to, small at the right of its line. */
+  aside?: (n: number) => string;
 }) {
   // An MVA worked out from a current keeps eight decimals; three are enough to read.
   const text = (n: number) => `${prefix}${+n.toFixed(3)}${unit ? ` ${unit}` : ""}`;
-  const items: DropdownMenuItem[] = options.map((n) => ({ label: text(n), checked: n === value, onSelect: () => onValue(n, true) }));
+  const items: DropdownMenuItem[] = options.map((n) => ({ label: text(n), shortcut: aside?.(n), checked: n === value, onSelect: () => onValue(n, true) }));
   const box = (root: Element | null) => root?.querySelector<HTMLInputElement>(".form-type input") ?? null;
   // Another unit: its number and its list come in from the side the key went to,
   // and the converted number is ready to be typed over.
@@ -133,13 +140,13 @@ export function NumberMenu({ label, value, options, unit, prefix = "", set, onVa
   };
   return (
     <span ref={root} className="form-pick" onKeyDownCapture={onKeys}>
-      <PickMenu label={label} set={set} shown={value > 0 ? text(value) : "—"} items={items}
+      <PickMenu label={label} set={set} shown={value > 0 ? text(value) : "—"} items={items} onToggle={onToggle}
         // A phone keeps its keyboard down until the box is tapped.
         onOpen={(root) => { if (matchMedia("(pointer: fine)").matches) { const i = box(root); i?.focus({ preventScroll: true }); i?.select(); } }}
         header={(close) => (
           <div className="form-type">
             {prefix ? <span>{prefix}</span> : null}
-            <DecimalInput key={unit} className="form-type-in" label={`${label} ${unit}`.trim()} value={value} groupedError={groupedError}
+            <DecimalInput key={unit} className="form-type-in" label={`${label} ${unit}`.trim()} unit={unit} value={value} groupedError={groupedError}
               onValue={(n) => onValue(n, false)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); close(); }

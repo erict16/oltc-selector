@@ -66,6 +66,7 @@ async function check(dir: string, version?: string): Promise<void> {
     }
   };
   for (const t of tools.values()) for (const bad of lossy(t.parameters)) need(false, `${t.name} parameters at ${bad}`);
+  need(String((await call("selection_guide", {})).guide ?? "").includes("select_tap_changer"), "selection_guide gives no rules");
   for (const [i, duty] of DUTIES.entries()) {
     const r = await call("select_tap_changer", duty);
     if (i === 0) need(r.modelExport === "CV2III-350Y/72.5-10193W", `the first duty gives ${String(r.modelExport)}`);

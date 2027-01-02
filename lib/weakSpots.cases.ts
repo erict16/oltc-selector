@@ -100,8 +100,8 @@ export const WEAK_SPOTS: { group: string; cases: WeakSpot[] }[] = [
   {
     group: "招标行里容易被漏掉的话",
     cases: [
-      { id: "L1", why: "电炉变过载 2.5 倍，按额定电流选会偏小", args: "--line|电炉变压器 HSSPZ-40000/35 40 MVA 35±8x1.25%/0.8 kV Dd0", want: "CV2III-600D/40.5-10193W", note: /2\.5 倍/ },
-      { id: "L2", why: "给出实际最大电流 1058 A 后应换三台单相", args: "--line|电炉变压器 HSSPZ-40000/35 40 MVA 35±8x1.25%/0.8 kV Dd0|--os-imax|1058", want: "3xCM2I-1200/72.5B-10193W", note: /2\.5 倍/ },
+      { id: "L1", why: "电炉变过载 2.5 倍，按额定电流选会偏小", args: "--line|电炉变压器 HSSPZ-40000/35 40 MVA 35±8x1.25%/0.8 kV Dd0", want: "CV2III-600D/40.5-10193W", note: /过载倍数|接线图和铭牌/ },
+      { id: "L2", why: "给出实际最大电流 1058 A 后应换三台单相", args: "--line|电炉变压器 HSSPZ-40000/35 40 MVA 35±8x1.25%/0.8 kV Dd0|--os-imax|1058", want: "3xCM2I-1200/72.5B-10193W", note: /最大过载电流|接线图和铭牌/ },
       { id: "L3", why: "多档冷却容量按最大 50 MVA，不按 31.5", args: "--line|31.5/40/50 MVA ONAN/ONAF1/ONAF2 110±8x1.25%/10.5 kV YNd11", want: "CV2III-350Y/72.5-10193W" },
       { id: "L4", why: "整流变含谐波", args: "--line|整流变压器 63 MVA 110±8x1.25%/1.2 kV YNd11", want: "CV2III-600Y/72.5-10193W", note: /谐波/ },
       { id: "L5", why: "环境 −40 ℃ 超出样本 −25 ℃", args: "--line|50MVA 110±8x1.25%/10.5 kV YNd11 环境温度 -40~+40℃", want: "CV2III-350Y/72.5-10193W", note: /−25 ℃/ },
@@ -110,6 +110,19 @@ export const WEAK_SPOTS: { group: string; cases: WeakSpot[] }[] = [
       { id: "L8", why: "一行两段调压，有载只看 110 kV 侧：367 A", args: "--line|63MVA 110±8×1.25%/38.5±2×2.5%/10.5kV YNyn0d11", want: "CV2III-600Y/72.5-10193W" },
       { id: "L9", why: "同一行选无载要看 38.5 kV 侧：994 A", args: "--octc|--line|63MVA 110±8×1.25%/38.5±2×2.5%/10.5kV YNyn0d11", want: "WSLIV-1000Y/72.5-6x5B" },
       { id: "L10", why: "写明 1.5 倍过载，291.6 A 按 437 A 选", args: "--mva|50|--kv|110|--tap|neutral|--pm|8|--step-pct|1.25|--k|1.5", want: "CV2III-600Y/72.5-10193W" },
+    ],
+  },
+  {
+    group: "无载没填 a：工频耐压至少是调压范围运行电压的 2 倍",
+    cases: [
+      { id: "R1", why: "5 档每级 8125 V，两端 32.5 kV，2 倍正好 65 kV，A 型够", args: `${CAGE} --series IV --iu 20 --um 126 --conn Y --pos 5 --ust 8125`, want: "WSLIV-600Y/126-6x5A" },
+      { id: "R2", why: "多 1 V 换 B 型（90 kV），要说明", args: `${CAGE} --series IV --iu 20 --um 126 --conn Y --pos 5 --ust 8126`, want: "WSLIV-600Y/126-6x5B", note: /32\.5 kV 的 2 倍/ },
+      { id: "R3", why: "750 kV、±2×2.5%：86.6 kV，B 型够；过去说级电压超限", args: `${CAGE} --series IV --iu 20 --um 126 --conn Y --pos 5 --ust 10825`, want: "WSLIV-600Y/126-6x5B", note: /43\.3 kV 的 2 倍/ },
+      { id: "R4", why: "客户给了 a 就按客户的", args: `${CAGE} --series IV --iu 20 --um 126 --conn Y --pos 5 --ust 10825 --across-ac 65`, want: "WSLIV-600Y/126-6x5A" },
+      { id: "R5", why: "500 kV、±4×1.25%：57.7 kV，D 型只有 50，换 E 型", args: `${CAGE} --series IV --iu 20 --um 126 --conn Y --pos 9 --ust 3608`, want: "WSLIV-600Y/126-10x9E", note: /28\.9 kV 的 2 倍/ },
+      { id: "R6", why: "17 档只有 E 型 38 kV：两端 19 kV 正好", args: `${CAGE} --series IV --iu 20 --um 126 --conn Y --pos 17 --ust 1187.5`, want: "WSLIV-600Y/126-18x17E" },
+      { id: "R7", why: "17 档两端 25.4 kV，2 倍超过 38 kV，不能选", args: `${CAGE} --series IV --iu 20 --um 126 --conn Y --pos 17 --ust 1588`, want: null },
+      { id: "R8", why: "正反调的调压绕组只承受一半，D 型 50 kV 正好", args: `${CAGE} --series II --iu 20 --um 126 --conn Y --pos 9 --ust 6250`, want: "WSLII-600Y/126-10x9D" },
     ],
   },
   {

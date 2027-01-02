@@ -21,6 +21,7 @@ Needs DeepSeek Harness 0.2.2-rc.5 or later (tested up to 0.4.0-rc.1). Tested wit
 | Tool | What it does |
 | --- | --- |
 | `select_tap_changer` | Same parameters and JSON as the MCP tool ([mcp.md](mcp.md)), plus `web`: the page form for that duty, which the panel opens. |
+| `selection_guide` | How to read the customer's data, judge a result and explain it. Read once per chat. |
 | `explain_type` | A type read part by part, with its existence check. Takes domestic or export names. |
 | `read_selector_panel` | `{ web, naming? }`: the type for the form the user changed in the panel. **Send to chat** gives the agent `web`. |
 

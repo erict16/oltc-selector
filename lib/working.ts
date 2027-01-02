@@ -16,7 +16,10 @@ export type FormulaStepId =
   | "lowest_held"
   | "lowest_held_mv"
   | "lowest"
+  | "overload"
+  | "lowest_fault"
   | "duty_rated"
+  | "duty_larger"
   | "duty_lowest"
   | "step_stated"
   | "step_jm"
@@ -54,7 +57,7 @@ export interface FormulaStep {
   };
 }
 
-type Sized = Pick<SelectInput, "throughCurrentA" | "stepVoltageV"> & Partial<Pick<SelectInput, "dutyKind" | "shortKa" | "shortS" | "shortPeakKa" | "shortFrom" | "furnace">>;
+type Sized = Pick<SelectInput, "throughCurrentA" | "stepVoltageV"> & Partial<Pick<SelectInput, "dutyKind" | "shortKa" | "shortS" | "shortPeakKa" | "shortFrom" | "furnace" | "rectifier">>;
 type Rated = Pick<ModelResult, "currentA" | "maxStepVoltageV" | "stepCapacityKva" | "umKv"> & Partial<Pick<ModelResult, "seriesId">>;
 
 /**
@@ -115,8 +118,26 @@ export function formulaSteps(
           ["I_N", "n", "\\delta"],
         );
     }
-    if (d.currentBasis === "rated") eq("duty_rated", "选型电流", "Selection current", "I", ["k\\,I_N", `${d.safetyK} \\times ${u(d.ratedA, "A")}`, u(d.dutyA, "A")], ["k", "I_N"]);
-    else if (d.safetyK !== 1) eq("duty_lowest", "选型电流", "Selection current", "I", ["k\\,I_{max}", `${d.safetyK} \\times ${u(d.maxA, "A")}`, u(d.dutyA, "A")], ["k", "I_{max}"]);
+  }
+  // Typed amps have no capacity to start from; with an overload beside them they show how the two were weighed.
+  const fromA = d?.ok ? (d.ratedA > 0 ? d.ratedA : d.typedA) : undefined;
+  if (d?.ok && fromA) {
+    // A furnace's overload is its own step, never called the lowest-tap current.
+    const by = d.sizedOn.current;
+    // Given as a multiple it is the one factor: no step of its own, and no larger of two.
+    const times = by === "overload" ? d.overloadTimes : undefined, rated = d.currentBasis === "rated", of = rated ? "I_N" : "I_{max}";
+    if (times) eq(rated ? "duty_rated" : "duty_lowest", "选型电流", "Selection current", "I", [`m\\,${of}`, `${+times.toFixed(3)} \\times ${u(d.dutyA / times, "A")}`, u(d.dutyA, "A")], ["m", of]);
+    else if (d.overloadA && by === "overload") eq("overload", "最大过载电流", "Maximum overload current", "I_{ov}", [u(d.overloadA, "A")]);
+    const top = by === "overload" ? "I_{ov}" : "I_{max}";
+    // Turned from a capacity into rated amps: the order's own maximum is still the larger one.
+    if (d.typedA && d.maxRule === "stated" && !d.sizedOn.withK) eq("lowest_stated", "最负分接电流", "Lowest-tap current", "I_{max}", ["I_{OS}", u(d.dutyA, "A")], ["I_{OS}"]);
+    // Waiting for its 过载倍数 a furnace or a rectifier has no safety factor either: its 1.2 stands for the rise to the lowest tap, and goes by no name the page has no row for.
+    const named = !(input.furnace || input.rectifier) || !!d.overloadA, k = named ? "k" : `${d.safetyK}`, kName = named ? ["k"] : [];
+    if (times) { /* said above */ }
+    else if (d.currentBasis === "rated" && !d.sizedOn.withK)
+      eq("duty_larger", "选型电流（取大值）", "Selection current (the larger)", "I", [`\\max(${k}\\,I_N,\\ ${top})`, `\\max(${d.safetyK} \\times ${u(fromA, "A")},\\ ${u(d.dutyA, "A")})`, u(d.dutyA, "A")], [...kName, "I_N", top]);
+    else if (d.currentBasis === "rated") eq("duty_rated", "选型电流", "Selection current", "I", [`${k}\\,I_N`, `${d.safetyK} \\times ${u(fromA, "A")}`, u(d.dutyA, "A")], [...kName, "I_N"]);
+    else if (d.safetyK !== 1) eq("duty_lowest", "选型电流", "Selection current", "I", [`k\\,${top}`, `${d.safetyK} \\times ${u(d.dutyA / d.safetyK, "A")}`, u(d.dutyA, "A")], ["k", top]);
   }
   // Off circuit nothing rates the step voltage or the step capacity.
   const octc = input.dutyKind === "octc";
@@ -185,12 +206,14 @@ export function formulaSteps(
   const [dynamic, dynamicTop] = kaPair(peak ?? 0, own ? own.peakKa : null);
   if (kA && input.shortFrom) {
     const { zkPct, amps, raised, peakStated } = input.shortFrom;
+    // Beside the order's own maximum the calculated one needs a name of its own.
+    const at = raised?.beside ? "I_{cal}" : "I_{max}";
     if (raised)
-      eq("lowest", "最负分接电流", "Lowest-tap current", "I_{max}",
+      eq(raised.beside ? "lowest_fault" : "lowest", raised.beside ? "计算的最负分接电流（核对短路用）" : "最负分接电流", raised.beside ? "Calculated lowest-tap current (for the short circuit)" : "Lowest-tap current", at,
         ["\\frac{I_N}{1 - n\\,\\delta}", `\\frac{${u(raised.ratedA, "A")}}{1 - ${raised.steps} \\times ${pct(raised.fraction)}}`, u(amps, "A")],
         ["I_N", "n", "\\delta"]);
     const s = String(input.shortS ?? 3);
-    eq("short", `短路电流（持续 ${s} 秒）`, `Short-circuit current (for ${s} s)`, "I_k", ["\\frac{I_{max}}{u_k}", `\\frac{${u(amps, "A")}}{${zkPct}\\,\\%}`, inKa(thermal)], ["I_{max}", "u_k"], { s });
+    eq("short", `短路电流（持续 ${s} 秒）`, `Short-circuit current (for ${s} s)`, "I_k", [`\\frac{${at}}{u_k}`, `\\frac{${u(amps, "A")}}{${zkPct}\\,\\%}`, inKa(thermal)], [at, "u_k"], { s });
     if (peak && !peakStated) eq("short_peak", "短路电流峰值", "Short-circuit peak", "i_p", ["2.5\\,I_k", `2.5 \\times ${inKa(thermal)}`, inKa(dynamic)], ["I_k"]);
   }
   if (r) {

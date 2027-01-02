@@ -26,7 +26,7 @@ describe("what the card says at the edges (53 duties run through the page, 2026-
     expect(d.umKv).toBe(40.5);
     const said = dutyCautions(d, 72.5);
     expect(said.zh.join()).not.toContain("40.5");
-    expect(said.zh).toContain("未填中性点绝缘强度，自动按开关设备电压 72.5 kV 填入。");
+    expect(said.zh).toContain("未填中性点绝缘强度，已自动按开关设备电压 72.5 kV 选。");
     expect(said.en).toContain("Neutral insulation to earth not specified; Um 72.5 kV selected automatically.");
     // A type at the assumed class keeps the line as it is.
     expect(dutyCautions(d, 40.5).zh).toBe(d.cautionsZh);

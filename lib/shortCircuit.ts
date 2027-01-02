@@ -82,19 +82,35 @@ export function coversShort(seriesId: string, currentA: number, need: Need): boo
 export interface FaultAmps {
   amps: number;
   lowest: number | null;
-  raised?: { ratedA: number; steps: number; fraction: number };
+  /** `beside`: another current, the order's own maximum, is the one the switch runs on. */
+  raised?: { ratedA: number; steps: number; fraction: number; beside?: true };
 }
 
 /**
- * From the capacity the lowest-tap current is worked out. A typed rated current
+ * From the capacity the lowest-tap current is worked out, without a furnace's
+ * overload: the impedance refers to the transformer, not to its load. So a maximum the
+ * order keeps below it changes nothing here, while a higher one counts, except on a
+ * furnace, where it may hold the overload. A typed rated current
  * is raised to it over the range, I / (1 − n·δ): the fault is largest there, and
  * the same transformer must give the same type from its MVA and its current.
  */
 export function faultAmps(d: DutyBasis | null, typed?: { amps: number; rated: boolean }): FaultAmps {
-  if (!typed) return { amps: d?.maxA ?? 0, lowest: d && d.maxA > 0 ? d.maxA : null };
+  if (!typed) {
+    if (!d || !(d.maxA > 0)) return { amps: d?.maxA ?? 0, lowest: null };
+    const calculated = d.calcMaxA > d.maxA * (1 + 1e-9) || (d.furnace && d.calcMaxA > 0);
+    if (!calculated) return { amps: d.maxA, lowest: d.maxA };
+    const n = d.calc?.minusSteps ?? 0;
+    return {
+      amps: d.calcMaxA, lowest: d.calcMaxA,
+      // Where the two read the same, to 0.1 A, no step of its own.
+      ...(n && d.calcMaxA.toFixed(1) !== d.maxA.toFixed(1) ? { raised: { ratedA: d.ratedA, steps: n, fraction: (1 - d.ratedA / d.calcMaxA) / n, beside: true as const } } : {}),
+    };
+  }
   const { amps, rated } = typed;
   if (!rated) return { amps, lowest: amps };
   const steps = d?.calc?.minusSteps ?? 0;
+  // No minus taps at all (+8 / −0): the rated current is the largest there is.
+  if (d?.calc && d.calc.minusSteps === 0) return { amps, lowest: amps };
   const fraction = d?.stepV && d.calc && d.calc.stepBaseV > 0 ? d.stepV / d.calc.stepBaseV : 0;
   if (!steps || !(fraction > 0) || steps * fraction >= 1) return { amps, lowest: null };
   return { amps, lowest: amps / (1 - steps * fraction), raised: { ratedA: amps, steps, fraction } };

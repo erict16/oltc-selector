@@ -217,7 +217,7 @@ describe("ENGINE-10 a stress step above the 330 kV-class step is named", () => {
     const r = cli(args(`${argv} --across-li 500`));
     expect(r.out.split(/\r?\n/)[0]).toBe("SHZVIII-400Y/126DE-14273G");
     expect(r.out).not.toContain("分接选择器等级上调一级为 DE");
-    expect(r.out).toContain("选择器按给定的调压绕组间耐压定为 DE 级，330 kV 级已上调为 D 级。");
+    expect(r.out).toContain("选择器按给定的调压绕组首末端耐压定为 DE 级，330 kV 级已上调为 D 级。");
   });
 
   it("without the stress the class caution stays", () => {

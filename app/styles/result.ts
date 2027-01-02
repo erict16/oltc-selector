@@ -986,6 +986,21 @@ html[data-theme="dark"] .page .plate {
   align-self: end;
 }
 
+/* A withstand: what the switch holds, then small what was asked for; red only where it is not held. */
+.spec-need {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+.spec-need[data-state="unverified"] { color: var(--color-warn); }
+.spec-need[data-state="fail"], .spec-note { color: var(--color-danger); }
+.spec-note { display: block; font-size: 0.75rem; }
+.spec-why {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
 .page .plate {
   border-radius: 12px;
 }
@@ -1516,60 +1531,6 @@ button.result-data-note::after { content: ""; position: absolute; inset: -8px 0;
   background: color-mix(in srgb, var(--color-warn) 22%, var(--surface));
 }
 button.result-data-note:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-/* Withstand checks: the disclosure matches 计算过程, the figures read as the
-   load rows above do (required in ink / rating in grey). */
-.insulation-table {
-  margin: 0 2rem 1rem;
-  font-size: .8125rem;
-  color: var(--color-ink-2);
-}
-.insulation-table summary {
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  list-style: none;
-  min-height: 2.75rem;
-  transition: color 150ms ease;
-}
-.insulation-table summary:hover { color: var(--color-ink); }
-.insulation-table summary:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-  border-radius: var(--radius-md);
-}
-.insulation-table summary::-webkit-details-marker { display: none; }
-.insulation-table summary svg {
-  color: var(--color-muted);
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.insulation-table[open] summary svg { color: var(--color-ink); transform: rotate(180deg); }
-.insulation-table p { margin-block-end: .5rem; line-height: 1.5; }
-.insulation-table table { width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
-.insulation-table th, .insulation-table td {
-  border-top: 1px solid var(--color-line);
-  text-align: end;
-  vertical-align: baseline;
-  padding: .625rem 0 .625rem .5rem;
-  font-weight: 400;
-  color: var(--color-muted);
-  overflow-wrap: anywhere;
-}
-.insulation-table thead th { border-top: 0; padding-block: .25rem .5rem; }
-.insulation-table th:first-child { width: 36%; text-align: start; padding-inline-start: 0; }
-.insulation-table tbody th { color: var(--color-ink-2); }
-.insulation-table td b { font-weight: 400; color: var(--color-ink); }
-.insulation-table [data-state="pass"] > td:last-child { color: var(--color-ok); }
-.insulation-table :is([data-state="fail"],[data-state="unverified"]) > td:last-child,
-.insulation-table td:is([data-state="fail"],[data-state="unverified"]) b { color: var(--color-warn); }
-@media (max-width: 639px) {
-  .insulation-table { margin-inline: 1rem; }
-  .insulation-table th:first-child { width: 32%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .insulation-table summary, .insulation-table summary svg { transition: none; }
-}
-
 /* The reminder can come and go without moving the margin badge. */
 .result-status {
   display: grid;

@@ -1,4 +1,5 @@
 import { isNetworkLevel, type FaultAmps } from "./shortCircuit";
+import { OVERLOAD_SLIP, OVERLOAD_WILD, timesOver } from "./transformer";
 import { earthInsulationFor } from "./catalog";
 import type { WithstandArgs } from "./insulationReview";
 import type { Lang } from "./types";
@@ -12,6 +13,15 @@ export type SanityCheckInput = WithstandArgs & {
   kv?: number;
   iu?: number;
   osImax?: number;
+  /** The maximum overload current of a furnace or a rectifier. */
+  overload?: number;
+  /** On a furnace the maker's own current (`osImax`) may hold the overload: above the calculated one it is no slip. */
+  furnace?: boolean;
+  /** A furnace's lowest-tap current typed in: nothing says whether the overload is in it. */
+  furnaceAmps?: boolean;
+  rectifier?: boolean;
+  /** The same on a rectifier, which has no usual multiple to tell a network level by. */
+  rectifierAmps?: boolean;
   ust?: number;
   pm?: number;
   plus?: number;
@@ -23,6 +33,8 @@ export type SanityCheckInput = WithstandArgs & {
   calcRatedA?: number;
   calcMaxA?: number;
   calcStepV?: number | null;
+  /** The current safety factor, only where it is one: never the overload of a furnace or a rectifier, which has its own check. */
+  k?: number;
   /** Short-circuit rms / peak as stated (kA), and the current it is judged on: no safety factor in it. */
   scKa?: number;
   scPeak?: number;
@@ -34,6 +46,9 @@ export type SanityCheckInput = WithstandArgs & {
 export type DataWarning = {
   code:
     | "current_magnitude"
+    | "voltage_magnitude"
+    | "step_magnitude"
+    | "factor_magnitude"
     | "li_below_ac"
     | "a1_above_a"
     | "a_above_earth"
@@ -45,16 +60,28 @@ export type DataWarning = {
     | "auto_ratio_unusual"
     | "short_network_level"
     | "impedance_magnitude"
-    | "impedance_unused";
+    | "impedance_unused"
+    | "overload_magnitude"
+    | "fault_on_typed_current";
   zh: string;
   en: string;
 };
 
 /** What cannot be true of any transformer: no type is right on it, and none is shown as having margin. */
-export const IMPOSSIBLE: ReadonlySet<DataWarning["code"]> = new Set(["current_magnitude", "impedance_magnitude", "li_below_ac", "a1_above_a"]);
+export const IMPOSSIBLE: ReadonlySet<DataWarning["code"]> = new Set([
+  "current_magnitude", "voltage_magnitude", "step_magnitude", "factor_magnitude", "overload_magnitude", "impedance_magnitude", "li_below_ac", "a1_above_a",
+]);
 
 /** Below this no power transformer carries a tap changer: 1 MVA at 110 kV is 5.2 A. */
 const LEAST_A = 5;
+/** Above this a winding has no tap changer (the largest off-circuit series ends at 6000 A): kVA typed as MVA, or the low-voltage side. */
+const MOST_A = 10_000;
+/** The highest system voltage in service is 1100 kV, Um 1200. */
+const MOST_KV = 1200;
+/** Real steps start at about 0.5 %. Below this it is a fraction: 0.0125 for 1.25 %. */
+const LEAST_STEP_PCT = 0.2;
+/** A safety factor is 1 to about 2. Above this the decimal point is missing: 12 for 1.2. */
+const MOST_K = 5;
 
 /**
  * High-precision physics & engineering sanity checks on customer-supplied RFQ / OS
@@ -80,7 +107,8 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
   }
 
   // IEC 60076-5 starts at 4 %. Under 2 or over 50 the figure is a ratio (0.105) or ohms.
-  if (inp.zk && (inp.zk < 2 || inp.zk > 50)) {
+  // Not asked on an autotransformer: its impedance is not used, and the page has no row for it.
+  if (inp.zk && !auto && (inp.zk < 2 || inp.zk > 50)) {
     out.push({
       code: "impedance_magnitude",
       zh: `客户数据疑误：短路阻抗 ${inp.zk}% 不合常理，请按铭牌上的百分数填写，例如 10.5。`,
@@ -102,8 +130,59 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
     if (unused) out.push({ code: "impedance_unused", ...unused });
   }
 
+  // The check stands, because dropping it would let a smaller switch through; only its base is open.
+  if ((inp.furnaceAmps || inp.rectifierAmps) && byZk && (!inp.scKa || network)) out.push({
+    code: "fault_on_typed_current",
+    zh: "短路电流按填写的电流算出；如果它是过载电流，结果会偏大，请补充变压器容量。",
+    en: "The short-circuit current was worked out from the current entered. If that is the overload, the result is too high: give the transformer capacity.",
+  });
+  if (inp.furnaceAmps && !network && isNetworkLevel(faultA / 2.5, inp.scKa, inp.scPeak)) out.push({
+    code: "fault_on_typed_current",
+    zh: `短路电流 ${inp.scKa ? "" : "峰值 "}${inp.scKa || inp.scPeak} kA 可能是系统短路水平，只凭填写的电流分不清，请补充变压器容量。`,
+    en: `A short-circuit current of ${inp.scKa || inp.scPeak} kA${inp.scKa ? "" : " peak"} may be the network fault level; the current entered alone cannot tell. Give the transformer capacity.`,
+  });
+  // A rectifier has no book figure for it: only a moved decimal point is sure to be wrong there.
+  const wild = (a: number, calc: number) => inp.rectifier && !inp.furnace ? a >= 0.99 * OVERLOAD_SLIP * calc : a > OVERLOAD_WILD * calc;
+  if (inp.overload && inp.calcMaxA && wild(inp.overload, inp.calcMaxA)) out.push({
+    code: "overload_magnitude",
+    zh: `客户数据疑误：最大过载电流 ${inp.overload} A 是计算电流 ${Math.round(inp.calcMaxA)} A 的 ${timesOver(inp.overload / inp.calcMaxA)} 倍，请核对小数点和单位。`,
+    en: `Possible customer data error: a maximum overload current of ${inp.overload} A is ${timesOver(inp.overload / inp.calcMaxA)} times the calculated ${Math.round(inp.calcMaxA)} A. Check the decimal point and the unit.`,
+  });
+
+  const volts = [inp.hv, inp.mv, inp.kv].find((v) => v != null && v > MOST_KV);
+  if (volts) {
+    out.push({
+      code: "voltage_magnitude",
+      zh: `客户数据疑误：额定电压 ${volts} kV 不合常理，请按 kV 填写，例如 110。`,
+      en: `Possible customer data error: a rated voltage of ${volts} kV is not plausible. Give it in kV, 110 for example.`,
+    });
+  }
+  if (inp.stepPct && inp.stepPct > 0 && inp.stepPct < LEAST_STEP_PCT) {
+    out.push({
+      code: "step_magnitude",
+      zh: `客户数据疑误：每级调压 ${inp.stepPct}% 不合常理，请按百分数填写，例如 1.25。`,
+      en: `Possible customer data error: a step of ${inp.stepPct} % is not plausible. Give it as a percentage, 1.25 for example.`,
+    });
+  }
+  if (inp.k && inp.k > MOST_K) {
+    out.push({
+      code: "factor_magnitude",
+      zh: `客户数据疑误：电流安全系数 ${inp.k} 不合常理，请核对小数点，例如 1.2。`,
+      en: `Possible customer data error: a current safety factor of ${inp.k} is not plausible. Check the decimal point, 1.2 for example.`,
+    });
+  }
+
   const amps = inp.iu ?? inp.calcRatedA;
-  if (amps && amps > 0 && amps < LEAST_A) {
+  if (amps && amps > MOST_A && !volts) {
+    const a = Math.round(amps);
+    out.push({
+      code: "current_magnitude",
+      zh: `客户数据疑误：电流高达 ${a} A，请核对容量单位（MVA 还是 kVA）、电压和电流。`,
+      en: `Possible customer data error: the current is as high as ${a} A. Check the capacity unit (MVA or kVA), the voltage and the current.`,
+    });
+  }
+  // A voltage in volts makes the current small: that one is named already.
+  if (amps && amps > 0 && amps < LEAST_A && !volts) {
     const a = Number(amps.toPrecision(2));
     out.push({
       code: "current_magnitude",
@@ -115,8 +194,8 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
   // 1. LI vs AC swapped (AC >= LI is physically impossible on any insulation distance).
   const pairs: Array<[string, string, number | undefined, number | undefined]> = [
     ["对地绝缘", "earth insulation", inp.earthLi, inp.earthAc],
-    ["调压绕组首末端间 a", "across-tap (a)", inp.acrossLi, inp.acrossAc],
-    ["调压级间 a1", "adjacent-step (a1)", inp.a1Li, inp.a1Ac],
+    ["调压绕组首末端 a", "across-tap (a)", inp.acrossLi, inp.acrossAc],
+    ["选择器触头之间 a1", "between selector contacts (a1)", inp.a1Li, inp.a1Ac],
     ["相间 b", "phase-to-phase (b)", inp.bLi, inp.bAc],
     ["粗细调同相 c1", "coarse-fine same-phase (c1)", inp.c1Li, inp.c1Ac],
     ["粗细调相间 c2", "coarse-fine phase-to-phase (c2)", inp.c2Li, inp.c2Ac],
@@ -131,15 +210,15 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
     }
   }
 
-  // 2. a1 (adjacent step) > a (entire tap winding) is physically impossible.
+  // 2. a1 (between selector contacts) > a (entire tap winding) is physically impossible.
   if (
     (inp.a1Li && inp.acrossLi && inp.a1Li > inp.acrossLi) ||
     (inp.a1Ac && inp.acrossAc && inp.a1Ac > inp.acrossAc)
   ) {
     out.push({
       code: "a1_above_a",
-      zh: "客户数据疑误：调压级间耐压 a1 高于整个调压绕组首末端间耐压 a，疑似 a 与 a1 填反或填错，请向客户核实。",
-      en: "Possible customer data error: adjacent-step withstand (a1) exceeds across-tap withstand (a). Verify the order sheet.",
+      zh: "客户数据疑误：选择器触头之间的耐压（a1）高于调压绕组首末端（a），可能填反了，请向客户核实。",
+      en: "Possible customer data error: withstand between selector contacts (a1) exceeds across-tap withstand (a). Verify the order sheet.",
     });
   }
 
@@ -150,13 +229,13 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
   ) {
     out.push({
       code: "a_above_earth",
-      zh: "客户数据疑误：调压绕组纵绝缘 a 高于对地绝缘耐压，常规电力变罕见，请向客户核实是否填串列。",
+      zh: "客户数据疑误：调压绕组首末端耐压（a）比对地耐压还高，很少见，可能填串了，请向客户核实。",
       en: "Possible customer data error: across-tap withstand (a) exceeds earth withstand. Verify the order sheet columns.",
     });
   }
 
   // 4. Single-phase vs 3-phase bank MVA / line-vs-phase voltage confusion (3× or √3× ratio).
-  if (inp.osImax && inp.osImax > 0 && inp.calcMaxA && inp.calcMaxA > 0) {
+  if (inp.osImax && inp.osImax > 0 && inp.calcMaxA && inp.calcMaxA > 0 && !(inp.furnace && inp.osImax > inp.calcMaxA)) {
     const ratio = inp.osImax / inp.calcMaxA;
     const near = (x: number, target: number) => Math.abs(x - target) / target <= 0.12;
     if (near(ratio, 3) || near(ratio, 1 / 3)) {

@@ -3,7 +3,8 @@
 import { checkFormSanity, reviewFormModel } from "@/lib/formReview";
 import { nearbyTypes, type Nearby } from "@/lib/nearby";
 import { autoFilledNotes, dutyReminder, replacedNotes } from "./autoFilled";
-import { earthPrompt, insulationText } from "./insulationText";
+import { distanceName, earthPrompt, insulationText, shortfalls } from "./insulationText";
+import { emptyNames } from "@/lib/waitRows";
 import { useMemo } from "react";
 import { formatUmKv } from "@/lib/deriveUm";
 import { displayModel, displayNote, type Naming } from "@/lib/domesticModel";
@@ -17,7 +18,7 @@ import {
   primaryIsInsurance,
   selectOltc,
 } from "@/lib/engine";
-import { formSelectInput, formSpec, isOctc, liveInput, refusalKey, supportsSelectorGrade, type FormState } from "@/lib/formState";
+import { applicationOf, formSelectInput, formSpec, isOctc, lacksStep, liveInput, refusalKey, stepFromVolts, supportsSelectorGrade, type FormState } from "@/lib/formState";
 import { formatDataWarnings, IMPOSSIBLE } from "@/lib/inputSanity";
 import { t, type Lang } from "@/lib/i18n";
 import { localizeNote, notesFor } from "@/lib/noteI18n";
@@ -35,9 +36,11 @@ const NO_DUTY: DutyBasis = {
   umAssumed: false,
   ratedA: NaN,
   maxA: NaN,
+  calcMaxA: NaN,
   maxRule: "full_range",
   currentBasis: "lowest_tap",
   safetyK: 1,
+  sizedOn: { current: "lowest", withK: true },
   dutyA: NaN,
   currentKv: NaN,
   currentDivisor: "sqrt3",
@@ -81,15 +84,22 @@ export interface Selection {
   duty: DutyBasis;
   review: ReturnType<typeof reviewFormModel>;
   earthPrompt?: string;
-  checkPrompt?: string;
+  /** The badges: what is open, one thing each, a missing value by the name of its field. */
+  checkPrompts: string[];
+  /** They name ratings of the switch that are too low. */
+  failed: boolean;
+  /** The class the switch's place asks for, where the switch on the card is below it. */
+  systemUm?: number;
   /** Through-current the capacity gives; null in current entry. */
   derivedA: number | null;
   /** Step voltage the tap % and rated kV give; null when they cannot. */
   ustV: number | null;
   cautions: string[];
   /** Why there is no type: could not calculate, nothing fits, or the duty is incomplete. */
-  emptyKey: "calcFailed" | "noMatch" | "needInput" | "checkData" | "needMore";
+  emptyKey: "calcFailed" | "noMatch" | "needInput" | "checkData";
   emptyNotes: string[];
+  /** The rows still empty while there is no type, by their names. */
+  emptyRows: string[];
   /** What the link the form came from got wrong. */
   linkNote: string | null;
   /** Nothing of the form is somebody's own: no loads, no sketch. */
@@ -100,13 +110,16 @@ export interface Selection {
   liveText: string;
 }
 
+/** The line of `deriveDuty` on a class under the system's. */
+const TOO_LOW = /^The (?:stated earth withstand|chosen Um)/;
+
 /**
  * The engine is synchronous and cheap, so the answer follows the form on
  * every change. A Select button used to let the readouts and the type
  * disagree. A throw anywhere in the sizing becomes a visible state, not a
  * blank page.
  */
-function selectionFor(
+export function selectionFor(
   form: FormState,
   lang: Lang,
   /** A type picked from 其他可选 while `first` led. It lapses once the
@@ -187,33 +200,42 @@ function selectionFor(
   const unresolved = rows.filter(r => r.state === "unverified" || r.state === "fail");
   // Without a step voltage neither it nor the kVA is checked: no 裕度充足 (#172).
   const noStep = !!primary && !isOctc(form) && !(pickedStepV > 0);
+  // A furnace or a rectifier without its overload is a first choice only: no word on its margin until it is there.
+  // With it the margin reads as on any transformer, and the cautions say what goes to the factory (2027-01-02 Eric).
+  const special = !!sized?.furnace || !!sized?.rectifier;
+  const noOverload = !!primary && special && sized?.overload === "missing";
   const sanityWarnings = safe(() => checkFormSanity(form, duty), []);
   const dataNotes = (all: typeof sanityWarnings) => notesFor(lang, formatDataWarnings(all, "zh"), formatDataWarnings(all, "en"));
   // Figures that cannot be true: the type rests on them, so it is not shown as having margin.
   const impossible = sanityWarnings.filter((w) => IMPOSSIBLE.has(w.code));
-  const linkNote = linkFaultNote(lang, fault);
+  const linkNote = linkFaultNote(lang, fault, applicationOf(form.input) !== "power");
   // Stated, and not checked: a network level, or a current the brochure gives no figure for.
   const shortOpen = (r: ModelResult) => shortShare(r) === null || (!sized?.shortKa && sanityWarnings.some((w) => w.code === "short_network_level" || w.code === "impedance_unused"));
-  const checkPrompt = impossible.length || linkNote ? t(lang, "checkData")
-    : review?.status === "outside" ? tx.fail
-    : noStep ? t(lang, "needMore")
-    : unresolved.length || review?.ratingUnverified || review?.regulationUnverified || (primary && shortOpen(primary))
-      ? [...new Set([...(review?.regulationUnverified ? [t(lang, "regulation")] : []), ...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...(primary && shortOpen(primary) ? [t(lang, "kpiShort")] : []), ...unresolved.map(r => r.id)])].join("/") + " " + tx.unverified
-      : undefined;
-  const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => r.id))];
-  const loose = !!primary && !checkPrompt && !prompt && hasMargin(primary);
+  const open = unresolved.length || review?.ratingUnverified || review?.regulationUnverified || (primary && shortOpen(primary))
+    ? [...new Set([...(review?.regulationUnverified ? [t(lang, "regulation")] : []), ...(review?.ratingUnverified ? [t(lang, "specPsin")] : []), ...(primary && shortOpen(primary) ? [t(lang, "kpiShort")] : []), ...unresolved.map(r => distanceName(lang, r.id))])].join(lang === "zh" ? "、" : " / ") + " " + tx.unverified
+    : undefined;
+  // What is missing is named by its field, each on its own (2027-01-01 Eric), in the order of the form.
+  const missing = [...(noOverload ? [t(lang, "needOverload")] : []), ...(noStep ? [t(lang, "needUst")] : [])];
+  const checkPrompts = impossible.length || linkNote ? [t(lang, "checkData")]
+    : review?.status === "outside" ? shortfalls(lang, review.checks)
+    : missing.length ? missing : open ? [open] : [];
+  const failed = review?.status === "outside" && !impossible.length && !linkNote;
+  const systemUm = review?.checks.find((c) => c.key === "systemUm" && !c.pass)?.required;
+  const ignored = [...new Set(rows.filter(r => r.state === "inapplicable").map(r => distanceName(lang, r.id)))];
+  const loose = !!primary && !checkPrompts.length && !prompt && hasMargin(primary);
   // An earth class still to confirm holds for every type alike and the card says so: the row keeps its margin.
   const roomy = new Set(alts.filter(r => {
-    if (noStep || impossible.length || linkNote || !hasMargin(r) || shortOpen(r)) return false;
+    if (noStep || noOverload || impossible.length || linkNote || !hasMargin(r) || shortOpen(r)) return false;
     const alt = reviewModel(r);
     return alt && alt.status !== "outside" && !alt.ratingUnverified && !alt.regulationUnverified && !alt.insulation.some(x => x.state === "unverified");
   }).map(r => r.model));
-  const tight = new Set(alts.filter(r => !hasMargin(r)).map(r => r.model));
+  const tight = new Set(noOverload ? [] : alts.filter(r => !hasMargin(r)).map(r => r.model));
   const derivedA =
-    form.currentMode === "capacity" && duty.ok && Number.isFinite(duty.dutyA) && duty.dutyA > 0
+    form.currentMode === "capacity" && !lacksStep(form) && duty.ok && Number.isFinite(duty.dutyA) && duty.dutyA > 0
       ? duty.dutyA
       : null;
-  const ustV = duty.ok && duty.stepV != null && duty.stepV > 0 ? duty.stepV : null;
+  // Picked because 每级调压 is empty, it keeps its row: to change, or to pick another.
+  const ustV = !stepFromVolts(form) && duty.ok && duty.stepV != null && duty.stepV > 0 ? duty.stepV : null;
   const ruleDuty = form.earthUm > 0 ? safe(() => deriveDuty({ ...formSpec(form), earthUmKv: undefined }), NO_DUTY) : duty;
 
   // Picking a grade drops the compound types: compare with the type Auto gives.
@@ -228,8 +250,12 @@ function selectionFor(
     primary
       ? [
           ...(linkNote ? [linkNote] : []),
+          // What the red badge stands for comes before what is only to be confirmed.
+          ...(systemUm && duty.ok ? ((c) => notesFor(lang, c.zh.filter((_, i) => TOO_LOW.test(c.en[i]!)), c.en.filter((x) => TOO_LOW.test(x))))(dutyCautions(duty, primary.umKv)) : []),
           ...dataNotes(sanityWarnings),
-          ...(ignored.length ? [ignored.join(" / ") + " · " + tx.excluded] : []),
+          // Behind a missing overload it has no badge: named here.
+          ...(special && open && !checkPrompts.includes(open) ? [open] : []),
+          ...(ignored.length ? [lang === "zh" ? `${ignored.join("、")}耐压：${tx.excluded}` : `${ignored.join(" / ")} · ${tx.excluded}`] : []),
           ...replacedNotes(lang, form, primary, ungraded),
           ...autoFilledNotes(lang, form, primary, rows, duty),
           ...(overload ? [overload] : []),
@@ -269,16 +295,17 @@ function selectionFor(
     : [...(linkNote ? [linkNote] : []), ...(emptyKey === "noMatch" ? dataNotes(sanityWarnings) : []), ...notesFor(lang, result.errorsZh, result.errorsEn)]
         .filter(Boolean)
         .map((e) => displayNote(e, naming));
+  const emptyRows = emptyKey === "needInput" ? emptyNames(lang, form) : [];
   const nearby = emptyKey === "noMatch" && !primary ? nearbyTypes(form, lang) : [];
   // With no type the reader hears why, never the type that was there before.
   const stop = lang === "zh" ? "。" : ". ";
   const liveText = primary
     ? [
         displayModel(primary.model, naming),
-        ...[prompt, checkPrompt].filter(Boolean),
+        ...(prompt ? [prompt] : []), ...checkPrompts,
         ...(cautions.length > 0 ? [t(lang, "cautionCount", { n: cautions.length })] : []),
       ].join(stop)
-    : [t(lang, emptyKey), ...emptyNotes].map((s) => s.replace(/[。.]$/, "")).join(stop);
+    : [t(lang, emptyKey), ...(emptyKey === "needInput" ? [...(linkNote ? [linkNote] : []), ...emptyRows] : emptyNotes)].map((s) => s.replace(/[。.]$/, "")).join(stop);
 
   return {
     sized,
@@ -295,13 +322,16 @@ function selectionFor(
     tight,
     review,
     earthPrompt: prompt,
-    checkPrompt,
+    checkPrompts,
+    failed,
+    systemUm,
     duty,
     derivedA,
     ustV,
     cautions,
     emptyKey,
     emptyNotes,
+    emptyRows,
     linkNote,
     bare: !!fault?.clash,
     nearby,

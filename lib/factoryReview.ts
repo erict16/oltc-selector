@@ -6,13 +6,18 @@ import { drumUnlisted } from "./drumTypes";
 import type { SelectInput, SeriesDef } from "./types";
 
 type Unit = { type?: string; currentA: number; phases: string; um: number; size: string; tapCode: string; positions: number | null };
-type Duty = Partial<Pick<SelectInput, "stepVoltageV" | "throughCurrentA" | "shortKa" | "shortS" | "bilKv" | "pfKv" | "furnace">>;
+type Duty = Partial<Pick<SelectInput, "stepVoltageV" | "throughCurrentA" | "shortKa" | "shortS" | "bilKv" | "pfKv" | "furnace" | "rectifier">>;
 
 /**
  * Step capacity of the CM2 (VCM) in the Chinese book of 13 Nov 2024, kVA, where
  * it is below the English one. The English 2026 catalogue still prints the higher.
  */
 const CM2_KVA: Record<number, number> = { 500: 1250, 1200: 3000 };
+
+/** The 10-contact curve in the CV2 brochure carries a mark for industrial transformers at 500 A, without saying what it limits. */
+export const CV2_ON_FURNACE: [string, string] = ["CV2 above 500 A on a furnace", "电炉变用 CV2 超过 500 A"];
+/** A rectifier is an industrial transformer too: the same mark of the same curve. */
+export const CV2_ON_RECTIFIER: [string, string] = ["CV2 above 500 A on a rectifier", "整流变用 CV2 超过 500 A"];
 
 /**
  * What goes to the factory before the order: the limits above which
@@ -66,6 +71,8 @@ export function factoryReview(s: SeriesDef, u: Unit, d: Duty = {}): [string, str
   // Table 4-1 gives 200 / 85 for the same distance that Table 2-1 rates 250 / 95.
   if (s.id === "cv2" && u.um === 40.5 && ((d.bilKv ?? 0) > 200 || (d.pfKv ?? 0) > 85))
     out.push(["CV2 40.5 kV, earth > 200 / 85 kV", "CV2 40.5 kV 对地耐压超过 200 / 85 kV"]);
+  if (s.id === "cv2" && d.furnace && I > 500 + 1e-6) out.push(CV2_ON_FURNACE);
+  else if (s.id === "cv2" && d.rectifier && I > 500 + 1e-6) out.push(CV2_ON_RECTIFIER);
   // The 2021 book and the 2026 leaflet stop size B at 5 positions; only the
   // 2013 Chinese edition and the list go to 11.
   if (s.id === "wsl" && u.size === "B" && cageCoverage(u.tapCode) > 5)
@@ -88,8 +95,7 @@ export function factoryReview(s: SeriesDef, u: Unit, d: Duty = {}): [string, str
 }
 
 /** The one caution line for all of them, or null. */
-export function factoryReviewNote(...args: Parameters<typeof factoryReview>): { en: string; zh: string } | null {
-  const items = factoryReview(...args);
+export function reviewLine(items: [string, string][]): { en: string; zh: string } | null {
   return items.length
     ? {
         en: `Factory technical review required: ${items.map((x) => x[0]).join(", ")}.`,
@@ -104,8 +110,8 @@ export function typeReviewNote(model: string, d?: Duty): { en: string; zh: strin
   const s = p && SERIES.find((x) => x.code === (p.family === "WDL" ? "WSL" : p.family));
   if (!p || !s) return null;
   const code = /^\d{4}/.test(p.tapCode) ? Number(p.tapCode.slice(2, 4)) : Number(p.tapCode);
-  return factoryReviewNote(s, {
+  return reviewLine(factoryReview(s, {
     type: model, currentA: p.currentA, phases: p.phases, um: p.umKv, size: p.selectorSize, tapCode: p.tapCode,
     positions: Number.isFinite(code) ? code : null,
-  }, d);
+  }, d));
 }

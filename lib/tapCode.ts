@@ -64,7 +64,8 @@ export function parseTapRange(raw: string): ParsedTapRange | null {
     if (!m) continue;
     const plus = Number(m[1]);
     const minus = m[2] === "" ? plus : Number(m[2]);
-    if (!(plus > 0) || !(minus > 0) || plus > 30 || minus > 30) return null;
+    // +8/−0 is a range with its rated voltage at one end.
+    if (!(plus + minus > 0) || plus > 30 || minus > 30) return null;
     return { plus, minus, positions: plus + minus + 1, stepPercent };
   }
   return null;
@@ -216,6 +217,12 @@ export function midControl(
   }
   const options = midOptionsFor(n, regulation);
   return { show: options.length > 0, options };
+}
+
+/** Whether ±N is made with this 中间位; a ±N outside Fig. 3-3 has the usual one only. */
+export function hasMid(n: number, mid: 1 | 3, regulation: Regulation): boolean {
+  const options = midOptionsFor(n, regulation);
+  return options.length ? options.includes(mid) : mid === preferredMid(n, regulation);
 }
 
 /** ± options derived from Fig. 3-3 */

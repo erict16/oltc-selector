@@ -59,7 +59,8 @@ export function autoFilledNotes(
   }
   const stated = rows.some(r => r.id !== "earth" && r.id !== "a1" && r.required && r.state !== "inapplicable");
   const picked = supportsSelectorGrade(form) && (input.selectorSize ?? "auto") !== "auto";
-  if (!stated && !picked && model.gradeFromUm) {
+  // An autotransformer's own note names the grade and what to ask for.
+  if (!stated && !picked && model.gradeFromUm && form.kind !== "auto") {
     out.push(tx.grade.replace("{g}", model.selectorSize).replace("{um}", String(model.umKv)));
   }
   return out;

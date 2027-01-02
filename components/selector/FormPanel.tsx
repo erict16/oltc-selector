@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode, type Ref } from "react";
 import { STEP_VOLTAGE_MENU } from "@/lib/catalog";
 import { WINDING_RATED_KV } from "@/lib/deriveUm";
-import { INITIAL_FORM, OCTC_PRESET, isOctc as formIsOctc, stepsLabel, type FormState } from "@/lib/formState";
+import { applicationOf, INITIAL_FORM, OCTC_PRESET, isOctc as formIsOctc, stepFromVolts, stepsLabel, overloadBaseA, transformerRows, type Application, type FormState } from "@/lib/formState";
 import type { LinkFault } from "@/lib/formUrl";
 import { currentLabel, octcWiring, t, type Lang } from "@/lib/i18n";
 import { parseTypeString } from "@/lib/parseType";
@@ -20,9 +20,12 @@ import type { Selection } from "./useSelection";
 const MVA = [10, 16, 20, 25, 31.5, 40, 50, 63, 80, 100, 120, 150, 180, 200, 240, 250, 360, 500, 750];
 const AMPS = [100, 200, 300, 350, 400, 500, 600, 800, 1000, 1200, 1500, 1600, 2000, 2400, 3000];
 const SAFETY = [1, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6, 1.7, 1.8];
+/** 2.5 is the most the selecting manual names for a furnace. */
+const OVERLOADS = [1.2, 1.5, 2, 2.5];
 const STEPS = [0.625, 1, 1.25, 1.5, 1.78, 2, 2.5, 5];
 const SHORT_KEYS = ["zk", "ska", "sks", "skp"];
 const IMPEDANCE = [6.5, 7.5, 8, 9.5, 10.5, 12, 12.5, 14, 16, 18];
+const reveal = (open: boolean, row: ReactNode) => <div className={`row-reveal steps-reveal${open ? " is-open" : ""}`}><div>{row}</div></div>;
 const SIDES = Array.from({ length: 18 }, (_, n) => n);
 
 /** The form: what a nameplate gives on top, the insulation with its sketch, then the rest of the duty. */
@@ -42,7 +45,10 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
   const stepsSet = set("pm", octc ? form.tapPlus !== OCTC_PRESET.steps || form.tapMinus !== OCTC_PRESET.steps : form.pm !== init.pm);
   const did = (key: string, act: () => void) => { setTouched((s) => new Set(s).add(key)); act(); };
 
-  const short = form.zkPct > 0 || !!input.shortKa || !!input.shortPeakKa || !!fault?.keys.some((k) => SHORT_KEYS.includes(k));
+  // Emptied to type another, the row stays until its box closes.
+  const [zkOpen, setZkOpen] = useState(false);
+  const rows = transformerRows(form, zkOpen || !!fault?.keys.some((k) => SHORT_KEYS.includes(k)));
+  const overloadOn = rows.overload.shown ? overloadBaseA(form) : null;
   const byCapacity = form.currentMode === "capacity";
   const kv = (key: "hvKv" | "mvKv" | "windingRatedKv", label: string, onKv: (n: number) => void) => (
     <Row label={label}>
@@ -83,21 +89,12 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
   const add = <T extends string>(key: string, label: string, value: T, first: T, options: ReadonlyArray<[T, string]>, onPick: (v: T) => void, shown?: string) => {
     more.push({ key, label, control: pick(key, label, value, first, options.map(([v, l]) => ({ value: v, label: l })), onPick, shown) });
   };
-  if (octc) {
-    add("series", t(lang, "octcSeries"), input.octcSeries ?? "auto", "auto",
-      [["auto", t(lang, "auto")], ...OCTC_SERIES_ROMANS.map((r) => [r, t(lang, `octc${r}`)] as [typeof r, string])],
-      (v) => actions.setOctcSeries(v as SelectInput["octcSeries"]),
-      (input.octcSeries ?? "auto") === "auto" && roman ? `${t(lang, "auto")} · ${roman} ${octcWiring(lang, roman)}` : undefined);
-  } else {
-    add<SelectInput["regulation"]>("regulation", t(lang, "regulation"), input.regulation, init.input.regulation,
-      [["reversing", t(lang, "regW")], ["coarse_fine", t(lang, "regG")], ["linear", t(lang, "regLinear")]], actions.setRegulation);
-  }
-  if (mids.show) add("mid", t(lang, "mid"), String(midNow), "3", mids.options.map((m) => [String(m), String(m)]), actions.applyMid);
   // Taken from the capacity, or the one typed: either way this says which current it is.
   add<CurrentBasis>("basis", t(lang, "currentBasis"), form.currentBasis, init.currentBasis,
     [["lowest_tap", t(lang, "basisLowestMenu")], ["rated", t(lang, "basisRated")]],
     byCapacity ? actions.setCurrentBasis : actions.pickRatingEntry);
-  more.push({
+  // 过载倍数 is this factor on a furnace or a rectifier, and has its row under the capacity.
+  if (!rows.overload.shown) more.push({
     key: "k", label: t(lang, "safetyK"),
     control: <NumberMenu label={t(lang, "safetyK")} value={form.safetyK} options={SAFETY} unit="" prefix="×" set={set("k", form.safetyK !== BASIS_DEFAULT_K[form.currentBasis])}
       onValue={(n) => did("k", () => actions.commitSafetyK(n))} />,
@@ -128,6 +125,8 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
             })}
           {choice<TransformerKind>("kind", t(lang, "kindLabel"), kind, init.kind,
             [{ value: "two_winding", label: t(lang, "kindTwo") }, { value: "auto", label: t(lang, "kindAuto") }], actions.pickKind)}
+          {choice<Application>("application", t(lang, "application"), applicationOf(input), "power",
+            [{ value: "power", label: t(lang, "appPower") }, { value: "furnace", label: t(lang, "appFurnace") }, { value: "rectifier", label: t(lang, "appRectifier") }], actions.pickApplication)}
           {/* Of the transformer, not the switch: single-phase means one unit's MVA. */}
           {choice("unit", t(lang, "transformerPhases"), form.singleUnit ? "1" : "3", "3",
             [{ value: "3", label: t(lang, "unitThree") }, { value: "1", label: t(lang, "unitSingle") }], (v) => actions.pickSingleUnit(v === "1"))}
@@ -138,10 +137,24 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
               value={byCapacity ? form.transformerMva : input.throughCurrentA} options={byCapacity ? MVA : AMPS}
               set={!byCapacity || set("mva", form.transformerMva !== init.transformerMva)}
               groupedError={byCapacity ? undefined : t(lang, "groupedNumber")}
-              onValue={(n) => (byCapacity ? did("mva", () => actions.setTransformerMva(n)) : actions.patch("throughCurrentA", n))} />
+              onValue={(n) => (byCapacity ? did("mva", () => actions.setTransformerMva(n)) : actions.enterCurrent(n))} />
           </Row>
+          {/* Never filled in by the program. Both rows open below the control in hand, so it does not move. */}
+          {reveal(rows.overload.shown, (
+            <Row label={t(lang, "overloadTimes")}>
+              <NumberMenu label={t(lang, "overloadTimes")} value={form.overloadTimes} options={OVERLOADS} unit="" prefix="×" set={form.overloadTimes > 0}
+                aside={overloadOn ? (n) => `${+(n * overloadOn).toFixed(1)} A` : undefined} onValue={(n) => actions.setOverloadTimes(n)} />
+            </Row>
+          ))}
           {kind === "auto" ? <>{kv("hvKv", t(lang, "hvKv"), actions.setHvKv)}{kv("mvKv", t(lang, "mvKv"), actions.setMvKv)}</>
             : kv("windingRatedKv", t(lang, "umWinding"), actions.setVoltageKv)}
+          {/* Above the steps it decides: picked further down, it changed them out of sight (2027-01-01). */}
+          {octc
+            ? choice<NonNullable<SelectInput["octcSeries"]>>("series", t(lang, "octcSeries"), input.octcSeries ?? "auto", "auto",
+              [{ value: "auto", label: t(lang, "auto") }, ...OCTC_SERIES_ROMANS.map((r) => ({ value: r, label: t(lang, `octc${r}`) }))], actions.setOctcSeries,
+              (input.octcSeries ?? "auto") === "auto" && roman ? `${t(lang, "auto")} · ${roman} ${octcWiring(lang, roman)}` : undefined)
+            : choice<SelectInput["regulation"]>("regulation", t(lang, "regulation"), input.regulation, init.input.regulation,
+              [{ value: "reversing", label: t(lang, "regW") }, { value: "coarse_fine", label: t(lang, "regG") }, { value: "linear", label: t(lang, "regLinear") }], actions.setRegulation)}
           {linear ? null : (
             <Row label={t(lang, "stepsBySize")} pair>
               <ChoiceMenu columns={4} label={t(lang, "pmSteps")} value={pm} set={set("pm", pm !== init.pm)}
@@ -151,7 +164,7 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
               {stepMenu}
             </Row>
           )}
-          {/* Slides open under 自定义位置. Where it takes the other row's place (linear) it stands there at once: the key. */}
+          {/* Slides open under 自定义级数. Where it takes the other row's place (linear) it stands there at once: the key. */}
           <div key={linear ? "linear" : "steps"} className={`row-reveal steps-reveal${linear || !pm ? " is-open" : ""}`}>
             <div>
               <Row label={t(lang, stepsLabel(form))} pair>
@@ -160,8 +173,9 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
             </div>
           </div>
           {linear ? <Row label={stepLabel}>{stepMenu}</Row> : null}
-          {/* Only when kV and step % cannot give the step voltage. */}
-          {sel.ustV == null && (sel.sized || sel.emptyKey === "needInput") ? choice("ust", t(lang, "ust"), String(input.stepVoltageV), String(init.input.stepVoltageV),
+          {mids.show ? choice("mid", t(lang, "mid"), String(midNow), "3", mids.options.map((m) => ({ value: String(m), label: String(m) })), actions.applyMid) : null}
+          {/* Only when kV and step % cannot give the step voltage; off circuit nothing rates it. */}
+          {!octc && sel.ustV == null && (sel.sized || sel.emptyKey === "needInput" || stepFromVolts(form)) ? choice("ust", t(lang, "ust"), String(input.stepVoltageV), String(init.input.stepVoltageV),
             STEP_VOLTAGE_MENU.map((m) => ({ value: String(m.value), label: currentLabel(lang, m.labelZh, m.labelEn) })),
             (v) => actions.patch("stepVoltageV", Number(v)), input.stepVoltageV > 0 ? `${input.stepVoltageV} V` : "—") : null}
           {kind === "two_winding" ? choice<WindingConnection>("winding", t(lang, "winding"), winding, init.winding,
@@ -172,12 +186,12 @@ export function FormPanel({ lang, form, actions, sel, earthRef, fault }: {
           {kind === "auto" && (tapPoint === "neutral" || tapPoint === "auto_junction" || onLine)
             ? choice<RegulatedSide>("autoReg", t(lang, "autoReg"), onLine ? form.autoRegLine : form.autoReg, onLine ? init.autoRegLine : init.autoReg,
               [{ value: "hv", label: t(lang, "autoRegHv") }, { value: "mv", label: t(lang, "autoRegMv") }], onLine ? actions.setAutoRegLine : actions.setAutoReg) : null}
-          {/* Rarely what decides, so only where a link brought a short circuit: to read, correct or fill in. */}
-          {kind === "two_winding" && (short || touched.has("zk")) ? (
+          {/* Asked for on 电炉变 and 整流变 only (2027-01-02 Eric). On 电力变 it is there where a link brought a short circuit: to read, correct or empty. */}
+          {reveal(rows.impedance.shown, (
             <Row label={t(lang, "impedance")}>
-              <NumberMenu label={t(lang, "impedance")} value={form.zkPct} options={IMPEDANCE} unit="%" set={form.zkPct > 0} onValue={(n) => did("zk", () => actions.setImpedance(n))} />
+              <NumberMenu label={t(lang, "impedance")} value={form.zkPct} options={IMPEDANCE} unit="%" set={form.zkPct > 0} onValue={(n) => actions.setImpedance(n)} onToggle={setZkOpen} />
             </Row>
-          ) : null}
+          ))}
         </div>
       </section>
 

@@ -4,9 +4,11 @@
  * through the page's own edit functions, the way a person would fill it.
  * `lib/cliToForm.test.ts` holds the CLI and the page to the same type.
  */
-import { cliTapPoint, cliToSelectInput, isEster, isFurnace, parseCliArgs, type CliArgs } from "./cli";
+import { cliTapPoint, cliToSelectInput, isEster, isFurnace, isRectifier, loneAutoKv, orderMaxA, overloadA, overloadTimes, parseCliArgs, type CliArgs } from "./cli";
+import { usualKvOfUm } from "./deriveUm";
 import {
   applyMid,
+  BASIS_DEFAULT_K,
   commitSafetyK,
   setCurrentBasis,
   patchInput,
@@ -28,6 +30,7 @@ import {
   geometryForPm,
   INITIAL_FORM,
   isOctc,
+  withApplication,
   pickKind,
   pickPhases,
   pickPm,
@@ -35,17 +38,11 @@ import {
   pickRegulation,
   readLine,
   toOctc,
-  type FormState,
+  type FormState, joinFactors, setOverloadTimes,
 } from "./formState";
 import { statedWithstands } from "./insulationReview";
 import { encodeForm } from "./formUrl";
 import { cageCoverage, normOctcContact, octcContactPositions, requiredCage } from "./octcRules";
-
-/** Usual rated voltage (kV) of each Um class, for a CLI call that gave only Um. */
-const RATED_FOR_UM: Record<number, number> = {
-  12: 10, 17.5: 15, 24: 20, 36: 33, 40.5: 35, 52: 45, 72.5: 66,
-  123: 110, 126: 110, 145: 132, 170: 150, 245: 220, 252: 220, 300: 275, 363: 330, 420: 400,
-};
 
 /** The value after a flag, as typed (`--line x` or `--line=x`). */
 function rawValue(argv: readonly string[], ...flags: string[]): string | undefined {
@@ -91,13 +88,20 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
     // The page has no bare Um entry: a typed Um becomes the usual rated
     // voltage of that class, with the Um itself as the insulation to earth.
     f = setCurrentEntry(f, "current");
-    f = patchInput(f, "throughCurrentA", args.iu);
-    const kv =
-      args.kv ??
-      (args.um != null ? (RATED_FOR_UM[args.um] ?? Math.max(1, Math.round(args.um / 1.15))) : undefined);
+    // Typed, also where it is the very figure the untouched capacity gives (145.8 A).
+    f = { ...patchInput(f, "throughCurrentA", args.iu), ampsFromMva: undefined };
+    const um = args.um ?? args.earthUm;
+    const kv = args.kv ?? (um != null ? usualKvOfUm(um) : undefined);
     if (kv != null) f = setVoltageKv(setVoltageEntry(f, "winding"), kv);
     if (args.um != null && own("--um") && given("um")) f = setField(f, "earthUm", args.um);
     if (args.kind === "auto") {
+      // No voltages given: the page's own 220/110 would contradict a class under 126,
+      // flag it and rule the compound types out. The class's usual voltage at the same 2:1.
+      if (kv != null && args.hv == null && args.mv == null && um != null && um < 126) {
+        f = setField(setField(f, "hvKv", kv), "mvKv", kv / 2);
+      }
+      const pair = loneAutoKv(args);
+      if (pair) f = setField(setField(f, "hvKv", pair.hv), "mvKv", pair.mv);
       if (given("tap")) f = pickTap(f, cliTapPoint(args));
     } else {
       const winding = args.winding ?? (args.conn === "D" ? "delta" : "star");
@@ -179,9 +183,9 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   if (args.mva == null && args.iu != null && !args.octc && !(cliToSelectInput(args).stepVoltageV > 0)) {
     f = editStepPct(f, 0, true);
   }
-  if (args.osImax != null) f = setField(f, "osImaxA", args.osImax);
-  if (args.osImax != null && isFurnace(args)) f = { ...f, osOverload: true };
-  if (isFurnace(args)) f = patchInput(f, "furnace", true);
+  if (isFurnace(args) || isRectifier(args)) f = withApplication(f, isFurnace(args), isRectifier(args));
+  const maker = orderMaxA(args);
+  if (maker != null) f = setField(f, "osImaxA", maker);
   if (isEster(args)) f = patchInput(f, "ester", true);
   // As stated: the page leaves a network fault level out itself, and says so.
   for (const [key, v] of [["shortKa", args.scKa], ["shortS", args.scS], ["shortPeakKa", args.scPeak]] as const) {
@@ -189,7 +193,8 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   }
   if (args.zk != null) f = setField(f, "zkPct", args.zk);
   if (args.basis === "rated") f = setCurrentBasis(f, "rated");
-  if (args.k != null) f = commitSafetyK(f, args.k);
+  const special = isFurnace(args) || isRectifier(args);
+  if (args.k != null && !special) f = commitSafetyK(f, args.k);
   if (args.earthUm != null) f = setField(f, "earthUm", args.earthUm);
   if (given("phases")) f = pickPhases(f, args.phases);
   if (given("mount")) f = setMounting(f, args.mount);
@@ -216,7 +221,10 @@ export function formFromArgs(args: CliArgs, argv: readonly string[]): FormState 
   }
   f = { ...f, input: { ...f.input, ...statedWithstands(args) } };
   if (args.grade && !args.octc) f = patchInput(f, "selectorSize", args.grade);
-  return f;
+  // Last, because amps are written as the multiple they are of the current in force.
+  if (special) f = overloadTimes(args) ? setOverloadTimes(f, overloadTimes(args)!) : joinFactors(f, args.k ?? BASIS_DEFAULT_K[f.currentBasis], overloadA(args) ?? 0);
+  // A job given as linear was never a ±N on the page.
+  return { ...f, stepsFrom: undefined, dryOwn: undefined, otherTap: undefined };
 }
 
 /** The page's hash (no "#") for a CLI argv. Empty when the argv does not parse. */

@@ -123,6 +123,18 @@ export interface TransformerSpec {
    * (2026-11-04 audit D1). Floored at the rated current.
    */
   statedMaxA?: number;
+  /** A furnace transformer (电炉变): a greatest current above the calculated one is no slip, and no base for a fault. */
+  furnace?: boolean;
+  /** A rectifier transformer (整流变): only what its overload is asked about differs. */
+  rectifier?: boolean;
+  /**
+   * Maximum overload current of a furnace or a rectifier (A). The switch is sized on it, never
+   * below the calculated lowest-tap current or the maker's own (`statedMaxA`);
+   * a short circuit has nothing to do with it.
+   */
+  overloadA?: number;
+  /** Where the overload was given as a multiple of the sizing current: for the words and the working only. */
+  overloadTimes?: number;
   /**
    * Step voltage the OS / maker states (V). A floor over the derived Ust:
    * star forms often write the line value (√3 × the phase step), and an
@@ -172,15 +184,26 @@ export interface DutyBasis {
   umAssumed: boolean;
   /** Rated current through the tap changer (A). */
   ratedA: number;
-  /** At the lowest tap. */
+  /** At the lowest tap: calculated, or the OS Imax. Never an overload. */
   maxA: number;
+  /** The lowest-tap (auto: worst-tap) current worked out from the capacity, whatever the order's maximum says: a fault does not know a load limit. */
+  calcMaxA: number;
+  furnace?: true;
+  /** Furnace, rectifier: the overload the switch is sized on, raised to the calculated or the maker's current if it was below. */
+  overloadA?: number;
+  /** Where the overload was given as a multiple of the sizing current: for the words and the working only. */
+  overloadTimes?: number;
+  /** A typed current with an overload beside it: what the working starts from. */
+  typedA?: number;
   /** full_range: I/(1−n·s) over the whole minus range. stated: OS Imax. */
   maxRule: "full_range" | "stated";
   /** The current the factor multiplies. */
   currentBasis: CurrentBasis;
   /** Safety factor used. */
   safetyK: number;
-  /** (maxA, or ratedA on the rated basis) × safety factor: what the engine sizes against. */
+  /** The current that decided dutyA, and whether the factor is in it. */
+  sizedOn: { current: "rated" | "lowest" | "overload"; withK: boolean };
+  /** What the engine sizes against (`sizingCurrent`). */
   dutyA: number;
   /** Voltage (kV, line) the current formula uses. */
   currentKv: number;
@@ -245,9 +268,11 @@ const fail = (zh: string, en: string, outside?: true): DutyBasis => ({
   umAssumed: false,
   ratedA: NaN,
   maxA: NaN,
+  calcMaxA: NaN,
   maxRule: "full_range",
   currentBasis: "lowest_tap",
   safetyK: 1,
+  sizedOn: { current: "lowest", withK: true },
   dutyA: NaN,
   currentKv: NaN,
   currentDivisor: "sqrt3",
@@ -257,6 +282,41 @@ const fail = (zh: string, en: string, outside?: true): DutyBasis => ({
   cautionsEn: [],
 });
 
+/**
+ * The step, as a fraction, that gives this step voltage: what 每级调压 would read. Null while the voltages are missing.
+ * Where the step voltage is not step × one voltage (neutral-end taps, the MV held or on the range) it is searched for;
+ * a step voltage no range can give comes out at the widest one, which `deriveDuty` then refuses in its own words.
+ */
+export function stepFractionFor(spec: TransformerSpec, volts: number): number | null {
+  const at = (x: number) => {
+    const d = deriveDuty({ ...spec, stepFraction: x, statedStepV: undefined, statedMaxA: undefined, overloadA: undefined });
+    return d.ok ? d.stepV : null;
+  };
+  const probe = at(1e-5);
+  if (!(volts > 0) || !probe) return null;
+  const curved = spec.kind === "auto" && (spec.tapPoint === "neutral" || (spec.tapPoint === "auto_junction" && spec.regulates === "mv") || (spec.tapPoint === "auto_mv_line" && spec.regulates === "hv"));
+  if (!curved) return (volts / probe) * 1e-5;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2, v = at(mid);
+    if (v != null && v < volts) lo = mid;
+    else hi = mid;
+  }
+  return hi;
+}
+
+/** How far a furnace is usually overloaded, on its largest tap current: above it the figure is asked about. */
+const OVERLOAD_USUAL = 2.5;
+/** Above this a furnace's overload is a misplaced decimal point, not a duty (`overload_magnitude`). */
+export const OVERLOAD_WILD = 5;
+/**
+ * No book gives a rectifier a usual multiple, so neither figure above holds for one. What is left is the
+ * slip itself: a decimal point moved by one makes an overload at least ten times the lowest-tap current.
+ */
+export const OVERLOAD_SLIP = 10;
+/** A factor this large beside an overload reads like the overload itself. */
+const DOUBLE_K = 1.5;
+
 /** Neutral of a star winding: full class up to 72.5, else 72.5 assumed. */
 const NEUTRAL_DEFAULT_UM = 72.5;
 
@@ -265,6 +325,93 @@ const NEUTRAL_DEFAULT_UM = 72.5;
  * audit UM-1: 126 is the usual class; some countries use 72.5 on 440/500 kV.
  */
 const NEUTRAL_400KV_UM = 126;
+
+/**
+ * The current the switch is sized on. The factor on the rated basis stands for
+ * the rise to the lowest tap, which an overload and the order's own maximum
+ * already cover: the larger counts, never the product. On the lowest-tap basis the factor is
+ * the user's own margin and multiplies the overload as well.
+ */
+function sizingCurrent(basis: CurrentBasis, k: number, a: { rated: number; lowest: number; order?: number; overload?: number; overloadRaised: boolean }):
+  Pick<DutyBasis, "sizedOn" | "dutyA"> {
+  const top = a.overload && !a.overloadRaised ? "overload" : "lowest";
+  if (basis === "lowest_tap") return { dutyA: (a.overload ?? a.lowest) * k, sizedOn: { current: top, withK: true } };
+  const rated = a.rated * k;
+  const least = a.overload ?? a.order ?? 0;
+  return least > rated ? { dutyA: least, sizedOn: { current: top, withK: false } } : { dutyA: rated, sizedOn: { current: "rated", withK: true } };
+}
+
+export const RATED_SHORT = {
+  zh: "按额定电流选，低于最负分接时的电流；最负分接也要满容量运行时，请改按最负分接电流选。",
+  en: "Sized on the rated current, below the lowest-tap current; for full capacity at the lowest tap, size on that current.",
+};
+
+/** Two decimals, upwards: the multiple never reads like the threshold it is above. */
+export const timesOver = (x: number): string => String(x < 10 ? Math.ceil(x * 100 - 1e-6) / 100 : Math.round(x));
+
+/** An overload against the lowest-tap current without it, calculated or typed in: what sizes the switch, and what to ask about. */
+export function weighOverload(
+  given: number, basis: CurrentBasis, k: number,
+  /** `calc`: the calculated current, where `lowest` is the maker's own above it. */
+  a: { rated: number; lowest: number; calc?: number }, auto: boolean,
+  /** Not a furnace: no usual multiple to hold it against. */
+  noUsual = false,
+) {
+  const cautionsZh: string[] = [], cautionsEn: string[] = [];
+  const overloadA = Math.max(given, a.lowest);
+  const sized = sizingCurrent(basis, k, { ...a, overload: overloadA, overloadRaised: overloadA > given });
+  const at = auto ? "最不利档" : "最负分接";
+  const atEn = auto ? "worst-tap" : "lowest-tap";
+  const calc = a.calc ?? a.lowest;
+  if (given < a.lowest && a.calc != null) {
+    cautionsZh.push(`最大过载电流 ${fmtA(given)} A 低于订货表的最大电流，已改用 ${fmtA(a.lowest)} A，请核对。`);
+    cautionsEn.push(`The maximum overload current (${fmtA(given)} A) is below the specified maximum current; ${fmtA(a.lowest)} A was used instead. Verify the overload.`);
+  } else if (given < a.lowest) {
+    cautionsZh.push(`最大过载电流 ${fmtA(given)} A 低于${at}电流，已改用 ${fmtA(a.lowest)} A，请核对。`);
+    cautionsEn.push(`The maximum overload current (${fmtA(given)} A) is below the ${atEn} current; ${fmtA(a.lowest)} A was used instead. Verify the overload.`);
+  } else if (!noUsual && given > OVERLOAD_USUAL * 1.01 * calc && given <= OVERLOAD_WILD * calc) {
+    const times = timesOver(given / calc);
+    cautionsZh.push(`最大过载电流 ${fmtA(given)} A 是${at}电流 ${fmtA(calc)} A 的 ${times} 倍，请与厂家确认。`);
+    cautionsEn.push(`The maximum overload current (${fmtA(given)} A) is ${times} times the ${atEn} current of ${fmtA(calc)} A; confirm it with the factory.`);
+  }
+  if (sized.sizedOn.current === "overload" && sized.sizedOn.withK && k >= DOUBLE_K) {
+    cautionsZh.push(`电流安全系数 ${k} 又乘在最大过载电流上，过载可能算了两次，请核对。`);
+    cautionsEn.push(`The current safety factor ${k} multiplies the maximum overload current as well; check that the overload is not counted twice.`);
+  }
+  return { overloadA, sized, cautionsZh, cautionsEn };
+}
+
+/**
+ * An overload beside a typed current, for the page and the adapter alike.
+ * `lowest` is the typed current raised over the range, or what the capacity gave.
+ */
+export interface TypedOverload {
+  given: number;
+  /** The multiple `given` comes from. */
+  times?: number;
+  amps: number;
+  lowest: number;
+  calc?: number;
+  basis: CurrentBasis;
+  k: number;
+  auto: boolean;
+  noUsual?: boolean;
+}
+export const weighTyped = (t: TypedOverload) =>
+  weighOverload(t.given, t.basis, t.k, { rated: t.amps, lowest: t.lowest, ...(t.calc ? { calc: t.calc } : {}) }, t.auto, t.noUsual);
+
+/** deriveDuty has not seen the typed current: with the overload the lowest tap is covered. */
+export function withTypedOverload(d: DutyBasis, t: TypedOverload): DutyBasis {
+  const o = weighTyped(t);
+  return {
+    ...d, typedA: t.amps, overloadA: o.overloadA, ...(t.times ? { overloadTimes: t.times } : {}), ...o.sized, ...(t.calc ? { maxRule: "stated" as const } : {}),
+    cautionsZh: [...d.cautionsZh.filter((c) => c !== RATED_SHORT.zh), ...o.cautionsZh],
+    cautionsEn: [...d.cautionsEn.filter((c) => c !== RATED_SHORT.en), ...o.cautionsEn],
+  };
+}
+
+/** An autotransformer whose tap winding regulates this voltage may take a compound type (200 kV across the winding). */
+export const holdsCompound = (regulatedKv: number): boolean => catalogueUmFromRatedKv(regulatedKv) <= 72.5 + 0.01;
 
 export function deriveDuty(spec: TransformerSpec): DutyBasis {
   const cautionsZh: string[] = [];
@@ -454,11 +601,45 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     cautionsZh.push(`负分接范围 ${pct}% 偏大，最负分接电流达 ${fmtA(derivedMaxA)} A，请核对订货表。`);
     cautionsEn.push(`Negative tapping range (${pct}%) is unusually wide, giving a lowest-tap current of ${fmtA(derivedMaxA)} A; verify against the order specification.`);
   }
+  const derivedStepV = neutralEnd
+    ? neutralEnd.stepV
+    : junctionMvDuty
+      ? junctionMvDuty.stepV
+      : spec.stepFraction != null && spec.stepFraction > 0
+      ? stepBaseV * spec.stepFraction
+      : null;
+  const statedStepV = spec.statedStepV ?? 0;
+  const ratio = derivedStepV != null && derivedStepV > 0 ? statedStepV / derivedStepV : 0;
+  const implied = statedStepV / stepBaseV;
+  // Some OS forms write a star winding's Ust as √3 × the phase step.
+  const lineStep = (auto || spec.winding === "star") && ratio >= 1.7 && ratio <= 1.76;
+  // Neutral-end taps: the step voltage is not step % × one voltage.
+  const stepImplies = ratio > 1 && !lineStep && Number.isFinite(ratedA) && !autoNeutral && !junctionMv;
+  // Within 3 % it is the same step rounded off: nothing to say, and the load current stays.
+  const largerStep = stepImplies && ratio > 1.03;
+  // The fault has no such tolerance: a typed current is raised by the same Ust (faultAmps), and both entries must agree.
+  const calcMaxA = stepImplies && !spec.stepFractionStated && spec.minusSteps * implied < 1
+    ? Math.max(derivedMaxA, maxThroughCurrent(ratedA, spec.minusSteps, implied)) : derivedMaxA;
+  // What the order's own maximum is compared with.
+  const expectedA = largerStep ? calcMaxA : derivedMaxA;
   let maxA = derivedMaxA;
   let maxStepFraction: number | null =
     !neutralEnd && !junctionMvDuty && spec.stepFraction != null && spec.stepFraction > 0 && spec.minusSteps > 0 ? spec.stepFraction : null;
   let maxRule: DutyBasis["maxRule"] = "full_range";
-  const statedMaxA = spec.statedMaxA ?? 0;
+  const overload = spec.overloadA ?? 0;
+  // Beside an overload the larger counts, so a maximum below the calculated current is said and left out.
+  const left = overload > 0 && (spec.statedMaxA ?? 0) > 0 && spec.statedMaxA! < expectedA;
+  const statedMaxA = left ? 0 : spec.statedMaxA ?? 0;
+  if (left && spec.statedMaxA! < 0.97 * expectedA) {
+    cautionsZh.push(`订货表的最大电流 ${fmtA(spec.statedMaxA!)} A 低于计算值 ${fmtA(expectedA)} A，没有采用，请核对。`);
+    cautionsEn.push(`Specified maximum current (${fmtA(spec.statedMaxA!)} A) is below the calculated ${fmtA(expectedA)} A and was not used. Verify against the order specification.`);
+  }
+  const k = spec.safetyK > 0 ? spec.safetyK : 1;
+  const basis: CurrentBasis = spec.currentBasis === "rated" ? "rated" : "lowest_tap";
+  // On the rated basis the order's figure decides only when it is above rated × k.
+  const onRated = basis === "rated" && !(statedMaxA > ratedA * k);
+  const sizedOnZh = onRated ? `选型按额定电流 ×${k}` : "已按订货表选";
+  const sizedOnEn = onRated ? `sized on the rated current × ${k}` : "sized on the specified value";
   if (statedMaxA > 0) {
     // 2026-11-04 audit D1: the maker's Imax is the highest tap current that
     // really occurs (IEC 60214-2, SelMan §1.11). Never below rated.
@@ -467,38 +648,26 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     if (Number.isFinite(ratedA) && statedMaxA < ratedA - 0.05) {
       // 2026-11-07: an Imax below rated is a typing slip ("1.200" read as
       // 1.2 A), not a maker's cap. Keep the full-range current, not rated.
-      maxA = derivedMaxA;
+      maxA = expectedA;
       maxRule = "full_range";
-      cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 比额定电流还小，已按计算值 ${fmtA(derivedMaxA)} A 选，请核对。`);
-      cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is below the rated current; sized on the calculated ${fmtA(derivedMaxA)} A. Verify against the order specification.`);
-    } else if (Number.isFinite(derivedMaxA) && statedMaxA < 0.97 * derivedMaxA) {
-      const capPct = ((1 - ratedA / statedMaxA) * 100).toFixed(1);
-      cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 低于计算值 ${fmtA(derivedMaxA)} A，当作 −${capPct}% 以下降容量运行，已按订货表选。`);
-      cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is below the calculated ${fmtA(derivedMaxA)} A; treated as current-limited below −${capPct}% and sized on the specified value.`);
-    } else if (Number.isFinite(derivedMaxA) && statedMaxA > 1.25 * derivedMaxA) {
+      cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 比额定电流还小，${onRated ? sizedOnZh : `已按计算值 ${fmtA(expectedA)} A 选`}，请核对。`);
+      cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is below the rated current; ${onRated ? sizedOnEn : `sized on the calculated ${fmtA(expectedA)} A`}. Verify against the order specification.`);
+    } else if (Number.isFinite(expectedA) && statedMaxA < 0.97 * expectedA) {
+      const capPct = (Math.max(0, 1 - ratedA / statedMaxA) * 100).toFixed(1);
+      cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 低于计算值 ${fmtA(expectedA)} A，当作 −${capPct}% 以下降容量运行，${sizedOnZh}。`);
+      cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is below the calculated ${fmtA(expectedA)} A; treated as current-limited below −${capPct}% and ${sizedOnEn}.`);
+    } else if (Number.isFinite(expectedA) && statedMaxA > 1.25 * Math.max(expectedA, overload)) {
       // Reference delta row: OS Imax 577 A = 2.0× rated; delta rows give the line current.
-      cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 远高于计算值 ${fmtA(derivedMaxA)} A，已按订货表选，请确认有没有填错。`);
-      cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is far above the calculated ${fmtA(derivedMaxA)} A; sized on the specified value. Verify against the order specification.`);
+      cautionsZh.push(`订货表的最大电流 ${fmtA(statedMaxA)} A 远高于计算值 ${fmtA(expectedA)} A，${sizedOnZh}，请确认有没有填错。`);
+      cautionsEn.push(`Specified maximum current (${fmtA(statedMaxA)} A) is far above the calculated ${fmtA(expectedA)} A; ${sizedOnEn}. Verify against the order specification.`);
     }
   }
-  const k = spec.safetyK > 0 ? spec.safetyK : 1;
-  const basis: CurrentBasis = spec.currentBasis === "rated" ? "rated" : "lowest_tap";
-  const derivedStepV = neutralEnd
-    ? neutralEnd.stepV
-    : junctionMvDuty
-      ? junctionMvDuty.stepV
-      : spec.stepFraction != null && spec.stepFraction > 0
-      ? stepBaseV * spec.stepFraction
-      : null;
   let stepV = derivedStepV;
-  const statedStepV = spec.statedStepV ?? 0;
   if (statedStepV > 0) {
     // 2026-11-04 audit D3: a floor, never an override. --ust 300 on a 498 V
     // job used to size at 300 V while the basis still printed 498.
     stepV = derivedStepV != null ? Math.max(derivedStepV, statedStepV) : statedStepV;
-    const ratio = derivedStepV != null && derivedStepV > 0 ? statedStepV / derivedStepV : 0;
-    // Some OS forms write a star winding's Ust as √3 × the phase step.
-    if ((auto || spec.winding === "star") && ratio >= 1.7 && ratio <= 1.76) {
+    if (lineStep) {
       cautionsZh.push(`订货表的级电压 ${Math.round(statedStepV)} V 像是线电压，按相电压算是 ${Math.round(derivedStepV!)} V；已按订货表选，请核对。`);
       cautionsEn.push(`Specified step voltage (${Math.round(statedStepV)} V) appears to be a line-to-line value (calculated phase step: ${Math.round(derivedStepV!)} V); sized on the specified value. Verify against the order specification.`);
     } else if (derivedStepV != null && statedStepV < derivedStepV * 0.97) {
@@ -510,22 +679,15 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       // 2.5 % per step, but the lowest tap was sized on the 1.25 % default
       // (333.3 A on a 350 A switch; 375 A at 2.5 %). A stated Imax decides
       // the current itself; an auto's extreme tap sits above nominal (D5).
-      derivedStepV != null &&
-      statedMaxA <= 0 &&
-      ratio > 1.03 &&
-      Number.isFinite(ratedA) &&
-      !(auto && spec.stepFractionStated) &&
-      // Neutral-end taps: the step voltage is not step % × one voltage.
-      !autoNeutral &&
-      !junctionMv
+      largerStep &&
+      (statedMaxA <= 0 || (expectedA > maxA && !spec.stepFractionStated)) &&
+      !(auto && spec.stepFractionStated)
     ) {
-      const implied = statedStepV / stepBaseV;
       const pct = (x: number) => String(Math.round(x * 1e4) / 100);
       const ust = Math.round(statedStepV);
       if (!spec.stepFractionStated && spec.minusSteps * implied < 1) {
-        const impliedMaxA = maxThroughCurrent(ratedA, spec.minusSteps, implied);
-        if (impliedMaxA > maxA) {
-          maxA = impliedMaxA;
+        if (statedMaxA <= 0 && calcMaxA > maxA) {
+          maxA = calcMaxA;
           maxStepFraction = implied;
         }
         cautionsZh.push(`订货表的级电压 ${ust} V 相当于每级 ${pct(implied)}%，最负分接电流已按 ${pct(implied)}% 算。`);
@@ -536,6 +698,16 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       }
     }
   }
+
+  // maxA is the calculated current, with the step a stated Ust implies, or the maker's own above it.
+  const over = overload > 0
+    ? weighOverload(overload, basis, k, { rated: ratedA, lowest: maxA, ...(maxRule === "stated" ? { calc: calcMaxA } : {}) }, auto, !!spec.rectifier && !spec.furnace) : undefined;
+  if (over) {
+    cautionsZh.push(...over.cautionsZh);
+    cautionsEn.push(...over.cautionsEn);
+  }
+  const overloadA = over?.overloadA;
+  const sized = over?.sized ?? sizingCurrent(basis, k, { rated: ratedA, lowest: maxA, order: maxRule === "stated" ? maxA : undefined, overloadRaised: false });
 
   // Insulation to earth.
   let umSystemKv: number;
@@ -614,8 +786,10 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     if (floor > 0) systemFloorKv = floor;
     // An IEC Um is its catalogue class: 123 is the 126 class, not below it.
     if (spec.earthFromTests !== "partial" && catalogueClassOfUm(spec.earthUmKv) < floor - 0.01) {
-      cautionsZh.push(`填写的开关设备电压 ${spec.earthUmKv} kV 低于该处系统等级 ${floor} kV，请核对订货规范。`);
-      cautionsEn.push(`Specified insulation to earth (Um ${spec.earthUmKv} kV) is below the system class (Um ${floor} kV) at this tap position; verify against the order specification.`);
+      const side = auto ? spec.mvKv : spec.tapKv;
+      const tests = spec.earthFromTests === "derived";
+      cautionsZh.push(`${tests ? `填写的对地耐压只够 ${spec.earthUmKv} kV 级` : `所选的开关设备电压 ${spec.earthUmKv} kV 太低`}：开关装在 ${side} kV 侧，要用 ${floor} kV 级，请核对。`);
+      cautionsEn.push(`${tests ? `The stated earth withstand, good for Um ${spec.earthUmKv} kV,` : `The chosen Um ${spec.earthUmKv} kV`} is below the system class (Um ${floor} kV): the switch sits on the ${side} kV side. Check it.`);
     }
     // 2026-12-18 auto bench: an autotransformer tap at the junction or in the
     // MV line sits at MV potential, so a stated Um is checked against the MV
@@ -693,7 +867,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       cautionsZh.push(`未填中性点绝缘强度，已自动按开关设备电压 ${umKv} kV 选；不少项目用 72.5 kV。`);
       cautionsEn.push(`Neutral insulation to earth not specified; Um ${umKv} kV selected automatically (many projects use 72.5 kV).`);
     } else {
-      cautionsZh.push(`未填中性点绝缘强度，自动按开关设备电压 ${umKv} kV 填入。`);
+      cautionsZh.push(`未填中性点绝缘强度，已自动按开关设备电压 ${umKv} kV 选。`);
       cautionsEn.push(`Neutral insulation to earth not specified; Um ${umKv} kV selected automatically.`);
     }
   }
@@ -740,11 +914,11 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
   // current can be short at the lowest tap. A typed current has no MVA: the
   // range alone gives the rise, on a two-winding transformer.
   const lowestRise = ratedA > 0
-    ? maxA / ratedA
+    ? (sized.dutyA < maxA ? maxA / ratedA : 0)
     : !auto && maxStepFraction != null ? 1 / (1 - spec.minusSteps * maxStepFraction) : 1;
   if (basis === "rated" && lowestRise > k + 1e-6) {
-    cautionsZh.push("按额定电流选，低于最负分接时的电流；最负分接也要满容量运行时，请改按最负分接电流选。");
-    cautionsEn.push("Sized on the rated current, below the lowest-tap current; for full capacity at the lowest tap, size on that current.");
+    cautionsZh.push(RATED_SHORT.zh);
+    cautionsEn.push(RATED_SHORT.en);
   }
 
     const iec = iecUmFromRatedKv(umSystemKv);
@@ -762,10 +936,13 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
     umAssumed,
     ratedA,
     maxA,
+    calcMaxA,
+    ...(spec.furnace ? { furnace: true as const } : {}),
+    ...(overloadA ? { overloadA, ...(spec.overloadTimes ? { overloadTimes: spec.overloadTimes } : {}) } : {}),
     maxRule,
     currentBasis: basis,
     safetyK: k,
-    dutyA: (basis === "rated" ? ratedA : maxA) * k,
+    ...sized,
     currentKv,
     currentDivisor,
     ...(neutralEnd && spec.mva > 0 ? { common: neutralEnd.common } : {}),
@@ -780,8 +957,13 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       stepRule: statedStepV > 0 && derivedStepV != null && statedStepV > derivedStepV ? "stated" : statedStepV > 0 && derivedStepV == null ? "stated" : "derived",
     },
     // 2026-12-18 auto bench: compound stays open on autotransformers up to
-    // Um 40.5 kV (a 20 kV YNa0 regulator takes CVIII-350D/40.5).
-    combinedOnly: (auto && umKv > 40.5 + 0.01) || highWinding,
+    // Um 40.5 kV (a 20 kV YNa0 regulator takes CVIII-350D/40.5). What limits it
+    // is the impulse across the tap winding, which follows the voltage that
+    // winding regulates and not the switch's own insulation to earth: a low
+    // stated earth withstand let it back in on 220/110 kV (2027-01-02). At ±10 %
+    // five times the range of 550 kV is 275 kV, over the 200 kV of a compound
+    // type; of the 325 to 350 kV of the 72.5 class it is 175, which it holds.
+    combinedOnly: (auto && (umKv > 40.5 + 0.01 || !holdsCompound(spec.tapPoint === "auto_mv_line" ? spec.mvKv : spec.hvKv))) || highWinding,
     autoStepEstimate,
     cautionsZh,
     cautionsEn,
@@ -833,11 +1015,11 @@ function fmtA(a: number): string {
 
 
 // Use the existing OS warning thresholds for screening, not as a rating margin.
-export function conflictingDuty(base:DutyBasis|null, current?:number, step?:number, explicitStep=false, auto=false,
-  /** A furnace runs far above its rated current, so a high maximum is no contradiction. */
-  overload=false) {
+// An overload is no current of the tap table: it is never passed here (deriveDuty weighs it).
+// The maker's own current of a furnace may hold the overload, so there only too small a one is a conflict.
+export function conflictingDuty(base:DutyBasis|null, current?:number, step?:number, explicitStep=false, auto=false) {
   return !!base?.ok && (
-    (!!current && (current<base.ratedA-0.05 || (!overload && current>1.25*base.maxA))) ||
+    (!!current && (current<base.ratedA-0.05 || (!base.furnace && current>1.25*base.maxA))) ||
     (!!step && !!base.stepV && explicitStep &&
       (step<base.stepV*0.97 || (auto && step>base.stepV*1.03))));
 }
@@ -889,7 +1071,7 @@ export function autoStepNote(
 export function dutyCautions(duty: DutyBasis, umKv?: number | null): { zh: string[]; en: string[] } {
   if (!duty.umAssumed || !umKv || umKv <= duty.umKv + 0.1) return { zh: duty.cautionsZh, en: duty.cautionsEn };
   return {
-    zh: duty.cautionsZh.map((c) => c.startsWith("未填中性点绝缘强度") ? `未填中性点绝缘强度，自动按开关设备电压 ${umKv} kV 填入。` : c),
+    zh: duty.cautionsZh.map((c) => c.startsWith("未填中性点绝缘强度") ? `未填中性点绝缘强度，已自动按开关设备电压 ${umKv} kV 选。` : c),
     en: duty.cautionsEn.map((c) => c.startsWith("Neutral insulation to earth not specified") ? `Neutral insulation to earth not specified; Um ${umKv} kV selected automatically.` : c),
   };
 }

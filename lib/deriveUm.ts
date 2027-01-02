@@ -170,3 +170,12 @@ export function isTapSideRatedKv(opts: {
   const ratio = opts.dutyA / i;
   return ratio >= 0.88 && ratio <= 1.22;
 }
+
+/** Usual rated voltage (kV) of each Um class, for a CLI call that gave only Um. */
+const RATED_FOR_UM: Record<number, number> = {
+  12: 10, 17.5: 15, 24: 20, 36: 33, 40.5: 35, 52: 45, 72.5: 66,
+  123: 110, 126: 110, 145: 132, 170: 150, 245: 220, 252: 220, 300: 275, 363: 330, 420: 400,
+};
+
+/** The usual rated voltage of a Um class. */
+export const usualKvOfUm = (um: number): number => RATED_FOR_UM[um] ?? Math.max(1, Math.round(um / 1.15));

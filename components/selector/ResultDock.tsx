@@ -29,7 +29,7 @@ export function ResultDock({
   onJump: () => void;
 }) {
   const { primary, loose, emptyKey } = sel;
-  const warning = [sel.checkPrompt, sel.earthPrompt].filter(Boolean).join(" · ");
+  const warning = [...sel.checkPrompts, sel.earthPrompt].filter(Boolean).join(" · ");
   const naming = useTypeNaming(lang);
   const minimum = primary ? showsMinimumLabel(loose) : false;
   const barRef = useRef<HTMLDivElement>(null);
@@ -156,7 +156,7 @@ export function ResultDock({
             </span>
           </>
         ) : (
-          <span className={cx("dock-empty", emptyKey !== "needInput" && "is-error")}>{t(lang, emptyKey)}</span>
+          <span className={cx("dock-empty", emptyKey !== "needInput" && "is-error")}>{[t(lang, emptyKey), ...sel.emptyRows].join(" · ")}</span>
         )}
       </button>
       <button

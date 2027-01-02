@@ -94,6 +94,10 @@ export interface SelectInput {
   tapWindingKv?: number;
   /** Autotransformer HV rated kV, for the tie-in resistor note at any tap point. */
   autoHvKv?: number;
+  /** Um class of the system the switch sits on, where its stated class is checked against one. */
+  systemUmKv?: number;
+  /** An impedance or a short-circuit current was given, whether or not it could be used. */
+  shortStated?: boolean;
   /** Country (ISO code), as `--market`. Drives country-practice grades (TR). */
   market?: string;
   /** Optional transformer BIL (kV) to earth */
@@ -126,13 +130,20 @@ export interface SelectInput {
     /** Lowest-tap current, never times the safety factor (A). */
     amps: number;
     /** A typed rated current: how it was raised to the lowest tap. */
-    raised?: { ratedA: number; steps: number; fraction: number };
+    raised?: { ratedA: number; steps: number; fraction: number; beside?: true };
     /** The time and the peak are the maker's, not the 2 s and 2.5 times of the standard. */
     timeStated?: boolean;
     peakStated?: boolean;
   };
   /** Arc-furnace transformer: the step voltage and the step capacity count at 80 % (stepShare). */
   furnace?: boolean;
+  /** Rectifier transformer (整流变): plain ratings, a current with harmonics to settle with the factory. */
+  rectifier?: boolean;
+  /**
+   * What is known of a furnace's or a rectifier's maximum overload current: given as such, a
+   * typed current that should be it, or nothing (also when left out here).
+   */
+  overload?: "stated" | "typed" | "missing";
   /** Filled with natural or synthetic ester: vacuum types only on load. */
   ester?: boolean;
   switchesPerDay?: number;

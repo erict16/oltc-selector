@@ -77,7 +77,7 @@ describe("ENGINE-1 half-given across-tap stress keeps the Um default", () => {
 
   it("CLI echoes the across-tap values in the 假定 line", () => {
     const out = cli(["--iu", "550", "--um", "170", "--phases", "I", "--across-li", "260"]).out;
-    expect(out).toContain("调压绕组间 LI 260 / AC 未指定 kV");
+    expect(out).toContain("调压绕组首末端 LI 260 / AC 未指定 kV");
   });
 });
 

@@ -3,12 +3,14 @@
 
 /** First and last day with a commit, YYYY-MM-DD. */
 export const ACTIVITY_FROM = "2026-07-26";
-export const ACTIVITY_TO = "2026-12-31";
+export const ACTIVITY_TO = "2027-01-02";
 /** All commits in the repository. */
-export const COMMIT_TOTAL = 865;
+export const COMMIT_TOTAL = 958;
 /** Commits per day; days with none are left out. */
 export const COMMITS_PER_DAY: Record<string, number> = {
-  "2026-12-31": 48,
+  "2027-01-02": 28,
+  "2027-01-01": 54,
+  "2026-12-31": 59,
   "2026-12-30": 32,
   "2026-12-29": 66,
   "2026-12-28": 15,

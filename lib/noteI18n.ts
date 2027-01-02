@@ -39,20 +39,54 @@ const sc = (en: string) => SCOPE[en];
 
 /** Words inside the technical-review list (engine `review`). */
 const REVIEW_ITEM: Record<keyof Tr, Array<[string, string]>> = {
-  vi: [["uncommon drum type", "kiểu trống ít gặp"], ["selector grade", "cấp bộ chọn"], ["tap code", "mã nấc"], ["cage B above 5 positions", "lồng B trên 5 nấc"], ["positions", "nấc"], ["earth >", "với đất >"]],
-  es: [["uncommon drum type", "tipo de tambor poco común"], ["selector grade", "clase del selector"], ["tap code", "código de tomas"], ["cage B above 5 positions", "jaula B con más de 5 posiciones"], ["positions", "posiciones"], ["earth >", "a tierra >"]],
-  tr: [["uncommon drum type", "az görülen tambur tipi"], ["selector grade", "seçici sınıfı"], ["tap code", "kademe kodu"], ["cage B above 5 positions", "5 konumdan fazla B kafes"], ["positions", "konum"], ["earth >", "toprağa karşı >"]],
-  id: [["uncommon drum type", "tipe drum yang jarang"], ["selector grade", "kelas selektor"], ["tap code", "kode tap"], ["cage B above 5 positions", "sangkar B di atas 5 posisi"], ["positions", "posisi"], ["earth >", "ke tanah >"]],
+  vi: [["CV2 above 500 A on a furnace", "CV2 trên 500 A cho máy biến áp lò"], ["CV2 above 500 A on a rectifier", "CV2 trên 500 A cho máy biến áp chỉnh lưu"], ["uncommon drum type", "kiểu trống ít gặp"], ["selector grade", "cấp bộ chọn"], ["tap code", "mã nấc"], ["cage B above 5 positions", "lồng B trên 5 nấc"], ["positions", "nấc"], ["earth >", "với đất >"]],
+  es: [["CV2 above 500 A on a furnace", "CV2 por encima de 500 A en horno"], ["CV2 above 500 A on a rectifier", "CV2 por encima de 500 A en rectificador"], ["uncommon drum type", "tipo de tambor poco común"], ["selector grade", "clase del selector"], ["tap code", "código de tomas"], ["cage B above 5 positions", "jaula B con más de 5 posiciones"], ["positions", "posiciones"], ["earth >", "a tierra >"]],
+  tr: [["CV2 above 500 A on a furnace", "ocak trafosunda 500 A üzerinde CV2"], ["CV2 above 500 A on a rectifier", "redresör trafosunda 500 A üzerinde CV2"], ["uncommon drum type", "az görülen tambur tipi"], ["selector grade", "seçici sınıfı"], ["tap code", "kademe kodu"], ["cage B above 5 positions", "5 konumdan fazla B kafes"], ["positions", "konum"], ["earth >", "toprağa karşı >"]],
+  id: [["CV2 above 500 A on a furnace", "CV2 di atas 500 A pada trafo tungku"], ["CV2 above 500 A on a rectifier", "CV2 di atas 500 A pada trafo penyearah"], ["uncommon drum type", "tipe drum yang jarang"], ["selector grade", "kelas selektor"], ["tap code", "kode tap"], ["cage B above 5 positions", "sangkar B di atas 5 posisi"], ["positions", "posisi"], ["earth >", "ke tanah >"]],
 };
 
 const DIST: Record<string, Tr> = {
   "earth insulation": { vi: "cách điện với đất", es: "aislamiento a tierra", tr: "toprağa yalıtım", id: "isolasi ke tanah" },
   "across-tap (a)": { vi: "hai đầu cuộn điều chỉnh (a)", es: "entre extremos del devanado de regulación (a)", tr: "ayar sargısının uçları arası (a)", id: "antar ujung belitan pengatur (a)" },
-  "adjacent-step (a1)": { vi: "giữa hai nấc liền kề (a1)", es: "entre tomas adyacentes (a1)", tr: "komşu kademeler arası (a1)", id: "antar tap berdekatan (a1)" },
+  "between selector contacts (a1)": { vi: "giữa các tiếp điểm bộ chọn (a1)", es: "entre contactos del selector (a1)", tr: "seçici kontakları arası (a1)", id: "antar-kontak selektor (a1)" },
   "phase-to-phase (b)": { vi: "giữa các pha (b)", es: "entre fases (b)", tr: "fazlar arası (b)", id: "antar fasa (b)" },
   "coarse-fine same-phase (c1)": { vi: "thô-tinh cùng pha (c1)", es: "gruesa-fina, misma fase (c1)", tr: "kaba-ince, aynı faz (c1)", id: "kasar-halus sefasa (c1)" },
   "coarse-fine phase-to-phase (c2)": { vi: "thô-tinh giữa các pha (c2)", es: "gruesa-fina, entre fases (c2)", tr: "kaba-ince, fazlar arası (c2)", id: "kasar-halus antar fasa (c2)" },
 };
+
+/** A furnace's note: what is checked, then what is still open (`dutyNotes` in lib/engine.ts). */
+const FURNACE_LEAD: Record<string, Tr> = {
+  "Furnace duty: step voltage and step capacity are checked at 80 % of the rating.": {
+    vi: "Máy biến áp lò: điện áp nấc và công suất nấc được kiểm tra ở 80 % giá trị định mức.",
+    es: "Transformador de horno: la tensión y la potencia de escalón se comprueban al 80 % del valor asignado.",
+    tr: "Ocak trafosu: kademe gerilimi ve kademe gücü anma değerinin %80’i ile kontrol edilir.",
+    id: "Transformator tungku: tegangan dan kapasitas per tap diperiksa pada 80 % dari nilai pengenal.",
+  },
+  "Furnace duty.": { vi: "Máy biến áp lò.", es: "Transformador de horno.", tr: "Ocak trafosu.", id: "Transformator tungku." },
+  "Rectifier duty.": { vi: "Máy biến áp chỉnh lưu.", es: "Transformador rectificador.", tr: "Redresör trafosu.", id: "Transformator penyearah." },
+};
+const FURNACE_TAIL: Record<string, Tr> = {
+  "": { vi: "", es: "", tr: "", id: "" },
+  " The overload factor is not given, so the type is provisional: send it.": {
+    vi: " Chưa có hệ số quá tải nên loại này chỉ là chọn sơ bộ; hãy bổ sung.",
+    es: " Falta el factor de sobrecarga, así que el tipo es provisional: indíquelo.",
+    tr: " Aşırı yük katsayısı verilmedi; tip ön seçimdir, lütfen bildirin.",
+    id: " Faktor beban lebih belum diisi, jadi tipe ini masih sementara; mohon lengkapi.",
+  },
+  " The current entered must be the real maximum overload current; confirm the type with the factory.": {
+    vi: " Dòng đã nhập phải là dòng quá tải lớn nhất thực tế; cần nhà máy xác nhận loại này.",
+    es: " La corriente indicada debe ser la máxima de sobrecarga real; confirme el tipo con la fábrica.",
+    tr: " Girilen akım gerçek maksimum aşırı yük akımı olmalıdır; tipi fabrikaya doğrulatın.",
+    id: " Arus yang diisi harus arus beban lebih maksimum yang sebenarnya; konfirmasikan tipe ke pabrik.",
+  },
+  " Send the wiring diagram and the nameplate to the factory to confirm the type.": {
+    vi: " Hãy gửi sơ đồ đấu dây và nhãn máy cho nhà máy để xác nhận loại.",
+    es: " Envíe el esquema de conexión y la placa a la fábrica para confirmar el tipo.",
+    tr: " Tipin doğrulanması için bağlantı şemasını ve etiketi fabrikaya gönderin.",
+    id: " Kirim diagram belitan dan pelat nama ke pabrik untuk konfirmasi tipe.",
+  },
+};
+const anyOf = (words: Record<string, unknown>) => Object.keys(words).map((k) => k.replace(/[.()%]/g, "\\$&")).join("|");
 
 const RULES: Rule[] = [
   // Grade E, furnace and ester (lib/engine.ts, 3.6.5).
@@ -93,12 +127,151 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Furnace duty: step voltage and step capacity are held to 80 % of the rated values\. The selection current must be the real overload current\.$/,
+    new RegExp(`^(${anyOf(FURNACE_LEAD)})(${anyOf(FURNACE_TAIL)})$`),
+    (m) => {
+      const it = (l: keyof Tr) => FURNACE_LEAD[m[1]][l] + FURNACE_TAIL[m[2]][l];
+      return { vi: it("vi"), es: it("es"), tr: it("tr"), id: it("id") };
+    },
+  ],
+  [
+    /^Non-sinusoidal current is harder to interrupt\. Send the current waveform, the overload and the number of operations a year to the factory\.$/,
     () => ({
-      vi: `Máy biến áp lò: điện áp cấp và công suất cấp được kiểm tra theo 80 % giá trị định mức. Dòng điện chọn phải là dòng quá tải thực tế.`,
-      es: `Transformador de horno: la tensión y la potencia de escalón se comprueban al 80 % de los valores nominales. La corriente de selección debe ser la de sobrecarga real.`,
-      tr: `Ocak trafosu: kademe gerilimi ve kademe gücü anma değerlerinin % 80’ine göre denetlenir. Seçim akımı gerçek aşırı yük akımı olmalıdır.`,
-      id: `Trafo tungku: tegangan step dan kapasitas step diperiksa pada 80 % nilai pengenal. Arus pemilihan harus arus beban lebih yang sebenarnya.`,
+      vi: "Dòng điện có sóng hài khó cắt hơn; hãy gửi dạng sóng dòng điện, mức quá tải và số lần chuyển nấc mỗi năm cho nhà máy.",
+      es: "La corriente con armónicos es más difícil de interrumpir: envíe a la fábrica la forma de onda, la sobrecarga y las maniobras al año.",
+      tr: "Harmonikli akımı kesmek daha zordur; akım dalga şeklini, aşırı yükü ve yıllık işlem sayısını fabrikaya gönderin.",
+      id: "Arus berharmonik lebih sulit diputus; kirim bentuk gelombang arus, beban lebih, dan jumlah operasi per tahun ke pabrik.",
+    }),
+  ],
+  [
+    /^The current holds harmonics\. Send the current waveform and the overload to the factory\.$/,
+    () => ({
+      vi: "Dòng điện có sóng hài; hãy gửi dạng sóng dòng điện và mức quá tải cho nhà máy.",
+      es: "La corriente contiene armónicos: envíe a la fábrica la forma de onda y la sobrecarga.",
+      tr: "Akım harmonik içerir; akım dalga şeklini ve aşırı yükü fabrikaya gönderin.",
+      id: "Arus mengandung harmonik; kirim bentuk gelombang arus dan beban lebih ke pabrik.",
+    }),
+  ],
+  [
+    /^On a furnace transformer, a type with arcing in oil should have an oil filter\.$/,
+    () => ({
+      vi: "Với máy biến áp lò, loại dập hồ quang trong dầu nên có bộ lọc dầu.",
+      es: "En un transformador de horno, un tipo con arco en aceite debería llevar filtro de aceite.",
+      tr: "Ocak trafosunda, yağda ark söndüren tipte yağ filtresi önerilir.",
+      id: "Pada transformator tungku, tipe dengan busur dalam minyak sebaiknya memakai filter minyak.",
+    }),
+  ],
+  [
+    /^On a rectifier transformer, a type with arcing in oil should have an oil filter\.$/,
+    () => ({
+      vi: "Với máy biến áp chỉnh lưu, loại dập hồ quang trong dầu nên có bộ lọc dầu.",
+      es: "En un transformador rectificador, un tipo con arco en aceite debería llevar filtro de aceite.",
+      tr: "Redresör trafosunda, yağda ark söndüren tipte yağ filtresi önerilir.",
+      id: "Pada transformator penyearah, tipe dengan busur dalam minyak sebaiknya memakai filter minyak.",
+    }),
+  ],
+  [
+    /^Above (\d+) operations a day a furnace does not take (\S+): give the number of operations a day\.$/,
+    (m) => ({
+      vi: `Máy biến áp lò trên ${m[1]} lần chuyển nấc mỗi ngày không dùng ${m[2]}; hãy cho biết số lần mỗi ngày.`,
+      es: `Con más de ${m[1]} maniobras al día, un horno no admite ${m[2]}: indique las maniobras diarias.`,
+      tr: `Ocak trafosunda günde ${m[1]} işlemin üzerinde ${m[2]} kullanılmaz; günlük işlem sayısını bildirin.`,
+      id: `Trafo tungku di atas ${m[1]} operasi per hari tidak memakai ${m[2]}; sebutkan jumlah operasi per hari.`,
+    }),
+  ],
+  [
+    /^Above (\d+) operations a day a furnace takes only CM2, SHZV or SHZVG: give the number of operations a day\.$/,
+    (m) => ({
+      vi: `Máy biến áp lò trên ${m[1]} lần chuyển nấc mỗi ngày chỉ dùng CM2, SHZV hoặc SHZVG; hãy cho biết số lần mỗi ngày.`,
+      es: `Con más de ${m[1]} maniobras al día, un horno solo admite CM2, SHZV o SHZVG: indique las maniobras diarias.`,
+      tr: `Ocak trafosunda günde ${m[1]} işlemin üzerinde yalnız CM2, SHZV veya SHZVG kullanılır; günlük işlem sayısını bildirin.`,
+      id: `Trafo tungku di atas ${m[1]} operasi per hari hanya memakai CM2, SHZV, atau SHZVG; sebutkan jumlah operasi per hari.`,
+    }),
+  ],
+  [
+    /^Above (\d+) operations a day an engineer has to verify the type on a furnace: give the number of operations a day\.$/,
+    (m) => ({
+      vi: `Máy biến áp lò trên ${m[1]} lần chuyển nấc mỗi ngày phải được kỹ sư kiểm tra; hãy cho biết số lần mỗi ngày.`,
+      es: `Con más de ${m[1]} maniobras al día, un ingeniero debe verificar el tipo para horno: indique las maniobras diarias.`,
+      tr: `Ocak trafosunda günde ${m[1]} işlemin üzerinde tipi bir mühendis doğrulamalıdır; günlük işlem sayısını bildirin.`,
+      id: `Trafo tungku di atas ${m[1]} operasi per hari harus diperiksa insinyur; sebutkan jumlah operasi per hari.`,
+    }),
+  ],
+  [
+    /^The maximum overload current \(([\d.]+) A\) is below the (lowest|worst)-tap current; ([\d.]+) A was used instead\. Verify the overload\.$/,
+    (m) => {
+      const low = m[2] === "lowest";
+      return {
+        vi: `Dòng quá tải lớn nhất ${m[1]} A thấp hơn dòng ${low ? "nấc thấp nhất" : "nấc bất lợi nhất"}; đã dùng ${m[3]} A. Hãy kiểm tra.`,
+        es: `La corriente máxima de sobrecarga (${m[1]} A) es menor que la de la toma ${low ? "más baja" : "más desfavorable"}; se usó ${m[3]} A. Verifíquela.`,
+        tr: `Maksimum aşırı yük akımı ${m[1]} A, ${low ? "en düşük" : "en elverişsiz"} kademe akımının altında; bunun yerine ${m[3]} A kullanıldı. Kontrol edin.`,
+        id: `Arus beban lebih maksimum ${m[1]} A lebih rendah dari arus tap ${low ? "terendah" : "terburuk"}; dipakai ${m[3]} A. Mohon periksa.`,
+      };
+    },
+  ],
+  [
+    /^The maximum overload current \(([\d.]+) A\) is below the specified maximum current; ([\d.]+) A was used instead\. Verify the overload\.$/,
+    (m) => ({
+      vi: `Dòng quá tải lớn nhất ${m[1]} A thấp hơn dòng tối đa trong quy cách đặt hàng; đã dùng ${m[2]} A. Hãy kiểm tra.`,
+      es: `La corriente máxima de sobrecarga (${m[1]} A) es menor que la corriente máxima del pedido; se usó ${m[2]} A. Verifíquela.`,
+      tr: `Maksimum aşırı yük akımı ${m[1]} A, siparişteki azami akımın altında; bunun yerine ${m[2]} A kullanıldı. Kontrol edin.`,
+      id: `Arus beban lebih maksimum ${m[1]} A lebih rendah dari arus maksimum pesanan; dipakai ${m[2]} A. Mohon periksa.`,
+    }),
+  ],
+  [
+    /^Specified maximum current \(([\d.]+) A\) is below the calculated ([\d.]+) A and was not used\. Verify against the order specification\.$/,
+    (m) => ({
+      vi: `Dòng điện tối đa đã nhập (${m[1]} A) thấp hơn giá trị tính toán ${m[2]} A nên không được dùng. Vui lòng kiểm tra quy cách đặt hàng.`,
+      es: `La corriente máxima indicada (${m[1]} A) es menor que los ${m[2]} A calculados y no se usó. Revise la especificación de pedido.`,
+      tr: `Belirtilen azami akım (${m[1]} A) hesaplanan ${m[2]} A değerinin altındadır ve kullanılmadı. Sipariş şartnamesini kontrol edin.`,
+      id: `Arus maksimum yang diisi (${m[1]} A) lebih rendah dari hitungan ${m[2]} A sehingga tidak dipakai. Periksa spesifikasi pesanan.`,
+    }),
+  ],
+  [
+    /^The maximum overload current \(([\d.]+) A\) is ([\d.]+) times the (lowest|worst)-tap current of ([\d.]+) A; confirm it with the factory\.$/,
+    (m) => {
+      const low = m[3] === "lowest";
+      return {
+        vi: `Dòng quá tải lớn nhất ${m[1]} A bằng ${m[2]} lần dòng ${low ? "nấc thấp nhất" : "nấc bất lợi nhất"} ${m[4]} A; hãy xác nhận với nhà máy.`,
+        es: `La corriente máxima de sobrecarga (${m[1]} A) es ${m[2]} veces la de la toma ${low ? "más baja" : "más desfavorable"} (${m[4]} A); confírmela con la fábrica.`,
+        tr: `Maksimum aşırı yük akımı ${m[1]} A, ${low ? "en düşük" : "en elverişsiz"} kademe akımı ${m[4]} A değerinin ${m[2]} katı; fabrikaya doğrulatın.`,
+        id: `Arus beban lebih maksimum ${m[1]} A adalah ${m[2]} kali arus tap ${low ? "terendah" : "terburuk"} ${m[4]} A; konfirmasikan ke pabrik.`,
+      };
+    },
+  ],
+  [
+    /^The current safety factor ([\d.]+) multiplies the maximum overload current as well; check that the overload is not counted twice\.$/,
+    (m) => ({
+      vi: `Hệ số an toàn dòng ${m[1]} còn nhân với dòng quá tải lớn nhất; hãy kiểm tra quá tải có bị tính hai lần không.`,
+      es: `El factor de seguridad ${m[1]} multiplica también la corriente máxima de sobrecarga; compruebe que no se cuente dos veces.`,
+      tr: `Akım güvenlik katsayısı ${m[1]} maksimum aşırı yük akımıyla da çarpılıyor; aşırı yük iki kez sayılmış olabilir, kontrol edin.`,
+      id: `Faktor keamanan arus ${m[1]} juga dikalikan pada arus beban lebih maksimum; periksa apakah beban lebih terhitung dua kali.`,
+    }),
+  ],
+  [
+    /^Possible customer data error: a maximum overload current of ([\d.]+) A is ([\d.]+) times the calculated (\d+) A\./,
+    (m) => ({
+      vi: `Dòng quá tải lớn nhất ${m[1]} A gấp ${m[2]} lần dòng tính được ${m[3]} A. Hãy kiểm tra dấu thập phân và đơn vị.`,
+      es: `La corriente máxima de sobrecarga de ${m[1]} A es ${m[2]} veces la calculada de ${m[3]} A. Compruebe la coma decimal y la unidad.`,
+      tr: `Maksimum aşırı yük akımı ${m[1]} A, hesaplanan ${m[3]} A değerinin ${m[2]} katı. Ondalık ayırıcıyı ve birimi kontrol edin.`,
+      id: `Arus beban lebih maksimum ${m[1]} A adalah ${m[2]} kali arus hitung ${m[3]} A. Periksa koma desimal dan satuannya.`,
+    }),
+  ],
+  [
+    /^The short-circuit current was worked out from the current entered\./,
+    () => ({
+      vi: "Dòng ngắn mạch được tính từ dòng đã nhập. Nếu đó là dòng quá tải thì kết quả sẽ quá cao; hãy bổ sung công suất máy biến áp.",
+      es: "La corriente de cortocircuito se calculó con la corriente indicada. Si es la de sobrecarga, el resultado es demasiado alto: indique la potencia del transformador.",
+      tr: "Kısa devre akımı girilen akımdan hesaplandı. Bu aşırı yük akımıysa sonuç fazla yüksektir; trafo gücünü bildirin.",
+      id: "Arus hubung singkat dihitung dari arus yang diisi. Jika itu arus beban lebih, hasilnya terlalu besar; lengkapi kapasitas trafo.",
+    }),
+  ],
+  [
+    /^A short-circuit current of ([\d.]+) kA( peak)? may be the network fault level;/,
+    (m) => ({
+      vi: `Dòng ngắn mạch ${m[2] ? "đỉnh " : ""}${m[1]} kA có thể là mức ngắn mạch của lưới; chỉ với dòng đã nhập thì không phân biệt được. Hãy bổ sung công suất máy biến áp.`,
+      es: `Una corriente de cortocircuito de ${m[1]} kA${m[2] ? " de cresta" : ""} puede ser el nivel de la red; la corriente indicada no basta para distinguirlo. Indique la potencia del transformador.`,
+      tr: `${m[1]} kA${m[2] ? " tepe" : ""} kısa devre akımı şebeke seviyesi olabilir; yalnız girilen akımla ayırt edilemez. Trafo gücünü bildirin.`,
+      id: `Arus hubung singkat ${m[2] ? "puncak " : ""}${m[1]} kA mungkin level gangguan jaringan; arus yang diisi saja tidak cukup untuk membedakannya. Lengkapi kapasitas trafo.`,
     }),
   ],
   [
@@ -246,6 +419,42 @@ const RULES: Rule[] = [
     }),
   ],
   [
+    /^Possible customer data error: the current is as high as ([\d.]+) A\. Check the capacity unit/,
+    (m) => ({
+      vi: `Dòng điện lên tới ${m[1]} A. Kiểm tra đơn vị công suất (MVA hay kVA), điện áp và dòng điện.`,
+      es: `La corriente llega a ${m[1]} A. Compruebe la unidad de potencia (MVA o kVA), la tensión y la corriente.`,
+      tr: `Akım ${m[1]} A gibi yüksek bir değerde. Güç birimini (MVA mı kVA mı), gerilimi ve akımı kontrol edin.`,
+      id: `Arusnya mencapai ${m[1]} A. Periksa satuan daya (MVA atau kVA), tegangan, dan arus.`,
+    }),
+  ],
+  [
+    /^Possible customer data error: a rated voltage of ([\d.]+) kV is not plausible\./,
+    (m) => ({
+      vi: `Điện áp định mức ${m[1]} kV không hợp lý. Nhập theo kV, ví dụ 110.`,
+      es: `Una tensión nominal de ${m[1]} kV no es verosímil. Indíquela en kV, por ejemplo 110.`,
+      tr: `${m[1]} kV anma gerilimi makul değil. Değeri kV olarak girin, örneğin 110.`,
+      id: `Tegangan pengenal ${m[1]} kV tidak wajar. Isi dalam kV, misalnya 110.`,
+    }),
+  ],
+  [
+    /^Possible customer data error: a step of ([\d.]+) % is not plausible\./,
+    (m) => ({
+      vi: `Mỗi nấc ${m[1]} % không hợp lý. Nhập theo phần trăm, ví dụ 1.25.`,
+      es: `Un escalón del ${m[1]} % no es verosímil. Indíquelo en porcentaje, por ejemplo 1.25.`,
+      tr: `Kademe başına % ${m[1]} makul değil. Değeri yüzde olarak girin, örneğin 1.25.`,
+      id: `Langkah ${m[1]} % tidak wajar. Isi dalam persen, misalnya 1.25.`,
+    }),
+  ],
+  [
+    /^Possible customer data error: a current safety factor of ([\d.]+) is not plausible\./,
+    (m) => ({
+      vi: `Hệ số an toàn dòng điện ${m[1]} không hợp lý. Kiểm tra dấu thập phân, ví dụ 1.2.`,
+      es: `Un factor de seguridad de corriente de ${m[1]} no es verosímil. Compruebe el punto decimal, por ejemplo 1.2.`,
+      tr: `${m[1]} akım emniyet katsayısı makul değil. Ondalık noktayı kontrol edin, örneğin 1.2.`,
+      id: `Faktor keamanan arus ${m[1]} tidak wajar. Periksa tanda desimal, misalnya 1.2.`,
+    }),
+  ],
+  [
     /^Possible customer data error: the current is only ([\d.]+) A\. Check the capacity unit/,
     (m) => ({
       vi: `Dòng điện chỉ có ${m[1]} A. Kiểm tra đơn vị công suất (MVA hay kVA), điện áp và dòng điện.`,
@@ -264,12 +473,12 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^Possible customer data error: adjacent-step withstand \(a1\) exceeds across-tap withstand \(a\)\./,
+    /^Possible customer data error: withstand between selector contacts \(a1\) exceeds across-tap withstand \(a\)\./,
     () => ({
-      vi: "Mức chịu giữa hai nấc liền kề (a1) cao hơn hai đầu cuộn điều chỉnh (a). Có thể a và a1 bị nhập ngược; hãy hỏi lại khách hàng.",
-      es: "La tensión soportada entre tomas adyacentes (a1) supera la de todo el devanado de regulación (a). a y a1 pueden estar invertidos; consulte al cliente.",
-      tr: "Komşu kademeler arası dayanım (a1), tüm ayar sargısının dayanımından (a) yüksek. a ve a1 yer değiştirmiş olabilir; müşteriye sorun.",
-      id: "Ketahanan antar tap berdekatan (a1) lebih tinggi dari seluruh belitan pengatur (a). a dan a1 mungkin tertukar; tanyakan ke pelanggan.",
+      vi: "Mức chịu giữa các tiếp điểm bộ chọn (a1) cao hơn hai đầu cuộn điều chỉnh (a). Có thể a và a1 bị nhập ngược; hãy hỏi lại khách hàng.",
+      es: "La tensión soportada entre contactos del selector (a1) supera la de todo el devanado de regulación (a). a y a1 pueden estar invertidos; consulte al cliente.",
+      tr: "Seçici kontakları arası dayanım (a1), tüm ayar sargısının dayanımından (a) yüksek. a ve a1 yer değiştirmiş olabilir; müşteriye sorun.",
+      id: "Ketahanan antar-kontak selektor (a1) lebih tinggi dari seluruh belitan pengatur (a). a dan a1 mungkin tertukar; tanyakan ke pelanggan.",
     }),
   ],
   [
@@ -457,12 +666,12 @@ const RULES: Rule[] = [
     }),
   ],
   [
-    /^(?:Adjacent-tap \(a1\) withstand is unverified for|Catalogue data does not specify adjacent-tap \(a1\) withstand for) (\S+); the entered a1 value was not checked and requires engineering confirmation\.$/,
+    /^(?:Selector-contact \(a1\) withstand is unverified for|Catalogue data does not specify adjacent-tap \(a1\) withstand for) (\S+); the entered a1 value was not checked and requires engineering confirmation\.$/,
     (m) => ({
-      vi: `Chưa xác minh điện áp chịu đựng giữa các nấc kề nhau (a1) cho ${m[1]}; giá trị a1 đã nhập chưa được kiểm tra, cần kỹ thuật xác nhận.`,
-      es: `No se ha verificado la rigidez entre tomas adyacentes (a1) para ${m[1]}; el valor a1 indicado no se comprobó y requiere confirmación de ingeniería.`,
-      tr: `Katalogda ${m[1]} için komşu kademeler arası (a1) dayanım doğrulanmamıştır; girilen a1 değeri kontrol edilmedi ve mühendislik onayı gerekir.`,
-      id: `Belum terverifikasi ketahanan antar-tap berdekatan (a1) untuk ${m[1]}; nilai a1 yang diisi tidak diperiksa dan perlu konfirmasi teknis.`,
+      vi: `Chưa xác minh điện áp chịu đựng giữa các tiếp điểm bộ chọn (a1) cho ${m[1]}; giá trị a1 đã nhập chưa được kiểm tra, cần kỹ thuật xác nhận.`,
+      es: `No se ha verificado la rigidez entre contactos del selector (a1) para ${m[1]}; el valor a1 indicado no se comprobó y requiere confirmación de ingeniería.`,
+      tr: `Katalogda ${m[1]} için seçici kontakları arası (a1) dayanım doğrulanmamıştır; girilen a1 değeri kontrol edilmedi ve mühendislik onayı gerekir.`,
+      id: `Belum terverifikasi ketahanan antar-kontak selektor (a1) untuk ${m[1]}; nilai a1 yang diisi tidak diperiksa dan perlu konfirmasi teknis.`,
     }),
   ],
   // 2026-11-04 r2 engine track (ENGINE-1/2/3, ORDERS-1/9)
@@ -671,32 +880,32 @@ const RULES: Rule[] = [
   ],
 
   [
-    /^Specified maximum current \(([\d.]+) A\) is below the rated current; sized on the calculated ([\d.]+) A\. Verify against the order specification\.$/,
+    /^Specified maximum current \(([\d.]+) A\) is below the rated current; sized on the (?:calculated ([\d.]+) A|rated current × ([\d.]+))\. Verify against the order specification\.$/,
     (m) => ({
-      vi: `Dòng điện tối đa đã nhập (${m[1]} A) thấp hơn dòng định mức; đã chọn theo giá trị tính toán ${m[2]} A. Vui lòng kiểm tra quy cách đặt hàng.`,
-      es: `La corriente máxima indicada (${m[1]} A) es inferior a la corriente nominal; se dimensionó con los ${m[2]} A calculados. Revise la especificación de pedido.`,
-      tr: `Belirtilen azami akım (${m[1]} A) anma akımının altındadır; hesaplanan ${m[2]} A ile seçim yapıldı. Sipariş şartnamesini kontrol edin.`,
-      id: `Arus maksimum yang diisi (${m[1]} A) di bawah arus pengenal; pemilihan menggunakan nilai hitungan ${m[2]} A. Periksa spesifikasi pesanan.`,
+      vi: `Dòng điện tối đa đã nhập (${m[1]} A) thấp hơn dòng định mức; đã chọn theo ${m[2] ? `giá trị tính toán ${m[2]} A` : `dòng định mức × ${m[3]}`}. Vui lòng kiểm tra quy cách đặt hàng.`,
+      es: `La corriente máxima indicada (${m[1]} A) es inferior a la corriente nominal; se dimensionó con ${m[2] ? `los ${m[2]} A calculados` : `la corriente nominal × ${m[3]}`}. Revise la especificación de pedido.`,
+      tr: `Belirtilen azami akım (${m[1]} A) anma akımının altındadır; ${m[2] ? `hesaplanan ${m[2]} A` : `anma akımı × ${m[3]}`} ile seçim yapıldı. Sipariş şartnamesini kontrol edin.`,
+      id: `Arus maksimum yang diisi (${m[1]} A) di bawah arus pengenal; pemilihan menggunakan ${m[2] ? `nilai hitungan ${m[2]} A` : `arus pengenal × ${m[3]}`}. Periksa spesifikasi pesanan.`,
     }),
   ],
 
   [
-    /^Specified maximum current \(([\d.]+) A\) is below the calculated ([\d.]+) A; treated as current-limited below −([\d.]+)% and sized on the specified value\.$/,
+    /^Specified maximum current \(([\d.]+) A\) is below the calculated ([\d.]+) A; treated as current-limited below −([\d.]+)% and sized on the (?:specified value|rated current × ([\d.]+))\.$/,
     (m) => ({
-      vi: `Dòng điện tối đa đã nhập (${m[1]} A) thấp hơn giá trị tính toán (${m[2]} A); được hiểu là giới hạn dòng dưới −${m[3]}% và chọn theo giá trị đã nhập.`,
-      es: `La corriente máxima indicada (${m[1]} A) es menor que la calculada (${m[2]} A); se asume limitada por debajo de −${m[3]}% y se dimensiona con el valor indicado.`,
-      tr: `Belirtilen azami akım (${m[1]} A) hesaplanan değerin (${m[2]} A) altındadır; −%${m[3]} altında sınırlı kabul edilerek belirtilen değerle seçildi.`,
-      id: `Arus maksimum yang diisi (${m[1]} A) lebih rendah dari hitungan (${m[2]} A); dianggap dibatasi di bawah −${m[3]}% dan dipilih sesuai nilai yang diisi.`,
+      vi: `Dòng điện tối đa đã nhập (${m[1]} A) thấp hơn giá trị tính toán (${m[2]} A); được hiểu là giới hạn dòng dưới −${m[3]}% và chọn theo ${m[4] ? `dòng định mức × ${m[4]}` : "giá trị đã nhập"}.`,
+      es: `La corriente máxima indicada (${m[1]} A) es menor que la calculada (${m[2]} A); se asume limitada por debajo de −${m[3]}% y se dimensiona con ${m[4] ? `la corriente nominal × ${m[4]}` : "el valor indicado"}.`,
+      tr: `Belirtilen azami akım (${m[1]} A) hesaplanan değerin (${m[2]} A) altındadır; −%${m[3]} altında sınırlı kabul edilerek ${m[4] ? `anma akımı × ${m[4]}` : "belirtilen değer"} ile seçildi.`,
+      id: `Arus maksimum yang diisi (${m[1]} A) lebih rendah dari hitungan (${m[2]} A); dianggap dibatasi di bawah −${m[3]}% dan dipilih sesuai ${m[4] ? `arus pengenal × ${m[4]}` : "nilai yang diisi"}.`,
     }),
   ],
 
   [
-    /^Specified maximum current \(([\d.]+) A\) is far above the calculated ([\d.]+) A; sized on the specified value\. Verify against the order specification\.$/,
+    /^Specified maximum current \(([\d.]+) A\) is far above the calculated ([\d.]+) A; sized on the (?:specified value|rated current × ([\d.]+))\. Verify against the order specification\.$/,
     (m) => ({
-      vi: `Dòng điện tối đa đã nhập (${m[1]} A) cao hơn nhiều so với giá trị tính toán (${m[2]} A); đã chọn theo giá trị đã nhập. Vui lòng kiểm tra quy cách đặt hàng.`,
-      es: `La corriente máxima indicada (${m[1]} A) supera ampliamente los ${m[2]} A calculados; se dimensionó con el valor indicado. Verifique la especificación de pedido.`,
-      tr: `Belirtilen azami akım (${m[1]} A) hesaplanan değerden (${m[2]} A) çok yüksektir; belirtilen değerle seçildi. Sipariş şartnamesini kontrol edin.`,
-      id: `Arus maksimum yang diisi (${m[1]} A) jauh di atas nilai hitungan (${m[2]} A); dipilih sesuai nilai yang diisi. Periksa spesifikasi pesanan.`,
+      vi: `Dòng điện tối đa đã nhập (${m[1]} A) cao hơn nhiều so với giá trị tính toán (${m[2]} A); đã chọn theo ${m[3] ? `dòng định mức × ${m[3]}` : "giá trị đã nhập"}. Vui lòng kiểm tra quy cách đặt hàng.`,
+      es: `La corriente máxima indicada (${m[1]} A) supera ampliamente los ${m[2]} A calculados; se dimensionó con ${m[3] ? `la corriente nominal × ${m[3]}` : "el valor indicado"}. Verifique la especificación de pedido.`,
+      tr: `Belirtilen azami akım (${m[1]} A) hesaplanan değerden (${m[2]} A) çok yüksektir; ${m[3] ? `anma akımı × ${m[3]}` : "belirtilen değer"} ile seçildi. Sipariş şartnamesini kontrol edin.`,
+      id: `Arus maksimum yang diisi (${m[1]} A) jauh di atas nilai hitungan (${m[2]} A); dipilih sesuai ${m[3] ? `arus pengenal × ${m[3]}` : "nilai yang diisi"}. Periksa spesifikasi pesanan.`,
     }),
   ],
 
@@ -914,12 +1123,33 @@ const RULES: Rule[] = [
   ],
 
   [
-    /^Specified insulation to earth \(Um ([\d.]+) kV\) is below the system class \(Um ([\d.]+) kV\) at this tap position; verify against the order specification\.$/,
+    /^(The stated earth withstand, good for|The chosen) Um ([\d.]+) kV,? is below the system class \(Um ([\d.]+) kV\): the switch sits on the ([\d.]+) kV side\. Check it\.$/,
+    (m) => {
+      const tests = m[1].startsWith("The stated");
+      return {
+        vi: `${tests ? `Mức chịu điện áp với đất đã nhập chỉ đạt Um ${m[2]} kV` : `Um ${m[2]} kV đã chọn là quá thấp`}: bộ điều áp nằm ở phía ${m[4]} kV, cần Um ${m[3]} kV. Hãy kiểm tra lại.`,
+        es: `${tests ? `El aislamiento a tierra indicado solo alcanza Um ${m[2]} kV` : `La Um ${m[2]} kV elegida es demasiado baja`}: el cambiador está en el lado de ${m[4]} kV y necesita Um ${m[3]} kV. Compruébelo.`,
+        tr: `${tests ? `Girilen toprağa dayanım yalnızca Um ${m[2]} kV sınıfına yeter` : `Seçilen Um ${m[2]} kV çok düşük`}: şalter ${m[4]} kV tarafında, Um ${m[3]} kV gerekir. Kontrol edin.`,
+        id: `${tests ? `Ketahanan ke tanah yang diisi hanya mencapai Um ${m[2]} kV` : `Um ${m[2]} kV yang dipilih terlalu rendah`}: sakelar berada di sisi ${m[4]} kV dan perlu Um ${m[3]} kV. Periksa kembali.`,
+      };
+    },
+  ],
+  [
+    /^Withstand across the tap winding not stated(?:; selector grade (\S+) selected automatically| and not checked)\. Ask the transformer maker for its LI and AC\.$/,
     (m) => ({
-      vi: `Cách điện với đất đã nhập (Um ${m[1]} kV) thấp hơn cấp điện áp hệ thống (Um ${m[2]} kV) tại vị trí này; vui lòng kiểm tra quy cách đặt hàng.`,
-      es: `El aislamiento a tierra indicado (Um ${m[1]} kV) es inferior a la clase del sistema (Um ${m[2]} kV) en esta posición; verifique la especificación de pedido.`,
-      tr: `Belirtilen toprağa yalıtım (Um ${m[1]} kV) bu noktadaki sistem sınıfının (Um ${m[2]} kV) altındadır; sipariş şartnamesini kontrol edin.`,
-      id: `Isolasi ke tanah yang diisi (Um ${m[1]} kV) di bawah kelas sistem (Um ${m[2]} kV) pada posisi ini; periksa spesifikasi pesanan.`,
+      vi: `Chưa nhập mức chịu điện áp hai đầu cuộn điều chỉnh, ${m[1] ? `đã tự động chọn cấp ${m[1]}` : "chưa kiểm tra"}. Hãy hỏi nhà chế tạo máy biến áp trị số LI và AC.`,
+      es: `Aislamiento entre extremos del devanado de regulación no indicado${m[1] ? `; clase ${m[1]} seleccionada automáticamente` : " ni comprobado"}. Pida al fabricante del transformador los valores LI y AC.`,
+      tr: `Ayar sargısının uçları arası dayanım girilmedi${m[1] ? `; ${m[1]} sınıfı otomatik seçildi` : ", kontrol edilmedi"}. LI ve AC değerlerini trafo üreticisinden isteyin.`,
+      id: `Ketahanan antar-ujung belitan pengatur tidak diisi${m[1] ? `; kelas ${m[1]} dipilih otomatis` : " dan tidak diperiksa"}. Minta nilai LI dan AC dari pabrik trafo.`,
+    }),
+  ],
+  [
+    /^Impedance not stated: the short-circuit current was not checked\.$/,
+    () => ({
+      vi: "Chưa nhập tổng trở ngắn mạch, dòng ngắn mạch chưa được kiểm tra.",
+      es: "Impedancia no indicada: no se comprobó la corriente de cortocircuito.",
+      tr: "Kısa devre empedansı girilmedi; kısa devre akımı kontrol edilmedi.",
+      id: "Impedansi tidak diisi; arus hubung singkat tidak diperiksa.",
     }),
   ],
 
@@ -966,6 +1196,87 @@ const RULES: Rule[] = [
       es: "Parámetros fuera del catálogo (corriente, Um, tensión de escalón o posiciones).",
       tr: "Parametreler katalog aralığı dışında (akım, Um, kademe gerilimi veya kademe sayısı).",
       id: "Parameter di luar rentang katalog (arus, Um, tegangan tap, atau jumlah posisi).",
+    }),
+  ],
+  [
+    /^Off-circuit switches are made for mounting in the tank only\.$/,
+    () => ({
+      vi: "Bộ chuyển nấc không tải chỉ có kiểu lắp trong thùng.",
+      es: "Los cambiadores sin tensión solo se fabrican para montaje dentro de la cuba.",
+      tr: "Yüksüz (OCTC) kademe değiştiriciler yalnızca kazan içi montaj için üretilir.",
+      id: "Pengubah tap tanpa beban hanya dibuat untuk pemasangan di dalam tangki.",
+    }),
+  ],
+  [
+    /^Dry-type switches are of compound construction only\. Set the construction to Auto\.$/,
+    () => ({
+      vi: "Bộ chuyển nấc kiểu khô chỉ có kết cấu hỗn hợp. Hãy đặt kết cấu về Tự động.",
+      es: "Los cambiadores secos solo son de construcción compuesta. Ponga la construcción en Automático.",
+      tr: "Kuru tip kademe değiştiriciler yalnızca bileşik yapıdadır. Yapıyı Otomatik olarak ayarlayın.",
+      id: "Pengubah tap tipe kering hanya berkonstruksi kompaun. Atur konstruksi ke Otomatis.",
+    }),
+  ],
+  [
+    /^(On-tank|Reactor) switches are of combined construction only\. Set the construction to Auto\.$/,
+    (m) => ({
+      vi: `Bộ chuyển nấc ${m[1] === "Reactor" ? "dùng cho cuộn kháng" : "lắp ngoài thùng"} chỉ có kết cấu kết hợp. Hãy đặt kết cấu về Tự động.`,
+      es: `Los cambiadores ${m[1] === "Reactor" ? "para reactancias" : "fuera de la cuba"} solo son de construcción combinada. Ponga la construcción en Automático.`,
+      tr: `${m[1] === "Reactor" ? "Reaktör tipi" : "Kazan dışı"} kademe değiştiriciler yalnızca birleşik yapıdadır. Yapıyı Otomatik olarak ayarlayın.`,
+      id: `Pengubah tap ${m[1] === "Reactor" ? "untuk reaktor" : "luar tangki"} hanya berkonstruksi gabungan. Atur konstruksi ke Otomatis.`,
+    }),
+  ],
+  [
+    /^Dry-type switches are of compound construction only, not for (an autotransformer above Um 40\.5 kV|a tapped winding of 220 kV class and above)\.$/,
+    (m) => ({
+      vi: `Bộ chuyển nấc kiểu khô chỉ có kết cấu hỗn hợp, không dùng cho ${m[1].startsWith("an auto") ? "máy biến áp tự ngẫu có Um trên 40.5 kV" : "cuộn điều chỉnh cấp 220 kV trở lên"}.`,
+      es: `Los cambiadores secos solo son de construcción compuesta y no sirven para ${m[1].startsWith("an auto") ? "un autotransformador con Um superior a 40.5 kV" : "un devanado de regulación de clase 220 kV o superior"}.`,
+      tr: `Kuru tip kademe değiştiriciler yalnızca bileşik yapıdadır; ${m[1].startsWith("an auto") ? "Um 40.5 kV üzerindeki ototransformatörlerde" : "220 kV sınıfı ve üzerindeki kademe sargılarında"} kullanılamaz.`,
+      id: `Pengubah tap tipe kering hanya berkonstruksi kompaun, tidak untuk ${m[1].startsWith("an auto") ? "autotransformator dengan Um di atas 40.5 kV" : "belitan tap kelas 220 kV ke atas"}.`,
+    }),
+  ],
+  [
+    new RegExp(`^There is no two-phase (${SCOPE_RE}) switch: these are made three-phase and single-phase\\.$`),
+    (m) => ({
+      vi: `Không có bộ chuyển nấc hai pha loại ${sc(m[1]).vi}: chỉ có ba pha và một pha.`,
+      es: `No hay cambiador bifásico ${sc(m[1]).es}: solo se fabrican trifásicos y monofásicos.`,
+      tr: `İki fazlı ${sc(m[1]).tr} kademe değiştirici yoktur: yalnızca üç fazlı ve tek fazlı üretilir.`,
+      id: `Tidak ada pengubah tap dua fase ${sc(m[1]).id}: hanya dibuat tiga fase dan satu fase.`,
+    }),
+  ],
+  [
+    /^No two-phase off-circuit type suits this connection and wiring\. Confirm with the factory\.$/,
+    () => ({
+      vi: "Không có kiểu không tải hai pha phù hợp với cách đấu này. Cần nhà máy xác nhận.",
+      es: "Ningún tipo bifásico sin tensión sirve para esta conexión y este esquema. Confírmelo con la fábrica.",
+      tr: "Bu bağlantı ve şemaya uyan iki fazlı yüksüz (OCTC) tip yok. Fabrikaya doğrulatın.",
+      id: "Tidak ada tipe dua fase tanpa beban yang cocok dengan hubungan ini. Konfirmasikan ke pabrik.",
+    }),
+  ],
+  [
+    /^The voltage across the tap winding in service is ([\d.]+) kV, and no off-circuit type for this duty holds twice that\. Give the AC withstand across the tap winding\.$/,
+    (m) => ({
+      vi: `Khi vận hành, điện áp giữa hai đầu cuộn điều chỉnh là ${m[1]} kV; không có kiểu không tải nào chịu được gấp đôi. Hãy nhập độ bền AC giữa hai đầu cuộn điều chỉnh.`,
+      es: `La tensión en servicio entre los extremos del devanado de regulación es de ${m[1]} kV y ningún tipo sin tensión para este caso soporta el doble. Indique el nivel AC entre los extremos del devanado.`,
+      tr: `Ayar sargısının uçları arasında işletme gerilimi ${m[1]} kV ve bu göreve uygun hiçbir yüksüz (OCTC) tip bunun iki katına dayanmaz. Sargı uçları arası AC dayanımını girin.`,
+      id: `Tegangan kerja antara ujung belitan pengatur ${m[1]} kV dan tidak ada tipe tanpa beban untuk tugas ini yang tahan dua kalinya. Isi ketahanan AC antara ujung belitan pengatur.`,
+    }),
+  ],
+  [
+    /^Parameters out of catalogue range \(current, Um or positions\)\.$/,
+    () => ({
+      vi: "Thông số vượt phạm vi catalogue (dòng điện, Um hoặc số nấc).",
+      es: "Parámetros fuera del catálogo (corriente, Um o posiciones).",
+      tr: "Parametreler katalog aralığı dışında (akım, Um veya kademe sayısı).",
+      id: "Parameter di luar rentang katalog (arus, Um, atau jumlah posisi).",
+    }),
+  ],
+  [
+    /^AC withstand across the tap winding not stated; size (\w+) selected automatically for twice the ([\d.]+) kV across it in service\.$/,
+    (m) => ({
+      vi: `Chưa nhập độ bền AC giữa hai đầu cuộn điều chỉnh; đã tự động chọn cỡ ${m[1]} theo hai lần điện áp vận hành ${m[2]} kV giữa hai đầu.`,
+      es: `No se indicó el nivel AC entre los extremos del devanado de regulación; se eligió automáticamente el tamaño ${m[1]} para el doble de los ${m[2]} kV en servicio.`,
+      tr: `Ayar sargısı uçları arası AC dayanımı girilmedi; uçlar arasındaki ${m[2]} kV işletme geriliminin iki katı için ${m[1]} boyutu otomatik seçildi.`,
+      id: `Ketahanan AC antara ujung belitan pengatur belum diisi; ukuran ${m[1]} dipilih otomatis untuk dua kali tegangan kerja ${m[2]} kV di antaranya.`,
     }),
   ],
   // Off circuit, no type (engine octcGap)
@@ -1464,15 +1775,6 @@ const RULES: Rule[] = [
       es: "No hay tipos fuera de la cuba con corte en aceite: todos son de vacío. Elija vacío.",
       tr: "Tank dışı, yağda ark söndürmeli tip yoktur: tank dışı tiplerin tümü vakumludur. Vakumu seçin.",
       id: "Tidak ada tipe luar tangki dengan pemadaman busur dalam minyak: semuanya vakum. Pilih vakum.",
-    }),
-  ],
-  [
-    /^Furnace duty: step voltage and step capacity are checked at 80 % of the rating\.$/,
-    () => ({
-      vi: "Máy biến áp lò: điện áp nấc và công suất nấc được kiểm tra ở 80 % giá trị định mức.",
-      es: "Transformador de horno: la tensión y la potencia de escalón se comprueban al 80 % del valor asignado.",
-      tr: "Ocak trafosu: kademe gerilimi ve kademe gücü anma değerinin %80’i ile kontrol edilir.",
-      id: "Transformator tungku: tegangan dan kapasitas per tap diperiksa pada 80 % dari nilai pengenal.",
     }),
   ],
 ];

@@ -13,12 +13,14 @@ import {
   pickRatingEntry,
   type RatingEntry,
   setField,
+  setImpedance,
   setMounting,
   setTapSide,
   setVoltageKv,
 } from "@/lib/formEdits";
 import {
   editStepPct,
+  pickApplication,
   pickKind,
   pickPhases,
   pickSingleUnit,
@@ -26,9 +28,12 @@ import {
   pickRegulation,
   pickOctc,
   pickOctcSeries,
+  setOverloadTimes,
   toOltc,
+  type Application,
   type FormState,
 } from "@/lib/formState";
+import { settleOrder, type LinkFault } from "@/lib/formUrl";
 import type { RegulatedSide, TapPoint, TransformerKind, WindingConnection } from "@/lib/transformer";
 import type { SelectInput } from "@/lib/types";
 
@@ -37,13 +42,15 @@ import type { SelectInput } from "@/lib/types";
  * pure transition from lib/formState or lib/formEdits, so no handler reads a
  * value from an older render.
  */
-export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
+export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>, setFault: Dispatch<SetStateAction<LinkFault | null>>) {
   return useMemo(() => {
     const run = (step: (f: FormState) => FormState) => setForm(step);
     return {
       /** Put a whole form in force (a link was opened). */
       replace: (next: FormState) => setForm(next),
       pickKind: (k: TransformerKind) => run((f) => pickKind(f, k)),
+      pickApplication: (to: Application) => run((f) => pickApplication(f, to)),
+      setOverloadTimes: (n: number) => run((f) => setOverloadTimes(f, n)),
       pickTap: (p: TapPoint) => run((f) => pickTap(f, p)),
       pickWinding: (w: WindingConnection) => run((f) => pickWinding(f, w)),
       setHvKv: (kv: number) => run((f) => setField(f, "hvKv", kv)),
@@ -54,8 +61,12 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       setEarthUm: (um: number) => run((f) => setField(f, "earthUm", um)),
       patch: <K extends keyof SelectInput>(k: K, v: SelectInput[K]) =>
         run((f) => patchInput(f, k, v)),
-      /** It replaces a short-circuit current that came with a link. */
-      setImpedance: (n: number) => run((f) => setField({ ...f, input: { ...f.input, shortKa: undefined, shortS: undefined, shortPeakKa: undefined } }, "zkPct", n)),
+      /** The current, typed or picked by the user. */
+      enterCurrent: (n: number) => {
+        run((f) => patchInput(f, "throughCurrentA", n));
+        setFault((fault) => settleOrder(fault, n));
+      },
+      setImpedance: (n: number) => run((f) => setImpedance(f, n)),
       setTransformerMva: (n: number) => run((f) => setField(f, "transformerMva", n)),
       setMvaCustom: (on: boolean) => run((f) => setField(f, "mvaCustom", on)),
       pickRatingEntry: (e: RatingEntry) => run((f) => pickRatingEntry(f, e)),
@@ -82,7 +93,7 @@ export function useFormActions(setForm: Dispatch<SetStateAction<FormState>>) {
       commitSafetyK: (n: number) => run((f) => commitSafetyK(f, n)),
       setCurrentBasis: (b: CurrentBasis) => run((f) => setCurrentBasis(f, b)),
     };
-  }, [setForm]);
+  }, [setForm, setFault]);
 }
 
 export type FormActions = ReturnType<typeof useFormActions>;
