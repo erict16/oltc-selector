@@ -5,10 +5,10 @@
 export const ACTIVITY_FROM = "2026-07-26";
 export const ACTIVITY_TO = "2027-01-02";
 /** All commits in the repository. */
-export const COMMIT_TOTAL = 941;
+export const COMMIT_TOTAL = 943;
 /** Commits per day; days with none are left out. */
 export const COMMITS_PER_DAY: Record<string, number> = {
-  "2027-01-02": 22,
+  "2027-01-02": 24,
   "2027-01-01": 54,
   "2026-12-31": 48,
   "2026-12-30": 32,
