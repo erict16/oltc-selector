@@ -66,8 +66,8 @@ const MOST_A = 10_000;
 const MOST_KV = 1200;
 /** Real steps start at about 0.5 %. Below this it is a fraction: 0.0125 for 1.25 %. */
 const LEAST_STEP_PCT = 0.2;
-/** A furnace takes about 2.5. From 10 on the decimal point is missing: 12 for 1.2. */
-const MOST_K = 5;
+/** From 10 on the decimal point is missing: 12 for 1.2. Below it stays quiet: for a furnace `k` carries the overload. */
+const LOST_POINT_K = 10;
 
 /**
  * High-precision physics & engineering sanity checks on customer-supplied RFQ / OS
@@ -130,7 +130,7 @@ export function checkInputSanity(inp: SanityCheckInput): DataWarning[] {
       en: `Possible customer data error: a step of ${inp.stepPct} % is not plausible. Give it as a percentage, 1.25 for example.`,
     });
   }
-  if (inp.k && inp.k > MOST_K) {
+  if (inp.k && inp.k >= LOST_POINT_K) {
     out.push({
       code: "factor_magnitude",
       zh: `客户数据疑误：电流安全系数 ${inp.k} 不合常理，请核对小数点，例如 1.2。`,

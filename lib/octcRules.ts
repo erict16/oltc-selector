@@ -120,8 +120,7 @@ export function octcRangeKv(input: SelectInput, roman: string): number {
 
 /**
  * The AC withstand of a that an off-circuit type has to hold: the stated one,
- * else twice the voltage of the range in service, the level of the induced test
- * (IEC 60076-3). Unstated, 500 kV at ±4 × 1.25 % took a cage of 50 kV with
+ * else twice the voltage of the range in service. Unstated, 500 kV at ±4 × 1.25 % took a cage of 50 kV with
  * 28.9 kV across it in service (2026-12-31).
  */
 export function octcAcrossAc(input: SelectInput, roman: string): number {

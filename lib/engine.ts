@@ -1677,8 +1677,8 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
         }
         if (rangeNote) {
           const kv = Math.round(rangeNote.kv * 10) / 10;
-          cautionsZh.push(`未填 a 的工频耐压，已按调压范围运行电压 ${kv} kV 的 2 倍自动选 ${rangeNote.size} 型。`);
-          cautionsEn.push(`AC withstand across the tap winding (a) not stated; size ${rangeNote.size} selected automatically for twice the ${kv} kV of the tapping range.`);
+          cautionsZh.push(`未填调压绕组首末端工频耐压，已自动按两端运行电压 ${kv} kV 的 2 倍选 ${rangeNote.size} 型。`);
+          cautionsEn.push(`AC withstand across the tap winding not stated; size ${rangeNote.size} selected automatically for twice the ${kv} kV across it in service.`);
         }
         if (octc && needsCageDrawing(finalModel)) {
           cautionsZh.push("此规格的外形尺寸须按厂家图纸确认。");
@@ -2159,8 +2159,8 @@ function selectFrom(input: SelectInput, explain: boolean, drumRows: boolean): Se
     if (explain && rangeShort && !acrossTapShort && selectOltc({ ...input, stepVoltageV: 0 }).ok) {
       const kv = Math.round(rangeShort * 10) / 10;
       return { ok: false, results: [],
-        errorsEn: [`The tapping range spans ${kv} kV in service, and no off-circuit type for this duty holds twice that. Give the AC withstand across the tap winding (a).`],
-        errorsZh: [`调压范围两端的运行电压达 ${kv} kV，此工况没有工频耐压够 2 倍的无载开关。请填写调压绕组首末端间（a）的工频耐压。`] };
+        errorsEn: [`The voltage across the tap winding in service is ${kv} kV, and no off-circuit type for this duty holds twice that. Give the AC withstand across the tap winding.`],
+        errorsZh: [`调压绕组两端的运行电压是 ${kv} kV，没有工频耐压够 2 倍的无载开关。请填写调压绕组首末端的工频耐压。`] };
     }
     const gap = explain && wantOctc && !acrossTapShort && !a1Short ? octcGap(input) : null;
     if (gap) return { ok: false, results: [], errorsEn: [gap.en], errorsZh: [gap.zh], limits: gap.limits };

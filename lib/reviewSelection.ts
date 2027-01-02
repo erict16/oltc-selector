@@ -139,12 +139,12 @@ export function reviewSelection(
     ...specialDutyNotes(a.line?.specialDuty, input, en),
   ];
   // a was not stated: its figure in the check is the program's own, so say where it comes from.
-  const range = read && input.dutyKind === "octc" && !input.acrossTapPfKv && review?.checks.some((c) => c.key === "a_AC" && !c.pass)
-    ? Math.round(octcRangeKv(input, read.phases) * 10) / 10 : 0;
+  const across = read && input.dutyKind === "octc" && !input.acrossTapPfKv ? review?.checks.find((c) => c.key === "a_AC" && !c.pass) : undefined;
+  const range = across && read ? Math.round(octcRangeKv(input, read.phases) * 10) / 10 : 0;
   const own = [
-    ...(range ? [en
-      ? `AC withstand across the tap winding (a) not stated: checked for twice the ${range} kV of the tapping range. Ask the customer for it.`
-      : `未填 a 的工频耐压，已按调压范围运行电压 ${range} kV 的 2 倍核对，请向客户要这个值。`] : []),
+    ...(across ? [en
+      ? `AC withstand across the tap winding is too low: this type holds ${across.limit} kV, and twice the ${range} kV across it in service is ${across.required} kV. None was stated: ask the customer for it.`
+      : `调压绕组首末端工频耐压不够：此型号 ${across.limit} kV，按两端运行电压 ${range} kV 的 2 倍要 ${across.required} kV。客户没有给这个值，请核实。`] : []),
     ...((en ? d?.cautionsEn : d?.cautionsZh) ?? []),
     ...(factory ? [en ? factory.en : factory.zh] : []),
     ...special,

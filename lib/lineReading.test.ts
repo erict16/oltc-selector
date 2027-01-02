@@ -36,6 +36,15 @@ describe("order lines: one single-phase unit or the bank", () => {
     expect(r.basis.maxA).toBeCloseTo(349.9, 0);
     expect(r.cautions.some((c) => ASK.test(c))).toBe(false);
   });
+  // 2026-12-31: a number of units, or units that make a bank, is no total: a third of the current.
+  it.each(["单相变压器 40MVA 共3台", "单相变压器 40MVA，共三台", "单相变压器 40MVA，三台组成一组", "单相变压器 40MVA，三台组成三相组"])("%s is one unit's figure, and asks", (head) => {
+    const r = pick(`${head} ${END}`);
+    expect(r.basis.maxA).toBeCloseTo(349.9, 0);
+    expect(r.cautions.some((c) => ASK.test(c))).toBe(true);
+  });
+  it.each(["由三台单相变压器组成 120MVA", "120MVA 由三台单相变压器组成", "单相变压器 总容量120MVA 共3台"])("%s is the total", (head) => {
+    expect(pick(`${head} ${END}`).basis.maxA).toBeCloseTo(349.9, 0);
+  });
   it("a three-phase line with 总容量 keeps its figure", () => {
     expect(parseTenderLine("总容量63MVA 110±8×1.25%/10.5kV YNd11")?.mva).toBe(63);
   });
@@ -56,6 +65,7 @@ describe("Chinese units (2026-12-31)", () => {
   const END = "110±8×1.25%/10.5";
   it.each([
     [`63兆伏安 ${END}kV YNd11`, 63], [`63000千伏安 ${END}千伏 YNd11`, 63], [`6.3万千伏安 ${END}kV YNd11`, 63], [`24万kVA ${END}kV YNd11`, 240],
+    [`6,3万kVA ${END}kV YNd11`, 63],
   ])("%s", (line, mva) => {
     const t = parseTenderLine(line);
     expect(t?.mva).toBe(mva);

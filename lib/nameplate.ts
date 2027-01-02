@@ -193,6 +193,7 @@ export function normalizeTenderText(raw: string): string {
       .replace(/(?<=\d)[。｡](?=\d)/g, ".")
       // 2026-12-31: "63兆伏安", "63000千伏安" and "24万千伏安" were refused; so was
       // "24万kVA". 万 is ten thousand, so 24万 kVA is 240 MVA.
+      .replace(/(?<![\d/.,])(\d{1,2}),(?=\d{1,2}\s*万\s*(?:千伏安|kVA))/gi, "$1.") // 6,3万kVA is 63 MVA
       .replace(/(\d+(?:\.\d+)?)\s*万\s*(?:千伏安|kVA)/gi, (_m: string, n: string) => `${Number((Number(n) * 10).toFixed(4))}MVA`)
       .replace(/兆伏安/g, "MVA")
       .replace(/千伏安/g, "kVA")
@@ -406,11 +407,16 @@ const RU_MODEL = /(?<![А-Яа-яЁёA-Za-z])(А?[ОТ][А-ЯЁ]*)-(\d{3,6})\/(\
  * The figure is the bank's total: "250 MVA bank", 「单相变压器组 120MVA」, 「总容量 120MVA」,
  * 「三台单相组成 120MVA」 (2026-12-31 plugin test: the Chinese ones were sized as one unit, three
  * times the current). 「单台 40MVA」 or 「每台」 anywhere says the figure is one unit's.
+ * So do 「40MVA 共3台」, a number of units, and 「40MVA，三台组成一组」: a third of the
+ * capacity would give a switch far too small. Where the words leave it open, it is one unit's.
  */
 function saysBank(text: string): boolean {
   if (new RegExp(String.raw`${NUM}\s*[Mk]VA\s*\(?\s*bank\b`, "i").test(text)) return true;
   if (/单台|每台|每相|单相容量/.test(text)) return false;
-  return /变压器组|三相组|总容量|合计|(?:三|3)\s*台[^,，;；。]{0,8}组成|(?:由|共)\s*(?:三|3)\s*台/.test(text);
+  if (/总容量|合计/.test(text)) return true;
+  if (/(?:三|3)\s*台[^,，;；。]{0,8}[组构]成\s*(?:一|1\s*[个组]|三相|变压器组)/.test(text)) return false;
+  return /变压器组|三相组|由\s*(?:三|3)\s*台/.test(text) ||
+    new RegExp(String.raw`(?:三|3)\s*台[^,，;；。]{0,8}[组构]成[^,，;；。\d]{0,6}${NUM}\s*[Mk]VA`, "i").test(text);
 }
 
 /** "3 x N MVA" with nothing else saying single-phase: three three-phase units, or one of a bank. */
