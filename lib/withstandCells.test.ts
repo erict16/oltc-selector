@@ -1,9 +1,10 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { InsulationTable } from "@/components/selector/InsulationTable";
 import { shortfalls } from "@/components/selector/insulationText";
+import { ModelSpec } from "@/components/selector/resultParts";
 import { selectionFor } from "@/components/selector/useSelection";
+import { withstandCells } from "@/components/selector/withstandCells";
 import { parseCliArgs, runCli } from "./cli";
 import { formFromArgs } from "./cliToForm";
 import { patchInput, pickTap, setField } from "./formEdits";
@@ -16,11 +17,12 @@ const on = (f: FormState, v: Record<string, number>) => Object.entries(v).reduce
 const T = INITIAL_FORM;
 const A = setField({ ...pickTap(pickKind(T, "auto"), "auto_junction"), hvKv: 220, mvKv: 110 }, "transformerMva", 25);
 const furnace = (f: FormState) => setField(pickApplication(f, "furnace"), "overloadTimes", 1.2);
-/** The table as it reads, a line for a row. */
-function table(f: FormState, lang: Lang = "zh") {
+/** The withstands among the type's data as they read: "name|value|the rest". */
+function cells(f: FormState, lang: Lang = "zh") {
   const s = selectionFor(f, lang);
-  const html = renderToStaticMarkup(createElement(InsulationTable, { lang, rows: s.review!.insulation, model: s.primary!, input: s.sized!, systemUm: s.systemUm }));
-  return { s, html, rows: [...html.matchAll(/<tr data-row[^>]*>(.*?)<\/tr>/g)].map((m) => m[1]!.replace(/<\/t[hd]>/g, "|").replace(/<[^>]+>/g, "").replace(/\|$/, "")) };
+  const html = renderToStaticMarkup(createElement(ModelSpec, { lang, r: s.primary!, dutyMounting: f.input.mounting, hideRatings: true, inline: true, withstands: s.review?.insulation, systemUm: s.systemUm }));
+  const all = [...html.matchAll(/<div class="min-w-0" data-cell="([^"]+)">.*?<dt[^>]*>(.*?)<\/dt><dd[^>]*>(.*?)<\/dd>/g)].map((m) => ({ key: m[1]!, label: m[2]!, text: m[3]!.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(), red: /data-state="fail"|spec-note/.test(m[3]!) }));
+  return { s, html, all, rows: all.filter((c) => /_(LI|AC)$/.test(c.key)).map((c) => `${c.label}|${c.text}${c.red ? "|红" : ""}`) };
 }
 const cli = (line: string) => {
   let out = "";
@@ -29,36 +31,47 @@ const cli = (line: string) => {
 };
 const ASK = "未填调压绕组首末端耐压，已自动按 C 级选；请向变压器厂要雷电和工频两个数。";
 
-describe("耐压 in one table (2027-01-02 Eric)", () => {
-  it("shows earth and the tap winding with nothing typed, the switch's own figures alone", () => {
-    const { rows, html } = table(T);
-    expect(rows).toEqual(["对地|— / 350|— / 140|", "调压绕组首末端 a|— / 200|— / 50|"]);
-    expect(html).not.toContain("<details");
+describe("耐压 in the cells under the loads, no table below (2027-01-02 Eric)", () => {
+  it("shows earth and the tap winding with nothing typed, first among the type's data", () => {
+    const { rows, all, html } = cells(T);
+    expect(rows).toEqual(["对地雷电冲击|350 kV 要求 —", "对地工频耐压|140 kV 要求 —", "调压绕组首末端雷电冲击|200 kV 要求 —", "调压绕组首末端工频耐压|50 kV 要求 —"]);
+    expect(all.map((c) => c.key)).toEqual(["earth_LI", "earth_AC", "a_LI", "a_AC", "mounting", "specTransformerTaps"]);
+    expect(html).not.toMatch(/<table|<details/);
   });
-  it("adds another distance only once it is typed", () => {
-    const { rows } = table(on(T, { insulBBilKv: 150, insulBPfKv: 40, bilKv: 350, pfKv: 140 }));
-    expect(rows).toEqual(["对地|350 / 350|140 / 140|满足", "调压绕组首末端 a|— / 200|— / 50|", expect.stringMatching(/^相间 b\|150 \/ \d+\|40 \/ \d+\|满足$/)]);
+  it("adds another distance to them only once it is typed", () => {
+    const { rows } = cells(on(T, { insulBBilKv: 150, insulBPfKv: 40, bilKv: 350, pfKv: 140 }));
+    expect(rows.slice(0, 2)).toEqual(["对地雷电冲击|350 kV 要求 350", "对地工频耐压|140 kV 要求 140"]);
+    expect(rows.slice(4)).toEqual([expect.stringMatching(/^相间雷电冲击\|\d+ kV 要求 150$/), expect.stringMatching(/^相间工频耐压\|\d+ kV 要求 40$/)]);
   });
-  it("one test typed names the other, and never passes", () => {
-    expect(table(on(T, { bilKv: 325 })).rows[0]).toMatch(/\|工频未填$/);
+  it("one test typed leaves the other as not asked for, and the badge names it", () => {
+    const { rows, s } = cells(on(T, { bilKv: 325 }));
+    expect(rows.slice(0, 2)).toEqual(["对地雷电冲击|350 kV 要求 325", "对地工频耐压|140 kV 要求 —"]);
+    expect(s.earthPrompt).toBe("待确认对地工频耐压");
   });
-  it("the card and the table say one thing where the class is too low for its place", () => {
-    const { rows, s } = table(on(furnace(A), { bilKv: 120, pfKv: 70 }));
+  it("the badge, the first caution and the cells say one thing where the class is too low for its place", () => {
+    const { rows, s } = cells(on(furnace(A), { bilKv: 120, pfKv: 70 }));
     expect(s.primary!.model).toBe("3xCM2I-500/72.5C-10193W");
     expect([s.checkPrompts, s.failed, s.loose]).toEqual([["开关电压等级不够"], true, false]);
-    expect(rows).toEqual(["对地|120 / 350|70 / 140|要 126 kV 级", "调压绕组首末端 a|— / 350|— / 82|"]);
+    expect(rows).toEqual(["对地雷电冲击|350 kV 要求 120 要 126 kV 级|红", "对地工频耐压|140 kV 要求 70|红", "调压绕组首末端雷电冲击|350 kV 要求 —", "调压绕组首末端工频耐压|82 kV 要求 —"]);
     expect(s.cautions[0]).toBe("填写的对地耐压只够 40.5 kV 级：开关装在 110 kV 侧，要用 126 kV 级，请核对。");
   });
   it("the right earth withstand clears all of it", () => {
-    const { rows, s } = table(on(furnace(A), { bilKv: 480, pfKv: 200 }));
+    const { rows, s } = cells(on(furnace(A), { bilKv: 480, pfKv: 200 }));
     expect([s.primary!.model, s.checkPrompts, s.failed]).toEqual(["3xCM2I-500/126C-10193W", [], false]);
-    expect(rows[0]).toBe("对地|480 / 550|200 / 230|满足");
+    expect(rows.slice(0, 2)).toEqual(["对地雷电冲击|550 kV 要求 480", "对地工频耐压|230 kV 要求 200"]);
     expect(s.cautions).toContain(ASK);
   });
-  it("every type on the card has both rows, off circuit too where the brochure has figures", () => {
+  it("a figure that is not held is red and says so, and a grade says what raised it", () => {
+    const s = selectionFor(T, "zh");
+    const rows = s.review!.insulation.map((r) => r.id === "a" ? { ...r, required: 250, state: "fail" as const } : r);
+    expect(withstandCells("zh", rows).filter((c) => c.state === "fail").map((c) => [c.label, c.need.replace("\u00a0", " ")])).toEqual([["调压绕组首末端雷电冲击", "要求 250，不够"], ["调压绕组首末端工频耐压", "要求 250，不够"]]);
+    const { html } = cells(on(A, { acrossTapBilKv: 300, acrossTapPfKv: 50, bilKv: 480, pfKv: 200 }));
+    expect(html).toMatch(/调压绕组首末端的要求高于 B 级，所以用 C 级。/);
+  });
+  it("every type on the card has the four, off circuit too where the brochure has figures", () => {
     for (const f of [T, A, pickOctc(T), pickOctc(A), patchInput(T, "preferVacuum", false)]) {
-      const { rows, s } = table(f);
-      expect(rows.length, s.primary!.model).toBe(2);
+      const { rows, s } = cells(f);
+      expect(rows.length, s.primary!.model).toBe(4);
     }
   });
   it("each language has its words, a name for every shortfall", () => {
@@ -67,7 +80,7 @@ describe("耐压 in one table (2027-01-02 Eric)", () => {
       const words = shortfalls(id, keys.map((key) => ({ key, pass: false })));
       expect(words.length, id).toBe(11);
       expect(shortfalls(id, []).length).toBe(1);
-      expect(table(on(A, { bilKv: 120, pfKv: 70 }), id).rows[0], id).toContain("126 kV");
+      expect(cells(on(A, { bilKv: 120, pfKv: 70 }), id).rows[0], id).toMatch(/350 kV .*120 .*126 kV/);
     }
   });
 });

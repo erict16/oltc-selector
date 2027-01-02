@@ -867,7 +867,7 @@ export function deriveDuty(spec: TransformerSpec): DutyBasis {
       cautionsZh.push(`未填中性点绝缘强度，已自动按开关设备电压 ${umKv} kV 选；不少项目用 72.5 kV。`);
       cautionsEn.push(`Neutral insulation to earth not specified; Um ${umKv} kV selected automatically (many projects use 72.5 kV).`);
     } else {
-      cautionsZh.push(`未填中性点绝缘强度，自动按开关设备电压 ${umKv} kV 填入。`);
+      cautionsZh.push(`未填中性点绝缘强度，已自动按开关设备电压 ${umKv} kV 选。`);
       cautionsEn.push(`Neutral insulation to earth not specified; Um ${umKv} kV selected automatically.`);
     }
   }
@@ -1071,7 +1071,7 @@ export function autoStepNote(
 export function dutyCautions(duty: DutyBasis, umKv?: number | null): { zh: string[]; en: string[] } {
   if (!duty.umAssumed || !umKv || umKv <= duty.umKv + 0.1) return { zh: duty.cautionsZh, en: duty.cautionsEn };
   return {
-    zh: duty.cautionsZh.map((c) => c.startsWith("未填中性点绝缘强度") ? `未填中性点绝缘强度，自动按开关设备电压 ${umKv} kV 填入。` : c),
+    zh: duty.cautionsZh.map((c) => c.startsWith("未填中性点绝缘强度") ? `未填中性点绝缘强度，已自动按开关设备电压 ${umKv} kV 选。` : c),
     en: duty.cautionsEn.map((c) => c.startsWith("Neutral insulation to earth not specified") ? `Neutral insulation to earth not specified; Um ${umKv} kV selected automatically.` : c),
   };
 }

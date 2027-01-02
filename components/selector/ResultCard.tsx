@@ -1,6 +1,5 @@
 "use client";
 
-import { InsulationTable } from "./InsulationTable";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import {
@@ -244,7 +243,8 @@ export function ResultCard({
                 2026-11-14 01:24 and was taken out as clutter; Eric missed it
                 the same day. It sits in the room under the loads now. */}
             {primary ? (
-              <ModelSpec lang={lang} r={primary} dutyMounting={input.mounting} hideRatings inline />
+              <ModelSpec lang={lang} r={primary} dutyMounting={input.mounting} hideRatings inline
+                withstands={sel.review?.insulation} systemUm={sel.systemUm} />
             ) : null}
           </div>
           <div className="stage-sketch">
@@ -261,9 +261,6 @@ export function ResultCard({
             />
           </div>
         </div>
-
-        {primary && sized && sel.review && <InsulationTable lang={lang} rows={sel.review.insulation}
-          model={primary} input={sized} systemUm={sel.systemUm} />}
 
         {alerts.length > 0 ? (
           <ul className="caution-list">

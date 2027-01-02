@@ -9,9 +9,11 @@ import { kaPair, shortRating, thermalLimitKa } from "@/lib/shortCircuit";
 import { parseTypeString } from "@/lib/parseType";
 import { octcWiring, t, unitWords, type Lang } from "@/lib/i18n";
 import { transformerTapsFromCode } from "@/lib/tapCode";
+import type { InsulationRows } from "@/lib/insulationReview";
 import type { DutyBasis } from "@/lib/transformer";
 import type { ModelResult, SelectInput, SelectOutput, SelectorSize, StructureKind } from "@/lib/types";
 import { cx } from "./fields";
+import { gradeReason, withstandCells, type WithstandCell } from "./withstandCells";
 
 /** When the page script started; the language and a saved job land in the first moments. */
 const BOOT = typeof performance !== "undefined" ? performance.now() : 0;
@@ -418,6 +420,8 @@ export function ModelSpec({
   compact,
   hideRatings,
   inline,
+  withstands,
+  systemUm,
 }: {
   lang: Lang;
   r: ModelResult;
@@ -427,6 +431,10 @@ export function ModelSpec({
   hideRatings?: boolean;
   /** Under the loads of the chosen type: two columns, no padding of its own. */
   inline?: boolean;
+  /** The review's comparison: what is asked for against what the type holds. */
+  withstands?: InsulationRows;
+  /** The class the switch's place asks for, when the type's is lower. */
+  systemUm?: number;
 }) {
   const nb = "\u00a0";
   const series = SERIES.find((s) => s.id === r.seriesId);
@@ -438,13 +446,15 @@ export function ModelSpec({
   const parsed = parseTypeString(r.model);
   const cage = series?.structure === "cage";
   const size = parsed?.selectorSize as SelectorSize | undefined;
-  const items: Array<{ key: string; value: string }> = [];
+  const items: Array<Partial<WithstandCell> & { key: string; value: string }> = [];
   if (!hideRatings && r.maxStepVoltageV != null) {
     items.push({ key: "specUst", value: `${r.maxStepVoltageV}${nb}V` });
   }
   if (!hideRatings && r.stepCapacityKva != null) {
     items.push({ key: "specPsin", value: `${r.stepCapacityKva}${nb}kVA` });
   }
+  if (withstands) items.push(...withstandCells(lang, withstands, systemUm));
+  const why = withstands && !offCircuit ? gradeReason(lang, withstands, r) : null;
   // Interrupter and construction are under the type already; a cage adds its diameter.
   const mm = cage && size ? CAGE_MM[size] : undefined;
   if (mm) items.push({ key: "cageDiameter", value: `Ø${mm}${nb}mm` });
@@ -459,6 +469,7 @@ export function ModelSpec({
     items.push({ key: "specTransformerTaps", value: String(taps) });
 
   return (
+    <>
     <dl
       className={cx(
         "spec-grid grid grid-cols-2 gap-x-5",
@@ -474,18 +485,22 @@ export function ModelSpec({
       )}
     >
       {items.map((item) => (
-        <div key={item.key} className="min-w-0">
+        <div key={item.key} className="min-w-0" data-cell={item.key}>
           <dt className="text-[0.75rem] leading-snug break-words text-[var(--color-muted)]">
-            {t(lang, item.key)}
+            {item.label ?? t(lang, item.key)}
           </dt>
           <dd
             className="text-[0.875rem] leading-snug tabular-nums text-[var(--color-ink)]"
             translate="no"
           >
             <Swap text={item.value} />
+            {item.need ? <> <span className="spec-need" data-state={item.state}>{item.need}</span></> : null}
+            {item.note ? <span className="spec-note">{item.note}</span> : null}
           </dd>
         </div>
       ))}
     </dl>
+    {why ? <p className="spec-why">{why}</p> : null}
+    </>
   );
 }

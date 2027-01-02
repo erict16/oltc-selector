@@ -986,6 +986,21 @@ html[data-theme="dark"] .page .plate {
   align-self: end;
 }
 
+/* A withstand: what the switch holds, then small what was asked for; red only where it is not held. */
+.spec-need {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+.spec-need[data-state="unverified"] { color: var(--color-warn); }
+.spec-need[data-state="fail"], .spec-note { color: var(--color-danger); }
+.spec-note { display: block; font-size: 0.75rem; }
+.spec-why {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
 .page .plate {
   border-radius: 12px;
 }
@@ -1516,38 +1531,6 @@ button.result-data-note::after { content: ""; position: absolute; inset: -8px 0;
   background: color-mix(in srgb, var(--color-warn) 22%, var(--surface));
 }
 button.result-data-note:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-/* Withstands: read as the load rows above do, asked for in ink, the switch's own in grey. */
-.insulation-table {
-  margin: 0 2rem 1rem;
-  font-size: .8125rem;
-  color: var(--color-ink-2);
-}
-.insulation-table p { margin-block-start: .5rem; line-height: 1.5; }
-.insulation-table table { width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
-.insulation-table th, .insulation-table td {
-  border-top: 1px solid var(--color-line);
-  text-align: end;
-  vertical-align: baseline;
-  padding: .625rem 0 .625rem .5rem;
-  font-weight: 400;
-  color: var(--color-muted);
-  overflow-wrap: anywhere;
-}
-.insulation-table thead :is(th, td) { border-top: 0; padding-block: .25rem .5rem; }
-.insulation-table th:first-child { width: 36%; text-align: start; padding-inline-start: 0; }
-.insulation-table thead th + th { width: 20%; }
-.insulation-table tbody th { color: var(--color-ink-2); }
-.insulation-table th i { font-style: normal; color: var(--color-muted); }
-.insulation-table td b { font-weight: 400; color: var(--color-ink); }
-.insulation-table [data-state="pass"] > td:last-child { color: var(--color-ok); }
-.insulation-table [data-state="unverified"] > td:last-child,
-.insulation-table td[data-state="unverified"] b { color: var(--color-warn); }
-.insulation-table [data-state="fail"] > td:last-child,
-.insulation-table td[data-state="fail"] b { color: var(--color-danger); }
-@media (max-width: 639px) {
-  .insulation-table { margin-inline: 1rem; }
-}
-
 /* The reminder can come and go without moving the margin badge. */
 .result-status {
   display: grid;

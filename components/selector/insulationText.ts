@@ -5,33 +5,33 @@ import type { SelectInput } from "@/lib/types";
 const labels = {
   zh: {
     confirm: "待确认", earth: "对地", li: "雷电冲击", ac: "工频耐压",
-    title: "耐压要求 / 开关 (kV)", required: "要求", pass: "满足", fail: "不够", missing: "未填",
+    required: "要求", fail: "不够",
     unverified: "待核", inapplicable: "不适用", excluded: "这个开关没有这一项，没有核对。", needs: "要 {um} kV 级",
   },
   en: {
     confirm: "Confirm", earth: "Earth", li: "LI", ac: "AC",
-    title: "Withstand: required / switch (kV)", required: "Required", pass: "OK", fail: "Too low", missing: "not given",
-    unverified: "Verify", inapplicable: "N/A", excluded: "Not applicable to this unit, excluded from checks", needs: "Needs Um {um} kV",
+    required: "required", fail: "too low",
+    unverified: "to verify", inapplicable: "n/a", excluded: "Not applicable to this unit, excluded from checks", needs: "Needs Um {um} kV",
   },
   es: {
     confirm: "Confirmar", earth: "Tierra", li: "LI", ac: "AC",
-    title: "Aislamiento: requerido / equipo (kV)", required: "Requisito", pass: "Cumple", fail: "Insuficiente", missing: "sin dato",
-    unverified: "Verificar", inapplicable: "No aplica", excluded: "No aplicable a esta unidad, sin verificar", needs: "Requiere Um {um} kV",
+    required: "requerido", fail: "insuficiente",
+    unverified: "por verificar", inapplicable: "no aplica", excluded: "No aplicable a esta unidad, sin verificar", needs: "Requiere Um {um} kV",
   },
   vi: {
     confirm: "Xác nhận", earth: "Đất", li: "LI", ac: "AC",
-    title: "Cách điện: yêu cầu / thiết bị (kV)", required: "Yêu cầu", pass: "Đạt", fail: "Không đủ", missing: "chưa nhập",
-    unverified: "Cần kiểm tra", inapplicable: "Không áp dụng", excluded: "Không áp dụng cho thiết bị này, không kiểm tra", needs: "Cần Um {um} kV",
+    required: "yêu cầu", fail: "không đủ",
+    unverified: "cần kiểm tra", inapplicable: "không áp dụng", excluded: "Không áp dụng cho thiết bị này, không kiểm tra", needs: "Cần Um {um} kV",
   },
   tr: {
     confirm: "Doğrula", earth: "Toprak", li: "LI", ac: "AC",
-    title: "Yalıtım: gereken / şalter (kV)", required: "Gereken", pass: "Uygun", fail: "Yetersiz", missing: "girilmedi",
-    unverified: "Doğrula", inapplicable: "Geçersiz", excluded: "Bu ünitede geçerli değil, kontrol edilmedi", needs: "Um {um} kV gerekli",
+    required: "gereken", fail: "yetersiz",
+    unverified: "doğrulanacak", inapplicable: "geçersiz", excluded: "Bu ünitede geçerli değil, kontrol edilmedi", needs: "Um {um} kV gerekli",
   },
   id: {
     confirm: "Konfirmasi", earth: "Tanah", li: "LI", ac: "AC",
-    title: "Isolasi: syarat / sakelar (kV)", required: "Syarat", pass: "Cukup", fail: "Kurang", missing: "kosong",
-    unverified: "Periksa", inapplicable: "Tak berlaku", excluded: "Tidak berlaku untuk unit ini, tidak diperiksa", needs: "Perlu Um {um} kV",
+    required: "syarat", fail: "kurang",
+    unverified: "perlu diperiksa", inapplicable: "tak berlaku", excluded: "Tidak berlaku untuk unit ini, tidak diperiksa", needs: "Perlu Um {um} kV",
   },
 } as const;
 
